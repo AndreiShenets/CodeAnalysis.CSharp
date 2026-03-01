@@ -31,27 +31,27 @@ These priorities are implemented by triggering the brain's *Visual Thinking* mec
 
 | ID           | Title                                        | Severity |
 |--------------|----------------------------------------------|----------|
-| CS-FMT-001   | Line length limit                            | Warning  |
-| CS-FMT-005   | Blank lines between logical blocks           | Warning  |
-| CS-FMT-006   | No blank line after opening brace            | Warning  |
-| CS-FMT-007   | No blank line before closing brace           | Warning  |
-| CS-FMT-008   | Method/constructor declaration — long form   | Error    |
-| CS-FMT-009   | Method/constructor call — long form          | Error    |
-| CS-FMT-010   | Method chaining alignment                   | Error    |
-| CS-FMT-011   | Conditional expression alignment             | Error    |
-| CS-FMT-012   | Boolean operator placement                   | Error    |
-| CS-FMT-013   | String concatenation alignment               | Error    |
-| CS-FMT-014   | Expression-bodied member layout              | Error    |
-| CS-FMT-015   | Lambda expression layout                     | Error    |
-| CS-FMT-016   | Object and collection initializer layout     | Warning  |
-| CS-FMT-019   | Single blank line between type members       | Warning  |
-| CS-FMT-020   | Two blank lines between top-level types      | Warning  |
+| ASCA001   | Line length limit                            | Warning  |
+| ASCA005   | Blank lines between logical blocks           | Warning  |
+| ASCA006   | No blank line after opening brace            | Warning  |
+| ASCA007   | No blank line before closing brace           | Warning  |
+| ASCA008   | Method/constructor declaration — long form   | Error    |
+| ASCA009   | Method/constructor call — long form          | Error    |
+| ASCA010   | Method chaining alignment                   | Error    |
+| ASCA011   | Conditional expression alignment             | Error    |
+| ASCA012   | Boolean operator placement                   | Error    |
+| ASCA013   | String concatenation alignment               | Error    |
+| ASCA014   | Expression-bodied member layout              | Error    |
+| ASCA015   | Lambda expression layout                     | Error    |
+| ASCA016   | Object and collection initializer layout     | Warning  |
+| ASCA019   | Single blank line between type members       | Warning  |
+| ASCA020   | Two blank lines between top-level types      | Warning  |
 
 ---
 
 ## Rules
 
-### CS-FMT-001 — Line length limit
+### ASCA001 — Line length limit
 
 **Severity:** Warning  
 **Category:** Formatting  
@@ -61,11 +61,11 @@ Lines must not exceed **120 characters**.
 
 Long lines hide important content off-screen, force horizontal scrolling, and prevent two-panel
 side-by-side editing. When a line exceeds the limit, apply the applicable layout rule for that
-construct (CS-FMT-008, CS-FMT-009, CS-FMT-010, CS-FMT-011, etc.).
+construct (ASCA008, ASCA009, ASCA010, ASCA011, etc.).
 
 ---
 
-### CS-FMT-005 — Blank lines between logical blocks
+### ASCA005 — Blank lines between logical blocks
 
 **Severity:** Warning  
 **Category:** Readability  
@@ -113,7 +113,7 @@ public ResultType Process(FirstType first, SecondType second)
 
 ---
 
-### CS-FMT-006 — No blank line after opening brace
+### ASCA006 — No blank line after opening brace
 
 **Severity:** Warning  
 **Category:** Formatting  
@@ -138,7 +138,7 @@ public void Method()
 
 ---
 
-### CS-FMT-007 — No blank line before closing brace
+### ASCA007 — No blank line before closing brace
 
 **Severity:** Warning  
 **Category:** Formatting  
@@ -163,7 +163,7 @@ public void Method()
 
 ---
 
-### CS-FMT-008 — Method/constructor declaration — long form
+### ASCA008 — Method/constructor declaration — long form
 
 **Severity:** Error  
 **Category:** Formatting  
@@ -178,7 +178,7 @@ When it does **not** fit, use the following layout:
 1. Keep modifiers, return type, and method name on the first line followed by `(`.
 2. Each parameter on its **own line**, indented **one level** from the method header.
 3. The closing `)` on its **own line** at the same indentation as the method header.
-4. `{` or `=>` on the line after `)` following Allman style or CS-FMT-014.
+4. `{` or `=>` on the line after `)` following Allman style or ASCA014.
 
 ```csharp
 // Short — fits on one line
@@ -221,7 +221,7 @@ public ResultType ArbitraryMethodName(
 
 ---
 
-### CS-FMT-009 — Method/constructor call — long form
+### ASCA009 — Method/constructor call — long form
 
 **Severity:** Error  
 **Category:** Formatting  
@@ -275,7 +275,7 @@ var result = LongMethodName(firstArgument,
 
 ---
 
-### CS-FMT-010 — Method chaining alignment
+### ASCA010 — Method chaining alignment
 
 **Severity:** Error  
 **Category:** Formatting  
@@ -323,7 +323,7 @@ return viewModels.OrderBy(item => item.LoweredAlbumArtist)
 
 ---
 
-### CS-FMT-011 — Conditional expression alignment in `if` / `while`
+### ASCA011 — Conditional expression alignment in `if` / `while`
 
 **Severity:** Error  
 **Category:** Formatting  
@@ -378,7 +378,7 @@ if (
 
 ---
 
-### CS-FMT-012 — Boolean operator placement in multi-line expressions
+### ASCA012 — Boolean operator placement in multi-line expressions
 
 **Severity:** Error  
 **Category:** Formatting  
@@ -404,7 +404,7 @@ bool enabled =
 
 ---
 
-### CS-FMT-013 — String concatenation alignment
+### ASCA013 — String concatenation alignment
 
 **Severity:** Error  
 **Category:** Formatting  
@@ -440,7 +440,7 @@ public override string ToString() =>
 
 ---
 
-### CS-FMT-014 — Expression-bodied member layout
+### ASCA014 — Expression-bodied member layout
 
 **Severity:** Error  
 **Category:** Formatting  
@@ -479,7 +479,7 @@ public IEnumerable<T> Sort(IEnumerable<T> items) => items.OrderBy(x => x.Name).T
 
 ---
 
-### CS-FMT-015 — Lambda expression layout
+### ASCA015 — Lambda expression layout
 
 **Severity:** Error  
 **Category:** Formatting  
@@ -540,7 +540,7 @@ items.Where(x => {
 
 ---
 
-### CS-FMT-016 — Object and collection initializer layout
+### ASCA016 — Object and collection initializer layout
 
 **Severity:** Warning  
 **Category:** Formatting  
@@ -575,7 +575,7 @@ var config = new ProcessOptions { MaxRetries = 3, Timeout = TimeSpan.FromSeconds
 
 ---
 
-### CS-FMT-019 — Single blank line between type members
+### ASCA019 — Single blank line between type members
 
 **Severity:** Warning  
 **Category:** Formatting  
@@ -629,7 +629,7 @@ contiguous (no blank lines) if they represent a cohesive data structure.
 
 ---
 
-### CS-FMT-020 — Two blank lines between top-level type declarations
+### ASCA020 — Two blank lines between top-level type declarations
 
 **Severity:** Warning  
 **Category:** Formatting  
@@ -668,17 +668,17 @@ govern them.
 
 | Construct                     | Rule(s)                          |
 |-------------------------------|----------------------------------|
-| Method/constructor declaration | CS-FMT-008                      |
-| Method/constructor call        | CS-FMT-009                      |
-| LINQ / method chain            | CS-FMT-010                      |
-| `if` / `while` condition       | CS-FMT-011                      |
-| Boolean expression             | CS-FMT-012                      |
-| String concatenation           | CS-FMT-013                      |
-| Expression-bodied member       | CS-FMT-014                      |
-| Lambda                         | CS-FMT-015                      |
-| Object/collection initializer  | CS-FMT-016                      |
-| Line length                    | CS-FMT-001                      |
-| Spacing / blank lines          | CS-FMT-005–CS-FMT-007, CS-FMT-019–CS-FMT-020 |
+| Method/constructor declaration | ASCA008                      |
+| Method/constructor call        | ASCA009                      |
+| LINQ / method chain            | ASCA010                      |
+| `if` / `while` condition       | ASCA011                      |
+| Boolean expression             | ASCA012                      |
+| String concatenation           | ASCA013                      |
+| Expression-bodied member       | ASCA014                      |
+| Lambda                         | ASCA015                      |
+| Object/collection initializer  | ASCA016                      |
+| Line length                    | ASCA001                      |
+| Spacing / blank lines          | ASCA005–ASCA007, ASCA019–ASCA020 |
 
 ---
 
@@ -686,24 +686,24 @@ govern them.
 
 ### Diagnostic IDs
 
-Use the prefix `CSHF` (C# Holy-wars Formatting) for all diagnostic descriptors, e.g.:
+Use the prefix `ASCA` for all diagnostic descriptors, e.g.:
 
 ```
-CSHF001  CS-FMT-001  Line length limit
-CSHF005  CS-FMT-005  Blank lines between logical blocks
-CSHF006  CS-FMT-006  No blank line after opening brace
-CSHF007  CS-FMT-007  No blank line before closing brace
-CSHF008  CS-FMT-008  Method/constructor declaration — long form
-CSHF009  CS-FMT-009  Method/constructor call — long form
-CSHF010  CS-FMT-010  Method chaining alignment
-CSHF011  CS-FMT-011  Conditional expression alignment
-CSHF012  CS-FMT-012  Boolean operator placement
-CSHF013  CS-FMT-013  String concatenation alignment
-CSHF014  CS-FMT-014  Expression-bodied member layout
-CSHF015  CS-FMT-015  Lambda expression layout
-CSHF016  CS-FMT-016  Object and collection initializer layout
-CSHF019  CS-FMT-019  Single blank line between type members
-CSHF020  CS-FMT-020  Two blank lines between top-level types
+ASCA001  Line length limit
+ASCA005  Blank lines between logical blocks
+ASCA006  No blank line after opening brace
+ASCA007  No blank line before closing brace
+ASCA008  Method/constructor declaration — long form
+ASCA009  Method/constructor call — long form
+ASCA010  Method chaining alignment
+ASCA011  Conditional expression alignment
+ASCA012  Boolean operator placement
+ASCA013  String concatenation alignment
+ASCA014  Expression-bodied member layout
+ASCA015  Lambda expression layout
+ASCA016  Object and collection initializer layout
+ASCA019  Single blank line between type members
+ASCA020  Two blank lines between top-level types
 ```
 
 ### Code Fix Providers
