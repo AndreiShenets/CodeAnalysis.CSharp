@@ -32,9 +32,6 @@ These priorities are implemented by triggering the brain's *Visual Thinking* mec
 | ID           | Title                                        | Severity |
 |--------------|----------------------------------------------|----------|
 | CS-FMT-001   | Line length limit                            | Warning  |
-| CS-FMT-002   | Indentation unit                             | Error    |
-| CS-FMT-003   | Required braces for block statements         | Error    |
-| CS-FMT-004   | Opening brace placement                      | Error    |
 | CS-FMT-005   | Blank lines between logical blocks           | Warning  |
 | CS-FMT-006   | No blank line after opening brace            | Warning  |
 | CS-FMT-007   | No blank line before closing brace           | Warning  |
@@ -47,8 +44,6 @@ These priorities are implemented by triggering the brain's *Visual Thinking* mec
 | CS-FMT-014   | Expression-bodied member layout              | Error    |
 | CS-FMT-015   | Lambda expression layout                     | Error    |
 | CS-FMT-016   | Object and collection initializer layout     | Warning  |
-| CS-FMT-017   | Constant naming — SCREAMING_SNAKE_CASE       | Error    |
-| CS-FMT-018   | No trailing whitespace                       | Error    |
 | CS-FMT-019   | Single blank line between type members       | Warning  |
 | CS-FMT-020   | Two blank lines between top-level types      | Warning  |
 
@@ -67,123 +62,6 @@ Lines must not exceed **120 characters**.
 Long lines hide important content off-screen, force horizontal scrolling, and prevent two-panel
 side-by-side editing. When a line exceeds the limit, apply the applicable layout rule for that
 construct (CS-FMT-008, CS-FMT-009, CS-FMT-010, CS-FMT-011, etc.).
-
----
-
-### CS-FMT-002 — Indentation unit
-
-**Severity:** Error  
-**Category:** Formatting  
-**Applies to:** Every indented line
-
-Each indentation level must use **4 spaces**. Tabs are not permitted.
-
-4 spaces are narrow enough to avoid excessive nesting width and wide enough to be clearly
-distinguishable from 2-space indentation.
-
-```csharp
-// Correct
-public void Method()
-{
-    if (condition)
-    {
-        DoSomething();
-    }
-}
-
-// Incorrect — tabs
-public void Method()
-{
-	if (condition)
-	{
-		DoSomething();
-	}
-}
-
-// Incorrect — 2 spaces
-public void Method()
-{
-  if (condition)
-  {
-    DoSomething();
-  }
-}
-```
-
----
-
-### CS-FMT-003 — Required braces for block statements
-
-**Severity:** Error  
-**Category:** Formatting / Safety  
-**Applies to:** `if`, `else`, `for`, `foreach`, `while`, `do`, `using`, `lock`, `fixed`
-
-All block statements **must** use explicit braces even when the body is a single statement.
-Omitting braces is fragile: adding a second statement to the body silently changes program
-behaviour if the developer forgets to add braces.
-
-```csharp
-// Correct
-if (condition)
-{
-    DoSomething();
-}
-
-// Incorrect
-if (condition)
-    DoSomething();
-```
-
-Single-expression `if` used as an early-return guard is still subject to this rule:
-
-```csharp
-// Correct
-if (!condition)
-{
-    return;
-}
-
-// Incorrect
-if (!condition) return;
-```
-
----
-
-### CS-FMT-004 — Opening brace placement (Allman style)
-
-**Severity:** Error  
-**Category:** Formatting  
-**Applies to:** All brace-delimited blocks — types, methods, properties, indexers, `if`, loops,
-`switch`, `try/catch/finally`, object initializers when in multi-line form
-
-The opening brace must be on its **own line** at the same indentation level as its owning
-statement. This creates consistent vertical alignment of block boundaries.
-
-```csharp
-// Correct
-public class MyClass
-{
-    public void Method()
-    {
-        if (condition)
-        {
-            DoSomething();
-        }
-    }
-}
-
-// Incorrect — K&R style
-public class MyClass {
-    public void Method() {
-        if (condition) {
-            DoSomething();
-        }
-    }
-}
-```
-
-**Exception:** Object / collection initializers whose entire content fits on a **single line** may
-keep the opening brace on the same line (see CS-FMT-016).
 
 ---
 
@@ -300,7 +178,7 @@ When it does **not** fit, use the following layout:
 1. Keep modifiers, return type, and method name on the first line followed by `(`.
 2. Each parameter on its **own line**, indented **one level** from the method header.
 3. The closing `)` on its **own line** at the same indentation as the method header.
-4. `{` or `=>` on the line after `)` following rule CS-FMT-004 or CS-FMT-014.
+4. `{` or `=>` on the line after `)` following Allman style or CS-FMT-014.
 
 ```csharp
 // Short — fits on one line
@@ -677,7 +555,7 @@ var list = new List<int> { 1, 2, 3 };
 
 When it does **not** fit:
 
-1. `{` on its own line at the same indentation as `new` (Allman, CS-FMT-004).
+1. `{` on its own line at the same indentation as `new` (Allman style).
 2. Each property/element on its **own line**, indented one level.
 3. A **trailing comma** after the last element is allowed and recommended.
 4. `}` on its own line at the same indentation as `{`.
@@ -694,46 +572,6 @@ var config = new ProcessOptions
 // Incorrect — all on one line when exceeds 120 characters
 var config = new ProcessOptions { MaxRetries = 3, Timeout = TimeSpan.FromSeconds(30), EnableLogging = true, ExtraLongProperty = "value" };
 ```
-
----
-
-### CS-FMT-017 — Constant naming: SCREAMING_SNAKE_CASE
-
-**Severity:** Error  
-**Category:** Naming  
-**Applies to:** `const` fields, `const` local variables, `static readonly` fields used as
-physical/semantic constants
-
-Constants must use **SCREAMING_SNAKE_CASE** (all uppercase, words separated by underscores).
-This makes constants visually distinct and triggers *Size-based* Visual Thinking, signalling to
-the reader that the value is a named invariant.
-
-```csharp
-// Correct
-public const string SOME_SHOUTY_CONSTANT = "value";
-private const int MAX_RETRY_COUNT = 3;
-private static readonly TimeSpan DEFAULT_TIMEOUT = TimeSpan.FromSeconds(30);
-
-// Incorrect
-public const string SomeShoutedConstant = "value";
-public const string someShoutedConstant = "value";
-private const int maxRetryCount = 3;
-```
-
-**Note:** `static readonly` fields that represent mutable objects (e.g., `new List<T>()`) and are
-not intended as semantic constants are exempt; they follow standard `PascalCase` field naming.
-
----
-
-### CS-FMT-018 — No trailing whitespace
-
-**Severity:** Error  
-**Category:** Formatting  
-**Applies to:** Every line in every C# source file
-
-Lines must not contain trailing whitespace characters (spaces or tabs) after the last
-non-whitespace character.  
-Blank separator lines must be fully empty (zero characters before the newline).
 
 ---
 
@@ -839,10 +677,8 @@ govern them.
 | Expression-bodied member       | CS-FMT-014                      |
 | Lambda                         | CS-FMT-015                      |
 | Object/collection initializer  | CS-FMT-016                      |
-| `const` / `static readonly`   | CS-FMT-017                      |
-| All multi-line constructs      | CS-FMT-001, CS-FMT-002           |
-| All braced blocks              | CS-FMT-003, CS-FMT-004           |
-| Spacing / blank lines          | CS-FMT-005–CS-FMT-007, CS-FMT-018–CS-FMT-020 |
+| Line length                    | CS-FMT-001                      |
+| Spacing / blank lines          | CS-FMT-005–CS-FMT-007, CS-FMT-019–CS-FMT-020 |
 
 ---
 
@@ -854,8 +690,19 @@ Use the prefix `CSHF` (C# Holy-wars Formatting) for all diagnostic descriptors, 
 
 ```
 CSHF001  CS-FMT-001  Line length limit
-CSHF002  CS-FMT-002  Indentation unit
-...
+CSHF005  CS-FMT-005  Blank lines between logical blocks
+CSHF006  CS-FMT-006  No blank line after opening brace
+CSHF007  CS-FMT-007  No blank line before closing brace
+CSHF008  CS-FMT-008  Method/constructor declaration — long form
+CSHF009  CS-FMT-009  Method/constructor call — long form
+CSHF010  CS-FMT-010  Method chaining alignment
+CSHF011  CS-FMT-011  Conditional expression alignment
+CSHF012  CS-FMT-012  Boolean operator placement
+CSHF013  CS-FMT-013  String concatenation alignment
+CSHF014  CS-FMT-014  Expression-bodied member layout
+CSHF015  CS-FMT-015  Lambda expression layout
+CSHF016  CS-FMT-016  Object and collection initializer layout
+CSHF019  CS-FMT-019  Single blank line between type members
 CSHF020  CS-FMT-020  Two blank lines between top-level types
 ```
 
@@ -865,23 +712,16 @@ Each `DiagnosticAnalyzer` should be paired with a `CodeFixProvider` that automat
 the offending node according to the rule. Fixes that cannot be applied safely without user review
 must be classified as `FixAllProvider` with scope `Document` or `Solution`.
 
-### Formatter Integration
+### Prerequisite `.editorconfig` settings
 
-Rules that affect whitespace only (CS-FMT-002, CS-FMT-004, CS-FMT-005–CS-FMT-007,
-CS-FMT-018–CS-FMT-020) should additionally be expressed as a Roslyn `ISyntaxFormattingService`
-or via `.editorconfig` where the standard .NET formatter already supports them, to avoid
-duplicate logic.
-
-### Interaction with `.editorconfig`
-
-The following standard `.editorconfig` / `dotnet_diagnostic` settings align with this
-specification and should be pre-configured in the repo:
+The following standard `.editorconfig` settings must be enabled in the repo. They are **not**
+part of this analyzer's scope — they are handled by the standard SDK tooling — but the custom
+rules below assume they are in effect:
 
 ```ini
 [*.cs]
 indent_style = space
 indent_size = 4
-max_line_length = 120
 insert_final_newline = true
 trim_trailing_whitespace = true
 
@@ -892,10 +732,19 @@ csharp_new_line_before_finally = true
 csharp_new_line_before_members_in_object_initializers = true
 csharp_new_line_before_members_in_anonymous_types = true
 csharp_prefer_braces = true:error
+
+# Naming: constants use SCREAMING_SNAKE_CASE
+dotnet_naming_rule.constants_should_be_screaming_snake.symbols = constant_fields
+dotnet_naming_rule.constants_should_be_screaming_snake.style = screaming_snake_case_style
+dotnet_naming_rule.constants_should_be_screaming_snake.severity = error
+dotnet_naming_symbols.constant_fields.applicable_kinds = field,local
+dotnet_naming_symbols.constant_fields.required_modifiers = const
+dotnet_naming_style.screaming_snake_case_style.capitalization = all_upper
+dotnet_naming_style.screaming_snake_case_style.word_separator = _
 ```
 
-Rules **not** covered by the standard formatter (CS-FMT-008 through CS-FMT-016) require custom
-Roslyn analyzer + code fix implementations.
+All rules in this specification require custom Roslyn `DiagnosticAnalyzer` and `CodeFixProvider`
+implementations.
 
 ---
 
