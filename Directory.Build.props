@@ -1,0 +1,28 @@
+<Project>
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <Version>10.0.0.0</Version>
+        <Company>AndreiShenets</Company>
+        <ProductName>AndreiShenets CodeAnalysis C#</ProductName>
+        <Copyright>Copyright AndreiShenets © 2026</Copyright>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Docker)' != 'true'">
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
+        <AnalysisModeStyle>All</AnalysisModeStyle>
+        <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+        <!-- EnableGenerateDocumentationFile relates to the https://github.com/dotnet/aspnetcore/issues/47912 issue -->
+        <NoWarn>$(NoWarn);EnableGenerateDocumentationFile</NoWarn>
+    </PropertyGroup>
+
+    <!-- <Target Name="PreBuild" BeforeTargets="PreBuildEvent" Condition="'$(Configuration)'=='Debug'">
+        <Exec Command="dotnet format whitespace $(ProjectDir)" ContinueOnError="true" />
+        <Exec Command="dotnet format style $(ProjectDir)" ContinueOnError="true" />
+    </Target> -->
+</Project>
