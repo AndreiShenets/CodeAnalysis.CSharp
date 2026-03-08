@@ -1,3 +1,46 @@
-## Links
+---
+applyTo: '**'
+---
+The file provides common instructions and conventions for agents.
 
-* [Repository structure](docs/directory-structure.md)
+## Background
+
+This solution provides a set of an opinionated C# Analyzers and Formatters for Roslyn .NET Platform.
+
+## General instruction
+- Be concise.
+- Follow existing patterns and conventions.
+- Prefer modern C# features that are supported by the target framework.
+- Keep diffs small; reuse code; avoid new layers unless needed.
+- Use conventional names from `## Conventions` section in README.md file if it exists.
+- Avoid dead code, unused usings, and large methods; refactor into smaller, focused methods or types.
+- Use libraries, packages and frameworks already in the solution. No new libraries unless explicit user permission. Ask for permission if needed.
+- Use web search tools to check docs if something is unclear or if you are not sure about the syntax. Always check docs before trying to correct syntax.
+- NEVER update file ending.
+- NEVER update file if only line endings changed.
+- NEVER update file if the only change is to update trailing whitespace.
+- AVOID updating line endings.
+
+## Short solution information
+
+Key paths:
+
+- [Repository Structure](./docs/repository-structure.md)
+- Projects root: `src/`
+- Tests root `tests/`
+
+## .NET/C#
+- Read TFM and C# language version. Check `global.json` and `Directory.Build.*`, `Directory.Packages.props`
+- Don't change TFM, SDK, `<LangVersion>` unless asked.
+- Always create new code with Nullable enabled. If it is not set on the solution level then use `#nullable enable` directive at the top of the file.
+
+## Development workflow
+
+- Always create a new branch for a new feature. Continue in the same branch if it is not `main` or `master`. 
+- Propose to merge to `main` or `master` branch when feature is complete and all tests are passing.
+- Always create and show plan before implementing. Create ToDo list for steps.
+- Ask questions if any requirement is unclear.
+- For implementation use appropriate development skills, if available. Use `OpenSpec FF` skill if available.
+- After implementation build the solution and ensure it builds successfully.
+- After implementation run all tests and ensure they pass.
+- After implementation use validation and QA skills if available to check the implementation.
