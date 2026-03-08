@@ -1,0 +1,7 @@
+schema: spec-driven
+
+# Project context
+# Add your tech stack, conventions, style guides, domain knowledge, etc.
+context: |
+  This solution provides a set of an opinionated C# Analyzers and Formatters for Roslyn .NET Platform.
+  Tech stack: C#, .NET, Roslyn Analyzers, Source Generators, Code Fixes.
