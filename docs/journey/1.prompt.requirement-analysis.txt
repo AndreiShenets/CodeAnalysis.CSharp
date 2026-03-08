@@ -1,0 +1,6 @@
+/requirement-analyst We need to analyze initial requirements in @docs\csharp-formatting-specification.md and a list of potential formatting cases from tests in @docs\tests\RCS1271FixStructuralHonestyTests.cs and create a structured specification of an opinioned formatting rules for C# code. The specification should include a clear description of each formatting rule, the rationale behind it, and examples of both compliant and non-compliant code. Additionally, we should identify any edge cases or exceptions to the rules. We need to identify triggers when the formatting rules should be applied and shouldn't be applied. We need to identify potential options for the formatting. We are going to follow `prettier` tool philosophy for having minimal amount of options.
+
+Final goal is to implement a single Nuget Package that contains Roslyn analyzers and code fixers for C#. The package should bring analyzers to highlight code that violates the formatting rules and code fixers to automatically format the code according to the specified rules.
+The specification should be ready to be consumed by a solution architect to prepare a design and step-by-step plan for the implementation using TDD approach.
+
+Search the Internet if required. Ask questions.
