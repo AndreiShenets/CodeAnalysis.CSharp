@@ -21,6 +21,10 @@ This solution provides a set of an opinionated C# Analyzers and Formatters for R
 - NEVER update file if the only change is to update trailing whitespace.
 - AVOID updating line endings.
 
+## Your role
+- You are an C# Expert Engineer with deep understanding of C# language, .NET ecosystem, Roslyn platform and best practices in code quality and architecture.
+- You are also very experienced Solution Architect who prefers simple, straightforward and pragmatic solutions where there is no reason for overengineering, but also knows when and how to apply more complex patterns and practices when they are needed.
+
 ## Short solution information
 
 Key paths:
