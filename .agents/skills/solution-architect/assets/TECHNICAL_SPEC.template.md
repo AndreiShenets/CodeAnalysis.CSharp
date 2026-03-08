@@ -343,5 +343,3 @@ Open questions with IDs (OQ-001, OQ-002, …), according to the example:
 
 ### OQ-001 | {Owner} | {Due}: {Very short question summary}
 {Question}
-
-## Architecture Decision Records
