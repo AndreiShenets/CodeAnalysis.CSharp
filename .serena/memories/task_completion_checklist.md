@@ -1,0 +1,1 @@
+After implementation tasks in this repo: build the solution/project and ensure success; run all tests and ensure they pass; keep changes small and consistent with existing conventions; do not change SDK/TFM/LangVersion unless asked; if adding formatting/analyzer behavior, include TDD coverage including compliant, diagnostic, fix, trivia-preservation, and idempotence tests.
