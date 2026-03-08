@@ -203,7 +203,6 @@ Future-scope behavior should be represented as pending or skipped tests rather t
 **Mitigation:** Track discoveries as ADR or backlog items and avoid silent behavior.
 
 ## Non-Functional Requirements / Architecture Characteristics
-Non-functional requirements with IDs (NFR-001, NFR-002, ...) according to the example:
 
 ### NFR-001 | Determinism: Stable second-pass output
 **Details:** Formatting the same document twice with the same options must produce byte-identical output.  
@@ -251,7 +250,6 @@ Non-functional requirements with IDs (NFR-001, NFR-002, ...) according to the ex
 **Measurement:** Test inventory tracking per rule.
 
 ## Architecture Drivers / ASRs
-Architecture-significant requirements, with IDs (ASR-001, ASR-002, ...) and priority (1 - Critical, 2 - High, 3 - Medium, 4 - Low), according to the example:
 
 ### ASR-001 | 1: Deterministic canonical formatting engine
 **Details:** The formatter must always derive the same canonical shape from the same syntax and options.  
@@ -282,7 +280,6 @@ Architecture-significant requirements, with IDs (ASR-001, ASR-002, ...) and prio
 **Rationale:** Avoids unnecessary operational complexity and custom tooling.
 
 ## Alternatives, Decisions and Trade-off Analysis
-Considered and Rejected, rationale, pros and cons, with IDs (ADR-001, ADR-002, ...) according to the example:
 
 ### ADR-001: Single production project and single package
 **Context:** The repository already uses one [src/](../../src/) project and one [tests/](../../tests/) project, and the requirements call for a single distributable package.
@@ -796,6 +793,7 @@ Risks with IDs (R-001, R-002, ...), Likelihood (No, Low, Medium, High) and Impac
 **Mitigation:** Treat discovered discrepancies as explicit change requests rather than informal overrides.
 
 ## Open Questions
+Open questions with IDs (OQ-001, OQ-002, ...), according to the example:
 
 ### OQ-001 | Product owner | Before M5: Which future-scope syntax family becomes Phase 2 after MVP
 Which future-scope constructs should be prioritized first after the expanded MVP: directives/documentation trivia handling, leading `=>` layouts, leading `=` layouts, or broader interpolation layout rules?
