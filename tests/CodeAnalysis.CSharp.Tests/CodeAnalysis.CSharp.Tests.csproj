@@ -4,7 +4,6 @@
         <OutputType>Exe</OutputType>
         <IsTestProject>True</IsTestProject>
         <IsPackable>False</IsPackable>
-        <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
     </PropertyGroup>
 
     <ItemGroup>
@@ -14,8 +13,8 @@
         <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
         <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
         <PackageReference Include="NSubstitute" />
-        <PackageReference Include="xunit.v3.mtp-v2" />
-        <PackageReference Include="xunit.v3.runner.msbuild" />
+        <PackageReference Include="TUnit" />
+        <PackageReference Include="Verify.TUnit" />
     </ItemGroup>
 
     <ItemGroup>
