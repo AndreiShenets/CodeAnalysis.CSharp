@@ -524,7 +524,7 @@ dotnet_diagnostic.IDE0065.severity = warning
 
 # Use switch expression
 # ? Unification, Readability
-dotnet_diagnostic.IDE0066.severity = warning
+dotnet_diagnostic.IDE0066.severity = suggestion
 # Options
 #   csharp_style_prefer_switch_expression=true
 

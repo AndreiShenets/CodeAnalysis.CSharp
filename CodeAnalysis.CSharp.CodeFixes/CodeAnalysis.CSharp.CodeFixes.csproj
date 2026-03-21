@@ -10,4 +10,8 @@
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp"/>
     </ItemGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\src\CodeAnalysis.CSharp.Analyzers\CodeAnalysis.CSharp.Analyzers.csproj" />
+    </ItemGroup>
+
 </Project>
