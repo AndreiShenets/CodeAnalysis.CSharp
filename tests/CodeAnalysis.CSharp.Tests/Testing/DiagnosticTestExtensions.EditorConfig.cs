@@ -1,13 +1,13 @@
 using System;
 using System.Linq;
-using CodeAnalysis.CSharp.Configuration;
+using AndreiShenets.CodeAnalysis.CSharp.Analyzers.Configuration;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Testing;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.CodeAnalysis.Text;
 
-namespace CodeAnalysis.CSharp.Tests.Testing;
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 // False positive IDE0051: The field is used in the string interpolation in the extension blocks
 #pragma warning disable IDE0051

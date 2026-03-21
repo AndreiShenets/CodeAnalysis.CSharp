@@ -1,9 +1,9 @@
 ﻿using System.Threading;
-using CodeAnalysis.CSharp.Configuration;
+using AndreiShenets.CodeAnalysis.CSharp.Analyzers.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace CodeAnalysis.CSharp;
+namespace AndreiShenets.CodeAnalysis.CSharp.Analyzers;
 
 public static class StructuralHonesty
 {

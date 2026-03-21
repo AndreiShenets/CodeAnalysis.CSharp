@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis.Text;
 
-namespace CodeAnalysis.CSharp.Tests.Testing;
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 public sealed class DiagnosticMarkupParserTests
 {

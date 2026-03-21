@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 
-namespace CodeAnalysis.CSharp.Tests.Testing;
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 internal sealed record DiagnosticMarkerOptions
 {

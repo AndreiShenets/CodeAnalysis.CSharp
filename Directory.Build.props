@@ -6,6 +6,11 @@
     </PropertyGroup>
 
     <PropertyGroup>
+        <AssemblyName>AndreiShenets.$(MSBuildProjectName)</AssemblyName>
+        <RootNamespace>AndreiShenets.$(MSBuildProjectName)</RootNamespace>
+    </PropertyGroup>
+
+    <PropertyGroup>
         <Version>10.0.0.0</Version>
         <Company>AndreiShenets</Company>
         <ProductName>AndreiShenets CodeAnalysis C#</ProductName>

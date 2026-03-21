@@ -1,4 +1,4 @@
-﻿namespace CodeAnalysis.CSharp.Tests;
+﻿namespace AndreiShenets.CodeAnalysis.CSharp.Tests;
 
 public class StructuralHonestyTests
 {

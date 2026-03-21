@@ -1,10 +1,11 @@
 using System.Linq;
 using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.Analyzers;
 using Microsoft.CodeAnalysis.CSharp.Testing;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.CodeAnalysis.Text;
 
-namespace CodeAnalysis.CSharp.Tests.Testing;
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 public sealed class DiagnosticTestExtensionsTests
 {

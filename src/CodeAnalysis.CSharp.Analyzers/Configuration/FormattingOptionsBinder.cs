@@ -2,7 +2,7 @@
 using System.Globalization;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace CodeAnalysis.CSharp.Configuration;
+namespace AndreiShenets.CodeAnalysis.CSharp.Analyzers.Configuration;
 
 public static class FormattingOptionsBinder
 {
