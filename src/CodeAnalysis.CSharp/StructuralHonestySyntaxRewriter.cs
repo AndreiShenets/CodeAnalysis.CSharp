@@ -1,9 +1,9 @@
 ﻿using System.Threading;
-using AndreiShenets.CodeAnalysis.CSharp.Analyzers.Configuration;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
-namespace AndreiShenets.CodeAnalysis.CSharp.Analyzers;
+namespace AndreiShenets.CodeAnalysis.CSharp;
 
 public sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 {

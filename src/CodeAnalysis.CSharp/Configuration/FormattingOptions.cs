@@ -1,4 +1,4 @@
-﻿namespace AndreiShenets.CodeAnalysis.CSharp.Analyzers.Configuration;
+﻿namespace AndreiShenets.CodeAnalysis.CSharp.Configuration;
 
 public sealed record FormattingOptions
 {

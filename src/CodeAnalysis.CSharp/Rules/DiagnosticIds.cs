@@ -1,4 +1,4 @@
-﻿namespace AndreiShenets.CodeAnalysis.CSharp.Analyzers.Rules;
+﻿namespace AndreiShenets.CodeAnalysis.CSharp.Rules;
 
 public static class DiagnosticIds
 {

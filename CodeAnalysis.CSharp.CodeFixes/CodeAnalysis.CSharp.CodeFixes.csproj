@@ -11,7 +11,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\src\CodeAnalysis.CSharp.Analyzers\CodeAnalysis.CSharp.Analyzers.csproj" />
+      <ProjectReference Include="..\src\CodeAnalysis.CSharp\CodeAnalysis.CSharp.csproj" />
     </ItemGroup>
 
 </Project>

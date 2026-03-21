@@ -1,13 +1,13 @@
 ﻿using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
-using AndreiShenets.CodeAnalysis.CSharp.Analyzers.Rules;
+using AndreiShenets.CodeAnalysis.CSharp.Rules;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
-namespace AndreiShenets.CodeAnalysis.CSharp.Analyzers;
+namespace AndreiShenets.CodeAnalysis.CSharp;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class StructurallyHonestLayoutDiagnosticAnalyzer : DiagnosticAnalyzer

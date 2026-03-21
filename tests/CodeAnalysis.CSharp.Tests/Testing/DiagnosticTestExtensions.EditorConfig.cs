@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
-using AndreiShenets.CodeAnalysis.CSharp.Analyzers.Configuration;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Testing;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.CodeAnalysis.Text;
+using FormattingOptions = AndreiShenets.CodeAnalysis.CSharp.Configuration.FormattingOptions;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using Microsoft.CodeAnalysis;
 
-namespace AndreiShenets.CodeAnalysis.CSharp.Analyzers.Rules;
+namespace AndreiShenets.CodeAnalysis.CSharp.Rules;
 
 public static class DiagnosticRules
 {
