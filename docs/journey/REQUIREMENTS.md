@@ -51,8 +51,8 @@ metadata:
 **Evidence:** Maintainer kept `FR-010` and `FR-011` unchanged.
 
 ### FR-008 | Must Have: Minimal MVP configuration surface
-**Details:** MVP shall support `max_line_length` with default `120`, honor `.editorconfig` `indent_style`, `indent_size`, and line-ending settings, default to `space` and indent size `4` when absent, infer line endings when needed, and exclude both preserve-input formatting mode and relaxed compatibility mode from MVP.  
-**Evidence:** Maintainer kept `FR-014` through `FR-019`, with `FR-019` still out of MVP scope.
+**Details:** MVP shall support `max_line_length` with default `120`, honor `.editorconfig` `indent_style`, `indent_size`, and explicit line-ending settings, default to `space` and indent size `4` when absent, and exclude both preserve-input formatting mode and relaxed compatibility mode from MVP.  
+**Evidence:** Maintainer kept `FR-014` through `FR-019`, with line-ending scope narrowed to explicit `.editorconfig` settings and `FR-019` still out of MVP scope.
 
 ### FR-009 | Must Have: Supported syntax families under `ASCA0001`
 **Details:** MVP coverage shall be expressed as supported syntax families under `ASCA0001`, including line-length-driven expansion, declarations, invocation-like forms, chains, conditional and boolean expressions, string concatenation, expression-bodied members, lambdas, anonymous methods, initializers, and value-anchor layouts.  

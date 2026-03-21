@@ -5,8 +5,8 @@ The formatter requirements already treat line endings as part of the supported M
 ## What Changes
 
 - Add a focused capability for structural-honesty test configuration coverage of `end_of_line` values.
-- Define expected behavior for explicit `lf` and `crlf` settings and for inferred line endings when the option is absent.
-- Establish that the first structural-honesty syntax-family slice must be able to reuse this coverage model.
+- Define expected behavior for explicit `lf` and `crlf` settings.
+- Establish that structural-honesty syntax-family slices should reuse the explicit line-ending coverage model.
 - Use `/mnt/s/Projects/CodeAnalysis.CSharp-main` as a reference source for implementation examples while keeping this repository's requirements and conventions authoritative.
 
 ## Capabilities

@@ -11,9 +11,9 @@ The test infrastructure SHALL allow structural-honesty analyzer and code-fix tes
 - **WHEN** a structural-honesty test sets `end_of_line = crlf`
 - **THEN** the test infrastructure SHALL pass that option through analyzer config and allow assertions against CRLF output
 
-### Requirement: Structural-honesty tests cover inferred line endings
-The structural-honesty test model SHALL support scenarios where line endings are inferred from the document when no explicit `end_of_line` option is supplied.
+### Requirement: Structural-honesty slices reuse explicit line-ending coverage
+Structural-honesty syntax-family tests SHALL reuse the explicit `lf` and `crlf` coverage pattern introduced by the shared test helper when line endings materially affect expected output.
 
-#### Scenario: Inferred line ending from input text
-- **WHEN** a structural-honesty test omits the `end_of_line` option and provides input text with an existing line-ending style
-- **THEN** the test suite SHALL be able to verify that the formatter preserves or infers that line-ending style according to the approved behavior
+#### Scenario: Future syntax-family test needs line-ending-sensitive output coverage
+- **WHEN** a structural-honesty syntax-family slice adds configuration-sensitive output assertions
+- **THEN** it SHALL cover relevant explicit `end_of_line = lf` and `end_of_line = crlf` cases through the shared test-helper pattern

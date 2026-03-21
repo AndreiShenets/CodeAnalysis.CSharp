@@ -41,6 +41,14 @@ public static partial class DiagnosticTestExtensions
             SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.IndentSizeOptionName, indentSize.ToString());
             return test;
         }
+
+        public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> WithEndOfLine(string endOfLine)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(endOfLine);
+
+            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.EndOfLineOptionName, endOfLine);
+            return test;
+        }
     }
 
     extension<TAnalyzer, TFix>(CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> test)
@@ -68,6 +76,14 @@ public static partial class DiagnosticTestExtensions
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(indentSize);
 
             SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.IndentSizeOptionName, indentSize.ToString());
+            return test;
+        }
+
+        public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithEndOfLine(string endOfLine)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(endOfLine);
+
+            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.EndOfLineOptionName, endOfLine);
             return test;
         }
     }

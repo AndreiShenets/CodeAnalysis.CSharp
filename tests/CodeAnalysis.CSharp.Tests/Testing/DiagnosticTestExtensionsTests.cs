@@ -51,4 +51,47 @@ public sealed class DiagnosticTestExtensionsTests
                 """.ReplaceLineEndings("\n")
             );
     }
+
+    [Test]
+    public async Task Analyzer_test_can_override_end_of_line_with_lf()
+    {
+        CSharpAnalyzerTest<StructurallyHonestLayoutDiagnosticAnalyzer, DefaultVerifier> test = new();
+
+        test.WithEndOfLine("lf");
+
+        (string fileName, SourceText content) = test.TestState.AnalyzerConfigFiles.Single();
+
+        await Assert.That(fileName).IsEqualTo("/0/.editorconfig");
+        await Assert
+            .That(content.ToString().ReplaceLineEndings("\n"))
+            .IsEqualTo(
+                """
+                root = true
+                [*.cs]
+                end_of_line = lf
+                """.ReplaceLineEndings("\n")
+            );
+    }
+
+    [Test]
+    public async Task Code_fix_test_can_override_end_of_line_with_crlf()
+    {
+        CSharpCodeFixTest<StructurallyHonestLayoutDiagnosticAnalyzer, EmptyCodeFixProvider, DefaultVerifier> test = new();
+
+        test.WithEndOfLine("crlf");
+
+        (string fileName, SourceText content) = test.TestState.AnalyzerConfigFiles.Single();
+
+        await Assert.That(fileName).IsEqualTo("/0/.editorconfig");
+        await Assert
+            .That(content.ToString().ReplaceLineEndings("\n"))
+            .IsEqualTo(
+                """
+                root = true
+                [*.cs]
+                end_of_line = crlf
+                """.ReplaceLineEndings("\n")
+            );
+    }
+
 }
