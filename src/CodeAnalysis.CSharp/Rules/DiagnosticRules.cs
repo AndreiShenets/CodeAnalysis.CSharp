@@ -1,4 +1,6 @@
-﻿using Microsoft.CodeAnalysis;
+﻿using System.Collections.Frozen;
+using System.Collections.Generic;
+using Microsoft.CodeAnalysis;
 
 namespace CodeAnalysis.CSharp.Rules;
 
@@ -15,4 +17,12 @@ public static class DiagnosticRules
             description: null,
             DiagnosticIds.Asca0001StructuralHonesty
         );
+
+    public static IReadOnlyList<DiagnosticDescriptor> All { get; } =
+        [
+            StructurallyHonestLayout
+        ];
+
+    public static IReadOnlyDictionary<string, DiagnosticDescriptor> ById { get; } =
+        All.ToFrozenDictionary(static rule => rule.Id);
 }

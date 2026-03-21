@@ -1,3 +1,8 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
@@ -7,38 +12,64 @@ using Microsoft.CodeAnalysis.Testing;
 
 namespace CodeAnalysis.CSharp.Tests.Testing;
 
+// False positive IDE0051: The field is used in the string interpolation in the extension blocks
+#pragma warning disable IDE0051
 public static class DiagnosticTestExtensions
 {
-    // False positive IDE0051: The field is used in the string interpolation in the extension blocks
-#pragma warning disable IDE0051
     private const string AdditionalFilePrefix = "/0/AdditionalFile";
-#pragma warning restore IDE0051
 
     extension<TAnalyzer>(TAnalyzer)
         where TAnalyzer : DiagnosticAnalyzer, new()
     {
-        public static Task Verify(string code)
-            => new CSharpAnalyzerTest<TAnalyzer, DefaultVerifier>()
-                .WithCode(code)
-                .RunAsync();
+        public static Task VerifyAsync(string code, CancellationToken cancellationToken = default)
+        {
+            (string source, IEnumerable<DiagnosticResult> expectedDiagnosticResults) = GetExpectedDiagnostics<TAnalyzer>(code);
 
-        public static CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> Test()
-            => new();
+            CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> test = new();
+
+            test.TestCode = source;
+            test.ExpectedDiagnostics.AddRange(expectedDiagnosticResults);
+
+            return test.RunAsync(cancellationToken);
+        }
 
         public static CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithFix<TFix>()
             where TFix : CodeFixProvider, new()
             => new();
+
+        private static (string Source, IEnumerable<DiagnosticResult> ExpectedDiagnostics) GetExpectedDiagnostics(string code)
+        {
+            ParsedDiagnosticMarkup markup = DiagnosticMarkupParser.Parse(code);
+
+            TAnalyzer analyzer = new();
+            ImmutableDictionary<string, DiagnosticDescriptor> supportedDiagnostics =
+                analyzer.SupportedDiagnostics.ToImmutableDictionary(
+                    static descriptor => descriptor.Id,
+                    StringComparer.Ordinal
+                );
+
+            IEnumerable<DiagnosticResult> expectedDiagnosticResults =
+                markup.Diagnostics.Select(
+                    d =>
+                    {
+                        DiagnosticDescriptor descriptor =
+                            d.DiagnosticId switch
+                            {
+                                null => analyzer.SupportedDiagnostics.First(),
+                                _ => supportedDiagnostics[d.DiagnosticId]
+                            };
+
+                        return new DiagnosticResult(descriptor).WithSpan(d.LineSpan);
+                    }
+                );
+
+            return (markup.Source, expectedDiagnosticResults);
+        }
     }
 
     extension<TAnalyzer>(CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> test)
         where TAnalyzer : DiagnosticAnalyzer, new()
     {
-        public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> WithCode(string code)
-        {
-            test.TestCode = code;
-            return test;
-        }
-
         public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> WithOutputKind(OutputKind outputKind)
         {
             test.TestState.OutputKind = outputKind;
@@ -48,9 +79,9 @@ public static class DiagnosticTestExtensions
         public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> AsConsoleApplication()
             => test.WithOutputKind(OutputKind.ConsoleApplication);
 
-        public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> AddAdditionalFile(string content)
+        public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> WithAdditionalFile(string content)
         {
-            test.TestState.AdditionalFiles.Add(($"{AdditionalFilePrefix}{test.TestState.AdditionalFiles.Count}.txt", content));
+            test.AddAdditionalFile($"{AdditionalFilePrefix}{test.TestState.AdditionalFiles.Count}.txt", content);
             return test;
         }
 
@@ -64,7 +95,7 @@ public static class DiagnosticTestExtensions
         {
             foreach (string content in contents)
             {
-                test.AddAdditionalFile(content);
+                test.WithAdditionalFile(content);
             }
 
             return test;
@@ -79,50 +110,36 @@ public static class DiagnosticTestExtensions
 
             return test;
         }
-
-        public Task VerifyDiagnostic(string code)
-            => test.WithCode(code).RunAsync();
-
-        public Task VerifyDiagnostic(string code, DiagnosticResult expectedDiagnostic)
-            => test.VerifyDiagnostic(code, [expectedDiagnostic]);
-
-        public Task VerifyDiagnostic(string code, params DiagnosticResult[] expectedDiagnostics)
-        {
-            test.WithCode(code);
-            test.ExpectedDiagnostics.AddRange(expectedDiagnostics);
-            return test.RunAsync();
-        }
     }
 
     extension<TAnalyzer, TFix>(CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> test)
         where TAnalyzer : DiagnosticAnalyzer, new()
         where TFix : CodeFixProvider, new()
     {
-        public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithCode(string code)
+        public Task VerifyAsync(string code, string fixedCode, CancellationToken cancellationToken = default)
         {
-            test.TestCode = code;
-            return test;
+            (string source, IEnumerable<DiagnosticResult> expectedDiagnosticResults) = GetExpectedDiagnostics<TAnalyzer>(code);
+
+            test.TestCode = source;
+            test.FixedCode = fixedCode;
+            test.ExpectedDiagnostics.AddRange(expectedDiagnosticResults);
+
+            return test.RunAsync(cancellationToken);
         }
 
-        public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithFixedCode(string fixedCode)
-        {
-            test.FixedCode = fixedCode;
-            return test;
-        }
 
         public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithOutputKind(OutputKind outputKind)
         {
             test.TestState.OutputKind = outputKind;
-            test.FixedState.OutputKind = outputKind;
             return test;
         }
 
         public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> AsConsoleApplication()
             => test.WithOutputKind(OutputKind.ConsoleApplication);
 
-        public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> AddAdditionalFile(string content)
+        public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithAdditionalFile(string content)
         {
-            test.TestState.AdditionalFiles.Add(($"{AdditionalFilePrefix}{test.TestState.AdditionalFiles.Count}.txt", content));
+            test.AddAdditionalFile($"{AdditionalFilePrefix}{test.TestState.AdditionalFiles.Count}.txt", content);
             return test;
         }
 
@@ -136,13 +153,15 @@ public static class DiagnosticTestExtensions
         {
             foreach (string content in contents)
             {
-                test.AddAdditionalFile(content);
+                test.WithAdditionalFile(content);
             }
 
             return test;
         }
 
-        public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> AddAdditionalFiles(params (string FileName, string Content)[] files)
+        public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> AddAdditionalFiles(
+            params (string FileName, string Content)[] files
+        )
         {
             foreach ((string fileName, string content) in files)
             {
@@ -151,34 +170,6 @@ public static class DiagnosticTestExtensions
 
             return test;
         }
-
-        public Task VerifyAsync(string code, string fixedCode)
-            => test.VerifyDiagnosticAndFix(code, fixedCode);
-
-        public Task VerifyAsync(string code, string fixedCode, DiagnosticResult expectedDiagnostic)
-            => test.VerifyDiagnosticAndFix(code, fixedCode, [expectedDiagnostic]);
-
-        public Task VerifyAsync(string code, string fixedCode, params DiagnosticResult[] expectedDiagnostics)
-            => test.VerifyDiagnosticAndFix(code, fixedCode, expectedDiagnostics);
-
-        public Task VerifyDiagnosticAndFix(string code, string fixedCode)
-        {
-            test.WithCode(code)
-                .WithFixedCode(fixedCode);
-
-            return test.RunAsync();
-        }
-
-        public Task VerifyDiagnosticAndFix(string code, string fixedCode, DiagnosticResult expectedDiagnostic)
-            => test.VerifyDiagnosticAndFix(code, fixedCode, [expectedDiagnostic]);
-
-        public Task VerifyDiagnosticAndFix(string code, string fixedCode, params DiagnosticResult[] expectedDiagnostics)
-        {
-            test.WithCode(code)
-                .WithFixedCode(fixedCode);
-
-            test.ExpectedDiagnostics.AddRange(expectedDiagnostics);
-            return test.RunAsync();
-        }
     }
 }
+#pragma warning restore IDE0051
