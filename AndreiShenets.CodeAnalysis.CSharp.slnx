@@ -7,7 +7,7 @@
         <File Path="global.json" />
         <File Path="README.md" />
     </Folder>
-    <Project Path="CodeAnalysis.CSharp.CodeFixes/CodeAnalysis.CSharp.CodeFixes.csproj" />
+    <Project Path="src/CodeAnalysis.CSharp.CodeFixes/CodeAnalysis.CSharp.CodeFixes.csproj" />
     <Project Path="src/CodeAnalysis.CSharp/CodeAnalysis.CSharp.csproj" />
     <Project Path="tests/CodeAnalysis.CSharp.Tests/CodeAnalysis.CSharp.Tests.csproj" />
 </Solution>
