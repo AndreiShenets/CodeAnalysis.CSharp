@@ -1,14 +1,16 @@
-﻿using System;
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
+using System.Linq;
+using System.Threading;
 using CodeAnalysis.CSharp.Rules;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
 
 namespace CodeAnalysis.CSharp;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class StructurallyHonestLayoutAnalyzer : DiagnosticAnalyzer
+public sealed class StructurallyHonestLayoutDiagnosticAnalyzer : DiagnosticAnalyzer
 {
     private static readonly ImmutableArray<DiagnosticDescriptor> StaticSupportedDiagnostics =
         [DiagnosticRules.StructurallyHonestLayout];
@@ -70,38 +72,37 @@ public sealed class StructurallyHonestLayoutAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeNode(SyntaxNodeAnalysisContext context)
     {
-        throw new NotImplementedException();
+        CancellationToken cancellationToken = context.CancellationToken;
+        SyntaxNode node = context.Node;
 
-        // CancellationToken cancellationToken = context.CancellationToken;
-        // SyntaxNode node = context.Node;
-        //
-        // AnalyzerConfigOptions configOptions = context.GetConfigOptions();
-        // bool changesRequired = StructuralHonesty.Analyze(node, configOptions, cancellationToken);
-        //
-        // if (!changesRequired)
-        // {
-        //     return;
-        // }
-        //
-        // TextSpan span = node.GetSpan();
-        //
-        // bool absorbingDiagnosticExists =
-        //     node.SyntaxTree.GetDiagnostics()
-        //         .Any(
-        //             d =>
-        //                 d.Id == DiagnosticRules.FixStructuralHonesty.Id
-        //                 && d.Location.SourceSpan.Contains(span)
-        //         );
-        //
-        // if (absorbingDiagnosticExists)
-        // {
-        //     return;
-        // }
-        //
-        // DiagnosticHelpers.ReportDiagnostic(
-        //     context,
-        //     DiagnosticRules.FixStructuralHonesty,
-        //     Location.Create(node.SyntaxTree, span)
-        // );
+        AnalyzerConfigOptions configOptions = context.Options.AnalyzerConfigOptionsProvider.GetOptions(node.SyntaxTree);
+        bool changesRequired = StructuralHonesty.Analyze(node, configOptions, cancellationToken);
+
+        if (!changesRequired)
+        {
+            return;
+        }
+
+        TextSpan span = node.Span;
+
+        bool absorbingDiagnosticExists =
+            node.SyntaxTree.GetDiagnostics()
+                .Any(
+                    d =>
+                        d.Id == DiagnosticRules.StructurallyHonestLayout.Id
+                        && d.Location.SourceSpan.Contains(span)
+                );
+
+        if (absorbingDiagnosticExists)
+        {
+            return;
+        }
+
+        context.ReportDiagnostic(
+            Diagnostic.Create(
+                descriptor: DiagnosticRules.StructurallyHonestLayout,
+                location: node.GetLocation()
+            )
+        );
     }
 }

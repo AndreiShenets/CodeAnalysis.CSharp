@@ -22,7 +22,7 @@ public static partial class DiagnosticTestExtensions
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxLineLength);
 
-            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingContext.MaxLineLengthOptionName, maxLineLength.ToString());
+            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.MaxLineLengthOptionName, maxLineLength.ToString());
             return test;
         }
 
@@ -30,7 +30,7 @@ public static partial class DiagnosticTestExtensions
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(indentStyle);
 
-            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingContext.IndentStyleOptionName, indentStyle);
+            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.IndentStyleOptionName, indentStyle);
             return test;
         }
 
@@ -38,7 +38,7 @@ public static partial class DiagnosticTestExtensions
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(indentSize);
 
-            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingContext.IndentSizeOptionName, indentSize.ToString());
+            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.IndentSizeOptionName, indentSize.ToString());
             return test;
         }
     }
@@ -51,7 +51,7 @@ public static partial class DiagnosticTestExtensions
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxLineLength);
 
-            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingContext.MaxLineLengthOptionName, maxLineLength.ToString());
+            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.MaxLineLengthOptionName, maxLineLength.ToString());
             return test;
         }
 
@@ -59,7 +59,7 @@ public static partial class DiagnosticTestExtensions
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(indentStyle);
 
-            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingContext.IndentStyleOptionName, indentStyle);
+            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.IndentStyleOptionName, indentStyle);
             return test;
         }
 
@@ -67,7 +67,7 @@ public static partial class DiagnosticTestExtensions
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(indentSize);
 
-            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingContext.IndentSizeOptionName, indentSize.ToString());
+            SetFormattingOption(test.TestState.AnalyzerConfigFiles, FormattingOptions.IndentSizeOptionName, indentSize.ToString());
             return test;
         }
     }

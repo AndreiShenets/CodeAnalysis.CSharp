@@ -4,14 +4,14 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace CodeAnalysis.CSharp.Configuration;
 
-public static class FormattingContextBinder
+public static class FormattingOptionsBinder
 {
-    public static FormattingContext Bind(AnalyzerConfigOptions options) =>
+    public static FormattingOptions ToFormattingOptions(this AnalyzerConfigOptions options) =>
         new()
         {
-            MaxLineLength = GetPositiveIntOrDefault(options, FormattingContext.MaxLineLengthOptionName, FormattingContext.DefaultMaxLineLength),
+            MaxLineLength = GetPositiveIntOrDefault(options, FormattingOptions.MaxLineLengthOptionName, FormattingOptions.DefaultMaxLineLength),
             IndentStyle = GetIndentStyleOrDefault(options),
-            IndentSize = GetPositiveIntOrDefault(options, FormattingContext.IndentSizeOptionName, FormattingContext.DefaultIndentSize),
+            IndentSize = GetPositiveIntOrDefault(options, FormattingOptions.IndentSizeOptionName, FormattingOptions.DefaultIndentSize),
             LineEnding = GetLineEnding(options)
         };
 
@@ -29,24 +29,24 @@ public static class FormattingContextBinder
 
     private static IndentStyle GetIndentStyleOrDefault(AnalyzerConfigOptions options)
     {
-        if (!TryGetTrimmedValue(options, FormattingContext.IndentStyleOptionName, out string? value))
+        if (!TryGetTrimmedValue(options, FormattingOptions.IndentStyleOptionName, out string? value))
         {
-            return FormattingContext.DefaultIndentStyle;
+            return FormattingOptions.DefaultIndentStyle;
         }
 
         string normalizedValue = value.ToLowerInvariant();
 
         return normalizedValue switch
         {
-            "space" => FormattingContext.DefaultIndentStyle,
+            "space" => FormattingOptions.DefaultIndentStyle,
             "tab" => IndentStyle.Tab,
-            _ => FormattingContext.DefaultIndentStyle,
+            _ => FormattingOptions.DefaultIndentStyle,
         };
     }
 
     private static string? GetLineEnding(AnalyzerConfigOptions options)
     {
-        if (!TryGetTrimmedValue(options, FormattingContext.EndOfLineOptionName, out string? value))
+        if (!TryGetTrimmedValue(options, FormattingOptions.EndOfLineOptionName, out string? value))
         {
             return null;
         }

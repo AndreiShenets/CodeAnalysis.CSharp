@@ -1,6 +1,6 @@
 ﻿namespace CodeAnalysis.CSharp.Configuration;
 
-public sealed record FormattingContext
+public sealed record FormattingOptions
 {
     public const string MaxLineLengthOptionName = "max_line_length";
     public const string IndentStyleOptionName = "indent_style";

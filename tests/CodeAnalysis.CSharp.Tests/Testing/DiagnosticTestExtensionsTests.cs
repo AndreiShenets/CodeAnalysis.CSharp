@@ -11,7 +11,7 @@ public sealed class DiagnosticTestExtensionsTests
     [Test]
     public async Task Analyzer_test_can_override_formatting_options()
     {
-        CSharpAnalyzerTest<StructurallyHonestLayoutAnalyzer, DefaultVerifier> test = new();
+        CSharpAnalyzerTest<StructurallyHonestLayoutDiagnosticAnalyzer, DefaultVerifier> test = new();
 
         test.WithMaxLineLength(120).WithIndentStyle("tab").WithIndentSize(2);
 
@@ -34,7 +34,7 @@ public sealed class DiagnosticTestExtensionsTests
     [Test]
     public async Task Code_fix_test_updates_existing_formatting_option()
     {
-        CSharpCodeFixTest<StructurallyHonestLayoutAnalyzer, EmptyCodeFixProvider, DefaultVerifier> test = new();
+        CSharpCodeFixTest<StructurallyHonestLayoutDiagnosticAnalyzer, EmptyCodeFixProvider, DefaultVerifier> test = new();
 
         test.WithIndentSize(2).WithIndentSize(8);
 
