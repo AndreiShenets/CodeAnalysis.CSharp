@@ -18,6 +18,7 @@ metadata:
 - Current test foundation in `tests/CodeAnalysis.CSharp.Tests/`
 - Previous `docs/journey/REQUIREMENTS.md` draft
 - Maintainer decisions captured during the requirement review interview
+- `/mnt/s/Projects/roslynator/src/Common/CSharp/Analysis/StructuralHonesty/StructuralHonestySyntaxRewriter.cs` - reference only, not a source to copy verbatim
 
 ## Functional Requirements
 
