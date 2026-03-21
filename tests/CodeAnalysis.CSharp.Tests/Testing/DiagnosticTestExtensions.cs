@@ -11,7 +11,7 @@ public static class DiagnosticTestExtensions
     extension<T>(T)
         where T : DiagnosticAnalyzer, new()
     {
-        public static Task VerifyNoDiagnosticAsync(string code)
+        public static Task VerifyNoDiagnostic(string code)
             => CSharpAnalyzerVerifier<T, DefaultVerifier>.VerifyAnalyzerAsync(code);
 
         public static CSharpCodeFixTest<T, TFix, DefaultVerifier> WithFix<TFix>() where TFix : CodeFixProvider, new()
