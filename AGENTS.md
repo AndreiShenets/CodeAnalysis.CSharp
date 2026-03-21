@@ -42,9 +42,12 @@ Key paths:
 
 - Always create a new branch for a new feature. Continue in the same branch if it is not `main` or `master`. 
 - Propose to merge to `main` or `master` branch when feature is complete and all tests are passing.
-- Always create and show plan before implementing. Create ToDo list for steps.
+- Always create and show plan before implementing. Create ToDo list for each step in the plan.
+  - If a user request contains 2 or more distinct actions include a plan step for each action
+  - Treat numbered lists, bullet lists, comma-separated imperatives as multiple distinct actions.
+  - Do not combine multiple explicit user actions into one ToDo item.
+  - Do not skip ToDo creation for brevity.
 - Ask questions if any requirement is unclear.
-- For implementation use appropriate development skills, if available. Use `OpenSpec FF` skill if available.
 - After implementation build the solution and ensure it builds successfully.
 - After implementation run all tests and ensure they pass.
 - After implementation use validation and QA skills if available to check the implementation.
