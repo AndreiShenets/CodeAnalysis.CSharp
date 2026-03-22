@@ -12,28 +12,35 @@ using Microsoft.CodeAnalysis.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
+public abstract class T<TAnalyzer, TFix>
+    where TAnalyzer : DiagnosticAnalyzer, new()
+    where TFix : CodeFixProvider, new()
+{
+    private T()
+    {
+    }
+}
+
 // False positive IDE0051: The method is used inside extension blocks
 #pragma warning disable IDE0051
-public static partial class DiagnosticTestExtensions
+public static partial class CSharpTestExtensions
 {
     extension<TAnalyzer>(TAnalyzer)
         where TAnalyzer : DiagnosticAnalyzer, new()
     {
+        public static CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> CreateTest() => new();
+
         public static Task VerifyAsync(string code, CancellationToken cancellationToken = default)
         {
             (string source, IEnumerable<DiagnosticResult> expectedDiagnosticResults) = GetExpectedDiagnostics<TAnalyzer>(code);
 
-            CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> test = new();
+            CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> test = CreateTest<TAnalyzer>();
 
             test.TestCode = source;
             test.ExpectedDiagnostics.AddRange(expectedDiagnosticResults);
 
             return test.RunAsync(cancellationToken);
         }
-
-        public static CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithFix<TFix>()
-            where TFix : CodeFixProvider, new()
-            => new();
 
         private static (string Source, IEnumerable<DiagnosticResult> ExpectedDiagnostics) GetExpectedDiagnostics(string code)
         {
@@ -62,6 +69,31 @@ public static partial class DiagnosticTestExtensions
                 );
 
             return (markup.Source, expectedDiagnosticResults);
+        }
+    }
+
+    extension<TAnalyzer, TFix>(T<TAnalyzer, TFix>)
+        where TAnalyzer : DiagnosticAnalyzer, new()
+        where TFix : CodeFixProvider, new()
+    {
+        public static CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> CreateTest() => new();
+
+        public static Task VerifyAsync(string code, string fixedCode, CancellationToken cancellationToken = default) =>
+            new CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier>()
+                .VerifyAsync(code, fixedCode, cancellationToken);
+    }
+
+    extension<TAnalyzer>(CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> test)
+        where TAnalyzer : DiagnosticAnalyzer, new()
+    {
+        public Task VerifyAsync(string code, CancellationToken cancellationToken = default)
+        {
+            (string source, IEnumerable<DiagnosticResult> expectedDiagnosticResults) = GetExpectedDiagnostics<TAnalyzer>(code);
+
+            test.TestCode = source;
+            test.ExpectedDiagnostics.AddRange(expectedDiagnosticResults);
+
+            return test.RunAsync(cancellationToken);
         }
     }
 

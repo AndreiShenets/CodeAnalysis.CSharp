@@ -11,7 +11,7 @@ public sealed class DiagnosticTestExtensionsTests
     [Test]
     public async Task Analyzer_test_can_override_formatting_options()
     {
-        CSharpAnalyzerTest<StructurallyHonestLayoutDiagnosticAnalyzer, DefaultVerifier> test = new();
+        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test = new();
 
         test.WithMaxLineLength(120).WithIndentStyle("tab").WithIndentSize(2);
 
@@ -34,7 +34,7 @@ public sealed class DiagnosticTestExtensionsTests
     [Test]
     public async Task Code_fix_test_updates_existing_formatting_option()
     {
-        CSharpCodeFixTest<StructurallyHonestLayoutDiagnosticAnalyzer, EmptyCodeFixProvider, DefaultVerifier> test = new();
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, EmptyCodeFixProvider, DefaultVerifier> test = new();
 
         test.WithIndentSize(2).WithIndentSize(8);
 
@@ -55,7 +55,7 @@ public sealed class DiagnosticTestExtensionsTests
     [Test]
     public async Task Analyzer_test_can_override_end_of_line_with_lf()
     {
-        CSharpAnalyzerTest<StructurallyHonestLayoutDiagnosticAnalyzer, DefaultVerifier> test = new();
+        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test = new();
 
         test.WithEndOfLine("lf");
 
@@ -76,7 +76,7 @@ public sealed class DiagnosticTestExtensionsTests
     [Test]
     public async Task Code_fix_test_can_override_end_of_line_with_crlf()
     {
-        CSharpCodeFixTest<StructurallyHonestLayoutDiagnosticAnalyzer, EmptyCodeFixProvider, DefaultVerifier> test = new();
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, EmptyCodeFixProvider, DefaultVerifier> test = new();
 
         test.WithEndOfLine("crlf");
 

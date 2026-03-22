@@ -11,7 +11,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 // False positive IDE0051: The field is used in the string interpolation in the extension blocks
 #pragma warning disable IDE0051
-public static partial class DiagnosticTestExtensions
+public static partial class CSharpTestExtensions
 {
     private const string FormattingOptionsEditorConfigFileName = "/0/.editorconfig";
 

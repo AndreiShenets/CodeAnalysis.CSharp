@@ -19,6 +19,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\src\CodeAnalysis.CSharp\CodeAnalysis.CSharp.csproj" />
+        <ProjectReference Include="..\..\src\CodeAnalysis.CSharp.CodeFixes\CodeAnalysis.CSharp.CodeFixes.csproj" />
     </ItemGroup>
 
 </Project>
