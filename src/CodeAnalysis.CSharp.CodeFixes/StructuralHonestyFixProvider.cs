@@ -38,62 +38,7 @@ public sealed class StructuralHonestyFixProvider : CodeFixProvider
             root.FindToken(context.Span.Start)
                 .Parent
                 ?.AncestorsAndSelf()
-                .FirstOrDefault(
-                    f =>
-                    {
-                        switch (f.Kind())
-                        {
-                            case SyntaxKind.SimpleLambdaExpression:
-                            case SyntaxKind.ParenthesizedLambdaExpression:
-                            case SyntaxKind.InvocationExpression:
-                            case SyntaxKind.AwaitExpression:
-                            case SyntaxKind.AnonymousObjectCreationExpression:
-                            case SyntaxKind.ArrayCreationExpression:
-                            case SyntaxKind.ObjectCreationExpression:
-                            case SyntaxKind.ImplicitArrayCreationExpression:
-                            case SyntaxKind.StackAllocArrayCreationExpression:
-                            case SyntaxKind.ImplicitObjectCreationExpression:
-                            case SyntaxKind.ImplicitStackAllocArrayCreationExpression:
-                            case SyntaxKind.WithInitializerExpression:
-                            case SyntaxKind.WithExpression:
-                            case SyntaxKind.AnonymousMethodExpression:
-                            case SyntaxKind.QueryExpression:
-                            case SyntaxKind.CollectionExpression:
-                            case SyntaxKind.SwitchExpression:
-                            case SyntaxKind.TupleExpression:
-                            case SyntaxKind.ConditionalExpression:
-                            case SyntaxKind.MultiLineRawStringLiteralToken:
-                            case SyntaxKind.InterpolatedStringExpression:
-
-                            case SyntaxKind.EqualsValueClause:
-                            case SyntaxKind.SimpleAssignmentExpression:
-                            case SyntaxKind.AddAssignmentExpression:
-                            case SyntaxKind.SubtractAssignmentExpression:
-                            case SyntaxKind.MultiplyAssignmentExpression:
-                            case SyntaxKind.DivideAssignmentExpression:
-                            case SyntaxKind.ModuloAssignmentExpression:
-                            case SyntaxKind.AndAssignmentExpression:
-                            case SyntaxKind.ExclusiveOrAssignmentExpression:
-                            case SyntaxKind.OrAssignmentExpression:
-                            case SyntaxKind.LeftShiftAssignmentExpression:
-                            case SyntaxKind.RightShiftAssignmentExpression:
-                            case SyntaxKind.CoalesceAssignmentExpression:
-                            case SyntaxKind.UnsignedRightShiftAssignmentExpression:
-
-                            case SyntaxKind.SimpleMemberAccessExpression:
-                            case SyntaxKind.ConditionalAccessExpression:
-                            case SyntaxKind.MemberBindingExpression:
-
-                            case SyntaxKind.ArgumentList:
-
-                            case SyntaxKind.ClassDeclaration:
-                            case SyntaxKind.ParenthesizedExpression:
-                                return true;
-                            default:
-                                return false;
-                        }
-                    }
-                );
+                .FirstOrDefault(node => StructuralHonesty.SupportedKinds.Contains(node.Kind()));
 
         if (node is null)
         {

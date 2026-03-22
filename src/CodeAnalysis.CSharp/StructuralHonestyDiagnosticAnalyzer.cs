@@ -3,7 +3,6 @@ using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Rules;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
@@ -24,49 +23,7 @@ public sealed class StructurallyHonestLayoutDiagnosticAnalyzer : DiagnosticAnaly
 
         context.RegisterSyntaxNodeAction(
             static f => AnalyzeNode(f),
-            SyntaxKind.SimpleLambdaExpression,
-            SyntaxKind.ParenthesizedLambdaExpression,
-            SyntaxKind.InvocationExpression,
-            SyntaxKind.AwaitExpression,
-            SyntaxKind.AnonymousObjectCreationExpression,
-            SyntaxKind.ArrayCreationExpression,
-            SyntaxKind.ObjectCreationExpression,
-            SyntaxKind.ImplicitArrayCreationExpression,
-            SyntaxKind.StackAllocArrayCreationExpression,
-            SyntaxKind.ImplicitObjectCreationExpression,
-            SyntaxKind.ImplicitStackAllocArrayCreationExpression,
-            SyntaxKind.WithInitializerExpression,
-            SyntaxKind.AnonymousMethodExpression,
-            SyntaxKind.QueryExpression,
-            SyntaxKind.SwitchExpression,
-            SyntaxKind.TupleExpression,
-            SyntaxKind.ConditionalExpression,
-            SyntaxKind.MultiLineRawStringLiteralToken,
-            SyntaxKind.InterpolatedStringExpression,
-
-            SyntaxKind.EqualsValueClause,
-            SyntaxKind.SimpleAssignmentExpression,
-            SyntaxKind.AddAssignmentExpression,
-            SyntaxKind.SubtractAssignmentExpression,
-            SyntaxKind.MultiplyAssignmentExpression,
-            SyntaxKind.DivideAssignmentExpression,
-            SyntaxKind.ModuloAssignmentExpression,
-            SyntaxKind.AndAssignmentExpression,
-            SyntaxKind.ExclusiveOrAssignmentExpression,
-            SyntaxKind.OrAssignmentExpression,
-            SyntaxKind.LeftShiftAssignmentExpression,
-            SyntaxKind.RightShiftAssignmentExpression,
-            SyntaxKind.CoalesceAssignmentExpression,
-            SyntaxKind.UnsignedRightShiftAssignmentExpression,
-
-            SyntaxKind.ClassDeclaration,
-            SyntaxKind.ParenthesizedExpression,
-
-            SyntaxKind.SimpleMemberAccessExpression,
-            SyntaxKind.ConditionalAccessExpression,
-            SyntaxKind.MemberBindingExpression,
-
-            SyntaxKind.ArgumentList
+            StructuralHonesty.SupportedKinds
         );
     }
 
