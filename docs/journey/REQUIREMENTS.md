@@ -38,8 +38,8 @@ metadata:
 **Evidence:** Maintainer kept the shared-core requirement unchanged.
 
 ### FR-005 | Must Have: README maintenance obligation
-**Details:** `README.md` shall act as the consumer-facing documentation surface for formatter philosophy, including that the package is an opinionated formatter with minimal settings, the supported configuration mechanism, the supported settings with short explanations, examples for each supported formatting case, supported syntax families, and evolving consumer notes. `README.md` explains and illustrates canonical formatting, while tests remain the authoritative executable contract for exact canonical output.  
-**Evidence:** Maintainer clarified the expected README content and chose tests as the authoritative exact-output contract.
+**Details:** `README.md` shall act as the consumer entry point for formatter philosophy, high-level scope boundaries, and the supported configuration mechanism and settings. Detailed supported syntax-family behavior and canonical formatting examples may live in `docs/specs/structural-honesty/`, while tests remain the authoritative executable contract for exact canonical output.  
+**Evidence:** Maintainer chose to keep `README.md` short and use the structural-honesty spec docs for detailed examples and syntax-family documentation.
 
 ### FR-006 | Must Have: Deterministic and idempotent behavior
 **Details:** The formatter shall produce deterministic output, remain idempotent after fixing, enforce one canonical multiline layout per supported construct, and preserve semantics and meaningful trivia unless explicitly documented otherwise.  
@@ -194,7 +194,7 @@ Write acceptance criteria as observable outcomes.
 6. The product definition states that canonical output takes priority over preserving legacy local layouts.
 7. The product definition expresses a full applicable test matrix for each supported syntax family under the unified structural-honesty model.
 8. The product definition states that unsupported or unsafe constructs emit no diagnostic and remain unfixed until explicit support is added.
-9. The product definition requires `README.md` to document formatter philosophy, configuration, supported settings, and examples for each supported formatting case, while tests remain the authoritative executable contract for exact canonical output.
+9. The product definition requires `README.md` to document formatter philosophy, high-level scope boundaries, configuration, and supported settings, and to point readers to the structural-honesty specs for detailed syntax-family behavior and formatting examples, while tests remain the authoritative executable contract for exact canonical output.
 
 ## Assumptions
 

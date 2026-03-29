@@ -1,14 +1,12 @@
-﻿using System;
+using System;
 using System.Collections.Immutable;
 using System.Composition;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Rules;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
@@ -34,11 +32,7 @@ public sealed class StructuralHonestyFixProvider : CodeFixProvider
             return;
         }
 
-        SyntaxNode? node =
-            root.FindToken(context.Span.Start)
-                .Parent
-                ?.AncestorsAndSelf()
-                .FirstOrDefault(node => StructuralHonesty.SupportedKinds.Contains(node.Kind()));
+        SyntaxNode? node = root.FindToken(context.Span.Start).FindNearestSupportedAncestor();
 
         if (node is null)
         {
@@ -67,7 +61,7 @@ public sealed class StructuralHonestyFixProvider : CodeFixProvider
         AnalyzerConfigOptions configOptions =
             document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GetOptions(node.SyntaxTree);
 
-        SyntaxNode? fixedNode = StructuralHonesty.Fix(node, configOptions, cancellationToken);
+        SyntaxNode? fixedNode = node.Fix(configOptions, cancellationToken);
 
         if (fixedNode is null || ReferenceEquals(node, fixedNode))
         {

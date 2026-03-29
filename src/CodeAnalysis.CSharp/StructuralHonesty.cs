@@ -1,4 +1,4 @@
-﻿using System.Collections.Immutable;
+using System.Collections.Immutable;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -9,16 +9,61 @@ namespace AndreiShenets.CodeAnalysis.CSharp;
 
 public static class StructuralHonesty
 {
+    public static ImmutableArray<SyntaxKind> SupportedKinds { get; } =
+        [
+            // Do not remove, required for future
+            // SyntaxKind.SimpleLambdaExpression,
+            // SyntaxKind.ParenthesizedLambdaExpression,
+            SyntaxKind.EqualsValueClause,
+            // SyntaxKind.SimpleAssignmentExpression,
+            // SyntaxKind.AddAssignmentExpression,
+            // SyntaxKind.SubtractAssignmentExpression,
+            // SyntaxKind.MultiplyAssignmentExpression,
+            // SyntaxKind.DivideAssignmentExpression,
+            // SyntaxKind.ModuloAssignmentExpression,
+            // SyntaxKind.AndAssignmentExpression,
+            // SyntaxKind.ExclusiveOrAssignmentExpression,
+            // SyntaxKind.OrAssignmentExpression,
+            // SyntaxKind.LeftShiftAssignmentExpression,
+            // SyntaxKind.RightShiftAssignmentExpression,
+            // SyntaxKind.CoalesceAssignmentExpression,
+            // SyntaxKind.UnsignedRightShiftAssignmentExpression,
+            SyntaxKind.AwaitExpression,
+            SyntaxKind.InvocationExpression,
+            SyntaxKind.ArgumentList,
+            SyntaxKind.Argument,
+            // SyntaxKind.ClassDeclaration,
+            // SyntaxKind.ParenthesizedExpression,
+            // SyntaxKind.SimpleMemberAccessExpression,
+            // SyntaxKind.ConditionalAccessExpression,
+            // SyntaxKind.MemberBindingExpression,
+            // SyntaxKind.AnonymousObjectCreationExpression,
+            // SyntaxKind.ArrayCreationExpression,
+            // SyntaxKind.ObjectCreationExpression,
+            // SyntaxKind.ImplicitArrayCreationExpression,
+            // SyntaxKind.StackAllocArrayCreationExpression,
+            // SyntaxKind.ImplicitObjectCreationExpression,
+            // SyntaxKind.ImplicitStackAllocArrayCreationExpression,
+            // SyntaxKind.WithInitializerExpression,
+            // SyntaxKind.AnonymousMethodExpression,
+            // SyntaxKind.QueryExpression,
+            // SyntaxKind.SwitchExpression,
+            // SyntaxKind.TupleExpression,
+            // SyntaxKind.ConditionalExpression,
+            // SyntaxKind.MultiLineRawStringLiteralToken,
+            // SyntaxKind.InterpolatedStringExpression,
+        ];
+
     /// <summary>
     /// Returns <c>true</c> if the node has structural honesty issues.
     /// </summary>
     public static bool Analyze(
-        SyntaxNode node,
+        this SyntaxNode node,
         AnalyzerConfigOptions options,
         CancellationToken cancellationToken
     )
     {
-        StructuralHonestySyntaxRewriter? rewriter = CreateRewriter(node, options, cancellationToken);
+        StructuralHonestySyntaxRewriter? rewriter = node.CreateRewriter(options, cancellationToken);
         if (rewriter is null)
         {
             return false;
@@ -36,17 +81,17 @@ public static class StructuralHonesty
     /// If the returning node is null, then the node is unchanged.
     /// </summary>
     public static SyntaxNode? Fix(
-        SyntaxNode node,
+        this SyntaxNode node,
         AnalyzerConfigOptions options,
         CancellationToken cancellationToken
     )
     {
-        StructuralHonestySyntaxRewriter? rewriter = CreateRewriter(node, options, cancellationToken);
+        StructuralHonestySyntaxRewriter? rewriter = node.CreateRewriter(options, cancellationToken);
         return rewriter?.Visit(node);
     }
 
     public static StructuralHonestySyntaxRewriter? CreateRewriter(
-        SyntaxNode node,
+        this SyntaxNode node,
         AnalyzerConfigOptions options,
         CancellationToken cancellationToken
     )
@@ -55,47 +100,33 @@ public static class StructuralHonesty
         return new StructuralHonestySyntaxRewriter(node, formattingOptions, cancellationToken);
     }
 
-    public static ImmutableArray<SyntaxKind> SupportedKinds { get; } =
-        [
-            // Future slices:
-            // SyntaxKind.SimpleLambdaExpression,
-            // SyntaxKind.ParenthesizedLambdaExpression,
-            // SyntaxKind.InvocationExpression,
-            // SyntaxKind.AwaitExpression,
-            // SyntaxKind.AnonymousObjectCreationExpression,
-            // SyntaxKind.ArrayCreationExpression,
-            // SyntaxKind.ObjectCreationExpression,
-            // SyntaxKind.ImplicitArrayCreationExpression,
-            // SyntaxKind.StackAllocArrayCreationExpression,
-            // SyntaxKind.ImplicitObjectCreationExpression,
-            // SyntaxKind.ImplicitStackAllocArrayCreationExpression,
-            // SyntaxKind.WithInitializerExpression,
-            // SyntaxKind.AnonymousMethodExpression,
-            // SyntaxKind.QueryExpression,
-            // SyntaxKind.SwitchExpression,
-            // SyntaxKind.TupleExpression,
-            // SyntaxKind.ConditionalExpression,
-            // SyntaxKind.MultiLineRawStringLiteralToken,
-            // SyntaxKind.InterpolatedStringExpression,
-            SyntaxKind.EqualsValueClause
-            // SyntaxKind.SimpleAssignmentExpression,
-            // SyntaxKind.AddAssignmentExpression,
-            // SyntaxKind.SubtractAssignmentExpression,
-            // SyntaxKind.MultiplyAssignmentExpression,
-            // SyntaxKind.DivideAssignmentExpression,
-            // SyntaxKind.ModuloAssignmentExpression,
-            // SyntaxKind.AndAssignmentExpression,
-            // SyntaxKind.ExclusiveOrAssignmentExpression,
-            // SyntaxKind.OrAssignmentExpression,
-            // SyntaxKind.LeftShiftAssignmentExpression,
-            // SyntaxKind.RightShiftAssignmentExpression,
-            // SyntaxKind.CoalesceAssignmentExpression,
-            // SyntaxKind.UnsignedRightShiftAssignmentExpression,
-            // SyntaxKind.ClassDeclaration,
-            // SyntaxKind.ParenthesizedExpression,
-            // SyntaxKind.SimpleMemberAccessExpression,
-            // SyntaxKind.ConditionalAccessExpression,
-            // SyntaxKind.MemberBindingExpression,
-            // SyntaxKind.ArgumentList
-        ];
+    public static bool IsSupportedKind(this SyntaxKind kind) => SupportedKinds.Contains(kind);
+
+    public static bool IsSupportedNode(this SyntaxNode node) => ((SyntaxKind)node.RawKind).IsSupportedKind();
+
+    public static bool HasSupportedAncestor(this SyntaxNode node)
+    {
+        for (SyntaxNode? parent = node.Parent; parent is not null; parent = parent.Parent)
+        {
+            if (parent.IsSupportedNode())
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static SyntaxNode? FindNearestSupportedAncestor(this SyntaxNode? node)
+    {
+        for (SyntaxNode? current = node; current is not null; current = current.Parent)
+        {
+            if (current.IsSupportedNode())
+            {
+                return current;
+            }
+        }
+
+        return null;
+    }
 }

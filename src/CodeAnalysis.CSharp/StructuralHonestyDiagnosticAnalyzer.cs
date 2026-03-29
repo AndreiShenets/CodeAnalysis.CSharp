@@ -1,4 +1,4 @@
-﻿using System.Collections.Immutable;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Rules;
@@ -33,9 +33,14 @@ public sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
         SyntaxNode node = context.Node;
 
         AnalyzerConfigOptions configOptions = context.Options.AnalyzerConfigOptionsProvider.GetOptions(node.SyntaxTree);
-        bool changesRequired = StructuralHonesty.Analyze(node, configOptions, cancellationToken);
+        bool changesRequired = node.Analyze(configOptions, cancellationToken);
 
         if (!changesRequired)
+        {
+            return;
+        }
+
+        if (HasAbsorbingSupportedAncestor(node))
         {
             return;
         }
@@ -61,5 +66,20 @@ public sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
                 location: node.GetLocation()
             )
         );
+    }
+
+    private static bool HasAbsorbingSupportedAncestor(
+        SyntaxNode node
+    )
+    {
+        for (SyntaxNode? ancestor = node.Parent; ancestor is not null; ancestor = ancestor.Parent)
+        {
+            if (ancestor.IsSupportedNode())
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

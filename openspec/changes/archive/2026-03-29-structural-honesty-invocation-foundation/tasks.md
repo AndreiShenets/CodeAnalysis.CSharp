@@ -18,7 +18,3 @@
 - [x] 3.2 Add analyzer and code-fix tests for `ArgumentSyntax`, `InvocationExpressionSyntax`, and `AwaitExpressionSyntax`, including named arguments, mixed nesting, and trivia-preservation coverage.
 - [x] 3.3 Add idempotence, post-fix compilation-safety, and unsupported-syntax no-op coverage for the invocation-like capability.
 - [x] 3.4 Add configuration-sensitive tests for invocation-like output where `indent_style`, `indent_size`, or explicit `end_of_line` settings materially change canonical formatting.
-
-## 4. Scope communication
-
-- [x] 4.1 Update README-supported syntax and formatter-boundary documentation after the invocation-like capability is implemented and verified.
