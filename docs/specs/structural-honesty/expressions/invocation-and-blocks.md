@@ -1,0 +1,187 @@
+# Invocation And Blocks
+
+## Scope
+
+This spec covers invocation-like constructs and block-shaped expression forms attached to other expressions.
+
+## Included Constructs
+
+- invocation expressions
+- argument lists and arguments
+- named arguments
+- `await`-wrapped invocations
+- casts
+- `typeof(...)`, `nameof(...)`, `sizeof(...)`, `default(...)`
+- `stackalloc`
+- raw string literals as value blocks
+- tuples
+- collection expressions
+
+## Trigger Rules
+
+- line exceeds `max_line_length`
+- a child construct becomes multiline by its own family rules
+- canonical comment placement, indentation, or explicit line-ending normalization is required
+
+## Canonical Shape
+
+- multiline argument and parameter-like blocks use one entry per line
+- closing delimiters appear on their own aligned line
+- empty blocks remain compact unless the standard trigger rule is met by comments
+- comments before the first block entry attach to the first entry
+- trailing comments after the last entry move to the closing delimiter line
+
+## Examples
+
+Before:
+
+```csharp
+class C
+{
+    void M()
+    {
+        GetValue(firstArgument, secondArgument, thirdArgument);
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M()
+    {
+        GetValue(
+            firstArgument,
+            secondArgument,
+            thirdArgument
+        );
+    }
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    void M()
+    {
+        var value = (service.GetClient().GetRepository().GetValue(), fallbackValue);
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M()
+    {
+        var value =
+            (
+                service
+                    .GetClient()
+                    .GetRepository()
+                    .GetValue(),
+                fallbackValue
+            );
+    }
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    void M()
+    {
+        var value =
+            stackalloc int[] { firstArgument, secondArgument, thirdArgument, fourthArgument };
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M()
+    {
+        var value =
+            stackalloc int[]
+            {
+                firstArgument,
+                secondArgument,
+                thirdArgument,
+                fourthArgument
+            };
+    }
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    void M()
+    {
+        var value = """
+            line one
+            line two
+            """;
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M()
+    {
+        var value = 
+            """
+            line one
+            line two
+            """;
+    }
+}
+```
+
+## Notes
+
+- expressions inside interpolated-string holes are left untouched
+- raw strings act as blocks when the surrounding value anchor moves them
+- attached keyword forms keep the keyword attached while their inner block may expand
+
+## Test Contract
+
+Applies full global matrix: Yes
+
+### Always Required
+- canonical/no-diagnostic
+- non-canonical/diagnostic+fix
+- idempotence
+- framework-backed post-fix compilation safety
+
+### Conditionally Applicable
+- Trivia preservation: Applies
+- Nested/mixed: Applies
+- Configuration variants: Applies
+- Unsupported boundary: Applies
+- Directive handling: Applies
+- Comment-placement edge cases: Applies
+
+### Additional Required Cases
+- named arguments
+- awaited invocations
+- split identifier-plus-argument-list forms
+- empty block comment ownership
+- single-entry block expansion

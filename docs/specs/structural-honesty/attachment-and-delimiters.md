@@ -1,0 +1,169 @@
+# Attachment And Delimiters
+
+## Purpose
+
+This spec defines how structural honesty classifies anchors, attached blocks, and leading parts. It also defines shared delimiter and comment ownership rules that apply across all formatter families.
+
+## Role Model
+
+Structural honesty classifies participating syntax into three roles.
+
+### Host anchors
+
+Host anchors own the outer placement decision for a multiline construct.
+
+Examples:
+
+- assignment-like anchors
+- `return`
+- `yield return`
+- expression-bodied member headers
+- lambda and anonymous-method hosts
+- statement headers such as `if`, `for`, `catch`, `switch`
+
+### Attached blocks
+
+Attached blocks are delimiter-based regions that remain part of the identifier or expression they belong to.
+
+Examples:
+
+- `(...)`
+- `[...]`
+- `{...}`
+- `<...>`
+
+If an attached block belongs to an identifier, that block stays part of that identifier even when split across lines.
+
+### Leading parts
+
+Leading parts stay attached to the expression they introduce and do not become independent bodies.
+
+Examples:
+
+- `await`
+- `throw`
+- `new`
+- spread `..`
+- `ref`, `in`, `out`, `ref readonly`
+- prefix unary operators
+
+## Attached-Block Rules
+
+- Every separate `(...)`, `[...]`, `{...}`, or `<...>` is treated as a block.
+- If a block is attached to an identifier or access expression, it remains part of that identifier or access expression.
+- Split identifier-plus-block forms still count as one attached construct.
+- Empty blocks stay compact unless the standard trigger rule is met by internal comments or width.
+- Single-entry blocks expand when the single entry becomes multiline.
+
+## Split Forms
+
+The following remain attached forms rather than detached bodies:
+
+- identifier on one line and `(` on the next line
+- identifier plus `<...>` fallback plus `(...)`
+- chained attached sequences such as `GetClients(...)[...]`
+
+## Comment Ownership
+
+- A comment before the first block entry attaches to the first entry.
+- A comment between entries attaches to the following entry.
+- A trailing comment after the last entry is detached from the last entry and reattached to the closing token.
+- A comment reattached to the closing token is placed on its own line immediately before the closing delimiter.
+- Comments use the indentation of the block they attach to.
+
+## Examples
+
+Before:
+
+```csharp
+class C
+{
+    async Task M()
+    {
+        int result =
+            await MyMethodAsync
+                (
+                    1
+                );
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    async Task M()
+    {
+        int result =
+            await MyMethodAsync
+                (
+                    1
+                );
+    }
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    void M()
+    {
+        var value = service.GetClients(firstArgument, secondArgument, thirdArgument)[firstArgument, secondArgument, thirdArgument].GetValue();
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M()
+    {
+        var value =
+            service
+                .GetClients(
+                    firstArgument,
+                    secondArgument,
+                    thirdArgument
+                )[
+                    firstArgument,
+                    secondArgument,
+                    thirdArgument
+                ]
+                .GetValue();
+    }
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    void M()
+    {
+        GetValue(firstArgument, secondArgument /* keep */);
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M()
+    {
+        GetValue(
+            firstArgument,
+            secondArgument
+            /* keep */
+        );
+    }
+}
+```
