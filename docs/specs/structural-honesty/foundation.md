@@ -54,6 +54,7 @@ Included leading parts:
 - `await`
 - `throw`
 - `new`
+- `=` when it leads a declaration or assignment value on the next line
 - spread `..`
 - `ref`, `in`, `out`
 - `ref readonly`

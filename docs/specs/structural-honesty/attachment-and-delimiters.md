@@ -40,6 +40,7 @@ Leading parts stay attached to the expression they introduce and do not become i
 
 Examples:
 
+- `=` when it leads a declaration or assignment value on the next line
 - `await`
 - `throw`
 - `new`
@@ -59,6 +60,7 @@ Examples:
 
 The following remain attached forms rather than detached bodies:
 
+- declaration or assignment host on one line and leading `=` on the next line
 - identifier on one line and `(` on the next line
 - identifier plus `<...>` fallback plus `(...)`
 - chained attached sequences such as `GetClients(...)[...]`
@@ -72,6 +74,35 @@ The following remain attached forms rather than detached bodies:
 - Comments use the indentation of the block they attach to.
 
 ## Examples
+
+Before:
+
+```csharp
+class C
+{
+    string M()
+    {
+        var value
+            = service.GetClient().GetRepository().GetValue();
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    string M()
+    {
+        var value
+            = service
+                .GetClient()
+                .GetRepository()
+                .GetValue();
+    }
+}
+```
 
 Before:
 

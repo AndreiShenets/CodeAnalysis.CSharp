@@ -18,7 +18,7 @@ This spec covers value-anchor statements and expression formatting inside block-
 
 ## Canonical Shape
 
-- assignment-like forms keep the assignment token on the declaration or left-hand side line
+- assignment-like forms keep the assignment token attached to the host side, whether the token stays on the declaration or left-hand side line or leads the value from the next continuation line
 - the value moves below when the value family is triggered
 - compound assignments follow the same rule as `=` assignments
 - deconstruction left-hand sides stay together while the right-hand side value moves below
@@ -75,6 +75,7 @@ Applies full global matrix: Yes
 
 ### Additional Required Cases
 - statement assignments and compound assignments
+- same-line and leading-`=` value-anchor layouts
 - deconstruction left-hand-side preservation
 - local `ref` declaration behavior
 - block-bodied local-function expression cases

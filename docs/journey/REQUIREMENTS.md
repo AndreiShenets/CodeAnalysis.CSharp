@@ -205,6 +205,6 @@ Write acceptance criteria as observable outcomes.
 ## Open Questions and Owners
 
 ### Q-001: Future enhancement prioritization after MVP
-**Question:** Which future enhancement should form phase 2 after MVP: custom generated-header markers, custom `//ASCA` suppression comments, directives and documentation-trivia handling, leading-`=>` layouts, leading-`=` layouts, or broader string and interpolation heuristics?  
+**Question:** Which future enhancement should form phase 2 after MVP: custom generated-header markers, custom `//ASCA` suppression comments, directives and documentation-trivia handling, leading-`=>` layouts, or broader string and interpolation heuristics?  
 **Owner:** Product owner  
 **Why it matters:** It affects the post-MVP roadmap and the order of future design and test work.
