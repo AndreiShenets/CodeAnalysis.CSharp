@@ -22,8 +22,12 @@ The structural-honesty code fix SHALL rewrite supported `EqualsValueClauseSyntax
 - **WHEN** the code fix is applied to a supported `EqualsValueClauseSyntax` whose non-canonical multiline layout uses a leading-`=` continuation line
 - **THEN** it SHALL keep the leading `=` attached to the introduced value and rewrite the value into the canonical structural-honesty multiline value-anchor layout for that host
 
+#### Scenario: Directive-adjacent equals-value clause is normalized within supported bounds
+- **WHEN** an `EqualsValueClauseSyntax` contains directive-adjacent trivia but its contained value expression can still be normalized safely within the existing directive structure
+- **THEN** the formatter SHALL preserve the directive structure while normalizing the supported expression layout
+
 #### Scenario: Unsupported equals-value edge case is encountered
-- **WHEN** an `EqualsValueClauseSyntax` scenario is outside the explicitly supported safety boundary, such as directive-adjacent trivia or an unsupported host form
+- **WHEN** an `EqualsValueClauseSyntax` scenario is outside the explicitly supported safety boundary, such as an unsupported host form or trivia arrangement that cannot be normalized safely
 - **THEN** the formatter SHALL leave it unchanged
 
 ### Requirement: Equals-value-clause layout preserves trivia and remains deterministic
