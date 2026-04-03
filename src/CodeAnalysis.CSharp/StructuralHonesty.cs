@@ -63,11 +63,7 @@ public static class StructuralHonesty
         CancellationToken cancellationToken
     )
     {
-        StructuralHonestySyntaxRewriter? rewriter = node.CreateRewriter(options, cancellationToken);
-        if (rewriter is null)
-        {
-            return false;
-        }
+        StructuralHonestySyntaxRewriter rewriter = node.CreateRewriter(options, cancellationToken);
 
         rewriter.DoAnalysisOnly = true;
 
@@ -86,11 +82,11 @@ public static class StructuralHonesty
         CancellationToken cancellationToken
     )
     {
-        StructuralHonestySyntaxRewriter? rewriter = node.CreateRewriter(options, cancellationToken);
-        return rewriter?.Visit(node);
+        StructuralHonestySyntaxRewriter rewriter = node.CreateRewriter(options, cancellationToken);
+        return rewriter.Visit(node);
     }
 
-    public static StructuralHonestySyntaxRewriter? CreateRewriter(
+    public static StructuralHonestySyntaxRewriter CreateRewriter(
         this SyntaxNode node,
         AnalyzerConfigOptions options,
         CancellationToken cancellationToken

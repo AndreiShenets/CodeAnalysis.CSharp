@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Immutable;
 using System.Composition;
 using System.Threading;
@@ -61,19 +60,19 @@ public sealed class StructuralHonestyFixProvider : CodeFixProvider
         AnalyzerConfigOptions configOptions =
             document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GetOptions(node.SyntaxTree);
 
-        SyntaxNode? fixedNode = node.Fix(configOptions, cancellationToken);
+        SyntaxNode? root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+        if (root is null)
+        {
+            return document;
+        }
 
-        if (fixedNode is null || ReferenceEquals(node, fixedNode))
+        SyntaxNode? newRoot = root.Fix(configOptions, cancellationToken);
+
+        if (newRoot is null || ReferenceEquals(root, newRoot))
         {
             // No changes required.
             return document;
         }
-
-        SyntaxNode root =
-            await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false)
-            ?? throw new InvalidOperationException("Document does not support syntax tree.");
-
-        SyntaxNode newRoot = root.ReplaceNode(node, fixedNode);
 
         return document.WithSyntaxRoot(newRoot);
     }

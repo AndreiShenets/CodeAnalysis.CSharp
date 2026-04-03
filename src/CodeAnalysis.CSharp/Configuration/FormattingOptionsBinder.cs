@@ -7,13 +7,12 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Configuration;
 public static class FormattingOptionsBinder
 {
     public static FormattingOptions ToFormattingOptions(this AnalyzerConfigOptions options) =>
-        new()
-        {
-            MaxLineLength = GetPositiveIntOrDefault(options, FormattingOptions.MaxLineLengthOptionName, FormattingOptions.DefaultMaxLineLength),
-            IndentStyle = GetIndentStyleOrDefault(options),
-            IndentSize = GetPositiveIntOrDefault(options, FormattingOptions.IndentSizeOptionName, FormattingOptions.DefaultIndentSize),
-            LineEnding = GetLineEnding(options)
-        };
+        new(
+            maxLineLength: GetPositiveIntOrDefault(options, FormattingOptions.MaxLineLengthOptionName, FormattingOptions.DefaultMaxLineLength),
+            indentStyle: GetIndentStyleOrDefault(options),
+            indentSize: GetPositiveIntOrDefault(options, FormattingOptions.IndentSizeOptionName, FormattingOptions.DefaultIndentSize),
+            lineEnding: GetLineEnding(options)
+        );
 
     private static int GetPositiveIntOrDefault(AnalyzerConfigOptions options, string optionName, int defaultValue)
     {

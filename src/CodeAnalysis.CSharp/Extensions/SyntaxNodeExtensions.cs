@@ -1,6 +1,6 @@
 using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -8,24 +8,23 @@ internal static class SyntaxNodeExtensions
 {
     extension(SyntaxNode node)
     {
-        internal bool IsMultiline(CancellationToken cancellationToken) =>
-            node.SyntaxTree.IsMultiline(node.Span, cancellationToken);
+        /// <summary>
+        /// Checks if the beginning and the end of the node.Span are on the same line
+        /// </summary>
+        internal bool HasMultilineSpan(CancellationToken cancellationToken)
+            => node.Span.IsMultiline(node.SyntaxTree, cancellationToken);
 
-        internal string GetLineIndentation(CancellationToken cancellationToken)
+        /// <summary>
+        /// Checks if the beginning and the end of the node.FullSpan are on the same line
+        /// </summary>
+        internal bool HasMultilineFullSpan(CancellationToken cancellationToken)
+            => node.FullSpan.IsMultiline(node.SyntaxTree, cancellationToken);
+
+#pragma warning disable IDE0060
+        internal string GetLineIndentation(FormattingOptions formattingOptions, CancellationToken cancellationToken)
+#pragma warning restore IDE0060
         {
-            SyntaxTree syntaxTree = node.SyntaxTree;
-
-            SourceText sourceText = syntaxTree.GetText(cancellationToken);
-            TextLine line = sourceText.Lines.GetLineFromPosition(node.SpanStart);
-            string lineText = line.ToString();
-
-            int indentationLength = 0;
-            while (indentationLength < lineText.Length && lineText[indentationLength] is ' ' or '\t')
-            {
-                indentationLength++;
-            }
-
-            return lineText.Substring(0, indentationLength);
+            return string.Empty;
         }
     }
 }
