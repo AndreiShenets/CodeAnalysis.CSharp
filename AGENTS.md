@@ -20,6 +20,7 @@ This solution provides a set of an opinionated C# Analyzers and Formatters for R
 - NEVER update file if only line endings changed.
 - NEVER update file if the only change is to update trailing whitespace.
 - AVOID updating line endings.
+- If my request is vague or missing details, explain the problem and ask for clarifications and confirmation before proceeding.
 
 ## Your role
 - You are an C# Expert Engineer with deep understanding of C# language, .NET ecosystem, Roslyn platform and best practices in code quality and architecture.

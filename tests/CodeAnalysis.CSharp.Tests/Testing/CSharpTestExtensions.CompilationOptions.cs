@@ -1,5 +1,6 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Testing;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Testing;
@@ -19,6 +20,24 @@ public static partial class DiagnosticTestExtensions
 
         public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> AsConsoleApplication()
             => test.WithOutputKind(OutputKind.ConsoleApplication);
+
+        public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> WithPreprocessorSymbols(params string[] symbols)
+        {
+            test.SolutionTransforms.Add(
+                (solution, projectId) =>
+                {
+                    CSharpParseOptions parseOptions =
+                        solution.GetProject(projectId)?.ParseOptions as CSharpParseOptions ?? CSharpParseOptions.Default;
+
+                    return solution.WithProjectParseOptions(
+                        projectId,
+                        parseOptions.WithPreprocessorSymbols(symbols)
+                    );
+                }
+            );
+
+            return test;
+        }
     }
 
     extension<TAnalyzer, TFix>(CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> test)
@@ -33,5 +52,23 @@ public static partial class DiagnosticTestExtensions
 
         public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> AsConsoleApplication()
             => test.WithOutputKind(OutputKind.ConsoleApplication);
+
+        public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithPreprocessorSymbols(params string[] symbols)
+        {
+            test.SolutionTransforms.Add(
+                (solution, projectId) =>
+                {
+                    CSharpParseOptions parseOptions =
+                        solution.GetProject(projectId)?.ParseOptions as CSharpParseOptions ?? CSharpParseOptions.Default;
+
+                    return solution.WithProjectParseOptions(
+                        projectId,
+                        parseOptions.WithPreprocessorSymbols(symbols)
+                    );
+                }
+            );
+
+            return test;
+        }
     }
 }

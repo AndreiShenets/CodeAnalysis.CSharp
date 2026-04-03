@@ -24,6 +24,53 @@ public partial class StructuralHonestyTests
         );
 
     [Test]
+    public Task No_diagnostic_for_canonical_multiline_equals_value_clause_in_top_level_statements() =>
+        StructuralHonestyAnalyzer
+            .CreateTest()
+            .AsConsoleApplication()
+            .VerifyAsync(
+                """
+                var value =
+                    GetValue(
+                        1,
+                        2
+                    );
+
+                return;
+
+                static string GetValue(int a, int b) => $"{a}:{b}";
+                """
+            );
+
+    [Test]
+    public Task Reports_diagnostic_and_fixes_multiline_equals_value_clause_in_top_level_statements() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
+            .AsConsoleApplication()
+            .VerifyAsync(
+                """
+                var value ↓= GetValue(
+                    1,
+                    2)↑;
+
+                return;
+
+                static string GetValue(int a, int b) => $"{a}:{b}";
+                """,
+                """
+                var value =
+                    GetValue(
+                        1,
+                        2
+                    );
+
+                return;
+
+                static string GetValue(int a, int b) => $"{a}:{b}";
+                """
+            );
+
+    [Test]
     public Task Reports_diagnostic_and_fixes_static_field_multiline_equals_value_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -541,62 +588,68 @@ public partial class StructuralHonestyTests
 
     [Test]
     public Task Leaves_directive_adjacent_equals_value_clause_unchanged() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                private static readonly string Value =
-            #if DEBUG
-                    GetValue(
-                        1,
-                        2
-                    )
-            #else
-                    string.Empty
-            #endif
-                    ;
+        StructuralHonestyAnalyzer
+            .CreateTest()
+            .WithPreprocessorSymbols("DEBUG")
+            .VerifyAsync(
+                """
+                class C
+                {
+                    private static readonly string Value =
+                #if DEBUG
+                        GetValue(
+                            1,
+                            2
+                        )
+                #else
+                        string.Empty
+                #endif
+                        ;
 
-                private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
-            """
-        );
+                    private static string GetValue(int a, int b) => $"{a}:{b}";
+                }
+                """
+            );
 
     [Test]
     public Task Reports_diagnostic_and_fixes_but_leaves_directive_adjacent_equals_value_clause_unchanged() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                private static readonly string Value =
-            #if DEBUG
-                  GetValue(1,
-                           2)
-            #else
-                    string.Empty
-            #endif
-                    ;
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
+            .WithPreprocessorSymbols("DEBUG")
+            .VerifyAsync(
+                """
+                class C
+                {
+                    private static readonly string Value ↓=
+                #if DEBUG
+                      GetValue(1,
+                               2)↑
+                #else
+                        string.Empty
+                #endif
+                        ;
 
-                private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
-            """,
-            """
-            class C
-            {
-                private static readonly string Value =
-            #if DEBUG
-                    GetValue(
-                        1,
-                        2
-                    )
-            #else
-                    string.Empty
-            #endif
-                    ;
+                    private static string GetValue(int a, int b) => $"{a}:{b}";
+                }
+                """,
+                """
+                class C
+                {
+                    private static readonly string Value =
+                #if DEBUG
+                        GetValue(
+                            1,
+                            2
+                        )
+                #else
+                        string.Empty
+                #endif
+                        ;
 
-                private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
-            """
-        );
+                    private static string GetValue(int a, int b) => $"{a}:{b}";
+                }
+                """
+            );
 
     [Test]
     public Task Leaves_enum_member_equals_value_clause_unchanged() =>

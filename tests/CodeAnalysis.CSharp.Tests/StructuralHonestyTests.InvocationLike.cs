@@ -26,6 +26,48 @@ public partial class StructuralHonestyTests
         );
 
     [Test]
+    public Task No_diagnostic_for_canonical_multiline_invocation_in_top_level_statements() =>
+        StructuralHonestyAnalyzer
+            .CreateTest()
+            .AsConsoleApplication()
+            .VerifyAsync(
+                """
+                var value =
+                    GetValue(
+                        1,
+                        2
+                    );
+
+                return;
+
+                static string GetValue(int a, int b) => $"{a}:{b}";
+                """
+            );
+
+    [Test]
+    public Task Reports_diagnostic_and_fixes_multiline_invocation_in_top_level_statements() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>
+            .CreateTest()
+            .AsConsoleApplication()
+            .VerifyAsync(
+                """
+                return ↓GetValue(
+                    1,
+                    2)↑;
+
+                static int GetValue(int a, int b) => $"{a}:{b}".Length;
+                """,
+                """
+                return GetValue(
+                    1,
+                    2
+                );
+
+                static int GetValue(int a, int b) => $"{a}:{b}".Length;
+                """
+            );
+
+    [Test]
     public Task Reports_diagnostic_and_fixes_multiline_invocation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
