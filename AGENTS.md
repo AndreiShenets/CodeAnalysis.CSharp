@@ -38,6 +38,35 @@ Key paths:
 - Don't change TFM, SDK, `<LangVersion>` unless asked.
 - Always create new code with Nullable enabled. If it is not set on the solution level then use `#nullable enable` directive at the top of the file.
 
+## Build, Lint, and Test Commands
+
+```bash
+# Build
+dotnet build AndreiShenets.CodeAnalysis.CSharp.slnx
+
+# Run tests (all)
+dotnet test --solution AndreiShenets.CodeAnalysis.CSharp.slnx
+
+# Run specific test project
+dotnet test --project tests/CodeAnalysis.CSharp.Tests/CodeAnalysis.CSharp.Tests.csproj
+
+# Run single test or filter
+# TUnit uses Microsoft.Testing.Platform filters; pass them after `--`
+dotnet test --project tests/CodeAnalysis.CSharp.Tests/CodeAnalysis.CSharp.Tests.csproj -- --treenode-filter "/*/*/StructuralHonestyTests/*"
+dotnet test --project tests/CodeAnalysis.CSharp.Tests/CodeAnalysis.CSharp.Tests.csproj -- --treenode-filter "/*/*/StructuralHonestyTests/No_diagnostic_for_canonical_multiline_equals_value_clause"
+
+# Tree node filter syntax: /<Assembly>/<Namespace>/<Class>/<Test>
+# Wildcards are supported, e.g. `/*/*/SomeClass/*`
+# Avoid `dotnet test --filter ...` in this repo; the Microsoft.Testing.Platform runners and TUnit use `--treenode-filter` instead
+    
+# Run with coverage
+dotnet test --coverage
+```
+
+## Coding instructions
+
+- Strictly follow the code style from `.editorconfig` at the repository root.
+
 ## Development workflow
 
 - Always create a new branch for a new feature. Continue in the same branch if it is not `main` or `master`. 
@@ -51,3 +80,10 @@ Key paths:
 - After implementation build the solution and ensure it builds successfully.
 - After implementation run all tests and ensure they pass.
 - After implementation use validation and QA skills if available to check the implementation.
+- When all code changes are done, always run build and all tests. Fix all errors and failures.
+- Always include a concise CI Check Report using this format:
+  - Header: **CI Check Report ✅** (Onix.Studio API)
+  - Bullets with emojis:
+    - 🏗️ Build: `dotnet build CodeAnalysis.CSharp.slnx` — passed ✅ (use "failed ❌" or "not run ⚪" when applicable)
+    - 🧹 Lint: not applicable — not run ⚪
+    - 🧪 Tests: `dotnet test  CodeAnalysis.CSharp.slnx` — passed ✅ (use "failed ❌" or "not run ⚪" when applicable)
