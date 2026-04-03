@@ -78,11 +78,7 @@ dotnet test --coverage
   - Do not combine multiple explicit user actions into one ToDo item.
   - Do not skip ToDo creation for brevity.
 - Ask questions if any requirement is unclear.
-- After implementation build the solution and ensure it builds successfully.
-- After implementation run all tests and ensure they pass.
-- After implementation use validation and QA skills if available to check the implementation.
-- When all code changes are done, always run build and all tests. Fix all errors and failures.
-- Always include a concise CI Check Report using this format:
+- When all code related changes are done, always run build and all tests. Fix all errors and failures. Always include a concise CI Check Report using this format:
   - Header: **CI Check Report ✅** (Onix.Studio API)
   - Bullets with emojis:
     - 🏗️ Build: `dotnet build CodeAnalysis.CSharp.slnx` — passed ✅ (use "failed ❌" or "not run ⚪" when applicable)
