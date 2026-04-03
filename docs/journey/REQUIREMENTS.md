@@ -77,6 +77,10 @@ metadata:
 **Details:** Future syntax-form support shall be added incrementally under TDD rather than through one broad formatter rewrite.  
 **Evidence:** Maintainer promoted the incremental-delivery assumption into a requirement.
 
+### FR-015 | Must Have: Multiple statements on one physical line are split into separate lines
+**Details:** When multiple supported statements, or a statement header together with its embedded statement, appear on the same physical line, the formatter shall rewrite the code so the embedded or later statement starts on its own line using the canonical indentation for its containing scope.  
+**Evidence:** Maintainer explicitly requested structural-honesty handling for same-line statement sequences.
+
 ## Business Rules and Validations
 
 ### BR-001: One diagnostic contract for MVP
@@ -195,6 +199,7 @@ Write acceptance criteria as observable outcomes.
 7. The product definition expresses a full applicable test matrix for each supported syntax family under the unified structural-honesty model.
 8. The product definition states that unsupported or unsafe constructs emit no diagnostic and remain unfixed until explicit support is added.
 9. The product definition requires `README.md` to document formatter philosophy, high-level scope boundaries, configuration, and supported settings, and to point readers to the structural-honesty specs for detailed syntax-family behavior and formatting examples, while tests remain the authoritative executable contract for exact canonical output.
+10. The product definition states that multiple supported statements on the same physical line are rewritten so the later statement starts on a new line with canonical indentation for its scope.
 
 ## Assumptions
 

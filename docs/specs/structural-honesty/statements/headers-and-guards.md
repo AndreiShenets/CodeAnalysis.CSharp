@@ -15,6 +15,8 @@ This spec covers statement headers and guarded statement forms.
 ## Canonical Shape
 
 - statement headers keep the leading statement keyword on the same line
+- a statement header and its embedded statement do not stay on the same physical line when the embedded statement is split by structural-honesty rules
+- multiple statements in the same containing scope do not stay on the same physical line
 - when the header block becomes multiline, the internal `(...)` body formats as a block
 - `for` headers use one line each for initializer, condition, and iterator sections when multiline
 - comma-separated initializer or iterator sublists inside `for` may split one item per line when the subpart itself becomes multiline
@@ -51,6 +53,62 @@ class C
                 .IsReady
         )
         {
+        }
+    }
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    void M(bool condition)
+    {
+        if (condition) return;
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M(bool condition)
+    {
+        if (condition)
+            return;
+    }
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    void M(bool condition)
+    {
+        if (condition)
+        {
+            DoWork(); Log();
+        }
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M(bool condition)
+    {
+        if (condition)
+        {
+            DoWork();
+            Log();
         }
     }
 }
