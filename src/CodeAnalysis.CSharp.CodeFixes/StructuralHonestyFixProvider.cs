@@ -32,7 +32,7 @@ public sealed class StructuralHonestyFixProvider : CodeFixProvider
             return;
         }
 
-        SyntaxNode? node = root.FindToken(context.Span.Start).FindNearestSupportedAncestor();
+        SyntaxNode? node = root.FindToken(context.Span.Start).Parent.FindNearestSupportedAncestor();
 
         if (node is null)
         {
