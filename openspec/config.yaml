@@ -5,3 +5,18 @@ schema: spec-driven
 context: |
   This solution provides a set of an opinionated C# Analyzers and Formatters for Roslyn .NET Platform.
   Tech stack: C#, .NET, Roslyn Analyzers, Source Generators, Code Fixes.
+
+  ## Guardrails
+  - In this repository's OpenSpec workflow, `specs` is the required second step.
+  - After `proposal`, create `specs` next and do not proceed to `design` until `specs` is complete.
+
+rules:
+  design:
+    - Throughout the design artifact, do not restate approved requirements or obvious spec behavior unless it adds necessary technical context, trade-offs, or implementation guidance.
+    - Use `Decisions` only for real technical or architecture choices. Do not restate approved requirements or obvious spec behavior.
+    - Include a decision only when there is a meaningful alternative, trade-off, migration choice, or cross-cutting technical consequence.
+    - Prefer non-obvious implementation choices over summaries of already-approved behavior.
+    - If the change is straightforward contract alignment, keep `Decisions` very short or omit it.
+    - If applicable and meaningful, include a `Public Surface Changes` section. Summarize relevant public data model, contract, API, and other externally visible changes under it.
+    - If applicable and meaningful, include an `Assumptions` section. List important assumptions and other relevant design-time constraints under it.
+    - If applicable and meaningful, include a `Security and Trust Considerations` section. Describe relevant authentication, authorization, data protection, trust boundary, auditability, and related concerns under it.
