@@ -43,10 +43,10 @@ Key paths:
 
 ```bash
 # Build
-dotnet build AndreiShenets.CodeAnalysis.CSharp.slnx
+dotnet build CodeAnalysis.CSharp.slnx
 
 # Run tests (all)
-dotnet test --solution AndreiShenets.CodeAnalysis.CSharp.slnx
+dotnet test --solution CodeAnalysis.CSharp.slnx
 
 # Run specific test project
 dotnet test --project tests/CodeAnalysis.CSharp.Tests/CodeAnalysis.CSharp.Tests.csproj
