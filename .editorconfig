@@ -28,6 +28,8 @@ indent_size = 4
 
 [*.cs]
 indent_size = 4
+# tests are very sensitive to trailing whitespace, do not enable
+trim_trailing_whitespace = false
 
 # Analyzers and Fixers options for .cs files. ENSURE that they are below [*.cs] and no other file type definition included or between
 # If some options are commented then they are considered as non-critical or unnecessary.

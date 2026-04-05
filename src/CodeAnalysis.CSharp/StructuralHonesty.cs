@@ -12,9 +12,10 @@ public static class StructuralHonesty
     public static ImmutableArray<SyntaxKind> SupportedKinds { get; } =
         [
             // Do not remove, required for future
+            SyntaxKind.MethodDeclaration,
             // SyntaxKind.SimpleLambdaExpression,
             // SyntaxKind.ParenthesizedLambdaExpression,
-            SyntaxKind.EqualsValueClause,
+            // SyntaxKind.EqualsValueClause,
             // SyntaxKind.SimpleAssignmentExpression,
             // SyntaxKind.AddAssignmentExpression,
             // SyntaxKind.SubtractAssignmentExpression,
@@ -28,10 +29,10 @@ public static class StructuralHonesty
             // SyntaxKind.RightShiftAssignmentExpression,
             // SyntaxKind.CoalesceAssignmentExpression,
             // SyntaxKind.UnsignedRightShiftAssignmentExpression,
-            SyntaxKind.AwaitExpression,
-            SyntaxKind.InvocationExpression,
-            SyntaxKind.ArgumentList,
-            SyntaxKind.Argument,
+            // SyntaxKind.AwaitExpression,
+            // SyntaxKind.InvocationExpression,
+            // SyntaxKind.ArgumentList,
+            // SyntaxKind.Argument,
             // SyntaxKind.ClassDeclaration,
             // SyntaxKind.ParenthesizedExpression,
             // SyntaxKind.SimpleMemberAccessExpression,
@@ -69,7 +70,7 @@ public static class StructuralHonesty
 
         _ = rewriter.Visit(node);
 
-        return rewriter.ChangesRequired;
+        return rewriter.ChangesApplied;
     }
 
     /// <summary>
@@ -93,7 +94,7 @@ public static class StructuralHonesty
     )
     {
         FormattingOptions formattingOptions = options.ToFormattingOptions();
-        return new StructuralHonestySyntaxRewriter(node, formattingOptions, cancellationToken);
+        return new StructuralHonestySyntaxRewriter(node.SyntaxTree.GetRoot(), formattingOptions, cancellationToken);
     }
 
     public static bool IsSupportedKind(this SyntaxKind kind) => SupportedKinds.Contains(kind);

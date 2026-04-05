@@ -63,7 +63,7 @@ internal static class SyntaxTriviaExtensions
 
         internal SyntaxTriviaList AppendNewLine(SyntaxTrivia newLine)
         {
-            if (triviaList.Any())
+            if (triviaList.Count > 0)
             {
                 SyntaxTrivia lastTrivia = triviaList[triviaList.Count - 1];
 
@@ -82,17 +82,36 @@ internal static class SyntaxTriviaExtensions
 
             return SyntaxFactory.TriviaList(triviaList.Append(newLine));
         }
+
+        internal SyntaxTriviaList EnsureEndsWithEndOfLineTrivia(SyntaxTrivia newLine, out bool changed)
+        {
+            if (triviaList.Count > 0)
+            {
+                SyntaxTrivia lastTrivia = triviaList[triviaList.Count - 1];
+
+                if (lastTrivia.IsKind(SyntaxKind.EndOfLineTrivia))
+                {
+                    changed = false;
+                    return triviaList;
+                }
+            }
+
+            changed = true;
+            return SyntaxFactory.TriviaList(triviaList.Append(newLine));
+        }
     }
 
     extension(SyntaxNodeOrToken node)
     {
-        internal SyntaxTriviaList? ReformatLeadingTrivia(string expectedIndentation,
+        internal SyntaxTriviaList? ReformatLeadingTrivia(
+            string expectedIndentation,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
             => node.ReformatLeadingTrivia(expectedIndentation, expectedIndentation, newLine, cancellationToken);
 
-        internal SyntaxTriviaList? ReformatLeadingTrivia(string expectedIndentation,
+        internal SyntaxTriviaList? ReformatLeadingTrivia(
+            string expectedIndentation,
             string expectedLastIndentation,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
@@ -204,8 +223,10 @@ internal static class SyntaxTriviaExtensions
                     changesExist = true;
                 }
 
+                SyntaxTree syntaxTree = node.SyntaxTree ?? throw new InvalidOperationException();
+
                 if (trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
-                    && trivia.FullSpan.IsMultiline(node.SyntaxTree, cancellationToken))
+                    && trivia.FullSpan.IsMultiline(syntaxTree, cancellationToken))
                 {
                     // When a multiline comment moves with the value, shift its internal indentation by
                     // a uniform delta so the comment body keeps the same relative shape.

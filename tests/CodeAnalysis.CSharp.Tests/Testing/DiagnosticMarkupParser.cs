@@ -55,7 +55,7 @@ internal static class DiagnosticMarkupParser
 
         for (int index = 0; index < source.Length;)
         {
-            if (IsMarkerAt(source, index, options.StartMarker))
+            if (CheckTextHasMarkerAt(source, index, options.StartMarker))
             {
                 index += options.StartMarker.Length;
 
@@ -73,7 +73,7 @@ internal static class DiagnosticMarkupParser
                 continue;
             }
 
-            if (IsMarkerAt(source, index, options.EndMarker))
+            if (CheckTextHasMarkerAt(source, index, options.EndMarker))
             {
                 if (openMarkers.Count == 0)
                 {
@@ -119,7 +119,7 @@ internal static class DiagnosticMarkupParser
         return new ParsedDiagnosticMarkup(new string(builder.ToArray()), diagnostics);
     }
 
-    private static bool IsMarkerAt(string text, int index, string marker)
+    private static bool CheckTextHasMarkerAt(string text, int index, string marker)
     {
         if (index + marker.Length > text.Length)
         {
