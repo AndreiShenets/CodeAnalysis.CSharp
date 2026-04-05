@@ -86,7 +86,29 @@ public sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         }
         else if (node.ExpressionBody is not null)
         {
+            ArrowExpressionClauseSyntax expressionBody = node.ExpressionBody;
 
+            bool leadingArrowToken = expressionBody.ArrowToken.IsLeading(_cancellationToken);
+
+            bool expressionMustMove =
+                !leadingArrowToken
+                && (
+                    node.HasMultilineFullSpan(_cancellationToken)
+                    || expressionBody.HasMultilineFullSpan(_cancellationToken)
+                    || expressionBody.Expression.IsMaxLineLengthExceeded(_maxLineLength, _cancellationToken)
+                );
+
+            if (expressionMustMove)
+            {
+                (MethodDeclarationSyntax newNode, bool changed) =
+                    node.EnsureExpressionBodyExpressionOnNewLine(_newLine, _cancellationToken);
+
+                if (changed)
+                {
+                    ChangesApplied = true;
+                    node = newNode;
+                }
+            }
         }
 
         return base.VisitMethodDeclaration(node);

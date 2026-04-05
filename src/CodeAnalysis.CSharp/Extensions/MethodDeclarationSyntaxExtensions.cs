@@ -147,5 +147,57 @@ public static class MethodDeclarationSyntaxExtensions
 
             return (node, nodeChanged);
         }
+
+        public (MethodDeclarationSyntax Node, bool Changed) EnsureExpressionBodyExpressionOnNewLine(
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            ArrowExpressionClauseSyntax expressionBody = node.ExpressionBody ?? throw new InvalidOperationException();
+
+            bool nodeChanged = false;
+
+            if (!expressionBody.Expression.IsLeading(cancellationToken))
+            {
+                if (expressionBody.Expression.HasLeadingTrivia)
+                {
+                    SyntaxTriviaList newLeadingTrivia =
+                        expressionBody.Expression
+                            .GetLeadingTrivia()
+                            .EnsureEndsWithEndOfLineTrivia(newLine, out bool changed);
+
+                    if (changed)
+                    {
+                        nodeChanged = true;
+                        node =
+                            node.WithExpressionBody(
+                                expressionBody.WithExpression(
+                                    expressionBody.Expression.WithLeadingTrivia(newLeadingTrivia)
+                                )
+                            );
+                    }
+                }
+                else
+                {
+                    SyntaxTriviaList newTrailingTrivia =
+                        expressionBody.ArrowToken
+                            .TrailingTrivia
+                            .EnsureEndsWithEndOfLineTrivia(newLine, out bool changed);
+
+                    if (changed)
+                    {
+                        nodeChanged = true;
+                        node =
+                            node.WithExpressionBody(
+                                expressionBody.WithArrowToken(
+                                    expressionBody.ArrowToken.WithTrailingTrivia(newTrailingTrivia)
+                                )
+                            );
+                    }
+                }
+            }
+
+            return (node, nodeChanged);
+        }
     }
 }
