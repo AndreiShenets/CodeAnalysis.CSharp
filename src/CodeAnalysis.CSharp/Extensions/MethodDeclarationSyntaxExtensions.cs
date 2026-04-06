@@ -86,6 +86,8 @@ public static class MethodDeclarationSyntaxExtensions
                 }
             }
 
+            body = node.Body ?? throw new InvalidOperationException();
+
             // Ensuring closing brace on a new line
             if (!body.CloseBraceToken.IsLeading(cancellationToken))
             {

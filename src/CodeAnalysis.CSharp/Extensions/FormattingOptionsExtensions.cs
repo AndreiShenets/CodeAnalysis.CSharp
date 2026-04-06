@@ -8,10 +8,10 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
 internal static class FormattingOptionsExtensions
 {
-    internal static string GetSingleIndentation(this FormattingOptions formattingOptions)
+    internal static string GetIndentation(this FormattingOptions formattingOptions, uint count)
         => formattingOptions.IndentStyle == IndentStyle.Tab
-            ? "\t"
-            : new string(' ', formattingOptions.IndentSize);
+            ? new string('\t', (int)count)
+            : new string(' ', (int)(count * formattingOptions.IndentSize));
 
     internal static string GetLineEnding(
         this FormattingOptions formattingOptions,

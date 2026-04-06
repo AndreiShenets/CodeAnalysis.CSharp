@@ -8,20 +8,30 @@ internal static class FormattingOptionsBinder
 {
     internal static FormattingOptions ToFormattingOptions(this AnalyzerConfigOptions options) =>
         new(
-            maxLineLength: GetPositiveIntOrDefault(options, FormattingOptions.MaxLineLengthOptionName, FormattingOptions.DefaultMaxLineLength),
+            maxLineLength:
+                GetPositiveUintOrDefault(
+                    options,
+                    FormattingOptions.MaxLineLengthOptionName,
+                    FormattingOptions.DefaultMaxLineLength
+                ),
             indentStyle: GetIndentStyleOrDefault(options),
-            indentSize: GetPositiveIntOrDefault(options, FormattingOptions.IndentSizeOptionName, FormattingOptions.DefaultIndentSize),
+            indentSize:
+                GetPositiveUintOrDefault(
+                    options,
+                    FormattingOptions.IndentSizeOptionName,
+                    FormattingOptions.DefaultIndentSize
+                ),
             lineEnding: GetLineEnding(options)
         );
 
-    private static int GetPositiveIntOrDefault(AnalyzerConfigOptions options, string optionName, int defaultValue)
+    private static uint GetPositiveUintOrDefault(AnalyzerConfigOptions options, string optionName, uint defaultValue)
     {
         if (!TryGetTrimmedValue(options, optionName, out string? value))
         {
             return defaultValue;
         }
 
-        return int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedValue) && parsedValue > 0
+        return uint.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out uint parsedValue) && parsedValue > 0
             ? parsedValue
             : defaultValue;
     }

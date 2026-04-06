@@ -45,8 +45,8 @@ public class Tests
             class C
             {
                 private static void M<T>(T param1, T param2) 
-            { Do(); 
-            }
+                { Do(); 
+                }
 
                 static void Do() { }
             }
@@ -70,8 +70,8 @@ public class Tests
             {
                 private static void M<T>(T param1, T param2)/*multi
                 line*/
-            { 
-            }
+                { 
+                }
 
                 static void Do() { }
             }
@@ -94,9 +94,9 @@ public class Tests
             class C
             {
                 private static void M<T>(T param1, T param2) 
-            {/*multi
+                {/*multi
                 line*/ 
-            }
+                }
 
                 static void Do() { }
             }
@@ -123,8 +123,8 @@ public class Tests
             class C
             {
                 private static void M<T>(T param1, T param2) 
-            { 
-            } /*multi
+                { 
+                } /*multi
             line*/
 
                 static void Do() { }
@@ -160,8 +160,8 @@ public class Tests
                 class C
                 {
                     private static void M<T>(T param1, T param2) 
-                { 
-                }
+                    { 
+                    }
                 }
                 """
             );
@@ -180,7 +180,7 @@ public class Tests
             class C
             {
                 private static void M<T>(T param1, T param2) 
-            {
+                {
                 }
             }
             """
@@ -201,7 +201,7 @@ public class Tests
             {
                 private static void M<T>(T param1, T param2)
                 { 
-            }
+                }
             }
             """
         );

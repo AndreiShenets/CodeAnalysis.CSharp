@@ -30,8 +30,94 @@ internal static class SyntaxTriviaExtensions
         }
     }
 
+    extension(SyntaxNode node)
+    {
+        internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.AsSyntaxNodeOrToken().ReformatLeadingTrivia(options, indentCount, newLine, cancellationToken);
+
+        internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(
+            FormattingOptions options,
+            uint indentCount,
+            uint lastIndentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    options,
+                    indentCount,
+                    lastIndentCount,
+                    newLine,
+                    cancellationToken
+                );
+    }
+
+    extension(SyntaxToken token)
+    {
+        internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            token.AsSyntaxNodeOrToken().ReformatLeadingTrivia(options, indentCount, newLine, cancellationToken);
+
+        internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(
+            FormattingOptions options,
+            uint indentCount,
+            uint lastIndentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            token.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    options,
+                    indentCount,
+                    lastIndentCount,
+                    newLine,
+                    cancellationToken
+                );
+    }
+
     extension(SyntaxNodeOrToken nodeOrToken)
     {
+        internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            nodeOrToken
+                .ReformatLeadingTrivia(
+                    expectedIndentation: options.GetIndentation(indentCount),
+                    options.IndentStyle,
+                    options.IndentSize,
+                    newLine,
+                    cancellationToken
+                );
+
+        internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(
+            FormattingOptions options,
+            uint indentCount,
+            uint lastIndentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            nodeOrToken
+                .ReformatLeadingTrivia(
+                    expectedIndentation: options.GetIndentation(indentCount),
+                    expectedLastIndentation: options.GetIndentation(lastIndentCount),
+                    options.IndentStyle,
+                    options.IndentSize,
+                    newLine,
+                    cancellationToken
+                );
+
         internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(
             string expectedIndentation,
             IndentStyle indentStyle,
@@ -78,22 +164,27 @@ internal static class SyntaxTriviaExtensions
             {
                 SyntaxTrivia trivia = triviaList[index];
 
+                string triviaExpectedIndentation =
+                    (index == triviaList.Count - 1)
+                    && trivia.IsKind(SyntaxKind.WhitespaceTrivia)
+                        ? expectedLastIndentation
+                        : expectedIndentation;
+
                 if (trivia.IsKind(SyntaxKind.WhitespaceTrivia)
                     // Guarantee that it is not whitespaces between comments `/* */ /* */` or `/* */ // Comment`
                     && (index == 0 || triviaList[index - 1].IsKind(SyntaxKind.EndOfLineTrivia)))
                 {
-                    if (trivia.Span.Length == expectedIndentation.Length)
+                    if (trivia.Span.Length == triviaExpectedIndentation.Length)
                     {
                         newTrivia.Add(trivia);
                     }
                     else
                     {
                         // If no indentation expected, then whitespaces should be skipped
-                        if (expectedIndentation.Length > 0)
+                        if (triviaExpectedIndentation.Length > 0)
                         {
-                            newTrivia.Add(SyntaxFactory.Whitespace(expectedIndentation));
+                            newTrivia.Add(SyntaxFactory.Whitespace(triviaExpectedIndentation));
                         }
-
                         changesExist = true;
                     }
 
@@ -101,13 +192,13 @@ internal static class SyntaxTriviaExtensions
                 }
 
                 // The case when there were no indentation, but now they must be added
-                if (expectedIndentation.Length > 0
+                if (triviaExpectedIndentation.Length > 0
                     && trivia.Kind() is SyntaxKind.SingleLineCommentTrivia or SyntaxKind.MultiLineCommentTrivia
                     // Guarantee that it is not second comment in `/* */ /* */` or `/* */ // Comment` case
                     && (index == 0 || triviaList[index - 1].IsKind(SyntaxKind.EndOfLineTrivia))
                 )
                 {
-                    newTrivia.Add(SyntaxFactory.Whitespace(expectedIndentation));
+                    newTrivia.Add(SyntaxFactory.Whitespace(triviaExpectedIndentation));
                     changesExist = true;
                 }
 
@@ -132,7 +223,7 @@ internal static class SyntaxTriviaExtensions
                     string? result =
                         trivia.ReformatMultilineComment(
                             leadingIndent,
-                            expectedIndentation,
+                            triviaExpectedIndentation,
                             indentStyle,
                             indentSize,
                             newLine
@@ -145,13 +236,7 @@ internal static class SyntaxTriviaExtensions
                     }
                 }
 
-                if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
-                {
-                    newTrivia.Add(newLine);
-                    continue;
-                }
-
-                // Potentially other types of trivia like: Directives and SingleLineCommentTrivia
+                // Potentially other types of trivia like: EndOfLineTrivia without changes, Directives and SingleLineCommentTrivia
                 newTrivia.Add(trivia);
             }
 

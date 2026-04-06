@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -9,13 +10,11 @@ namespace AndreiShenets.CodeAnalysis.CSharp;
 
 internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 {
-    private readonly int _maxLineLength;
+    private readonly uint _maxLineLength;
     private readonly SyntaxTrivia _newLine;
+    private readonly FormattingOptions _formattingOptions;
     private readonly CancellationToken _cancellationToken;
-#pragma warning disable IDE0052 // Temporary
     private readonly StructuralHonestyIndentationWalker _indentationWalker;
-    private readonly string _singleIndentation;
-#pragma warning restore IDE0052
 
     internal bool DoAnalysisOnly { get; set; }
     internal bool ChangesApplied { get; set; }
@@ -27,8 +26,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     )
     {
         _maxLineLength = formattingOptions.MaxLineLength;
-        _singleIndentation = formattingOptions.GetSingleIndentation();
         _newLine = formattingOptions.CreateEndOfLineTrivia(root, cancellationToken);
+        _formattingOptions = formattingOptions;
         _cancellationToken = cancellationToken;
 
         _indentationWalker = new StructuralHonestyIndentationWalker(root, cancellationToken);
@@ -51,16 +50,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return base.Visit(node);
     }
 
-    public override SyntaxToken VisitToken(SyntaxToken token)
-    {
-        // Keep the same short-circuit at token level so the analysis walk exits early everywhere.
-        if (DoAnalysisOnly && ChangesApplied)
-        {
-            return token;
-        }
-
-        return token;
-    }
+    // Regardless of DoAnalysisOnly && ChangesApplied we don't go into trivia 
+    public override SyntaxToken VisitToken(SyntaxToken token) => token;
 
     public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node)
     {
@@ -76,6 +67,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 || body.IsMaxLineLengthExceeded(_maxLineLength, _cancellationToken)
                 || node.IsMaxLineLengthExceeded(_maxLineLength, _cancellationToken);
 
+            // This expects to ensure canonical line placements for body parts
             if (multilineRequired)
             {
                 (MethodDeclarationSyntax newNode, bool changed) = node.EnsureBodyOnNewLine(_newLine, _cancellationToken);
@@ -86,7 +78,58 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 }
             }
 
-            //uint expectedIndentCount = _indentationWalker.GetIndentCount(body);
+            // Here all new lines must be in places
+            // Now needs to fix indentations.
+            // Indentation logic must be applied even if there were no fixes for representation,
+            // because the canonical line placement can be correct but indents can be wrong
+            uint expectedIndentCount = _indentationWalker.GetIndentCount(body);
+
+            SyntaxTriviaList openBraceLeadingTrivia = default;
+            SyntaxTriviaList closeBraceLeadingTrivia = default;
+            bool openBraceTriviaChanged = false;
+            bool closeBraceTriviaChanged = false;
+
+            body = node.Body ?? throw new InvalidOperationException();
+
+            if (body.OpenBraceToken.IsLeading(_cancellationToken))
+            {
+                (openBraceLeadingTrivia, openBraceTriviaChanged) =
+                    body.OpenBraceToken.ReformatLeadingTrivia(
+                        _formattingOptions,
+                        expectedIndentCount,
+                        _newLine,
+                        _cancellationToken
+                    );
+            }
+
+            if (body.CloseBraceToken.IsLeading(_cancellationToken))
+            {
+                // It is visually better to see comments indented one more indent further for inner content
+                // than close brace indent itself
+                (closeBraceLeadingTrivia, closeBraceTriviaChanged) =
+                    body.CloseBraceToken.ReformatLeadingTrivia(
+                        _formattingOptions,
+                        indentCount: expectedIndentCount + 1,
+                        lastIndentCount: expectedIndentCount,
+                        _newLine,
+                        _cancellationToken
+                    );
+            }
+
+            if (openBraceTriviaChanged || closeBraceTriviaChanged)
+            {
+                ChangesApplied = true;
+                node =
+                    node.WithBody(
+                        body.Update(
+                            body.OpenBraceToken.WithLeadingTrivia(openBraceLeadingTrivia),
+                            body.Statements,
+                            body.CloseBraceToken.WithLeadingTrivia(closeBraceLeadingTrivia)
+                        )
+                    );
+            }
+
+            // Here both canonical line placements and indentations must be fixes for 
         }
         else if (node.ExpressionBody is not null)
         {
@@ -102,6 +145,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     || expressionBody.Expression.IsMaxLineLengthExceeded(_maxLineLength, _cancellationToken)
                 );
 
+            // This expects to insert all missed new lines to match canonical representation for the case
             if (expressionMustMove)
             {
                 (MethodDeclarationSyntax newNode, bool changed) =
@@ -113,6 +157,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     node = newNode;
                 }
             }
+
+            // Now needs to fix indentations
         }
 
         return base.VisitMethodDeclaration(node);

@@ -11,7 +11,7 @@ public static class MaxLineLengthExtensions
         /// <summary>
         /// Checks if the token position exceeds maximum line length
         /// </summary>
-        internal bool IsMaxLineLengthExceeded(int maxLineLength, CancellationToken cancellationToken)
+        internal bool IsMaxLineLengthExceeded(uint maxLineLength, CancellationToken cancellationToken)
         {
             SyntaxTree syntaxTree =
                 token.SyntaxTree
@@ -28,7 +28,7 @@ public static class MaxLineLengthExtensions
         /// <summary>
         /// Checks if the position of the node last token exceeds maximum line length
         /// </summary>
-        internal bool IsMaxLineLengthExceeded(int maxLineLength, CancellationToken cancellationToken) =>
+        internal bool IsMaxLineLengthExceeded(uint maxLineLength, CancellationToken cancellationToken) =>
             node.GetLastToken().IsMaxLineLengthExceeded(maxLineLength, cancellationToken);
     }
 }

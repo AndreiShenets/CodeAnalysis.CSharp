@@ -717,6 +717,107 @@ public sealed class SyntaxTriviaExtensionsTests
         );
     }
 
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_different_indentation_for_last_expected_with_no_leading_trivia()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                """
+                class C 
+                { 
+                }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.CloseBraceToken.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "        ",
+                    expectedLastIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            """
+                
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_method_body_when_different_indentation_for_last_expected_already_canonical()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    private static void M<T>(T param1, T param2)
+                    {
+                    }
+                }
+                """
+            );
+
+        (_, bool changed) =
+            node.Body!.CloseBraceToken.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "        ",
+                    expectedLastIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+        await Assert.That(changed).IsFalse();
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_different_indentation_for_last_expected_with_leading_complex_trivia()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                """
+                class C 
+                { 
+                
+                // Comment
+                /* multiline
+                comment*/}
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.CloseBraceToken.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "        ",
+                    expectedLastIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            """
+            
+                    // Comment
+                    /* multiline
+                    comment*/
+                
+            """
+        );
+    }
+
 
     [Test]
     public async Task ReformatLeadingTrivia_reformats_when_complex_comments_and_different_ident_for_last()
