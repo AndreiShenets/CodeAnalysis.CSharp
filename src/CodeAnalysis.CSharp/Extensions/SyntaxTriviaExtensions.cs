@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -33,14 +34,25 @@ internal static class SyntaxTriviaExtensions
     {
         internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(
             string expectedIndentation,
+            IndentStyle indentStyle,
+            uint indentSize,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
-            => nodeOrToken.ReformatLeadingTrivia(expectedIndentation, expectedIndentation, newLine, cancellationToken);
+            => nodeOrToken.ReformatLeadingTrivia(
+                expectedIndentation,
+                expectedIndentation,
+                indentStyle,
+                indentSize,
+                newLine,
+                cancellationToken
+            );
 
         internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(
             string expectedIndentation,
             string expectedLastIndentation,
+            IndentStyle indentStyle,
+            uint indentSize,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -70,7 +82,7 @@ internal static class SyntaxTriviaExtensions
                     // Guarantee that it is not whitespaces between comments `/* */ /* */` or `/* */ // Comment`
                     && (index == 0 || triviaList[index - 1].IsKind(SyntaxKind.EndOfLineTrivia)))
                 {
-                    if (trivia.Span.Length != expectedIndentation.Length)
+                    if (trivia.Span.Length == expectedIndentation.Length)
                     {
                         newTrivia.Add(trivia);
                     }
@@ -104,7 +116,27 @@ internal static class SyntaxTriviaExtensions
                 {
                     // When a multiline comment moves with the value, shift its internal indentation by
                     // a uniform delta so the comment body keeps the same relative shape.
-                    string? result = trivia.ReformatMultilineComment(expectedIndentation, newLine);
+
+                    // Determining if the comment has leading spaces, and it is not `/* */ /* */` case
+                    string? leadingIndent =
+                        index switch
+                        {
+                            0 => string.Empty,
+                            1 when triviaList[0].IsKind(SyntaxKind.WhitespaceTrivia) => triviaList[0].ToFullString(),
+                            >= 1 when triviaList[index - 1].IsKind(SyntaxKind.EndOfLineTrivia) => string.Empty,
+                            >= 2 when triviaList[index - 2].IsKind(SyntaxKind.EndOfLineTrivia)
+                                && triviaList[index - 1].IsKind(SyntaxKind.WhitespaceTrivia) => triviaList[index - 1].ToFullString(),
+                            _ => null
+                        };
+
+                    string? result =
+                        trivia.ReformatMultilineComment(
+                            leadingIndent,
+                            expectedIndentation,
+                            indentStyle,
+                            indentSize,
+                            newLine
+                        );
                     if (result is not null)
                     {
                         newTrivia.Add(SyntaxFactory.Comment(result));
@@ -123,41 +155,46 @@ internal static class SyntaxTriviaExtensions
                 newTrivia.Add(trivia);
             }
 
-            int lastTriviaIndex = newTrivia.Count - 1;
-            SyntaxTrivia lastTrivia = newTrivia[lastTriviaIndex];
-
             // Force the final trivia shape into newline + expected indentation so the value starts on
             // the canonical anchor column even after comment preservation.
-            if (lastTrivia.IsKind(SyntaxKind.WhitespaceTrivia))
+            // But only if there is at least one trivia,
+            // otherwise that's a no trivia case with syntax item position at 0 line index
+            if (newTrivia.Count > 0)
             {
-                int preLastTriviaIndex = newTrivia.Count - 2;
-                // Multiline comment followed by whitespaces, the nodeOrToken must be on a new line
-                if (preLastTriviaIndex >= 0
-                    && !newTrivia[preLastTriviaIndex].IsKind(SyntaxKind.EndOfLineTrivia))
-                {
-                    newTrivia.Insert(newTrivia.Count - 1, newLine);
-                    changesExist = true;
-                }
+                int lastTriviaIndex = newTrivia.Count - 1;
+                SyntaxTrivia lastTrivia = newTrivia[lastTriviaIndex];
 
-                if (lastTrivia.Span.Length != expectedLastIndentation.Length)
+                if (lastTrivia.IsKind(SyntaxKind.WhitespaceTrivia))
                 {
-                    lastTriviaIndex = newTrivia.Count - 1;
-                    newTrivia[lastTriviaIndex] = SyntaxFactory.Whitespace(expectedLastIndentation);
-                    changesExist = true;
-                }
-            }
-            else
-            {
-                if (!lastTrivia.IsKind(SyntaxKind.EndOfLineTrivia))
-                {
-                    newTrivia.Add(newLine);
-                    changesExist = true;
-                }
+                    int preLastTriviaIndex = newTrivia.Count - 2;
+                    // Multiline comment followed by whitespaces, the nodeOrToken must be on a new line
+                    if (preLastTriviaIndex >= 0
+                        && !newTrivia[preLastTriviaIndex].IsKind(SyntaxKind.EndOfLineTrivia))
+                    {
+                        newTrivia.Insert(newTrivia.Count - 1, newLine);
+                        changesExist = true;
+                    }
 
-                if (expectedLastIndentation.Length > 0)
+                    if (lastTrivia.Span.Length != expectedLastIndentation.Length)
+                    {
+                        lastTriviaIndex = newTrivia.Count - 1;
+                        newTrivia[lastTriviaIndex] = SyntaxFactory.Whitespace(expectedLastIndentation);
+                        changesExist = true;
+                    }
+                }
+                else
                 {
-                    newTrivia.Add(SyntaxFactory.Whitespace(expectedLastIndentation));
-                    changesExist = true;
+                    if (!lastTrivia.IsKind(SyntaxKind.EndOfLineTrivia))
+                    {
+                        newTrivia.Add(newLine);
+                        changesExist = true;
+                    }
+
+                    if (expectedLastIndentation.Length > 0)
+                    {
+                        newTrivia.Add(SyntaxFactory.Whitespace(expectedLastIndentation));
+                        changesExist = true;
+                    }
                 }
             }
 
@@ -174,24 +211,39 @@ internal static class SyntaxTriviaExtensions
     private static string? ReformatMultilineComment(
 #pragma warning restore IDE0051
         this SyntaxTrivia trivia,
+        string? leadingIndent,
         string expectedIndentation,
+        IndentStyle indentStyle,
+        uint indentSize,
         SyntaxTrivia newLine
     )
     {
+        string oneTabSpaces = new(' ', (int)indentSize);
+
         string[] lines =
             trivia.ToFullString()
+                .Replace("\t", oneTabSpaces)
                 .Replace("\r\n", "\n")
                 .Replace("\r", "\n")
                 .Split(['\n'], StringSplitOptions.None);
 
-        if (lines.Length <= 1)
-        {
-            return null;
-        }
+        leadingIndent =
+            leadingIndent == null
+                ? null
+                : indentStyle == IndentStyle.Tab
+                    ? leadingIndent.Replace("\t", oneTabSpaces)
+                    : leadingIndent;
+
+        expectedIndentation =
+            indentStyle == IndentStyle.Tab
+                ? expectedIndentation.Replace("\t", oneTabSpaces)
+                : expectedIndentation;
 
         bool changesExist = false;
-        int minimumIndentation = GetMinimumIndentation(lines, 1);
-        if (minimumIndentation == expectedIndentation.Length)
+
+        int workingIndentationLength = leadingIndent?.Length ?? GetMinimumIndentation(lines, 1);
+        int additionalIndentation = expectedIndentation.Length - workingIndentationLength;
+        if (additionalIndentation == 0)
         {
             return null;
         }
@@ -206,19 +258,47 @@ internal static class SyntaxTriviaExtensions
                 continue;
             }
 
-            int endSliceLength = line.Length - minimumIndentation;
-            int currentIndentationLength = line.Length - endSliceLength;
-            if (currentIndentationLength == expectedIndentation.Length)
+            int currentIndentationLength = CountIndentationLength(line);
+            int expectedLineIndentationLength = currentIndentationLength + additionalIndentation;
+
+            if (expectedLineIndentationLength == currentIndentationLength)
             {
                 continue;
             }
 
-            ReadOnlySpan<char> restOfLine = line.AsSpan().Slice(currentIndentationLength, endSliceLength);
-            lines[index] = expectedIndentation + restOfLine.ToString();
+            string expectedLineIndentation =
+                expectedLineIndentationLength <= 0
+                    ? string.Empty
+                    : new string(' ', expectedLineIndentationLength);
+
+            string newLineContent = expectedLineIndentation + line.Substring(currentIndentationLength);
+            if (indentStyle == IndentStyle.Tab)
+            {
+                newLineContent = newLineContent.Replace(oneTabSpaces, "\t");
+            }
+
+            lines[index] = newLineContent;
             changesExist = true;
         }
 
         return changesExist ? string.Join(newLine.ToString(), lines) : null;
+    }
+
+    private static int CountIndentationLength(string line)
+    {
+        int count = 0;
+        for (int i = 0; i < line.Length; i++)
+        {
+            if (line[i] is ' ')
+            {
+                count++;
+            }
+            else
+            {
+                break;
+            }
+        }
+        return count;
     }
 
     private static int GetMinimumIndentation(IReadOnlyList<string> lines, int startIndex)

@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 using Microsoft.CodeAnalysis;
@@ -22,6 +23,8 @@ public sealed class SyntaxTriviaExtensionsTests
             node.AsSyntaxNodeOrToken()
                 .ReformatLeadingTrivia(
                     expectedIndentation: string.Empty,
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
                     newLine: SyntaxFactory.EndOfLine("\n"),
                     CancellationToken.None
                 );
@@ -41,6 +44,8 @@ public sealed class SyntaxTriviaExtensionsTests
             node.AsSyntaxNodeOrToken()
                 .ReformatLeadingTrivia(
                     expectedIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
                     newLine: SyntaxFactory.EndOfLine("\n"),
                     CancellationToken.None
                 );
@@ -49,6 +54,30 @@ public sealed class SyntaxTriviaExtensionsTests
 
         await Assert.That(changed).IsTrue();
         await Assert.That(triviaAsString).IsEqualTo("    ");
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_simple_indent_leading_trivia_with_mixed_content()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                "\t  class C { }"
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "        ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo("        ");
     }
 
     [Test]
@@ -63,6 +92,32 @@ public sealed class SyntaxTriviaExtensionsTests
             node.AsSyntaxNodeOrToken()
                 .ReformatLeadingTrivia(
                     expectedIndentation: string.Empty,
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_simple_deindent_leading_trivia_with_mixed_content()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                "\t  class C { }"
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: string.Empty,
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
                     newLine: SyntaxFactory.EndOfLine("\n"),
                     CancellationToken.None
                 );
@@ -89,6 +144,8 @@ public sealed class SyntaxTriviaExtensionsTests
             node.AsSyntaxNodeOrToken()
                 .ReformatLeadingTrivia(
                     expectedIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
                     newLine: SyntaxFactory.EndOfLine("\n"),
                     CancellationToken.None
                 );
@@ -121,6 +178,8 @@ public sealed class SyntaxTriviaExtensionsTests
             node.AsSyntaxNodeOrToken()
                 .ReformatLeadingTrivia(
                     expectedIndentation: string.Empty,
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
                     newLine: SyntaxFactory.EndOfLine("\n"),
                     CancellationToken.None
                 );
@@ -154,6 +213,8 @@ public sealed class SyntaxTriviaExtensionsTests
             node.AsSyntaxNodeOrToken()
                 .ReformatLeadingTrivia(
                     expectedIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
                     newLine: SyntaxFactory.EndOfLine("\n"),
                     CancellationToken.None
                 );
@@ -172,6 +233,31 @@ public sealed class SyntaxTriviaExtensionsTests
     }
 
     [Test]
+    public async Task ReformatLeadingTrivia_return_not_changed_when_multiline_comment_properly_formatted()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                """
+                    /* multi
+                    line */
+                    class C { }
+                """
+            );
+
+        (_, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        await Assert.That(changed).IsFalse();
+    }
+
+    [Test]
     public async Task ReformatLeadingTrivia_reformats_when_simple_multiline_comment_and_deindent()
     {
         ClassDeclarationSyntax node =
@@ -187,7 +273,9 @@ public sealed class SyntaxTriviaExtensionsTests
         (SyntaxTriviaList triviaList, bool changed) =
             node.AsSyntaxNodeOrToken()
                 .ReformatLeadingTrivia(
-                    expectedIndentation: "    ",
+                    expectedIndentation: string.Empty,
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
                     newLine: SyntaxFactory.EndOfLine("\n"),
                     CancellationToken.None
                 );
@@ -221,6 +309,8 @@ public sealed class SyntaxTriviaExtensionsTests
             node.AsSyntaxNodeOrToken()
                 .ReformatLeadingTrivia(
                     expectedIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
                     newLine: SyntaxFactory.EndOfLine("\n"),
                     CancellationToken.None
                 );
@@ -254,6 +344,78 @@ public sealed class SyntaxTriviaExtensionsTests
             node.AsSyntaxNodeOrToken()
                 .ReformatLeadingTrivia(
                     expectedIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            """
+
+                /* multi
+                line */
+                
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_wrapping_multiline_comment_without_whitespaces_and_deindent()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                """
+
+                        /* multi
+                        line */class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            """
+
+                /* multi
+                line */
+                
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_wrapping_multiline_comment_with_whitespaces_and_deindent()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                """
+
+                        /* multi
+                        line */  class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
                     newLine: SyntaxFactory.EndOfLine("\n"),
                     CancellationToken.None
                 );
@@ -288,6 +450,8 @@ public sealed class SyntaxTriviaExtensionsTests
             node.AsSyntaxNodeOrToken()
                 .ReformatLeadingTrivia(
                     expectedIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
                     newLine: SyntaxFactory.EndOfLine("\n"),
                     CancellationToken.None
                 );
@@ -325,6 +489,8 @@ public sealed class SyntaxTriviaExtensionsTests
             node.AsSyntaxNodeOrToken()
                 .ReformatLeadingTrivia(
                     expectedIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
                     newLine: SyntaxFactory.EndOfLine("\n"),
                     CancellationToken.None
                 );
@@ -365,6 +531,8 @@ public sealed class SyntaxTriviaExtensionsTests
             node.AsSyntaxNodeOrToken()
                 .ReformatLeadingTrivia(
                     expectedIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
                     newLine: SyntaxFactory.EndOfLine("\n"),
                     CancellationToken.None
                 );
@@ -406,6 +574,8 @@ public sealed class SyntaxTriviaExtensionsTests
             node.AsSyntaxNodeOrToken()
                 .ReformatLeadingTrivia(
                     expectedIndentation: "        ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
                     newLine: SyntaxFactory.EndOfLine("\n"),
                     CancellationToken.None
                 );
@@ -448,6 +618,8 @@ public sealed class SyntaxTriviaExtensionsTests
             node.AsSyntaxNodeOrToken()
                 .ReformatLeadingTrivia(
                     expectedIndentation: string.Empty,
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
                     newLine: SyntaxFactory.EndOfLine("\n"),
                     CancellationToken.None
                 );
@@ -488,6 +660,8 @@ public sealed class SyntaxTriviaExtensionsTests
             node.AsSyntaxNodeOrToken()
                 .ReformatLeadingTrivia(
                     expectedIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
                     newLine: SyntaxFactory.EndOfLine("\n"),
                     CancellationToken.None
                 );
@@ -524,6 +698,8 @@ public sealed class SyntaxTriviaExtensionsTests
             node.AsSyntaxNodeOrToken()
                 .ReformatLeadingTrivia(
                     expectedIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
                     newLine: SyntaxFactory.EndOfLine("\n"),
                     CancellationToken.None
                 );
@@ -535,7 +711,7 @@ public sealed class SyntaxTriviaExtensionsTests
             """
 
                 /* multi
-                line1 */ // Comment
+                    line1 */ // Comment
                 
             """
         );
@@ -564,6 +740,8 @@ public sealed class SyntaxTriviaExtensionsTests
                 .ReformatLeadingTrivia(
                     expectedIndentation: "        ",
                     expectedLastIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
                     newLine: SyntaxFactory.EndOfLine("\n"),
                     CancellationToken.None
                 );
@@ -578,7 +756,7 @@ public sealed class SyntaxTriviaExtensionsTests
                     /* Comment2
                             Comment3 */ // Comment4 
                     /* Comment5
-                        Comment6 */
+                Comment6 */
                     // Comment
                 
             """
@@ -607,6 +785,8 @@ public sealed class SyntaxTriviaExtensionsTests
                 .ReformatLeadingTrivia(
                     expectedIndentation: "        ",
                     expectedLastIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
                     newLine: SyntaxFactory.EndOfLine("\n"),
                     CancellationToken.None
                 );
@@ -621,9 +801,779 @@ public sealed class SyntaxTriviaExtensionsTests
                     /* Comment2
                             Comment3 */ // Comment4 
                     /* Comment5
-                        Comment6 */
+                Comment6 */
                     // Comment
                 
+            """
+        );
+    }
+
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_simple_indent_leading_trivia_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                "class C { }"
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "\t",
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo("\t");
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_simple_indent_leading_trivia_with_mixed_content_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                "\t  class C { }"
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "\t\t",
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo("\t\t");
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_simple_deindent_leading_trivia_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                "\tclass C { }"
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: string.Empty,
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_simple_deindent_leading_trivia_with_mixed_content_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                "\t  class C { }"
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: string.Empty,
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_simple_comment_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                """
+                
+                // Comment
+                class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "\t",
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            $"""
+
+            {"\t"}// Comment
+            {"\t"}
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_simple_comment_and_deindent_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                $$"""
+                
+                {{"\t"}}// Comment
+                {{"\t"}}class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: string.Empty,
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            """
+
+            // Comment
+            
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_simple_multiline_comment_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                """
+                
+                /* multi
+                line */
+                class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "\t",
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            $"""
+
+            {"\t"}/* multi
+            {"\t"}line */
+            {"\t"}
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_return_not_changed_when_multiline_comment_properly_formatted_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                $$"""
+                {{"\t"}}/* multi
+                {{"\t"}}line */
+                {{"\t"}}class C { }
+                """
+            );
+
+        (_, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "\t",
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        await Assert.That(changed).IsFalse();
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_simple_multiline_comment_and_deindent_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                $$"""
+                
+                {{"\t"}}/* multi
+                {{"\t"}}line */
+                {{"\t"}}class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: string.Empty,
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            """
+
+            /* multi
+            line */
+            
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_wrapping_multiline_comment_without_whitespaces_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                """
+
+                /* multi
+                line */class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "\t",
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            $"""
+
+            {"\t"}/* multi
+            {"\t"}line */
+            {"\t"}
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_wrapping_multiline_comment_with_whitespaces_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                """
+
+                /* multi
+                line */  class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "\t",
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            $"""
+
+            {"\t"}/* multi
+            {"\t"}line */
+            {"\t"}
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_wrapping_multiline_comment_without_whitespaces_and_deindnet_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                $$"""
+
+                {{"\t"}}{{"\t"}}/* multi
+                {{"\t"}}{{"\t"}}line */class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "\t",
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            $"""
+
+            {"\t"}/* multi
+            {"\t"}line */
+            {"\t"}
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_wrapping_multiline_comment_with_whitespaces_and_deindent_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                $$"""
+
+                {{"\t"}}{{"\t"}}/* multi
+                {{"\t"}}{{"\t"}}line */  class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "\t",
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            $"""
+
+            {"\t"}/* multi
+            {"\t"}line */
+            {"\t"}
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_wrapping_multiline_comment_with_new_line_and_incorrect_indent_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                $$"""
+
+                /* multi
+                line */
+                {{"\t"}}{{"\t"}}class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "\t",
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            $"""
+
+            {"\t"}/* multi
+            {"\t"}line */
+            {"\t"}
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_complex_multiline_comment_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                $$"""
+
+                /* multi
+                {{"\t"}}line1
+                {{"\t"}}{{"\t"}}line2
+                {{"\t"}}line3
+                line */
+                class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "\t",
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            $"""
+
+            {"\t"}/* multi
+            {"\t"}{"\t"}line1
+            {"\t"}{"\t"}{"\t"}line2
+            {"\t"}{"\t"}line3
+            {"\t"}line */
+            {"\t"}
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_complex_multiline_comment_and_deindent_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                $$"""
+
+                /* multi
+                {{"\t"}}line1
+                {{"\t"}}{{"\t"}}line2
+                {{"\t"}}line3
+                line */
+                class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "\t",
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            $"""
+
+            {"\t"}/* multi
+            {"\t"}{"\t"}line1
+            {"\t"}{"\t"}{"\t"}line2
+            {"\t"}{"\t"}line3
+            {"\t"}line */
+            {"\t"}
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_complex_multiline_comment_with_deindented_part_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                $$"""
+
+                {{"\t"}}/* multi
+                {{"\t"}}{{"\t"}}line1
+                {{"\t"}}{{"\t"}}{{"\t"}}line2
+                {{"\t"}}{{"\t"}}line3
+                deindented
+                {{"\t"}}line */
+                {{"\t"}}class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "\t\t",
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            $"""
+
+            {"\t"}{"\t"}/* multi
+            {"\t"}{"\t"}{"\t"}line1
+            {"\t"}{"\t"}{"\t"}{"\t"}line2
+            {"\t"}{"\t"}{"\t"}line3
+            {"\t"}deindented
+            {"\t"}{"\t"}line */
+            {"\t"}{"\t"}
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_complex_multiline_comment_with_deindented_part_and_deindent_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                $$"""
+
+                {{"\t"}}/* multi
+                {{"\t"}}{{"\t"}}line1
+                {{"\t"}}{{"\t"}}{{"\t"}}line2
+                {{"\t"}}{{"\t"}}line3
+                deindented
+                {{"\t"}}line */
+                {{"\t"}}class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: string.Empty,
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            $"""
+
+            /* multi
+            {"\t"}line1
+            {"\t"}{"\t"}line2
+            {"\t"}line3
+            deindented
+            line */
+            
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_chaining_multiline_comments_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                $$"""
+
+                /* multi
+                {{"\t"}}line1 */ /* line2
+                {{"\t"}}line3
+                line */
+                class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "\t",
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            $"""
+
+            {"\t"}/* multi
+            {"\t"}{"\t"}line1 */ /* line2
+            {"\t"}{"\t"}line3
+            {"\t"}line */
+            {"\t"}
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_chaining_multiline_and_simple_comments_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                $$"""
+
+                /* multi
+                {{"\t"}}line1 */ // Comment
+                class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "\t",
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            $"""
+
+            {"\t"}/* multi
+            {"\t"}{"\t"}line1 */ // Comment
+            {"\t"}
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_complex_multiline_comment_and_mixed_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                $$"""
+
+                /* multi
+                    line1
+                    {{"\t"}} line2
+                {{"\t"}}line3
+                line */
+                class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "    ",
+                    indentStyle: IndentStyle.Space,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            """
+
+                /* multi
+                    line1
+                         line2
+                    line3
+                line */
+                
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_reformats_when_complex_multiline_comment_and_mixed_style_for_tab_style()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                $$"""
+
+                /* multi
+                    line1
+                    {{"\t"}} line2
+                {{"\t"}}line3
+                line */
+                class C { }
+                """
+            );
+
+        (SyntaxTriviaList triviaList, bool changed) =
+            node.AsSyntaxNodeOrToken()
+                .ReformatLeadingTrivia(
+                    expectedIndentation: "\t",
+                    indentStyle: IndentStyle.Tab,
+                    indentSize: 4,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    CancellationToken.None
+                );
+
+        string triviaAsString = triviaList.ToFullString();
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(triviaAsString).IsEqualTo(
+            $"""
+
+            {"\t"}/* multi
+            {"\t"}{"\t"}line1
+            {"\t"}{"\t"}{"\t"} line2
+            {"\t"}{"\t"}line3
+            {"\t"}line */
+            {"\t"}
             """
         );
     }
