@@ -9,7 +9,7 @@ using Microsoft.CodeAnalysis.Text;
 namespace AndreiShenets.CodeAnalysis.CSharp;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
+internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
 {
     private static readonly ImmutableArray<DiagnosticDescriptor> StaticSupportedDiagnostics =
         [DiagnosticRules.StructurallyHonestLayout];

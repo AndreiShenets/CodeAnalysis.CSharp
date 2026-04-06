@@ -4,9 +4,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Configuration;
 
-public static class FormattingOptionsBinder
+internal static class FormattingOptionsBinder
 {
-    public static FormattingOptions ToFormattingOptions(this AnalyzerConfigOptions options) =>
+    internal static FormattingOptions ToFormattingOptions(this AnalyzerConfigOptions options) =>
         new(
             maxLineLength: GetPositiveIntOrDefault(options, FormattingOptions.MaxLineLengthOptionName, FormattingOptions.DefaultMaxLineLength),
             indentStyle: GetIndentStyleOrDefault(options),

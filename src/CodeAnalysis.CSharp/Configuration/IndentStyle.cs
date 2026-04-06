@@ -1,6 +1,6 @@
 namespace AndreiShenets.CodeAnalysis.CSharp.Configuration;
 
-public enum IndentStyle
+internal enum IndentStyle
 {
     Space,
     Tab,

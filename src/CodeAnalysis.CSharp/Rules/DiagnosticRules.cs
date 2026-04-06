@@ -4,9 +4,9 @@ using Microsoft.CodeAnalysis;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Rules;
 
-public static class DiagnosticRules
+internal static class DiagnosticRules
 {
-    public static DiagnosticDescriptor StructurallyHonestLayout { get; } =
+    internal static DiagnosticDescriptor StructurallyHonestLayout { get; } =
         new(
             DiagnosticIds.Asca0001StructuralHonesty,
             title: "Structural Honest Layout",
@@ -18,11 +18,11 @@ public static class DiagnosticRules
             DiagnosticIds.Asca0001StructuralHonesty
         );
 
-    public static IReadOnlyList<DiagnosticDescriptor> All { get; } =
+    internal static IReadOnlyList<DiagnosticDescriptor> All { get; } =
         [
             StructurallyHonestLayout
         ];
 
-    public static IReadOnlyDictionary<string, DiagnosticDescriptor> ById { get; } =
+    internal static IReadOnlyDictionary<string, DiagnosticDescriptor> ById { get; } =
         All.ToFrozenDictionary(static rule => rule.Id);
 }

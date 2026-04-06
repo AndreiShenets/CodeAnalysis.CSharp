@@ -63,7 +63,7 @@ public static class IsLeadingExtensions
         /// Check's if there is nothing in front except whitespace trivia
         /// </summary>
         internal bool IsLeading(CancellationToken cancellationToken) =>
-            ((SyntaxNodeOrToken)node).IsLeading(cancellationToken);
+            node.AsSyntaxNodeOrToken().IsLeading(cancellationToken);
     }
 
     extension(SyntaxToken token)
@@ -72,6 +72,6 @@ public static class IsLeadingExtensions
         /// Check's if there is nothing in front except whitespace trivia
         /// </summary>
         internal bool IsLeading(CancellationToken cancellationToken) =>
-            ((SyntaxNodeOrToken)token).IsLeading(cancellationToken);
+            token.AsSyntaxNodeOrToken().IsLeading(cancellationToken);
     }
 }

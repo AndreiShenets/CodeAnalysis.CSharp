@@ -7,20 +7,20 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp;
 
-public sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
+internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 {
-    // Temporary
-#pragma warning disable IDE0052
     private readonly int _maxLineLength;
-    private readonly string _singleIndentation;
     private readonly SyntaxTrivia _newLine;
     private readonly CancellationToken _cancellationToken;
+#pragma warning disable IDE0052 // Temporary
+    private readonly StructuralHonestyIndentationWalker _indentationWalker;
+    private readonly string _singleIndentation;
 #pragma warning restore IDE0052
 
-    public bool DoAnalysisOnly { get; set; }
-    public bool ChangesApplied { get; set; }
+    internal bool DoAnalysisOnly { get; set; }
+    internal bool ChangesApplied { get; set; }
 
-    public StructuralHonestySyntaxRewriter(
+    internal StructuralHonestySyntaxRewriter(
         SyntaxNode root,
         FormattingOptions formattingOptions,
         CancellationToken cancellationToken
@@ -30,6 +30,8 @@ public sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         _singleIndentation = formattingOptions.GetSingleIndentation();
         _newLine = formattingOptions.CreateEndOfLineTrivia(root, cancellationToken);
         _cancellationToken = cancellationToken;
+
+        _indentationWalker = new StructuralHonestyIndentationWalker(root, cancellationToken);
     }
 
     public override SyntaxNode? Visit(SyntaxNode? node)
@@ -83,6 +85,8 @@ public sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     node = newNode;
                 }
             }
+
+            //uint expectedIndentCount = _indentationWalker.GetIndentCount(body);
         }
         else if (node.ExpressionBody is not null)
         {

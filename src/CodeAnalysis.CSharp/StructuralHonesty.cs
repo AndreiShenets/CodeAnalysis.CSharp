@@ -7,9 +7,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace AndreiShenets.CodeAnalysis.CSharp;
 
-public static class StructuralHonesty
+internal static class StructuralHonesty
 {
-    public static ImmutableArray<SyntaxKind> SupportedKinds { get; } =
+    internal static ImmutableArray<SyntaxKind> SupportedKinds { get; } =
         [
             // Do not remove, required for future
             SyntaxKind.MethodDeclaration,
@@ -58,7 +58,7 @@ public static class StructuralHonesty
     /// <summary>
     /// Returns <c>true</c> if the node has structural honesty issues.
     /// </summary>
-    public static bool Analyze(
+    internal static bool Analyze(
         this SyntaxNode node,
         AnalyzerConfigOptions options,
         CancellationToken cancellationToken
@@ -77,7 +77,7 @@ public static class StructuralHonesty
     /// Returns changed node with fixed structural honesty issues.
     /// If the returning node is null, then the node is unchanged.
     /// </summary>
-    public static SyntaxNode? Fix(
+    internal static SyntaxNode? Fix(
         this SyntaxNode node,
         AnalyzerConfigOptions options,
         CancellationToken cancellationToken
@@ -87,7 +87,7 @@ public static class StructuralHonesty
         return rewriter.Visit(node);
     }
 
-    public static StructuralHonestySyntaxRewriter CreateRewriter(
+    internal static StructuralHonestySyntaxRewriter CreateRewriter(
         this SyntaxNode node,
         AnalyzerConfigOptions options,
         CancellationToken cancellationToken
@@ -97,11 +97,11 @@ public static class StructuralHonesty
         return new StructuralHonestySyntaxRewriter(node.SyntaxTree.GetRoot(), formattingOptions, cancellationToken);
     }
 
-    public static bool IsSupportedKind(this SyntaxKind kind) => SupportedKinds.Contains(kind);
+    internal static bool IsSupportedKind(this SyntaxKind kind) => SupportedKinds.Contains(kind);
 
-    public static bool IsSupportedNode(this SyntaxNode node) => ((SyntaxKind)node.RawKind).IsSupportedKind();
+    internal static bool IsSupportedNode(this SyntaxNode node) => ((SyntaxKind)node.RawKind).IsSupportedKind();
 
-    public static bool HasSupportedAncestor(this SyntaxNode node)
+    internal static bool HasSupportedAncestor(this SyntaxNode node)
     {
         for (SyntaxNode? parent = node.Parent; parent is not null; parent = parent.Parent)
         {
@@ -114,7 +114,7 @@ public static class StructuralHonesty
         return false;
     }
 
-    public static SyntaxNode? FindNearestSupportedAncestor(this SyntaxNode? node)
+    internal static SyntaxNode? FindNearestSupportedAncestor(this SyntaxNode? node)
     {
         for (SyntaxNode? current = node; current is not null; current = current.Parent)
         {

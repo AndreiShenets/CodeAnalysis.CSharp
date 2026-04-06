@@ -1,6 +1,6 @@
 namespace AndreiShenets.CodeAnalysis.CSharp.Rules;
 
-public static class DiagnosticIds
+internal static class DiagnosticIds
 {
-    public const string Asca0001StructuralHonesty = "ASCA0001";
+    internal const string Asca0001StructuralHonesty = "ASCA0001";
 }
