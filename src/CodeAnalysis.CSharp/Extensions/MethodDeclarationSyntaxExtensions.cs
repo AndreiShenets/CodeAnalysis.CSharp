@@ -39,49 +39,11 @@ public static class MethodDeclarationSyntaxExtensions
                 }
                 else
                 {
-                    TypeParameterConstraintClauseSyntax? lastConstraintClause = node.ConstraintClauses.LastOrDefault();
-                    TypeParameterConstraintSyntax? lastConstraint = lastConstraintClause?.Constraints.LastOrDefault();
-                    if (lastConstraintClause is not null && lastConstraint is not null)
+                    (MethodDeclarationSyntax newNode, bool headerNodeChanged) = node.EnsureNewLineAfterHeader(newLine);
+                    if (headerNodeChanged)
                     {
-                        SyntaxTriviaList newTrailingTrivia =
-                            lastConstraint
-                                .GetTrailingTrivia()
-                                .EnsureEndsWithEndOfLineTrivia(newLine, out bool changed);
-
-                        if (changed)
-                        {
-                            nodeChanged = true;
-                            node =
-                                node.WithConstraintClauses(
-                                    node.ConstraintClauses.Replace(
-                                        lastConstraintClause,
-                                        lastConstraintClause.WithConstraints(
-                                            lastConstraintClause.Constraints.Replace(
-                                                lastConstraint,
-                                                lastConstraint.WithTrailingTrivia(newTrailingTrivia)
-                                            )
-                                        )
-                                    )
-                                );
-                        }
-                    }
-                    else
-                    {
-                        SyntaxTriviaList newTrailingTrivia =
-                            node.ParameterList
-                                .GetTrailingTrivia()
-                                .EnsureEndsWithEndOfLineTrivia(newLine, out bool changed);
-
-                        if (changed)
-                        {
-                            nodeChanged = true;
-                            node =
-                                node.WithParameterList(
-                                    node.ParameterList.WithTrailingTrivia(
-                                        newTrailingTrivia
-                                    )
-                                );
-                        }
+                        nodeChanged = true;
+                        node = newNode;
                     }
                 }
             }
@@ -150,6 +112,29 @@ public static class MethodDeclarationSyntaxExtensions
             return (node, nodeChanged);
         }
 
+        public (MethodDeclarationSyntax Node, bool Changed) EnsureExpressionBodyArrowOnNewLine(
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            ArrowExpressionClauseSyntax expressionBody = node.ExpressionBody ?? throw new InvalidOperationException();
+            SyntaxToken arrowToken = expressionBody.ArrowToken;
+
+            bool changesApplied = false;
+
+            if (!arrowToken.IsLeading(cancellationToken))
+            {
+                (MethodDeclarationSyntax newNode, bool headerNodeChanged) = node.EnsureNewLineAfterHeader(newLine);
+                if (headerNodeChanged)
+                {
+                    changesApplied = true;
+                    node = newNode;
+                }
+            }
+
+            return (node, changesApplied);
+        }
+
         public (MethodDeclarationSyntax Node, bool Changed) EnsureExpressionBodyExpressionOnNewLine(
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
@@ -196,6 +181,77 @@ public static class MethodDeclarationSyntaxExtensions
                                 )
                             );
                     }
+                }
+            }
+
+            return (node, nodeChanged);
+        }
+
+        /// <summary>
+        /// Returns either last constraint or parameter list
+        /// </summary>
+        /// <returns></returns>
+        public SyntaxNode GetLastHeaderSyntaxNode()
+        {
+            TypeParameterConstraintClauseSyntax? lastConstraintClause = node.ConstraintClauses.LastOrDefault();
+            TypeParameterConstraintSyntax? lastConstraint = lastConstraintClause?.Constraints.LastOrDefault();
+
+            if (lastConstraint is not null)
+            {
+                return lastConstraint;
+            }
+
+            return node.ParameterList;
+        }
+
+#pragma warning disable IDE0051 // False positive Not-Used 
+        private (MethodDeclarationSyntax NewNode, bool Changed) EnsureNewLineAfterHeader(SyntaxTrivia newLine)
+#pragma warning restore IDE0051
+        {
+            bool nodeChanged = false;
+
+            TypeParameterConstraintClauseSyntax? lastConstraintClause = node.ConstraintClauses.LastOrDefault();
+            TypeParameterConstraintSyntax? lastConstraint = lastConstraintClause?.Constraints.LastOrDefault();
+            if (lastConstraintClause is not null && lastConstraint is not null)
+            {
+                SyntaxTriviaList newTrailingTrivia =
+                    lastConstraint
+                        .GetTrailingTrivia()
+                        .EnsureEndsWithEndOfLineTrivia(newLine, out bool changed);
+
+                if (changed)
+                {
+                    nodeChanged = true;
+                    node =
+                        node.WithConstraintClauses(
+                            node.ConstraintClauses.Replace(
+                                lastConstraintClause,
+                                lastConstraintClause.WithConstraints(
+                                    lastConstraintClause.Constraints.Replace(
+                                        lastConstraint,
+                                        lastConstraint.WithTrailingTrivia(newTrailingTrivia)
+                                    )
+                                )
+                            )
+                        );
+                }
+            }
+            else
+            {
+                SyntaxTriviaList newTrailingTrivia =
+                    node.ParameterList
+                        .GetTrailingTrivia()
+                        .EnsureEndsWithEndOfLineTrivia(newLine, out bool changed);
+
+                if (changed)
+                {
+                    nodeChanged = true;
+                    node =
+                        node.WithParameterList(
+                            node.ParameterList.WithTrailingTrivia(
+                                newTrailingTrivia
+                            )
+                        );
                 }
             }
 

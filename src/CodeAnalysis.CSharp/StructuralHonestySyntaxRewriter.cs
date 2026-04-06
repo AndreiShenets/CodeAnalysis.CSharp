@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -73,8 +74,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 (MethodDeclarationSyntax newNode, bool changed) = node.EnsureBodyOnNewLine(_newLine, _cancellationToken);
                 if (changed)
                 {
-                    ChangesApplied = true;
                     node = newNode;
+                    ChangesApplied = true;
                 }
             }
 
@@ -118,7 +119,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
             if (openBraceTriviaChanged || closeBraceTriviaChanged)
             {
-                ChangesApplied = true;
                 node =
                     node.WithBody(
                         body.Update(
@@ -127,6 +127,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                             body.CloseBraceToken.WithLeadingTrivia(closeBraceLeadingTrivia)
                         )
                     );
+                ChangesApplied = true;
             }
 
             // Here both canonical line placements and indentations must be fixes for 
@@ -135,9 +136,37 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         {
             ArrowExpressionClauseSyntax expressionBody = node.ExpressionBody;
 
+            // Constraint or ParameterList
+            SyntaxNode lastHeaderSyntaxNode = node.GetLastHeaderSyntaxNode();
+
             bool leadingArrowToken = expressionBody.ArrowToken.IsLeading(_cancellationToken);
 
-            bool expressionMustMove =
+            bool arrowMoveRequired =
+                !leadingArrowToken
+                && (
+                    (
+                        expressionBody.ArrowToken.HasLeadingTrivia
+                        && expressionBody.ArrowToken.LeadingTrivia.Span.IsMultiline(
+                            expressionBody.SyntaxTree,
+                            _cancellationToken
+                        )
+                    )
+                    || (
+                        lastHeaderSyntaxNode.HasTrailingTrivia
+                        && lastHeaderSyntaxNode.GetTrailingTrivia()
+                            .Span.IsMultiline(
+                                lastHeaderSyntaxNode.SyntaxTree,
+                                _cancellationToken
+                            )
+                    )
+                );
+
+            if (arrowMoveRequired)
+            {
+                leadingArrowToken = true;
+            }
+
+            bool expressionMoveRequired =
                 !leadingArrowToken
                 && (
                     node.HasMultilineFullSpan(_cancellationToken)
@@ -146,19 +175,120 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 );
 
             // This expects to insert all missed new lines to match canonical representation for the case
-            if (expressionMustMove)
+            if (arrowMoveRequired)
+            {
+                (MethodDeclarationSyntax newNode, bool changed) =
+                    node.EnsureExpressionBodyArrowOnNewLine(_newLine, _cancellationToken);
+
+                if (changed)
+                {
+                    node = newNode;
+                    ChangesApplied = true;
+                }
+            }
+            else if (expressionMoveRequired)
             {
                 (MethodDeclarationSyntax newNode, bool changed) =
                     node.EnsureExpressionBodyExpressionOnNewLine(_newLine, _cancellationToken);
 
                 if (changed)
                 {
-                    ChangesApplied = true;
                     node = newNode;
+                    ChangesApplied = true;
                 }
             }
 
-            // Now needs to fix indentations
+            expressionBody = node.ExpressionBody ?? throw new InvalidOperationException();
+
+            // Arrow position already established by this time, so it is safe to reuse the flag
+            if (leadingArrowToken)
+            {
+                if (expressionBody.Expression.HasLeadingTrivia)
+                {
+                    SyntaxTriviaList expressionLeadingTrivia = expressionBody.Expression.GetLeadingTrivia();
+                    if (
+                        expressionLeadingTrivia.Count > 1
+                        || !expressionLeadingTrivia[0].IsKind(SyntaxKind.WhitespaceTrivia)
+                        || expressionLeadingTrivia[0].ToFullString() != " "
+                    )
+                    {
+                        expressionLeadingTrivia = expressionLeadingTrivia.TrimmedEndOfLines();
+
+                        node =
+                            node.WithExpressionBody(
+                                expressionBody.Update(
+                                    expressionBody.ArrowToken.WithLeadingTrivia(
+                                        SyntaxFactory.TriviaList(
+                                            expressionBody.ArrowToken.LeadingTrivia.Concat(expressionLeadingTrivia)
+                                        )
+                                    ),
+                                    expressionBody.Expression.WithLeadingTrivia(
+                                        SyntaxFactory.TriviaList(SyntaxFactory.Whitespace(" "))
+                                    )
+                                )
+                            );
+                        ChangesApplied = true;
+                    }
+                }
+                else
+                {
+                    node =
+                        node.WithExpressionBody(
+                            expressionBody.WithExpression(
+                                expressionBody.Expression.WithLeadingTrivia(
+                                    SyntaxFactory.TriviaList(SyntaxFactory.Whitespace(" "))
+                                )
+                            )
+                        );
+                    ChangesApplied = true;
+                }
+
+                expressionBody = node.ExpressionBody ?? throw new InvalidOperationException();
+
+                // For leading arrow we calculate indentation from the whole ExpressionBody that includes arrow token
+                uint continuationIndentCount = _indentationWalker.GetIndentCount(expressionBody) + 1;
+
+                (SyntaxTriviaList arrowLeadingTrivia, bool arrowTriviaChanged) =
+                    expressionBody.ArrowToken.ReformatLeadingTrivia(
+                        _formattingOptions,
+                        continuationIndentCount,
+                        _newLine,
+                        _cancellationToken
+                    );
+
+                if (arrowTriviaChanged)
+                {
+                    node = node.WithExpressionBody(
+                        expressionBody.WithArrowToken(
+                            expressionBody.ArrowToken.WithLeadingTrivia(arrowLeadingTrivia)
+                        )
+                    );
+                    ChangesApplied = true;
+                }
+            }
+            else if (expressionBody.Expression.IsLeading(_cancellationToken))
+            {
+                // For non-leading arrow we calculate indentation from the Expression of the ExpressionBody to not include arrow
+                uint continuationIndentCount = _indentationWalker.GetIndentCount(expressionBody.Expression);
+
+                (SyntaxTriviaList expressionLeadingTrivia, bool expressionTriviaChanged) =
+                    expressionBody.Expression.ReformatLeadingTrivia(
+                        _formattingOptions,
+                        continuationIndentCount,
+                        _newLine,
+                        _cancellationToken
+                    );
+
+                if (expressionTriviaChanged)
+                {
+                    node = node.WithExpressionBody(
+                        expressionBody.WithExpression(
+                            expressionBody.Expression.WithLeadingTrivia(expressionLeadingTrivia)
+                        )
+                    );
+                    ChangesApplied = true;
+                }
+            }
         }
 
         return base.VisitMethodDeclaration(node);

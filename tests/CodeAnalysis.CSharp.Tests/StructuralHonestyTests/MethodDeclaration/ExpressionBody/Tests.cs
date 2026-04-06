@@ -66,8 +66,8 @@ public class Tests
                 """
                 class C
                 {
-                    private static string MethodUnderTest() => 
-                string.Empty;
+                    private static string MethodUnderTest() =>
+                        string.Empty;
                 }
                 """
             );
@@ -86,8 +86,8 @@ public class Tests
                 """
                 class C
                 {
-                    private static string MethodUnderTest() => /* trailing */ 
-                string.Empty;
+                    private static string MethodUnderTest() => /* trailing */
+                        string.Empty;
                 }
                 """
             );
@@ -108,8 +108,8 @@ public class Tests
                 class C
                 {
                     private static string MethodUnderTest() => /* multiline
-                    comment */ 
-                string.Empty;
+                    comment */
+                        string.Empty;
                 }
                 """
             );
@@ -130,7 +130,7 @@ public class Tests
                 class C
                 {
                     private static string MethodUnderTest() => 
-                string.Empty /* multiline
+                        string.Empty /* multiline
                 comment */;
                 }
                 """
@@ -155,8 +155,8 @@ public class Tests
                 """
                 class C
                 {
-                    private static string MethodUnderTest() => 
-                GetValue(
+                    private static string MethodUnderTest() =>
+                        GetValue(
                         1,
                         2,
                         3
@@ -166,4 +166,153 @@ public class Tests
                 }
                 """
             );
+
+    [Test]
+    public Task Fix_when_expression_is_already_on_new_line_but_wrongly_indented() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓private static string MethodUnderTest() =>
+            string.Empty;↑
+            }
+            """,
+            """
+            class C
+            {
+                private static string MethodUnderTest() =>
+                    string.Empty;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_leading_arrow_is_wrongly_indented() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓private static string MethodUnderTest()
+            => string.Empty;↑
+            }
+            """,
+            """
+            class C
+            {
+                private static string MethodUnderTest()
+                    => string.Empty;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_header_has_trailing_multiline_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓private static string MethodUnderTest() /* multi
+            line */=> string.Empty;↑
+            }
+            """,
+            """
+            class C
+            {
+                private static string MethodUnderTest() /* multi
+            line */
+                    => string.Empty;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_leading_arrow_no_whitespace_before_expression() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓private static string MethodUnderTest() 
+                    =>string.Empty;↑
+            }
+            """,
+            """
+            class C
+            {
+                private static string MethodUnderTest()
+                    => string.Empty;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_leading_arrow_multiple_whitespaces_before_expression() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓private static string MethodUnderTest() 
+                    =>    string.Empty;↑
+            }
+            """,
+            """
+            class C
+            {
+                private static string MethodUnderTest()
+                    => string.Empty;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_leading_arrow_and_expression_with_leading_multiline_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓private static string MethodUnderTest()
+                    // Arrow leading comment
+                    => /* multi
+                line */ string.Empty;↑
+            }
+            """,
+            """
+            class C
+            {
+                private static string MethodUnderTest()
+                    // Arrow leading comment
+                    /* multi
+                line */
+                    => string.Empty;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_leading_arrow_and_expression_with_leading_multiline_comment_with_new_lines_trimming() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓private static string MethodUnderTest()
+                    // Arrow leading comment
+                    => 
+            
+                    /* multi
+                        line */ 
+            
+                    string.Empty;↑
+            }
+            """,
+            """
+            class C
+            {
+                private static string MethodUnderTest()
+                    // Arrow leading comment
+                    /* multi
+                        line */ 
+                    => string.Empty;
+            }
+            """
+        );
+
 }

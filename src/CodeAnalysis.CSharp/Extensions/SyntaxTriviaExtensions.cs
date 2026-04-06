@@ -28,6 +28,49 @@ internal static class SyntaxTriviaExtensions
             changed = true;
             return SyntaxFactory.TriviaList(triviaList.Append(newLine));
         }
+
+        internal SyntaxTriviaList TrimmedEndOfLines()
+        {
+            int? startIndex = null;
+
+            for (int i = 0; i < triviaList.Count; i++)
+            {
+                SyntaxTrivia trivia = triviaList[i];
+                if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+                {
+                    continue;
+                }
+
+                startIndex = i;
+                break;
+            }
+
+            // No non end of line trivia found
+            if (startIndex == null)
+            {
+                return default(SyntaxTriviaList);
+            }
+
+            int endIndex = 0;
+
+            for (int i = triviaList.Count - 1; i >= 0; i--)
+            {
+                SyntaxTrivia trivia = triviaList[i];
+                if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+                {
+                    continue;
+                }
+
+                endIndex = i;
+                break;
+            }
+
+            return SyntaxFactory.TriviaList(
+                triviaList
+                    .Skip(startIndex.Value)
+                    .Take(endIndex - startIndex.Value + 1)
+            );
+        }
     }
 
     extension(SyntaxNode node)

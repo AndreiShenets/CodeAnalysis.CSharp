@@ -61,12 +61,12 @@ public static class IsMultilineExtensions
 
             if (node.HasLeadingTrivia)
             {
-                fullSpan = GetTrimmedLeadingTriviaFullSpan(node, fullSpan);
+                fullSpan = GetStartTrimmedLeadingTriviaFullSpan(node, fullSpan);
             }
 
             if (node.HasTrailingTrivia)
             {
-                fullSpan = GetTrimmedTrailingTriviaFullSpan(node, fullSpan);
+                fullSpan = GetEndTrimmedTrailingTriviaFullSpan(node, fullSpan);
             }
 
             return fullSpan.IsMultiline(node.SyntaxTree, cancellationToken);
@@ -92,7 +92,7 @@ public static class IsMultilineExtensions
 
             if (nodeOrToken.HasLeadingTrivia)
             {
-                fullSpan = GetTrimmedLeadingTriviaFullSpan(nodeOrToken, fullSpan);
+                fullSpan = GetStartTrimmedLeadingTriviaFullSpan(nodeOrToken, fullSpan);
 
                 return fullSpan.IsMultiline(syntaxTree, cancellationToken);
             }
@@ -111,7 +111,7 @@ public static class IsMultilineExtensions
 
             if (nodeOrToken.HasLeadingTrivia)
             {
-                fullSpan = GetTrimmedTrailingTriviaFullSpan(nodeOrToken, fullSpan);
+                fullSpan = GetEndTrimmedTrailingTriviaFullSpan(nodeOrToken, fullSpan);
 
                 return fullSpan.IsMultiline(syntaxTree, cancellationToken);
             }
@@ -121,7 +121,7 @@ public static class IsMultilineExtensions
     }
 
 #pragma warning disable IDE0051 // False positive not used detection
-    private static TextSpan GetTrimmedLeadingTriviaFullSpan(SyntaxNodeOrToken nodeOrToken, TextSpan fullSpan)
+    private static TextSpan GetStartTrimmedLeadingTriviaFullSpan(SyntaxNodeOrToken nodeOrToken, TextSpan fullSpan)
 #pragma warning restore IDE0051
     {
         SyntaxTriviaList leadingTrivia = nodeOrToken.GetLeadingTrivia();
@@ -148,7 +148,7 @@ public static class IsMultilineExtensions
     }
 
 #pragma warning disable IDE0051 // False positive not used detection
-    private static TextSpan GetTrimmedTrailingTriviaFullSpan(SyntaxNodeOrToken nodeOrToken, TextSpan fullSpan)
+    private static TextSpan GetEndTrimmedTrailingTriviaFullSpan(SyntaxNodeOrToken nodeOrToken, TextSpan fullSpan)
 #pragma warning restore IDE0051
     {
         SyntaxTriviaList trailingTrivia = nodeOrToken.GetTrailingTrivia();
