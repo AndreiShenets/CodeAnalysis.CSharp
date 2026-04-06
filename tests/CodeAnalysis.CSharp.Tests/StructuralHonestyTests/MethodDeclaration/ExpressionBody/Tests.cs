@@ -2,7 +2,7 @@
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
-namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonesty.MethodDeclaration.ExpressionBody;
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodDeclaration.ExpressionBody;
 
 public class Tests
 {

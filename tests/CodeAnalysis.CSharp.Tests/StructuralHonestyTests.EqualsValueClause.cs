@@ -4,7 +4,7 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests;
 
-public partial class StructuralHonestyTests
+public partial class StructuralHonestyTests1
 {
     [Test]
     public Task No_diagnostic_for_canonical_multiline_equals_value_clause() =>

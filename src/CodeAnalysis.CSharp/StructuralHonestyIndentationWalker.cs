@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -70,12 +71,30 @@ internal sealed class StructuralHonestyIndentationWalker
     private SyntaxNode GetSyntaxRoot(SyntaxNode node) =>
         node.SyntaxTree.GetRoot(_cancellationToken);
 
-    private static uint GetAdditionalIndent(SyntaxNode child) =>
-        child switch
+    private uint GetAdditionalIndent(SyntaxNode child)
+    {
+        if (!child.IsLeading(_cancellationToken))
         {
-            ArrowExpressionClauseSyntax => 1,
-            _ => 0,
+            return 0;
+        }
+
+        if (child.Parent is FileScopedNamespaceDeclarationSyntax or GlobalStatementSyntax or CompilationUnitSyntax)
+        {
+            return 0;
+        }
+
+        return child switch
+        {
+            GlobalStatementSyntax
+            or CompilationUnitSyntax
+            or NamespaceDeclarationSyntax
+            or FileScopedNamespaceDeclarationSyntax
+            or BlockSyntax
+                => 0,
+
+            _ => 1,
         };
+    }
 
     private sealed class ReferenceSyntaxNodeComparer : IEqualityComparer<SyntaxNode>
     {
