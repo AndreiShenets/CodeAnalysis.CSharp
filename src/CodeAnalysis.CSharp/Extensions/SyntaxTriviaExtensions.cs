@@ -29,14 +29,14 @@ internal static class SyntaxTriviaExtensions
             return SyntaxFactory.TriviaList(triviaList.Append(newLine));
         }
 
-        internal SyntaxTriviaList TrimmedEndOfLines()
+        internal SyntaxTriviaList Trim()
         {
             int? startIndex = null;
 
             for (int i = 0; i < triviaList.Count; i++)
             {
                 SyntaxTrivia trivia = triviaList[i];
-                if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+                if (trivia.Kind() is SyntaxKind.EndOfLineTrivia or SyntaxKind.WhitespaceTrivia)
                 {
                     continue;
                 }
@@ -56,7 +56,7 @@ internal static class SyntaxTriviaExtensions
             for (int i = triviaList.Count - 1; i >= 0; i--)
             {
                 SyntaxTrivia trivia = triviaList[i];
-                if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+                if (trivia.Kind() is SyntaxKind.EndOfLineTrivia or SyntaxKind.WhitespaceTrivia)
                 {
                     continue;
                 }
@@ -69,6 +69,77 @@ internal static class SyntaxTriviaExtensions
                 triviaList
                     .Skip(startIndex.Value)
                     .Take(endIndex - startIndex.Value + 1)
+            );
+        }
+
+        internal SyntaxTriviaList ConcatTrivia(SyntaxTriviaList additionalTrivia, SyntaxTrivia newLine)
+        {
+            additionalTrivia = additionalTrivia.Trim();
+
+            if (additionalTrivia.Count == 0)
+            {
+                return triviaList;
+            }
+
+            if (triviaList.Count == 0)
+            {
+                return SyntaxFactory.TriviaList(additionalTrivia.Append(newLine));
+            }
+
+            if (triviaList.Count == 1)
+            {
+                if (triviaList[0].IsKind(SyntaxKind.EndOfLineTrivia))
+                {
+                    return SyntaxFactory.TriviaList(triviaList.Concat(additionalTrivia).Append(newLine));
+                }
+
+                if (triviaList[0].IsKind(SyntaxKind.WhitespaceTrivia))
+                {
+                    return SyntaxFactory.TriviaList(additionalTrivia.Append(newLine).Concat(triviaList));
+                }
+
+                return SyntaxFactory.TriviaList(
+                    triviaList
+                        .Append(newLine)
+                        .Concat(additionalTrivia)
+                        .Append(newLine)
+                );
+            }
+
+            // All below if triviaList.Count > 1
+
+            if (
+                triviaList[triviaList.Count - 2].IsKind(SyntaxKind.EndOfLineTrivia)
+                && triviaList[triviaList.Count - 1].IsKind(SyntaxKind.WhitespaceTrivia)
+            )
+            {
+                List<SyntaxTrivia> newTriviaList = triviaList.ToList();
+                newTriviaList.Insert(newTriviaList.Count - 2, newLine);
+                newTriviaList.InsertRange(newTriviaList.Count - 2, additionalTrivia);
+
+                return SyntaxFactory.TriviaList(newTriviaList);
+            }
+
+            if (triviaList[triviaList.Count - 1].IsKind(SyntaxKind.EndOfLineTrivia))
+            {
+                return SyntaxFactory.TriviaList(triviaList.Concat(additionalTrivia).Append(newLine));
+            }
+
+            if (triviaList[triviaList.Count - 1].IsKind(SyntaxKind.WhitespaceTrivia))
+            {
+                List<SyntaxTrivia> newTriviaList = triviaList.ToList();
+
+                newTriviaList.Insert(newTriviaList.Count - 1, newLine);
+                newTriviaList.InsertRange(newTriviaList.Count - 1, additionalTrivia.Append(newLine));
+
+                return SyntaxFactory.TriviaList(newTriviaList);
+            }
+
+            return SyntaxFactory.TriviaList(
+                triviaList
+                    .Append(newLine)
+                    .Concat(additionalTrivia)
+                    .Append(newLine)
             );
         }
     }

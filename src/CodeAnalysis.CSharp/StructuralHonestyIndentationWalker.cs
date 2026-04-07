@@ -13,24 +13,22 @@ internal sealed class StructuralHonestyIndentationWalker
     private readonly Dictionary<SyntaxNode, uint> _stateCache =
         new(ReferenceSyntaxNodeComparer.Instance);
 
-    private SyntaxNode _currentRoot;
-
-    internal StructuralHonestyIndentationWalker(SyntaxNode node, CancellationToken cancellationToken)
+    internal StructuralHonestyIndentationWalker(CancellationToken cancellationToken)
     {
         _cancellationToken = cancellationToken;
-        _currentRoot = GetSyntaxRoot(node);
-        SetRoot(_currentRoot);
+    }
+
+    internal void UpdateKey(SyntaxNode oldNode, SyntaxNode newNode)
+    {
+        if (_stateCache.TryGetValue(oldNode, out uint indent))
+        {
+            _stateCache[newNode] = indent;
+        }
     }
 
     internal uint GetIndentCount(SyntaxNode node)
     {
         _cancellationToken.ThrowIfCancellationRequested();
-
-        SyntaxNode requestedRoot = GetSyntaxRoot(node);
-        if (!ReferenceEquals(requestedRoot, _currentRoot))
-        {
-            SetRoot(requestedRoot);
-        }
 
         if (_stateCache.TryGetValue(node, out uint indent))
         {
@@ -45,7 +43,11 @@ internal sealed class StructuralHonestyIndentationWalker
             _cancellationToken.ThrowIfCancellationRequested();
 
             unresolvedPath.Push(current);
-            current = current.Parent ?? _currentRoot;
+            if (current.Parent == null)
+            {
+                break;
+            }
+            current = current.Parent;
         }
 
         while (unresolvedPath.Count > 0)
@@ -60,16 +62,6 @@ internal sealed class StructuralHonestyIndentationWalker
 
         return indent;
     }
-
-    private void SetRoot(SyntaxNode root)
-    {
-        _currentRoot = root;
-        _stateCache.Clear();
-        _stateCache[_currentRoot] = 0;
-    }
-
-    private SyntaxNode GetSyntaxRoot(SyntaxNode node) =>
-        node.SyntaxTree.GetRoot(_cancellationToken);
 
     private uint GetAdditionalIndent(SyntaxNode child)
     {

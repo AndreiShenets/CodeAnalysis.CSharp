@@ -24,7 +24,7 @@ public class Tests
 
         BlockSyntax body = node.Body ?? throw new UnreachableException();
 
-        StructuralHonestyIndentationWalker walker = new(body, CancellationToken.None);
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         uint indentCount = walker.GetIndentCount(body);
 
@@ -48,7 +48,7 @@ public class Tests
 
         BlockSyntax body = node.Body ?? throw new UnreachableException();
 
-        StructuralHonestyIndentationWalker walker = new(body, CancellationToken.None);
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         uint indentCount = walker.GetIndentCount(body);
 

@@ -24,9 +24,9 @@ public class Tests
 
         ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
 
-        StructuralHonestyIndentationWalker walker = new(body, CancellationToken.None);
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        uint indentCount = walker.GetIndentCount(node);
+        uint indentCount = walker.GetIndentCount(body);
 
         await Assert.That(indentCount).IsEqualTo(1u);
     }
@@ -47,7 +47,7 @@ public class Tests
 
         ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
 
-        StructuralHonestyIndentationWalker walker = new(body, CancellationToken.None);
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         uint indentCount = walker.GetIndentCount(body);
 
@@ -70,7 +70,7 @@ public class Tests
 
         ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
 
-        StructuralHonestyIndentationWalker walker = new(body, CancellationToken.None);
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         uint indentCount = walker.GetIndentCount(body);
 
@@ -94,7 +94,7 @@ public class Tests
         ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
         ExpressionSyntax expression = body.Expression;
 
-        StructuralHonestyIndentationWalker walker = new(expression, CancellationToken.None);
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         uint indentCount = walker.GetIndentCount(expression);
 
@@ -118,7 +118,7 @@ public class Tests
         ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
         ExpressionSyntax expression = body.Expression;
 
-        StructuralHonestyIndentationWalker walker = new(expression, CancellationToken.None);
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         uint indentCount = walker.GetIndentCount(expression);
 

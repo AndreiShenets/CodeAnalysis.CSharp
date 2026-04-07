@@ -11,7 +11,7 @@ public class Tests
     public async Task GetIndentCount_returns_zero_for_RootNode()
     {
         SyntaxNode root = SyntaxFactory.CompilationUnit();
-        StructuralHonestyIndentationWalker walker = new(root, CancellationToken.None);
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         uint indentCount = walker.GetIndentCount(root);
 

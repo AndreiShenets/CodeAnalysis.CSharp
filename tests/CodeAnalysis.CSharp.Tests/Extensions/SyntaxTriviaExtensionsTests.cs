@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
@@ -1678,4 +1679,378 @@ public sealed class SyntaxTriviaExtensionsTests
             """
         );
     }
+
+    [Test]
+    public async Task Trim_trims_whitespaces_and_new_lines()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    private static string MethodUnderTest()
+                           
+                           
+                        // Simple comment
+                           
+                           
+                        => // Simple comment 
+                        string.Empty;
+                }
+                """
+            );
+
+        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
+
+        SyntaxTriviaList resultTrivia = body.ArrowToken.LeadingTrivia.Trim();
+
+        await Assert.That(resultTrivia.ToFullString()).IsEqualTo("// Simple comment");
+    }
+
+    [Test]
+    public async Task ConcatTrivia_concatenates_nothing_with_simple_comment()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    private static string MethodUnderTest()
+                => // Simple comment 
+                        string.Empty;
+                }
+                """
+            );
+
+        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
+
+        SyntaxTriviaList resultTrivia =
+            body.ArrowToken.LeadingTrivia.ConcatTrivia(
+                body.ArrowToken.TrailingTrivia,
+                SyntaxFactory.EndOfLine("\n")
+            );
+
+        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
+            """
+            // Simple comment 
+            
+            """
+        );
+    }
+
+    [Test]
+    public async Task ConcatTrivia_concatenates_noting_with_multiline_comment()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    private static string MethodUnderTest()
+                => /* multi
+                            line */ 
+                        string.Empty;
+                }
+                """
+            );
+
+        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
+
+        SyntaxTriviaList resultTrivia =
+            body.ArrowToken.LeadingTrivia.ConcatTrivia(
+                body.ArrowToken.TrailingTrivia,
+                SyntaxFactory.EndOfLine("\n")
+            );
+
+        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
+            """
+            /* multi
+                        line */
+            
+            """
+        );
+    }
+
+    [Test]
+    public async Task ConcatTrivia_concatenates_whitespaces_with_simple_comment()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    private static string MethodUnderTest()
+                        => // Simple comment 
+                        string.Empty;
+                }
+                """
+            );
+
+        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
+
+        SyntaxTriviaList resultTrivia =
+            body.ArrowToken.LeadingTrivia.ConcatTrivia(
+                body.ArrowToken.TrailingTrivia,
+                SyntaxFactory.EndOfLine("\n")
+            );
+
+        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
+            """
+            // Simple comment 
+                    
+            """
+        );
+    }
+
+    [Test]
+    public async Task ConcatTrivia_concatenates_whitespaces_with_multiline_comment()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    private static string MethodUnderTest()
+                        => /* multi
+                            line */ 
+                        string.Empty;
+                }
+                """
+            );
+
+        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
+
+        SyntaxTriviaList resultTrivia =
+            body.ArrowToken.LeadingTrivia.ConcatTrivia(
+                body.ArrowToken.TrailingTrivia,
+                SyntaxFactory.EndOfLine("\n")
+            );
+
+        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
+            """
+            /* multi
+                        line */
+                    
+            """
+        );
+    }
+
+    [Test]
+    public async Task ConcatTrivia_concatenates_simple_comment_with_multiline_comment()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    private static string MethodUnderTest()
+                        // Arrow leading comment
+                        => 
+                        /* multi
+                            line */ 
+                        string.Empty;
+                }
+                """
+            );
+
+        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
+
+        SyntaxTriviaList resultTrivia =
+            body.ArrowToken.LeadingTrivia.ConcatTrivia(
+                body.Expression.GetLeadingTrivia(),
+                SyntaxFactory.EndOfLine("\n")
+            );
+
+        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
+            """
+                    // Arrow leading comment
+            /* multi
+                        line */
+                    
+            """
+        );
+    }
+
+    [Test]
+    public async Task ConcatTrivia_concatenates_multiline_comment_with_multiline_comment()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    private static string MethodUnderTest()
+                        /* multi1
+                        line1 */ 
+                        => 
+                        /* multi
+                            line */ 
+                        string.Empty;
+                }
+                """
+            );
+
+        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
+
+        SyntaxTriviaList resultTrivia =
+            body.ArrowToken.LeadingTrivia.ConcatTrivia(
+                body.Expression.GetLeadingTrivia(),
+                SyntaxFactory.EndOfLine("\n")
+            );
+
+        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
+            """
+                    /* multi1
+                    line1 */ 
+            /* multi
+                        line */
+                    
+            """
+        );
+    }
+
+    [Test]
+    public async Task ConcatTrivia_concatenates_multiline_no_spaces_comment_with_multiline_comment()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    private static string MethodUnderTest()
+                        /* multi1
+                        line1 */=> 
+                        /* multi
+                            line */ 
+                        string.Empty;
+                }
+                """
+            );
+
+        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
+
+        SyntaxTriviaList resultTrivia =
+            body.ArrowToken.LeadingTrivia.ConcatTrivia(
+                body.Expression.GetLeadingTrivia(),
+                SyntaxFactory.EndOfLine("\n")
+            );
+
+        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
+            """
+                    /* multi1
+                    line1 */
+            /* multi
+                        line */
+            
+            """
+        );
+    }
+
+    [Test]
+    public async Task ConcatTrivia_concatenates_multiline_and_spaces_comment_with_multiline_comment()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    private static string MethodUnderTest()
+                        /* multi1
+                        line1 */ => 
+                        /* multi
+                            line */ 
+                        string.Empty;
+                }
+                """
+            );
+
+        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
+
+        SyntaxTriviaList resultTrivia =
+            body.ArrowToken.LeadingTrivia.ConcatTrivia(
+                body.Expression.GetLeadingTrivia(),
+                SyntaxFactory.EndOfLine("\n")
+            );
+
+        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
+            """
+                    /* multi1
+                    line1 */
+            /* multi
+                        line */
+             
+            """
+        );
+    }
+
+    [Test]
+    public async Task ConcatTrivia_concatenates_multiline_no_spaces_comment_with_simple_comment()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    private static string MethodUnderTest()
+                        /* multi1
+                        line1 */=> 
+                        // Simple comment
+                        string.Empty;
+                }
+                """
+            );
+
+        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
+
+        SyntaxTriviaList resultTrivia =
+            body.ArrowToken.LeadingTrivia.ConcatTrivia(
+                body.Expression.GetLeadingTrivia(),
+                SyntaxFactory.EndOfLine("\n")
+            );
+
+        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
+            """
+                    /* multi1
+                    line1 */
+            // Simple comment
+
+            """
+        );
+    }
+
+    [Test]
+    public async Task ConcatTrivia_concatenates_multiline_spaces_comment_with_simple_comment()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    private static string MethodUnderTest()
+                        /* multi1
+                        line1 */ => 
+                        // Simple comment
+                        string.Empty;
+                }
+                """
+            );
+
+        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
+
+        SyntaxTriviaList resultTrivia =
+            body.ArrowToken.LeadingTrivia.ConcatTrivia(
+                body.Expression.GetLeadingTrivia(),
+                SyntaxFactory.EndOfLine("\n")
+            );
+
+        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
+            """
+                    /* multi1
+                    line1 */
+            // Simple comment
+             
+            """
+        );
+    }
+
 }

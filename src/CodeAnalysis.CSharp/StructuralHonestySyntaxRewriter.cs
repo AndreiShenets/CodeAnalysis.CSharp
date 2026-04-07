@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -31,7 +30,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         _formattingOptions = formattingOptions;
         _cancellationToken = cancellationToken;
 
-        _indentationWalker = new StructuralHonestyIndentationWalker(root, cancellationToken);
+        _indentationWalker = new StructuralHonestyIndentationWalker(cancellationToken);
     }
 
     public override SyntaxNode? Visit(SyntaxNode? node)
@@ -74,6 +73,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 (MethodDeclarationSyntax newNode, bool changed) = node.EnsureBodyOnNewLine(_newLine, _cancellationToken);
                 if (changed)
                 {
+                    _indentationWalker.UpdateKey(node, newNode);
                     node = newNode;
                     ChangesApplied = true;
                 }
@@ -119,7 +119,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
             if (openBraceTriviaChanged || closeBraceTriviaChanged)
             {
-                node =
+                MethodDeclarationSyntax newNode =
                     node.WithBody(
                         body.Update(
                             body.OpenBraceToken.WithLeadingTrivia(openBraceLeadingTrivia),
@@ -127,6 +127,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                             body.CloseBraceToken.WithLeadingTrivia(closeBraceLeadingTrivia)
                         )
                     );
+                _indentationWalker.UpdateKey(node, newNode);
+                node = newNode;
                 ChangesApplied = true;
             }
 
@@ -182,6 +184,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
                 if (changed)
                 {
+                    _indentationWalker.UpdateKey(node, newNode);
                     node = newNode;
                     ChangesApplied = true;
                 }
@@ -193,6 +196,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
                 if (changed)
                 {
+                    _indentationWalker.UpdateKey(node, newNode);
                     node = newNode;
                     ChangesApplied = true;
                 }
@@ -203,6 +207,52 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             // Arrow position already established by this time, so it is safe to reuse the flag
             if (leadingArrowToken)
             {
+                if (expressionBody.ArrowToken.HasTrailingTrivia)
+                {
+                    SyntaxTriviaList arrowTrailingTrivia = expressionBody.ArrowToken.TrailingTrivia;
+                    if (
+                        arrowTrailingTrivia.Count > 1
+                        || !arrowTrailingTrivia[0].IsKind(SyntaxKind.WhitespaceTrivia)
+                        || arrowTrailingTrivia[0].ToFullString() != " "
+                    )
+                    {
+                        MethodDeclarationSyntax newNode =
+                            node.WithExpressionBody(
+                                expressionBody.Update(
+                                    expressionBody.ArrowToken
+                                        .WithLeadingTrivia(
+                                            SyntaxFactory.TriviaList(
+                                                expressionBody.ArrowToken.LeadingTrivia.ConcatTrivia(arrowTrailingTrivia, _newLine)
+                                            )
+                                        )
+                                        .WithTrailingTrivia(
+                                            SyntaxFactory.TriviaList(SyntaxFactory.Whitespace(" "))
+                                        ),
+                                    expressionBody.Expression
+                                )
+                            );
+                        _indentationWalker.UpdateKey(node, newNode);
+                        node = newNode;
+                        ChangesApplied = true;
+                    }
+                }
+                else
+                {
+                    MethodDeclarationSyntax newNode =
+                        node.WithExpressionBody(
+                            expressionBody.WithArrowToken(
+                                expressionBody.ArrowToken.WithTrailingTrivia(
+                                    SyntaxFactory.TriviaList(SyntaxFactory.Whitespace(" "))
+                                )
+                            )
+                        );
+                    _indentationWalker.UpdateKey(node, newNode);
+                    node = newNode;
+                    ChangesApplied = true;
+                }
+
+                expressionBody = node.ExpressionBody ?? throw new InvalidOperationException();
+
                 if (expressionBody.Expression.HasLeadingTrivia)
                 {
                     SyntaxTriviaList expressionLeadingTrivia = expressionBody.Expression.GetLeadingTrivia();
@@ -212,41 +262,27 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                         || expressionLeadingTrivia[0].ToFullString() != " "
                     )
                     {
-                        expressionLeadingTrivia = expressionLeadingTrivia.TrimmedEndOfLines();
-
-                        node =
+                        MethodDeclarationSyntax newNode =
                             node.WithExpressionBody(
                                 expressionBody.Update(
                                     expressionBody.ArrowToken.WithLeadingTrivia(
                                         SyntaxFactory.TriviaList(
-                                            expressionBody.ArrowToken.LeadingTrivia.Concat(expressionLeadingTrivia)
+                                            expressionBody.ArrowToken.LeadingTrivia.ConcatTrivia(expressionLeadingTrivia, _newLine)
                                         )
                                     ),
-                                    expressionBody.Expression.WithLeadingTrivia(
-                                        SyntaxFactory.TriviaList(SyntaxFactory.Whitespace(" "))
-                                    )
+                                    expressionBody.Expression.WithoutLeadingTrivia()
                                 )
                             );
+                        _indentationWalker.UpdateKey(node, newNode);
+                        node = newNode;
                         ChangesApplied = true;
                     }
-                }
-                else
-                {
-                    node =
-                        node.WithExpressionBody(
-                            expressionBody.WithExpression(
-                                expressionBody.Expression.WithLeadingTrivia(
-                                    SyntaxFactory.TriviaList(SyntaxFactory.Whitespace(" "))
-                                )
-                            )
-                        );
-                    ChangesApplied = true;
                 }
 
                 expressionBody = node.ExpressionBody ?? throw new InvalidOperationException();
 
                 // For leading arrow we calculate indentation from the whole ExpressionBody that includes arrow token
-                uint continuationIndentCount = _indentationWalker.GetIndentCount(expressionBody) + 1;
+                uint continuationIndentCount = _indentationWalker.GetIndentCount(expressionBody);
 
                 (SyntaxTriviaList arrowLeadingTrivia, bool arrowTriviaChanged) =
                     expressionBody.ArrowToken.ReformatLeadingTrivia(
@@ -258,11 +294,14 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
                 if (arrowTriviaChanged)
                 {
-                    node = node.WithExpressionBody(
-                        expressionBody.WithArrowToken(
-                            expressionBody.ArrowToken.WithLeadingTrivia(arrowLeadingTrivia)
-                        )
-                    );
+                    MethodDeclarationSyntax newNode =
+                        node.WithExpressionBody(
+                            expressionBody.WithArrowToken(
+                                expressionBody.ArrowToken.WithLeadingTrivia(arrowLeadingTrivia)
+                            )
+                        );
+                    _indentationWalker.UpdateKey(node, newNode);
+                    node = newNode;
                     ChangesApplied = true;
                 }
             }
@@ -281,11 +320,14 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
                 if (expressionTriviaChanged)
                 {
-                    node = node.WithExpressionBody(
-                        expressionBody.WithExpression(
-                            expressionBody.Expression.WithLeadingTrivia(expressionLeadingTrivia)
-                        )
-                    );
+                    MethodDeclarationSyntax newNode =
+                        node.WithExpressionBody(
+                            expressionBody.WithExpression(
+                                expressionBody.Expression.WithLeadingTrivia(expressionLeadingTrivia)
+                            )
+                        );
+                    _indentationWalker.UpdateKey(node, newNode);
+                    node = newNode;
                     ChangesApplied = true;
                 }
             }

@@ -24,7 +24,7 @@ public class Tests
                 """
             );
 
-        StructuralHonestyIndentationWalker walker = new(node, CancellationToken.None);
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         uint indentCount = walker.GetIndentCount(node);
 
@@ -46,7 +46,7 @@ public class Tests
                 """
             );
 
-        StructuralHonestyIndentationWalker walker = new(node, CancellationToken.None);
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         uint indentCount = walker.GetIndentCount(node);
 
@@ -68,7 +68,7 @@ public class Tests
                 """
             );
 
-        StructuralHonestyIndentationWalker walker = new(node, CancellationToken.None);
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         uint indentCount = walker.GetIndentCount(node);
 
