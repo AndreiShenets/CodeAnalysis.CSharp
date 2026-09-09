@@ -5,7 +5,7 @@ Opinionated C# Analysers and Formatters to format the code according to [structu
 ## Links
 
 - [Repository structure](docs/repository-structure.md)
-- [Specs with examples](docs/specs/index.md)
+- [Specs with examples](docs/specs/structural-honesty/index.md)
 
 ## Structural Honesty
 
