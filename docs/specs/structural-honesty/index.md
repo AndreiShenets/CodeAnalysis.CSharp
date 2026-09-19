@@ -12,6 +12,7 @@ The specs are organized by formatting family rather than by raw Roslyn syntax ki
 | --- | --- |
 | [Original article](https://github.com/AndreiShenets/AndreiShenets/blob/main/code-style-holy-wars/README.md) | Motivation and visual-design principles: readability, grouping, alignment, and stability under edits. Its examples provide context rather than an exhaustive current formatting contract. |
 | [Domain glossary](../../../CONTEXT.md) | Agreed terminology for this iteration. Defines the concepts used to discuss formatting; detailed rules and implementation decisions belong elsewhere. |
+| [Architecture decisions](../../adr/) | Decisions that are hard to reverse and would be surprising without context. They settle conflicts between the other sources. |
 | [Family specs in this folder](#structure) | Working behavioral specifications with useful examples and proposed coverage. They mix inherited requirements with the confirmed clarifications below; the remaining rules, examples, MVP scope, and completeness have not been fully validated for this iteration. |
 | [Legacy Roslynator tests](../../tests/RCS1271FixStructuralHonestyTests.cs) | Historical examples from work in another code-analysis project. Both uncommented and commented-out cases are useful evidence of intended or explored behavior. This file is outside the current solution's test project, and neither its expectations nor its diagnostic markup are automatically binding for this iteration. |
 | [Current solution tests](../../../tests/CodeAnalysis.CSharp.Tests/) | Executable expectations for this repository's implementation. They may also contain leftovers from earlier iterations; their presence alone does not establish complete coverage or settle current intent. |
@@ -21,6 +22,7 @@ The specs are organized by formatting family rather than by raw Roslyn syntax ki
 
 These points have been discussed and accepted. Their confirmation does not validate every other rule or example in the linked files.
 
+- [Accepted layouts and canonical shapes](../../adr/0001-accepted-layouts-with-canonical-shapes.md): author freedom applies only to whether a short block expands; once a trigger is met, the block takes its single deterministic canonical shape.
 - [Accepted layouts and assignment placement](statements/returns-yields-and-body-expressions.md): a short assigned expression may stay inline or start on an author-selected indented line; an expression that is itself multiline starts below the assignment.
 - [Block classification and line length](foundation.md): a block is multiline when its start and end lines differ, including breaks within comments or literals. Line length includes the whole source line, including leading whitespace.
 - [Leading parts](attachment-and-delimiters.md): `await`, `return`, and `yield return` belong to the following block's beginning and do not introduce breaks after themselves; combining them as `return await` does not change this.

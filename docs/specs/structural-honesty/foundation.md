@@ -8,7 +8,7 @@ This spec defines the shared mechanics that apply to all supported structural-ho
 
 - The formatter is exposed as one analyzer and one code fix provider under `ASCA0001`.
 - Analyzer and fixer share one normalization core and must not diverge.
-- Canonical style takes priority over preserving legacy local layouts for supported constructs.
+- Once a trigger is met, a supported construct takes its canonical shape; author-selected line breaks survive only within accepted layouts.
 
 ## Processing Model
 

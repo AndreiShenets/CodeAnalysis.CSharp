@@ -2,19 +2,19 @@
 
 ## Purpose
 
-This spec defines how structural honesty classifies anchors, attached blocks, and leading parts. It also defines shared delimiter and comment ownership rules that apply across all formatter families.
+This spec defines how structural honesty classifies hosts, attached blocks, and leading parts. It also defines shared delimiter and comment ownership rules that apply across all formatter families.
 
 ## Role Model
 
 Structural honesty classifies participating syntax into three roles.
 
-### Host anchors
+### Hosts
 
-Host anchors own the outer placement decision for a multiline construct.
+Hosts own the outer placement decision for a multiline construct.
 
 Examples:
 
-- assignment-like anchors
+- assignment-like hosts
 - expression-bodied member headers
 - lambda and anonymous-method hosts
 - statement headers such as `if`, `for`, `catch`, `switch`

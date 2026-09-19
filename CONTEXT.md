@@ -4,9 +4,21 @@ The language of opinionated C# formatting that uses visual grouping and alignmen
 
 ## Language
 
+### Layout decisions
+
 **Accepted layout**:
-A placement of code that satisfies the formatting rules. The same code can have multiple accepted layouts: a short assigned expression may remain inline or start on a correctly indented next line chosen by the author.
+A placement of code that satisfies the formatting rules. The same code can have multiple accepted layouts: a short assigned expression may remain inline or start on a correctly indented next line chosen by the author. Author freedom exists only in whether a layout block expands, never in the shape it takes once expanded.
 _Avoid_: Unique canonical layout
+
+**Canonical shape**:
+The single deterministic multiline form a layout block takes once a trigger requires it to be multiline. Formatting a triggered block always produces its canonical shape regardless of how the author had arranged it.
+_Avoid_: Canonical layout, canonical style (when referring to the whole line or to the decision to expand)
+
+**Trigger**:
+A condition that requires a layout block to take its canonical shape: exceeding the line length, containing a multiline part, meeting a family-specific expansion condition such as the chain expansion threshold, or violating indentation, line-ending, or comment-placement rules.
+
+**Author-selected line break**:
+A line break introduced by the author as a layout choice. A break before an assigned expression can remain even when the expression would fit inline, provided the resulting layout satisfies the formatting rules.
 
 **Short line**:
 A source line whose length is less than the configured maximum line length.
@@ -14,8 +26,13 @@ A source line whose length is less than the configured maximum line length.
 **Line length**:
 The length of the entire source line from its beginning, including leading whitespace and all text preceding the construct being considered.
 
-**Author-selected line break**:
-A line break introduced by the author as a layout choice. A break before an assigned expression can remain even when the expression would fit inline, provided the resulting layout satisfies the formatting rules.
+**Stable indentation**:
+Indentation based on structural relationships rather than the width of preceding text. Changing a declaration from `var` to an explicit type does not shift the layout block of its assigned expression.
+
+**Supported construct**:
+A syntax construct the formatter evaluates and can rewrite. Unsupported constructs receive no diagnostic and are left untouched.
+
+### Blocks and their parts
 
 **Layout block**:
 A region of code perceived as a visual unit, with vertically identifiable beginning and ending boundaries. An invocation can form a layout block even though it is not a C# statement block.
@@ -24,20 +41,36 @@ _Avoid_: Block of code (when the distinction from a C# statement block matters)
 **Multiline block**:
 A layout block whose beginning and ending are on different source lines. Line breaks within the block count regardless of whether they occur in code, comments, or literal contents.
 
-**Comment ownership**:
-The association between a comment and the layout element it accompanies during formatting. A same-line trailing comment belongs to the preceding block entry, including the last entry; a standalone comment between entries belongs to the following entry.
+**Attached block**:
+A delimited region `(...)`, `[...]`, `{...}`, or `<...>` that belongs to the identifier or expression immediately before it and moves with it, even when split across lines. An argument list is attached to its invoked name; a base list or initializer is attached to its declaration or creation.
 
-**Stable indentation**:
-Indentation based on structural relationships rather than the width of preceding text. Changing a declaration from `var` to an explicit type does not shift the layout block of its assigned expression.
+**Block entry**:
+One item of an attached block's contents, such as an argument, parameter, initializer element, type argument, or switch arm. In canonical shape each entry occupies its own continuation line.
+_Avoid_: Item, element (ambiguous with element access)
+
+**Continuation line**:
+A source line of a multiline layout block after its first line that carries part of the block's contents, indented one level relative to the block's beginning. The closing delimiter's line is not a continuation line.
+
+**Closing delimiter**:
+The token that ends a multiline attached block. It stands alone on its own line at the indentation of the block's beginning, so both boundaries of the block can be read vertically.
+
+**Host**:
+The construct that owns where a layout block begins: a declaration or assignment, an expression-bodied member header, a statement header such as `if` or `catch`, or a lambda. A multiline block starts on the line below its host, indented one level.
+_Avoid_: Anchor, host anchor, value anchor
 
 **Leading part**:
 A prefix that visually belongs to the beginning of the following layout block rather than forming a separate host for it. `await`, `return`, and `yield return` are leading parts despite their different roles in C# syntax; combined prefixes such as `return await` belong to the same block beginning.
+
+**Comment ownership**:
+The association between a comment and the layout element it accompanies during formatting. A same-line trailing comment belongs to the preceding block entry, including the last entry; a standalone comment between entries belongs to the following entry.
+
+### Chains
 
 **Chain**:
 A layout block consisting of a receiver followed by successive accesses and their attached invocations or element accesses. A chain inside an argument is a separate chain, although multiline nested content also makes the containing chain multiline.
 
 **Chain hop**:
-An access step within a chain, independent of whether it shares a line with the receiver or occupies a continuation line. `.`, `?.`, and `!.` are equivalent hop forms for layout purposes, despite their different C# semantics.
+An access step within a chain, independent of whether it shares a line with the receiver or occupies a continuation line. `.`, `?.`, `!.`, and `->` are equivalent hop forms for layout purposes, despite their different C# semantics.
 _Avoid_: Dot count
 
 **Initial call**:
