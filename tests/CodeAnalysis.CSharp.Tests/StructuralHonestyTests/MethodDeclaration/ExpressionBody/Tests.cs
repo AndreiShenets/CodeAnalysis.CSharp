@@ -1,4 +1,4 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
