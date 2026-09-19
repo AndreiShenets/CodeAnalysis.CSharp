@@ -16,7 +16,7 @@ This spec covers object-creation families and multiline data-shape blocks.
 
 ## Canonical Shape
 
-- the created value is anchored under its host assignment, return, or containing expression
+- the created value is anchored under its host assignment or containing expression; `return` remains a leading part of the created value's layout block
 - constructor arguments format before the initializer block
 - initializer `{` opens on its own line under the created value
 - initializer entries use one entry per line

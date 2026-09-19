@@ -124,11 +124,10 @@ class C
         Func<string> selector =
             delegate ()
             {
-                return
-                    service
-                        .GetClient()
-                        .GetRepository()
-                        .GetValue();
+                return service
+                    .GetClient()
+                    .GetRepository()
+                    .GetValue();
             };
     }
 }

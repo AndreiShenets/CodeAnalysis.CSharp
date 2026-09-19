@@ -29,7 +29,8 @@ This spec covers invocation-like constructs and block-shaped expression forms at
 - closing delimiters appear on their own aligned line
 - empty blocks remain compact unless the standard trigger rule is met by comments
 - comments before the first block entry attach to the first entry
-- trailing comments after the last entry move to the closing delimiter line
+- same-line trailing comments stay with their entry, including the last entry
+- standalone comments after the last entry remain on their own line before the closing delimiter
 
 ## Examples
 
@@ -184,4 +185,6 @@ Applies full global matrix: Yes
 - awaited invocations
 - split identifier-plus-argument-list forms
 - empty block comment ownership
+- preservation of same-line trailing comments on the last argument during multiline expansion
 - single-entry block expansion
+- invocation expansion when an internal multiline comment separates the block's start and end lines, even with a single-line argument

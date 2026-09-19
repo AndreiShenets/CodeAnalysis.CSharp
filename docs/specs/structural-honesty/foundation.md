@@ -12,6 +12,7 @@ This spec defines the shared mechanics that apply to all supported structural-ho
 
 ## Processing Model
 
+- Formatting rules apply to code structure: each construct is evaluated within its own structural scope, including nested constructs. Counts of structural elements are not counts of matching characters in source text.
 - Processing starts from the root or parent construct first and then flows into child constructs.
 - Each construct decides whether its own trigger is met before child-specific fallback rules are applied.
 - Child constructs may force parent multiline normalization when the parent family explicitly depends on multiline children.
@@ -21,12 +22,15 @@ This spec defines the shared mechanics that apply to all supported structural-ho
 The formatter evaluates supported constructs using the following trigger sources:
 
 - `max_line_length`
+- family-specific expansion conditions, such as the combined line-length and hop-count rule for [chains](expressions/chains.md)
 - already-multiline children when the parent family treats multiline children as a trigger
 - indentation mismatches caused by `indent_style` or `indent_size`
 - explicit line-ending mismatches when `end_of_line` is configured
 - canonical comment placement requirements
 
 The formatter does not introduce separate item-count triggers for generic comma-separated block families unless a family spec explicitly says otherwise.
+
+Line-length limits apply to the entire source line from its beginning, including leading whitespace and any text preceding the construct being considered.
 
 ## Rewrite Order
 
@@ -45,6 +49,19 @@ Structural honesty treats separate `(...)`, `[...]`, and `{...}` regions as bloc
 - Empty blocks stay compact unless the standard trigger rule is met by internal comments.
 - Single-entry blocks expand when that single entry becomes multiline.
 
+### Multiline classification
+
+A layout block is multiline whenever its start line differs from its end line. The reason for the intervening line break does not change this classification: code, comments, and literal contents all contribute to the block's physical line span.
+
+For example, the invocation below is multiline even though its only argument is the single-line expression `1`:
+
+```csharp
+var result = Calculate(/* explanation
+    continued explanation */ 1);
+```
+
+The multiline invocation therefore follows the multiline block rules, including starting below the assignment. Exact comment placement follows the comment ownership rules.
+
 ## Leading-Part Model
 
 Some tokens behave as leading parts of the expression they introduce rather than becoming their own independent anchor.
@@ -52,6 +69,8 @@ Some tokens behave as leading parts of the expression they introduce rather than
 Included leading parts:
 
 - `await`
+- `return`
+- `yield return`
 - `throw`
 - `new`
 - `=` when it leads a declaration or assignment value on the next line
@@ -61,6 +80,8 @@ Included leading parts:
 - prefix unary operators
 
 Leading parts stay attached to the operand they lead.
+
+In particular, multiline formatting does not introduce a line break after `await`, `return`, or `yield return`. They participate in the beginning of the following layout block rather than adding a separate nesting level.
 
 ## Comments And Directives
 
@@ -72,8 +93,9 @@ Leading parts stay attached to the operand they lead.
 Shared comment placement rules:
 
 - a comment before the first block entry attaches to the first entry
-- a comment between entries attaches to the following entry
-- a trailing comment after the last entry moves to the closing token
+- a standalone comment between entries attaches to the following entry
+- a same-line trailing comment stays with the preceding entry, including the last entry
+- a standalone comment after the last entry attaches to the closing token
 - that closing-token comment is placed on its own line immediately before the closing delimiter
 
 ## Configuration

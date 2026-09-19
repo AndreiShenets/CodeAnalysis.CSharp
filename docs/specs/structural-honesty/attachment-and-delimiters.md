@@ -15,8 +15,6 @@ Host anchors own the outer placement decision for a multiline construct.
 Examples:
 
 - assignment-like anchors
-- `return`
-- `yield return`
 - expression-bodied member headers
 - lambda and anonymous-method hosts
 - statement headers such as `if`, `for`, `catch`, `switch`
@@ -42,11 +40,15 @@ Examples:
 
 - `=` when it leads a declaration or assignment value on the next line
 - `await`
+- `return`
+- `yield return`
 - `throw`
 - `new`
 - spread `..`
 - `ref`, `in`, `out`, `ref readonly`
 - prefix unary operators
+
+`await`, `return`, and `yield return` participate in the beginning of the following layout block. Multiline formatting does not introduce a line break after them or a separate indentation level for the expression they precede. This also applies when combined as `return await`.
 
 ## Attached-Block Rules
 
@@ -68,8 +70,9 @@ The following remain attached forms rather than detached bodies:
 ## Comment Ownership
 
 - A comment before the first block entry attaches to the first entry.
-- A comment between entries attaches to the following entry.
-- A trailing comment after the last entry is detached from the last entry and reattached to the closing token.
+- A standalone comment between entries attaches to the following entry.
+- A same-line trailing comment remains attached to the preceding entry, including the last entry, and stays beside it during formatting.
+- A standalone comment after the last entry attaches to the closing token.
 - A comment reattached to the closing token is placed on its own line immediately before the closing delimiter.
 - Comments use the indentation of the block they attach to.
 
@@ -178,7 +181,8 @@ class C
 {
     void M()
     {
-        GetValue(firstArgument, secondArgument /* keep */);
+        GetValue(
+            firstArgument, secondArgument /* keep */);
     }
 }
 ```
@@ -192,8 +196,7 @@ class C
     {
         GetValue(
             firstArgument,
-            secondArgument
-            /* keep */
+            secondArgument /* keep */
         );
     }
 }

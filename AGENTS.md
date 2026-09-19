@@ -17,7 +17,7 @@ This solution provides a set of an opinionated C# Analyzers and Formatters for R
 
 ## Development workflow
 
-- Report format:
+- Report format, if applicable:
   - 🏗️ Build: `dotnet build CodeAnalysis.CSharp.slnx` — passed ✅ (use "failed ❌" or "not run ⚪" when applicable)
   - 🧪 Tests: `dotnet test  CodeAnalysis.CSharp.slnx` — passed ✅ (use "failed ❌" or "not run ⚪" when applicable)
 
@@ -33,4 +33,9 @@ Use the canonical labels `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 
 ### Domain docs
 
-This is a single-context repository with root `CONTEXT.md` and `docs/adr/`. See `docs/agents/domain.md`.
+Before explaining, implementing, testing, or reviewing formatting behavior, read:
+
+- [CONTEXT.md](CONTEXT.md) for agreed domain vocabulary.
+- [Sources and Status](docs/specs/structural-honesty/index.md#sources-and-status) for the meaning and authority of the article, specs, legacy Roslynator examples, current tests, and implementation. This section identifies confirmed decisions and explains how to resolve conflicting sources; inherited examples require validation for this iteration.
+
+This is a single-context repository with root `CONTEXT.md` and `docs/adr/`. See [docs/agents/domain.md](docs/agents/domain.md) for the glossary and ADR workflow.

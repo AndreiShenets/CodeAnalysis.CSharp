@@ -43,16 +43,15 @@ class C
 {
     bool M(Person person, Service service)
     {
-        return 
-            person is
-            {
-                Name: 
-                    service
-                        .GetClient()
-                        .GetRepository()
-                        .GetValue(),
-                Address: address
-            };
+        return person is
+        {
+            Name:
+                service
+                    .GetClient()
+                    .GetRepository()
+                    .GetValue(),
+            Address: address
+        };
     }
 }
 ```
@@ -100,13 +99,12 @@ class C
 {
     string M(int value)
     {
-        return 
-            value switch
-            {
-                1 => firstValue,
-                2 => secondValue,
-                _ => fallbackValue
-            };
+        return value switch
+        {
+            1 => firstValue,
+            2 => secondValue,
+            _ => fallbackValue
+        };
     }
 }
 ```

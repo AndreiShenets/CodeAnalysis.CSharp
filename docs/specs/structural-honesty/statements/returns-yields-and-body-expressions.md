@@ -20,12 +20,51 @@ This spec covers value-anchor statements and expression formatting inside block-
 
 - assignment-like forms keep the assignment token attached to the host side, whether the token stays on the declaration or left-hand side line or leads the value from the next continuation line
 - the value moves below when the value family is triggered
+- an assigned expression that is itself multiline must start on the next indented line, even when every individual line is short
+- a single-line assigned expression may remain inline when the whole line is short, or start on a correctly indented next line chosen by the author
 - compound assignments follow the same rule as `=` assignments
 - deconstruction left-hand sides stay together while the right-hand side value moves below
-- `return`, `yield return`, and similar value-host statements use the same host-anchor rules already established for their expression families
+- `return` is a leading part of the returned expression's layout block; multiline formatting does not introduce a line break after it, including in `return await` forms
+- `yield return` is likewise a leading part of the yielded expression's layout block and does not introduce a line break before the expression
 - expression formatting inside block-bodied members uses the same rules as top-level expression formatting
 
 ## Examples
+
+### Multiline assigned invocation
+
+The invocation forms a layout block whose closing delimiter aligns with its beginning. Its indentation is independent of the declaration's text width, so replacing `var` with an explicit type does not shift the invocation.
+
+Before:
+
+```csharp
+var result = Calculate(
+    first,
+    second
+);
+```
+
+After:
+
+```csharp
+var result =
+    Calculate(
+        first,
+        second
+    );
+```
+
+### Returned invocation with leading parts
+
+Both leading parts belong to the beginning of the same layout block:
+
+```csharp
+return await CalculateAsync(
+    first,
+    second
+);
+```
+
+### Assigned chain
 
 Before:
 
@@ -130,11 +169,10 @@ class C
 {
     IEnumerable<string> M()
     {
-        yield return
-            service
-                .GetClient()
-                .GetRepository()
-                .GetValue();
+        yield return service
+            .GetClient()
+            .GetRepository()
+            .GetValue();
     }
 }
 ```

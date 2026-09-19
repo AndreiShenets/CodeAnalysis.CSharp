@@ -106,10 +106,9 @@ class C
 {
     string M(bool usePrimary)
     {
-        return 
-            usePrimary
-                ? primary.GetValue()
-                : fallback.GetValue();
+        return usePrimary
+            ? primary.GetValue()
+            : fallback.GetValue();
     }
 }
 ```
@@ -133,11 +132,10 @@ class C
 {
     ref int M(Service service)
     {
-        return
-            ref service
-                .GetClient()
-                .GetRepository()
-                .GetValueReference();
+        return ref service
+            .GetClient()
+            .GetRepository()
+            .GetValueReference();
     }
 }
 ```
@@ -161,11 +159,10 @@ class C
 {
     bool M(Service service)
     {
-        return 
-            !service
-                .GetClient()
-                .GetRepository()
-                .IsReady;
+        return !service
+            .GetClient()
+            .GetRepository()
+            .IsReady;
     }
 }
 ```
