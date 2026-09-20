@@ -59,10 +59,27 @@ The construct that owns where a layout block begins: a declaration or assignment
 _Avoid_: Anchor, host anchor, value anchor
 
 **Leading part**:
-A prefix that visually belongs to the beginning of the following layout block rather than forming a separate host for it. `await`, `return`, and `yield return` are leading parts despite their different roles in C# syntax; combined prefixes such as `return await` belong to the same block beginning.
+A prefix that visually belongs to the beginning of the following layout block rather than forming a separate host for it. `await`, `return`, and `yield return` are leading parts despite their different roles in C# syntax; combined prefixes such as `return await` belong to the same block beginning. `=` and `=>` are leading parts when they introduce a value or body that continues on the next line.
+
+**Leading-part placement**:
+The author's choice of whether a leading part such as `=` or `=>` ends the host line or begins the continuation line. Both placements are accepted layouts; the placement is not part of the canonical shape.
+_Avoid_: Trailing arrow, leading arrow (when speaking about the rule rather than one concrete placement)
 
 **Comment ownership**:
 The association between a comment and the layout element it accompanies during formatting. A same-line trailing comment belongs to the preceding block entry, including the last entry; a standalone comment between entries belongs to the following entry.
+
+### Declarations and bodies
+
+**Declaration header**:
+The part of a member declaration from its first modifier or return type through the last token before its body, such as the closing parenthesis of the parameter list or the last `where` constraint. Attribute lists are not part of the header.
+_Avoid_: Signature (when the body boundary matters), method head
+
+**Member body**:
+The block body `{ ... }` or expression body `=> expression;` attached to a declaration header. Its beginning is decided by the header's shape, not by the body's contents alone.
+_Avoid_: Method body (when the rule applies to any method-like member)
+
+**Compact empty body**:
+A block body with no statements written on a single line as `{ }` or `{}`. It is an accepted layout wherever it appears and is neither expanded nor collapsed by formatting.
 
 ### Chains
 
