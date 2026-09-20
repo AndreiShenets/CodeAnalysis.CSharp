@@ -41,3 +41,7 @@ Before explaining, implementing, testing, or reviewing formatting behavior, read
 - The binding spec for a construct is its syntax-kind file under `docs/specs/structural-honesty/syntax/`. Files under `docs/specs/structural-honesty/legacy/` are previous-iteration material: consult them for ideas, never treat them as requirements.
 
 This is a single-context repository with root `CONTEXT.md` and `docs/adr/`. See [docs/agents/domain.md](docs/agents/domain.md) for the glossary and ADR workflow.
+
+### Writing specs
+
+Specs are prescriptive contracts for desired behavior: scope, ownership, rules, examples, and required coverage. Keep them independent of implementation and delivery history. Put implementation guidance, source/test file paths, ticket references, defect history, and test-migration instructions in the implementation ticket. Record observed coverage gaps in the coverage audit and delivery status in the spec index.

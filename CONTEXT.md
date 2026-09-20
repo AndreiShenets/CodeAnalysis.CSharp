@@ -7,11 +7,11 @@ The language of opinionated C# formatting that uses visual grouping and alignmen
 ### Layout decisions
 
 **Accepted layout**:
-A placement of code that satisfies the formatting rules. The same code can have multiple accepted layouts: a short assigned expression may remain inline or start on a correctly indented next line chosen by the author. Author freedom exists only in whether a layout block expands, never in the shape it takes once expanded.
+A placement of code that satisfies the formatting rules. Author choices include permitted line breaks, leading-part placement, and blank lines between entries where the owning spec preserves grouping; these choices do not permit arbitrary indentation or structural gaps.
 _Avoid_: Unique canonical layout
 
 **Canonical shape**:
-The single deterministic multiline form a layout block takes once a trigger requires it to be multiline. Formatting a triggered block always produces its canonical shape regardless of how the author had arranged it.
+The structural arrangement required when a layout block is multiline. Its indentation and boundary rules are deterministic while explicitly accepted choices, such as leading-part placement and preserved entry grouping, remain variable.
 _Avoid_: Canonical layout, canonical style (when referring to the whole line or to the decision to expand)
 
 **Trigger**:
@@ -21,7 +21,7 @@ A condition that requires a layout block to take its canonical shape: exceeding 
 A line break introduced by the author as a layout choice. A break before an assigned expression can remain even when the expression would fit inline, provided the resulting layout satisfies the formatting rules.
 
 **Short line**:
-A source line whose length is less than the configured maximum line length.
+A source line whose length does not exceed the configured maximum line length.
 
 **Line length**:
 The length of the entire source line from its beginning, including leading whitespace and all text preceding the construct being considered.
@@ -49,7 +49,7 @@ One item of an attached block's contents, such as an argument, parameter, initia
 _Avoid_: Item, element (ambiguous with element access)
 
 **Continuation line**:
-A source line of a multiline layout block after its first line that carries part of the block's contents, indented one level relative to the block's beginning. The closing delimiter's line is not a continuation line.
+A source line of a multiline layout block after its first line that carries part of the block's contents. Continuations at the same structural level align; additional indentation represents nesting or an explicitly specified section, not the number of preceding line breaks.
 
 **Closing delimiter**:
 The token that ends a multiline attached block. It stands alone on its own line at the indentation of the block's beginning, so both boundaries of the block can be read vertically.

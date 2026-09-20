@@ -2,254 +2,151 @@
 
 ## Syntax Kind And Owned Layout
 
-`SyntaxKind.MethodDeclaration` (`MethodDeclarationSyntax`). Rewriter path: `StructuralHonestySyntaxRewriter.VisitMethodDeclaration`.
+`SyntaxKind.MethodDeclaration` (`MethodDeclarationSyntax`).
 
-This kind owns the *placement* of its direct children, that is, which line each of them starts on and how the header and the body meet:
+The method places its direct child nodes and tokens. Reading parent/descendant context is allowed; rewriting descendant interiors is not. Syntax-list entries are direct children. There is no Roslyn node for the conceptual declaration header.
 
-- the boundary between the declaration header and the block body `{ ... }`
-- the boundary between the declaration header and the expression body `=> expression;`
-- the lines on which `{`, each statement, and `}` start
-- the placement of `=>` and of the expression it introduces
-- comments at those boundaries
-
-It does **not** own the internals of its children. The following are separate syntax kinds and are formatted, if at all, by their own specs:
-
-| Child | Kind | Status |
+| Component | Relationship | Method-owned placement / delegated interior |
 | --- | --- | --- |
-| Attribute lists | `AttributeList` | Out of scope for this kind; never formatted here and excluded from the header (see below) |
-| Parameter list internals (splitting parameters, closing `)`) | `ParameterList` | Not implemented yet; left as authored |
-| Type parameter list internals | `TypeParameterList` | Not implemented yet; left as authored |
-| `where` clause placement and internals | `TypeParameterConstraintClause` | Not implemented yet; left as authored, same-line and own-line both accepted |
-| Statement internals | statement kinds | Not implemented yet; only the line a statement *starts* on is owned here |
-| Expression internals (invocations, lambdas, chains) | expression kinds | Not implemented yet; only the line the expression *starts* on is owned here |
-| Documentation comments | trivia | Out of scope |
+| Attribute lists | Direct child nodes | Excluded; contents and exterior placement unchanged |
+| Modifiers | Direct tokens | Spacing and authored continuation placement |
+| Return type | Direct child node | Start placement; internal type syntax, including `ref readonly`, delegated |
+| Explicit-interface specifier | Direct child node | Start placement; qualifying name and terminal dot inside it delegated |
+| Method name | Direct identifier token | Spacing, authored and width-introduced continuation placement |
+| Type-parameter list | Direct child node | Start placement; `<`, entries, separators, `>` delegated |
+| Parameter list | Direct child node | Start placement; `(`, entries, separators, `)` and chopping delegated |
+| Constraint clauses | Each is a direct child node | Clause start placement; `where`/name/constraints inside each clause delegated |
+| Block body | Direct `BlockSyntax` child | Start placement only; braces, statement starts, and interior gaps belong to [block](block.md) |
+| Expression body | Direct `ArrowExpressionClauseSyntax` child | Clause start placement; arrow/expression boundary belongs to [arrow clause](arrow-expression-clause.md) |
+| Expression-body semicolon | Direct token of the method | Attachment, boundary comments, and standalone placement |
 
-Sibling kinds with the same body shape (constructor, destructor, operator, conversion operator, local function) are separate slices and are not covered by this spec.
+Sibling method-like kinds (constructors, destructors, operators, conversions, local functions) are not enabled by this spec. Semicolon-only abstract/interface/partial/extern methods are unsupported by this slice and receive no diagnostic, including for header whitespace.
 
-## Terms
+## Terms And Shared Rules
 
-From the [glossary](../../../../CONTEXT.md): declaration header, member body, compact empty body, leading part, leading-part placement, trigger, accepted layout, canonical shape, continuation line, comment ownership.
+Use [declaration header, member body, continuation line, leading-part placement, accepted layout, and comment ownership](../../../../CONTEXT.md). Binding shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md).
 
-Shared rules referenced: [trigger model and multiline classification](../foundation.md#trigger-model), [comment ownership](../attachment-and-delimiters.md#comment-ownership), [leading parts](../attachment-and-delimiters.md#leading-parts), [configuration](../foundation.md#configuration), [test contract](../test-contract.md).
+### Header extent and indentation
 
-### Declaration header
+The header starts at the first modifier, or the return type if there are no modifiers, after attributes. It ends at the parameter list's last token or the last constraint clause's last token. It is multiline whenever those first and last tokens are on different physical lines, including breaks in child syntax, comments, or literals. Inspecting that span does not authorize changing its child interiors.
 
-The header starts at the first token after the attribute lists (the first modifier, or the return type when there are no modifiers) and ends at the last token before the body: the closing `)` of the parameter list, or the last constraint of the last `where` clause.
+The header's first-token line supplies the declaration indentation. Ordinary direct components starting on later lines use **one** additional indentation level. Components sharing a line add no levels; successive header continuations do not accumulate indentation.
 
-Attribute lists are not part of the header. An attribute on its own line does not make the header multiline.
+- Modifiers, return type, explicit-interface specifier, name, and detached type-parameter/parameter lists share this continuation level.
+- A newlined `where` section is one level deeper than the method-name component's line. Sibling clauses align; they do not accumulate. An inline clause remains inline unless its boundary has another trigger.
+- Internal child line breaks and closing delimiters do not establish a new method-body baseline. Closing-delimiter placement itself belongs to the child.
+- A block-body start aligns with the header's first-token indentation. Expression continuations, including leading `=>`, are one level deeper than that first token.
+- Comments take their attached component's indentation and add no levels. Multiline comment interiors remain unchanged.
 
-The header is **multiline** when its first and last tokens are on different lines, for any reason: a `where` clause on its own line, a parameter list split across lines, or a multiline `/* */` comment inside it.
+## Accepted Layouts And Canonical Boundaries
 
-## Accepted Layouts
+### Header
 
-### Block body
+Preserve authored ordinary breaks between direct header components and normalize their indentation. Remove blank and whitespace-only lines at those boundaries, including around boundary comments. Do not remove blank lines inside a delegated child, attributes, documentation, or exterior declaration trivia.
 
-```csharp
-class Sample
-{
-    void A() { }
+At comment-free same-line boundaries use:
 
-    void B() {}
+- one space between modifiers, between a modifier and return type, and between return type and the name/explicit-interface specifier;
+- no space between an explicit-interface specifier and the method name, between the name and its attached type-parameter/parameter list, or between attached type-parameter and parameter lists;
+- one space before an inline constraint clause or body;
+- no space before the method's semicolon.
 
-    void C()
-    { }
+Spacing inside child syntax remains delegated. A line the formatter breaks has no trailing whitespace. Comments prevent generic whitespace replacement from swallowing text or joining across a line comment.
 
-    void D()
-    {
-    }
+### Block-body start
 
-    void E()
-    {
-        Do();
-    }
+A block starts below the header when the header is multiline, the block is multiline, it contains statements, relevant width is exceeded, or an included multiline comment triggers placement. The method may inspect these conditions and move the direct block child; it must not expand or reindent its interior.
 
-    void F<T>(T value)
-        where T : class
-    { }
+Compact empty `{ }` and `{}` bodies remain compact, whether inline or already on their own line. Moving one below the header does not expand it. A block already containing separate brace lines is not collapsed. A multiline trailing comment after a compact body can move the body without expanding its contents.
 
-    void G<T>(T value) where T : class
-    {
-        Do();
-    }
+Remove blank lines between header and body while preserving boundary comments/directives. Interior brace/statement gaps belong to the block, not the method.
 
-    static void Do() { }
-}
-```
+### Expression-body start and contextual cooperation
 
-- A compact empty body `{ }` or `{}` is accepted on the header's last line or on its own line. It is never expanded and never collapsed.
-- An empty body already written as `{` and `}` on separate lines is accepted.
-- A non-empty body has `{` alone on its line, every statement starting on its own line, and `}` alone on its line.
-- `where` clauses may share the header line or have their own lines; this kind does not change them.
+Both trailing and leading arrow placements are accepted. The method places its clause child; the [arrow formatter](arrow-expression-clause.md) handles the expression within it. That formatter may inspect the enclosing method's header, first-token indentation, comments, and width. It must not assume a context-free arrow clause.
 
-### Expression body
+When a body break is required, the default composed result keeps `=>` trailing the header and moves the expression down. Preserve an authored leading arrow. A multiline comment trailing the header requires a leading arrow after the comment. The method and clause must agree on these choices and reach a stable result in one fix.
 
-```csharp
-class Sample
-{
-    string A() => string.Empty;
+### Semicolon
 
-    string B() =>
-        string.Empty;
+The expression-body semicolon belongs to the method, not to its arrow clause. Join a detached semicolon to the expression's last line when only whitespace intervenes, removing blank lines and leaving no separating space. A same-line comment before `;` stays attached to the expression. Do not join across a line comment, standalone comment, or directive: preserve its order and put a necessarily standalone semicolon at expression-continuation indentation. Remove permitted structural gaps, never comment interiors or disabled text.
 
-    string C()
-        => string.Empty;
+## Triggers And Right-To-Left Width Processing
 
-    string D<T>() where T : class => string.Empty;
+Triggers include multiline header/body shape, non-empty block-body attachment, relevant overlength, included multiline comments, and incorrect owned indentation, horizontal spacing, blank-line placement, EOLs, or comment placement. Same-line `//` and single-line `/* */` are not triggers by their comment kind; their text can still contribute to full-line width.
 
-    string E<T>()
-        where T : class =>
-        string.Empty;
+Apply owned spacing/indentation rules and the required structural placement. For width, process from right to left, rechecking the affected full source lines after each step:
 
-    string F<T>()
-        where T : class
-        => string.Empty;
+1. Move the body below the header (using method/arrow cooperation for expression bodies). Body internals normalize only through their own supported kind. A compact empty body remains compact.
+2. Chop parameters through their owning kind. If that kind is unsupported, skip this step and continue; its place in the sequence remains before method-name and return-type wrapping.
+3. Move the method name to a header continuation line, keeping its attached lists together unless the author already separated them.
+4. Move the return type to a header continuation line. Do not add a blank first line when the return type is already the header's first component.
 
-    string G(
-        int first,
-        int second
-    ) =>
-        string.Empty;
+Do not invent additional modifier splits, constraint-internal splits, or child-internal rewrites. A boundary already broken is not broken again. Stop when the relevant lines fit or no remaining permitted transformation can help. A still-overlong child or unbreakable component is an explicit limitation, not a reason for an ineffective diagnostic. A second pass must be stable.
 
-    string H(
-        int first,
-        int second
-    )
-        => string.Empty;
-}
-```
+The configured threshold is ordinary configuration, not a special test mode. Equality fits. Measure whole relevant source lines including prefixes and trailing comments, using the shared source-character convention; width after normalized indentation matters.
 
-- `header => expression;` on one line is accepted when the header is single-line, the expression is single-line, no multiline comment is involved, and the line fits within `max_line_length`.
-- When the expression starts on the next line, both leading-part placements are accepted: `=>` ending the header line (trailing arrow), or `=>` beginning the continuation line (leading arrow). Exactly one space separates `=>` from the expression on the leading-arrow line.
-- The continuation line is indented one level relative to the header's first line.
+## Trivia And Trigger Perimeter
 
-## Triggers
+| Region / boundary | Rule |
+| --- | --- |
+| Attributes, documentation, standalone comments before the first header token | Preserve; excluded from multiline-comment/body triggers |
+| Exterior gaps before/after the declaration and before the next member | Preserve; containing construct owns them |
+| Inside header child syntax | Observe physical multiline shape; do not rewrite interiors |
+| Between direct header parts | Normalize owned spacing/indentation and remove blank lines; preserve ordinary breaks and comments |
+| Multiline comment trailing a header part | Keep text with preceding part; put following header part below it at continuation indentation |
+| Standalone header-boundary comment | Attach to the following component and indent accordingly |
+| Header end before block | Same-line comments stay with header; multiline comment places block below its final line |
+| Header end before arrow clause | Same-line comments stay with header; trailing multiline comment requires a leading arrow after it |
+| Comment inside block or expression | May be observed as a trigger; rewrite only through the owning child kind |
+| Same-line multiline comment after `}` or `;` | Included trigger; remains attached to that terminator |
+| Standalone multiline comment after the method | Exterior trivia, not this method's trigger |
+| Expression / semicolon boundary | Method-owned, using the semicolon rules above |
 
-The body must start on a new line when any of the following holds:
+Directives retain their text, order, and meaning. They do not automatically protect adjacent structural gaps. Preserve disabled text and avoid crossing directive boundaries when joining code. Include symbol-dependent tests of active branches. Do not treat multiline XML documentation, attributes, or adjacent-member trivia as part of a body's trigger merely because they fall within a Roslyn full span.
 
-1. the header is multiline
-2. the body itself is multiline (for a block body: `{` and `}` on different lines; for an expression body: the expression, or any comment between `=>` and `;`, spans more than one line)
-3. the line carrying the header end exceeds `max_line_length`
-4. a multiline `/* */` comment appears anywhere in the declaration, including after `}` or `;`
+## Delegated And Excluded Behavior
 
-A block body must additionally expand (statements on their own lines, `}` alone) when it contains at least one statement.
-
-Indentation mismatches on `{`, `}`, `=>`, or the expression's continuation line are triggers on their own, per the shared [trigger model](../foundation.md#trigger-model).
-
-Same-line `//` or `/* */` comments are never triggers.
-
-## Canonical Shape
-
-### Block body
-
-- When a trigger requires the body on a new line, `{` moves to its own line at the header's indentation. A compact empty body moves as a whole (`{ }` stays `{ }`).
-- When the body contains statements: `{` alone on its line, each statement starts on its own line indented one level, `}` alone on its line at the header's indentation. Statement internals are untouched.
-- A body that was already `{` / `}` on separate lines stays that way; empty bodies are never collapsed.
-
-### Expression body
-
-- When a trigger requires the expression on a new line and the formatter introduces the break itself, it uses the **trailing arrow**: `=>` stays at the end of the header line and the expression starts on the next line, indented one level.
-- Exception: when the header's last token is followed by a multiline `/* */` comment on the same line, the formatter uses the **leading arrow** instead, placing `=>` on the line after the comment.
-- If the author already placed `=>` at the beginning of a line, the leading-arrow form is kept.
-- `=>` alone on a line with the expression on the following line is collapsed into `=> expression` on one line.
-- Whitespace around a leading `=>` is normalized to exactly one space between `=>` and the expression.
-
-### Whitespace
-
-Lines the formatter breaks carry no trailing whitespace.
-
-## Comments
-
-`//` and single-line `/* */` comments follow [comment ownership](../attachment-and-delimiters.md#comment-ownership): they stay glued to the token they share a line with and are never a trigger. Multiline `/* */` comments are triggers (see above); the comment stays where it is and only the canonical line breaks are inserted around it, with the two exceptions listed at the end of this section. Comment text, including the interior lines of a multiline comment, is never modified.
-
-Standalone comments on their own line at a boundary are indented like the token that follows them and are otherwise left alone.
-
-| Position | Same-line `//` or `/* */` | Multiline `/* */` |
-| --- | --- | --- |
-| Header end, before `{` | Glued to the header; not a trigger | Trigger; `{` moves to the next line after the comment |
-| After `{` on the same line | Glued to `{`; not a trigger | Trigger; body is multiline, `}` on its own line |
-| Standalone before `}` | Accepted, indented at statement level | Same |
-| After `}` on the same line | Glued to `}`; not a trigger | Trigger; body expands, comment stays after `}` |
-| Header end, before `=>` | Glued to the header; not a trigger | Trigger; leading arrow on the line after the comment |
-| After `=>` on the same line (trailing arrow) | Glued to `=>`; not a trigger | Trigger; expression moves to the next line, comment stays after `=>` |
-| After `=>` on the same line (leading arrow) | Glued to `=>`; not a trigger | Trigger; comment moves **before** the arrow line (exception 1) |
-| Before a leading `=>` on the same line | Pushed to its own line before the arrow (exception 2) | Same |
-| Standalone between `=>` and the expression | Accepted at continuation indentation | Same |
-| Between the expression and `;` | Glued to the expression; not a trigger | Trigger; expression moves to the next line, comment stays |
-| After `;` on the same line | Glued to `;`; not a trigger | Trigger; expression moves to the next line, comment stays |
-
-Exceptions:
-
-1. A multiline `/* */` comment directly after a **leading** `=>` is relocated to the lines before the arrow, at continuation indentation, so that `=> expression` stays together. Its text is not modified.
-2. A same-line comment placed **before** a leading `=>` is pushed to its own line before the arrow, at continuation indentation.
-
-## Not Implemented Yet
-
-- Parameter list splitting and closing-delimiter placement (`ParameterList`)
-- `where` clause placement when the header is too long (`TypeParameterConstraintClause`)
-- Statement and expression internals; when the expression is a multiline lambda or invocation whose own shape is not yet canonical, this kind still moves it to the next line and leaves its internals for the corresponding kind
-- Sibling method-like kinds
+- Parameter/type-parameter chopping, entry formatting, internal whitespace, and closing delimiters.
+- Return-type, explicit-interface-name, and constraint-clause interiors.
+- Block internals; their contract is [block.md](block.md).
+- Invocation, argument, lambda, and other expression interiors. No subtree-wide indentation shift.
+- Other method-like kinds or arrow-clause hosts; semicolon-only methods.
 
 ## Test Contract
 
-Applies full global matrix: Yes
+Applies full global matrix: Yes. Always require accepted/no-diagnostic, diagnostic+fix, idempotence, and framework-backed compilation safety. Trivia, nested/mixed, configuration, unsupported boundaries, directives, and comment-placement cases all apply.
 
-### Always Required
-- canonical/no-diagnostic
-- non-canonical/diagnostic+fix
-- idempotence
-- framework-backed post-fix compilation safety
+### Required boundary inventory
 
-### Conditionally Applicable
-- Trivia preservation: Applies
-- Nested/mixed: Applies (expression body containing a multiline child already in canonical shape)
-- Configuration variants: Applies (`max_line_length`, `indent_size`, `indent_style`, `end_of_line`)
-- Unsupported boundary: Applies (attribute on its own line; `;`-bodied abstract, interface, `partial`, `extern` methods receive no diagnostic)
-- Directive handling: Applies
-- Comment-placement edge cases: Applies (every row of the comments table)
+Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to every owned row above. In particular:
 
-### Test files
-
-- `tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/MethodDeclaration/Body/Tests.cs`
-- `tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/MethodDeclaration/ExpressionBody/Tests.cs`
-- `tests/CodeAnalysis.CSharp.Tests/StructuralHonestyIndentationWalkerTests/MethodDeclaration/`
-
-### Existing tests whose expectations change
-
-Body:
-
-- `Fix_when_partially_formatted_open_brace_on_new_line*` (5): `M()` followed by `{ }` on its own line is an accepted layout; become no-diagnostic tests.
-- `Fix_when_max_length_exceeded*` (5): the fix moves `{ }` to the next line as a compact empty body instead of expanding it.
-- `Fix_if_not_empty*` (5): the fix puts `Do();` on its own line between `{` and `}`.
-- `Not_diagnostic_if_empty_with_*_on_new_line(s)` (2) and `No_diagnostic_if_close_brace_trailing_comment_with_*_on_new_line(s)` (2): the header is multiline, so `{ }` moves to the next line; become fix tests.
-- All fix tests: trailing whitespace is no longer present in the expected output.
-
-Expression body:
-
-- `No_diagnostic_for_canonical_expression_body_with_*_on_new_line(s)` (2) and `..._with_single_line_comment_with_*_on_new_line(s)` (2): the header is multiline, so the expression moves to the next line after a trailing `=>`; become fix tests.
-- `Fix_when_leading_arrow_and_expression_with_leading_multiline_comment*` (10): the relocated comment keeps its interior lines unchanged.
-- All fix tests: trailing whitespace is no longer present in the expected output.
-
-### Additional Required Cases
-
-- attribute on its own line above a single-line declaration: no diagnostic
-- statement on the `{` line with `}` on the next line: diagnostic
-- same-line comment before a leading `=>`: diagnostic, idempotent fix
-- `=>` alone on a line: collapsed
-- multiline comment after `;`: triggers expression move
-- compact empty body with a multiline parameter list: `{ }` moves to the line after `)`
+- All modifier/type/interface/name/list/clause boundary breaks; zero/one/multiple blank lines and whitespace-only lines; same-line spacing and tight attachment.
+- Flat header continuations, detached lists, sibling `where` clauses, and first-token body anchoring; no accumulated indentation.
+- Simple/generic/tuple/ref/ref-readonly return types and explicit-interface implementations: move only direct starts and preserve internal bytes.
+- Multiline parameter lists and return types observed without interior correction; comments/literals do not authorize a bulk shift.
+- Attribute and XML-doc exclusion, multiline comments inside attributes, leading/trailing exterior trivia, adjacent members, and included trailing terminator comments.
+- Compact empty, multiline empty, comment-only, and non-empty body attachment, separately from block-internal requirements.
+- Semicolon attachment with whitespace, same-line/standalone comments, line-comment barriers, directives, and leading-arrow layouts.
+- Right-to-left fallback at each stopping point; unsupported chopping skipped while its order before name/type wrapping is preserved; unavoidable width yields no repeated fix.
+- Limits minus one/equal/plus one, full-line suffixes, normalized indentation, tabs, custom indentation, LF/CRLF/CR, inference, and representative invalid configuration fallback.
+- Semicolon-only declarations and sibling kinds untouched; syntax must compile, even when formatting is irregular.
 
 ## Examples
 
-### Non-empty body on one line
+### Header spacing and blank lines
 
 Before:
 
 ```csharp
 class C
 {
-    void M() { Do(); }
+    public   static
 
-    static void Do() { }
+void
+M (int value)
+
+{ }
 }
 ```
 
@@ -258,75 +155,27 @@ After:
 ```csharp
 class C
 {
-    void M()
-    {
-        Do();
-    }
-
-    static void Do() { }
-}
-```
-
-### Statement on the open-brace line
-
-Before:
-
-```csharp
-class C
-{
-    void M()
-    { Do(); // c
-    }
-
-    static void Do() { }
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    void M()
-    {
-        Do(); // c
-    }
-
-    static void Do() { }
-}
-```
-
-### Multiline header with a compact empty body
-
-Before:
-
-```csharp
-class C
-{
-    void M<T>(T value)
-        where T : class { }
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    void M<T>(T value)
-        where T : class
+    public static
+        void
+        M(int value)
     { }
 }
 ```
 
-### Header exceeding the line length (`max_line_length = 50`)
+### Detached list and where section
 
 Before:
 
 ```csharp
 class C
 {
-    private static void M<T>(T param1, T param2) { }
+    public static
+void
+M<T, U>
+(T first, U second)
+where T : class
+where U : class
+{ }
 }
 ```
 
@@ -335,378 +184,114 @@ After:
 ```csharp
 class C
 {
-    private static void M<T>(T param1, T param2)
+    public static
+        void
+        M<T, U>
+        (T first, U second)
+            where T : class
+            where U : class
     { }
 }
 ```
 
-### Empty body on its own line is accepted
+### Width fallback with parameter chopping deferred
 
-No diagnostic:
+At `max_line_length = 20`, body placement, name placement, and then return-type placement are needed. The parameter list is unchanged; its remaining overlength is unavoidable in this slice. The small threshold illustrates the same processing order used for any configured maximum.
+
+Before:
+
+```csharp
+class C
+{
+    public static void MethodWithAVeryLongName(int first, int second) { }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    public static
+        void
+        MethodWithAVeryLongName(int first, int second)
+    { }
+}
+```
+
+### Method-only block placement
+
+Before:
+
+```csharp
+class C
+{
+    void M() { return; }
+}
+```
+
+After (method-owned boundaries only):
 
 ```csharp
 class C
 {
     void M()
-    { }
-
-    void N() // comment
-    { }
+    { return; }
 }
 ```
 
-### Attribute on its own line does not make the header multiline
+The eventual expanded result belongs to [block.md](block.md), not a method-only assertion.
 
-No diagnostic:
-
-```csharp
-class C
-{
-    [System.Obsolete]
-    static string M() => string.Empty;
-
-    [System.Obsolete]
-    static void N() { }
-}
-```
-
-### Multiline comment after the header, block body
+### Header comments retain interior text
 
 Before:
 
 ```csharp
 class C
 {
-    void M() /* multi
-    line */ { }
+    public /* access */
+
+static // lifetime
+// result type
+string
+/* method
+   explanation */
+M() => string.Empty;
 }
 ```
 
-After:
+After (method and arrow clause):
 
 ```csharp
 class C
 {
-    void M() /* multi
-    line */
-    { }
-}
-```
-
-### Multiline comment inside an empty body
-
-Before:
-
-```csharp
-class C
-{
-    void M() { /* multi
-    line */ }
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    void M()
-    { /* multi
-    line */
-    }
-}
-```
-
-### Multiline comment after the close brace
-
-Before:
-
-```csharp
-class C
-{
-    void M() { Do(); } /* multi
-    line */
-
-    static void Do() { }
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    void M()
-    {
-        Do();
-    } /* multi
-    line */
-
-    static void Do() { }
-}
-```
-
-### Expression body exceeding the line length (`max_line_length = 50`)
-
-Before:
-
-```csharp
-class C
-{
-    private static string MethodUnderTest() => string.Empty;
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    private static string MethodUnderTest() =>
+    public /* access */
+        static // lifetime
+        // result type
+        string
+        /* method
+   explanation */
+        M() =>
         string.Empty;
 }
 ```
 
-### Multiline header with an expression body
+### Semicolon attachment and line-comment barrier
 
 Before:
-
-```csharp
-class C
-{
-    string M<T>()
-        where T : class => string.Empty;
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    string M<T>()
-        where T : class =>
-        string.Empty;
-}
-```
-
-### Multiline parameter list with an expression body
-
-Before:
-
-```csharp
-class C
-{
-    string M(
-        int first,
-        int second
-    ) => string.Empty;
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    string M(
-        int first,
-        int second
-    ) =>
-        string.Empty;
-}
-```
-
-### Multiline expression already in canonical shape
-
-Before:
-
-```csharp
-class C
-{
-    string M() => Get(
-        1
-    );
-
-    static string Get(int value) => string.Empty;
-}
-```
-
-After:
 
 ```csharp
 class C
 {
     string M() =>
-        Get(
-            1
-        );
+        string.Empty
 
-    static string Get(int value) => string.Empty;
-}
-```
-
-Indentation of the invocation's own lines belongs to the invocation kind; it is shown here in its canonical shape for clarity.
-
-### Multiline comment after the header, expression body
-
-Before:
-
-```csharp
-class C
-{
-    string M() /* multi
-    line */ => string.Empty;
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    string M() /* multi
-    line */
-        => string.Empty;
-}
-```
-
-### Multiline comment after a trailing arrow
-
-Before:
-
-```csharp
-class C
-{
-    string M() => /* multi
-    line */ string.Empty;
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    string M() => /* multi
-    line */
-        string.Empty;
-}
-```
-
-### Multiline comment after a leading arrow (exception 1)
-
-Before:
-
-```csharp
-class C
-{
-    string M()
-        => /* multi
-    line */ string.Empty;
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    string M()
-        /* multi
-    line */
-        => string.Empty;
-}
-```
-
-### Same-line comment before a leading arrow (exception 2)
-
-Before:
-
-```csharp
-class C
-{
-    string M()
-        /* c */ => string.Empty;
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    string M()
-        /* c */
-        => string.Empty;
-}
-```
-
-### Arrow alone on a line
-
-Before:
-
-```csharp
-class C
-{
-    string M()
-        =>
-        string.Empty;
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    string M()
-        => string.Empty;
-}
-```
-
-### Multiline comment after the expression or after the semicolon
-
-Before:
-
-```csharp
-class C
-{
-    string M() => string.Empty /* multi
-    line */;
-
-    string N() => string.Empty; /* multi
-    line */
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    string M() =>
-        string.Empty /* multi
-    line */;
+        ;
 
     string N() =>
-        string.Empty; /* multi
-    line */
-}
-```
+        string.Empty // explanation
 
-### Wrong indentation of the continuation line
-
-Before:
-
-```csharp
-class C
-{
-    string M() =>
-string.Empty;
-
-    string N()
-=> string.Empty;
+        ;
 }
 ```
 
@@ -718,46 +303,42 @@ class C
     string M() =>
         string.Empty;
 
-    string N()
-        => string.Empty;
+    string N() =>
+        string.Empty // explanation
+        ;
 }
 ```
 
-### Same-line comments are accepted everywhere
+### Excluded attribute contents and documentation
 
-No diagnostic:
+Before:
 
 ```csharp
-class Sample
+class C
 {
-    void A() /* c */ { }
+    [System.Obsolete(/* explanation
+       continued explanation */ "Old API")]
+    public void M() { }
 
-    void B() { /* c */ }
+    /// <summary>
+    /// Returns an empty string.
+    /// </summary>
+    public string N() => string.Empty;
+}
+```
 
-    void C() { } // c
+After (unchanged, no diagnostic):
 
-    void D<T>(T value) /* c */ where T : class { }
+```csharp
+class C
+{
+    [System.Obsolete(/* explanation
+       continued explanation */ "Old API")]
+    public void M() { }
 
-    string E() /* c */ => string.Empty;
-
-    string F() => /* c */ string.Empty;
-
-    string G() => string.Empty /* c */;
-
-    string H() => string.Empty; // c
-
-    string I() => // c
-        string.Empty;
-
-    string J() // c
-        => string.Empty;
-
-    string K() =>
-        // c
-        string.Empty;
-
-    string L()
-        // c
-        => string.Empty;
+    /// <summary>
+    /// Returns an empty string.
+    /// </summary>
+    public string N() => string.Empty;
 }
 ```

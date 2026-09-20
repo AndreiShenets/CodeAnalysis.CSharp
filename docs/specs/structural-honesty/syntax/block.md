@@ -1,0 +1,201 @@
+# BlockSyntax In Method Bodies
+
+## Syntax Kind And Owned Layout
+
+`SyntaxKind.Block` (`BlockSyntax`), limited here to a direct `MethodDeclarationSyntax.Body`. Other block hosts require their own contextual contracts.
+
+The method owns placement of the block child. The block owns its `{` and `}` tokens, its direct statements' start placement, and the trivia between them. Statement interiors and nested expression/block contents remain delegated. Parent context may be read to obtain the first-header-token indentation; it does not authorize descendant rewrites.
+
+Shared rules: [foundation](../foundation.md), [comments](../attachment-and-delimiters.md), [method context](method-declaration.md), and [test contract](../test-contract.md).
+
+## Accepted Layouts, Triggers, And Canonical Shape
+
+- Compact empty `{ }` and `{}` are both accepted inline or on their own line. Header/body relocation never expands a compact empty body. Do not collapse an already multiline empty body.
+- A body with statements requires `{` on its own line, each direct statement starting on its own line one level inside, and `}` on its own line. Same-line attached comments may accompany these tokens.
+- A statement already on the `{` line is a violation even when `}` is on the following line.
+- Braces align with the method header's first token, regardless of header continuation or `where` indentation.
+- Preserve a statement's interior text when moving its start; do not shift all descendant lines. Its own kind supplies later internal formatting.
+- A comment-only body whose braces are on different lines is multiline. Multiline internal comments require the closing brace below the comment, but comment text and interior indentation remain unchanged.
+- A same-line trailing multiline comment after `}` can trigger method/body placement, but does not itself expand a compact empty body.
+- Incorrect owned indentation, EOLs, structural gaps, or comment placement also trigger fixes. Whole-block noncanonicality is not a method-only diagnostic when this formatter is unavailable.
+
+## Blank Lines, Comments, And Directives
+
+- Remove blank and whitespace-only lines after `{` before the first statement and after the last statement before `}`. An empty multiline body has adjacent brace lines after cleanup.
+- Preserve the exact number of blank lines between direct statements. Preserve the sequence of comments in that gap rather than treating every standalone comment as a new structural edge to collapse.
+- Standalone comments inside braces use statement indentation, including before `}` and in an otherwise empty body. Remove structural gaps around such comments at the block's beginning/end; preserve comment interiors.
+- Same-line trailing comments remain with their preceding token/statement. A multiline comment attached after `{` stays there, with subsequent code below it.
+- Directives retain their text, order, and meaning; disabled text remains unchanged. Directives do not shield an immediately adjacent brace-boundary gap from removal. Preserve internal statement-group gaps around directive sections.
+- A directive partitions a boundary trivia sequence: remove the brace-adjacent gap, but do not reach through `#region`/`#endregion` to remove the gaps inside the region merely because it contains the first or last statement. The directive example below makes this distinction explicit.
+- Broken lines carry no trailing whitespace. Apply configured indentation/EOLs only to owned boundaries.
+
+## Test Contract
+
+Applies full global matrix: Yes. Accepted/no-diagnostic, diagnostic+fix, idempotence, and compilation safety always apply. Trivia, nested/mixed, configuration, unsupported hosts, directives, and comment placement apply.
+
+### Required cases
+
+- Statement starts and closing brace lines, not merely block relocation.
+- Compact empty `{ }`/`{}` preserved, multiline empty body preserved, one or multiple internal blank lines removed without collapsing braces.
+- One/multiple statements, same-line statements, statements sharing `{` or `}`, and unchanged nested interiors.
+- Structural gaps containing standalone single-/multiline comments, including comment-only bodies and a comment immediately before `}` at statement indentation.
+- Exact one/multiple inter-statement blank-line preservation, including comments between statements.
+- `#region`, `#if`/`#else`, `#pragma`, `#nullable`; both conditional configurations, disabled text unchanged, no directive/code reordering.
+- LF/CRLF/CR, tabs/custom indent sizes, wrong indentation style of equal character length, and second-pass stability.
+- Non-method blocks unsupported by this slice; semicolon-bodied methods do not invoke it.
+
+## Examples
+
+### Non-empty body (composed with method placement)
+
+Before:
+
+```csharp
+class C
+{
+    void M() { return; }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M()
+    {
+        return;
+    }
+}
+```
+
+### Statement on the opening-brace line
+
+Before:
+
+```csharp
+class C
+{
+    void M()
+    { return; // explanation
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M()
+    {
+        return; // explanation
+    }
+}
+```
+
+### Structural gaps versus statement grouping
+
+Before:
+
+```csharp
+class C
+{
+    void M()
+    {
+
+        // First statement.
+
+        A();
+
+
+        B();
+
+        // End of body.
+
+    }
+
+    static void A() { }
+    static void B() { }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M()
+    {
+        // First statement.
+        A();
+
+
+        B();
+        // End of body.
+    }
+
+    static void A() { }
+    static void B() { }
+}
+```
+
+### Directive-adjacent structural gaps
+
+Before:
+
+```csharp
+class C
+{
+    void M()
+    {
+
+#region Work
+
+        return;
+
+#endregion
+
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M()
+    {
+#region Work
+
+        return;
+
+#endregion
+    }
+}
+```
+
+### Multiline comment interiors remain unchanged
+
+Before:
+
+```csharp
+class C
+{
+    void M() { /* multi
+    line */ }
+}
+```
+
+After (method and block boundaries):
+
+```csharp
+class C
+{
+    void M()
+    { /* multi
+    line */
+    }
+}
+```

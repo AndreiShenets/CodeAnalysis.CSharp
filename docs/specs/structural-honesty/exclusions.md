@@ -34,4 +34,4 @@ The following remain in scope even when they look declaration-like:
 - `where` clauses
 - attached argument, element, and initializer blocks
 
-Declaration modifier prefixes such as `public sealed record Name` or `private static class Name` are not reformatted by themselves, but supported suffix structures attached after the identifier remain in scope.
+Declaration prefixes are not generally supported by themselves. The binding [method declaration spec](syntax/method-declaration.md) explicitly owns its modifier/header boundaries; this does not enable prefix formatting for other declaration kinds such as records or classes.

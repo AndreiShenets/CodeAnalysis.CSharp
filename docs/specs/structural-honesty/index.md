@@ -21,7 +21,7 @@ The earlier, family-based specs are kept under [`legacy/`](legacy/) for ideas an
 | [Shared rules](#shared-rules) | Cross-cutting mechanics referenced by syntax specs: trigger model, block model, leading parts, comment ownership, configuration, test matrix. Binding where a syntax spec references them. |
 | [Legacy family specs](legacy/) | **Not a source of truth.** Inherited from the earlier family-based iteration. Useful for ideas, examples, and coverage lists to consider when writing a new syntax spec; nothing in them is binding until a syntax spec adopts it. |
 | [Legacy Roslynator tests](../../tests/RCS1271FixStructuralHonestyTests.cs) | Historical examples from work in another code-analysis project. Both uncommented and commented-out cases are useful evidence of intended or explored behavior. This file is outside the current solution's test project, and neither its expectations nor its diagnostic markup are binding. |
-| [Current solution tests](../../../tests/CodeAnalysis.CSharp.Tests/) | Executable expectations for this repository's implementation. They may contain leftovers from earlier iterations; a syntax spec's Test Contract section lists the tests whose expectations must change. |
+| [Current solution tests](../../../tests/CodeAnalysis.CSharp.Tests/) | Executable expectations for this repository's implementation. They may contain leftovers from earlier iterations; coverage audits record conflicts and implementation tickets describe the required test migration. |
 | [Current implementation](../../../src/) | Evidence of what has been implemented so far. Its supported scope can be narrower than the behavior described in the specs. |
 
 ### Confirmed Clarifications For This Iteration
@@ -34,7 +34,10 @@ These points have been discussed and accepted. Their confirmation does not valid
 - [Leading parts](attachment-and-delimiters.md): `await`, `return`, and `yield return` belong to the following block's beginning and do not introduce breaks after themselves; combining them as `return await` does not change this.
 - [Chains](legacy/expressions/chains.md): the additional single-line expansion condition is a line longer than 80 characters with at least three structural hops. Any multiline part also requires chain expansion. `.`, `?.`, and `!.` have equivalent layout roles and lead continuation lines. A single-line initial call may stay together, but its access still counts; nested chains have independent hop counts.
 - [Comment ownership](attachment-and-delimiters.md#comment-ownership): same-line trailing comments stay with the preceding entry, including the last entry; standalone comments between entries belong to the following entry.
-- [Method declarations](syntax/method-declaration.md): header and body are decoupled; a multiline header pushes the body to a new line but never expands a compact empty body; both trailing and leading `=>` are accepted layouts.
+- [Method declarations](syntax/method-declaration.md): ordinary header continuations align one level below the first token; the `where` section is one level deeper than the method-name component. Bodies keep the first-header-token baseline (expression continuations +1). Compact empty bodies never expand merely because the declaration becomes multiline.
+- [Direct-child ownership](foundation.md#rewrite-ownership-and-contextual-observation): kinds may read context but rewrite only owned direct boundaries. Method-hosted [arrow clauses](syntax/arrow-expression-clause.md) are included in issue #2; [block interiors](syntax/block.md) are a separate future slice.
+- [Whitespace](foundation.md#indentation-and-whitespace): remove header/structural-boundary blank lines, preserve exact statement-group blank-line counts, and normalize owned horizontal spacing and tight attachments. Comments and directives keep their contents/order; they do not automatically protect adjacent structural gaps.
+- [Right-to-left width processing](syntax/method-declaration.md#triggers-and-right-to-left-width-processing): body, parameter chopping when available, method name, then return type; skip unavailable chopping without changing its future order.
 
 ### Using These Materials
 
@@ -52,7 +55,11 @@ Template sections: syntax kind and owned layout; terms; accepted layouts; trigge
 
 | Syntax kind | Spec | Status |
 | --- | --- | --- |
-| `MethodDeclaration` | [syntax/method-declaration.md](syntax/method-declaration.md) | Specified; implementation tracked in GitHub Issues |
+| `MethodDeclaration` | [syntax/method-declaration.md](syntax/method-declaration.md) | Specified; [implementation #2](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/2) |
+| `ArrowExpressionClause` in methods | [syntax/arrow-expression-clause.md](syntax/arrow-expression-clause.md) | Specified; included in [#2](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/2); other hosts excluded |
+| `Block` directly owned by methods | [syntax/block.md](syntax/block.md) | Specified future slice; [implementation #4](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/4), outside #2 |
+
+[Method coverage audit](method-declaration-coverage.md) maps the current tests, missing boundary classes, and revised implementation responsibilities. A spec entry does not mean that kind is already enabled by the implementation.
 
 ## Shared Rules
 

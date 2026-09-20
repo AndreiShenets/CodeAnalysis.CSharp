@@ -29,6 +29,27 @@ Each family spec must explicitly classify the following as `Applies`, `Does not 
 - directive handling
 - comment-placement edge cases
 
+## Boundary Coverage
+
+For each supported kind, enumerate direct child/token boundaries and state their owner, accepted placement, normalization, and delegated interiors. Coverage must distinguish observation of a descendant from permission to change it.
+
+For every applicable boundary, cover equivalence classes rather than only ordinary examples:
+
+- no break, an ordinary authored break, one blank line, multiple blank lines, and whitespace-only lines;
+- correct and incorrect indentation, including tabs versus equal-length spaces and non-default indentation sizes;
+- comment-free horizontal spacing and tight attachments;
+- same-line `//`, single-line `/* */`, multiline `/* */`, standalone comments, and combinations where ownership matters;
+- directives and disabled text; conditional branches exercised under both relevant symbol configurations;
+- declaration-leading/trailing trivia, documentation, attributes, and adjacent sibling constructs;
+- delegated child interiors preserved exactly, including malformed *formatting* of otherwise compiling syntax, literal contents, and multiline-comment interiors;
+- nested/mixed results labeled as current-kind-only or composed with other supported kinds;
+- owned existing and introduced EOLs for LF, CRLF, and CR, with inference and invalid-setting fallback;
+- width at limit minus one, exactly the limit, and limit plus one; normalized indentation, tab/source-character measurement, full-line prefixes/suffixes, and exhausted fallback with no ineffective diagnostic.
+
+Each applicable class needs accepted/no-diagnostic and/or diagnostic-plus-fix cases as appropriate, plus second-pass stability and framework-backed compilation safety. Include representative interactions (for example, a blank-line gap containing a directive or comment), not merely isolated happy paths. A boundary excluded from a kind still needs a preservation/no-diagnostic test; it must not silently disappear from the inventory.
+
+Horizontal/vertical whitespace rules are tested only where that kind owns the boundary. Preserved blank-line counts between statements and between declarations must not be mistaken for gaps to trim. Configuration behavior inherited from the shared binder should be tested there once, with representative syntax-kind integration cases.
+
 ## Compilation Safety
 
 - Every fixer scenario should use the standard framework-backed code-fix test pipeline.
@@ -37,8 +58,9 @@ Each family spec must explicitly classify the following as `Applies`, `Does not 
 
 ## Mapping Rules
 
-- File-level test mapping is required in specs.
-- Method-level mapping is optional and may be added selectively for large families.
+- File-level test mapping is required in the coverage audit or implementation ticket, separate from prescriptive syntax specs.
+- Test-method-level mapping is optional and may be added selectively for large families in that audit or ticket.
+- Syntax specs state desired behavior, ownership, examples, and coverage obligations. Keep implementation entry points, ticket/status references, defect history, and migration instructions in the index, coverage audit, or implementation ticket.
 
 ## Family Section Shape
 

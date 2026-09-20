@@ -58,6 +58,7 @@ Examples:
 - Every separate `(...)`, `[...]`, `{...}`, or `<...>` is treated as a block.
 - If a block is attached to an identifier or access expression, it remains part of that identifier or access expression.
 - Split identifier-plus-block forms still count as one attached construct.
+- In a method header, detached type-parameter and parameter lists use the same header-continuation level as other direct components; they do not add another header level. Their interiors belong to their own kinds. A closing delimiter returns to its attached construct's leading-token baseline and does not create a new body baseline.
 - Empty blocks stay compact unless the standard trigger rule is met by internal comments or width.
 - Single-entry blocks expand when the single entry becomes multiline.
 
@@ -78,6 +79,8 @@ The following remain attached forms rather than detached bodies:
 - A standalone comment after the last entry attaches to the closing token.
 - A comment reattached to the closing token is placed on its own line immediately before the closing delimiter.
 - Comments use the indentation of the block they attach to.
+
+Comments and blank lines do not themselves introduce indentation levels. Preserve comment text, including all interior lines of multiline comments; changing whitespace before the first comment token is distinct from changing its contents. Apply the shared structural-gap rules around comments, with the explicit relocation exceptions in the owning syntax spec. Standalone comments inside a method-body block remain at statement indentation, including before its closing brace.
 
 ## Examples
 
