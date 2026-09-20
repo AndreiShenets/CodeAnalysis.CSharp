@@ -39,6 +39,7 @@ Leading parts stay attached to the expression they introduce and do not become i
 Examples:
 
 - `=` when it leads a declaration or assignment value on the next line
+- `=>` when it leads an expression body on the next line
 - `await`
 - `return`
 - `yield return`
@@ -49,6 +50,8 @@ Examples:
 - prefix unary operators
 
 `await`, `return`, and `yield return` participate in the beginning of the following layout block. Multiline formatting does not introduce a line break after them or a separate indentation level for the expression they precede. This also applies when combined as `return await`.
+
+`=` and `=>` may either end the host line or begin the continuation line; see [leading-part placement](../../../CONTEXT.md) and the clarification in [ADR 0001](../../adr/0001-accepted-layouts-with-canonical-shapes.md). Syntax specs state which placement the formatter uses when it introduces the break itself.
 
 ## Attached-Block Rules
 

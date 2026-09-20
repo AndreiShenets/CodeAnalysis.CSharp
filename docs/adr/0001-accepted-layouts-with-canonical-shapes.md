@@ -8,8 +8,14 @@ Most formatters (Prettier, CSharpier) produce one unique output for any input. S
 
 We chose this over a fully deterministic formatter because the author's choice to break early carries information about grouping that the formatter cannot infer, and forcing it back inline would fight the readability goal the style exists for. We chose it over a fully permissive formatter because deterministic shapes are what make the analyzer, the fixer, and idempotence tests possible.
 
+## Clarification: leading-part placement is not part of the shape
+
+The author's freedom also covers **where a leading part sits** when a block continues on the next line: `=` or `=>` may end the host line or begin the continuation line. Both placements are accepted layouts of the same expanded shape, and the analyzer treats them as equivalent. When the formatter has to introduce the break itself, it picks one default placement so that fix output stays deterministic; the default is stated in the relevant syntax spec.
+
+This keeps the original intent intact: the *shape* of the expanded block (one entry per line, closing delimiter alone, continuation indentation) is still fixed. Only the position of the leading part, which carries no structural information, is left to the author.
+
 ## Consequences
 
 - The analyzer must recognize every accepted layout as compliant, not just the canonical one; tests need "already accepted, no diagnostic" cases alongside "triggered, fixed to canonical shape" cases.
-- Whether a construct expands and what it expands to are separate questions; specs and glossary keep the vocabulary apart (accepted layout, trigger, canonical shape).
-- Idempotence holds for canonical shapes, and formatting an accepted layout must leave it unchanged.
+- Whether a construct expands and what it expands to are separate questions; specs and glossary keep the vocabulary apart (accepted layout, trigger, canonical shape, leading-part placement).
+- Idempotence holds for canonical shapes, and formatting an accepted layout must leave it unchanged, including its leading-part placement.

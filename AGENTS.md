@@ -14,10 +14,11 @@ This solution provides a set of an opinionated C# Analyzers and Formatters for R
 - Avoid dead code, unused usings, and large methods; refactor into smaller, focused methods or types.
 - Use libraries, packages and frameworks already in the solution. No new libraries unless explicit user permission. Ask for permission if needed.
 - If my request is vague or missing details, explain the problem and ask for clarifications and confirmation before proceeding.
+- When asking about or describing formatting behavior, show complete `Before` and `After` code blocks with real line breaks and indentation. Use inline `⏎` notation only for quick questions, never in specs.
 
 ## Development workflow
 
-- Report format, if applicable:
+- Report format, only if applicable:
   - 🏗️ Build: `dotnet build CodeAnalysis.CSharp.slnx` — passed ✅ (use "failed ❌" or "not run ⚪" when applicable)
   - 🧪 Tests: `dotnet test  CodeAnalysis.CSharp.slnx` — passed ✅ (use "failed ❌" or "not run ⚪" when applicable)
 
@@ -37,5 +38,6 @@ Before explaining, implementing, testing, or reviewing formatting behavior, read
 
 - [CONTEXT.md](CONTEXT.md) for agreed domain vocabulary.
 - [Sources and Status](docs/specs/structural-honesty/index.md#sources-and-status) for the meaning and authority of the article, specs, legacy Roslynator examples, current tests, and implementation. This section identifies confirmed decisions and explains how to resolve conflicting sources; inherited examples require validation for this iteration.
+- The binding spec for a construct is its syntax-kind file under `docs/specs/structural-honesty/syntax/`. Files under `docs/specs/structural-honesty/legacy/` are previous-iteration material: consult them for ideas, never treat them as requirements.
 
 This is a single-context repository with root `CONTEXT.md` and `docs/adr/`. See [docs/agents/domain.md](docs/agents/domain.md) for the glossary and ADR workflow.

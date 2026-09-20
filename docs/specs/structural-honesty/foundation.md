@@ -22,7 +22,7 @@ This spec defines the shared mechanics that apply to all supported structural-ho
 The formatter evaluates supported constructs using the following trigger sources:
 
 - `max_line_length`
-- family-specific expansion conditions, such as the combined line-length and hop-count rule for [chains](expressions/chains.md)
+- family-specific expansion conditions, such as the combined line-length and hop-count rule for [chains](legacy/expressions/chains.md)
 - already-multiline children when the parent family treats multiline children as a trigger
 - indentation mismatches caused by `indent_style` or `indent_size`
 - explicit line-ending mismatches when `end_of_line` is configured
@@ -46,8 +46,9 @@ For a supported construct:
 Structural honesty treats separate `(...)`, `[...]`, and `{...}` regions as blocks.
 
 - If a block is attached to an identifier or expression, the block remains part of that identifier or expression.
-- Empty blocks stay compact unless the standard trigger rule is met by internal comments.
+- Empty blocks stay compact unless the standard trigger rule is met by internal comments. A compact empty body `{ }` of a member is never expanded by a trigger on its header; it moves to a new line as a whole.
 - Single-entry blocks expand when that single entry becomes multiline.
+- Lines the formatter breaks carry no trailing whitespace.
 
 ### Multiline classification
 
@@ -74,6 +75,7 @@ Included leading parts:
 - `throw`
 - `new`
 - `=` when it leads a declaration or assignment value on the next line
+- `=>` when it leads an expression body on the next line
 - spread `..`
 - `ref`, `in`, `out`
 - `ref readonly`
