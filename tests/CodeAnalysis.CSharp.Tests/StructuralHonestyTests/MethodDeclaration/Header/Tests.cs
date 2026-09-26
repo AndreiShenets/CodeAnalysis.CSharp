@@ -2061,15 +2061,93 @@ public class Tests
             );
 
     [Test]
-    public Task No_diagnostic_when_tab_counts_as_one_source_character() =>
+    public Task No_diagnostic_when_tab_expanded_width_is_exactly_at_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithIndentStyle("tab")
-            .WithMaxLineLength(13)
+            .WithMaxLineLength(16)
             .VerifyAsync(
                 """
                 class C
                 {
                 	void M() { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_when_tab_expanded_width_is_one_above_limit() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentStyle("tab")
+            .WithMaxLineLength(15)
+            .VerifyAsync(
+                """
+                class C
+                {
+                	↓void M() { }↑
+                }
+                """,
+                """
+                class C
+                {
+                	void M()
+                	{ }
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_when_tab_uses_custom_indent_size_at_width_limit() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithIndentStyle("tab")
+            .WithIndentSize(2)
+            .WithMaxLineLength(14)
+            .VerifyAsync(
+                """
+                class C
+                {
+                	void M() { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_when_tab_uses_custom_indent_size_above_width_limit() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentStyle("tab")
+            .WithIndentSize(2)
+            .WithMaxLineLength(13)
+            .VerifyAsync(
+                """
+                class C
+                {
+                	↓void M() { }↑
+                }
+                """,
+                """
+                class C
+                {
+                	void M()
+                	{ }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_counts_tab_in_trailing_comment_as_indent_size_with_space_indentation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(23)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M() { }↑ //	X
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    { } //	X
                 }
                 """
             );

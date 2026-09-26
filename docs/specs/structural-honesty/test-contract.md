@@ -44,7 +44,7 @@ For every applicable boundary, cover equivalence classes rather than only ordina
 - delegated child interiors preserved exactly, including malformed *formatting* of otherwise compiling syntax, literal contents, and multiline-comment interiors;
 - nested/mixed results labeled as current-kind-only or composed with other supported kinds;
 - owned existing and introduced EOLs for LF, CRLF, and CR, with inference and invalid-setting fallback;
-- width at limit minus one, exactly the limit, and limit plus one; normalized indentation, tab/source-character measurement, full-line prefixes/suffixes, and exhausted fallback with no ineffective diagnostic.
+- width at limit minus one, exactly the limit, and limit plus one; normalized indentation, tabs contributing `indent_size` with default and non-default sizes, mixed tabs/spaces and tabs outside indentation, UTF-16 measurement of other characters, full-line prefixes/suffixes, and exhausted fallback with no ineffective diagnostic.
 
 For constructs with multiple eligible width-reduction steps, cover the [common right-to-left order](foundation.md#right-to-left-width-processing): a rightmost step that makes the affected lines fit without changing earlier parts, continued movement left when needed, and inapplicable steps skipped without reordering the remaining steps. Required child formatting must be reflected in composed expectations before fallbacks to its left.
 

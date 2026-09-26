@@ -100,7 +100,7 @@ Apply owned spacing/indentation rules and the required structural placement. The
 
 Do not invent additional modifier splits, constraint-internal splits, or child-internal rewrites. A boundary already broken is not broken again. Stop when the relevant lines fit or no remaining permitted transformation can help. A still-overlong child or unbreakable component is an explicit limitation, not a reason for an ineffective diagnostic. A second pass must be stable.
 
-The configured threshold is ordinary configuration, not a special test mode. Equality fits. Measure whole relevant source lines including prefixes and trailing comments, using the shared source-character convention; width after normalized indentation matters.
+The configured threshold is ordinary configuration, not a special test mode. Equality fits. Measure whole relevant source lines including prefixes and trailing comments, using the shared line-length convention: each tab contributes `indent_size`, and other characters count in UTF-16 code units. Width after normalized indentation matters.
 
 ## Trivia And Trigger Perimeter
 

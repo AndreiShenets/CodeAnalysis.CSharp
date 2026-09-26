@@ -39,7 +39,7 @@ The formatter evaluates supported constructs using the following trigger sources
 
 The formatter does not introduce separate item-count triggers for generic comma-separated block families unless a family spec explicitly says otherwise.
 
-Line-length limits apply to the entire relevant source line, including leading whitespace, preceding text, and trailing text/comments. Equality with the limit is accepted. Width is measured in source UTF-16 code units, not displayed columns; a tab counts as one unit. Re-evaluate affected lines after owned indentation/spacing changes and after each width-reduction step.
+Line-length limits apply to the entire relevant source line, including leading whitespace, preceding text, and trailing text/comments. Equality with the limit is accepted. Each tab contributes the effective configured `indent_size` to line length, regardless of its position or `indent_style`; all other characters are measured in UTF-16 code units. Each tab has this fixed width rather than advancing to a tab stop. Re-evaluate affected lines after owned indentation/spacing changes and after each width-reduction step.
 
 ## Rewrite Order
 
