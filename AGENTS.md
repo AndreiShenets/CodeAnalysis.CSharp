@@ -17,6 +17,10 @@ How things are implemented is extremely important to me. That is why following o
 - When asking about or describing formatting behavior, show complete `Before` and `After` code blocks with real line breaks and indentation. Use inline `⏎` notation only for quick questions, never in specs.
 - Write multiline test fixtures as raw string literals (`"""`) with real line breaks and indentation, including literal tabs where needed. Use escaped strings when exact line-ending characters are the subject of the test.
 
+## Code formatting rules
+
+- Put a multiline assignment value below = and leave a blank line after it.
+
 ## Check Report
 
 - For code changes warranting a build or tests, include this report in the final response. Use ❌ in the header if any check failed, ⚪ if none ran.

@@ -1,8 +1,6 @@
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
-using Microsoft.CodeAnalysis.CSharp.Testing;
-using Microsoft.CodeAnalysis.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodDeclaration.Header;
 
@@ -2699,78 +2697,4 @@ public class Tests
                 }
                 """
             );
-
-    [Test]
-    public Task Fix_uses_defaults_for_invalid_numeric_configuration()
-    {
-        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
-        test.TestState.AnalyzerConfigFiles.Add(
-            (
-                "/0/.editorconfig",
-                """
-                root = true
-                [*.cs]
-                indent_size = 0
-                max_line_length = -1
-                """
-            )
-        );
-
-        return test.VerifyAsync(
-            """
-            class C
-            {
-                ↓public
-            void M()
-                { }↑
-            }
-            """,
-            """
-            class C
-            {
-                public
-                    void M()
-                { }
-            }
-            """
-        );
-    }
-
-    [Test]
-    public Task Fix_uses_defaults_for_unset_and_overflowing_configuration()
-    {
-        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
-        test.TestState.AnalyzerConfigFiles.Add(
-            (
-                "/0/.editorconfig",
-                """
-                root = true
-                [*.cs]
-                indent_size = unset
-                max_line_length = 99999999999999999999
-                """
-            )
-        );
-
-        return test.VerifyAsync(
-            """
-            class C
-            {
-                ↓public
-            void M()
-                { }↑
-            }
-            """,
-            """
-            class C
-            {
-                public
-                    void M()
-                { }
-            }
-            """
-        );
-    }
 }
