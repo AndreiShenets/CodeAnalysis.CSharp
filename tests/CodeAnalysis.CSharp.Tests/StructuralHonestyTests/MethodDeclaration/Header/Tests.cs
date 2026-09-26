@@ -1,0 +1,2647 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using Microsoft.CodeAnalysis.CSharp.Testing;
+using Microsoft.CodeAnalysis.Testing;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodDeclaration.Header;
+
+public class Tests
+{
+    [Test]
+    public Task No_diagnostic_for_header_without_modifiers() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M() { }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_flat_header_continuations() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                public
+                    static
+                    void
+                    M
+                    <T, U>
+                    (T first, U second)
+                        where T : class
+                        where U : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_components_sharing_continuation_line() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                public
+                    static void M<T>()
+                        where T : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_modifiers_have_excess_spacing() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public   static void M() { }↑
+            }
+            """,
+            """
+            class C
+            {
+                public static void M() { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_return_type_has_excess_preceding_spacing() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public static   void M() { }↑
+            }
+            """,
+            """
+            class C
+            {
+                public static void M() { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_name_has_excess_preceding_spacing() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void   M() { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M() { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_explicit_interface_specifier_has_excess_preceding_spacing() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C : System.IDisposable
+            {
+                ↓void   System.IDisposable.Dispose() { }↑
+            }
+            """,
+            """
+            class C : System.IDisposable
+            {
+                void System.IDisposable.Dispose() { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_explicit_interface_specifier_and_name_are_not_tightly_attached() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C : System.IDisposable
+            {
+                ↓void System.IDisposable.  Dispose() { }↑
+            }
+            """,
+            """
+            class C : System.IDisposable
+            {
+                void System.IDisposable.Dispose() { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_type_parameter_list_is_not_tightly_attached() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M  <T>() { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M<T>() { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_nongeneric_parameter_list_is_not_tightly_attached() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M  () { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M() { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_generic_parameter_list_is_not_tightly_attached() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M<T>  (T value) { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M<T>(T value) { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_first_constraint_has_no_preceding_space() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M<T>()where T : class { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M<T>() where T : class { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_sibling_constraints_have_excess_spacing() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M<T, U>()   where T : class   where U : class { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M<T, U>() where T : class where U : class { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_header_boundaries_contain_tabs() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public	static	void	M	<T>	()	where T : class { }↑
+            }
+            """,
+            """
+            class C
+            {
+                public static void M<T>() where T : class { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_modifier_continuation_is_under_indented() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public
+            static void M()
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                public
+                    static void M()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_return_type_continuation_is_over_indented() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public static
+                            void M()
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                public static
+                    void M()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_method_name_continuation_is_under_indented() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void
+            M()
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void
+                    M()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_explicit_interface_specifier_continuation_is_under_indented() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C : System.IDisposable
+            {
+                ↓void
+            System.IDisposable.Dispose()
+                { }↑
+            }
+            """,
+            """
+            class C : System.IDisposable
+            {
+                void
+                    System.IDisposable.Dispose()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_explicit_interface_method_name_continuation_is_over_indented() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C : System.IDisposable
+            {
+                ↓void System.IDisposable.
+                            Dispose()
+                { }↑
+            }
+            """,
+            """
+            class C : System.IDisposable
+            {
+                void System.IDisposable.
+                    Dispose()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_detached_type_parameter_list_is_under_indented() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M
+            <T>()
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M
+                    <T>()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_detached_nongeneric_parameter_list_is_over_indented() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M
+                            ()
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M
+                    ()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_detached_generic_parameter_list_is_under_indented() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M<T>
+            (T value)
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M<T>
+                    (T value)
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_constraints_are_not_one_level_below_continued_name() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void
+                    M<T, U>()
+                    where T : class
+                            where U : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void
+                    M<T, U>()
+                        where T : class
+                        where U : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_constraints_follow_detached_parameters_but_name_is_on_first_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M<T>
+                    (T value)
+                        where T : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M<T>
+                    (T value)
+                    where T : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_constraint_section_has_mixed_inline_and_newlined_clauses() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M<T, U, V>() where T : class
+                    where U : class where V : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M<T, U, V>()
+                    where T : class
+                    where U : class
+                    where V : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_all_header_boundaries_have_one_blank_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public
+
+                    static
+
+                    void
+
+                    M
+
+                    <T, U>
+
+                    (T first, U second)
+
+                        where T : class
+
+                        where U : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                public
+                    static
+                    void
+                    M
+                    <T, U>
+                    (T first, U second)
+                        where T : class
+                        where U : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_two_constraint_clauses_share_authored_continuation_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓private static void M<T, T1>(T param1, T1 param2)
+                    where T : class where T1 : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                private static void M<T, T1>(T param1, T1 param2)
+                    where T : class
+                    where T1 : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_only_second_of_two_constraint_clauses_starts_on_new_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M<T, U>() where T : class
+                    where U : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M<T, U>()
+                    where T : class
+                    where U : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_multiline_modifiers_require_single_constraint_clause_below_header() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public
+                    static void M<T>() where T : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                public
+                    static void M<T>()
+                        where T : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_continued_method_name_requires_two_constraint_clauses_below_header() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓private static void
+                    M<T, U>() where T : class where U : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                private static void
+                    M<T, U>()
+                        where T : class
+                        where U : class
+                { }
+            }
+            """
+        );
+
+    // ToDo: Parameter list rules
+    [Test]
+    public Task Fix_expands_constraint_section_after_multiline_parameters_without_changing_interiors() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M<T, U>(
+             T first,
+
+              U second
+            ) where T : class where U : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M<T, U>(
+             T first,
+
+              U second
+            )
+                    where T : class
+                    where U : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_three_inline_constraint_clauses_fit_within_width_limit() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M<T, U, V>() where T : class where U : class where V : class {}↑
+            }
+            """,
+            """
+            class C
+            {
+                void M<T, U, V>()
+                    where T : class
+                    where U : class
+                    where V : class
+                {}
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_one_inline_clause_with_three_constraints() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M<T>() where T : class, System.IDisposable, new() { }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_two_inline_clauses_with_multiple_constraints() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M<T, U>() where T : class, System.IDisposable, new() where U : struct { }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_three_type_parameters_with_only_two_constraint_clauses() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M<T, U, V>() where T : class where U : class { }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_inline_constraint_section_after_multiline_attributes_and_documentation() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                /// <summary>
+                /// Does nothing.
+                /// </summary>
+                [System.Obsolete(
+                    "Old API")]
+                void M<T, U>() where T : class where U : class { }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_expanded_three_clause_constraint_section() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M<T, U, V>()
+                    where T : class
+                    where U : class
+                    where V : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_expanded_constraint_section_after_continued_name() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                private static void
+                    M<T, U>()
+                        where T : class
+                        where U : class
+                { }
+            }
+            """
+        );
+
+    // ToDo: where clause rules
+    [Test]
+    public Task Fix_preserves_constraint_spacing_when_expanding_authored_section() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M<T, U>()
+                    where T:class,new() where U : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M<T, U>()
+                    where T:class,new()
+                    where U : class
+                { }
+            }
+            """
+        );
+
+    // ToDo: type parameter rules
+    [Test]
+    public Task Fix_preserves_multiline_constraint_interior_when_expanding_authored_section() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M<T, U>()
+                    where T : System.Collections.Generic.IEnumerable<
+
+             U> where U : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M<T, U>()
+                    where T : System.Collections.Generic.IEnumerable<
+
+             U>
+                    where U : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_preserves_clause_comments_when_expanding_mixed_constraint_section() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M<T, U>() where T : class // first clause
+
+            /* second clause
+             unchanged */
+
+                    where U : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M<T, U>()
+                    where T : class // first clause
+                    /* second clause
+             unchanged */
+                    where U : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_preserves_directive_between_clauses_when_expanding_mixed_constraint_section() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M<T, U>() where T : class
+
+            #pragma warning disable CS0618
+
+                    where U : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M<T, U>()
+                    where T : class
+            #pragma warning disable CS0618
+                    where U : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_all_header_boundaries_have_multiple_blank_lines() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public
+
+
+            static
+
+
+            void
+
+
+            M
+
+
+            <T, U>
+
+
+            (T first, U second)
+
+
+            where T : class
+
+
+            where U : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                public
+                    static
+                    void
+                    M
+                    <T, U>
+                    (T first, U second)
+                        where T : class
+                        where U : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_header_boundaries_have_whitespace_only_lines() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public
+             	
+                    static
+             	
+                    void
+             	
+                    M
+             	
+                    <T, U>
+             	
+                    (T a, U b)
+             	
+                        where T : class
+             	
+                        where U : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                public
+                    static
+                    void
+                    M
+                    <T, U>
+                    (T a, U b)
+                        where T : class
+                        where U : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_explicit_interface_boundaries_have_structural_gaps() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C : System.IDisposable
+            {
+                ↓void
+
+            System.IDisposable.
+
+
+            Dispose
+
+            ()
+                { }↑
+            }
+            """,
+            """
+            class C : System.IDisposable
+            {
+                void
+                    System.IDisposable.
+                    Dispose
+                    ()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_single_line_comments_at_header_boundaries() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                public /* access */ static /* lifetime */ void /* result */ M/* name */<T>/* list */()
+                    where T : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_line_comments_and_standalone_comments_surround_header_gaps() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public // access
+
+            static // lifetime
+
+            // result
+
+            void
+            // name
+            M<T>()
+            // constraint
+
+            where T : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                public // access
+                    static // lifetime
+                    // result
+                    void
+                    // name
+                    M<T>()
+                        // constraint
+                        where T : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_trailing_multiline_comments_separate_header_components() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public /* access
+             unchanged */ static /* lifetime
+            unchanged */ void /* result
+              unchanged */ M() { }↑
+            }
+            """,
+            """
+            class C
+            {
+                public /* access
+             unchanged */
+                    static /* lifetime
+            unchanged */
+                    void /* result
+              unchanged */
+                    M()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_comments_precede_detached_lists_and_sibling_constraints() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M
+
+            /* types */
+            <T, U>
+            // parameters
+
+            (T first, U second)
+            where T : class // first
+
+            /* second
+               unchanged */
+            where U : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M
+                    /* types */
+                    <T, U>
+                    // parameters
+                    (T first, U second)
+                    where T : class // first
+                    /* second
+               unchanged */
+                    where U : class
+                { }
+            }
+            """
+        );
+
+    // ToDo: dot as delimiter rules
+    [Test]
+    public Task Fix_preserves_explicit_interface_interior_and_boundary_comments() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C : System.IDisposable
+            {
+                ↓void
+            System .
+              IDisposable . /* interface */
+            // name
+            Dispose()
+                { }↑
+            }
+            """,
+            """
+            class C : System.IDisposable
+            {
+                void
+                    System .
+              IDisposable . /* interface */
+                    // name
+                    Dispose()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_delegated_header_interior_spacing() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                System . Collections . Generic . List < int > M<T,  U>( int first ,  int second ) where T:class,new() => null;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_preserves_generic_return_type_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public
+            System.Collections.Generic.List<
+
+              int
+            > M() => null;↑
+            }
+            """,
+            """
+            class C
+            {
+                public
+                    System.Collections.Generic.List<
+
+              int
+            > M() =>
+                    null;
+            }
+            """
+        );
+
+    // ToDo: multiline tuple rule
+    [Test]
+    public Task Fix_preserves_tuple_return_type_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public
+            (int First,
+             int Second) M() => (1, 2);↑
+            }
+            """,
+            """
+            class C
+            {
+                public
+                    (int First,
+             int Second) M() =>
+                    (1, 2);
+            }
+            """
+        );
+
+    // ToDo: spaces and comments between ref and return type rules
+    [Test]
+    public Task Fix_preserves_ref_return_type_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int value;
+                ↓public
+            ref  int M() => ref value;↑
+            }
+            """,
+            """
+            class C
+            {
+                int value;
+                public
+                    ref  int M() =>
+                    ref value;
+            }
+            """
+        );
+
+    // ToDo: omg, more rules for ref readonly
+    [Test]
+    public Task Fix_preserves_ref_readonly_return_type_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int value;
+                ↓public
+            ref
+             readonly  int M() => ref value;↑
+            }
+            """,
+            """
+            class C
+            {
+                int value;
+                public
+                    ref
+             readonly  int M() =>
+                    ref value;
+            }
+            """
+        );
+
+    // ToDo: Nullability sign placement rule
+    // ToDo: Array brackets placement rule
+    [Test]
+    public Task Fix_preserves_array_nullable_and_alias_qualified_return_types() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using Number = System.Int32;
+            class C
+            {
+                ↓Number ? [ ]  M() => null;↑
+                ↓global::System.Int32  N() => 0;↑
+            }
+            """,
+            """
+            using Number = System.Int32;
+            class C
+            {
+                Number ? [ ] M() => null;
+                global::System.Int32 N() => 0;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_observes_multiline_parameters_without_rewriting_interiors() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M(
+
+            int first, /* first */
+              int second
+                        ) { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M(
+
+            int first, /* first */
+              int second
+                        )
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_observes_multiline_type_parameters_without_rewriting_interiors() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M<
+            T,
+
+              U
+                        >() { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M<
+            T,
+
+              U
+                        >()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_preserves_constraint_interiors_and_aligns_siblings() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void
+                    M<T, U>()
+            where T:
+              class,
+
+            new()
+            where U : System.Collections.Generic.IEnumerable< T >
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void
+                    M<T, U>()
+                        where T:
+              class,
+
+            new()
+                        where U : System.Collections.Generic.IEnumerable< T >
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_observes_multiline_parameter_comment_without_changing_it() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M(int value /* explanation
+
+             unchanged */) { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value /* explanation
+
+             unchanged */)
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_observes_multiline_default_literal_without_changing_it() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M(string value = @"first
+
+             last") { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M(string value = @"first
+
+             last")
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_unformatted_parameter_interiors_with_accepted_body_boundary() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M(
+            [System.Runtime.InteropServices.In] ref int first,
+
+              out int second,
+            params int [] remaining
+                        )
+                { second = 0; }
+            }
+            """
+        );
+    [Test]
+    public Task No_diagnostic_for_attributes_documentation_and_exterior_comments() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+
+
+                /* exterior
+                   comment */
+                /// <summary>
+                /// Does nothing.
+                /// </summary>
+                [System.Obsolete(/* attribute
+                   comment */ "Old API")]
+                [System.CLSCompliant(false)]
+
+                public void M() { }
+
+
+                /* exterior
+                   comment */
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_preserves_attribute_placement_and_adjacent_member_trivia() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+
+                /// <summary>
+                /// Does nothing.
+                /// </summary>
+                ↓[System.Obsolete]
+
+                public   void M() { }↑
+
+
+                /// <summary>Another member.</summary>
+                [System.Obsolete]
+                void N() { }
+
+            }
+            """,
+            """
+            class C
+            {
+
+                /// <summary>
+                /// Does nothing.
+                /// </summary>
+                [System.Obsolete]
+
+                public void M() { }
+
+
+                /// <summary>Another member.</summary>
+                [System.Obsolete]
+                void N() { }
+
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_attribute_on_header_line() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                [System.Obsolete] void M() { }
+            }
+            """
+        );
+
+    // ToDo: attributes formatting rule
+    [Test]
+    public Task No_diagnostic_for_return_attribute_before_expression_body() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                [return: System.Runtime.InteropServices.MarshalAs(
+                    System.Runtime.InteropServices.UnmanagedType.I4)]
+                int M() => 0;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_preserves_active_and_disabled_header_branches_with_symbol() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithPreprocessorSymbols("PUBLIC")
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓static
+                #if PUBLIC
+
+                public
+
+                #else
+                 private     /* disabled */
+
+                #endif
+
+                void M()
+                    { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    static
+                #if PUBLIC
+                        public
+                #else
+                 private     /* disabled */
+
+                #endif
+                        void M()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_preserves_active_and_disabled_header_branches_without_symbol() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithPreprocessorSymbols()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓static
+                #if PUBLIC
+
+                public
+
+                #else
+                 private     /* disabled */
+
+                #endif
+
+                void M()
+                    { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    static
+                #if PUBLIC
+
+                public
+
+                #else
+                        private     /* disabled */
+                #endif
+                        void M()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_preserves_header_directive_text_and_order() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public
+
+            #pragma warning disable CS0618
+
+            static
+            #nullable enable
+
+            void M<T>()
+            #region Constraints
+
+            where T : class
+            #endregion
+
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                public
+            #pragma warning disable CS0618
+                    static
+            #nullable enable
+                    void M<T>()
+            #region Constraints
+                        where T : class
+            #endregion
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_semicolon_only_methods() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            abstract partial class C
+            {
+                public   abstract
+
+            void M ( ) ;
+
+                partial   void N <T> (T value) ;
+
+                [System.Runtime.InteropServices.DllImport("native")]
+                public   static   extern void P ( ) ;
+            }
+
+            interface I
+            {
+                void   M <T> ( )
+
+            where T:class ;
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_sibling_method_like_kinds() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                public   C ( ) { }
+                ~C ( ) { }
+                public static C operator + (C first, C second) =>first;
+                public static implicit operator int (C value) =>0;
+                int P =>0;
+                int this[int value] =>value;
+                int Q { get =>0; }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_local_function_inside_supported_method() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                int M()
+                { return Local(); int   Local ( ) =>0; }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_top_level_local_function() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .AsConsoleApplication()
+            .VerifyAsync(
+                """
+                System.Console.WriteLine(M());
+                static   int M ( ) =>0;
+                """
+            );
+
+    // ToDo: rule for the partial declaration head
+    [Test]
+    public Task Fix_supports_partial_implementation_but_preserves_declaration() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            partial class C
+            {
+                partial   void M ( ) ;
+                ↓partial   void M ( ) { }↑
+            }
+            """,
+            """
+            partial class C
+            {
+                partial   void M ( ) ;
+                partial void M( ) { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_supports_interface_method_with_body() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            interface I
+            {
+                ↓void   M() { }↑
+            }
+            """,
+            """
+            interface I
+            {
+                void M() { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_body_movement_alone_satisfies_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public void M() { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public void M()
+                    { }
+                }
+                """
+            );
+
+    // ToDo: ? the test when return type moves as well
+    [Test]
+    public Task Fix_when_name_movement_satisfies_width_without_return_type_movement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static void M() { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static void
+                        M()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_expands_whole_constraint_section_even_when_moving_only_last_clause_would_satisfy_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M<T, U>() where T : class where U : class { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M<T, U>()
+                        where T : class
+                        where U : class
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_when_moving_both_constraints_satisfies_width_before_name_movement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M<T, U>() where T : class where U : class { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M<T, U>()
+                        where T : class
+                        where U : class
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_when_name_movement_is_required_after_constraint_movement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static void Method<T>() where T : class { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static void
+                        Method<T>()
+                            where T : class
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_when_return_type_movement_is_also_required() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static void M() { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static
+                        void
+                        M()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_skips_parameter_chopping_and_preserves_unavoidable_child_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static void MethodWithAVeryLongName(int first, int second) { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static
+                        void
+                        MethodWithAVeryLongName(int first, int second)
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_after_width_fallback_is_exhausted() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    public static
+                        void
+                        MethodWithAVeryLongName(int first, int second)
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_does_not_insert_blank_first_line_when_return_type_is_first_component() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void MethodWithAVeryLongName() { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void
+                        MethodWithAVeryLongName()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_preserves_authored_detached_lists_during_width_fallback() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static void MethodWithAVeryLongName
+                        <T>
+                        (T value)
+                    { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static void
+                        MethodWithAVeryLongName
+                        <T>
+                        (T value)
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_reindents_constraints_after_width_wraps_name() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static void Method<T>()
+                        where T : class
+                    { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static void
+                        Method<T>()
+                            where T : class
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_width_without_splitting_explicit_interface_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C : System.IDisposable
+                {
+                    ↓void System.IDisposable.Dispose() { }↑
+                }
+                """,
+                """
+                class C : System.IDisposable
+                {
+                    void System.IDisposable.
+                        Dispose()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_when_declaration_is_one_character_below_limit() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(17)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M() { }
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_when_declaration_is_exactly_at_limit() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(16)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M() { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_when_declaration_is_one_character_above_limit() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(15)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M() { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_spacing_before_deciding_whether_to_wrap() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(16)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void    M() { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M() { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_rechecks_width_after_normalizing_continuation_indentation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(16)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public
+                 void MMMMMM()
+                    { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public
+                        void
+                        MMMMMM()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_when_tab_counts_as_one_source_character() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithIndentStyle("tab")
+            .WithMaxLineLength(13)
+            .VerifyAsync(
+                """
+                class C
+                {
+                	void M() { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_when_trailing_comment_makes_full_line_overlong() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M() { }↑ // explanation
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    { } // explanation
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_counts_utf16_units_in_trailing_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(21)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M() { }↑ // 😀
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    { } // 😀
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_uses_two_space_header_indentation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentSize(2)
+            .VerifyAsync(
+                """
+                class C
+                {
+                  ↓public
+                        void
+                        M<T>()
+                            where T : class
+                  { }↑
+                }
+                """,
+                """
+                class C
+                {
+                  public
+                    void
+                    M<T>()
+                      where T : class
+                  { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_uses_three_space_header_indentation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentSize(3)
+            .VerifyAsync(
+                """
+                class C
+                {
+                   ↓public
+                void M<T>()
+                where T : class
+                   { }↑
+                }
+                """,
+                """
+                class C
+                {
+                   public
+                      void M<T>()
+                         where T : class
+                   { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_replaces_equal_length_wrong_style_header_indentation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentStyle("tab")
+            .VerifyAsync(
+                """
+                class C
+                {
+                	↓public
+                  void M<T>()
+                   where T : class
+                	{ }↑
+                }
+                """,
+                """
+                class C
+                {
+                	public
+                		void M<T>()
+                			where T : class
+                	{ }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_normalizes_existing_owned_header_endings_to_lf() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithEndOfLine("lf")
+            .VerifyAsync(
+                "class C\n{\n    ↓public\r\n        void M()\n    { }↑\n}",
+                "class C\n{\n    public\n        void M()\n    { }\n}"
+            );
+
+    [Test]
+    public Task Fix_normalizes_existing_owned_header_endings_to_crlf() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithEndOfLine("crlf")
+            .VerifyAsync(
+                "class C\r\n{\r\n    ↓public\n        void M()\r\n    { }↑\r\n}",
+                "class C\r\n{\r\n    public\r\n        void M()\r\n    { }\r\n}"
+            );
+
+    [Test]
+    public Task Fix_normalizes_existing_owned_header_endings_to_cr() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithEndOfLine("cr")
+            .VerifyAsync(
+                "class C\r{\r    ↓public\n        void M()\r    { }↑\r}",
+                "class C\r{\r    public\r        void M()\r    { }\r}"
+            );
+
+    [Test]
+    public Task Fix_preserves_delegated_endings_while_normalizing_header_boundary() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithEndOfLine("lf")
+            .VerifyAsync(
+                "class C\n{\n    ↓public\r\n        void M(\r\n int value)\n    { }↑\n}",
+                "class C\n{\n    public\n        void M(\r\n int value)\n    { }\n}"
+            );
+    [Test]
+    public Task Fix_when_all_header_continuations_are_over_indented() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public
+                        static
+                            void
+                                M
+                                    <T, U>
+                                        (T first, U second)
+                                            where T : class
+                                                where U : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                public
+                    static
+                    void
+                    M
+                    <T, U>
+                    (T first, U second)
+                        where T : class
+                        where U : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_authored_explicit_interface_header_breaks() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C : System.IDisposable
+            {
+                void
+                    System.IDisposable.
+                    Dispose
+                    ()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_explicit_interface_boundaries_have_whitespace_only_lines() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C : System.IDisposable
+            {
+                ↓void
+             	
+                        System.IDisposable.
+             	
+            Dispose
+             	
+            ()
+                { }↑
+            }
+            """,
+            """
+            class C : System.IDisposable
+            {
+                void
+                    System.IDisposable.
+                    Dispose
+                    ()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_nongeneric_parameter_list_has_structural_gaps() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M
+
+             	
+
+            ()
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M
+                    ()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_line_comments_at_every_header_boundary() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                public // access
+                    static // lifetime
+                    void // result
+                    M // name
+                    <T, U> // types
+                    (T first, U second) // parameters
+                        where T : class // first constraint
+                        where U : class // second constraint
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_when_multiline_comments_separate_lists_and_constraints() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M /* name
+             unchanged */ <T, U> /* types
+             unchanged */ (T first, U second) /* parameters
+             unchanged */ where T : class /* constraint
+             unchanged */ where U : class { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M /* name
+             unchanged */
+                    <T, U> /* types
+             unchanged */
+                    (T first, U second) /* parameters
+             unchanged */
+                    where T : class /* constraint
+             unchanged */
+                    where U : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_preserves_directives_at_list_name_and_constraint_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void
+            #pragma warning disable CS0618
+
+            M
+            #pragma warning disable CS0618
+
+            <T, U>
+            #pragma warning disable CS0618
+
+            (T first, U second)
+            #pragma warning disable CS0618
+
+            where T : class
+            #pragma warning disable CS0618
+
+            where U : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void
+            #pragma warning disable CS0618
+                    M
+            #pragma warning disable CS0618
+                    <T, U>
+            #pragma warning disable CS0618
+                    (T first, U second)
+            #pragma warning disable CS0618
+                        where T : class
+            #pragma warning disable CS0618
+                        where U : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_preserves_generic_explicit_interface_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            interface I<T>
+            {
+                void M<U>(U value);
+            }
+            class C : I<int>
+            {
+                ↓void
+            I <
+             int
+            > . M<U>(U value) { }↑
+            }
+            """,
+            """
+            interface I<T>
+            {
+                void M<U>(U value);
+            }
+            class C : I<int>
+            {
+                void
+                    I <
+             int
+            > .M<U>(U value)
+                { }
+            }
+            """
+        );
+
+    // ToDo: fuck, that was an option?. Attribute for generic parameter rule
+    [Test]
+    public Task Fix_preserves_type_parameter_attributes_and_interior_gaps() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            [System.AttributeUsage(System.AttributeTargets.GenericParameter)]
+            class AAttribute : System.Attribute { }
+            class C
+            {
+                ↓void M  <
+            [A] T,
+
+              U
+            >() { }↑
+            }
+            """,
+            """
+            [System.AttributeUsage(System.AttributeTargets.GenericParameter)]
+            class AAttribute : System.Attribute { }
+            class C
+            {
+                void M<
+            [A] T,
+
+              U
+            >()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_preserves_directives_and_disabled_text_inside_parameter_list() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M(
+            #if true
+
+             int value
+
+            #else
+                      string  value
+            #endif
+            ) { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M(
+            #if true
+
+             int value
+
+            #else
+                      string  value
+            #endif
+            )
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_counts_attribute_prefix_in_full_line_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓[System.Obsolete] void M() { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    [System.Obsolete] void M()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_replaces_tabs_with_equal_length_spaces_when_space_style_is_configured() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentStyle("space")
+            .WithIndentSize(1)
+            .VerifyAsync(
+                """
+                class C
+                {
+                 ↓public
+                		void M()
+                 { }↑
+                }
+                """,
+                """
+                class C
+                {
+                 public
+                  void M()
+                 { }
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_case_insensitive_tab_style() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithIndentStyle("TaB")
+            .WithIndentSize(8)
+            .VerifyAsync(
+                """
+                class C
+                {
+                	public
+                		void M()
+                	{ }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_uses_default_indentation_for_invalid_style() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentStyle("invalid")
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public
+                		void M()
+                    { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public
+                        void M()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_uses_defaults_for_invalid_numeric_configuration()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
+        test.TestState.AnalyzerConfigFiles.Add(
+            (
+                "/0/.editorconfig",
+                """
+                root = true
+                [*.cs]
+                indent_size = 0
+                max_line_length = -1
+                """
+            )
+        );
+
+        return test.VerifyAsync(
+            """
+            class C
+            {
+                ↓public
+            void M()
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                public
+                    void M()
+                { }
+            }
+            """
+        );
+    }
+
+    [Test]
+    public Task Fix_uses_defaults_for_unset_and_overflowing_configuration()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
+        test.TestState.AnalyzerConfigFiles.Add(
+            (
+                "/0/.editorconfig",
+                """
+                root = true
+                [*.cs]
+                indent_size = unset
+                max_line_length = 99999999999999999999
+                """
+            )
+        );
+
+        return test.VerifyAsync(
+            """
+            class C
+            {
+                ↓public
+            void M()
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                public
+                    void M()
+                { }
+            }
+            """
+        );
+    }
+}

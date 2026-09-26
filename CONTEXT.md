@@ -62,7 +62,7 @@ _Avoid_: Anchor, host anchor, value anchor
 A prefix that visually belongs to the beginning of the following layout block rather than forming a separate host for it. `await`, `return`, and `yield return` are leading parts despite their different roles in C# syntax; combined prefixes such as `return await` belong to the same block beginning. `=` and `=>` are leading parts when they introduce a value or body that continues on the next line.
 
 **Leading-part placement**:
-The author's choice of whether a leading part such as `=` or `=>` ends the host line or begins the continuation line. Both placements are accepted layouts; the placement is not part of the canonical shape.
+The position of a leading part such as `=` or `=>` at the end of the host line or beginning of the continuation line. This is an author choice where the owning syntax spec accepts both positions; a required position is part of that construct's canonical shape.
 _Avoid_: Trailing arrow, leading arrow (when speaking about the rule rather than one concrete placement)
 
 **Comment ownership**:
@@ -73,6 +73,10 @@ The association between a comment and the layout element it accompanies during f
 **Declaration header**:
 The part of a member declaration from its first modifier or return type through the last token before its body, such as the closing parenthesis of the parameter list or the last `where` constraint. Attribute lists are not part of the header.
 _Avoid_: Signature (when the body boundary matters), method head
+
+**Constraint section**:
+The group of type-parameter constraint clauses in a declaration header, treated as one layout unit. Each `where T : ...` clause is one entry in the section.
+_Avoid_: Parameter list (when referring to `where` clauses)
 
 **Member body**:
 The block body `{ ... }` or expression body `=> expression;` attached to a declaration header. Its beginning is decided by the header's shape, not by the body's contents alone.

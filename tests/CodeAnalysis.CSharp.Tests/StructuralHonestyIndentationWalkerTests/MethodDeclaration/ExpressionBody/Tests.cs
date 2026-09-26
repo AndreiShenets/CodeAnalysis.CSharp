@@ -124,4 +124,247 @@ public class Tests
 
         await Assert.That(indentCount).IsEqualTo(2u);
     }
+
+    [Test]
+    public async Task GetIndentCount_for_inline_expression()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            class C
+            {
+                string M() => string.Empty;
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(1u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_leading_arrow_after_deep_constraints()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            class C
+            {
+                public static
+                    string
+                    M<T, U>()
+                        where T : class
+                        where U : class
+                    => string.Empty;
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(2u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_expression_after_trailing_arrow_and_deep_constraints()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            class C
+            {
+                string
+                    M<T>()
+                        where T : class =>
+                    string.Empty;
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(2u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_expression_after_leading_arrow_and_line_comment()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            class C
+            {
+                string M()
+                    => // explanation
+                    string.Empty;
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(2u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_expression_after_leading_arrow_and_standalone_comment()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            class C
+            {
+                string M()
+                    =>
+                    /* explanation */
+                    string.Empty;
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(2u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_expression_after_leading_arrow_and_directive()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            class C
+            {
+                string M()
+                    =>
+            #if true
+                    string.Empty
+            #else
+                 "disabled"
+            #endif
+                    ;
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(2u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_isolated_arrow_and_expression_does_not_accumulate()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            class C
+            {
+                string M()
+                    =>
+
+            string.Empty;
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(2u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_expression_ignores_attribute_and_literal_lines()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            class C
+            {
+                [System.Obsolete("old")]
+                string M(
+            int value) =>
+                    @"first
+            second";
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(2u);
+    }
+    [Test]
+    public async Task GetIndentCount_for_inline_expression_separated_with_tabs()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            class C
+            {
+            	int M()	=>	0;
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(1u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_leading_arrow_with_tabs()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            class C
+            {
+            	int M()
+            		=> 0;
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(2u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_expression_after_trailing_arrow_with_tabs()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            class C
+            {
+            	int M() =>
+            		0;
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(2u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_expression_after_leading_arrow_comment_with_tabs()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            class C
+            {
+            	int M()
+            		=> // explanation
+            		0;
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(2u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_expression_with_mixed_indentation()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            class C
+            {
+            	int M() =>
+             	 	0;
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(2u);
+    }
 }

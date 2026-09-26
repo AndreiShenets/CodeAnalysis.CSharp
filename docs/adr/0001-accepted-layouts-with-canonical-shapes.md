@@ -14,6 +14,10 @@ The author's freedom also covers **where a leading part sits** when a block cont
 
 This keeps the original intent intact: the *shape* of the expanded block (one entry per line, closing delimiter alone, continuation indentation) is still fixed. Only the position of the leading part, which carries no structural information, is left to the author.
 
+### Exception: expression bodies after expanded constraint sections
+
+After an expanded method constraint section, `=>` must begin the expression-body continuation line. This separates the body from the final constraint clause rather than visually attaching the arrow to that clause. This required placement overrides author choice in this case; inline constraint sections retain both placements. Body indentation and comment/directive barriers follow the [method](../specs/structural-honesty/syntax/method-declaration.md) and [arrow-clause](../specs/structural-honesty/syntax/arrow-expression-clause.md) contracts.
+
 ## Consequences
 
 ### Clarification: preserved grouping and authored header breaks

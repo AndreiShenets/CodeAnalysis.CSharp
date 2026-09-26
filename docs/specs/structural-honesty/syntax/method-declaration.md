@@ -15,7 +15,7 @@ The method places its direct child nodes and tokens. Reading parent/descendant c
 | Method name | Direct identifier token | Spacing, authored and width-introduced continuation placement |
 | Type-parameter list | Direct child node | Start placement; `<`, entries, separators, `>` delegated |
 | Parameter list | Direct child node | Start placement; `(`, entries, separators, `)` and chopping delegated |
-| Constraint clauses | Each is a direct child node | Clause start placement; `where`/name/constraints inside each clause delegated |
+| Constraint clauses | Each is a direct child node | Constraint-section and clause start placement; `where`/name/constraints inside each clause delegated |
 | Block body | Direct `BlockSyntax` child | Start placement only; braces, statement starts, and interior gaps belong to [block](block.md) |
 | Expression body | Direct `ArrowExpressionClauseSyntax` child | Clause start placement; arrow/expression boundary belongs to [arrow clause](arrow-expression-clause.md) |
 | Expression-body semicolon | Direct token of the method | Attachment, boundary comments, and standalone placement |
@@ -24,7 +24,7 @@ Sibling method-like kinds (constructors, destructors, operators, conversions, lo
 
 ## Terms And Shared Rules
 
-Use [declaration header, member body, continuation line, leading-part placement, accepted layout, and comment ownership](../../../../CONTEXT.md). Binding shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md).
+Use [declaration header, constraint section, member body, continuation line, leading-part placement, accepted layout, and comment ownership](../../../../CONTEXT.md). Binding shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md).
 
 ### Header extent and indentation
 
@@ -33,7 +33,7 @@ The header starts at the first modifier, or the return type if there are no modi
 The header's first-token line supplies the declaration indentation. Ordinary direct components starting on later lines use **one** additional indentation level. Components sharing a line add no levels; successive header continuations do not accumulate indentation.
 
 - Modifiers, return type, explicit-interface specifier, name, and detached type-parameter/parameter lists share this continuation level.
-- A newlined `where` section is one level deeper than the method-name component's line. Sibling clauses align; they do not accumulate. An inline clause remains inline unless its boundary has another trigger.
+- An expanded constraint section is one level deeper than the method-name component's line. Each clause starts on its own line; sibling clauses align and do not accumulate indentation.
 - Internal child line breaks and closing delimiters do not establish a new method-body baseline. Closing-delimiter placement itself belongs to the child.
 - A block-body start aligns with the header's first-token indentation. Expression continuations, including leading `=>`, are one level deeper than that first token.
 - Comments take their attached component's indentation and add no levels. Multiline comment interiors remain unchanged.
@@ -53,6 +53,17 @@ At comment-free same-line boundaries use:
 
 Spacing inside child syntax remains delegated. A line the formatter breaks has no trailing whitespace. Comments prevent generic whitespace replacement from swallowing text or joining across a line comment.
 
+### Constraint section
+
+Treat all type-parameter constraint clauses as one section. Place the entire section below the preceding header, with each clause starting on its own line, when any of these conditions applies:
+
+- The preceding header, from its first modifier or return type through the parameter list, spans multiple physical lines.
+- The section contains more than two clauses.
+- Any clause starts on a separate line from the preceding parameter list or clause.
+- Right-to-left width processing reaches the constraint section and requires its expansion.
+
+Otherwise, one or two clauses may remain inline. Count whole `where` clauses, regardless of how many constraints each clause contains. Preserve clause order and interiors. Apply the section indentation relative to the method-name line; the body retains its first-header-token baseline.
+
 ### Block-body start
 
 A block starts below the header when the header is multiline, the block is multiline, it contains statements, relevant width is exceeded, or an included multiline comment triggers placement. The method may inspect these conditions and move the direct block child; it must not expand or reindent its interior.
@@ -63,9 +74,11 @@ Remove blank lines between header and body while preserving boundary comments/di
 
 ### Expression-body start and contextual cooperation
 
-Both trailing and leading arrow placements are accepted. The method places its clause child; the [arrow formatter](arrow-expression-clause.md) handles the expression within it. That formatter may inspect the enclosing method's header, first-token indentation, comments, and width. It must not assume a context-free arrow clause.
+Both trailing and leading arrow placements are accepted unless the constraint section is expanded. After an expanded constraint section, place `=>` below the section at expression-continuation indentation, one level below the header's first token. This is required even for an authored trailing arrow and applies whether the section was already expanded or becomes expanded during formatting. An inline constraint section does not require a leading arrow.
 
-When a body break is required, the default composed result keeps `=>` trailing the header and moves the expression down. Preserve an authored leading arrow. A multiline comment trailing the header requires a leading arrow after the comment. The method and clause must agree on these choices and reach a stable result in one fix.
+The method places its clause child; the [arrow formatter](arrow-expression-clause.md) handles the expression within it. That formatter may inspect the enclosing method's header, first-token indentation, comments, and width. It must not assume a context-free arrow clause.
+
+When a body break is required and the constraint section is not expanded, the default composed result keeps `=>` trailing the header and moves the expression down. Preserve an authored leading arrow. A multiline comment trailing the header requires a leading arrow after the comment. With a leading arrow, keep `=> expression` together wherever the arrow-clause comment/directive rules permit; do not move code across barriers. The method and clause must agree on these choices and reach a stable result in one fix.
 
 ### Semicolon
 
@@ -73,14 +86,15 @@ The expression-body semicolon belongs to the method, not to its arrow clause. Jo
 
 ## Triggers And Right-To-Left Width Processing
 
-Triggers include multiline header/body shape, non-empty block-body attachment, relevant overlength, included multiline comments, and incorrect owned indentation, horizontal spacing, blank-line placement, EOLs, or comment placement. Same-line `//` and single-line `/* */` are not triggers by their comment kind; their text can still contribute to full-line width.
+Triggers include multiline header/body shape, constraint-section expansion conditions, non-empty block-body attachment, relevant overlength, included multiline comments, and incorrect owned indentation, horizontal spacing, blank-line placement, EOLs, or comment placement. Same-line `//` and single-line `/* */` are not triggers by their comment kind; their text can still contribute to full-line width.
 
-Apply owned spacing/indentation rules and the required structural placement. For width, process from right to left, rechecking the affected full source lines after each step:
+Apply owned spacing/indentation rules and the required structural placement. The [common right-to-left width rule](../foundation.md#right-to-left-width-processing) applies to methods in this sequence, rechecking the affected full source lines after each step:
 
 1. Move the body below the header (using method/arrow cooperation for expression bodies). Body internals normalize only through their own supported kind. A compact empty body remains compact.
-2. Chop parameters through their owning kind. If that kind is unsupported, skip this step and continue; its place in the sequence remains before method-name and return-type wrapping.
-3. Move the method name to a header continuation line, keeping its attached lists together unless the author already separated them.
-4. Move the return type to a header continuation line. Do not add a blank first line when the return type is already the header's first component.
+2. Expand the constraint section as a unit: place it below the preceding header, one clause per line, preserving clause interiors. For an expression body, require a leading arrow below the expanded section. Recheck width after applying the section's canonical shape and required body placement.
+3. Chop parameters through their owning kind. If that kind is unsupported, skip this step and continue; its place in the sequence remains before method-name and return-type wrapping.
+4. Move the method name to a header continuation line, keeping its attached lists together unless the author already separated them. Recalculate newlined constraint-section indentation relative to the method-name line.
+5. Move the return type to a header continuation line. Do not add a blank first line when the return type is already the header's first component.
 
 Do not invent additional modifier splits, constraint-internal splits, or child-internal rewrites. A boundary already broken is not broken again. Stop when the relevant lines fit or no remaining permitted transformation can help. A still-overlong child or unbreakable component is an explicit limitation, not a reason for an ineffective diagnostic. A second pass must be stable.
 
@@ -123,12 +137,16 @@ Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to eve
 
 - All modifier/type/interface/name/list/clause boundary breaks; zero/one/multiple blank lines and whitespace-only lines; same-line spacing and tight attachment.
 - Flat header continuations, detached lists, sibling `where` clauses, and first-token body anchoring; no accumulated indentation.
+- Constraint sections with one, two, and three clauses; one/two inline clauses accepted when no expansion condition applies; three clauses expanded even within the width limit. Count clauses separately from constraints inside a clause.
+- Whole-section expansion after multiline preceding header content, an authored break before the first clause, or a break between clauses; mixed inline/newlined clauses normalize to one clause per line below the header.
+- Constraint-section width expansion as a unit, including when moving only the last clause would suffice for width; body movement that satisfies width without expanding an otherwise accepted inline section. Cover block and expression bodies, clause-interior preservation, comments/directives, and stable output.
 - Simple/generic/tuple/ref/ref-readonly return types and explicit-interface implementations: move only direct starts and preserve internal bytes.
 - Multiline parameter lists and return types observed without interior correction; comments/literals do not authorize a bulk shift.
 - Attribute and XML-doc exclusion, multiline comments inside attributes, leading/trailing exterior trivia, adjacent members, and included trailing terminator comments.
 - Compact empty, multiline empty, comment-only, and non-empty body attachment, separately from block-internal requirements.
 - Semicolon attachment with whitespace, same-line/standalone comments, line-comment barriers, directives, and leading-arrow layouts.
-- Right-to-left fallback at each stopping point; unsupported chopping skipped while its order before name/type wrapping is preserved; unavoidable width yields no repeated fix.
+- Required leading arrow after an expanded constraint section, correcting authored trailing arrows; cover authored, count-triggered, preceding-multiline-header, and width-triggered section expansion. Inline sections retain both placements. Keep first-header-token body indentation and existing comment/directive barriers.
+- Right-to-left fallback at each stopping point: body, constraint section, parameters when supported, name, then return type. Stop as soon as affected lines fit and the expanded parts have their canonical shape; unsupported chopping is skipped; unavoidable width yields no repeated fix.
 - Limits minus one/equal/plus one, full-line suffixes, normalized indentation, tabs, custom indentation, LF/CRLF/CR, inference, and representative invalid configuration fallback.
 - Semicolon-only declarations and sibling kinds untouched; syntax must compile, even when formatting is irregular.
 
@@ -190,6 +208,130 @@ class C
         (T first, U second)
             where T : class
             where U : class
+    { }
+}
+```
+
+### Authored constraint-section break
+
+Before:
+
+```csharp
+class C
+{
+    private static void M<T, T1>(T param1, T1 param2)
+        where T : class where T1 : class
+    { }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    private static void M<T, T1>(T param1, T1 param2)
+        where T : class
+        where T1 : class
+    { }
+}
+```
+
+### Mixed inline and newlined constraints
+
+Before:
+
+```csharp
+class C
+{
+    void M<T, U>() where T:class,new()
+        where U : class
+    { }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M<T, U>()
+        where T:class,new()
+        where U : class
+    { }
+}
+```
+
+### Constraint section after multiline preceding header
+
+Before:
+
+```csharp
+class C
+{
+    private static void
+        M<T, U>() where T : class where U : class
+    { }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    private static void
+        M<T, U>()
+            where T : class
+            where U : class
+    { }
+}
+```
+
+### More than two constraint clauses
+
+Before:
+
+```csharp
+class C
+{
+    void M<T, U, V>() where T : class where U : class where V : class { }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M<T, U, V>()
+        where T : class
+        where U : class
+        where V : class
+    { }
+}
+```
+
+### Constraint placement before method-name wrapping
+
+At `max_line_length = 50`, move the body first, then the constraint clause. The remaining header fits, so the method name stays on its original line.
+
+Before:
+
+```csharp
+class C
+{
+    private static void M<T>(T param1, T param2) where T : class { }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    private static void M<T>(T param1, T param2)
+        where T : class
     { }
 }
 ```

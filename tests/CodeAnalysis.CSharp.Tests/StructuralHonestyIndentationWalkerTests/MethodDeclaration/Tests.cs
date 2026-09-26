@@ -54,24 +54,149 @@ public class Tests
     }
 
     [Test]
-    public async Task GetIndentCount_return_correct_value_for_top_level_method_declaration()
+    public async Task GetIndentCount_for_nested_type_and_namespaces()
     {
-        LocalFunctionStatementSyntax node =
-            CSharpSyntaxTree.ParseFirst<LocalFunctionStatementSyntax>(
-                """
-                using static System.Console;
-
-                WriteLine("Done");
-                ReadLine();
-
-                static string M<T>(T param1, T param2) => string.Empty;
-                """
-            );
-
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            namespace Outer
+            {
+                namespace Inner
+                {
+                    class C
+                    {
+                        class Nested
+                        {
+                            void M() { }
+                        }
+                    }
+                }
+            }
+            """
+        );
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        uint indentCount = walker.GetIndentCount(node);
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(4u);
+    }
 
-        await Assert.That(indentCount).IsEqualTo(0u);
+    [Test]
+    public async Task GetIndentCount_for_struct_method()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            struct C
+            {
+                void M() { }
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_record_method()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            record C
+            {
+                void M() { }
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_interface_method_with_body()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            interface I
+            {
+                void M() { }
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_documented_attributed_method()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            class C
+            {
+                // Exterior comment.
+                /* Exterior
+                   comment. */
+                /// <summary>Does nothing.</summary>
+                [System.Obsolete]
+                [System.CLSCompliant(false)]
+                public static void M() { }
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_in_class_declaration_with_tabs()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            namespace N
+            {
+            	class C
+            	{
+            		void M() { }
+            	}
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(2u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_file_scoped_namespace_with_tabs()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            namespace N;
+            class C
+            {
+            	void M() { }
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_declaration_with_mixed_indentation()
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+            """
+            class C
+            {
+             	  	void M() { }
+            }
+            """
+        );
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
     }
 }

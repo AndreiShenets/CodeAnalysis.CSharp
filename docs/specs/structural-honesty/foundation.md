@@ -50,7 +50,19 @@ For a supported construct:
 3. Apply accepted fallback mechanics, such as generic `<...>` splitting, last.
 4. If the line is still too long after all accepted mechanics, keep the code as-is.
 
-The owning spec supplies the fallback sequence. For methods, width processing is right to left: body placement, parameter chopping when available, method-name placement, then return-type placement. An unavailable child step is skipped, not reordered after later steps. Existing explicit layout triggers still apply. An unavoidable overlong line must not cause an ineffective fix or repeated diagnostic once all available owned transformations are exhausted.
+### Right-to-left width processing
+
+For every supported construct, when a line exceeds the configured limit, apply permitted width-reduction steps starting with the rightmost eligible structural part, then proceed left only as needed.
+
+- Apply required shape, spacing, and indentation rules before deciding which additional width-driven breaks are needed.
+- Recheck the affected full source lines after each step. Stop introducing width-driven breaks as soon as those lines fit.
+- The owning syntax spec identifies eligible parts and permitted transformations as an application of this shared order. Attachment, leading-part, and rewrite-ownership rules still apply; right-to-left processing does not permit arbitrary token splits or descendant rewrites.
+- Skip an unavailable child-formatting step without moving it later in the sequence. Already-broken boundaries are not broken again.
+- If no remaining permitted transformation can help, preserve the unavoidable overlong line without an ineffective fix or repeated diagnostic.
+
+This order governs width-reduction choices within a construct's structural scope. Parent-first traversal and required child normalization still follow the processing model above.
+
+For example, [method declarations](syntax/method-declaration.md#triggers-and-right-to-left-width-processing) apply the common rule to body placement, constraint-section expansion, parameter chopping when available, method-name placement, and finally return-type placement.
 
 ## Block Model
 
