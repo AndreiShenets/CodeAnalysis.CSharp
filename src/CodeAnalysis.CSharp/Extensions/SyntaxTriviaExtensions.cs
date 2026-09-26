@@ -286,7 +286,8 @@ internal static class SyntaxTriviaExtensions
 
                 if (trivia.IsKind(SyntaxKind.WhitespaceTrivia)
                     // Guarantee that it is not whitespaces between comments `/* */ /* */` or `/* */ // Comment`
-                    && (index == 0 || triviaList[index - 1].IsKind(SyntaxKind.EndOfLineTrivia)))
+                    && (index == 0 || triviaList[index - 1].IsKind(SyntaxKind.EndOfLineTrivia))
+                )
                 {
                     if (trivia.Span.Length == triviaExpectedIndentation.Length)
                     {
