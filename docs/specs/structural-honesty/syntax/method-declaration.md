@@ -12,7 +12,7 @@ The method places its direct child nodes and tokens. Reading parent/descendant c
 | Modifiers | Direct tokens | Spacing and authored continuation placement |
 | Return type | Direct child node | Start placement; internal type syntax, including `ref readonly`, delegated |
 | Explicit-interface specifier | Direct child node | Start placement; qualifying name and terminal dot inside it delegated |
-| Method name | Direct identifier token | Spacing, authored and width-introduced continuation placement |
+| Method name | Direct identifier token | Spacing, authored and width-introduced continuation placement; tightly attached to an explicit-interface specifier |
 | Type-parameter list | Direct child node | Start placement; `<`, entries, separators, `>` delegated |
 | Parameter list | Direct child node | Start placement; `(`, entries, separators, `)` and chopping delegated |
 | Constraint clauses | Each is a direct child node | Constraint-section and clause start placement; `where`/name/constraints inside each clause delegated |
@@ -42,7 +42,9 @@ The header's first-token line supplies the declaration indentation. Ordinary dir
 
 ### Header
 
-Preserve authored ordinary breaks between direct header components and normalize their indentation. Remove blank and whitespace-only lines at those boundaries, including around boundary comments. Do not remove blank lines inside a delegated child, attributes, documentation, or exterior declaration trivia.
+Preserve authored ordinary breaks between direct header components and normalize their indentation, except between an explicit-interface specifier and the method name. Join that boundary without whitespace when only whitespace intervenes, including authored line breaks and blank lines. Treat the specifier and method name as one unit for placement: an authored or width-required break may precede the specifier, but must not separate its terminal dot from the method name. Existing comment/directive barriers still apply; specifier interiors remain delegated.
+
+Remove blank and whitespace-only lines at header boundaries, including around boundary comments. Do not remove blank lines inside a delegated child, attributes, documentation, or exterior declaration trivia.
 
 At comment-free same-line boundaries use:
 
@@ -93,7 +95,7 @@ Apply owned spacing/indentation rules and the required structural placement. The
 1. Move the body below the header (using method/arrow cooperation for expression bodies). Body internals normalize only through their own supported kind. A compact empty body remains compact.
 2. Expand the constraint section as a unit: place it below the preceding header, one clause per line, preserving clause interiors. For an expression body, require a leading arrow below the expanded section. Recheck width after applying the section's canonical shape and required body placement.
 3. Chop parameters through their owning kind. If that kind is unsupported, skip this step and continue; its place in the sequence remains before method-name and return-type wrapping.
-4. Move the method name to a header continuation line, keeping its attached lists together unless the author already separated them. Recalculate newlined constraint-section indentation relative to the method-name line.
+4. Move the method name to a header continuation line, keeping its explicit-interface specifier, if any, with it. Keep attached lists together unless the author already separated them. Never split the specifier from the name to satisfy width; preserve unavoidable overlength after the permitted fallbacks. Recalculate newlined constraint-section indentation relative to the method-name line.
 5. Move the return type to a header continuation line. Do not add a blank first line when the return type is already the header's first component.
 
 Do not invent additional modifier splits, constraint-internal splits, or child-internal rewrites. A boundary already broken is not broken again. Stop when the relevant lines fit or no remaining permitted transformation can help. A still-overlong child or unbreakable component is an explicit limitation, not a reason for an ineffective diagnostic. A second pass must be stable.
@@ -107,7 +109,7 @@ The configured threshold is ordinary configuration, not a special test mode. Equ
 | Attributes, documentation, standalone comments before the first header token | Preserve; excluded from multiline-comment/body triggers |
 | Exterior gaps before/after the declaration and before the next member | Preserve; containing construct owns them |
 | Inside header child syntax | Observe physical multiline shape; do not rewrite interiors |
-| Between direct header parts | Normalize owned spacing/indentation and remove blank lines; preserve ordinary breaks and comments |
+| Between direct header parts | Normalize owned spacing/indentation and remove blank lines; preserve permitted ordinary breaks and comments; join whitespace-only breaks between explicit-interface specifier and name |
 | Multiline comment trailing a header part | Keep text with preceding part; put following header part below it at continuation indentation |
 | Standalone header-boundary comment | Attach to the following component and indent accordingly |
 | Header end before block | Same-line comments stay with header; multiline comment places block below its final line |
@@ -141,6 +143,7 @@ Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to eve
 - Whole-section expansion after multiline preceding header content, an authored break before the first clause, or a break between clauses; mixed inline/newlined clauses normalize to one clause per line below the header.
 - Constraint-section width expansion as a unit, including when moving only the last clause would suffice for width; body movement that satisfies width without expanding an otherwise accepted inline section. Cover block and expression bodies, clause-interior preservation, comments/directives, and stable output.
 - Simple/generic/tuple/ref/ref-readonly return types and explicit-interface implementations: move only direct starts and preserve internal bytes.
+- Explicit-interface specifier/name attachment across authored breaks, blank lines, and whitespace-only lines; qualified-name continuation as a unit for width; stable unavoidable overlength; comment/directive barriers at the attachment boundary.
 - Multiline parameter lists and return types observed without interior correction; comments/literals do not authorize a bulk shift.
 - Attribute and XML-doc exclusion, multiline comments inside attributes, leading/trailing exterior trivia, adjacent members, and included trailing terminator comments.
 - Compact empty, multiline empty, comment-only, and non-empty body attachment, separately from block-internal requirements.
@@ -176,6 +179,29 @@ class C
     public static
         void
         M(int value)
+    { }
+}
+```
+
+### Explicit-interface specifier and method name stay together
+
+Before:
+
+```csharp
+class C : System.IDisposable
+{
+    void System.IDisposable.
+                Dispose()
+    { }
+}
+```
+
+After:
+
+```csharp
+class C : System.IDisposable
+{
+    void System.IDisposable.Dispose()
     { }
 }
 ```

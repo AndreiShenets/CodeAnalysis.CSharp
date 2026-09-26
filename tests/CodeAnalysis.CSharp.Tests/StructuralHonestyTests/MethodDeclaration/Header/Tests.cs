@@ -324,7 +324,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_when_explicit_interface_method_name_continuation_is_over_indented() =>
+    public Task Fix_joins_explicit_interface_specifier_and_method_name_across_authored_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C : System.IDisposable
@@ -337,8 +337,7 @@ public class Tests
             """
             class C : System.IDisposable
             {
-                void System.IDisposable.
-                    Dispose()
+                void System.IDisposable.Dispose()
                 { }
             }
             """
@@ -949,8 +948,7 @@ public class Tests
             class C : System.IDisposable
             {
                 void
-                    System.IDisposable.
-                    Dispose
+                    System.IDisposable.Dispose
                     ()
                 { }
             }
@@ -1923,7 +1921,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_width_without_splitting_explicit_interface_interior() =>
+    public Task Fix_width_moves_explicit_interface_specifier_and_method_name_together() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
@@ -1936,8 +1934,8 @@ public class Tests
                 """
                 class C : System.IDisposable
                 {
-                    void System.IDisposable.
-                        Dispose()
+                    void
+                        System.IDisposable.Dispose()
                     { }
                 }
                 """
@@ -2232,14 +2230,13 @@ public class Tests
         );
 
     [Test]
-    public Task No_diagnostic_for_authored_explicit_interface_header_breaks() =>
+    public Task No_diagnostic_for_authored_break_before_explicit_interface_specifier_and_name() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C : System.IDisposable
             {
                 void
-                    System.IDisposable.
-                    Dispose
+                    System.IDisposable.Dispose
                     ()
                 { }
             }
@@ -2266,9 +2263,33 @@ public class Tests
             class C : System.IDisposable
             {
                 void
-                    System.IDisposable.
-                    Dispose
+                    System.IDisposable.Dispose
                     ()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_preserves_directive_between_explicit_interface_specifier_and_method_name() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C : System.IDisposable
+            {
+                ↓void System.IDisposable.
+
+            #pragma warning disable CS0618
+
+            Dispose()
+                { }↑
+            }
+            """,
+            """
+            class C : System.IDisposable
+            {
+                void System.IDisposable.
+            #pragma warning disable CS0618
+                    Dispose()
                 { }
             }
             """
