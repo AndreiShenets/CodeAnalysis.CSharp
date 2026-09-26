@@ -41,6 +41,7 @@ These points have been discussed and accepted. Their confirmation does not valid
 - [Direct-child ownership](foundation.md#rewrite-ownership-and-contextual-observation): kinds may read context but rewrite only owned direct boundaries. Method declarations cooperate with method-hosted [arrow clauses](syntax/arrow-expression-clause.md); [block interiors](syntax/block.md) belong to the block formatter.
 - [Whitespace](foundation.md#indentation-and-whitespace): remove header/structural-boundary blank lines, preserve exact statement-group blank-line counts, and normalize owned horizontal spacing and tight attachments. Comments and directives keep their contents/order; they do not automatically protect adjacent structural gaps.
 - [Right-to-left width processing](foundation.md#right-to-left-width-processing): a common rule for all supported constructs. Start with the rightmost eligible structural part, recheck width after each step, and proceed left only as needed. Syntax specs identify the permitted steps; the [method sequence](syntax/method-declaration.md#triggers-and-right-to-left-width-processing) is one application.
+- [Method parameter chopping](syntax/method-declaration.md#triggers-and-right-to-left-width-processing): chop a nonempty parameter list before wrapping the method name or return type, then recheck width. Delegated ownership does not permit skipping this step.
 
 ### Using These Materials
 

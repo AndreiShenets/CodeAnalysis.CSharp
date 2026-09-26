@@ -94,7 +94,7 @@ Apply owned spacing/indentation rules and the required structural placement. The
 
 1. Move the body below the header (using method/arrow cooperation for expression bodies). Body internals normalize only through their own supported kind. A compact empty body remains compact.
 2. Expand the constraint section as a unit: place it below the preceding header, one clause per line, preserving clause interiors. For an expression body, require a leading arrow below the expanded section. Recheck width after applying the section's canonical shape and required body placement.
-3. Chop parameters through their owning kind. If that kind is unsupported, skip this step and continue; its place in the sequence remains before method-name and return-type wrapping.
+3. Chop a nonempty parameter list through its owning kind before moving the method name or return type. Keep the opening parenthesis attached to the name, place each parameter on its own line one level below the method-name line, and place the closing parenthesis alone at the method-name line's indentation. Preserve parameter interiors. Recheck width and stop if the affected lines fit. Empty lists stay compact; already-chopped lists need no additional chopping.
 4. Move the method name to a header continuation line, keeping its explicit-interface specifier, if any, with it. Keep attached lists together unless the author already separated them. Never split the specifier from the name to satisfy width; preserve unavoidable overlength after the permitted fallbacks. Recalculate newlined constraint-section indentation relative to the method-name line.
 5. Move the return type to a header continuation line. Do not add a blank first line when the return type is already the header's first component.
 
@@ -123,7 +123,7 @@ Directives retain their text, order, and meaning. They do not automatically prot
 
 ## Delegated And Excluded Behavior
 
-- Parameter/type-parameter chopping, entry formatting, internal whitespace, and closing delimiters.
+- Parameter-list interiors belong to their owning kind, including the required width-driven chopping above. Delegation does not permit bypassing parameter chopping before method-name or return-type wrapping. Type-parameter chopping and other list-interior formatting remain delegated.
 - Return-type, explicit-interface-name, and constraint-clause interiors.
 - Block internals; their contract is [block.md](block.md).
 - Invocation, argument, lambda, and other expression interiors. No subtree-wide indentation shift.
@@ -149,7 +149,7 @@ Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to eve
 - Compact empty, multiline empty, comment-only, and non-empty body attachment, separately from block-internal requirements.
 - Semicolon attachment with whitespace, same-line/standalone comments, line-comment barriers, directives, and leading-arrow layouts.
 - Required leading arrow after an expanded constraint section, correcting authored trailing arrows; cover authored, count-triggered, preceding-multiline-header, and width-triggered section expansion. Inline sections retain both placements. Keep first-header-token body indentation and existing comment/directive barriers.
-- Right-to-left fallback at each stopping point: body, constraint section, parameters when supported, name, then return type. Stop as soon as affected lines fit and the expanded parts have their canonical shape; unsupported chopping is skipped; unavoidable width yields no repeated fix.
+- Right-to-left fallback at each stopping point: body, constraint section, parameters, name, then return type. Cover chopping that avoids name movement and chopping followed by name/return-type movement when still necessary; parameter and closing-parenthesis indentation follows the resulting method-name line. Stop as soon as affected lines fit and the expanded parts have their canonical shape; empty lists stay compact; unavoidable width yields no repeated fix.
 - Limits minus one/equal/plus one, full-line suffixes, normalized indentation, tabs, custom indentation, LF/CRLF/CR, inference, and representative invalid configuration fallback.
 - Semicolon-only declarations and sibling kinds untouched; syntax must compile, even when formatting is irregular.
 
@@ -362,9 +362,9 @@ class C
 }
 ```
 
-### Width fallback with parameter chopping deferred
+### Width fallback after parameter chopping
 
-At `max_line_length = 20`, body placement, name placement, and then return-type placement are needed. The parameter list is unchanged; its remaining overlength is unavoidable in this slice. The small threshold illustrates the same processing order used for any configured maximum.
+At `max_line_length = 20`, move the body, chop parameters, then move the name and return type as width still requires. The long method name and the indented second parameter remain overlong after these permitted steps. The small threshold illustrates the same processing order used for any configured maximum.
 
 Before:
 
@@ -382,7 +382,10 @@ class C
 {
     public static
         void
-        MethodWithAVeryLongName(int first, int second)
+        MethodWithAVeryLongName(
+            int first,
+            int second
+        )
     { }
 }
 ```

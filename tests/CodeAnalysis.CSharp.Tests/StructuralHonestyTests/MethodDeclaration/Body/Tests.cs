@@ -787,10 +787,12 @@ public class Tests
                 """
                 class C
                 {
-                    private static void
-                        M<T, T1>(T param1, T param2)
-                            where T : class
-                            where T1 : class
+                    private static void M<T, T1>(
+                        T param1,
+                        T param2
+                    )
+                        where T : class
+                        where T1 : class
                     { }
                 }
                 """
@@ -832,10 +834,12 @@ public class Tests
                 """
                 class C
                 {
-                    private static void
-                        M<T, T1>(T param1, T param2)
-                            where T : class
-                            where T1 : class
+                    private static void M<T, T1>(
+                        T param1,
+                        T param2
+                    )
+                        where T : class
+                        where T1 : class
                     { }
                 }
                 """

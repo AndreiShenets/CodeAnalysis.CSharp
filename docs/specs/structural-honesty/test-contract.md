@@ -46,7 +46,7 @@ For every applicable boundary, cover equivalence classes rather than only ordina
 - owned existing and introduced EOLs for LF, CRLF, and CR, with inference and invalid-setting fallback;
 - width at limit minus one, exactly the limit, and limit plus one; normalized indentation, tab/source-character measurement, full-line prefixes/suffixes, and exhausted fallback with no ineffective diagnostic.
 
-For constructs with multiple eligible width-reduction steps, cover the [common right-to-left order](foundation.md#right-to-left-width-processing): a rightmost step that makes the affected lines fit without changing earlier parts, continued movement left when needed, and unavailable steps skipped without reordering the remaining steps.
+For constructs with multiple eligible width-reduction steps, cover the [common right-to-left order](foundation.md#right-to-left-width-processing): a rightmost step that makes the affected lines fit without changing earlier parts, continued movement left when needed, and inapplicable steps skipped without reordering the remaining steps. Required child formatting must be reflected in composed expectations before fallbacks to its left.
 
 Each applicable class needs accepted/no-diagnostic and/or diagnostic-plus-fix cases as appropriate, plus second-pass stability and framework-backed compilation safety. Include representative interactions (for example, a blank-line gap containing a directive or comment), not merely isolated happy paths. A boundary excluded from a kind still needs a preservation/no-diagnostic test; it must not silently disappear from the inventory.
 

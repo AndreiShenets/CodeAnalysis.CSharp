@@ -1812,7 +1812,31 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_skips_parameter_chopping_and_preserves_unavoidable_child_width() =>
+    public Task Fix_chops_parameters_then_moves_name_without_moving_return_type() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static void Method(int first, int second) { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static void
+                        Method(
+                            int first,
+                            int second
+                        )
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_chops_parameters_before_required_name_and_return_type_movement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
@@ -1827,7 +1851,10 @@ public class Tests
                 {
                     public static
                         void
-                        MethodWithAVeryLongName(int first, int second)
+                        MethodWithAVeryLongName(
+                            int first,
+                            int second
+                        )
                     { }
                 }
                 """
@@ -1843,7 +1870,10 @@ public class Tests
                 {
                     public static
                         void
-                        MethodWithAVeryLongName(int first, int second)
+                        MethodWithAVeryLongName(
+                            int first,
+                            int second
+                        )
                     { }
                 }
                 """
