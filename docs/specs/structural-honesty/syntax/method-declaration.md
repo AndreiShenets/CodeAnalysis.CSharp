@@ -14,13 +14,13 @@ The method places its direct child nodes and tokens. Reading parent/descendant c
 | Explicit-interface specifier | Direct child node | Start placement; qualifying name and terminal dot inside it delegated |
 | Method name | Direct identifier token | Spacing, authored and width-introduced continuation placement; tightly attached to an explicit-interface specifier |
 | Type-parameter list | Direct child node | Start placement; `<`, entries, separators, `>` delegated |
-| Parameter list | Direct child node | Start placement; `(`, entries, separators, `)` and chopping delegated |
+| Parameter list | Direct child node | Start placement; internal spacing, entries, separators, `)` and chopping belong to [parameter list](parameter-list.md) |
 | Constraint clauses | Each is a direct child node | Constraint-section and clause start placement; `where`/name/constraints inside each clause delegated |
 | Block body | Direct `BlockSyntax` child | Start placement only; braces, statement starts, and interior gaps belong to [block](block.md) |
 | Expression body | Direct `ArrowExpressionClauseSyntax` child | Clause start placement; arrow/expression boundary belongs to [arrow clause](arrow-expression-clause.md) |
 | Expression-body semicolon | Direct token of the method | Attachment, boundary comments, and standalone placement |
 
-Sibling method-like kinds (constructors, destructors, operators, conversions, local functions) are not enabled by this spec. Semicolon-only abstract/interface/partial/extern methods are unsupported by this slice and receive no diagnostic, including for header whitespace.
+Sibling method-like kinds (constructors, destructors, operators, conversions, local functions) are not enabled by this spec. Semicolon-only abstract/interface/partial/extern methods receive no method-owned diagnostic, including for header whitespace. Independently supported [parameter lists](parameter-list.md) in these hosts still follow their own contract.
 
 ## Terms And Shared Rules
 
@@ -94,7 +94,7 @@ Apply owned spacing/indentation rules and the required structural placement. The
 
 1. Move the body below the header (using method/arrow cooperation for expression bodies). Body internals normalize only through their own supported kind. A compact empty body remains compact.
 2. Expand the constraint section as a unit: place it below the preceding header, one clause per line, preserving clause interiors. For an expression body, require a leading arrow below the expanded section. Recheck width after applying the section's canonical shape and required body placement.
-3. Chop a nonempty parameter list through its owning kind before moving the method name or return type. Keep the opening parenthesis attached to the name, place each parameter on its own line one level below the method-name line, and place the closing parenthesis alone at the method-name line's indentation. Preserve parameter interiors. Recheck width and stop if the affected lines fit. Empty lists stay compact; already-chopped lists need no additional chopping.
+3. Chop a nonempty parameter list through its [owning kind](parameter-list.md) before moving the method name or return type. Preserve the opening parenthesis's placement: attached lists remain attached, and authored detached lists remain detached. Place each parameter on its own line one level beyond the leading indentation of the opening-parenthesis line, and place the closing parenthesis alone at that baseline. For attached lists this is the method-name line. Preserve parameter interiors. Recheck width and stop if the affected lines fit. Whitespace-only empty lists collapse to `()`; comment-containing parameterless lists follow their own contract. Already-chopped lists need no additional chopping.
 4. Move the method name to a header continuation line, keeping its explicit-interface specifier, if any, with it. Keep attached lists together unless the author already separated them. Never split the specifier from the name to satisfy width; preserve unavoidable overlength after the permitted fallbacks. Recalculate newlined constraint-section indentation relative to the method-name line.
 5. Move the return type to a header continuation line. Do not add a blank first line when the return type is already the header's first component.
 
@@ -123,7 +123,7 @@ Directives retain their text, order, and meaning. They do not automatically prot
 
 ## Delegated And Excluded Behavior
 
-- Parameter-list interiors belong to their owning kind, including the required width-driven chopping above. Delegation does not permit bypassing parameter chopping before method-name or return-type wrapping. Type-parameter chopping and other list-interior formatting remain delegated.
+- Parameter-list interiors belong to their [owning kind](parameter-list.md), including the required width-driven chopping above. Parent-requested and independent list formatting use the same internal contract. Delegation does not permit bypassing parameter chopping before method-name or return-type wrapping. Type-parameter chopping and other list-interior formatting remain delegated.
 - Return-type, explicit-interface-name, and constraint-clause interiors.
 - Block internals; their contract is [block.md](block.md).
 - Invocation, argument, lambda, and other expression interiors. No subtree-wide indentation shift.
@@ -144,14 +144,14 @@ Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to eve
 - Constraint-section width expansion as a unit, including when moving only the last clause would suffice for width; body movement that satisfies width without expanding an otherwise accepted inline section. Cover block and expression bodies, clause-interior preservation, comments/directives, and stable output.
 - Simple/generic/tuple/ref/ref-readonly return types and explicit-interface implementations: move only direct starts and preserve internal bytes.
 - Explicit-interface specifier/name attachment across authored breaks, blank lines, and whitespace-only lines; qualified-name continuation as a unit for width; stable unavoidable overlength; comment/directive barriers at the attachment boundary.
-- Multiline parameter lists and return types observed without interior correction; comments/literals do not authorize a bulk shift.
+- Method-only observation of multiline parameter lists and return types without interior correction; composed parameter-list formatting follows its own contract. Comments/literals do not authorize a bulk shift of parameter interiors.
 - Attribute and XML-doc exclusion, multiline comments inside attributes, leading/trailing exterior trivia, adjacent members, and included trailing terminator comments.
 - Compact empty, multiline empty, comment-only, and non-empty body attachment, separately from block-internal requirements.
 - Semicolon attachment with whitespace, same-line/standalone comments, line-comment barriers, directives, and leading-arrow layouts.
 - Required leading arrow after an expanded constraint section, correcting authored trailing arrows; cover authored, count-triggered, preceding-multiline-header, and width-triggered section expansion. Inline sections retain both placements. Keep first-header-token body indentation and existing comment/directive barriers.
-- Right-to-left fallback at each stopping point: body, constraint section, parameters, name, then return type. Cover chopping that avoids name movement and chopping followed by name/return-type movement when still necessary; parameter and closing-parenthesis indentation follows the resulting method-name line. Stop as soon as affected lines fit and the expanded parts have their canonical shape; empty lists stay compact; unavoidable width yields no repeated fix.
+- Right-to-left fallback at each stopping point: body, constraint section, parameters, name, then return type. Cover chopping that avoids name movement and chopping followed by name/return-type movement when still necessary; parameter and closing-parenthesis indentation follows the resulting opening-parenthesis line, including authored detached lists. Stop as soon as affected lines fit and the expanded parts have their canonical shape; whitespace-only empty lists stay compact; unavoidable width yields no repeated fix.
 - Limits minus one/equal/plus one, full-line suffixes, normalized indentation, tabs, custom indentation, LF/CRLF/CR, inference, and representative invalid configuration fallback.
-- Semicolon-only declarations and sibling kinds untouched; syntax must compile, even when formatting is irregular.
+- Semicolon-only declarations and sibling kinds receive no method-owned changes; independently supported parameter-list boundaries are covered separately. Syntax must compile, even when formatting is irregular.
 
 ## Examples
 

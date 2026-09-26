@@ -24,6 +24,8 @@ After an expanded method constraint section, `=>` must begin the expression-body
 
 Accepted layouts also retain authored header line breaks and the exact number of blank lines between statements. Canonical shape fixes structural boundary spacing and indentation, not every source line: blank lines within headers and at body attachment boundaries are removed. This preserves meaningful statement grouping without allowing arbitrary gaps inside a declaration's structural boundaries. The shared rules and owning syntax specs identify those boundaries. Header continuations align rather than accumulating indentation; the method's `where` section is an explicit additional level.
 
+Authored expansion is not accepted for every construct: [whitespace-only empty parameter lists](../specs/structural-honesty/syntax/parameter-list.md#empty-lists) collapse to `()`. Nonempty parameter lists retain authored expansion but remove structural blank lines, including between parameters. Comment-containing parameterless lists retain their shape.
+
 - The analyzer must recognize every accepted layout as compliant, not just the canonical one; tests need "already accepted, no diagnostic" cases alongside "triggered, fixed to canonical shape" cases.
 - Whether a construct expands and what it expands to are separate questions; specs and glossary keep the vocabulary apart (accepted layout, trigger, canonical shape, leading-part placement).
 - Idempotence holds for canonical shapes, and formatting an accepted layout must leave it unchanged, including its leading-part placement.

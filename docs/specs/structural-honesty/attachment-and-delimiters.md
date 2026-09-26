@@ -58,8 +58,9 @@ Examples:
 - Every separate `(...)`, `[...]`, `{...}`, or `<...>` is treated as a block.
 - If a block is attached to an identifier or access expression, it remains part of that identifier or access expression.
 - Split identifier-plus-block forms still count as one attached construct.
-- In a method header, detached type-parameter and parameter lists use the same header-continuation level as other direct components; they do not add another header level. Their interiors belong to their own kinds. A closing delimiter returns to its attached construct's leading-token baseline and does not create a new body baseline.
+- In a method header, detached type-parameter and parameter lists use the same header-continuation level as other direct components; they do not add another header level. Their interiors belong to their own kinds. In a [parameter list](syntax/parameter-list.md), parameters indent one level beyond the leading indentation of the `(` line, and `)` returns to that baseline, including when `(` is detached. A closing delimiter does not create a new body baseline.
 - Empty blocks stay compact unless the standard trigger rule is met by internal comments or width.
+- Whitespace-only empty [parameter lists](syntax/parameter-list.md) always collapse to `()` and do not expand for width. Comment-containing parameterless lists retain their shape; directives and disabled text remain protected.
 - Single-entry blocks expand when the single entry becomes multiline.
 
 ## Split Forms
@@ -73,9 +74,10 @@ The following remain attached forms rather than detached bodies:
 
 ## Comment Ownership
 
-- A comment before the first block entry attaches to the first entry.
+- A comment before the first block entry attaches to the first entry, except opening-delimiter trailing comments retained by the owning syntax spec. In a parameter list, a same-line comment after `(` stays with `(` when the list expands.
 - A standalone comment between entries attaches to the following entry.
-- A same-line trailing comment remains attached to the preceding entry, including the last entry, and stays beside it during formatting.
+- A same-line trailing comment remains attached to its owning token or preceding entry, including the last entry, and stays beside it during formatting, subject to explicit relocation exceptions in the owning syntax spec.
+- At owned boundaries, exactly one space precedes a same-line trailing comment, including after an opening delimiter. This spacing rule is shared across syntax kinds.
 - A standalone comment after the last entry attaches to the closing token.
 - A comment reattached to the closing token is placed on its own line immediately before the closing delimiter.
 - Comments use the indentation of the block they attach to.

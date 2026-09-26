@@ -30,7 +30,7 @@ The length of the entire source line from its beginning, including leading white
 Indentation based on structural relationships rather than the width of preceding text. Changing a declaration from `var` to an explicit type does not shift the layout block of its assigned expression.
 
 **Supported construct**:
-A syntax construct the formatter evaluates and can rewrite. Unsupported constructs receive no diagnostic and are left untouched.
+A syntax construct the formatter evaluates and can rewrite. An unsupported construct's own layout remains untouched; independently supported children follow their own formatting rules.
 
 ### Blocks and their parts
 
@@ -66,7 +66,7 @@ The position of a leading part such as `=` or `=>` at the end of the host line o
 _Avoid_: Trailing arrow, leading arrow (when speaking about the rule rather than one concrete placement)
 
 **Comment ownership**:
-The association between a comment and the layout element it accompanies during formatting. A same-line trailing comment belongs to the preceding block entry, including the last entry; a standalone comment between entries belongs to the following entry.
+The association between a comment and the token or block entry it accompanies during formatting. Same-line trailing comments belong to their preceding token or entry, including opening delimiters; standalone comments between entries belong to the following entry.
 
 ### Declarations and bodies
 

@@ -34,7 +34,7 @@ These points have been discussed and accepted. Their confirmation does not valid
 - [Tab width](foundation.md#trigger-model): each tab contributes the effective `indent_size` to line length, wherever it appears; other characters count in UTF-16 code units.
 - [Leading parts](attachment-and-delimiters.md): `await`, `return`, and `yield return` belong to the following block's beginning and do not introduce breaks after themselves; combining them as `return await` does not change this.
 - [Chains](legacy/expressions/chains.md): the additional single-line expansion condition is a line longer than 80 characters with at least three structural hops. Any multiline part also requires chain expansion. `.`, `?.`, and `!.` have equivalent layout roles and lead continuation lines. A single-line initial call may stay together, but its access still counts; nested chains have independent hop counts.
-- [Comment ownership](attachment-and-delimiters.md#comment-ownership): same-line trailing comments stay with the preceding entry, including the last entry; standalone comments between entries belong to the following entry.
+- [Comment ownership](attachment-and-delimiters.md#comment-ownership): same-line trailing comments stay with their owning token or preceding entry, including the last entry and parameter-list opening-parenthesis comments; standalone comments between entries belong to the following entry.
 - [Method declarations](syntax/method-declaration.md): ordinary header continuations align one level below the first token; the `where` section is one level deeper than the method-name component. Bodies keep the first-header-token baseline (expression continuations +1). Compact empty bodies never expand merely because the declaration becomes multiline.
 - [Constraint sections](syntax/method-declaration.md#constraint-section): expand below the preceding header, one clause per line, when preceding header content is multiline, there are more than two clauses, any clause starts on a separate line, or width processing requires expansion. Preserve clause interiors.
 - [Explicit-interface method names](syntax/method-declaration.md#header): keep the specifier and method name tightly attached; join whitespace-only authored breaks between them and move them together when width requires a continuation. Existing comment/directive barriers apply.
@@ -43,6 +43,9 @@ These points have been discussed and accepted. Their confirmation does not valid
 - [Whitespace](foundation.md#indentation-and-whitespace): remove header/structural-boundary blank lines, preserve exact statement-group blank-line counts, and normalize owned horizontal spacing and tight attachments. Comments and directives keep their contents/order; they do not automatically protect adjacent structural gaps.
 - [Right-to-left width processing](foundation.md#right-to-left-width-processing): a common rule for all supported constructs. Start with the rightmost eligible structural part, recheck width after each step, and proceed left only as needed. Syntax specs identify the permitted steps; the [method sequence](syntax/method-declaration.md#triggers-and-right-to-left-width-processing) is one application.
 - [Method parameter chopping](syntax/method-declaration.md#triggers-and-right-to-left-width-processing): chop a nonempty parameter list before wrapping the method name or return type, then recheck width. Delegated ownership does not permit skipping this step.
+- [Parameter lists](syntax/parameter-list.md): internal rules are shared across all hosts; the parent places `(` and may request the same normalization used independently by the list. Expand for width or parentheses on different lines. Parameters indent one level beyond the opening-parenthesis line; `)` aligns with that line's leading indentation. Remove structural blank lines and collapse whitespace-only empty lists to `()`.
+- [Parameter-list comments and separators](syntax/parameter-list.md#comments-and-directives): trailing comments stay with their owning token, including `(`; standalone comments before `)` align with it. Comment-containing empty lists retain their shape. Normalize comma attachment across whitespace while respecting comment/directive barriers.
+- [Trailing-comment spacing](foundation.md#indentation-and-whitespace): exactly one space precedes a same-line trailing comment at an owned boundary, including after an opening delimiter; this rule applies across syntax kinds.
 
 ### Using These Materials
 
@@ -61,6 +64,7 @@ Template sections: syntax kind and owned layout; terms; accepted layouts; trigge
 | Syntax kind | Spec | Status |
 | --- | --- | --- |
 | `MethodDeclaration` | [syntax/method-declaration.md](syntax/method-declaration.md) | Specified |
+| `ParameterList` across all hosts | [syntax/parameter-list.md](syntax/parameter-list.md) | Specified |
 | `ArrowExpressionClause` in methods | [syntax/arrow-expression-clause.md](syntax/arrow-expression-clause.md) | Specified; other hosts excluded |
 | `Block` directly owned by methods | [syntax/block.md](syntax/block.md) | Specified future slice |
 

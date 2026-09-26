@@ -12,6 +12,40 @@ internal static class SyntaxTriviaExtensions
 {
     extension(SyntaxTriviaList triviaList)
     {
+        /// <summary>
+        /// Normalizes direct end-of-line trivia in a caller-owned list. Structured trivia,
+        /// comment interiors, disabled text, and the number of line breaks are preserved.
+        /// </summary>
+        internal (SyntaxTriviaList TriviaList, bool Changed) NormalizeEndOfLineTrivia(SyntaxTrivia newLine)
+        {
+            if (!newLine.IsKind(SyntaxKind.EndOfLineTrivia))
+            {
+                throw new ArgumentException("Expected end-of-line trivia.", nameof(newLine));
+            }
+
+            List<SyntaxTrivia>? result = null;
+            string lineEnding = newLine.ToFullString();
+            bool changed = false;
+
+            for (int index = 0; index < triviaList.Count; index++)
+            {
+                SyntaxTrivia trivia = triviaList[index];
+                if (trivia.IsKind(SyntaxKind.EndOfLineTrivia) && trivia.ToFullString() != lineEnding)
+                {
+                    result ??= triviaList.ToList();
+                    result[index] = newLine;
+                    changed = true;
+                }
+            }
+
+            if (!changed)
+            {
+                return (triviaList, false);
+            }
+
+            return (result is null ? triviaList : SyntaxFactory.TriviaList(result), changed);
+        }
+
         internal SyntaxTriviaList EnsureEndsWithEndOfLineTrivia(SyntaxTrivia newLine, out bool changed)
         {
             if (triviaList.Count > 0)

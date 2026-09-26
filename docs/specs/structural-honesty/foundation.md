@@ -70,6 +70,7 @@ Structural honesty treats separate `(...)`, `[...]`, and `{...}` regions as bloc
 
 - If a block is attached to an identifier or expression, the block remains part of that identifier or expression.
 - Empty blocks stay compact unless the standard trigger rule is met by internal comments. A compact empty body `{ }` of a member is never expanded by a trigger on its header; it moves to a new line as a whole.
+- [Parameter lists](syntax/parameter-list.md) collapse whitespace-only empty interiors to `()` even when authored multiline. Comments alone do not trigger parameter-list expansion, and comment-containing parameterless lists are not collapsed.
 - Single-entry blocks expand when that single entry becomes multiline.
 - Lines the formatter breaks carry no trailing whitespace.
 
@@ -82,6 +83,7 @@ Structural honesty treats separate `(...)`, `[...]`, and `{...}` regions as bloc
 - Preserve the exact number of authored blank lines between statements. Spacing between declarations belongs to their containing construct, not to either declaration.
 - These are general defaults, applied only at boundaries owned by a supported kind. They do not authorize normalization inside unsupported/delegated children.
 - Normalize comment-free owned horizontal boundaries to one separating space, or no space for tight attachments such as a method name and its type-parameter/parameter lists. Syntax specs identify the attachment boundaries. Do not insert an optional space before a semicolon.
+- Precede a same-line trailing comment with exactly one space at an owned boundary, including after an opening delimiter. This is a shared rule, not a parameter-list-specific convention; preserve comment contents and apply the owning syntax spec's rules for following code.
 - Comments and directives are not whitespace. Their text and order are preserved while permitted whitespace around them is normalized. Do not join code across a line comment or directive.
 - Blank lines inside comment/literal contents or disabled text are not removable structural gaps. Preserved inter-statement gaps retain their count; this rule does not introduce a cleanup pass for their whitespace contents.
 
@@ -130,9 +132,9 @@ In particular, multiline formatting does not introduce a line break after `await
 
 Shared comment placement rules:
 
-- a comment before the first block entry attaches to the first entry
+- a comment before the first block entry attaches to the first entry, except opening-delimiter trailing comments retained by the owning syntax spec
 - a standalone comment between entries attaches to the following entry
-- a same-line trailing comment stays with the preceding entry, including the last entry
+- a same-line trailing comment stays with its owning token or preceding entry, including the last entry; in a parameter list, a comment trailing `(` stays with `(`
 - a standalone comment after the last entry attaches to the closing token
 - that closing-token comment is placed on its own line immediately before the closing delimiter
 
@@ -158,7 +160,7 @@ Normalize existing as well as introduced line endings at owned boundaries when c
 - Work only on finished, compiling code.
 - Malformed syntax or parser recovery artifacts are unsupported.
 - Generated code is skipped by standard Roslyn generated-code handling.
-- Unsupported constructs emit no diagnostic and remain unchanged.
+- Unsupported constructs' own layout emits no diagnostic and remains unchanged. Independently supported children, such as parameter lists, follow their own syntax specs.
 
 ## Test Expectations
 

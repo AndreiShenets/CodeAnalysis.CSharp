@@ -39,6 +39,7 @@ For every applicable boundary, cover equivalence classes rather than only ordina
 - correct and incorrect indentation, including tabs versus equal-length spaces and non-default indentation sizes;
 - comment-free horizontal spacing and tight attachments;
 - same-line `//`, single-line `/* */`, multiline `/* */`, standalone comments, and combinations where ownership matters;
+- exactly one space before same-line trailing comments, including opening-delimiter comments; preserve token/entry ownership and comment interiors;
 - directives and disabled text; conditional branches exercised under both relevant symbol configurations;
 - declaration-leading/trailing trivia, documentation, attributes, and adjacent sibling constructs;
 - delegated child interiors preserved exactly, including malformed *formatting* of otherwise compiling syntax, literal contents, and multiline-comment interiors;
