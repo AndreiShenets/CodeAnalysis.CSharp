@@ -9,6 +9,36 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWa
 public class Tests
 {
     [Test]
+    public async Task GetIndentCount_for_constraints_after_continued_local_function_name()
+    {
+        LocalFunctionStatementSyntax node =
+            CSharpSyntaxTree.ParseFirst<LocalFunctionStatementSyntax>(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        [System.Obsolete]
+                        static
+                            void Local<T, U>()
+                                where T : class
+                                where U : class
+                        { }
+                    }
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ConstraintClauses[1])).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(node.ConstraintClauses[0])).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(node.ReturnType)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.AttributeLists[0])).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.Body!)).IsEqualTo(2u);
+    }
+
+    [Test]
     public async Task GetIndentCount_return_correct_value_for_top_level_local_function()
     {
         LocalFunctionStatementSyntax node =

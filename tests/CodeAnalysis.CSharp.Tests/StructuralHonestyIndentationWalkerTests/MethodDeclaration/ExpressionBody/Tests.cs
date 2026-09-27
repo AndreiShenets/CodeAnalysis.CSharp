@@ -10,6 +10,28 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWa
 public class Tests
 {
     [Test]
+    public async Task GetIndentCount_for_line_leading_code_after_boundary_comments()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    string M()
+                        /* arrow */ =>
+                        /* expression */ string.Empty;
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
+    }
+
+    [Test]
     public async Task GetIndentCount_for_single_line()
     {
         MethodDeclarationSyntax node =

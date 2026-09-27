@@ -7,6 +7,55 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodD
 public class Tests
 {
     [Test]
+    public Task Fix_uses_nested_declaration_baseline_without_shifting_body_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            namespace Outer
+            {
+                namespace Inner
+                {
+                    class C
+                    {
+                        class Nested
+                        {
+                            ↓void
+                                M<T>()
+                                    where T : class
+                    {
+                System.Console.WriteLine(
+                    "unchanged"
+                );
+                            }↑
+                        }
+                    }
+                }
+            }
+            """,
+            """
+            namespace Outer
+            {
+                namespace Inner
+                {
+                    class C
+                    {
+                        class Nested
+                        {
+                            void
+                                M<T>()
+                                    where T : class
+                            {
+                System.Console.WriteLine(
+                    "unchanged"
+                );
+                            }
+                        }
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
     public Task Not_diagnostic_if_empty() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """

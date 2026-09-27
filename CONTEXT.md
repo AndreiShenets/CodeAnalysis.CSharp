@@ -26,6 +26,14 @@ A source line whose length does not exceed the configured maximum line length.
 **Line length**:
 The length of the entire source line from its beginning, including leading whitespace and all text preceding the construct being considered.
 
+**Indentation baseline**:
+The reference indentation level for a construct's placement, established by its structural or attachment relationship. It is distinct from the horizontal position where an inline part happens to begin.
+_Avoid_: Indentation start (ambiguous with the beginning of visible code)
+
+**Line-leading code**:
+A construct whose first token is the first code token on its physical source line, ignoring preceding whitespace and comments. This describes position, not whether the construct introduces another indentation level.
+_Avoid_: Leading part (a separate structural role)
+
 **Stable indentation**:
 Indentation based on structural relationships rather than the width of preceding text. Changing a declaration from `var` to an explicit type does not shift the layout block of its assigned expression.
 
@@ -71,7 +79,7 @@ The association between a comment and the token or block entry it accompanies du
 ### Declarations and bodies
 
 **Declaration header**:
-The part of a member declaration from its first modifier or return type through the last token before its body, such as the closing parenthesis of the parameter list or the last `where` constraint. Attribute lists are not part of the header.
+The part of a member declaration from its first modifier or return type through the last token before its body, such as the closing parenthesis of the parameter list or the last `where` constraint. Attribute lists are not part of the header, whether inline or on preceding lines, so the header beginning need not be line-leading code.
 _Avoid_: Signature (when the body boundary matters), method head
 
 **Constraint section**:

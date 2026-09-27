@@ -9,6 +9,58 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWa
 public class Tests
 {
     [Test]
+    [Arguments<string>(
+        """
+        namespace N
+        {
+            class C
+            {
+                [System.Obsolete]
+                [System.CLSCompliant(false)]
+                void M() { }
+            }
+        }
+        """
+    )]
+    [Arguments<string>(
+        """
+        namespace N
+        {
+            class C
+            {
+                [System.Obsolete] [System.CLSCompliant(false)] void M() { }
+            }
+        }
+        """
+    )]
+    [Arguments<string>(
+        """
+        namespace N
+        {
+            class C
+            {
+                [System.Obsolete]
+                [System.CLSCompliant(false)] void M() { }
+            }
+        }
+        """
+    )]
+    public async Task GetIndentCount_for_attributes_and_first_header_part_shares_declaration_baseline(string source)
+    {
+        MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(source);
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        foreach (AttributeListSyntax attributes in node.AttributeLists)
+        {
+            await Assert.That(walker.GetIndentCount(attributes)).IsEqualTo(2u);
+        }
+
+        await Assert.That(walker.GetIndentCount(node.ReturnType)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.Body!)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(2u);
+    }
+
+    [Test]
     public async Task GetIndentCount_for_return_type_without_modifiers()
     {
         MethodDeclarationSyntax node =
@@ -24,6 +76,28 @@ public class Tests
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(walker.GetIndentCount(node.ReturnType)).IsEqualTo(1u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_return_type_parts_sharing_first_token()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    public
+                        System.String M() => string.Empty;
+                }
+                """
+            );
+
+        QualifiedNameSyntax returnType = (QualifiedNameSyntax)node.ReturnType;
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(returnType.Left)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(returnType)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
     }
 
     [Test]
@@ -379,7 +453,59 @@ public class Tests
     }
 
     [Test]
-    public async Task UpdateKey_preserves_cached_method_baseline_for_replaced_node()
+    public async Task GetIndentCount_for_constraints_with_same_line_boundary_comments()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    public
+                        static void M<T, U>()
+                            /* first */ where T : class
+                            /* second */ where U : class
+                    { }
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ConstraintClauses[1])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.ConstraintClauses[0])).IsEqualTo(3u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_constraints_uses_explicit_interface_component_start()
+    {
+        ClassDeclarationSyntax type =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                """
+                class C : I
+                {
+                    void I.
+                        M<T>()
+                        where T : class
+                    { }
+                }
+
+                interface I
+                {
+                    void M<T>() where T : class;
+                }
+                """
+            );
+
+        MethodDeclarationSyntax node = (MethodDeclarationSyntax)type.Members[0];
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ConstraintClauses[0])).IsEqualTo(2u);
+    }
+
+    [Test]
+    [Arguments<bool>(false)]
+    [Arguments<bool>(true)]
+    public async Task UpdateKey_preserves_method_baseline_for_replaced_node(bool queryBeforeReplacement)
     {
         MethodDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
@@ -395,12 +521,16 @@ public class Tests
             );
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
-        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(2u);
+        if (queryBeforeReplacement)
+        {
+            await Assert.That(walker.GetIndentCount(node)).IsEqualTo(2u);
+        }
 
         MethodDeclarationSyntax replacement = node.WithIdentifier(SyntaxFactory.Identifier("N"));
         walker.UpdateKey(node, replacement);
 
         await Assert.That(walker.GetIndentCount(replacement)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(replacement.ReturnType)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(replacement.Body!)).IsEqualTo(2u);
     }
 
@@ -424,6 +554,45 @@ public class Tests
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(walker.GetIndentCount(node.ReturnType)).IsEqualTo(2u);
+    }
+
+    [Test]
+    public async Task UpdateKey_recalculates_child_baselines_after_successive_header_replacements()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                namespace N
+                {
+                    class C
+                    {
+                        string M<T>()
+                            where T : class
+                            => string.Empty;
+                    }
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+        await Assert.That(walker.GetIndentCount(node.ConstraintClauses[0])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(3u);
+
+        MethodDeclarationSyntax continuedName =
+            node.WithIdentifier(node.Identifier.WithLeadingTrivia(SyntaxFactory.EndOfLine("\n")));
+
+        walker.UpdateKey(node, continuedName);
+
+        await Assert.That(walker.GetIndentCount(continuedName.ConstraintClauses[0])).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(continuedName.ExpressionBody!.Expression)).IsEqualTo(3u);
+
+        MethodDeclarationSyntax inlineName = continuedName.WithIdentifier(SyntaxFactory.Identifier("N"));
+        walker.UpdateKey(continuedName, inlineName);
+
+        await Assert.That(walker.GetIndentCount(inlineName.ExpressionBody!.Expression)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(inlineName.ConstraintClauses[0])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(continuedName.ConstraintClauses[0])).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(node.ConstraintClauses[0])).IsEqualTo(3u);
     }
 
     [Test]

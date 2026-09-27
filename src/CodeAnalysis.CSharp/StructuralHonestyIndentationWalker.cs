@@ -10,8 +10,7 @@ internal sealed class StructuralHonestyIndentationWalker
 {
     private readonly CancellationToken _cancellationToken;
 
-    private readonly Dictionary<SyntaxNode, uint> _stateCache =
-        new(ReferenceSyntaxNodeComparer.Instance);
+    private readonly Dictionary<SyntaxNode, uint> _stateCache = new(ReferenceSyntaxNodeComparer.Instance);
 
     internal StructuralHonestyIndentationWalker(CancellationToken cancellationToken)
     {
@@ -20,10 +19,7 @@ internal sealed class StructuralHonestyIndentationWalker
 
     internal void UpdateKey(SyntaxNode oldNode, SyntaxNode newNode)
     {
-        if (_stateCache.TryGetValue(oldNode, out uint indent))
-        {
-            _stateCache[newNode] = indent;
-        }
+        _stateCache[newNode] = GetIndentCount(oldNode);
     }
 
     internal uint GetIndentCount(SyntaxNode node)
@@ -35,57 +31,133 @@ internal sealed class StructuralHonestyIndentationWalker
             return indent;
         }
 
-        Stack<SyntaxNode> unresolvedPath = new();
-        SyntaxNode current = node;
+        Stack<(SyntaxNode Node, uint Offset)> unresolvedPath = new();
+        SyntaxNode? current = node;
 
-        while (!_stateCache.TryGetValue(current, out indent))
+        while (current is not null && !_stateCache.TryGetValue(current, out indent))
         {
             _cancellationToken.ThrowIfCancellationRequested();
 
-            unresolvedPath.Push(current);
-            if (current.Parent == null)
-            {
-                break;
-            }
-            current = current.Parent;
+            (SyntaxNode? source, uint offset) = GetIndentationRelation(current);
+
+            unresolvedPath.Push((current, offset));
+            current = source;
         }
 
         while (unresolvedPath.Count > 0)
         {
             _cancellationToken.ThrowIfCancellationRequested();
 
-            SyntaxNode child = unresolvedPath.Pop();
+            (SyntaxNode resolved, uint offset) = unresolvedPath.Pop();
 
-            indent += GetAdditionalIndent(child);
-            _stateCache[child] = indent;
+            indent += offset;
+            _stateCache[resolved] = indent;
         }
 
         return indent;
     }
 
-    private uint GetAdditionalIndent(SyntaxNode child)
+    private (SyntaxNode? Source, uint Offset) GetIndentationRelation(SyntaxNode node)
     {
-        if (!child.IsLeading(_cancellationToken))
+        SyntaxNode? parent = node.Parent;
+
+        if (parent is null)
         {
-            return 0;
+            return (null, 0);
         }
 
-        if (child.Parent is FileScopedNamespaceDeclarationSyntax or GlobalStatementSyntax or CompilationUnitSyntax)
+        if (!IsFirstCodeOnLine(node))
         {
-            return 0;
+            return (parent, 0);
         }
 
-        return child switch
+        // A declaration and its first header part share one beginning.
+        if (node.GetFirstToken() == GetFirstHeaderToken(parent))
         {
-            GlobalStatementSyntax
-            or CompilationUnitSyntax
-            or NamespaceDeclarationSyntax
-            or FileScopedNamespaceDeclarationSyntax
-            or BlockSyntax
-                => 0,
+            return (parent, 0);
+        }
 
-            _ => 1,
+        return (node, parent) switch
+        {
+            (
+                _,
+                CompilationUnitSyntax
+                or FileScopedNamespaceDeclarationSyntax
+                or GlobalStatementSyntax
+            )
+                => (parent, 0),
+
+            (
+                BlockSyntax
+                or AccessorListSyntax
+                or AttributeListSyntax
+                or FileScopedNamespaceDeclarationSyntax
+                or GlobalStatementSyntax,
+                _
+            )
+                => (parent, 0),
+
+            // A separated expression uses its host without counting the arrow again.
+            (ExpressionSyntax, ArrowExpressionClauseSyntax { Parent: { } host })
+                => (host, 1),
+
+            (TypeParameterConstraintClauseSyntax, _)
+                => (parent, 1 + GetDeclarationNameContinuation(parent)),
+
+            _ => (parent, 1)
         };
+    }
+
+    private uint GetDeclarationNameContinuation(SyntaxNode declaration)
+    {
+        SyntaxToken name =
+            declaration switch
+            {
+                MethodDeclarationSyntax method =>
+                    method.ExplicitInterfaceSpecifier?.GetFirstToken()
+                    ?? method.Identifier,
+                LocalFunctionStatementSyntax function => function.Identifier,
+                TypeDeclarationSyntax type => type.Identifier,
+                DelegateDeclarationSyntax @delegate => @delegate.Identifier,
+                _ => default
+            };
+
+        // Unnamed declarations retain their header baseline.
+        if (name.RawKind == 0)
+        {
+            return 0;
+        }
+
+        SyntaxToken first = GetFirstHeaderToken(declaration);
+
+        return first.Span.ConnectsOnTheSameLineWith(name.Span, declaration.SyntaxTree, _cancellationToken)
+            ? 0u
+            : 1u;
+    }
+
+    private static SyntaxToken GetFirstHeaderToken(SyntaxNode node)
+    {
+        SyntaxList<AttributeListSyntax> attributes =
+            node switch
+            {
+                MemberDeclarationSyntax member => member.AttributeLists,
+                LocalFunctionStatementSyntax function => function.AttributeLists,
+                AccessorDeclarationSyntax accessor => accessor.AttributeLists,
+                _ => default
+            };
+
+        return attributes.Count == 0
+            ? node.GetFirstToken()
+            : attributes[attributes.Count - 1].GetLastToken().GetNextToken();
+    }
+
+    private bool IsFirstCodeOnLine(SyntaxNode node)
+    {
+        SyntaxToken first = node.GetFirstToken();
+        SyntaxToken previous = first.GetPreviousToken();
+
+        return previous.RawKind == 0
+            || !previous.Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, _cancellationToken);
     }
 
     private sealed class ReferenceSyntaxNodeComparer : IEqualityComparer<SyntaxNode>

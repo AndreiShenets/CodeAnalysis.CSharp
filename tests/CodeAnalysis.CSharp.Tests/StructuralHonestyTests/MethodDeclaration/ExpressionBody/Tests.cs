@@ -7,6 +7,86 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodD
 public class Tests
 {
     [Test]
+    public Task Fix_retains_nested_declaration_baseline_through_arrow_replacements() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            namespace Outer
+            {
+                namespace Inner
+                {
+                    class C
+                    {
+                        class Nested
+                        {
+                            ↓string
+                                M<T, U>()
+                                    where T : class
+                                    where U : class
+                    =>
+                    string.Concat(
+                "first",
+                "second"
+            );↑
+                        }
+                    }
+                }
+            }
+            """,
+            """
+            namespace Outer
+            {
+                namespace Inner
+                {
+                    class C
+                    {
+                        class Nested
+                        {
+                            string
+                                M<T, U>()
+                                    where T : class
+                                    where U : class
+                                => string.Concat(
+                "first",
+                "second"
+            );
+                        }
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_retains_file_scoped_nested_declaration_baseline_with_tabs() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentStyle("tab")
+            .VerifyAsync(
+                """
+                namespace N;
+                class C
+                {
+                	class Nested
+                	{
+                		↓int M()
+                			=>
+                				0;↑
+                	}
+                }
+                """,
+                """
+                namespace N;
+                class C
+                {
+                	class Nested
+                	{
+                		int M()
+                			=> 0;
+                	}
+                }
+                """
+            );
+
+    [Test]
     public Task No_diagnostic_for_canonical_expression_body() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
