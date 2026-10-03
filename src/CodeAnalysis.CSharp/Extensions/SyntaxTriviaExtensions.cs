@@ -5,6 +5,7 @@ using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -214,6 +215,158 @@ internal static class SyntaxTriviaExtensions
 
     extension(SyntaxToken token)
     {
+        /// <summary>
+        /// Normalizes the boundary before a following child, returning separate results for each owner.
+        /// Comments, directives, and disabled text retain their contents and original side of the boundary.
+        /// </summary>
+        internal (
+            SyntaxTriviaList TrailingTrivia,
+            bool TrailingChanged,
+            SyntaxTriviaList LeadingTrivia,
+            bool LeadingChanged
+        ) ReformatBoundaryTrivia(
+            SyntaxNodeOrToken following,
+            FormattingOptions options,
+            uint indentCount,
+            bool newLineRequired,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxTree syntaxTree = token.SyntaxTree ?? throw new InvalidOperationException();
+
+            SyntaxTriviaList trailingTrivia = token.TrailingTrivia;
+            SyntaxTriviaList leadingTrivia = following.GetLeadingTrivia();
+
+            // A plain list preserves the trivia's source positions. Combining them into a new
+            // SyntaxTriviaList would reparent them, invalidating the spans used below.
+            List<SyntaxTrivia> boundary = trailingTrivia.Concat(leadingTrivia).ToList();
+            string indentation = options.GetIndentation(indentCount);
+            List<SyntaxTrivia> trailingResult = [];
+            List<SyntaxTrivia> leadingResult = [];
+            bool leadingRegion = false;
+            // A pending break and an already-emitted break are different: directives/disabled text
+            // may include their own terminating EOL, which must not be duplicated.
+            bool lineBreak = false;
+            SyntaxTrivia? boundaryLineEnding = null;
+            bool atLineStart = false;
+
+            // Consume each whitespace/EOL run, then emit its required separator before the next
+            // meaningful trivia. This removes structural gaps without inspecting comment interiors.
+            // The scan and later comparisons touch only this boundary and its whitespace, never the
+            // following child's subtree. Separate owners can recompute against the current boundary.
+            for (int index = 0; index < boundary.Count; index++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                SyntaxTrivia trivia = boundary[index];
+
+                if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+                {
+                    continue;
+                }
+
+                if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+                {
+                    // Preserve an existing break unless its ending is explicitly configured.
+                    boundaryLineEnding ??= options.LineEnding is null ? trivia : newLine;
+                    lineBreak = true;
+                    continue;
+                }
+
+                bool leadingComment =
+                    (lineBreak || atLineStart)
+                    && trivia.Kind() is SyntaxKind.SingleLineCommentTrivia or SyntaxKind.MultiLineCommentTrivia;
+
+                // Preserve ownership of meaningful trivia. Separators follow the side currently being
+                // built; once leading trivia begins, subsequent separators belong to the child.
+                List<SyntaxTrivia> separatorResult = leadingRegion ? leadingResult : trailingResult;
+                List<SyntaxTrivia> triviaResult = index < trailingTrivia.Count ? trailingResult : leadingResult;
+
+                if (lineBreak || leadingComment || trivia.IsDirective)
+                {
+                    if (!atLineStart)
+                    {
+                        separatorResult.Add(boundaryLineEnding ?? newLine);
+                    }
+
+                    if (!trivia.IsDirective && !trivia.IsKind(SyntaxKind.DisabledTextTrivia) && indentation.Length > 0)
+                    {
+                        triviaResult.Add(SyntaxFactory.Whitespace(indentation));
+                    }
+                }
+                else
+                {
+                    separatorResult.Add(SyntaxFactory.Space);
+                }
+
+                triviaResult.Add(trivia);
+                leadingRegion |= index >= trailingTrivia.Count;
+                boundaryLineEnding = null;
+                // Keep structured trivia and disabled text intact, including any embedded final EOL.
+                // Their source-line position tells us whether the next separator already has a break.
+                atLineStart =
+                    trivia.IsDirective
+                    || (trivia.IsKind(SyntaxKind.DisabledTextTrivia)
+                        && syntaxTree.GetLineSpan(trivia.FullSpan, cancellationToken).EndLinePosition.Character == 0);
+
+                lineBreak = atLineStart || trivia.IsKind(SyntaxKind.SingleLineCommentTrivia);
+                // A standalone or multiline comment puts the following code below it. This is kept
+                // separate from lineBreak so adjacent comments sharing a line remain together.
+                newLineRequired |= leadingComment || trivia.FullSpan.IsMultiline(syntaxTree, cancellationToken);
+            }
+
+            // Complete the boundary immediately before the child's first token. Indentation goes
+            // into its leading trivia; no delimiter, statement, or other child interior is rewritten.
+            List<SyntaxTrivia> finalSeparatorResult = leadingRegion ? leadingResult : trailingResult;
+
+            if (newLineRequired || lineBreak)
+            {
+                if (!atLineStart)
+                {
+                    finalSeparatorResult.Add(boundaryLineEnding ?? newLine);
+                }
+
+                if (indentation.Length > 0)
+                {
+                    leadingResult.Add(SyntaxFactory.Whitespace(indentation));
+                }
+            }
+            else
+            {
+                finalSeparatorResult.Add(SyntaxFactory.Space);
+            }
+
+            SourceText sourceText = syntaxTree.GetText(cancellationToken);
+            // Generated newLine has no source tree to read from. LF and CR share both kind and length,
+            // so exact comparison needs its 1–2 characters. No node, boundary, or comment is serialized.
+            string lineEnding = newLine.ToFullString();
+
+            // Check the joined sequence first: Roslyn may assign the same whitespace to either side,
+            // and that bookkeeping difference must not produce a diagnostic. Only an actual formatting
+            // change needs the per-owner Changed results below. These are bounded comparison passes,
+            // not repeated subtree scans or whole-boundary string allocations.
+            if (
+                !HasTriviaChanges(
+                    boundary,
+                    trailingResult.Concat(leadingResult).ToList(),
+                    sourceText,
+                    options.IndentStyle,
+                    lineEnding,
+                    cancellationToken
+                )
+            )
+            {
+                return (trailingTrivia, false, leadingTrivia, false);
+            }
+
+            return (
+                SyntaxFactory.TriviaList(trailingResult),
+                HasTriviaChanges(trailingTrivia, trailingResult, sourceText, options.IndentStyle, lineEnding, cancellationToken),
+                SyntaxFactory.TriviaList(leadingResult),
+                HasTriviaChanges(leadingTrivia, leadingResult, sourceText, options.IndentStyle, lineEnding, cancellationToken)
+            );
+        }
+
         internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(
             FormattingOptions options,
             uint indentCount,
@@ -237,6 +390,66 @@ internal static class SyntaxTriviaExtensions
                     newLine,
                     cancellationToken
                 );
+    }
+
+    private static bool HasTriviaChanges(
+        IReadOnlyList<SyntaxTrivia> original,
+        IReadOnlyList<SyntaxTrivia> normalized,
+        SourceText sourceText,
+        IndentStyle indentStyle,
+        string lineEnding,
+        CancellationToken cancellationToken
+    )
+    {
+        if (original.Count != normalized.Count)
+        {
+            return true;
+        }
+
+        for (int index = 0; index < original.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            SyntaxTrivia current = original[index];
+            SyntaxTrivia expected = normalized[index];
+
+            // Preserved comments/directives/disabled text still refer to their original trivia;
+            // comparing that identity avoids scanning or allocating their contents.
+            if (current == expected)
+            {
+                continue;
+            }
+
+            if (current.RawKind != expected.RawKind || current.FullSpan.Length != expected.FullSpan.Length)
+            {
+                return true;
+            }
+
+            if (current.Kind() is not (SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia))
+            {
+                return true;
+            }
+
+            // Replacement whitespace cannot be compared by identity. Equal kind/length can still
+            // hide tabs versus spaces or LF versus CR, so inspect only these whitespace characters.
+            // A horizontal separator is always a space, even when indentation uses tabs; retained
+            // EOLs use their source spans, while newly generated EOLs use the supplied lineEnding.
+            for (int character = 0; character < current.FullSpan.Length; character++)
+            {
+                char expectedCharacter =
+                    expected.IsKind(SyntaxKind.WhitespaceTrivia)
+                        ? expected == SyntaxFactory.Space || indentStyle == IndentStyle.Space ? ' ' : '\t'
+                        : expected.SyntaxTree is not null
+                            ? sourceText[expected.FullSpan.Start + character]
+                            : lineEnding[character];
+
+                if (sourceText[current.FullSpan.Start + character] != expectedCharacter)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     extension(SyntaxNodeOrToken nodeOrToken)

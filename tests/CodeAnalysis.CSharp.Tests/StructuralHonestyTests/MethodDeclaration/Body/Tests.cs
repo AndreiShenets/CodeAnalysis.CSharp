@@ -7,6 +7,26 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodD
 public class Tests
 {
     [Test]
+    public Task Fix_keeps_adjacent_header_comments_together_when_moving_body() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M() /* header
+             unchanged */ /* still header */ { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M() /* header
+             unchanged */ /* still header */
+                { }
+            }
+            """
+        );
+
+    [Test]
     public Task Fix_uses_nested_declaration_baseline_without_shifting_body_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -329,7 +349,7 @@ public class Tests
             """
             class C
             {
-                private static void M<T>(T param1, T param2)/*multi
+                private static void M<T>(T param1, T param2) /*multi
                 line*/
                 { }
 
@@ -353,7 +373,7 @@ public class Tests
             """
             class C
             {
-                private static void M<T>(T param1, T param2) where T : class/*multi
+                private static void M<T>(T param1, T param2) where T : class /*multi
                 line*/
                 { }
 
@@ -379,7 +399,7 @@ public class Tests
             class C
             {
                 private static void M<T>(T param1, T param2)
-                    where T : class/*multi
+                    where T : class /*multi
                 line*/
                 { }
 
@@ -403,7 +423,7 @@ public class Tests
             """
             class C
             {
-                private static void M<T, T1>(T param1, T param2) where T : class where T1 : class/*multi
+                private static void M<T, T1>(T param1, T param2) where T : class where T1 : class /*multi
                 line*/
                 { }
 
@@ -431,7 +451,7 @@ public class Tests
             {
                 private static void M<T, T1>(T param1, T param2)
                     where T : class
-                    where T1 : class/*multi
+                    where T1 : class /*multi
                 line*/
                 { }
 
@@ -1160,6 +1180,38 @@ public class Tests
         );
 
     [Test]
+    public Task Fix_moves_compact_body_when_required_spacing_exceeds_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(15)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M(){ }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_keeps_source_line_prefix_when_rechecking_normalized_body_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                "class C { ↓void M(){}↑ }",
+                """
+                class C { void M()
+                {} }
+                """
+            );
+
+    [Test]
     public Task Fix_when_body_has_excess_preceding_space() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -1689,6 +1741,12 @@ public class Tests
                 "class C\r\n{\r\n    ↓void M() { return; }↑\r\n}",
                 "class C\r\n{\r\n    void M()\r\n    { return; }\r\n}"
             );
+
+    [Test]
+    public Task No_diagnostic_for_mixed_body_boundary_endings_without_configuration() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            "class C\r\n{\n    void M()\n    { }\n}"
+        );
 
     [Test]
     public Task Fix_introduces_cr_body_boundary() =>

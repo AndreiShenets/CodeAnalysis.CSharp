@@ -13,6 +13,7 @@ How things are implemented is extremely important to me. That is why following o
 - Be concise.
 - Follow existing patterns and conventions.
 - Keep diffs small; reuse code; avoid new layers unless needed; prefer simple solutions.
+- Add concise, intention-focused comments to non-obvious code blocks: explain algorithm choices, invariants/ownership, preservation guarantees, and correctness or performance trade-offs. Explain why, rather than restating obvious operations.
 - Use libraries, packages and frameworks already in the solution. No new libraries unless explicit user permission. Ask for permission if needed.
 - When asking about or describing formatting behavior, show complete `Before` and `After` code blocks with real line breaks and indentation. Use inline `⏎` notation only for quick questions, never in specs.
 - Write multiline test fixtures as raw string literals (`"""`) with real line breaks and indentation, including literal tabs where needed. Use escaped strings when exact line-ending characters are the subject of the test.

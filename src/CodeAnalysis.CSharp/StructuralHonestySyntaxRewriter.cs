@@ -60,6 +60,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             return base.VisitMethodDeclaration(node);
         }
 
+        MethodDeclarationSyntax originalNode = node;
+
         (SyntaxTriviaList leadingTrivia, bool leadingTriviaChanged) =
             node.ReformatLeadingTrivia(
                 _formattingOptions,
@@ -83,39 +85,14 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
             bool multilineRequired =
                 node.HasMultilineHeaderOrBody(_cancellationToken)
-                || body.HasChildrenOrComments(_cancellationToken)
-                // Body can be on a separate line, or closing `;` can be on the next line,
-                // so both body and node must be tested for max length
-                || body.IsMaxLineLengthExceeded(_maxLineLength, _cancellationToken)
-                || node.IsMaxLineLengthExceeded(_maxLineLength, _cancellationToken);
+                || body.HasChildrenOrComments(_cancellationToken);
 
-            // This expects to ensure canonical line placements for body parts
-            if (multilineRequired)
+            node = ReformatBodyBoundary(node, multilineRequired);
+
+            // Width observes the composed spacing and indentation, not the original boundary.
+            if (!multilineRequired && node.IsMaxLineLengthExceeded(_maxLineLength, originalNode, _cancellationToken))
             {
-                (MethodDeclarationSyntax newNode, bool changed) = node.EnsureBodyOnNewLine(_newLine, _cancellationToken);
-                if (changed)
-                {
-                    _indentationWalker.UpdateKey(node, newNode);
-                    node = newNode;
-                    ChangesApplied = true;
-                }
-            }
-
-            // Normalize indentation even when the body placement was already correct.
-            uint expectedIndentCount = _indentationWalker.GetIndentCount(body);
-
-            body = node.Body ?? throw new InvalidOperationException();
-
-            (BlockSyntax newBody, bool bodyChanged) =
-                body.Reformat(_formattingOptions, expectedIndentCount, _newLine, _cancellationToken);
-
-            if (bodyChanged)
-            {
-                MethodDeclarationSyntax newNode = node.WithBody(newBody);
-
-                _indentationWalker.UpdateKey(node, newNode);
-                node = newNode;
-                ChangesApplied = true;
+                node = ReformatBodyBoundary(node, newLineRequired: true);
             }
         }
         else if (node.ExpressionBody is not null)
@@ -211,5 +188,45 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         }
 
         return base.VisitMethodDeclaration(node);
+    }
+
+    private MethodDeclarationSyntax ReformatBodyBoundary(MethodDeclarationSyntax node, bool newLineRequired)
+    {
+        (MethodDeclarationSyntax newNode, bool changed) =
+            node.ReformatBodyPlacement(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node),
+                newLineRequired,
+                _newLine,
+                _cancellationToken
+            );
+
+        if (changed)
+        {
+            _indentationWalker.UpdateKey(node, newNode);
+            node = newNode;
+            ChangesApplied = true;
+        }
+
+        BlockSyntax body = node.Body ?? throw new InvalidOperationException();
+
+        (BlockSyntax newBody, bool bodyChanged) =
+            body.Reformat(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node),
+                newLineRequired,
+                _newLine,
+                _cancellationToken
+            );
+
+        if (bodyChanged)
+        {
+            newNode = node.WithBody(newBody);
+            _indentationWalker.UpdateKey(node, newNode);
+            node = newNode;
+            ChangesApplied = true;
+        }
+
+        return node;
     }
 }

@@ -9,7 +9,8 @@ Use the [specs](../specs/structural-honesty/index.md) to determine behavior and 
 
 ## Ownership and results
 
-- Separate host placement from child formatting. Observing a descendant does not authorize rewriting its interior or enabling unsupported formatting.
+- At host/child boundaries, keep each side's edits in its kind-specific operation and compose them in the rewriter; shared trivia helpers may observe both sides.
+- Observing a descendant does not authorize rewriting its interior or enabling unsupported formatting.
 - Return `(Node, Changed)` or the equivalent trivia result. Extensions do not mutate rewriter state.
 - Preserve cached indentation context before resolving indentation in a replacement subtree that retains the same baseline.
 

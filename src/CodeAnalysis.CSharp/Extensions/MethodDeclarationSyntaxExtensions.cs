@@ -1,6 +1,8 @@
 using System;
 using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
@@ -22,54 +24,30 @@ internal static class MethodDeclarationSyntaxExtensions
             return span.IsMultiline(node.SyntaxTree, cancellationToken);
         }
 
-        internal (MethodDeclarationSyntax Node, bool Changed) EnsureBodyOnNewLine(SyntaxTrivia newLine, CancellationToken cancellationToken)
+        internal (MethodDeclarationSyntax Node, bool Changed) ReformatBodyPlacement(
+            FormattingOptions options,
+            uint indentCount,
+            bool newLineRequired,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
         {
             BlockSyntax body = node.Body ?? throw new InvalidOperationException();
+            SyntaxNode header = node.GetLastHeaderSyntaxNode();
 
-            bool nodeChanged = false;
+            (SyntaxTriviaList trailingTrivia, bool changed, _, _) =
+                header.GetLastToken().ReformatBoundaryTrivia(
+                    body,
+                    options,
+                    indentCount,
+                    newLineRequired,
+                    newLine,
+                    cancellationToken
+                );
 
-            // Ensuring open brace is on a new line
-            if (!body.OpenBraceToken.IsLeading(cancellationToken))
-            {
-                if (body.OpenBraceToken.HasLeadingTrivia)
-                {
-                    SyntaxTriviaList newLeadingTrivia =
-                        body.OpenBraceToken.LeadingTrivia.EnsureEndsWithEndOfLineTrivia(newLine, out bool changed);
-
-                    if (changed)
-                    {
-                        nodeChanged = true;
-                        node =
-                            node.WithBody(
-                                body.WithOpenBraceToken(
-                                    body.OpenBraceToken.WithLeadingTrivia(
-                                        newLeadingTrivia
-                                    )
-                                )
-                            );
-                    }
-                }
-                else
-                {
-                    (MethodDeclarationSyntax newNode, bool headerNodeChanged) = node.EnsureNewLineAfterHeader(newLine);
-                    if (headerNodeChanged)
-                    {
-                        nodeChanged = true;
-                        node = newNode;
-                    }
-                }
-            }
-
-            (BlockSyntax newBody, bool bodyChanged) =
-                (node.Body ?? throw new InvalidOperationException()).EnsureClosingBraceOnNewLine(newLine, cancellationToken);
-
-            if (bodyChanged)
-            {
-                node = node.WithBody(newBody);
-                nodeChanged = true;
-            }
-
-            return (node, nodeChanged);
+            return changed
+                ? (node.ReplaceNode(header, header.WithTrailingTrivia(trailingTrivia)), true)
+                : (node, false);
         }
 
         internal (MethodDeclarationSyntax Node, bool Changed) EnsureExpressionBodyArrowOnNewLine(
