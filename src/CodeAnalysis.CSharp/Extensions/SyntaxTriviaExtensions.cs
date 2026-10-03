@@ -403,7 +403,7 @@ internal static class SyntaxTriviaExtensions
                     int preLastTriviaIndex = newTrivia.Count - 2;
                     // Multiline comment followed by whitespaces, the nodeOrToken must be on a new line
                     if (preLastTriviaIndex >= 0
-                        && !newTrivia[preLastTriviaIndex].IsKind(SyntaxKind.EndOfLineTrivia))
+                        && !newTrivia[preLastTriviaIndex].IsEndOfLine())
                     {
                         newTrivia.Insert(newTrivia.Count - 1, newLine);
                         changesExist = true;
@@ -418,7 +418,7 @@ internal static class SyntaxTriviaExtensions
                 }
                 else
                 {
-                    if (!lastTrivia.IsKind(SyntaxKind.EndOfLineTrivia))
+                    if (!lastTrivia.IsEndOfLine())
                     {
                         newTrivia.Add(newLine);
                         changesExist = true;
@@ -517,6 +517,14 @@ internal static class SyntaxTriviaExtensions
 
         return changesExist ? string.Join(newLine.ToString(), lines) : null;
     }
+
+    /// <summary>
+    /// Before a following token, line documentation and directives include their terminating newline.
+    /// </summary>
+    private static bool IsEndOfLine(this SyntaxTrivia trivia) =>
+        trivia.IsKind(SyntaxKind.EndOfLineTrivia)
+        || trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+        || trivia.IsDirective;
 
     private static int CountIndentationLength(string line)
     {

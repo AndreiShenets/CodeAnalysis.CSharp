@@ -1448,6 +1448,112 @@ public class Tests
             """
         );
 
+    // ToDo: The Attribute formatting rules
+    [Test]
+    public Task No_diagnostic_for_multiline_attributes_before_inline_header_start() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                [System.Obsolete(/* attribute
+                   comment */ "Old API")] public void M() { }
+
+                [return: System.Runtime.InteropServices.MarshalAs(
+                    System.Runtime.InteropServices.UnmanagedType.I4)] int N() => 0;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_places_header_below_leading_multiline_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                /* exterior
+                   comment */ ↓public void O() { }↑
+
+                /* exterior
+                   comment */ ↓string P() => string.Empty;↑
+            }
+            """,
+            """
+            class C
+            {
+                /* exterior
+                   comment */
+                public void O() { }
+
+                /* exterior
+                   comment */
+                string P() => string.Empty;
+            }
+            """
+        );
+
+    [Test]
+    [Arguments("\n")]
+    [Arguments("\r\n")]
+    [Arguments("\r")]
+    [Arguments("\u0085")]
+    [Arguments("\u2028")]
+    [Arguments("\u2029")]
+    public Task No_diagnostic_for_documentation_with_line_endings(string lineEnding) =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                /// <summary>Does nothing.</summary>
+                void M() { }
+            }
+            """.ReplaceLineEndings(lineEnding)
+        );
+
+    [Test]
+    public Task Fix_reformats_method_leading_trivia_without_comments() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+             ↓public void M() { }↑
+
+                    ↓string N() => string.Empty;↑
+            }
+            """,
+            """
+            class C
+            {
+                public void M() { }
+
+                string N() => string.Empty;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_observes_multiline_header_literal_after_attributes() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓[System.Obsolete]
+                public string M(string value = @"first
+
+             last") =>value;↑
+            }
+            """,
+            """
+            class C
+            {
+                [System.Obsolete]
+                public string M(string value = @"first
+
+             last") =>
+                    value;
+            }
+            """
+        );
+
     // ToDo: attributes formatting rule
     [Test]
     public Task No_diagnostic_for_return_attribute_before_expression_body() =>

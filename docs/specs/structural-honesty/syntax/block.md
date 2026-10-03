@@ -16,7 +16,7 @@ Shared rules: [foundation](../foundation.md), [comments](../attachment-and-delim
 - Braces align with the method header's first token, regardless of header continuation or `where` indentation.
 - Preserve a statement's interior text when moving its start; do not shift all descendant lines. Its own kind supplies later internal formatting.
 - A comment-only body whose braces are on different lines is multiline. Multiline internal comments require the closing brace below the comment, but comment text and interior indentation remain unchanged.
-- A same-line trailing multiline comment after `}` can trigger method/body placement, but does not itself expand a compact empty body.
+- A same-line trailing multiline comment after `}` is excluded from multiline detection and does not itself move or expand a compact empty body. Its text still contributes to relevant full-line width.
 - Incorrect owned indentation, EOLs, structural gaps, or comment placement also trigger fixes. Whole-block noncanonicality is not a method-only diagnostic when this formatter is unavailable.
 
 ## Blank Lines, Comments, And Directives

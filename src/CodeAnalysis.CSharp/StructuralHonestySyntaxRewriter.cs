@@ -55,12 +55,34 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node)
     {
+        if (node.Body is null && node.ExpressionBody is null)
+        {
+            return base.VisitMethodDeclaration(node);
+        }
+
+        (SyntaxTriviaList leadingTrivia, bool leadingTriviaChanged) =
+            node.ReformatLeadingTrivia(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node),
+                _newLine,
+                _cancellationToken
+            );
+
+        if (leadingTriviaChanged)
+        {
+            MethodDeclarationSyntax newNode = node.WithLeadingTrivia(leadingTrivia);
+
+            _indentationWalker.UpdateKey(node, newNode);
+            node = newNode;
+            ChangesApplied = true;
+        }
+
         if (node.Body is not null)
         {
             BlockSyntax body = node.Body;
 
             bool multilineRequired =
-                node.HasMultilineFullSpan(_cancellationToken)
+                node.HasMultilineHeaderOrBody(_cancellationToken)
                 || body.HasChildrenOrComments(_cancellationToken)
                 // Body can be on a separate line, or closing `;` can be on the next line,
                 // so both body and node must be tested for max length
@@ -171,8 +193,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             bool expressionMoveRequired =
                 !leadingArrowToken
                 && (
-                    node.HasMultilineFullSpan(_cancellationToken)
-                    || expressionBody.HasMultilineFullSpan(_cancellationToken)
+                    node.HasMultilineHeaderOrBody(_cancellationToken)
                     || expressionBody.Expression.IsMaxLineLengthExceeded(_maxLineLength, _cancellationToken)
                 );
 

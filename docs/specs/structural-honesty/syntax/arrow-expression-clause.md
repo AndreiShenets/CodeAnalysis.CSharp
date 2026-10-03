@@ -16,7 +16,7 @@ Shared rules: [foundation](../foundation.md), [leading parts and comments](../at
 - An author may choose a trailing arrow with the expression below it, or a leading arrow with the expression beside it, except after an expanded constraint section. After an expanded section, a leading arrow is required, whether expansion is authored or introduced during formatting. Inline constraint sections retain both placements.
 - The expression continuation and a leading arrow use one level relative to the method header's **first** token, independent of header wrapping or `where` indentation.
 - A multiline header requires the expression below it. So does a multiline expression, included multiline comment, or applicable width trigger.
-- Observe comments between the arrow and the method semicolon and a same-line attached multiline comment after the semicolon. Exclude attributes, XML documentation, and exterior standalone comments as specified by the method.
+- Observe comments between the arrow and the method semicolon for multiline triggers. Exclude all trivia after the semicolon from multiline detection, including attached multiline comments; their text still contributes to relevant full-line width. Exclude attributes, XML documentation, and exterior standalone comments as specified by the method.
 - Incorrect owned indentation, EOLs, blank lines, spacing, and comment placement are independent triggers. A single-line comment is not a trigger merely because it is a comment.
 
 ## Canonical Shape
@@ -41,7 +41,7 @@ Same-line trailing comments remain with their preceding part; standalone comment
 | Before leading arrow on its line | Move comment to its own line before arrow | Same |
 | Standalone between arrow and expression | Keep order, indent at continuation level | Same; interior text unchanged |
 | Between expression and method semicolon | Method owns boundary; comment stays attached | Triggers expression move; method preserves comment/semicolon order |
-| Same-line after method semicolon | Method owns attachment; not a comment-kind trigger | Triggers expression move; stays after semicolon |
+| Same-line after method semicolon | Method owns attachment; not a comment-kind trigger | Not a multiline trigger; contributes to relevant full-line width and stays after semicolon |
 
 The leading-arrow relocation exceptions apply to the comment directly at that boundary. They must not move code across directives or reorder a sequence of comments. Cover mixed comment sequences with stable ownership and compilation-safe fixes.
 
@@ -57,7 +57,7 @@ Applies full global matrix: Yes. Always require accepted/no-diagnostic, diagnost
 - Arrow alone, with zero/one/multiple blank lines and whitespace-only lines; comment/directive barriers separately.
 - Multiline parameter/return-type children affect header classification but their interiors stay byte-for-byte unchanged.
 - Multiline invocation/lambda expressions: expression start moves, descendant indentation does not; literal/comment interiors remain unchanged.
-- Every comment-table row, adjacent comment sequences, trailing semicolon comments, and excluded exterior comments.
+- Every comment-table row, adjacent comment sequences, trailing semicolon comments excluded from multiline triggers but included in relevant full-line width, and excluded exterior comments.
 - Same-line comment before leading arrow, correct indentation and second-pass stability.
 - Relocated multiline comment interior remains unchanged.
 - Explicit LF/CRLF/CR, tab and custom-space indentation, equal-length wrong-style indentation, and full-line width boundaries.
@@ -285,8 +285,7 @@ class C
         string.Empty /* multi
     line */;
 
-    string N() =>
-        string.Empty; /* multi
+    string N() => string.Empty; /* multi
     line */
 }
 ```

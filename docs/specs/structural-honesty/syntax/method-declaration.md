@@ -70,7 +70,7 @@ Otherwise, one or two clauses may remain inline. Count whole `where` clauses, re
 
 A block starts below the header when the header is multiline, the block is multiline, it contains statements, relevant width is exceeded, or an included multiline comment triggers placement. The method may inspect these conditions and move the direct block child; it must not expand or reindent its interior.
 
-Compact empty `{ }` and `{}` bodies remain compact, whether inline or already on their own line. Moving one below the header does not expand it. A block already containing separate brace lines is not collapsed. A multiline trailing comment after a compact body can move the body without expanding its contents.
+Compact empty `{ }` and `{}` bodies remain compact, whether inline or already on their own line. Moving one below the header does not expand it. A block already containing separate brace lines is not collapsed. A multiline trailing comment after a compact body does not itself require moving the body; its text still contributes to relevant full-line width.
 
 Remove blank lines between header and body while preserving boundary comments/directives. Interior brace/statement gaps belong to the block, not the method.
 
@@ -104,9 +104,12 @@ The configured threshold is ordinary configuration, not a special test mode. Equ
 
 ## Trivia And Trigger Perimeter
 
+For multiline detection, observe the method from the first header token through its terminating `}` or `;`, excluding all trailing trivia. A trailing comment's own line breaks do not make the method multiline. Line length is evaluated separately over the relevant full source lines, including trailing comment text.
+
 | Region / boundary | Rule |
 | --- | --- |
-| Attributes, documentation, standalone comments before the first header token | Preserve; excluded from multiline-comment/body triggers |
+| Attributes, documentation, standalone comments before the first header token | Excluded from multiline-comment/body triggers; preserve attribute placement, documentation, and exterior gaps |
+| Leading comment before the first header token | Apply the [shared leading-comment placement rule](../attachment-and-delimiters.md#comment-ownership) at the header start; this boundary correction does not independently relocate the body |
 | Exterior gaps before/after the declaration and before the next member | Preserve; containing construct owns them |
 | Inside header child syntax | Observe physical multiline shape; do not rewrite interiors |
 | Between direct header parts | Normalize owned spacing/indentation and remove blank lines; preserve permitted ordinary breaks and comments; join whitespace-only breaks between explicit-interface specifier and name |
@@ -115,7 +118,7 @@ The configured threshold is ordinary configuration, not a special test mode. Equ
 | Header end before block | Same-line comments stay with header; multiline comment places block below its final line |
 | Header end before arrow clause | Same-line comments stay with header; trailing multiline comment requires a leading arrow after it |
 | Comment inside block or expression | May be observed as a trigger; rewrite only through the owning child kind |
-| Same-line multiline comment after `}` or `;` | Included trigger; remains attached to that terminator |
+| Same-line multiline comment after `}` or `;` | Excluded from multiline triggers; contributes to relevant full-line width and remains attached to that terminator |
 | Standalone multiline comment after the method | Exterior trivia, not this method's trigger |
 | Expression / semicolon boundary | Method-owned, using the semicolon rules above |
 
@@ -145,7 +148,7 @@ Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to eve
 - Simple/generic/tuple/ref/ref-readonly return types and explicit-interface implementations: move only direct starts and preserve internal bytes.
 - Explicit-interface specifier/name attachment across authored breaks, blank lines, and whitespace-only lines; qualified-name continuation as a unit for width; stable unavoidable overlength; comment/directive barriers at the attachment boundary.
 - Method-only observation of multiline parameter lists and return types without interior correction; composed parameter-list formatting follows its own contract. Comments/literals do not authorize a bulk shift of parameter interiors.
-- Attribute and XML-doc exclusion, multiline comments inside attributes, leading/trailing exterior trivia, adjacent members, and included trailing terminator comments.
+- Attribute and XML-doc exclusion, multiline comments inside attributes, leading/trailing exterior trivia, adjacent members, and trailing terminator comments excluded from multiline triggers but included in relevant full-line width. Leading block comments sharing their final line with the first header token require a header-start break, for both block and expression bodies.
 - Compact empty, multiline empty, comment-only, and non-empty body attachment, separately from block-internal requirements.
 - Semicolon attachment with whitespace, same-line/standalone comments, line-comment barriers, directives, and leading-arrow layouts.
 - Required leading arrow after an expanded constraint section, correcting authored trailing arrows; cover authored, count-triggered, preceding-multiline-header, and width-triggered section expansion. Inline sections retain both placements. Keep first-header-token body indentation and existing comment/directive barriers.
@@ -154,6 +157,28 @@ Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to eve
 - Semicolon-only declarations and sibling kinds receive no method-owned changes; independently supported parameter-list boundaries are covered separately. Syntax must compile, even when formatting is irregular.
 
 ## Examples
+
+### Trailing comment does not make a compact method multiline
+
+Before:
+
+```csharp
+class C
+{
+    void M() { } /* first */ /* attached
+       comment */
+}
+```
+
+After (unchanged, no diagnostic when the relevant lines fit):
+
+```csharp
+class C
+{
+    void M() { } /* first */ /* attached
+       comment */
+}
+```
 
 ### Header spacing and blank lines
 

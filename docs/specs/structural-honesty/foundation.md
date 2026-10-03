@@ -129,6 +129,7 @@ In particular, multiline formatting does not introduce a line break after `await
 - Ordinary comments are preserved and reattached to the logical construct they belong to.
 - Documentation comments are preserved as-is internally.
 - Comments use the indentation of the block they attach to.
+- A leading comment precedes its following construct rather than sharing its final line with that construct's first token. Place the construct below the comment at its indentation baseline, preserving comment text and exterior gaps. This [shared comment-placement rule](attachment-and-delimiters.md#comment-ownership) is independent of multiline classification and applies at owned boundaries across supported syntax kinds.
 
 Shared comment placement rules:
 

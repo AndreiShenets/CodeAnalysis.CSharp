@@ -76,6 +76,7 @@ The following remain attached forms rather than detached bodies:
 
 - A comment before the first block entry attaches to the first entry, except opening-delimiter trailing comments retained by the owning syntax spec. In a parameter list, a same-line comment after `(` stays with `(` when the list expands.
 - A standalone comment between entries attaches to the following entry.
+- A leading comment precedes its following construct: when the comment's final line also contains that construct's first token, place the construct below the comment at its indentation baseline. This is a common comment-placement rule, independent of the construct's multiline classification. Preserve comment text and existing exterior gaps.
 - A same-line trailing comment remains attached to its owning token or preceding entry, including the last entry, and stays beside it during formatting, subject to explicit relocation exceptions in the owning syntax spec.
 - At owned boundaries, exactly one space precedes a same-line trailing comment, including after an opening delimiter. This spacing rule is shared across syntax kinds.
 - A standalone comment after the last entry attaches to the closing token.
@@ -85,6 +86,31 @@ The following remain attached forms rather than detached bodies:
 Comments and blank lines do not themselves introduce indentation levels. Preserve comment text, including all interior lines of multiline comments; changing whitespace before the first comment token is distinct from changing its contents. Apply the shared structural-gap rules around comments, with the explicit relocation exceptions in the owning syntax spec. Standalone comments inside a method-body block remain at statement indentation, including before its closing brace.
 
 ## Examples
+
+### Leading comment before a construct
+
+Before:
+
+```csharp
+class C
+{
+    /* exterior
+       comment */ public void M() { }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    /* exterior
+       comment */
+    public void M() { }
+}
+```
+
+### Attached leading part
 
 Before:
 

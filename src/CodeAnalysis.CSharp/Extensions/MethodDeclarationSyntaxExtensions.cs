@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -10,6 +11,18 @@ public static class MethodDeclarationSyntaxExtensions
 {
     extension(MethodDeclarationSyntax node)
     {
+        internal SyntaxToken GetFirstHeaderToken() =>
+            node.Modifiers.Count > 0
+                ? node.Modifiers[0]
+                : node.ReturnType.GetFirstToken();
+
+        internal bool HasMultilineHeaderOrBody(CancellationToken cancellationToken)
+        {
+            TextSpan span = TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.Span.End);
+
+            return span.IsMultiline(node.SyntaxTree, cancellationToken);
+        }
+
         public (MethodDeclarationSyntax Node, bool Changed) EnsureBodyOnNewLine(SyntaxTrivia newLine, CancellationToken cancellationToken)
         {
             BlockSyntax body = node.Body ?? throw new InvalidOperationException();

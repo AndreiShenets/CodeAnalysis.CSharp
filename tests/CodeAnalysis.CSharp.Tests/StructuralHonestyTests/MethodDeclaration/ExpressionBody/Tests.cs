@@ -2075,21 +2075,55 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_when_multiline_comment_after_semicolon_requires_expression_break() =>
+    public Task No_diagnostic_for_multiline_comment_after_semicolon() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                string M() => string.Empty; /* explanation
+             unchanged */
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_preserves_excluded_trivia_and_adjacent_members_when_moving_expression() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
-                ↓string M() => string.Empty;↑ /* explanation
-             unchanged */
+                /// <summary>Returns a multiline string.</summary>
+                ↓[System.Obsolete]
+
+                public string M() =>@"first
+
+             last";↑
+
+
+                /* exterior
+                   comment */
+                [System.Obsolete(/* attribute
+                   comment */ "Old API")]
+                string N() => string.Empty;
             }
             """,
             """
             class C
             {
-                string M() =>
-                    string.Empty; /* explanation
-             unchanged */
+                /// <summary>Returns a multiline string.</summary>
+                [System.Obsolete]
+
+                public string M() =>
+                    @"first
+
+             last";
+
+
+                /* exterior
+                   comment */
+                [System.Obsolete(/* attribute
+                   comment */ "Old API")]
+                string N() => string.Empty;
             }
             """
         );
@@ -2104,6 +2138,45 @@ public class Tests
             }
             """
         );
+
+    [Test]
+    public Task No_diagnostic_for_expression_with_attached_multiline_comment_and_adjacent_members() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                string M() => string.Empty; /* first */ /* attached
+             unchanged */
+
+                string N() => string.Empty; // trailing
+                /* exterior
+                   comment */
+                string O() => string.Empty;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_overlong_expression_with_attached_multiline_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(26)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓string M() =>string.Empty;↑ /* c
+                       comment */
+                }
+                """,
+                """
+                class C
+                {
+                    string M() =>
+                        string.Empty; /* c
+                       comment */
+                }
+                """
+            );
 
     [Test]
     public Task Fix_when_semicolon_has_separating_whitespace() =>
