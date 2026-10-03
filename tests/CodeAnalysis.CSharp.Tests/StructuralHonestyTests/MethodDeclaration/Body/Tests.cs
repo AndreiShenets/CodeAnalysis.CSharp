@@ -1506,6 +1506,50 @@ public class Tests
         );
 
     [Test]
+    public Task Fix_preserves_attribute_placement_and_adjacent_member_trivia_when_moving_body_for_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(21)
+            .VerifyAsync(
+                """
+                class C
+                {
+
+                    /// <summary>
+                    /// Does nothing.
+                    /// </summary>
+                    ↓[System.Obsolete]
+
+                    public void M() { }↑
+
+
+                    /// <summary>Another member.</summary>
+                    [System.Obsolete]
+                    void N() { }
+
+                }
+                """,
+                """
+                class C
+                {
+
+                    /// <summary>
+                    /// Does nothing.
+                    /// </summary>
+                    [System.Obsolete]
+
+                    public void M()
+                    { }
+
+
+                    /// <summary>Another member.</summary>
+                    [System.Obsolete]
+                    void N() { }
+
+                }
+                """
+            );
+
+    [Test]
     public Task Fix_overlong_body_with_attached_multiline_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(15)

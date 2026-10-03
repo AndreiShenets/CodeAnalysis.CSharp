@@ -48,13 +48,20 @@ internal static class SyntaxTriviaExtensions
 
         internal SyntaxTriviaList EnsureEndsWithEndOfLineTrivia(SyntaxTrivia newLine, out bool changed)
         {
+            changed = false;
+
+            while (triviaList.Count > 0 && triviaList[triviaList.Count - 1].IsKind(SyntaxKind.WhitespaceTrivia))
+            {
+                triviaList = triviaList.RemoveAt(triviaList.Count - 1);
+                changed = true;
+            }
+
             if (triviaList.Count > 0)
             {
                 SyntaxTrivia lastTrivia = triviaList[triviaList.Count - 1];
 
                 if (lastTrivia.IsKind(SyntaxKind.EndOfLineTrivia))
                 {
-                    changed = false;
                     return triviaList;
                 }
             }

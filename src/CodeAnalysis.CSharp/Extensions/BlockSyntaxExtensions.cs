@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -20,6 +21,14 @@ internal static class BlockSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
+            // Moving a compact empty body below its host must not expand its braces.
+            if (body.Statements.Count == 0
+                && body.OpenBraceToken.TrailingTrivia.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+                && body.CloseBraceToken.LeadingTrivia.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)))
+            {
+                return (body, false);
+            }
+
             if (body.CloseBraceToken.IsLeading(cancellationToken))
             {
                 return (body, false);
