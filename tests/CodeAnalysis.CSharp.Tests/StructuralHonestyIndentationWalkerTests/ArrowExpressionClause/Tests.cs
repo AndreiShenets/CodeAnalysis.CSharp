@@ -139,7 +139,7 @@ public class Tests
         3u,
         4u
     )]
-    public async Task GetIndentCount_for_separated_expression_uses_host_baseline_in_any_query_order(
+    public async Task GetIndentCount_for_separated_expression_nests_below_leading_arrow_in_any_query_order(
         string source,
         uint hostIndent,
         uint continuationIndent
@@ -150,12 +150,12 @@ public class Tests
         StructuralHonestyIndentationWalker expressionFirst = new(CancellationToken.None);
         StructuralHonestyIndentationWalker hostFirst = new(CancellationToken.None);
 
-        await Assert.That(expressionFirst.GetIndentCount(node.Expression)).IsEqualTo(continuationIndent);
+        await Assert.That(expressionFirst.GetIndentCount(node.Expression)).IsEqualTo(continuationIndent + 1);
         await Assert.That(expressionFirst.GetIndentCount(node)).IsEqualTo(continuationIndent);
         await Assert.That(expressionFirst.GetIndentCount(host)).IsEqualTo(hostIndent);
         await Assert.That(hostFirst.GetIndentCount(host)).IsEqualTo(hostIndent);
         await Assert.That(hostFirst.GetIndentCount(node)).IsEqualTo(continuationIndent);
-        await Assert.That(hostFirst.GetIndentCount(node.Expression)).IsEqualTo(continuationIndent);
-        await Assert.That(expressionFirst.GetIndentCount(node.Expression)).IsEqualTo(continuationIndent);
+        await Assert.That(hostFirst.GetIndentCount(node.Expression)).IsEqualTo(continuationIndent + 1);
+        await Assert.That(expressionFirst.GetIndentCount(node.Expression)).IsEqualTo(continuationIndent + 1);
     }
 }

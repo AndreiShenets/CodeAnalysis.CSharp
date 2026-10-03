@@ -79,6 +79,21 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             ChangesApplied = true;
         }
 
+        (MethodDeclarationSyntax normalizedHeader, bool headerChanged) =
+            node.ReformatHeader(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node),
+                _newLine,
+                _cancellationToken
+            );
+
+        if (headerChanged)
+        {
+            _indentationWalker.UpdateKey(node, normalizedHeader);
+            node = normalizedHeader;
+            ChangesApplied = true;
+        }
+
         if (node.Body is not null)
         {
             BlockSyntax body = node.Body;
@@ -89,7 +104,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
             node = ReformatBodyBoundary(node, multilineRequired);
 
-            // Width observes the composed spacing and indentation, not the original boundary.
+            // Width includes preserved inline spacing and the corrected structural indentation.
             if (!multilineRequired && node.IsMaxLineLengthExceeded(_maxLineLength, originalNode, _cancellationToken))
             {
                 node = ReformatBodyBoundary(node, newLineRequired: true);
@@ -103,11 +118,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             SyntaxNode lastHeaderSyntaxNode = node.GetLastHeaderSyntaxNode();
 
             bool leadingArrowToken = expressionBody.ArrowToken.IsLeading(_cancellationToken);
+            bool expandedConstraintSection = node.HasExpandedConstraintSection(_cancellationToken);
 
             bool arrowMoveRequired =
                 !leadingArrowToken
                 && (
-                    (
+                    expandedConstraintSection
+                    || (
                         expressionBody.ArrowToken.HasLeadingTrivia
                         && expressionBody.ArrowToken.LeadingTrivia.Span.IsMultiline(
                             expressionBody.SyntaxTree,
@@ -136,11 +153,17 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     || expressionBody.Expression.IsMaxLineLengthExceeded(_maxLineLength, _cancellationToken)
                 );
 
-            // This expects to insert all missed new lines to match canonical representation for the case
+            // Establish line placement before resolving indentation in the replacement subtree.
             if (arrowMoveRequired)
             {
                 (MethodDeclarationSyntax newNode, bool changed) =
-                    node.EnsureExpressionBodyArrowOnNewLine(_newLine, _cancellationToken);
+                    node.ReformatExpressionBodyPlacement(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(node),
+                        newLineRequired: true,
+                        _newLine,
+                        _cancellationToken
+                    );
 
                 if (changed)
                 {
@@ -151,11 +174,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             }
             else if (expressionMoveRequired)
             {
-                (MethodDeclarationSyntax newNode, bool changed) =
-                    node.EnsureExpressionBodyExpressionOnNewLine(_newLine, _cancellationToken);
+                (ArrowExpressionClauseSyntax newBody, bool changed) =
+                    expressionBody.EnsureExpressionOnNewLine(_newLine, _cancellationToken);
 
                 if (changed)
                 {
+                    MethodDeclarationSyntax newNode = node.WithExpressionBody(newBody);
+
                     _indentationWalker.UpdateKey(node, newNode);
                     node = newNode;
                     ChangesApplied = true;
@@ -185,6 +210,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 node = newNode;
                 ChangesApplied = true;
             }
+
+            node = ReformatExpressionBodyBoundary(node, newLineRequired: leadingArrowToken);
         }
 
         return base.VisitMethodDeclaration(node);
@@ -222,6 +249,46 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         if (bodyChanged)
         {
             newNode = node.WithBody(newBody);
+            _indentationWalker.UpdateKey(node, newNode);
+            node = newNode;
+            ChangesApplied = true;
+        }
+
+        return node;
+    }
+
+    private MethodDeclarationSyntax ReformatExpressionBodyBoundary(MethodDeclarationSyntax node, bool newLineRequired)
+    {
+        (MethodDeclarationSyntax newNode, bool changed) =
+            node.ReformatExpressionBodyPlacement(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node),
+                newLineRequired,
+                _newLine,
+                _cancellationToken
+            );
+
+        if (changed)
+        {
+            _indentationWalker.UpdateKey(node, newNode);
+            node = newNode;
+            ChangesApplied = true;
+        }
+
+        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new InvalidOperationException();
+
+        (ArrowExpressionClauseSyntax newBody, bool bodyChanged) =
+            body.ReformatPlacement(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node) + 1,
+                newLineRequired,
+                _newLine,
+                _cancellationToken
+            );
+
+        if (bodyChanged)
+        {
+            newNode = node.WithExpressionBody(newBody);
             _indentationWalker.UpdateKey(node, newNode);
             node = newNode;
             ChangesApplied = true;

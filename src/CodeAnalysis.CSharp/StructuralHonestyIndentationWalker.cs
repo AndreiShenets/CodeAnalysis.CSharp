@@ -129,10 +129,6 @@ internal sealed class StructuralHonestyIndentationWalker
             )
                 => (parent, 0),
 
-            // A separated expression uses its host without counting the arrow again.
-            (ExpressionSyntax, ArrowExpressionClauseSyntax { Parent: { } host })
-                => (host, 1),
-
             (TypeParameterConstraintClauseSyntax, _)
                 => (parent, 1 + GetDeclarationNameContinuation(parent)),
 

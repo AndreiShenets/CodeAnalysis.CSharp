@@ -244,6 +244,7 @@ internal static class SyntaxTriviaExtensions
             string indentation = options.GetIndentation(indentCount);
             List<SyntaxTrivia> trailingResult = [];
             List<SyntaxTrivia> leadingResult = [];
+            List<(SyntaxTrivia Trivia, bool Leading)> horizontalWhitespace = [];
             bool leadingRegion = false;
             // A pending break and an already-emitted break are different: directives/disabled text
             // may include their own terminating EOL, which must not be duplicated.
@@ -262,6 +263,7 @@ internal static class SyntaxTriviaExtensions
 
                 if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
                 {
+                    horizontalWhitespace.Add((trivia, index >= trailingTrivia.Count));
                     continue;
                 }
 
@@ -296,9 +298,15 @@ internal static class SyntaxTriviaExtensions
                 }
                 else
                 {
-                    separatorResult.Add(SyntaxFactory.Space);
+                    // Inline whitespace keeps its exact bytes and ownership; only a broken boundary
+                    // replaces it with structural indentation. This also preserves absent spaces.
+                    foreach ((SyntaxTrivia whitespace, bool leading) in horizontalWhitespace)
+                    {
+                        (leading ? leadingResult : trailingResult).Add(whitespace);
+                    }
                 }
 
+                horizontalWhitespace.Clear();
                 triviaResult.Add(trivia);
                 leadingRegion |= index >= trailingTrivia.Count;
                 boundaryLineEnding = null;
@@ -333,7 +341,10 @@ internal static class SyntaxTriviaExtensions
             }
             else
             {
-                finalSeparatorResult.Add(SyntaxFactory.Space);
+                foreach ((SyntaxTrivia whitespace, bool leading) in horizontalWhitespace)
+                {
+                    (leading ? leadingResult : trailingResult).Add(whitespace);
+                }
             }
 
             SourceText sourceText = syntaxTree.GetText(cancellationToken);
@@ -431,15 +442,15 @@ internal static class SyntaxTriviaExtensions
 
             // Replacement whitespace cannot be compared by identity. Equal kind/length can still
             // hide tabs versus spaces or LF versus CR, so inspect only these whitespace characters.
-            // A horizontal separator is always a space, even when indentation uses tabs; retained
-            // EOLs use their source spans, while newly generated EOLs use the supplied lineEnding.
+            // Retained whitespace uses its source span; generated whitespace is indentation, and
+            // generated EOLs use the supplied lineEnding. Inline tabs are never indentation here.
             for (int character = 0; character < current.FullSpan.Length; character++)
             {
                 char expectedCharacter =
-                    expected.IsKind(SyntaxKind.WhitespaceTrivia)
-                        ? expected == SyntaxFactory.Space || indentStyle == IndentStyle.Space ? ' ' : '\t'
-                        : expected.SyntaxTree is not null
-                            ? sourceText[expected.FullSpan.Start + character]
+                    expected.SyntaxTree is not null
+                        ? sourceText[expected.FullSpan.Start + character]
+                        : expected.IsKind(SyntaxKind.WhitespaceTrivia)
+                            ? indentStyle == IndentStyle.Space ? ' ' : '\t'
                             : lineEnding[character];
 
                 if (sourceText[current.FullSpan.Start + character] != expectedCharacter)

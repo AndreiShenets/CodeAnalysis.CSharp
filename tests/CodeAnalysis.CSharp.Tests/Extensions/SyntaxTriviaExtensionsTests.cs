@@ -13,6 +13,93 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions;
 public sealed class SyntaxTriviaExtensionsTests
 {
     [Test]
+    [Arguments("")]
+    [Arguments("   ")]
+    [Arguments("\t  ")]
+    [Arguments("/* first */\t/* second */")]
+    [Arguments("   /* first */  /* second */\t ")]
+    public async Task ReformatBoundaryTrivia_preserves_inline_whitespace_and_ownership(string boundary)
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                $$"""
+                class C
+                {
+                    void M(){{boundary}}{ }
+                }
+                """
+            );
+
+        SyntaxToken previous = node.ParameterList.GetLastToken();
+        BlockSyntax following = node.Body!;
+        FormattingOptions options = new(120, IndentStyle.Tab, 4, "\r\n");
+
+        (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
+            previous.ReformatBoundaryTrivia(following, options, 1, false, SyntaxFactory.EndOfLine("\r\n"), CancellationToken.None);
+
+        await Assert.That(trailingChanged).IsFalse();
+        await Assert.That(leadingChanged).IsFalse();
+        await Assert.That(trailing.ToFullString()).IsEqualTo(previous.TrailingTrivia.ToFullString());
+        await Assert.That(leading.ToFullString()).IsEqualTo(following.GetLeadingTrivia().ToFullString());
+    }
+
+    [Test]
+    [Arguments("\n", false)]
+    [Arguments("\r\n", false)]
+    [Arguments("\r", false)]
+    [Arguments("\n", true)]
+    [Arguments("\r\n", true)]
+    [Arguments("\r", true)]
+    public async Task ReformatBoundaryTrivia_removes_gaps_without_joining_code(string lineEnding, bool useTabs)
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    void M()
+
+                	
+                { }
+                }
+                """.ReplaceLineEndings(lineEnding)
+            );
+
+        FormattingOptions options = new(120, useTabs ? IndentStyle.Tab : IndentStyle.Space, 2, null);
+
+        (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
+            node.ParameterList.GetLastToken()
+                .ReformatBoundaryTrivia(node.Body, options, 1, false, SyntaxFactory.EndOfLine(lineEnding), CancellationToken.None);
+
+        await Assert.That(trailingChanged || leadingChanged).IsTrue();
+        await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo(lineEnding + (useTabs ? "\t" : "  "));
+    }
+
+    [Test]
+    public async Task ReformatBoundaryTrivia_breaks_code_without_changing_inline_comment_spacing()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    public  /* first */	 static void M() { }
+                }
+                """
+            );
+
+        FormattingOptions options = new(120, IndentStyle.Space, 4, null);
+
+        (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
+            node.Modifiers[0].ReformatBoundaryTrivia(
+                node.Modifiers[1], options, 2, true, SyntaxFactory.EndOfLine("\n"), CancellationToken.None
+            );
+
+        await Assert.That(trailingChanged || leadingChanged).IsTrue();
+        await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo("  /* first */\n        ");
+    }
+
+    [Test]
     public async Task ReformatLeadingTrivia_returns_not_changed_when_no_leading_trivia()
     {
         ClassDeclarationSyntax node =

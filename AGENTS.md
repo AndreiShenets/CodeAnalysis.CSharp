@@ -17,6 +17,7 @@ How things are implemented is extremely important to me. That is why following o
 - Use libraries, packages and frameworks already in the solution. No new libraries unless explicit user permission. Ask for permission if needed.
 - When asking about or describing formatting behavior, show complete `Before` and `After` code blocks with real line breaks and indentation. Use inline `⏎` notation only for quick questions, never in specs.
 - Write multiline test fixtures as raw string literals (`"""`) with real line breaks and indentation, including literal tabs where needed. Use escaped strings when exact line-ending characters are the subject of the test.
+- Write `No_diagnostic_`/`No_diagnostics_`, `Fix_`, and `Diagnostic_` cases as separate, parameterless tests with complete literal fixtures. Do not use `[Arguments]` or other data-driven parameterization for these cases.
 
 ## Code formatting rules
 
@@ -65,4 +66,7 @@ Before implementing, refactoring, or reviewing analyzer/code-fix code or formatt
 
 ### Writing specs
 
-Specs are prescriptive contracts for desired behavior: scope, ownership, rules, examples, and required coverage. Keep them independent of implementation and delivery history. Put implementation guidance, source/test file paths, ticket references, defect history, and test-migration instructions in the implementation ticket. Record observed coverage gaps in the coverage audit and delivery status in the spec index.
+- Specs are prescriptive contracts. Every paragraph must define required behavior, clarify scope or ownership, or provide a necessary example or coverage obligation. Omit speculative rules, generic commentary, and redundant explanations.
+- State requirements directly: a reader must not need an ADR to discover expected behavior. Reference shared rules instead of duplicating them unless repetition is necessary to make the owning contract unambiguous.
+- Keep rationale and decision history in ADRs; ADR references belong in the spec index, not binding specs.
+- Put implementation guidance, source/test file paths, ticket references, defect history, and test-migration instructions in the implementation ticket. Record observed coverage gaps in the coverage audit and delivery status in the spec index.

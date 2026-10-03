@@ -1,8 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
@@ -22,6 +23,65 @@ internal static class MethodDeclarationSyntaxExtensions
             TextSpan span = TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.Span.End);
 
             return span.IsMultiline(node.SyntaxTree, cancellationToken);
+        }
+
+        internal bool HasExpandedConstraintSection(CancellationToken cancellationToken) =>
+            node.ConstraintClauses.Any(clause => clause.IsLeading(cancellationToken));
+
+        internal (MethodDeclarationSyntax Node, bool Changed) ReformatHeader(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            List<SyntaxNodeOrToken> components = [];
+            components.AddRange(node.Modifiers.Select(static modifier => modifier.AsSyntaxNodeOrToken()));
+            components.Add(node.ReturnType);
+
+            if (node.ExplicitInterfaceSpecifier is not null)
+            {
+                components.Add(node.ExplicitInterfaceSpecifier);
+            }
+
+            components.Add(node.Identifier);
+
+            if (node.TypeParameterList is not null)
+            {
+                components.Add(node.TypeParameterList);
+            }
+
+            components.Add(node.ParameterList);
+
+            (MethodDeclarationSyntax newNode, bool changed) =
+                ReformatHeaderBoundaries(node, components, options, indentCount + 1, newLine, cancellationToken);
+
+            node = newNode;
+
+            if (node.ConstraintClauses.Count == 0)
+            {
+                return (node, changed);
+            }
+
+            // Resolve section indentation after continuation/comment normalization establishes the
+            // name's line. Clause interiors and section-expansion decisions are not changed here.
+            SyntaxToken name = node.ExplicitInterfaceSpecifier?.GetFirstToken() ?? node.Identifier;
+            bool continuedName =
+                !node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(name.Span, node.SyntaxTree, cancellationToken);
+
+            components = [node.ParameterList, .. node.ConstraintClauses];
+
+            (newNode, bool constraintsChanged) =
+                ReformatHeaderBoundaries(
+                    node,
+                    components,
+                    options,
+                    indentCount + (continuedName ? 2u : 1u),
+                    newLine,
+                    cancellationToken
+                );
+
+            return (newNode, changed || constraintsChanged);
         }
 
         internal (MethodDeclarationSyntax Node, bool Changed) ReformatBodyPlacement(
@@ -50,40 +110,31 @@ internal static class MethodDeclarationSyntaxExtensions
                 : (node, false);
         }
 
-        internal (MethodDeclarationSyntax Node, bool Changed) EnsureExpressionBodyArrowOnNewLine(
+        internal (MethodDeclarationSyntax Node, bool Changed) ReformatExpressionBodyPlacement(
+            FormattingOptions options,
+            uint indentCount,
+            bool newLineRequired,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
-            ArrowExpressionClauseSyntax expressionBody = node.ExpressionBody ?? throw new InvalidOperationException();
-            SyntaxToken arrowToken = expressionBody.ArrowToken;
+            ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new InvalidOperationException();
+            SyntaxToken headerToken = node.GetLastHeaderSyntaxNode().GetLastToken();
 
-            bool changesApplied = false;
+            (SyntaxTriviaList trailingTrivia, bool changed, _, _) =
+                headerToken.ReformatBoundaryTrivia(
+                    body,
+                    options,
+                    indentCount + 1,
+                    newLineRequired,
+                    newLine,
+                    cancellationToken
+                );
 
-            if (!arrowToken.IsLeading(cancellationToken))
-            {
-                (MethodDeclarationSyntax newNode, bool headerNodeChanged) = node.EnsureNewLineAfterHeader(newLine);
-                if (headerNodeChanged)
-                {
-                    changesApplied = true;
-                    node = newNode;
-                }
-            }
-
-            return (node, changesApplied);
-        }
-
-        internal (MethodDeclarationSyntax Node, bool Changed) EnsureExpressionBodyExpressionOnNewLine(
-            SyntaxTrivia newLine,
-            CancellationToken cancellationToken
-        )
-        {
-            ArrowExpressionClauseSyntax expressionBody = node.ExpressionBody ?? throw new InvalidOperationException();
-
-            (ArrowExpressionClauseSyntax newExpressionBody, bool changed) =
-                expressionBody.EnsureExpressionOnNewLine(newLine, cancellationToken);
-
-            return changed ? (node.WithExpressionBody(newExpressionBody), true) : (node, false);
+            // The host changes only its header edge; the clause applies its own leading-trivia result.
+            return changed
+                ? (node.ReplaceToken(headerToken, headerToken.WithTrailingTrivia(trailingTrivia)), true)
+                : (node, false);
         }
 
         /// <summary>
@@ -102,59 +153,57 @@ internal static class MethodDeclarationSyntaxExtensions
 
             return node.ParameterList;
         }
+    }
 
-#pragma warning disable IDE0051 // False positive Not-Used 
-        private (MethodDeclarationSyntax NewNode, bool Changed) EnsureNewLineAfterHeader(SyntaxTrivia newLine)
-#pragma warning restore IDE0051
+    private static (MethodDeclarationSyntax Node, bool Changed) ReformatHeaderBoundaries(
+        MethodDeclarationSyntax node,
+        IReadOnlyList<SyntaxNodeOrToken> components,
+        FormattingOptions options,
+        uint indentCount,
+        SyntaxTrivia newLine,
+        CancellationToken cancellationToken
+    )
+    {
+        Dictionary<SyntaxToken, SyntaxToken> replacements = [];
+
+        for (int index = 1; index < components.Count; index++)
         {
-            bool nodeChanged = false;
+            SyntaxNodeOrToken previous = components[index - 1];
+            SyntaxNodeOrToken following = components[index];
+            SyntaxToken previousToken = previous.IsToken ? previous.AsToken() : previous.AsNode()!.GetLastToken();
+            SyntaxToken followingToken = following.IsToken ? following.AsToken() : following.AsNode()!.GetFirstToken();
 
-            TypeParameterConstraintClauseSyntax? lastConstraintClause = node.ConstraintClauses.LastOrDefault();
-            TypeParameterConstraintSyntax? lastConstraint = lastConstraintClause?.Constraints.LastOrDefault();
-            if (lastConstraintClause is not null && lastConstraint is not null)
+            (SyntaxTriviaList trailingTrivia, bool trailingChanged, SyntaxTriviaList leadingTrivia, bool leadingChanged) =
+                previousToken.ReformatBoundaryTrivia(
+                    following,
+                    options,
+                    indentCount,
+                    newLineRequired: false,
+                    newLine,
+                    cancellationToken
+                );
+
+            // All scans use original source positions; merge both edits when a modifier/name token
+            // participates in two boundaries. Only child-edge tokens are replaced, never interiors.
+            if (trailingChanged)
             {
-                SyntaxTriviaList newTrailingTrivia =
-                    lastConstraint
-                        .GetTrailingTrivia()
-                        .EnsureEndsWithEndOfLineTrivia(newLine, out bool changed);
+                SyntaxToken replacement =
+                    replacements.TryGetValue(previousToken, out SyntaxToken existing) ? existing : previousToken;
 
-                if (changed)
-                {
-                    nodeChanged = true;
-                    node =
-                        node.WithConstraintClauses(
-                            node.ConstraintClauses.Replace(
-                                lastConstraintClause,
-                                lastConstraintClause.WithConstraints(
-                                    lastConstraintClause.Constraints.Replace(
-                                        lastConstraint,
-                                        lastConstraint.WithTrailingTrivia(newTrailingTrivia)
-                                    )
-                                )
-                            )
-                        );
-                }
-            }
-            else
-            {
-                SyntaxTriviaList newTrailingTrivia =
-                    node.ParameterList
-                        .GetTrailingTrivia()
-                        .EnsureEndsWithEndOfLineTrivia(newLine, out bool changed);
-
-                if (changed)
-                {
-                    nodeChanged = true;
-                    node =
-                        node.WithParameterList(
-                            node.ParameterList.WithTrailingTrivia(
-                                newTrailingTrivia
-                            )
-                        );
-                }
+                replacements[previousToken] = replacement.WithTrailingTrivia(trailingTrivia);
             }
 
-            return (node, nodeChanged);
+            if (leadingChanged)
+            {
+                SyntaxToken replacement =
+                    replacements.TryGetValue(followingToken, out SyntaxToken existing) ? existing : followingToken;
+
+                replacements[followingToken] = replacement.WithLeadingTrivia(leadingTrivia);
+            }
         }
+
+        return replacements.Count > 0
+            ? (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true)
+            : (node, false);
     }
 }

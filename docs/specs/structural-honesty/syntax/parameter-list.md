@@ -9,9 +9,9 @@ This includes methods (including semicolon-only declarations), constructors, des
 | Component / boundary | Ownership |
 | --- | --- |
 | Placement of `(` relative to preceding code | Parent-owned; the list preserves that placement |
-| After `(` and before the first parameter | List-owned spacing, breaks, and comment placement |
+| After `(` and before the first parameter | List-owned breaks and comment placement; inline spacing preserved |
 | Each parameter | List-owned start placement; parameter interiors delegated |
-| Parameter / comma and comma / next parameter | List-owned spacing, attachment, breaks, and boundary trivia |
+| Parameter / comma and comma / next parameter | List-owned indentation, breaks, and boundary trivia; inline spacing and authored comma separation preserved |
 | Before `)` and the position of `)` | List-owned |
 | Following code and exterior trivia after `)` | Parent-owned |
 
@@ -32,29 +32,23 @@ A nonempty list expands when:
 
 Physical line breaks inside parameters, comments, or literals count toward the second condition. The presence of a comment alone introduces no additional expansion trigger. Parameter count and multiline content elsewhere in the parent are not independent list-expansion triggers.
 
-Short single-line nonempty lists remain single-line. A short authored multiline nonempty list retains its multiline shape and takes the canonical layout. Incorrect owned spacing, indentation, structural gaps, and line endings are corrected without inventing an additional expansion condition.
+Short single-line nonempty lists remain single-line. A short authored multiline nonempty list retains its multiline shape and takes the canonical layout. Incorrect owned indentation, structural gaps, and line endings are corrected without inventing an additional expansion condition. Inline spacing alone never triggers a list-owned diagnostic.
 
 Measure relevant whole source lines using the shared line-length convention, including prefixes, suffixes, comments, and normalized indentation. Equality fits. Each tab contributes `indent_size`; other characters count in UTF-16 code units.
 
 ### Empty lists
 
-An empty list with only whitespace between its parentheses is always `()`. Collapse authored multiline and blank-line forms as well. Width does not expand a whitespace-only empty list.
+An empty list retains its authored single-line or multiline shape. Preserve whitespace inside a single-line empty list. In a multiline empty list, align `)` with the opening-parenthesis line's indentation baseline and remove structural blank lines without joining the parentheses. Width alone does not expand an empty list.
 
-A parameterless list containing a comment is not subject to that collapse: preserve its single-line or multiline shape while normalizing owned boundaries. Directives and disabled text likewise must not be discarded or crossed to produce `()`.
+A parameterless list containing a comment likewise preserves its single-line or multiline shape while correcting owned indentation and structural gaps. Preserve directives and disabled text.
 
 ## Canonical Boundaries
 
-### Single-line spacing
+### Single-line spacing preservation
 
-At comment-free boundaries:
+Preserve horizontal whitespace at boundaries remaining on the same line: after `(`, before `)`, around commas, and around inline comments. No space-count rule applies, including before a trailing comment or punctuation. When expansion introduces a break, replace the broken boundary's whitespace with the required EOL and indentation, leaving no trailing whitespace on the broken line.
 
-- No space after `(` or before `)`.
-- No space before a comma.
-- One space after a comma before the next parameter.
-
-Same-line trailing comments use the [shared one-space prefix](../foundation.md#indentation-and-whitespace), including comments trailing `(`. Preserve comment contents and ordering. A separating space remains between an inline block comment and a following parameter; no optional space is inserted between a comment and a following comma or closing parenthesis.
-
-Parameter interiors remain unchanged: for example, spacing between a parameter's type and name is not list-owned.
+Parameter interiors remain unchanged, including spacing between a parameter's type and name.
 
 ### Expanded shape
 
@@ -66,18 +60,18 @@ Parameter interiors remain unchanged: for example, spacing between a parameter's
 - Preserve line breaks and blank lines inside parameter interiors, comments, literals, and disabled text.
 - Remove trailing whitespace on lines broken by the formatter; normalize owned line endings according to configuration.
 
-### Commas and barriers
+### Comma line placement and barriers
 
-Attach a detached comma to the preceding parameter when only whitespace intervenes, removing the intervening breaks and spaces. A same-line block comment before a comma remains before it; normalize surrounding whitespace without moving the comma across that comment.
+Preserve whether a comma shares a line with the preceding parameter or starts on a later line. A standalone comma uses parameter indentation, including at whitespace-only boundaries. Preserve same-line horizontal whitespace around the comma and any inline block comment.
 
-Do not join across a line comment, standalone comment, or directive. Preserve code/comment order. A necessarily standalone comma uses parameter indentation; the next parameter still starts on its own line in an expanded list. Preserve all code tokens and their order.
+Do not join code lines, with or without a line comment, standalone comment, or directive. Preserve code/comment order. The next parameter still starts on its own line in an expanded list, including after a standalone comma. Preserve all code tokens and their order.
 
 ## Comments And Directives
 
 | Position | Placement |
 | --- | --- |
-| Same-line trailing comment after `(` | Stays with `(`, preceded by one space; does not move with the first parameter |
-| Same-line trailing comment on a parameter or comma | Stays with its owning token/entry, preceded by one space |
+| Same-line trailing comment after `(` | Stays with `(` with its authored spacing; does not move with the first parameter |
+| Same-line trailing comment on a parameter or comma | Stays with its owning token/entry with its authored spacing |
 | Standalone comment before the first parameter | Accompanies the first parameter at parameter indentation |
 | Standalone comment between parameters | Accompanies the following parameter at parameter indentation |
 | Standalone comment after the last parameter and before `)` | Own line immediately before `)`, aligned with `)` |
@@ -115,14 +109,14 @@ Applies full global matrix: Yes. Always require canonical/no-diagnostic, diagnos
 
 ### Required coverage
 
-- Every owned boundary: absent/excess spaces, authored breaks, zero/one/multiple blank lines, and whitespace-only lines.
+- Every owned boundary: absent/excess spaces and tabs preserved inline without diagnostics for spacing alone; authored breaks, zero/one/multiple blank lines, and whitespace-only lines corrected without joining code.
 - The same internal rules across all hosts, including independently formatted lists under parents whose own layout is unsupported.
 - Opening parenthesis attached to preceding code, on a continuation containing other header tokens, and first on its own line; parameter and closing-parenthesis indentation follows its actual line baseline.
 - Zero, one, and multiple parameters; short single-line and authored multiline lists; partial chopping normalized to one parameter per line; no count-only expansion.
-- Whitespace-only empty-list collapse, including authored multiline forms; comment-containing and directive-containing parameterless lists preserved appropriately.
+- Empty-list single-line spacing and authored multiline forms preserved; structural gaps removed without joining parentheses; comment-containing and directive-containing parameterless lists preserved appropriately.
 - No inter-parameter grouping blank lines; structural gaps around comments removed without editing their interiors.
-- Whitespace-only detached comma attachment; inline block comments before commas; line-comment, standalone-comment, and directive barriers requiring standalone commas.
-- Every comment-table position, mixed comment sequences, opener-attached comments, exact one-space trailing-comment prefixes, and closing-comment indentation.
+- Standalone commas retain their line placement at whitespace-only and comment/directive boundaries; inline block comments and surrounding whitespace preserved.
+- Every comment-table position, mixed comment sequences, opener-attached comments, authored trailing-comment spacing, and closing-comment indentation.
 - Exact preservation of parameter interiors, including attributes, modifiers, types, defaults, multiline literals, comments, and their internal indentation and blank lines.
 - Physical multiline triggers inside parameter interiors; comments alone and multiline parent content alone do not trigger list expansion.
 - Width below/equal/above the limit; full-line prefixes/suffixes, tabs, custom indentation, parent width requests, and unavoidable overlength with a stable second pass.
@@ -132,7 +126,7 @@ Applies full global matrix: Yes. Always require canonical/no-diagnostic, diagnos
 
 ## Examples
 
-### Single-line spacing and trailing comments
+### Single-line spacing and trailing comments are preserved
 
 Before:
 
@@ -143,16 +137,16 @@ class C
 }
 ```
 
-After:
+After (unchanged, no diagnostic):
 
 ```csharp
 class C
 {
-    void M( /* first */ int    first /* note */, int second) { }
+    void M(  /* first */  int    first  /* note */  ,  int second  ) { }
 }
 ```
 
-### Expanded list, structural gaps, and comma attachment
+### Expanded list, structural gaps, and standalone comma preservation
 
 Before:
 
@@ -177,7 +171,8 @@ After:
 class C
 {
     void M(
-        int first,
+        int first
+        ,
         int second,
         int third
     )
@@ -203,7 +198,7 @@ After:
 ```csharp
 class C
 {
-    void M( /* first parameter */
+    void M(/* first parameter */
         int first,
         int second
     )
@@ -271,7 +266,7 @@ class C
 }
 ```
 
-### Whitespace-only empty list collapses
+### Multiline empty list retains a code-line boundary
 
 Before:
 
@@ -290,7 +285,8 @@ After:
 ```csharp
 class C
 {
-    void M()
+    void M(
+    )
     { }
 }
 ```

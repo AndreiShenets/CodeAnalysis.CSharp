@@ -11,14 +11,14 @@ A placement of code that satisfies the formatting rules. Author choices include 
 _Avoid_: Unique canonical layout
 
 **Canonical shape**:
-The structural arrangement required when a layout block is multiline. Its indentation and boundary rules are deterministic while explicitly accepted choices, such as leading-part placement and preserved entry grouping, remain variable.
+The structural arrangement required when a layout block is multiline. Its indentation and line-placement rules are deterministic while explicitly accepted choices, such as leading-part placement and preserved entry grouping, remain variable.
 _Avoid_: Canonical layout, canonical style (when referring to the whole line or to the decision to expand)
 
 **Trigger**:
 A condition that requires a layout block to take its canonical shape: exceeding the line length, containing a multiline part, meeting a family-specific expansion condition such as the chain expansion threshold, or violating indentation, line-ending, or comment-placement rules.
 
 **Author-selected line break**:
-A line break introduced by the author as a layout choice. A break before an assigned expression can remain even when the expression would fit inline, provided the resulting layout satisfies the formatting rules.
+A separation of code components onto different physical source lines, introduced by the author as a layout choice. It is distinct from a structural blank line or an incorrect continuation indentation.
 
 **Short line**:
 A source line whose length does not exceed the configured maximum line length.

@@ -7,6 +7,39 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodD
 public class Tests
 {
     [Test]
+    public Task No_diagnostic_for_authored_break_after_explicit_interface_specifier() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C : System.IDisposable
+            {
+                void System.IDisposable.
+                    Dispose()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_indentation_preserves_inline_header_and_comment_spacing() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public   /* access */	static
+            void   M  <T> /* types */  ()  {  }↑
+            }
+            """,
+            """
+            class C
+            {
+                public   /* access */	static
+                    void   M  <T> /* types */  ()
+                {  }
+            }
+            """
+        );
+
+    [Test]
     public Task No_diagnostic_for_header_without_modifiers() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -46,193 +79,6 @@ public class Tests
                     static void M<T>()
                         where T : class
                 { }
-            }
-            """
-        );
-
-    [Test]
-    public Task Fix_when_modifiers_have_excess_spacing() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                ↓public   static void M() { }↑
-            }
-            """,
-            """
-            class C
-            {
-                public static void M() { }
-            }
-            """
-        );
-
-    [Test]
-    public Task Fix_when_return_type_has_excess_preceding_spacing() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                ↓public static   void M() { }↑
-            }
-            """,
-            """
-            class C
-            {
-                public static void M() { }
-            }
-            """
-        );
-
-    [Test]
-    public Task Fix_when_name_has_excess_preceding_spacing() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                ↓void   M() { }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M() { }
-            }
-            """
-        );
-
-    [Test]
-    public Task Fix_when_explicit_interface_specifier_has_excess_preceding_spacing() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C : System.IDisposable
-            {
-                ↓void   System.IDisposable.Dispose() { }↑
-            }
-            """,
-            """
-            class C : System.IDisposable
-            {
-                void System.IDisposable.Dispose() { }
-            }
-            """
-        );
-
-    [Test]
-    public Task Fix_when_explicit_interface_specifier_and_name_are_not_tightly_attached() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C : System.IDisposable
-            {
-                ↓void System.IDisposable.  Dispose() { }↑
-            }
-            """,
-            """
-            class C : System.IDisposable
-            {
-                void System.IDisposable.Dispose() { }
-            }
-            """
-        );
-
-    [Test]
-    public Task Fix_when_type_parameter_list_is_not_tightly_attached() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                ↓void M  <T>() { }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M<T>() { }
-            }
-            """
-        );
-
-    [Test]
-    public Task Fix_when_nongeneric_parameter_list_is_not_tightly_attached() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                ↓void M  () { }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M() { }
-            }
-            """
-        );
-
-    [Test]
-    public Task Fix_when_generic_parameter_list_is_not_tightly_attached() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                ↓void M<T>  (T value) { }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M<T>(T value) { }
-            }
-            """
-        );
-
-    [Test]
-    public Task Fix_when_first_constraint_has_no_preceding_space() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                ↓void M<T>()where T : class { }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M<T>() where T : class { }
-            }
-            """
-        );
-
-    [Test]
-    public Task Fix_when_sibling_constraints_have_excess_spacing() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                ↓void M<T, U>()   where T : class   where U : class { }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M<T, U>() where T : class where U : class { }
-            }
-            """
-        );
-
-    [Test]
-    public Task Fix_when_header_boundaries_contain_tabs() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                ↓public	static	void	M	<T>	()	where T : class { }↑
-            }
-            """,
-            """
-            class C
-            {
-                public static void M<T>() where T : class { }
             }
             """
         );
@@ -322,7 +168,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_joins_explicit_interface_specifier_and_method_name_across_authored_break() =>
+    public Task Fix_indents_explicit_interface_method_name_without_joining_authored_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C : System.IDisposable
@@ -335,7 +181,8 @@ public class Tests
             """
             class C : System.IDisposable
             {
-                void System.IDisposable.Dispose()
+                void System.IDisposable.
+                    Dispose()
                 { }
             }
             """
@@ -946,7 +793,8 @@ public class Tests
             class C : System.IDisposable
             {
                 void
-                    System.IDisposable.Dispose
+                    System.IDisposable.
+                    Dispose
                     ()
                 { }
             }
@@ -959,7 +807,7 @@ public class Tests
             """
             class C
             {
-                public /* access */ static /* lifetime */ void /* result */ M/* name */<T>/* list */()
+                public /* access */ static /* lifetime */ void /* result */ M /* name */ <T> /* list */ ()
                     where T : class
                 { }
             }
@@ -1097,17 +945,6 @@ public class Tests
         );
 
     [Test]
-    public Task No_diagnostic_for_delegated_header_interior_spacing() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                System . Collections . Generic . List < int > M<T,  U>( int first ,  int second ) where T:class,new() => null;
-            }
-            """
-        );
-
-    [Test]
     public Task Fix_preserves_generic_return_type_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -1200,29 +1037,6 @@ public class Tests
                     ref
              readonly  int M() =>
                     ref value;
-            }
-            """
-        );
-
-    // ToDo: Nullability sign placement rule
-    // ToDo: Array brackets placement rule
-    [Test]
-    public Task Fix_preserves_array_nullable_and_alias_qualified_return_types() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            using Number = System.Int32;
-            class C
-            {
-                ↓Number ? [ ]  M() => null;↑
-                ↓global::System.Int32  N() => 0;↑
-            }
-            """,
-            """
-            using Number = System.Int32;
-            class C
-            {
-                Number ? [ ] M() => null;
-                global::System.Int32 N() => 0;
             }
             """
         );
@@ -1392,47 +1206,6 @@ public class Tests
 
                 /* exterior
                    comment */
-            }
-            """
-        );
-
-    [Test]
-    public Task Fix_preserves_attribute_placement_and_adjacent_member_trivia() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-
-                /// <summary>
-                /// Does nothing.
-                /// </summary>
-                ↓[System.Obsolete]
-
-                public   void M() { }↑
-
-
-                /// <summary>Another member.</summary>
-                [System.Obsolete]
-                void N() { }
-
-            }
-            """,
-            """
-            class C
-            {
-
-                /// <summary>
-                /// Does nothing.
-                /// </summary>
-                [System.Obsolete]
-
-                public void M() { }
-
-
-                /// <summary>Another member.</summary>
-                [System.Obsolete]
-                void N() { }
-
             }
             """
         );
@@ -1747,43 +1520,6 @@ public class Tests
                 static   int M ( ) =>0;
                 """
             );
-
-    // ToDo: rule for the partial declaration head
-    [Test]
-    public Task Fix_supports_partial_implementation_but_preserves_declaration() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            partial class C
-            {
-                partial   void M ( ) ;
-                ↓partial   void M ( ) { }↑
-            }
-            """,
-            """
-            partial class C
-            {
-                partial   void M ( ) ;
-                partial void M( ) { }
-            }
-            """
-        );
-
-    [Test]
-    public Task Fix_supports_interface_method_with_body() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            interface I
-            {
-                ↓void   M() { }↑
-            }
-            """,
-            """
-            interface I
-            {
-                void M() { }
-            }
-            """
-        );
 
     [Test]
     public Task Fix_when_body_movement_alone_satisfies_width() =>
@@ -2122,7 +1858,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_spacing_before_deciding_whether_to_wrap() =>
+    public Task Fix_counts_preserved_inline_spacing_when_deciding_whether_to_wrap() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(16)
             .VerifyAsync(
@@ -2135,7 +1871,8 @@ public class Tests
                 """
                 class C
                 {
-                    void M() { }
+                    void    M()
+                    { }
                 }
                 """
             );
@@ -2475,7 +2212,8 @@ public class Tests
             class C : System.IDisposable
             {
                 void
-                    System.IDisposable.Dispose
+                    System.IDisposable.
+                    Dispose
                     ()
                 { }
             }
@@ -2650,7 +2388,7 @@ public class Tests
                 void
                     I <
              int
-            > .M<U>(U value)
+            > . M<U>(U value)
                 { }
             }
             """
@@ -2677,7 +2415,7 @@ public class Tests
             class AAttribute : System.Attribute { }
             class C
             {
-                void M<
+                void M  <
             [A] T,
 
               U
@@ -2803,4 +2541,72 @@ public class Tests
                 }
                 """
             );
+
+    [Test]
+    public Task Fix_preserves_single_line_comment_barrier_between_interface_specifier_and_name() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C : System.IDisposable
+            {
+                ↓void System.IDisposable.   // interface
+
+            Dispose() { }↑
+            }
+            """,
+            """
+            class C : System.IDisposable
+            {
+                void System.IDisposable.   // interface
+                    Dispose()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_preserves_block_comment_barrier_between_interface_specifier_and_name() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C : System.IDisposable
+            {
+                ↓void System.IDisposable. /* interface */
+
+            Dispose() { }↑
+            }
+            """,
+            """
+            class C : System.IDisposable
+            {
+                void System.IDisposable. /* interface */
+                    Dispose()
+                { }
+            }
+            """
+        );
+
+    [Test]
+    [Arguments("\n")]
+    [Arguments("\r\n")]
+    [Arguments("\r")]
+    public Task Fix_infers_header_line_endings_without_changing_delegated_interior(string lineEnding) =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public
+
+            ref
+             readonly int M() { throw new System.Exception(); }↑
+            }
+            """.ReplaceLineEndings(lineEnding),
+            """
+            class C
+            {
+                public
+                    ref
+             readonly int M()
+                { throw new System.Exception(); }
+            }
+            """.ReplaceLineEndings(lineEnding)
+        );
 }

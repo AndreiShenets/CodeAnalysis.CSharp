@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -10,6 +11,47 @@ internal static class ArrowExpressionClauseSyntaxExtensions
 {
     extension(ArrowExpressionClauseSyntax clause)
     {
+        private (ArrowExpressionClauseSyntax Node, bool Changed) JoinExpression(CancellationToken cancellationToken)
+        {
+            if (!clause.Expression.IsLeading(cancellationToken)
+                || !clause.ArrowToken.TrailingTrivia.Concat(clause.Expression.GetLeadingTrivia())
+                    .All(static trivia => trivia.Kind() is SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia))
+            {
+                return (clause, false);
+            }
+
+            // Only a newly joined boundary gets one space. Comments/directives block joining,
+            // and an already-inline boundary retains its authored horizontal whitespace.
+            return (
+                clause.Update(
+                    clause.ArrowToken.WithTrailingTrivia(SyntaxFactory.Space),
+                    clause.Expression.WithoutLeadingTrivia()
+                ),
+                true
+            );
+        }
+
+        internal (ArrowExpressionClauseSyntax Node, bool Changed) ReformatPlacement(
+            FormattingOptions options,
+            uint continuationIndentCount,
+            bool newLineRequired,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            (_, _, SyntaxTriviaList leadingTrivia, bool changed) =
+                clause.ArrowToken.GetPreviousToken().ReformatBoundaryTrivia(
+                    clause,
+                    options,
+                    continuationIndentCount,
+                    newLineRequired,
+                    newLine,
+                    cancellationToken
+                );
+
+            return changed ? (clause.WithLeadingTrivia(leadingTrivia), true) : (clause, false);
+        }
+
         internal (ArrowExpressionClauseSyntax Node, bool Changed) EnsureExpressionOnNewLine(
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
@@ -46,86 +88,63 @@ internal static class ArrowExpressionClauseSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            bool changed = false;
+            SyntaxTriviaList arrowTrivia = clause.ArrowToken.TrailingTrivia;
+            SyntaxTrivia[] inlineTrivia =
+                arrowTrivia.TakeWhile(static trivia => !trivia.IsKind(SyntaxKind.EndOfLineTrivia)).ToArray();
+
+            bool relocateComment =
+                leadingArrowToken
+                && inlineTrivia.All(static trivia => trivia.Kind() is SyntaxKind.WhitespaceTrivia or SyntaxKind.MultiLineCommentTrivia)
+                && inlineTrivia.Any(trivia =>
+                    trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
+                    && trivia.FullSpan.IsMultiline(clause.SyntaxTree, cancellationToken));
+
+            if (relocateComment)
+            {
+                // Only inline multiline comments move before a leading arrow. Standalone comments,
+                // line comments and directives keep their order after it and prevent joining.
+                SyntaxTriviaList comments = SyntaxFactory.TriviaList(inlineTrivia);
+                SyntaxTriviaList remainingTrivia =
+                    SyntaxFactory.TriviaList(newLine).AddRange(arrowTrivia.Skip(inlineTrivia.Length));
+
+                clause =
+                    clause.WithArrowToken(
+                        clause.ArrowToken
+                            .WithLeadingTrivia(clause.ArrowToken.LeadingTrivia.ConcatTrivia(comments, newLine))
+                            .WithTrailingTrivia(remainingTrivia)
+                    );
+            }
+
+            bool expressionJoined = false;
 
             if (leadingArrowToken)
             {
-                if (clause.ArrowToken.HasTrailingTrivia)
-                {
-                    SyntaxTriviaList arrowTrailingTrivia = clause.ArrowToken.TrailingTrivia;
-
-                    if (arrowTrailingTrivia.Count > 1
-                        || !arrowTrailingTrivia[0].IsKind(SyntaxKind.WhitespaceTrivia)
-                        || arrowTrailingTrivia[0].ToFullString() != " ")
-                    {
-                        clause =
-                            clause.WithArrowToken(
-                                clause.ArrowToken
-                                    .WithLeadingTrivia(
-                                        SyntaxFactory.TriviaList(
-                                            clause.ArrowToken.LeadingTrivia.ConcatTrivia(arrowTrailingTrivia, newLine)
-                                        )
-                                    )
-                                    .WithTrailingTrivia(SyntaxFactory.TriviaList(SyntaxFactory.Whitespace(" ")))
-                            );
-
-                        changed = true;
-                    }
-                }
-                else
-                {
-                    clause =
-                        clause.WithArrowToken(
-                            clause.ArrowToken.WithTrailingTrivia(SyntaxFactory.TriviaList(SyntaxFactory.Whitespace(" ")))
-                        );
-
-                    changed = true;
-                }
-
-                if (clause.Expression.HasLeadingTrivia)
-                {
-                    SyntaxTriviaList expressionLeadingTrivia = clause.Expression.GetLeadingTrivia();
-
-                    if (expressionLeadingTrivia.Count > 1
-                        || !expressionLeadingTrivia[0].IsKind(SyntaxKind.WhitespaceTrivia)
-                        || expressionLeadingTrivia[0].ToFullString() != " ")
-                    {
-                        clause =
-                            clause.Update(
-                                clause.ArrowToken.WithLeadingTrivia(
-                                    SyntaxFactory.TriviaList(
-                                        clause.ArrowToken.LeadingTrivia.ConcatTrivia(expressionLeadingTrivia, newLine)
-                                    )
-                                ),
-                                clause.Expression.WithoutLeadingTrivia()
-                            );
-
-                        changed = true;
-                    }
-                }
-
-                (SyntaxTriviaList leadingTrivia, bool triviaChanged) =
-                    clause.ArrowToken.ReformatLeadingTrivia(options, continuationIndentCount, newLine, cancellationToken);
-
-                if (triviaChanged)
-                {
-                    clause = clause.WithArrowToken(clause.ArrowToken.WithLeadingTrivia(leadingTrivia));
-                    changed = true;
-                }
+                (clause, expressionJoined) = clause.JoinExpression(cancellationToken);
             }
-            else if (clause.Expression.IsLeading(cancellationToken))
+
+            (SyntaxTriviaList trailingTrivia, bool trailingChanged, SyntaxTriviaList leadingTrivia, bool leadingChanged) =
+                clause.ArrowToken.ReformatBoundaryTrivia(
+                    clause.Expression,
+                    options,
+                    // A barrier keeps a separated expression nested below a leading arrow.
+                    // Inline whitespace is unaffected by this indentation.
+                    continuationIndentCount + (leadingArrowToken ? 1u : 0u),
+                    newLineRequired: false,
+                    newLine,
+                    cancellationToken
+                );
+
+            if (trailingChanged)
             {
-                (SyntaxTriviaList leadingTrivia, bool triviaChanged) =
-                    clause.Expression.ReformatLeadingTrivia(options, continuationIndentCount, newLine, cancellationToken);
-
-                if (triviaChanged)
-                {
-                    clause = clause.WithExpression(clause.Expression.WithLeadingTrivia(leadingTrivia));
-                    changed = true;
-                }
+                clause = clause.WithArrowToken(clause.ArrowToken.WithTrailingTrivia(trailingTrivia));
             }
 
-            return (clause, changed);
+            if (leadingChanged)
+            {
+                clause = clause.WithExpression(clause.Expression.WithLeadingTrivia(leadingTrivia));
+            }
+
+            return (clause, relocateComment || expressionJoined || trailingChanged || leadingChanged);
         }
     }
 }

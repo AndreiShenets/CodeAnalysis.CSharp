@@ -36,6 +36,8 @@ If an attached block belongs to an identifier, that block stays part of that ide
 
 Leading parts stay attached to the expression they introduce and do not become independent bodies.
 
+Preserve authored line breaks between a leading part and its expression unless the owning syntax spec requires joining. The [method arrow-clause contract](syntax/arrow-expression-clause.md#canonical-shape) joins a separated expression to a leading `=>` when only whitespace remains between them. The owning syntax spec defines the indentation of an expression that remains separately placed.
+
 Examples:
 
 - `=` when it leads a declaration or assignment value on the next line
@@ -51,7 +53,7 @@ Examples:
 
 `await`, `return`, and `yield return` participate in the beginning of the following layout block. Multiline formatting does not introduce a line break after them or a separate indentation level for the expression they precede. This also applies when combined as `return await`.
 
-`=` and `=>` may either end the host line or begin the continuation line where the owning syntax spec accepts both placements; see [leading-part placement](../../../CONTEXT.md) and the clarification in [ADR 0001](../../adr/0001-accepted-layouts-with-canonical-shapes.md). Syntax specs state required placements and which placement the formatter uses when it introduces the break itself. After an expanded method constraint section, `=>` must begin the body continuation line.
+`=` and `=>` may either end the host line or begin the continuation line where the owning syntax spec accepts both [leading-part placements](../../../CONTEXT.md). Preserve the authored placement unless the owning syntax spec requires a different one. Syntax specs state required placements and which placement the formatter uses when it introduces the break itself. After an expanded method constraint section, `=>` must begin the body continuation line.
 
 ## Attached-Block Rules
 
@@ -59,8 +61,8 @@ Examples:
 - If a block is attached to an identifier or access expression, it remains part of that identifier or access expression.
 - Split identifier-plus-block forms still count as one attached construct.
 - In a method header, detached type-parameter and parameter lists use the same header-continuation level as other direct components; they do not add another header level. Their interiors belong to their own kinds. In a [parameter list](syntax/parameter-list.md), parameters indent one level beyond the leading indentation of the `(` line, and `)` returns to that baseline, including when `(` is detached. A closing delimiter does not create a new body baseline.
-- Empty blocks stay compact unless the standard trigger rule is met by internal comments or width.
-- Whitespace-only empty [parameter lists](syntax/parameter-list.md) always collapse to `()` and do not expand for width. Comment-containing parameterless lists retain their shape; directives and disabled text remain protected.
+- Already-compact empty blocks stay compact unless the owning kind requires expansion. Authored multiline empty blocks are not collapsed.
+- Empty [parameter lists](syntax/parameter-list.md) retain their authored single-line or multiline shape and do not expand for width alone. Structural gaps may be removed without joining parentheses; directives and disabled text remain protected.
 - Single-entry blocks expand when the single entry becomes multiline.
 
 ## Split Forms
@@ -78,7 +80,7 @@ The following remain attached forms rather than detached bodies:
 - A standalone comment between entries attaches to the following entry.
 - A leading comment precedes its following construct: when the comment's final line also contains that construct's first token, place the construct below the comment at its indentation baseline. This is a common comment-placement rule, independent of the construct's multiline classification. Preserve comment text and existing exterior gaps.
 - A same-line trailing comment remains attached to its owning token or preceding entry, including the last entry, and stays beside it during formatting, subject to explicit relocation exceptions in the owning syntax spec.
-- At owned boundaries, exactly one space precedes a same-line trailing comment, including after an opening delimiter. This spacing rule is shared across syntax kinds.
+- At owned boundaries, preserve the horizontal whitespace before a same-line trailing comment, including after an opening delimiter. Spacing alone does not trigger a fix.
 - A standalone comment after the last entry attaches to the closing token.
 - A comment reattached to the closing token is placed on its own line immediately before the closing delimiter.
 - Comments use the indentation of the block they attach to.

@@ -349,7 +349,7 @@ public class Tests
             """
             class C
             {
-                private static void M<T>(T param1, T param2) /*multi
+                private static void M<T>(T param1, T param2)/*multi
                 line*/
                 { }
 
@@ -373,7 +373,7 @@ public class Tests
             """
             class C
             {
-                private static void M<T>(T param1, T param2) where T : class /*multi
+                private static void M<T>(T param1, T param2) where T : class/*multi
                 line*/
                 { }
 
@@ -399,7 +399,7 @@ public class Tests
             class C
             {
                 private static void M<T>(T param1, T param2)
-                    where T : class /*multi
+                    where T : class/*multi
                 line*/
                 { }
 
@@ -423,7 +423,7 @@ public class Tests
             """
             class C
             {
-                private static void M<T, T1>(T param1, T param2) where T : class where T1 : class /*multi
+                private static void M<T, T1>(T param1, T param2) where T : class where T1 : class/*multi
                 line*/
                 { }
 
@@ -451,7 +451,7 @@ public class Tests
             {
                 private static void M<T, T1>(T param1, T param2)
                     where T : class
-                    where T1 : class /*multi
+                    where T1 : class/*multi
                 line*/
                 { }
 
@@ -1163,46 +1163,33 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_when_body_has_no_preceding_space() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+    public Task No_diagnostic_when_body_has_no_preceding_space() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
-                ↓void M(){}↑
-            }
-            """,
-            """
-            class C
-            {
-                void M() {}
+                void M(){}
             }
             """
         );
 
     [Test]
-    public Task Fix_moves_compact_body_when_required_spacing_exceeds_width() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+    public Task No_diagnostic_when_unspaced_compact_body_fits_width_exactly() =>
+        StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(15)
             .VerifyAsync(
                 """
                 class C
                 {
-                    ↓void M(){ }↑
-                }
-                """,
-                """
-                class C
-                {
-                    void M()
-                    { }
+                    void M(){ }
                 }
                 """
             );
 
     [Test]
-    public Task Fix_keeps_source_line_prefix_when_rechecking_normalized_body_width() =>
+    public Task Fix_counts_source_line_prefix_with_unspaced_body_boundary() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(20)
+            .WithMaxLineLength(19)
             .VerifyAsync(
                 "class C { ↓void M(){}↑ }",
                 """
@@ -1212,18 +1199,12 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_when_body_has_excess_preceding_space() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+    public Task No_diagnostic_when_body_has_excess_preceding_space() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
-                ↓void M() 	  { }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M() { }
+                void M() 	  { }
             }
             """
         );

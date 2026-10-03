@@ -8,7 +8,8 @@ This spec defines the shared mechanics that apply to all supported structural-ho
 
 - The formatter is exposed as one analyzer and one code fix provider under `ASCA0001`.
 - Analyzer and fixer share one normalization core and must not diverge.
-- Once a trigger is met, a supported construct takes its canonical shape; author-selected line breaks survive only within accepted layouts.
+- Once a trigger is met, a supported construct takes its canonical shape by correcting indentation and adding required line breaks. Preserve previously separated code parts except where an owning syntax spec explicitly requires moving a part onto another code line.
+- Preserve authored code-line boundaries and horizontal whitespace between parts remaining on the same line. Do not normalize inline space counts. The [arrow-clause contract](syntax/arrow-expression-clause.md#canonical-shape) defines the exception for joining a separated expression to a leading arrow across a whitespace-only boundary.
 
 ## Processing Model
 
@@ -35,11 +36,11 @@ The formatter evaluates supported constructs using the following trigger sources
 - indentation mismatches caused by `indent_style` or `indent_size`
 - explicit line-ending mismatches when `end_of_line` is configured
 - canonical comment placement requirements
-- owned whitespace, blank-line, and attachment-spacing mismatches
+- structural blank-line and code-placement mismatches at owned boundaries
 
 The formatter does not introduce separate item-count triggers for generic comma-separated block families unless a family spec explicitly says otherwise.
 
-Line-length limits apply to the entire relevant source line, including leading whitespace, preceding text, and trailing text/comments. Equality with the limit is accepted. Each tab contributes the effective configured `indent_size` to line length, regardless of its position or `indent_style`; all other characters are measured in UTF-16 code units. Each tab has this fixed width rather than advancing to a tab stop. Re-evaluate affected lines after owned indentation/spacing changes and after each width-reduction step.
+Line-length limits apply to the entire relevant source line, including leading whitespace, preceding text, preserved inline spacing, and trailing text/comments. Equality with the limit is accepted. Each tab contributes the effective configured `indent_size` to line length, regardless of its position or `indent_style`; all other characters are measured in UTF-16 code units. Each tab has this fixed width rather than advancing to a tab stop. Re-evaluate affected lines after owned indentation/line-placement changes and after each width-reduction step.
 
 ## Rewrite Order
 
@@ -54,7 +55,7 @@ For a supported construct:
 
 For every supported construct, when a line exceeds the configured limit, apply permitted width-reduction steps starting with the rightmost eligible structural part, then proceed left only as needed.
 
-- Apply required shape, spacing, and indentation rules before deciding which additional width-driven breaks are needed.
+- Apply required line placement and indentation before deciding which additional width-driven breaks are needed. Preserved inline spacing contributes to width; do not normalize it to make a line fit.
 - Recheck the affected full source lines after each step. Stop introducing width-driven breaks as soon as those lines fit.
 - The owning syntax spec identifies eligible parts and permitted transformations as an application of this shared order. Attachment, leading-part, and rewrite-ownership rules still apply; right-to-left processing does not permit arbitrary token splits or descendant rewrites.
 - Skip inapplicable steps, such as chopping an empty parameter list, without reordering the remaining steps. Required child formatting must precede fallbacks to its left; delegated ownership does not make that step optional. Already-broken boundaries are not broken again.
@@ -70,7 +71,7 @@ Structural honesty treats separate `(...)`, `[...]`, and `{...}` regions as bloc
 
 - If a block is attached to an identifier or expression, the block remains part of that identifier or expression.
 - Empty blocks stay compact unless the standard trigger rule is met by internal comments. A compact empty body `{ }` of a member is never expanded by a trigger on its header; it moves to a new line as a whole.
-- [Parameter lists](syntax/parameter-list.md) collapse whitespace-only empty interiors to `()` even when authored multiline. Comments alone do not trigger parameter-list expansion, and comment-containing parameterless lists are not collapsed.
+- [Parameter lists](syntax/parameter-list.md) preserve single-line or authored multiline empty interiors. Remove structural blank lines without joining the parentheses. Comments alone do not trigger parameter-list expansion.
 - Single-entry blocks expand when that single entry becomes multiline.
 - Lines the formatter breaks carry no trailing whitespace.
 
@@ -78,13 +79,13 @@ Structural honesty treats separate `(...)`, `[...]`, and `{...}` regions as bloc
 
 - Ordinary continuation parts at the same structural level use one shared continuation indentation. Successive line breaks do not accumulate indentation.
 - Extra indentation comes from nested structure or an explicit section rule. A method's own-line `where` section is one level below its method-name component; it does not change the body baseline.
-- A method's block-body start aligns with the first header token; an expression continuation is one level deeper. Attributes are excluded from that baseline.
-- Preserve permitted ordinary authored line breaks, but remove intervening blank or whitespace-only lines within headers and at structural body boundaries. The owning kind must enumerate its boundaries.
+- A method's block-body start aligns with the first header token. Expression-body indentation follows the [arrow-clause contract](syntax/arrow-expression-clause.md#accepted-layouts-and-triggers). Attributes are excluded from that baseline.
+- Preserve authored code-line boundaries, even when the code would fit inline. Remove intervening blank or whitespace-only lines within headers and at structural body boundaries, but retain a break between previously separated code parts. The owning kind must enumerate its boundaries.
 - Preserve the exact number of authored blank lines between statements. Spacing between declarations belongs to their containing construct, not to either declaration.
 - These are general defaults, applied only at boundaries owned by a supported kind. They do not authorize normalization inside unsupported/delegated children.
-- Normalize comment-free owned horizontal boundaries to one separating space, or no space for tight attachments such as a method name and its type-parameter/parameter lists. Syntax specs identify the attachment boundaries. Do not insert an optional space before a semicolon.
-- Precede a same-line trailing comment with exactly one space at an owned boundary, including after an opening delimiter. This is a shared rule, not a parameter-list-specific convention; preserve comment contents and apply the owning syntax spec's rules for following code.
-- Comments and directives are not whitespace. Their text and order are preserved while permitted whitespace around them is normalized. Do not join code across a line comment or directive.
+- Preserve horizontal whitespace between parts remaining on the same physical line, including tabs, attachment boundaries, punctuation, and comment prefixes. Missing or excess inline spaces are not formatting violations. When a boundary requires a new line, replace its horizontal whitespace with the required line break and indentation rather than retaining trailing whitespace.
+- Preserve same-line trailing-comment spacing, including after an opening delimiter. Comment ownership and required standalone placement still apply; they do not impose a count of inline spaces.
+- Comments and directives are not whitespace. Preserve their text and order while correcting owned indentation and structural gaps. Do not join separated code except at the whitespace-only leading-arrow boundary defined by the [arrow-clause contract](syntax/arrow-expression-clause.md#canonical-shape). Never join across a comment/directive barrier.
 - Blank lines inside comment/literal contents or disabled text are not removable structural gaps. Preserved inter-statement gaps retain their count; this rule does not introduce a cleanup pass for their whitespace contents.
 
 ### Multiline classification
@@ -118,7 +119,7 @@ Included leading parts:
 - `ref readonly`
 - prefix unary operators
 
-Leading parts stay attached to the operand they lead.
+Leading parts stay structurally attached to the operand they lead without introducing an additional host. Preserve an authored break between them unless the owning syntax spec requires joining, as at a whitespace-only [leading-arrow boundary](syntax/arrow-expression-clause.md#canonical-shape). The owning syntax spec defines the indentation of an operand that remains separately placed.
 
 In particular, multiline formatting does not introduce a line break after `await`, `return`, or `yield return`. They participate in the beginning of the following layout block rather than adding a separate nesting level.
 

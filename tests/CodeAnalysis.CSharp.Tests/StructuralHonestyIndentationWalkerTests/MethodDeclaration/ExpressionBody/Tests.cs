@@ -26,7 +26,7 @@ public class Tests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ExpressionBody!)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
     }
@@ -219,7 +219,7 @@ public class Tests
         );
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(3u);
     }
 
     [Test]
@@ -238,7 +238,7 @@ public class Tests
         );
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(3u);
     }
 
     [Test]
@@ -261,11 +261,11 @@ public class Tests
         );
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(3u);
     }
 
     [Test]
-    public async Task GetIndentCount_for_isolated_arrow_and_expression_does_not_accumulate()
+    public async Task GetIndentCount_for_isolated_arrow_and_expression_adds_one_level()
     {
         MethodDeclarationSyntax node = CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
             """
@@ -280,7 +280,7 @@ public class Tests
         );
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(3u);
     }
 
     [Test]
@@ -370,7 +370,7 @@ public class Tests
         );
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ExpressionBody!.Expression)).IsEqualTo(3u);
     }
 
     [Test]

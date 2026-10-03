@@ -28,6 +28,7 @@ Shared rules: [foundation](../foundation.md), [comments](../attachment-and-delim
 - Directives retain their text, order, and meaning; disabled text remains unchanged. Directives do not shield an immediately adjacent brace-boundary gap from removal. Preserve internal statement-group gaps around directive sections.
 - A directive partitions a boundary trivia sequence: remove the brace-adjacent gap, but do not reach through `#region`/`#endregion` to remove the gaps inside the region merely because it contains the first or last statement. The directive example below makes this distinction explicit.
 - Broken lines carry no trailing whitespace. Apply configured indentation/EOLs only to owned boundaries.
+- Preserve horizontal whitespace at boundaries remaining on the same line, including around braces and trailing comments. Never join previously separated brace/statement code lines.
 
 ## Test Contract
 
@@ -42,6 +43,7 @@ Applies full global matrix: Yes. Accepted/no-diagnostic, diagnostic+fix, idempot
 - Exact one/multiple inter-statement blank-line preservation, including comments between statements.
 - `#region`, `#if`/`#else`, `#pragma`, `#nullable`; both conditional configurations, disabled text unchanged, no directive/code reordering.
 - LF/CRLF/CR, tabs/custom indent sizes, wrong indentation style of equal character length, and second-pass stability.
+- Inline spacing and comment-prefix spacing preserved, including during composed method/block placement; authored code-line boundaries never collapse.
 - Non-method blocks unsupported by this slice; semicolon-bodied methods do not invoke it.
 
 ## Examples

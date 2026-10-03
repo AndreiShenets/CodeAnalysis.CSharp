@@ -46,6 +46,8 @@ If the concept you need isn't in the glossary yet, that's a signal: either you'r
 
 ## Flag ADR conflicts
 
+Preserve earlier ADR decision text as history. Record changed decisions in a newer ADR that references the earlier one; reverse links are reserved for explicit supersession metadata, not restating the newer decision in the older record.
+
 If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
 
 > _Contradicts ADR-0007 (event-sourced orders), but worth reopening because…_
