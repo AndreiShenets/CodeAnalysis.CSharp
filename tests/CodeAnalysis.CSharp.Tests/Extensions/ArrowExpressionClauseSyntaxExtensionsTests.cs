@@ -12,6 +12,44 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions;
 public sealed class ArrowExpressionClauseSyntaxExtensionsTests
 {
     [Test]
+    public async Task Reformat_introduces_expression_break_without_changing_host_or_expression_interior()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    string M() =>	/* keep */ string.Concat(
+                  "first",
+                 "last"
+                )  ; // end
+                }
+                """
+            );
+
+        ArrowExpressionClauseSyntax body = node.ExpressionBody!;
+        FormattingOptions options = new(120, IndentStyle.Space, 4, null);
+
+        (ArrowExpressionClauseSyntax result, bool changed) =
+            body.Reformat(options, 2, false, true, SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(result.ArrowToken.TrailingTrivia.ToFullString()).IsEqualTo("\t/* keep */\n");
+        await Assert.That(result.Expression.GetLeadingTrivia().ToFullString()).IsEqualTo("        ");
+        await Assert.That(result.Expression.WithoutLeadingTrivia().ToFullString()).IsEqualTo(body.Expression.WithoutLeadingTrivia().ToFullString());
+
+        MethodDeclarationSyntax composed = node.WithExpressionBody(result);
+
+        await Assert.That(composed.GetLastHeaderSyntaxNode().ToFullString()).IsEqualTo(node.GetLastHeaderSyntaxNode().ToFullString());
+        await Assert.That(composed.SemicolonToken.ToFullString()).IsEqualTo(node.SemicolonToken.ToFullString());
+
+        (_, bool changedAgain) =
+            composed.ExpressionBody!.Reformat(options, 2, false, true, SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+
+        await Assert.That(changedAgain).IsFalse();
+    }
+
+    [Test]
     [Arguments("\n")]
     [Arguments("\r\n")]
     [Arguments("\r")]
@@ -37,7 +75,7 @@ public sealed class ArrowExpressionClauseSyntaxExtensionsTests
         FormattingOptions options = new(120, IndentStyle.Space, 4, null);
 
         (ArrowExpressionClauseSyntax result, bool changed) =
-            body.Reformat(options, 2, true, SyntaxFactory.EndOfLine(lineEnding), CancellationToken.None);
+            body.Reformat(options, 2, true, false, SyntaxFactory.EndOfLine(lineEnding), CancellationToken.None);
 
         await Assert.That(changed).IsTrue();
         await Assert.That(result.ArrowToken.TrailingTrivia.ToFullString()).IsEqualTo(" ");
@@ -50,7 +88,7 @@ public sealed class ArrowExpressionClauseSyntaxExtensionsTests
         await Assert.That(composed.SemicolonToken.ToFullString()).IsEqualTo(node.SemicolonToken.ToFullString());
 
         (_, bool changedAgain) =
-            composed.ExpressionBody!.Reformat(options, 2, true, SyntaxFactory.EndOfLine(lineEnding), CancellationToken.None);
+            composed.ExpressionBody!.Reformat(options, 2, true, false, SyntaxFactory.EndOfLine(lineEnding), CancellationToken.None);
 
         await Assert.That(changedAgain).IsFalse();
     }

@@ -52,38 +52,11 @@ internal static class ArrowExpressionClauseSyntaxExtensions
             return changed ? (clause.WithLeadingTrivia(leadingTrivia), true) : (clause, false);
         }
 
-        internal (ArrowExpressionClauseSyntax Node, bool Changed) EnsureExpressionOnNewLine(
-            SyntaxTrivia newLine,
-            CancellationToken cancellationToken
-        )
-        {
-            if (clause.Expression.IsLeading(cancellationToken))
-            {
-                return (clause, false);
-            }
-
-            if (clause.Expression.HasLeadingTrivia)
-            {
-                SyntaxTriviaList leadingTrivia =
-                    clause.Expression.GetLeadingTrivia().EnsureEndsWithEndOfLineTrivia(newLine, out bool changed);
-
-                return changed
-                    ? (clause.WithExpression(clause.Expression.WithLeadingTrivia(leadingTrivia)), true)
-                    : (clause, false);
-            }
-
-            SyntaxTriviaList trailingTrivia =
-                clause.ArrowToken.TrailingTrivia.EnsureEndsWithEndOfLineTrivia(newLine, out bool arrowChanged);
-
-            return arrowChanged
-                ? (clause.WithArrowToken(clause.ArrowToken.WithTrailingTrivia(trailingTrivia)), true)
-                : (clause, false);
-        }
-
         internal (ArrowExpressionClauseSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
             uint continuationIndentCount,
             bool leadingArrowToken,
+            bool newLineRequired,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -129,7 +102,7 @@ internal static class ArrowExpressionClauseSyntaxExtensions
                     // A barrier keeps a separated expression nested below a leading arrow.
                     // Inline whitespace is unaffected by this indentation.
                     continuationIndentCount + (leadingArrowToken ? 1u : 0u),
-                    newLineRequired: false,
+                    newLineRequired: newLineRequired && !leadingArrowToken,
                     newLine,
                     cancellationToken
                 );

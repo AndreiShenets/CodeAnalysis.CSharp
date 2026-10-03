@@ -983,7 +983,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static string MethodUnderTest() => GetValue(
+                    ↓private static string MethodUnderTest()	 =>	GetValue(
                         1,
                         2,
                         3
@@ -995,7 +995,7 @@ public class Tests
                 """
                 class C
                 {
-                    private static string MethodUnderTest() =>
+                    private static string MethodUnderTest()	 =>
                         GetValue(
                         1,
                         2,
@@ -3468,5 +3468,264 @@ public class Tests
             .VerifyAsync(
                 "class C\n{\n    ↓string M() => @\"first\r\n last\";↑\n}",
                 "class C\n{\n    string M() =>\n        @\"first\r\n last\";\n}"
+            );
+
+    [Test]
+    public Task Fix_joins_leading_arrow_without_shifting_lambda_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓System.Func<int> M()
+                    =>
+
+                () => {
+             return 1;
+            };↑
+            }
+            """,
+            """
+            class C
+            {
+                System.Func<int> M()
+                    => () => {
+             return 1;
+            };
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_joins_leading_arrow_without_changing_raw_literal_contents() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """"
+            class C
+            {
+                ↓string M()
+                    =>
+                """
+              first
+
+              last
+              """;↑
+            }
+            """",
+            """"
+            class C
+            {
+                string M()
+                    => """
+              first
+
+              last
+              """;
+            }
+            """"
+        );
+
+    [Test]
+    public Task Fix_infers_cr_endings_for_introduced_expression_break() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            "class C\r{\r    ↓string M() => @\"first\r\nlast\";↑\r}",
+            "class C\r{\r    string M() =>\r        @\"first\r\nlast\";\r}"
+        );
+
+    [Test]
+    public Task Fix_measures_width_after_correcting_header_indentation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(16)
+            .VerifyAsync(
+                """
+                class C
+                {
+                ↓int M() => 0;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int M() =>
+                        0;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_keeps_expression_inline_when_corrected_indentation_satisfies_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(17)
+            .VerifyAsync(
+                """
+                class C
+                {
+                        ↓int M() => 0;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int M() => 0;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_includes_preserved_inline_tabs_in_expression_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(19)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int M()	=> 0;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int M()	=>
+                        0;
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_when_tab_expanded_expression_width_equals_limit() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int M()	=> 0;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_counts_custom_tab_width_in_trailing_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentStyle("tab")
+            .WithIndentSize(2)
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                	↓int M() => 0;↑ //	x
+                }
+                """,
+                """
+                class C
+                {
+                	int M() =>
+                		0; //	x
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_counts_utf16_units_in_expression_line_suffix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(21)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int M() => 0;↑ //😀
+                }
+                """,
+                """
+                class C
+                {
+                    int M() =>
+                        0; //😀
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_overlong_leading_arrow_with_inline_expression() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    string M()
+                        =>   "An indivisible long expression";
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_preserves_disabled_expression_after_leading_arrow_with_symbol() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithPreprocessorSymbols("FIRST")
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int M()
+                        =>
+
+                #if FIRST
+
+                1
+                #else
+                  2  /* disabled */
+                #endif
+                        ;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int M()
+                        =>
+                #if FIRST
+                            1
+                #else
+                  2  /* disabled */
+                #endif
+                        ;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_preserves_disabled_expression_after_leading_arrow_without_symbol() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithPreprocessorSymbols()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int M()
+                        =>
+
+                #if FIRST
+
+                1
+                #else
+                  2  /* active */
+                #endif
+                        ;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int M()
+                        =>
+                #if FIRST
+
+                1
+                #else
+                            2  /* active */
+                #endif
+                        ;
+                }
+                """
             );
 }

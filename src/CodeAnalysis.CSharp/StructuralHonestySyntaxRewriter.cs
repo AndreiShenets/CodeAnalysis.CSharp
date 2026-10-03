@@ -10,7 +10,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp;
 
 internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 {
-    private readonly uint _maxLineLength;
     private readonly SyntaxTrivia _newLine;
     private readonly FormattingOptions _formattingOptions;
     private readonly CancellationToken _cancellationToken;
@@ -25,7 +24,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         CancellationToken cancellationToken
     )
     {
-        _maxLineLength = formattingOptions.MaxLineLength;
         _newLine = formattingOptions.CreateEndOfLineTrivia(root, cancellationToken);
         _formattingOptions = formattingOptions;
         _cancellationToken = cancellationToken;
@@ -60,7 +58,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             return base.VisitMethodDeclaration(node);
         }
 
-        MethodDeclarationSyntax originalNode = node;
+        // Retain this visit's ancestor/sibling context when With* operations detach the method.
+        MethodDeclarationSyntax contextNode = node;
 
         (SyntaxTriviaList leadingTrivia, bool leadingTriviaChanged) =
             node.ReformatLeadingTrivia(
@@ -105,7 +104,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             node = ReformatBodyBoundary(node, multilineRequired);
 
             // Width includes preserved inline spacing and the corrected structural indentation.
-            if (!multilineRequired && node.IsMaxLineLengthExceeded(_maxLineLength, originalNode, _cancellationToken))
+            if (!multilineRequired
+                && node.IsMaxLineLengthExceeded(_formattingOptions, contextNode, node.Body!.OpenBraceToken, _cancellationToken))
             {
                 node = ReformatBodyBoundary(node, newLineRequired: true);
             }
@@ -148,12 +148,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
             bool expressionMoveRequired =
                 !leadingArrowToken
-                && (
-                    node.HasMultilineHeaderOrBody(_cancellationToken)
-                    || expressionBody.Expression.IsMaxLineLengthExceeded(_maxLineLength, _cancellationToken)
-                );
+                && node.HasMultilineHeaderOrBody(_cancellationToken);
 
-            // Establish line placement before resolving indentation in the replacement subtree.
+            // The method places the clause before the clause normalizes its expression boundary.
             if (arrowMoveRequired)
             {
                 (MethodDeclarationSyntax newNode, bool changed) =
@@ -172,46 +169,23 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     ChangesApplied = true;
                 }
             }
-            else if (expressionMoveRequired)
-            {
-                (ArrowExpressionClauseSyntax newBody, bool changed) =
-                    expressionBody.EnsureExpressionOnNewLine(_newLine, _cancellationToken);
 
-                if (changed)
-                {
-                    MethodDeclarationSyntax newNode = node.WithExpressionBody(newBody);
-
-                    _indentationWalker.UpdateKey(node, newNode);
-                    node = newNode;
-                    ChangesApplied = true;
-                }
-            }
-
-            expressionBody = node.ExpressionBody ?? throw new InvalidOperationException();
-
-            // The continuation begins at the arrow or at the expression, according to host placement.
-            uint continuationIndentCount =
-                _indentationWalker.GetIndentCount(leadingArrowToken ? expressionBody : expressionBody.Expression);
-
-            (ArrowExpressionClauseSyntax newExpressionBody, bool expressionBodyChanged) =
-                expressionBody.Reformat(
-                    _formattingOptions,
-                    continuationIndentCount,
-                    leadingArrowToken,
-                    _newLine,
-                    _cancellationToken
-                );
-
-            if (expressionBodyChanged)
-            {
-                MethodDeclarationSyntax newNode = node.WithExpressionBody(newExpressionBody);
-
-                _indentationWalker.UpdateKey(node, newNode);
-                node = newNode;
-                ChangesApplied = true;
-            }
-
+            node = ReformatExpression(node, leadingArrowToken, expressionMoveRequired);
             node = ReformatExpressionBodyBoundary(node, newLineRequired: leadingArrowToken);
+
+            // Measure after owned boundaries settle, including the semicolon and full-line comments.
+            // A leading arrow already supplies the body continuation; never split its inline pair for width.
+            if (!leadingArrowToken
+                && node.IsMaxLineLengthExceeded(
+                    _formattingOptions,
+                    contextNode,
+                    node.ExpressionBody!.Expression.GetFirstToken(),
+                    _cancellationToken
+                )
+            )
+            {
+                node = ReformatExpression(node, leadingArrowToken: false, newLineRequired: true);
+            }
         }
 
         return base.VisitMethodDeclaration(node);
@@ -249,6 +223,34 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         if (bodyChanged)
         {
             newNode = node.WithBody(newBody);
+            _indentationWalker.UpdateKey(node, newNode);
+            node = newNode;
+            ChangesApplied = true;
+        }
+
+        return node;
+    }
+
+    private MethodDeclarationSyntax ReformatExpression(
+        MethodDeclarationSyntax node,
+        bool leadingArrowToken,
+        bool newLineRequired
+    )
+    {
+        (ArrowExpressionClauseSyntax newBody, bool changed) =
+            node.ExpressionBody!.Reformat(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node) + 1,
+                leadingArrowToken,
+                newLineRequired,
+                _newLine,
+                _cancellationToken
+            );
+
+        if (changed)
+        {
+            MethodDeclarationSyntax newNode = node.WithExpressionBody(newBody);
+
             _indentationWalker.UpdateKey(node, newNode);
             node = newNode;
             ChangesApplied = true;
