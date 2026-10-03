@@ -1,0 +1,19 @@
+# Formatter Implementation Conventions
+
+Use the [specs](../specs/structural-honesty/index.md) to determine behavior and ownership.
+
+## Structure
+
+- Group syntax-formatting extensions by Roslyn syntax kind. Compose host and child formatting through these kind-specific operations; keep cross-cutting operations in shared helpers.
+- Compose the rewriter from these operations. It owns traversal, context, result application, indentation-cache updates, and change tracking; extensions own detailed syntax transformations.
+
+## Ownership and results
+
+- Separate host placement from child formatting. Observing a descendant does not authorize rewriting its interior or enabling unsupported formatting.
+- Return `(Node, Changed)` or the equivalent trivia result. Extensions do not mutate rewriter state.
+- Preserve cached indentation context before resolving indentation in a replacement subtree that retains the same baseline.
+
+## Shared mechanisms
+
+- Use shared trivia normalization and apply its changed result independently of expansion triggers. Correct common trivia rules in the shared helper rather than adding kind-specific checks.
+- Avoid `ToString()` / `ToFullString()` for formatting decisions and change detection. Prefer syntax kinds, tokens, trivia, spans, source-line information, and explicit change tracking. When exact text is necessary, inspect the smallest relevant region and explain why. Trivia-insensitive equivalence cannot establish unchanged formatting.

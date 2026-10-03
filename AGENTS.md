@@ -32,6 +32,14 @@ How things are implemented is extremely important to me. That is why following o
 
 ## Agent skills
 
+### Workflow defaults
+
+Explicit user instructions override these defaults.
+
+- **Implement / TDD:** Select and briefly state the test seams, following existing test patterns. Treat those seams as pre-agreed and automatically confirmed; proceed without a confirmation prompt. This approval covers seam selection only; other permission requirements still apply.
+- **Code review:** Select the starting point automatically when the user supplies none. On a feature branch, use its branch root: the merge-base of `HEAD` and the PR target branch, or the repository's default branch when no PR target is available. On the default branch or detached `HEAD` with uncommitted changes, use `HEAD~1` (the previous commit). State the selected base and resolve it before reviewing; ask only if these rules cannot determine a valid base.
+- **Review scope:** With an automatically selected base, review committed changes since that base and any staged, unstaged, and untracked changes. A `<base>...HEAD` diff alone omits uncommitted changes; include `git diff HEAD` and inspect untracked files as well. Check the combined scope before declaring the review empty.
+
 ### Issue tracker
 
 Issues and specs live in GitHub Issues; use the `gh` CLI. See `docs/agents/issue-tracker.md`.
@@ -49,6 +57,10 @@ Before explaining, implementing, testing, or reviewing formatting behavior, read
 - The binding spec for a construct is its syntax-kind file under `docs/specs/structural-honesty/syntax/`. Files under `docs/specs/structural-honesty/legacy/` are previous-iteration material: consult them for ideas, never treat them as requirements.
 
 This is a single-context repository with root `CONTEXT.md` and `docs/adr/`. See [docs/agents/domain.md](docs/agents/domain.md) for the glossary and ADR workflow.
+
+### Formatter implementation
+
+Before implementing, refactoring, or reviewing analyzer/code-fix code or formatter tests, read [formatter implementation conventions](docs/agents/formatter-implementation.md).
 
 ### Writing specs
 
