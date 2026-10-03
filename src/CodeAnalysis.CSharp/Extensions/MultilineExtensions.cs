@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
-public static class IsMultilineExtensions
+internal static class IsMultilineExtensions
 {
     extension(TextSpan span)
     {

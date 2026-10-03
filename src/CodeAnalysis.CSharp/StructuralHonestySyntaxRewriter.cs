@@ -101,60 +101,22 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 }
             }
 
-            // Here all new lines must be in places
-            // Now needs to fix indentations.
-            // Indentation logic must be applied even if there were no fixes for representation,
-            // because the canonical line placement can be correct but indents can be wrong
+            // Normalize indentation even when the body placement was already correct.
             uint expectedIndentCount = _indentationWalker.GetIndentCount(body);
-
-            SyntaxTriviaList openBraceLeadingTrivia = default;
-            SyntaxTriviaList closeBraceLeadingTrivia = default;
-            bool openBraceTriviaChanged = false;
-            bool closeBraceTriviaChanged = false;
 
             body = node.Body ?? throw new InvalidOperationException();
 
-            if (body.OpenBraceToken.IsLeading(_cancellationToken))
-            {
-                (openBraceLeadingTrivia, openBraceTriviaChanged) =
-                    body.OpenBraceToken.ReformatLeadingTrivia(
-                        _formattingOptions,
-                        expectedIndentCount,
-                        _newLine,
-                        _cancellationToken
-                    );
-            }
+            (BlockSyntax newBody, bool bodyChanged) =
+                body.Reformat(_formattingOptions, expectedIndentCount, _newLine, _cancellationToken);
 
-            if (body.CloseBraceToken.IsLeading(_cancellationToken))
+            if (bodyChanged)
             {
-                // It is visually better to see comments indented one more indent further for inner content
-                // than close brace indent itself
-                (closeBraceLeadingTrivia, closeBraceTriviaChanged) =
-                    body.CloseBraceToken.ReformatLeadingTrivia(
-                        _formattingOptions,
-                        indentCount: expectedIndentCount + 1,
-                        lastIndentCount: expectedIndentCount,
-                        _newLine,
-                        _cancellationToken
-                    );
-            }
+                MethodDeclarationSyntax newNode = node.WithBody(newBody);
 
-            if (openBraceTriviaChanged || closeBraceTriviaChanged)
-            {
-                MethodDeclarationSyntax newNode =
-                    node.WithBody(
-                        body.Update(
-                            body.OpenBraceToken.WithLeadingTrivia(openBraceLeadingTrivia),
-                            body.Statements,
-                            body.CloseBraceToken.WithLeadingTrivia(closeBraceLeadingTrivia)
-                        )
-                    );
                 _indentationWalker.UpdateKey(node, newNode);
                 node = newNode;
                 ChangesApplied = true;
             }
-
-            // Here both canonical line placements and indentations must be fixes for 
         }
         else if (node.ExpressionBody is not null)
         {
@@ -225,132 +187,26 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
             expressionBody = node.ExpressionBody ?? throw new InvalidOperationException();
 
-            // Arrow position already established by this time, so it is safe to reuse the flag
-            if (leadingArrowToken)
+            // The continuation begins at the arrow or at the expression, according to host placement.
+            uint continuationIndentCount =
+                _indentationWalker.GetIndentCount(leadingArrowToken ? expressionBody : expressionBody.Expression);
+
+            (ArrowExpressionClauseSyntax newExpressionBody, bool expressionBodyChanged) =
+                expressionBody.Reformat(
+                    _formattingOptions,
+                    continuationIndentCount,
+                    leadingArrowToken,
+                    _newLine,
+                    _cancellationToken
+                );
+
+            if (expressionBodyChanged)
             {
-                if (expressionBody.ArrowToken.HasTrailingTrivia)
-                {
-                    SyntaxTriviaList arrowTrailingTrivia = expressionBody.ArrowToken.TrailingTrivia;
-                    if (
-                        arrowTrailingTrivia.Count > 1
-                        || !arrowTrailingTrivia[0].IsKind(SyntaxKind.WhitespaceTrivia)
-                        || arrowTrailingTrivia[0].ToFullString() != " "
-                    )
-                    {
-                        MethodDeclarationSyntax newNode =
-                            node.WithExpressionBody(
-                                expressionBody.Update(
-                                    expressionBody.ArrowToken
-                                        .WithLeadingTrivia(
-                                            SyntaxFactory.TriviaList(
-                                                expressionBody.ArrowToken.LeadingTrivia.ConcatTrivia(arrowTrailingTrivia, _newLine)
-                                            )
-                                        )
-                                        .WithTrailingTrivia(
-                                            SyntaxFactory.TriviaList(SyntaxFactory.Whitespace(" "))
-                                        ),
-                                    expressionBody.Expression
-                                )
-                            );
-                        _indentationWalker.UpdateKey(node, newNode);
-                        node = newNode;
-                        ChangesApplied = true;
-                    }
-                }
-                else
-                {
-                    MethodDeclarationSyntax newNode =
-                        node.WithExpressionBody(
-                            expressionBody.WithArrowToken(
-                                expressionBody.ArrowToken.WithTrailingTrivia(
-                                    SyntaxFactory.TriviaList(SyntaxFactory.Whitespace(" "))
-                                )
-                            )
-                        );
-                    _indentationWalker.UpdateKey(node, newNode);
-                    node = newNode;
-                    ChangesApplied = true;
-                }
+                MethodDeclarationSyntax newNode = node.WithExpressionBody(newExpressionBody);
 
-                expressionBody = node.ExpressionBody ?? throw new InvalidOperationException();
-
-                if (expressionBody.Expression.HasLeadingTrivia)
-                {
-                    SyntaxTriviaList expressionLeadingTrivia = expressionBody.Expression.GetLeadingTrivia();
-                    if (
-                        expressionLeadingTrivia.Count > 1
-                        || !expressionLeadingTrivia[0].IsKind(SyntaxKind.WhitespaceTrivia)
-                        || expressionLeadingTrivia[0].ToFullString() != " "
-                    )
-                    {
-                        MethodDeclarationSyntax newNode =
-                            node.WithExpressionBody(
-                                expressionBody.Update(
-                                    expressionBody.ArrowToken.WithLeadingTrivia(
-                                        SyntaxFactory.TriviaList(
-                                            expressionBody.ArrowToken.LeadingTrivia.ConcatTrivia(expressionLeadingTrivia, _newLine)
-                                        )
-                                    ),
-                                    expressionBody.Expression.WithoutLeadingTrivia()
-                                )
-                            );
-                        _indentationWalker.UpdateKey(node, newNode);
-                        node = newNode;
-                        ChangesApplied = true;
-                    }
-                }
-
-                expressionBody = node.ExpressionBody ?? throw new InvalidOperationException();
-
-                // For leading arrow we calculate indentation from the whole ExpressionBody that includes arrow token
-                uint continuationIndentCount = _indentationWalker.GetIndentCount(expressionBody);
-
-                (SyntaxTriviaList arrowLeadingTrivia, bool arrowTriviaChanged) =
-                    expressionBody.ArrowToken.ReformatLeadingTrivia(
-                        _formattingOptions,
-                        continuationIndentCount,
-                        _newLine,
-                        _cancellationToken
-                    );
-
-                if (arrowTriviaChanged)
-                {
-                    MethodDeclarationSyntax newNode =
-                        node.WithExpressionBody(
-                            expressionBody.WithArrowToken(
-                                expressionBody.ArrowToken.WithLeadingTrivia(arrowLeadingTrivia)
-                            )
-                        );
-                    _indentationWalker.UpdateKey(node, newNode);
-                    node = newNode;
-                    ChangesApplied = true;
-                }
-            }
-            else if (expressionBody.Expression.IsLeading(_cancellationToken))
-            {
-                // For non-leading arrow we calculate indentation from the Expression of the ExpressionBody to not include arrow
-                uint continuationIndentCount = _indentationWalker.GetIndentCount(expressionBody.Expression);
-
-                (SyntaxTriviaList expressionLeadingTrivia, bool expressionTriviaChanged) =
-                    expressionBody.Expression.ReformatLeadingTrivia(
-                        _formattingOptions,
-                        continuationIndentCount,
-                        _newLine,
-                        _cancellationToken
-                    );
-
-                if (expressionTriviaChanged)
-                {
-                    MethodDeclarationSyntax newNode =
-                        node.WithExpressionBody(
-                            expressionBody.WithExpression(
-                                expressionBody.Expression.WithLeadingTrivia(expressionLeadingTrivia)
-                            )
-                        );
-                    _indentationWalker.UpdateKey(node, newNode);
-                    node = newNode;
-                    ChangesApplied = true;
-                }
+                _indentationWalker.UpdateKey(node, newNode);
+                node = newNode;
+                ChangesApplied = true;
             }
         }
 

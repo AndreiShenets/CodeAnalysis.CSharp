@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
-public static class MaxLineLengthExtensions
+internal static class MaxLineLengthExtensions
 {
     extension(SyntaxToken token)
     {

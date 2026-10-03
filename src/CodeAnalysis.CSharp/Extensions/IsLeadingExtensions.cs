@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
-public static class IsLeadingExtensions
+internal static class IsLeadingExtensions
 {
     extension(SyntaxNodeOrToken nodeOrToken)
     {

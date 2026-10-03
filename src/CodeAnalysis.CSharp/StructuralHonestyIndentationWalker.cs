@@ -6,6 +6,16 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp;
 
+/// <summary>
+/// Resolves structural indentation levels from syntax relationships and line-leading placement,
+/// caching results by node reference for a single rewrite operation.
+/// </summary>
+/// <remarks>
+/// Use this when choosing indentation for a node's current layout. Results are indentation levels,
+/// not whitespace widths; formatting options determine how each level is rendered.
+/// When replacing a node without changing its indentation baseline, call <see cref="UpdateKey"/>
+/// before resolving indentation in the replacement subtree so it retains its enclosing context.
+/// </remarks>
 internal sealed class StructuralHonestyIndentationWalker
 {
     private readonly CancellationToken _cancellationToken;
@@ -17,11 +27,33 @@ internal sealed class StructuralHonestyIndentationWalker
         _cancellationToken = cancellationToken;
     }
 
+    /// <summary>
+    /// Associates a replacement node with the original node's indentation level,
+    /// resolving the original level first if it is not already cached.
+    /// </summary>
+    /// <remarks>
+    /// Call after a rewrite that preserves the node's indentation baseline and before querying the
+    /// replacement or its descendants. This preserves context when the replacement has no parent.
+    /// The original cache entry is retained; descendant cache entries are not copied.
+    /// Do not use this to carry indentation across a move to a different structural baseline.
+    /// </remarks>
     internal void UpdateKey(SyntaxNode oldNode, SyntaxNode newNode)
     {
         _stateCache[newNode] = GetIndentCount(oldNode);
     }
 
+    /// <summary>
+    /// Returns the node's structural indentation level, using its cached value or resolving and
+    /// caching the syntax relationships up to a cached ancestor or the root.
+    /// </summary>
+    /// <remarks>
+    /// Use before formatting a node's indentation, once its line placement is established.
+    /// The result depends on syntax relationships and which tokens are line-leading, not on the
+    /// number of spaces or tabs currently present. Supply a node with its enclosing context intact,
+    /// or preserve that context with <see cref="UpdateKey"/> when replacing an ancestor.
+    /// An uncached parentless node starts at level zero.
+    /// </remarks>
+    /// <returns>The number of indentation levels to render using the formatting options.</returns>
     internal uint GetIndentCount(SyntaxNode node)
     {
         _cancellationToken.ThrowIfCancellationRequested();

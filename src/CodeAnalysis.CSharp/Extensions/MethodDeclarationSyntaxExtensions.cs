@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -7,7 +6,7 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
-public static class MethodDeclarationSyntaxExtensions
+internal static class MethodDeclarationSyntaxExtensions
 {
     extension(MethodDeclarationSyntax node)
     {
@@ -23,7 +22,7 @@ public static class MethodDeclarationSyntaxExtensions
             return span.IsMultiline(node.SyntaxTree, cancellationToken);
         }
 
-        public (MethodDeclarationSyntax Node, bool Changed) EnsureBodyOnNewLine(SyntaxTrivia newLine, CancellationToken cancellationToken)
+        internal (MethodDeclarationSyntax Node, bool Changed) EnsureBodyOnNewLine(SyntaxTrivia newLine, CancellationToken cancellationToken)
         {
             BlockSyntax body = node.Body ?? throw new InvalidOperationException();
 
@@ -61,71 +60,19 @@ public static class MethodDeclarationSyntaxExtensions
                 }
             }
 
-            body = node.Body ?? throw new InvalidOperationException();
+            (BlockSyntax newBody, bool bodyChanged) =
+                (node.Body ?? throw new InvalidOperationException()).EnsureClosingBraceOnNewLine(newLine, cancellationToken);
 
-            // Ensuring closing brace on a new line
-            if (!body.CloseBraceToken.IsLeading(cancellationToken))
+            if (bodyChanged)
             {
-                if (body.CloseBraceToken.HasLeadingTrivia)
-                {
-                    SyntaxTriviaList newLeadingTrivia =
-                        body.CloseBraceToken.LeadingTrivia.EnsureEndsWithEndOfLineTrivia(newLine, out bool changed);
-
-                    if (changed)
-                    {
-                        nodeChanged = true;
-                        node =
-                            node.WithBody(
-                                body.WithCloseBraceToken(
-                                    body.CloseBraceToken.WithLeadingTrivia(
-                                        newLeadingTrivia
-                                    )
-                                )
-                            );
-                    }
-                }
-                else
-                {
-                    if (body.ChildNodes().Any())
-                    {
-                        SyntaxNode lastNode = body.ChildNodes().Last();
-                        SyntaxTriviaList newTrailingTrivia =
-                            lastNode.GetTrailingTrivia().EnsureEndsWithEndOfLineTrivia(newLine, out bool changed);
-
-                        if (changed)
-                        {
-                            nodeChanged = true;
-                            node =
-                                node.WithBody(
-                                    body.ReplaceNode(
-                                        lastNode,
-                                        lastNode.WithTrailingTrivia(newTrailingTrivia)
-                                    )
-                                );
-                        }
-                    }
-                    else
-                    {
-                        SyntaxTriviaList newTrailingTrivia =
-                            body.OpenBraceToken.TrailingTrivia.EnsureEndsWithEndOfLineTrivia(newLine, out bool changed);
-                        if (changed)
-                        {
-                            nodeChanged = true;
-                            node =
-                                node.WithBody(
-                                    body.WithOpenBraceToken(
-                                        body.OpenBraceToken.WithTrailingTrivia(newTrailingTrivia)
-                                    )
-                                );
-                        }
-                    }
-                }
+                node = node.WithBody(newBody);
+                nodeChanged = true;
             }
 
             return (node, nodeChanged);
         }
 
-        public (MethodDeclarationSyntax Node, bool Changed) EnsureExpressionBodyArrowOnNewLine(
+        internal (MethodDeclarationSyntax Node, bool Changed) EnsureExpressionBodyArrowOnNewLine(
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -148,63 +95,24 @@ public static class MethodDeclarationSyntaxExtensions
             return (node, changesApplied);
         }
 
-        public (MethodDeclarationSyntax Node, bool Changed) EnsureExpressionBodyExpressionOnNewLine(
+        internal (MethodDeclarationSyntax Node, bool Changed) EnsureExpressionBodyExpressionOnNewLine(
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
             ArrowExpressionClauseSyntax expressionBody = node.ExpressionBody ?? throw new InvalidOperationException();
 
-            bool nodeChanged = false;
+            (ArrowExpressionClauseSyntax newExpressionBody, bool changed) =
+                expressionBody.EnsureExpressionOnNewLine(newLine, cancellationToken);
 
-            if (!expressionBody.Expression.IsLeading(cancellationToken))
-            {
-                if (expressionBody.Expression.HasLeadingTrivia)
-                {
-                    SyntaxTriviaList newLeadingTrivia =
-                        expressionBody.Expression
-                            .GetLeadingTrivia()
-                            .EnsureEndsWithEndOfLineTrivia(newLine, out bool changed);
-
-                    if (changed)
-                    {
-                        nodeChanged = true;
-                        node =
-                            node.WithExpressionBody(
-                                expressionBody.WithExpression(
-                                    expressionBody.Expression.WithLeadingTrivia(newLeadingTrivia)
-                                )
-                            );
-                    }
-                }
-                else
-                {
-                    SyntaxTriviaList newTrailingTrivia =
-                        expressionBody.ArrowToken
-                            .TrailingTrivia
-                            .EnsureEndsWithEndOfLineTrivia(newLine, out bool changed);
-
-                    if (changed)
-                    {
-                        nodeChanged = true;
-                        node =
-                            node.WithExpressionBody(
-                                expressionBody.WithArrowToken(
-                                    expressionBody.ArrowToken.WithTrailingTrivia(newTrailingTrivia)
-                                )
-                            );
-                    }
-                }
-            }
-
-            return (node, nodeChanged);
+            return changed ? (node.WithExpressionBody(newExpressionBody), true) : (node, false);
         }
 
         /// <summary>
         /// Returns either last constraint or parameter list
         /// </summary>
         /// <returns></returns>
-        public SyntaxNode GetLastHeaderSyntaxNode()
+        internal SyntaxNode GetLastHeaderSyntaxNode()
         {
             TypeParameterConstraintClauseSyntax? lastConstraintClause = node.ConstraintClauses.LastOrDefault();
             TypeParameterConstraintSyntax? lastConstraint = lastConstraintClause?.Constraints.LastOrDefault();

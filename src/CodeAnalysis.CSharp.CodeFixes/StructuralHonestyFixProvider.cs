@@ -12,7 +12,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(StructuralHonestyFixProvider))]
 [Shared]
-public sealed class StructuralHonestyFixProvider : CodeFixProvider
+internal sealed class StructuralHonestyFixProvider : CodeFixProvider
 {
     private const string Title = "Fix structural honesty";
 
