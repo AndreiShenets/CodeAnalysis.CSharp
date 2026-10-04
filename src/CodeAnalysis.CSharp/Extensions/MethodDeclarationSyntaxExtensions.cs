@@ -25,8 +25,19 @@ internal static class MethodDeclarationSyntaxExtensions
             return span.IsMultiline(node.SyntaxTree, cancellationToken);
         }
 
+        // A clause is separately placed even when a leading comment shares its first code line.
         internal bool HasExpandedConstraintSection(CancellationToken cancellationToken) =>
-            node.ConstraintClauses.Any(clause => clause.IsLeading(cancellationToken));
+            node.ConstraintClauses.Any(
+                clause =>
+                    !clause.WhereKeyword
+                        .GetPreviousToken()
+                        .Span
+                        .ConnectsOnTheSameLineWith(
+                            clause.WhereKeyword.Span,
+                            node.SyntaxTree,
+                            cancellationToken
+                        )
+            );
 
         internal (MethodDeclarationSyntax Node, bool Changed) ReformatHeader(
             FormattingOptions options,
@@ -35,9 +46,7 @@ internal static class MethodDeclarationSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            List<SyntaxNodeOrToken> components = [];
-            components.AddRange(node.Modifiers.Select(static modifier => modifier.AsSyntaxNodeOrToken()));
-            components.Add(node.ReturnType);
+            List<SyntaxNodeOrToken> components = [.. node.Modifiers, node.ReturnType];
 
             if (node.ExplicitInterfaceSpecifier is not null)
             {
@@ -54,7 +63,15 @@ internal static class MethodDeclarationSyntaxExtensions
             components.Add(node.ParameterList);
 
             (MethodDeclarationSyntax newNode, bool changed) =
-                ReformatHeaderBoundaries(node, components, options, indentCount + 1, newLine, cancellationToken);
+                ReformatHeaderBoundaries(
+                    node,
+                    components,
+                    options,
+                    indentCount + 1,
+                    newLineRequired: false,
+                    newLine,
+                    cancellationToken
+                );
 
             node = newNode;
 
@@ -63,11 +80,17 @@ internal static class MethodDeclarationSyntaxExtensions
                 return (node, changed);
             }
 
-            // Resolve section indentation after continuation/comment normalization establishes the
-            // name's line. Clause interiors and section-expansion decisions are not changed here.
+            // Normalize the preceding header first: introduced comment breaks also require expansion.
+            // Every clause shares the name's continuation baseline; interiors remain delegated.
             SyntaxToken name = node.ExplicitInterfaceSpecifier?.GetFirstToken() ?? node.Identifier;
             bool continuedName =
                 !node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(name.Span, node.SyntaxTree, cancellationToken);
+
+            bool expandConstraints =
+                node.ConstraintClauses.Count > 2
+                || TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.ParameterList.Span.End)
+                    .IsMultiline(node.SyntaxTree, cancellationToken)
+                || node.HasExpandedConstraintSection(cancellationToken);
 
             components = [node.ParameterList, .. node.ConstraintClauses];
 
@@ -77,6 +100,7 @@ internal static class MethodDeclarationSyntaxExtensions
                     components,
                     options,
                     indentCount + (continuedName ? 2u : 1u),
+                    expandConstraints,
                     newLine,
                     cancellationToken
                 );
@@ -160,6 +184,7 @@ internal static class MethodDeclarationSyntaxExtensions
         IReadOnlyList<SyntaxNodeOrToken> components,
         FormattingOptions options,
         uint indentCount,
+        bool newLineRequired,
         SyntaxTrivia newLine,
         CancellationToken cancellationToken
     )
@@ -178,7 +203,7 @@ internal static class MethodDeclarationSyntaxExtensions
                     following,
                     options,
                     indentCount,
-                    newLineRequired: false,
+                    newLineRequired,
                     newLine,
                     cancellationToken
                 );

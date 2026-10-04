@@ -3069,6 +3069,213 @@ public class Tests
         );
 
     [Test]
+    public Task Fix_expands_conditional_constraints_with_symbol() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithPreprocessorSymbols("FIRST")
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int M<T, U, V>() where T : class
+
+                #if FIRST
+
+                where U : class
+                #else
+                  where U:struct /* alternate */
+                #endif
+
+                where V : class => 0;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int M<T, U, V>()
+                        where T : class
+                #if FIRST
+                        where U : class
+                #else
+                  where U:struct /* alternate */
+                #endif
+                        where V : class
+                        => 0;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_expands_conditional_constraints_without_symbol() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithPreprocessorSymbols()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int M<T, U, V>() where T : class
+
+                #if FIRST
+
+                where U : class
+                #else
+                  where U:struct /* alternate */
+                #endif
+
+                where V : class => 0;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int M<T, U, V>()
+                        where T : class
+                #if FIRST
+
+                where U : class
+                #else
+                        where U:struct /* alternate */
+                #endif
+                        where V : class
+                        => 0;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_relocates_adjacent_arrow_comments_after_constraint_expansion() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓int M<T, U>() where T : class
+                    where U : class => /* first */ /* multiline
+             unchanged */ /* last */ 0;↑
+            }
+            """,
+            """
+            class C
+            {
+                int M<T, U>()
+                    where T : class
+                    where U : class
+                    /* first */ /* multiline
+             unchanged */ /* last */
+                    => 0;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_keeps_mixed_arrow_comments_in_order_after_constraint_expansion() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓int M<T, U>() where T : class
+                    where U : class => /* multiline
+             unchanged */ // arrow
+
+                    0;↑
+            }
+            """,
+            """
+            class C
+            {
+                int M<T, U>()
+                    where T : class
+                    where U : class
+                    => /* multiline
+             unchanged */ // arrow
+                        0;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_relocates_required_arrow_comment_without_crossing_directive() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓int M<T, U>() where T : class
+                    where U : class => /* first
+             unchanged */
+
+            #pragma warning disable CS0618
+
+                /* second */ 0;↑
+            }
+            """,
+            """
+            class C
+            {
+                int M<T, U>()
+                    where T : class
+                    where U : class
+                    /* first
+             unchanged */
+                    =>
+            #pragma warning disable CS0618
+                        /* second */
+                        0;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_joins_required_arrow_while_preserving_standalone_semicolon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓private static int
+                    M<T, U>() where T : class where U : class =>
+
+                        0
+                    ;↑
+            }
+            """,
+            """
+            class C
+            {
+                private static int
+                    M<T, U>()
+                        where T : class
+                        where U : class
+                    => 0
+                    ;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_expands_three_constraints_with_configured_lf() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithEndOfLine("lf")
+            .VerifyAsync(
+                "class C\n{\n    ↓int M<T, U, V>() where T : class where U : class where V : class => 0;↑\n}",
+                "class C\n{\n    int M<T, U, V>()\n        where T : class\n        where U : class\n        where V : class\n        => 0;\n}"
+            );
+
+    [Test]
+    public Task Fix_expands_three_constraints_with_configured_cr() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithEndOfLine("cr")
+            .VerifyAsync(
+                "class C\r{\r    ↓int M<T, U, V>() where T : class where U : class where V : class => 0;↑\r}",
+                "class C\r{\r    int M<T, U, V>()\r        where T : class\r        where U : class\r        where V : class\r        => 0;\r}"
+            );
+
+    [Test]
+    public Task Fix_expands_three_constraints_with_configured_crlf() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithEndOfLine("crlf")
+            .VerifyAsync(
+                "class C\r\n{\r\n    ↓int M<T, U, V>() where T : class where U : class where V : class => 0;↑\r\n}",
+                "class C\r\n{\r\n    int M<T, U, V>()\r\n        where T : class\r\n        where U : class\r\n        where V : class\r\n        => 0;\r\n}"
+            );
+
+    [Test]
     public Task Fix_expands_constraint_section_after_multiline_return_type_without_changing_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """

@@ -581,7 +581,54 @@ public class Tests
             """
         );
 
-    // ToDo: where clause rules
+    [Test]
+    public Task Fix_expands_constraint_section_when_first_clause_shares_leading_comment_final_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M<T, U>()
+                    /* first clause
+             unchanged */ where T : class where U : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M<T, U>()
+                    /* first clause
+             unchanged */
+                    where T : class
+                    where U : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_expands_constraint_section_after_normalizing_multiline_header_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public /* access
+             unchanged */ static void M<T, U>() where T : class where U : class { }↑
+            }
+            """,
+            """
+            class C
+            {
+                public /* access
+             unchanged */
+                    static void M<T, U>()
+                        where T : class
+                        where U : class
+                { }
+            }
+            """
+        );
+
     [Test]
     public Task Fix_preserves_constraint_spacing_when_expanding_authored_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
@@ -679,6 +726,35 @@ public class Tests
                 void M<T, U>()
                     where T : class
             #pragma warning disable CS0618
+                    where U : class
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_expands_mixed_constraint_section_with_directive_and_shared_comment_final_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M<T, U>() where T : class
+
+            #pragma warning disable CS0618
+
+                    /* second clause
+             unchanged */ where U : class
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M<T, U>()
+                    where T : class
+            #pragma warning disable CS0618
+                    /* second clause
+             unchanged */
                     where U : class
                 { }
             }

@@ -133,7 +133,7 @@ Applies full global matrix: Yes. Always require accepted/no-diagnostic, diagnost
 
 Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to every owned row above. In particular:
 
-- All modifier/type/interface/name/list/clause boundary breaks; zero/one/multiple blank lines and whitespace-only lines. Cover inline spacing and attachment preservation during required structural fixes, rather than standalone spacing-only no-diagnostic cases.
+- All modifier/type/interface/name/list/clause boundary breaks; zero/one/multiple blank lines and whitespace-only lines. Cover attachment preservation during required structural fixes.
 - Flat header continuations, detached lists, sibling `where` clauses, and first-token body anchoring; no accumulated indentation.
 - Constraint sections with one, two, and three clauses; one/two inline clauses accepted when no expansion condition applies; three clauses expanded even within the width limit. Count clauses separately from constraints inside a clause.
 - Whole-section expansion after multiline preceding header content, an authored break before the first clause, or a break between clauses; mixed inline/newlined clauses normalize to one clause per line below the header.

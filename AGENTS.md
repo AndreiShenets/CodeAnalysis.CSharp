@@ -64,6 +64,8 @@ This is a single-context repository with root `CONTEXT.md` and `docs/adr/`. See 
 
 Before implementing, refactoring, or reviewing analyzer/code-fix code or formatter tests, read [formatter implementation conventions](docs/agents/formatter-implementation.md).
 
+Before adding formatter tests, read the [test contract](docs/specs/structural-honesty/test-contract.md#boundary-coverage) for coverage scope, including limits on inline-spacing coverage.
+
 ### Writing specs
 
 - Specs are prescriptive contracts. Every paragraph must define required behavior, clarify scope or ownership, or provide a necessary example or coverage obligation. Omit speculative rules, generic commentary, and redundant explanations.
