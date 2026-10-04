@@ -23,27 +23,27 @@ Shared rules: [foundation](../foundation.md), [leading parts and comments](../at
 
 1. After an expanded constraint section, place the arrow on the body continuation line below the section. Otherwise, when introducing an expression break, keep the arrow trailing the header by default and place the expression on the next permitted line.
 2. A multiline comment trailing the header requires a leading arrow after the comment; the method supplies that clause placement.
-3. Preserve an already-leading arrow's placement. After applying the leading-arrow comment rules, join a separated expression to the arrow with one space when only whitespace remains between them. This applies to authored leading arrows and arrows moved below the header, including expanded constraint sections. Comments or directives remaining between the arrow and expression prevent joining; a separated expression starts one level below the leading arrow. An initially same-line arrow/expression pair moves together.
+3. Preserve an already-leading arrow's placement. Join a separated expression to the arrow with one space when only whitespace lies between them. This applies to authored leading arrows and arrows moved below the header, including expanded constraint sections. Comments or directives between the arrow and expression prevent joining; a separated expression starts one level below the leading arrow. An initially same-line arrow/expression pair moves together.
 4. Preserve horizontal spacing between an already-inline arrow and expression. Remove blank/whitespace-only lines at the arrow/expression boundary. Retain the final break unless rule 3 requires joining.
 5. Do not join code lines except at the leading-arrow boundary in rule 3. Never join across a comment or directive. Keep code/comment order and meaning, removing only structural gaps. A barrier may require additional separation; a separated expression retains the indentation required by the arrow's placement.
 6. Moving an expression modifies its start boundary only. Do not shift its descendant lines as a unit, even if they look incorrectly indented after the move.
-7. Preserve multiline-comment interiors, literal contents, and disabled text. Broken lines have no trailing whitespace; normalize owned EOLs when configured.
+7. Apply [standalone comment indentation](../foundation.md#standalone-comment-indentation) at clause-owned boundaries. Preserve code-attached trailing-comment interiors, literal contents, and disabled text. Broken lines have no trailing whitespace; normalize owned EOLs when configured.
 
 ## Comments
 
-Same-line trailing comments remain with their preceding part; standalone comments attach to the following part at continuation indentation. Relocate comments only at the two leading-arrow boundaries specified below; preserve their placement elsewhere.
+Same-line trailing comments remain with their preceding part; standalone comments attach to the following part at continuation indentation. Comments after the arrow stay after it, including when a trailing arrow becomes leading. A comment before a leading arrow on its line is placed on its own line before the arrow, following the shared leading-comment placement rule.
 
 | Position | Single-line `//` or `/* */` | Multiline `/* */` |
 | --- | --- | --- |
 | Header end before clause (method-owned) | Stays with header | Requires leading arrow below comment |
 | After trailing arrow | Stays with arrow; a line comment forces expression below | Expression moves below comment; comment stays after arrow |
-| After leading arrow | Stays with arrow; preserve expression line placement | Relocate comment before arrow line; join the expression if only whitespace remains between arrow and expression |
+| After leading arrow | Stays with arrow; preserve expression line placement | Comment stays after arrow; expression starts below the comment, one level below the arrow |
 | Before leading arrow on its line | Move comment to its own line before arrow | Same |
-| Standalone between arrow and expression | Keep order, indent at the expression's continuation level | Same; interior text unchanged |
+| Standalone between arrow and expression | Keep order, indent at the expression's continuation level | Same; apply shared standalone comment indentation |
 | Between expression and method semicolon | Method owns boundary; comment stays attached | Triggers expression move; method preserves comment/semicolon order |
 | Same-line after method semicolon | Method owns attachment; not a comment-kind trigger | Not a multiline trigger; contributes to relevant full-line width and stays after semicolon |
 
-The leading-arrow relocation exceptions apply to the comment directly at that boundary. They must not move code across directives or reorder a sequence of comments. Cover mixed comment sequences with stable ownership and compilation-safe fixes.
+Do not move comments across the arrow or move code across directives. Preserve the order of mixed adjacent comments; multiline comments followed by an inline block comment or line comment remain together after the arrow. Cover mixed comment sequences with stable ownership and compilation-safe fixes.
 
 ## Test Contract
 
@@ -60,7 +60,7 @@ Applies full global matrix: Yes. Always require accepted/no-diagnostic, diagnost
 - Multiline invocation/lambda expressions: expression start moves, descendant indentation does not; literal/comment interiors remain unchanged.
 - Every comment-table row, adjacent comment sequences, trailing semicolon comments excluded from multiline triggers but included in relevant full-line width, and excluded exterior comments.
 - Same-line comment before leading arrow, correct indentation and second-pass stability.
-- Relocated multiline comment interior remains unchanged.
+- Multiline comments attached to leading arrows remain after them, with exact interiors preserved and the expression below the comment. Cover accepted layouts, an expression initially on the comment's final line, and mixed adjacent comments. Standalone boundary comments follow the shared indentation rule.
 - Explicit LF/CRLF/CR, tab and custom-space indentation, equal-length wrong-style indentation, and full-line width boundaries.
 - Unsupported hosts (property, operator, local function, etc.) receive no arrow-clause diagnostic from this slice.
 
@@ -254,7 +254,7 @@ class C
 }
 ```
 
-### Leading-arrow comment relocation
+### Comments retain their side of a leading arrow
 
 Before:
 
@@ -276,9 +276,9 @@ After:
 class C
 {
     string M()
-        /* multi
+        => /* multi
     line */
-        => string.Empty;
+            string.Empty;
 
     string N()
         /* c */

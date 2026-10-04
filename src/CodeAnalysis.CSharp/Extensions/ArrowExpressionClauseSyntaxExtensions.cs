@@ -61,33 +61,6 @@ internal static class ArrowExpressionClauseSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            SyntaxTriviaList arrowTrivia = clause.ArrowToken.TrailingTrivia;
-            SyntaxTrivia[] inlineTrivia =
-                arrowTrivia.TakeWhile(static trivia => !trivia.IsKind(SyntaxKind.EndOfLineTrivia)).ToArray();
-
-            bool relocateComment =
-                leadingArrowToken
-                && inlineTrivia.All(static trivia => trivia.Kind() is SyntaxKind.WhitespaceTrivia or SyntaxKind.MultiLineCommentTrivia)
-                && inlineTrivia.Any(trivia =>
-                    trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
-                    && trivia.FullSpan.IsMultiline(clause.SyntaxTree, cancellationToken));
-
-            if (relocateComment)
-            {
-                // Only inline multiline comments move before a leading arrow. Standalone comments,
-                // line comments and directives keep their order after it and prevent joining.
-                SyntaxTriviaList comments = SyntaxFactory.TriviaList(inlineTrivia);
-                SyntaxTriviaList remainingTrivia =
-                    SyntaxFactory.TriviaList(newLine).AddRange(arrowTrivia.Skip(inlineTrivia.Length));
-
-                clause =
-                    clause.WithArrowToken(
-                        clause.ArrowToken
-                            .WithLeadingTrivia(clause.ArrowToken.LeadingTrivia.ConcatTrivia(comments, newLine))
-                            .WithTrailingTrivia(remainingTrivia)
-                    );
-            }
-
             bool expressionJoined = false;
 
             if (leadingArrowToken)
@@ -117,7 +90,7 @@ internal static class ArrowExpressionClauseSyntaxExtensions
                 clause = clause.WithExpression(clause.Expression.WithLeadingTrivia(leadingTrivia));
             }
 
-            return (clause, relocateComment || expressionJoined || trailingChanged || leadingChanged);
+            return (clause, expressionJoined || trailingChanged || leadingChanged);
         }
     }
 }

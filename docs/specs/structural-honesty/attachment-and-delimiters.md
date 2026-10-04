@@ -79,13 +79,13 @@ The following remain attached forms rather than detached bodies:
 - A comment before the first block entry attaches to the first entry, except opening-delimiter trailing comments retained by the owning syntax spec. In a parameter list, a same-line comment after `(` stays with `(` when the list expands.
 - A standalone comment between entries attaches to the following entry.
 - A leading comment precedes its following construct: when the comment's final line also contains that construct's first token, place the construct below the comment at its indentation baseline. This is a common comment-placement rule, independent of the construct's multiline classification. Preserve comment text and existing exterior gaps.
-- A same-line trailing comment remains attached to its owning token or preceding entry, including the last entry, and stays beside it during formatting, subject to explicit relocation exceptions in the owning syntax spec.
+- A same-line trailing comment remains attached to its owning token or preceding entry, including the last entry, and stays beside it during formatting.
 - At owned boundaries, preserve the horizontal whitespace before a same-line trailing comment, including after an opening delimiter. Spacing alone does not trigger a fix.
 - A standalone comment after the last entry attaches to the closing token.
 - A comment reattached to the closing token is placed on its own line immediately before the closing delimiter.
 - Comments use the indentation of the block they attach to.
 
-Comments and blank lines do not themselves introduce indentation levels. Preserve comment text, including all interior lines of multiline comments; changing whitespace before the first comment token is distinct from changing its contents. Apply the shared structural-gap rules around comments, with the explicit relocation exceptions in the owning syntax spec. Standalone comments inside a method-body block remain at statement indentation, including before its closing brace.
+Comments and blank lines do not themselves introduce indentation levels. Apply [standalone comment indentation](foundation.md#standalone-comment-indentation) at owned boundaries; same-line trailing comments attached to code retain exact interior bytes. Apply the shared structural-gap rules around comments. Standalone comments inside a method-body block remain at statement indentation, including before its closing brace.
 
 ## Examples
 

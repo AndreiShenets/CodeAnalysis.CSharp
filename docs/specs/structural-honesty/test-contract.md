@@ -43,6 +43,7 @@ For every applicable boundary, cover equivalence classes rather than only ordina
 - attachment boundaries and authored detached placement;
 - same-line `//`, single-line `/* */`, multiline `/* */`, standalone comments, and combinations where ownership matters;
 - token/entry ownership and comment interiors, including opening-delimiter comments;
+- [standalone comment indentation](foundation.md#standalone-comment-indentation): positive/negative visual deltas, column-zero saturation, mixed tabs/spaces and space remainders, unchanged visual indentation with exterior style correction, exact internal LF/CRLF/CR (including mixed endings) and blank-line preservation, non-leading tabs, adjacent comments sharing a line, and code-attached trailing-comment interiors preserved when code moves;
 - directives and disabled text; conditional branches exercised under both relevant symbol configurations;
 - declaration-leading/trailing trivia, documentation, attributes, and adjacent sibling constructs;
 - delegated child interiors preserved exactly, including malformed *formatting* of otherwise compiling syntax, literal contents, and multiline-comment interiors;
@@ -54,7 +55,7 @@ For constructs with multiple eligible width-reduction steps, cover the [common r
 
 Each applicable class needs accepted/no-diagnostic and/or diagnostic-plus-fix cases as appropriate, plus second-pass stability and framework-backed compilation safety. Include representative interactions (for example, a blank-line gap containing a directive or comment), not merely isolated happy paths. A boundary excluded from a kind still needs a preservation/no-diagnostic test; it must not silently disappear from the inventory.
 
-Owned indentation and line placement require fixes. Cover retained code-line separation at whitespace-only boundaries as well as comment/directive barriers, including after comment relocation. Removing structural blank lines must never remove the final break between separated code parts. Test explicit part-movement exceptions in their owning syntax kind, including both qualifying cases and preservation when a precondition is absent. Preserved blank-line counts between statements and between declarations must not be mistaken for gaps to trim. Configuration behavior inherited from the shared binder should be tested there once, with representative syntax-kind integration cases.
+Owned indentation and line placement require fixes. Cover retained code-line separation at whitespace-only boundaries as well as comment/directive barriers. Removing structural blank lines must never remove the final break between separated code parts. Test explicit part-movement exceptions in their owning syntax kind, including both qualifying cases and preservation when a precondition is absent. Preserved blank-line counts between statements and between declarations must not be mistaken for gaps to trim. Configuration behavior inherited from the shared binder should be tested there once, with representative syntax-kind integration cases.
 
 ## Compilation Safety
 

@@ -7,6 +7,484 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodD
 public class Tests
 {
     [Test]
+    public Task Fix_shifts_standalone_comments_on_both_sides_of_arrow_and_before_semicolon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentStyle("tab")
+            .WithIndentSize(3)
+            .VerifyAsync(
+                """
+                class C
+                {
+                	↓int M()
+                 /* before
+                   nested */ => /* trailing
+                 untouched */
+                 /* expression
+                	 nested */
+                 0
+                		/* terminator
+                		 nested
+                 clamp */
+                 ;↑
+                }
+                """,
+                """
+                class C
+                {
+                	int M()
+                		/* before
+                		  nested */
+                		=> /* trailing
+                 untouched */
+                			/* expression
+                				nested */
+                			0
+                	/* terminator
+                	 nested
+                clamp */
+                	;
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_multiline_comment_attached_after_leading_arrow() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                int M()
+                    => /* attached
+             keep */
+                        0;
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_multiline_arrow_comment_after_expanded_constraints_and_wrapped_header() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                private static int
+                    M<T, U>()
+                        where T : class
+                        where U : class
+                    => /* attached
+             keep */
+                        0;
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_consecutive_multiline_arrow_comments_and_attached_line_comment() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                int M()
+                    => /* first
+             keep */ /* second
+              keep too */ // arrow
+                        /* expression */
+                        0;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_separates_comment_before_arrow_and_expression_after_attached_multiline_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓int M()
+                    /* before */ => /* attached
+             keep */ 0;↑
+            }
+            """,
+            """
+            class C
+            {
+                int M()
+                    /* before */
+                    => /* attached
+             keep */
+                        0;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_keeps_multiline_arrow_comment_before_attached_line_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓int M()
+                    => /* attached
+             keep */	// arrow
+
+             0;↑
+            }
+            """,
+            """
+            class C
+            {
+                int M()
+                    => /* attached
+             keep */	// arrow
+                        0;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_separates_expression_after_multiline_and_inline_arrow_comments() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓int M()
+                    => /* attached
+             keep */  /* arrow */ 0;↑
+            }
+            """,
+            """
+            class C
+            {
+                int M()
+                    => /* attached
+             keep */  /* arrow */
+                        0;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_keeps_consecutive_multiline_arrow_comments_before_standalone_barrier() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓int M()
+                    => /* first
+             keep */ /* second
+              keep too */
+
+             /* expression */
+
+              0;↑
+            }
+            """,
+            """
+            class C
+            {
+                int M()
+                    => /* first
+             keep */ /* second
+              keep too */
+                        /* expression */
+                        0;
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_line_comment_before_standalone_multiline_expression_comment() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                int M()
+                    =>// arrow
+                        /* expression
+             keep */
+                        0;
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_inline_comment_before_multiline_arrow_comment() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                int M()
+                    => /* first */ /* multiline
+             keep */
+                        0;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_separates_comment_before_arrow_and_keeps_attached_line_comment_after_it() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓int M()
+
+             /* before */ =>  // after
+
+             0;↑
+            }
+            """,
+            """
+            class C
+            {
+                int M()
+                    /* before */
+                    =>  // after
+                        0;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_trims_gap_and_indents_expression_below_attached_multiline_arrow_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓int M()
+                    => /* attached
+             keep */
+
+              0;↑
+            }
+            """,
+            """
+            class C
+            {
+                int M()
+                    => /* attached
+             keep */
+                        0;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_keeps_arrow_comment_preserving_conditional_expression_with_symbol() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithPreprocessorSymbols("FIRST")
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int M()
+                        => /* attached
+                 keep */
+
+                #if FIRST
+
+                 1 /* first */
+                #else
+
+                  2 /* alternate */
+                #endif
+
+                 ;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int M()
+                        => /* attached
+                 keep */
+                #if FIRST
+                            1 /* first */
+                #else
+
+                  2 /* alternate */
+                #endif
+                    ;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_keeps_arrow_comment_preserving_conditional_expression_without_symbol() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithPreprocessorSymbols()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int M()
+                        => /* attached
+                 keep */
+
+                #if FIRST
+
+                 1 /* first */
+                #else
+
+                  2 /* alternate */
+                #endif
+
+                 ;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int M()
+                        => /* attached
+                 keep */
+                #if FIRST
+
+                 1 /* first */
+                #else
+                            2 /* alternate */
+                #endif
+                    ;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_separates_expression_below_comment_within_active_arrow_branch_with_symbol() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithPreprocessorSymbols("FIRST")
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int M()
+
+                #if FIRST
+
+                  => /* first
+                 keep */ 1
+                #else
+
+                 => // second
+                   2
+                #endif
+
+                 ;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int M()
+                #if FIRST
+                        => /* first
+                 keep */
+                            1
+                #else
+
+                 => // second
+                   2
+                #endif
+                    ;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_preserves_comment_in_disabled_arrow_branch_without_symbol() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithPreprocessorSymbols()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int M()
+
+                #if FIRST
+
+                  => /* first
+                 keep */ 1
+                #else
+
+                 => // second
+                   2
+                #endif
+
+                 ;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int M()
+                #if FIRST
+
+                  => /* first
+                 keep */ 1
+                #else
+                        => // second
+                            2
+                #endif
+                    ;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_preserves_ownership_across_header_constraints_arrow_expression_and_semicolon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public/* access */
+
+            static // lifetime
+
+            string
+            M<T>
+
+            /* parameters */ () where T : class => /* attached
+             keep */ // arrow
+
+             string.Concat(
+              "first",
+             "last"
+            ) /* expression */
+
+             // terminator
+
+               ;↑
+
+
+                int N() => 0;
+            }
+            """,
+            """
+            class C
+            {
+                public/* access */
+                    static // lifetime
+                    string
+                    M<T>
+                    /* parameters */
+                    ()
+                        where T : class
+                    => /* attached
+             keep */ // arrow
+                        string.Concat(
+              "first",
+             "last"
+            ) /* expression */
+                // terminator
+                ;
+
+
+                int N() => 0;
+            }
+            """
+        );
+
+    [Test]
     public Task Fix_uses_two_space_nested_expression_indentation_after_arrow_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithIndentSize(2)
@@ -773,15 +1251,15 @@ public class Tests
                 {
                     private static string MethodUnderTest<T>()
                         where T : class
-                        /* multiline
+                        => /* multiline
                     comment */
-                        => string.Empty;
+                            string.Empty;
                 }
                 """
             );
 
     [Test]
-    public Task Fix_relocates_arrow_multiline_comment_after_expanded_single_clause_constraint_section() =>
+    public Task Fix_keeps_arrow_multiline_comment_after_expanded_single_clause_constraint_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(50)
             .VerifyAsync(
@@ -798,9 +1276,9 @@ public class Tests
                 {
                     private static string MethodUnderTest<T>()
                         where T : class
-                        /* multiline
+                        => /* multiline
                     comment */
-                        => string.Empty;
+                            string.Empty;
                 }
                 """
             );
@@ -823,15 +1301,15 @@ public class Tests
                     private static string MethodUnderTest<T, T1>()
                         where T : class
                         where T1 : class
-                        /* multiline
+                        => /* multiline
                     comment */
-                        => string.Empty;
+                            string.Empty;
                 }
                 """
             );
 
     [Test]
-    public Task Fix_relocates_arrow_multiline_comment_after_expanded_two_clause_constraint_section() =>
+    public Task Fix_keeps_arrow_multiline_comment_after_expanded_two_clause_constraint_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(50)
             .VerifyAsync(
@@ -850,9 +1328,9 @@ public class Tests
                     private static string MethodUnderTest<T, T1>()
                         where T : class
                         where T1 : class
-                        /* multiline
+                        => /* multiline
                     comment */
-                        => string.Empty;
+                            string.Empty;
                 }
                 """
             );
@@ -1354,7 +1832,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_when_leading_arrow_and_expression_with_leading_multiline_comment() =>
+    public Task Fix_separates_expression_below_multiline_comment_attached_to_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -1370,15 +1848,15 @@ public class Tests
             {
                 private static string MethodUnderTest()
                     // Arrow leading comment
-                    /* multi
+                    => /* multi
                 line */
-                    => string.Empty;
+                        string.Empty;
             }
             """
         );
 
     [Test]
-    public Task Fix_when_leading_arrow_and_expression_with_leading_multiline_comment_with_single_type_parameter_constraint_on_same_line() =>
+    public Task Fix_separates_expression_below_multiline_arrow_comment_with_inline_constraint() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -1394,15 +1872,15 @@ public class Tests
             {
                 private static string MethodUnderTest<T>() where T : class
                     // Arrow leading comment
-                    /* multi
+                    => /* multi
                 line */
-                    => string.Empty;
+                        string.Empty;
             }
             """
         );
 
     [Test]
-    public Task Fix_when_leading_arrow_and_expression_with_leading_multiline_comment_with_single_type_parameter_constraint_on_new_line() =>
+    public Task Fix_separates_expression_below_multiline_arrow_comment_with_expanded_constraint() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -1420,9 +1898,9 @@ public class Tests
                 private static string MethodUnderTest<T>()
                     where T : class
                     // Arrow leading comment
-                    /* multi
+                    => /* multi
                 line */
-                    => string.Empty;
+                        string.Empty;
             }
             """
         );
@@ -1450,7 +1928,7 @@ public class Tests
                     // Arrow leading comment
                     =>
                         /* multi
-                        line */
+                            line */
                         string.Empty;
             }
             """
@@ -1479,7 +1957,7 @@ public class Tests
                     // Arrow leading comment
                     =>
                         /* multi
-                        line */
+                            line */
                         string.Empty;
             }
             """
@@ -1510,7 +1988,7 @@ public class Tests
                     // Arrow leading comment
                     =>
                         /* multi
-                        line */
+                            line */
                         string.Empty;
             }
             """
@@ -1979,7 +2457,7 @@ public class Tests
         );
 
     [Test]
-    public Task No_diagnostic_after_leading_arrow_comment_relocation() =>
+    public Task No_diagnostic_for_standalone_comment_before_leading_arrow() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -2103,7 +2581,7 @@ public class Tests
                 string M() => /* first */ // second
                     /* third
 
-             unchanged */
+                     unchanged */
                     // fourth
                     string.Empty;
             }
@@ -2699,7 +3177,7 @@ public class Tests
                     string.Empty
                 /* explanation
 
-             unchanged */
+                 unchanged */
                 ;
             }
             """
@@ -2821,7 +3299,7 @@ public class Tests
                         string.Empty  /* attached */ // value
                 /* terminator
 
-             unchanged */
+                 unchanged */
             #pragma warning disable CS0618
                 // final
                 ;  /* trailing
@@ -2905,7 +3383,7 @@ public class Tests
                     => // first
             #pragma warning disable CS0618
                         /* second
-             unchanged */
+                         unchanged */
                         0;
             }
             """
@@ -3317,7 +3795,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_relocates_adjacent_arrow_comments_after_constraint_expansion() =>
+    public Task Fix_keeps_multiline_arrow_comment_after_preceding_inline_comment_during_constraint_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -3333,9 +3811,9 @@ public class Tests
                 int M<T, U>()
                     where T : class
                     where U : class
-                    /* first */ /* multiline
+                    => /* first */ /* multiline
              unchanged */ /* last */
-                    => 0;
+                        0;
             }
             """
         );
@@ -3367,7 +3845,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_relocates_required_arrow_comment_without_crossing_directive() =>
+    public Task Fix_keeps_required_arrow_comment_without_crossing_directive() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -3387,9 +3865,8 @@ public class Tests
                 int M<T, U>()
                     where T : class
                     where U : class
-                    /* first
+                    => /* first
              unchanged */
-                    =>
             #pragma warning disable CS0618
                         /* second */
                         0;
@@ -3835,12 +4312,12 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_preserves_multiline_comment_endings_when_relocating_it() =>
+    public Task Fix_preserves_multiline_comment_endings_when_separating_expression_below_it() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "class C\n{\n    ↓int M()\n        => /* explanation\r\n unchanged */ 0;↑\n}",
-                "class C\n{\n    int M()\n        /* explanation\r\n unchanged */\n        => 0;\n}"
+                "class C\n{\n    int M()\n        => /* explanation\r\n unchanged */\n            0;\n}"
             );
 
     [Test]

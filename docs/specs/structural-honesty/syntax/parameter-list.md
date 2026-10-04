@@ -77,7 +77,7 @@ Do not join code lines, with or without a line comment, standalone comment, or d
 | Standalone comment after the last parameter and before `)` | Own line immediately before `)`, aligned with `)` |
 | Standalone comment in a parameterless multiline list | Accompanies `)` at closing-parenthesis indentation |
 
-Opening-parenthesis trailing trivia takes precedence over the general before-first-entry association. A line comment trailing `(` remains there and requires subsequent code on a later line. Multiline-comment interiors are preserved exactly.
+Opening-parenthesis trailing trivia takes precedence over the general before-first-entry association. A line comment trailing `(` remains there and requires subsequent code on a later line. Apply [standalone comment indentation](../foundation.md#standalone-comment-indentation) at list-owned boundaries; code-attached trailing comments retain exact interiors.
 
 Comments are not independent expansion triggers. Their physical line breaks and width still contribute to the ordinary triggers. Directives retain their contents, order, and meaning; disabled text is preserved. Apply formatting to active syntax under the relevant preprocessor symbols.
 
@@ -114,7 +114,7 @@ Applies full global matrix: Yes. Always require canonical/no-diagnostic, diagnos
 - Opening parenthesis attached to preceding code, on a continuation containing other header tokens, and first on its own line; parameter and closing-parenthesis indentation follows its actual line baseline.
 - Zero, one, and multiple parameters; short single-line and authored multiline lists; partial chopping normalized to one parameter per line; no count-only expansion.
 - Empty-list single-line spacing and authored multiline forms preserved; structural gaps removed without joining parentheses; comment-containing and directive-containing parameterless lists preserved appropriately.
-- No inter-parameter grouping blank lines; structural gaps around comments removed without editing their interiors.
+- No inter-parameter grouping blank lines; structural gaps around comments removed, with standalone comments shifted by the shared indentation rule.
 - Standalone commas retain their line placement at whitespace-only and comment/directive boundaries; inline block comments and surrounding whitespace preserved.
 - Every comment-table position, mixed comment sequences, opener-attached comments, authored trailing-comment spacing, and closing-comment indentation.
 - Exact preservation of parameter interiors, including attributes, modifiers, types, defaults, multiline literals, comments, and their internal indentation and blank lines.

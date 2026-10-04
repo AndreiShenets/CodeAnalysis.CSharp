@@ -7,6 +7,170 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodD
 public class Tests
 {
     [Test]
+    public Task Fix_shifts_leading_multiline_comment_immediately_after_directive() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+            #region Members
+            /* exterior
+              nested */
+            ↓void M() { }↑
+            #endregion
+            }
+            """,
+            """
+            class C
+            {
+            #region Members
+                /* exterior
+                  nested */
+                void M() { }
+            #endregion
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_shifts_leading_multiline_comment_immediately_after_documentation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                /// <summary>Keep documentation.</summary>
+            /* exterior
+              nested */
+            ↓void M() { }↑
+            }
+            """,
+            """
+            class C
+            {
+                /// <summary>Keep documentation.</summary>
+                /* exterior
+                  nested */
+                void M() { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_shifts_nested_header_comment_sequence_with_relative_indentation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class Outer
+            {
+                class Inner
+                {
+                    ↓public
+                /* first */ /* result
+                  nested
+                end */ /* next
+                    deeper */
+                static int M() => 0;↑
+                }
+            }
+            """,
+            """
+            class Outer
+            {
+                class Inner
+                {
+                    public
+                        /* first */ /* result
+                          nested
+                        end */ /* next
+                            deeper */
+                        static int M() =>
+                        0;
+                }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_correctly_indented_leading_comment_with_irregular_interior() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                /* exterior
+             irregular
+            	 nested */
+                void M() { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_shifts_declaration_leading_comment_and_preserves_exterior_gaps() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+
+
+            /* exterior
+              keep exactly
+
+            	keep tabs too */ ↓public void M() { }↑
+
+
+                int N() => 0;
+            }
+            """,
+            """
+            class C
+            {
+
+
+                /* exterior
+                  keep exactly
+
+                    keep tabs too */
+                public void M() { }
+
+
+                int N() => 0;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_shifts_declaration_leading_comment_with_tab_indentation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentStyle("tab")
+            .VerifyAsync(
+                """
+                class C
+                {
+                 /* exterior
+                   keep spaces
+                	 keep mixed */
+                 ↓public int M() => 0;↑
+                }
+                """,
+                """
+                class C
+                {
+                	/* exterior
+                	  keep spaces
+                		keep mixed */
+                	public int M() => 0;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_preserves_mixed_line_endings_inside_declaration_leading_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithEndOfLine("lf")
+            .VerifyAsync(
+                "class C\n{\n/* exterior\r\n  keep\r\t interior */ ↓void M() { }↑\n}",
+                "class C\n{\n    /* exterior\r\n      keep\r         interior */\n    void M() { }\n}"
+            );
+
+    [Test]
     public Task No_diagnostic_for_authored_break_after_explicit_interface_specifier() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -699,7 +863,7 @@ public class Tests
                 void M<T, U>()
                     where T : class // first clause
                     /* second clause
-             unchanged */
+                     unchanged */
                     where U : class
                 { }
             }
@@ -985,7 +1149,7 @@ public class Tests
                     (T first, U second)
                     where T : class // first
                     /* second
-               unchanged */
+                       unchanged */
                     where U : class
                 { }
             }
@@ -2502,38 +2666,76 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_preserves_directives_and_disabled_text_inside_parameter_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                ↓void M(
-            #if true
+    public Task Fix_preserves_directives_and_disabled_text_inside_parameter_list_with_symbol() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithPreprocessorSymbols("FIRST")
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M(
+                #if FIRST
 
-             int value
+                 int value
 
-            #else
-                      string  value
-            #endif
-            ) { }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M(
-            #if true
+                #else
+                          string  value
+                #endif
+                ) { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M(
+                #if FIRST
 
-             int value
+                 int value
 
-            #else
-                      string  value
-            #endif
-            )
-                { }
-            }
-            """
-        );
+                #else
+                          string  value
+                #endif
+                )
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_preserves_directives_and_disabled_text_inside_parameter_list_without_symbol() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithPreprocessorSymbols()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M(
+                #if FIRST
+
+                 int value
+
+                #else
+                          string  value
+                #endif
+                ) { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M(
+                #if FIRST
+
+                 int value
+
+                #else
+                          string  value
+                #endif
+                )
+                    { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_counts_attribute_prefix_in_full_line_width() =>

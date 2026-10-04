@@ -7,6 +7,110 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodD
 public class Tests
 {
     [Test]
+    public Task Fix_deindents_standalone_body_comment_and_clamps_short_interior_prefixes() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓void M()
+                        /* body
+                          nested
+              clamp
+            zero
+                        */
+                        { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                /* body
+                  nested
+            clamp
+            zero
+                */
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_preserves_comment_interiors_when_equal_visual_width_prefix_changes_to_spaces() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentSize(3)
+            .VerifyAsync(
+                """
+                class C
+                {
+                   ↓void M()
+                	/* body
+                	  nested
+                	*/
+                   { }↑
+                }
+                """,
+                """
+                class C
+                {
+                   void M()
+                   /* body
+                	  nested
+                	*/
+                   { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_preserves_comments_directives_and_body_interiors_with_custom_indentation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentSize(2)
+            .VerifyAsync(
+                """
+                class C
+                {
+                  ↓void M()  // header
+
+                #pragma warning disable CS0618
+
+                /* body
+                   keep exactly */
+
+                      {
+                 System.Console.WriteLine(@"literal
+                  unchanged");
+
+
+                       return;
+                     }↑
+
+
+                  void N() { }
+                }
+                """,
+                """
+                class C
+                {
+                  void M()  // header
+                #pragma warning disable CS0618
+                  /* body
+                     keep exactly */
+                  {
+                 System.Console.WriteLine(@"literal
+                  unchanged");
+
+
+                       return;
+                     }
+
+
+                  void N() { }
+                }
+                """
+            );
+
+    [Test]
     public Task Fix_keeps_adjacent_header_comments_together_when_moving_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -1295,7 +1399,7 @@ public class Tests
                 // body
                 /* explanation
 
-             unchanged */
+                 unchanged */
                 { }
             }
             """

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -70,120 +71,6 @@ internal static class SyntaxTriviaExtensions
             changed = true;
             return SyntaxFactory.TriviaList(triviaList.Append(newLine));
         }
-
-        internal SyntaxTriviaList Trim()
-        {
-            int? startIndex = null;
-
-            for (int i = 0; i < triviaList.Count; i++)
-            {
-                SyntaxTrivia trivia = triviaList[i];
-                if (trivia.Kind() is SyntaxKind.EndOfLineTrivia or SyntaxKind.WhitespaceTrivia)
-                {
-                    continue;
-                }
-
-                startIndex = i;
-                break;
-            }
-
-            // No non end of line trivia found
-            if (startIndex == null)
-            {
-                return default(SyntaxTriviaList);
-            }
-
-            int endIndex = 0;
-
-            for (int i = triviaList.Count - 1; i >= 0; i--)
-            {
-                SyntaxTrivia trivia = triviaList[i];
-                if (trivia.Kind() is SyntaxKind.EndOfLineTrivia or SyntaxKind.WhitespaceTrivia)
-                {
-                    continue;
-                }
-
-                endIndex = i;
-                break;
-            }
-
-            return SyntaxFactory.TriviaList(
-                triviaList
-                    .Skip(startIndex.Value)
-                    .Take(endIndex - startIndex.Value + 1)
-            );
-        }
-
-        internal SyntaxTriviaList ConcatTrivia(SyntaxTriviaList additionalTrivia, SyntaxTrivia newLine)
-        {
-            additionalTrivia = additionalTrivia.Trim();
-
-            if (additionalTrivia.Count == 0)
-            {
-                return triviaList;
-            }
-
-            if (triviaList.Count == 0)
-            {
-                return SyntaxFactory.TriviaList(additionalTrivia.Append(newLine));
-            }
-
-            if (triviaList.Count == 1)
-            {
-                if (triviaList[0].IsKind(SyntaxKind.EndOfLineTrivia))
-                {
-                    return SyntaxFactory.TriviaList(triviaList.Concat(additionalTrivia).Append(newLine));
-                }
-
-                if (triviaList[0].IsKind(SyntaxKind.WhitespaceTrivia))
-                {
-                    return SyntaxFactory.TriviaList(additionalTrivia.Append(newLine).Concat(triviaList));
-                }
-
-                return SyntaxFactory.TriviaList(
-                    triviaList
-                        .Append(newLine)
-                        .Concat(additionalTrivia)
-                        .Append(newLine)
-                );
-            }
-
-            // All below if triviaList.Count > 1
-
-            if (
-                triviaList[triviaList.Count - 2].IsKind(SyntaxKind.EndOfLineTrivia)
-                && triviaList[triviaList.Count - 1].IsKind(SyntaxKind.WhitespaceTrivia)
-            )
-            {
-                List<SyntaxTrivia> newTriviaList = triviaList.ToList();
-                newTriviaList.Insert(newTriviaList.Count - 2, newLine);
-                newTriviaList.InsertRange(newTriviaList.Count - 2, additionalTrivia);
-
-                return SyntaxFactory.TriviaList(newTriviaList);
-            }
-
-            if (triviaList[triviaList.Count - 1].IsKind(SyntaxKind.EndOfLineTrivia))
-            {
-                return SyntaxFactory.TriviaList(triviaList.Concat(additionalTrivia).Append(newLine));
-            }
-
-            if (triviaList[triviaList.Count - 1].IsKind(SyntaxKind.WhitespaceTrivia))
-            {
-                List<SyntaxTrivia> newTriviaList = triviaList.ToList();
-
-                newTriviaList.Insert(newTriviaList.Count - 1, newLine);
-                newTriviaList.InsertRange(newTriviaList.Count - 1, additionalTrivia.Append(newLine));
-
-                return SyntaxFactory.TriviaList(newTriviaList);
-            }
-
-            return SyntaxFactory.TriviaList(
-                triviaList
-                    .Append(newLine)
-                    .Concat(additionalTrivia)
-                    .Append(newLine)
-            );
-        }
     }
 
     extension(SyntaxNode node)
@@ -217,7 +104,8 @@ internal static class SyntaxTriviaExtensions
     {
         /// <summary>
         /// Normalizes the boundary before a following child, returning separate results for each owner.
-        /// Comments, directives, and disabled text retain their contents and original side of the boundary.
+        /// Comments keep their ownership; standalone comment indentation shifts as a unit.
+        /// Directives and disabled text retain their contents and original side of the boundary.
         /// </summary>
         internal (
             SyntaxTriviaList TrailingTrivia,
@@ -252,10 +140,11 @@ internal static class SyntaxTriviaExtensions
             bool lineBreak = false;
             SyntaxTrivia? boundaryLineEnding = null;
             bool atLineStart = false;
+            int commentIndentationDelta = 0;
 
             // Consume each whitespace/EOL run, then emit its required separator before the next
-            // meaningful trivia. This removes structural gaps without inspecting comment interiors.
-            // The scan and later comparisons touch only this boundary and its whitespace, never the
+            // meaningful trivia. Structural gaps are distinct from lines inside comment contents.
+            // The scan and later comparisons touch only this boundary's trivia, never the
             // following child's subtree. Separate owners can recompute against the current boundary.
             for (int index = 0; index < boundary.Count; index++)
             {
@@ -273,12 +162,20 @@ internal static class SyntaxTriviaExtensions
                     // Preserve an existing break unless its ending is explicitly configured.
                     boundaryLineEnding ??= options.LineEnding is null ? trivia : newLine;
                     lineBreak = true;
+                    commentIndentationDelta = 0;
                     continue;
                 }
 
                 bool leadingComment =
                     (lineBreak || atLineStart)
                     && trivia.Kind() is SyntaxKind.SingleLineCommentTrivia or SyntaxKind.MultiLineCommentTrivia;
+
+                if (leadingComment)
+                {
+                    commentIndentationDelta =
+                        GetCommentIndentationDelta(trivia, indentation, options.IndentSize, cancellationToken);
+
+                }
 
                 // Preserve ownership of meaningful trivia. Separators follow the side currently being
                 // built; once leading trivia begins, subsequent separators belong to the child.
@@ -308,7 +205,17 @@ internal static class SyntaxTriviaExtensions
                 }
 
                 horizontalWhitespace.Clear();
-                triviaResult.Add(trivia);
+                // Adjacent comments on the same line move together, including a comment beginning
+                // on the final line of a preceding multiline comment. Trailing code comments use zero delta.
+                triviaResult.Add(
+                    ReindentMultilineComment(
+                        trivia,
+                        commentIndentationDelta,
+                        options.IndentStyle,
+                        options.IndentSize,
+                        cancellationToken
+                    )
+                );
                 leadingRegion |= index >= trailingTrivia.Count;
                 boundaryLineEnding = null;
                 // Keep structured trivia and disabled text intact, including any embedded final EOL.
@@ -539,14 +446,14 @@ internal static class SyntaxTriviaExtensions
                     );
             }
 
-            SyntaxTree syntaxTree = nodeOrToken.SyntaxTree ?? throw new InvalidOperationException();
-
             bool changesExist = false;
+            int? commentIndentationDelta = null;
 
             List<SyntaxTrivia> newTrivia = new(triviaList.Count + 2);
 
             for (int index = 0; index < triviaList.Count; index++)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 SyntaxTrivia trivia = triviaList[index];
 
                 string triviaExpectedIndentation =
@@ -557,10 +464,11 @@ internal static class SyntaxTriviaExtensions
 
                 if (trivia.IsKind(SyntaxKind.WhitespaceTrivia)
                     // Guarantee that it is not whitespaces between comments `/* */ /* */` or `/* */ // Comment`
-                    && (index == 0 || triviaList[index - 1].IsKind(SyntaxKind.EndOfLineTrivia))
+                    && (index == 0 || triviaList[index - 1].IsEndOfLine())
                 )
                 {
-                    if (trivia.Span.Length == triviaExpectedIndentation.Length)
+                    // Compare only the indentation trivia: equal lengths can hide a tabs/spaces mismatch.
+                    if (trivia.ToFullString() == triviaExpectedIndentation)
                     {
                         newTrivia.Add(trivia);
                     }
@@ -581,49 +489,34 @@ internal static class SyntaxTriviaExtensions
                 if (triviaExpectedIndentation.Length > 0
                     && trivia.Kind() is SyntaxKind.SingleLineCommentTrivia or SyntaxKind.MultiLineCommentTrivia
                     // Guarantee that it is not second comment in `/* */ /* */` or `/* */ // Comment` case
-                    && (index == 0 || triviaList[index - 1].IsKind(SyntaxKind.EndOfLineTrivia))
+                    && (index == 0 || triviaList[index - 1].IsEndOfLine())
                 )
                 {
                     newTrivia.Add(SyntaxFactory.Whitespace(triviaExpectedIndentation));
                     changesExist = true;
                 }
 
-                if (trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
-                    && trivia.FullSpan.IsMultiline(syntaxTree, cancellationToken))
+                if (trivia.Kind() is SyntaxKind.SingleLineCommentTrivia or SyntaxKind.MultiLineCommentTrivia)
                 {
-                    // When a multiline comment moves with the value, shift its internal indentation by
-                    // a uniform delta so the comment body keeps the same relative shape.
+                    commentIndentationDelta ??=
+                        GetCommentIndentationDelta(trivia, expectedIndentation, indentSize, cancellationToken);
 
-                    // Determining if the comment has leading spaces, and it is not `/* */ /* */` case
-                    string? leadingIndent =
-                        index switch
-                        {
-                            0 => string.Empty,
-                            1 when triviaList[0].IsKind(SyntaxKind.WhitespaceTrivia) => triviaList[0].ToFullString(),
-                            >= 1 when triviaList[index - 1].IsKind(SyntaxKind.EndOfLineTrivia) => string.Empty,
-                            >= 2 when triviaList[index - 2].IsKind(SyntaxKind.EndOfLineTrivia)
-                                && triviaList[index - 1].IsKind(SyntaxKind.WhitespaceTrivia) => triviaList[index - 1].ToFullString(),
-                            _ => null
-                        };
+                    SyntaxTrivia formatted =
+                        ReindentMultilineComment(trivia, commentIndentationDelta.Value, indentStyle, indentSize, cancellationToken);
 
-                    string? result =
-                        trivia.ReformatMultilineComment(
-                            leadingIndent,
-                            triviaExpectedIndentation,
-                            indentStyle,
-                            indentSize,
-                            newLine
-                        );
-                    if (result is not null)
-                    {
-                        newTrivia.Add(SyntaxFactory.Comment(result));
-                        changesExist = true;
-                        continue;
-                    }
+                    changesExist |= formatted != trivia;
+                    newTrivia.Add(formatted);
                 }
+                else
+                {
+                    // An explicit line ending or structured trivia ends the adjacent comment group.
+                    if (!trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+                    {
+                        commentIndentationDelta = null;
+                    }
 
-                // Potentially other types of trivia like: EndOfLineTrivia without changes, Directives and SingleLineCommentTrivia
-                newTrivia.Add(trivia);
+                    newTrivia.Add(trivia);
+                }
             }
 
             // Force the final trivia shape into newline + expected indentation so the value starts on
@@ -646,7 +539,7 @@ internal static class SyntaxTriviaExtensions
                         changesExist = true;
                     }
 
-                    if (lastTrivia.Span.Length != expectedLastIndentation.Length)
+                    if (lastTrivia.ToFullString() != expectedLastIndentation)
                     {
                         lastTriviaIndex = newTrivia.Count - 1;
                         newTrivia[lastTriviaIndex] = SyntaxFactory.Whitespace(expectedLastIndentation);
@@ -678,81 +571,95 @@ internal static class SyntaxTriviaExtensions
         }
     }
 
-#pragma warning disable IDE0051 // False positive
-    private static string? ReformatMultilineComment(
-#pragma warning restore IDE0051
-        this SyntaxTrivia trivia,
-        string? leadingIndent,
+    private static int GetCommentIndentationDelta(
+        SyntaxTrivia trivia,
         string expectedIndentation,
-        IndentStyle indentStyle,
         uint indentSize,
-        SyntaxTrivia newLine
+        CancellationToken cancellationToken
     )
     {
-        string oneTabSpaces = new(' ', (int)indentSize);
+        SourceText text = trivia.SyntaxTree!.GetText(cancellationToken);
+        int lineStart = text.Lines.GetLineFromPosition(trivia.SpanStart).Start;
+        int indentation = 0;
 
-        string[] lines =
-            trivia.ToFullString()
-                .Replace("\t", oneTabSpaces)
-                .Replace("\r\n", "\n")
-                .Replace("\r", "\n")
-                .Split(['\n'], StringSplitOptions.None);
-
-        leadingIndent =
-            leadingIndent == null
-                ? null
-                : indentStyle == IndentStyle.Tab
-                    ? leadingIndent.Replace("\t", oneTabSpaces)
-                    : leadingIndent;
-
-        expectedIndentation =
-            indentStyle == IndentStyle.Tab
-                ? expectedIndentation.Replace("\t", oneTabSpaces)
-                : expectedIndentation;
-
-        bool changesExist = false;
-
-        int workingIndentationLength = leadingIndent?.Length ?? GetMinimumIndentation(lines, 1);
-        int additionalIndentation = expectedIndentation.Length - workingIndentationLength;
-        if (additionalIndentation == 0)
+        for (int position = lineStart; position < trivia.SpanStart; position++)
         {
-            return null;
+            char character = text[position];
+            if (character is not (' ' or '\t'))
+            {
+                // A code token before the comment makes it trailing, not a standalone indentation owner.
+                return 0;
+            }
+
+            indentation += character == '\t' ? (int)indentSize : 1;
         }
 
-        // Re-indent each non-empty line by the same delta so the comment block moves without
-        // flattening its internal layout.
-        for (int index = 1; index < lines.Length; index++)
+        int expectedWidth = 0;
+        foreach (char character in expectedIndentation)
         {
-            string line = lines[index];
-            if (line.Length == 0)
+            expectedWidth += character == '\t' ? (int)indentSize : 1;
+        }
+
+        return expectedWidth - indentation;
+    }
+
+    private static SyntaxTrivia ReindentMultilineComment(
+        SyntaxTrivia trivia,
+        int indentationDelta,
+        IndentStyle indentStyle,
+        uint indentSize,
+        CancellationToken cancellationToken
+    )
+    {
+        if (indentationDelta == 0
+            || !trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
+            || !trivia.FullSpan.IsMultiline(trivia.SyntaxTree!, cancellationToken))
+        {
+            return trivia;
+        }
+
+        // Only this comment's exact text is needed. Rebuild leading whitespace on continuation
+        // lines while retaining their text, non-leading tabs, blank lines, and original EOL bytes.
+        string comment = trivia.ToFullString();
+        SourceText text = SourceText.From(comment);
+        StringBuilder result = new(comment.Length);
+        bool changed = false;
+
+        foreach (TextLine line in text.Lines)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            int contentStart = line.Start;
+            int indentation = 0;
+
+            while (contentStart < line.End && comment[contentStart] is ' ' or '\t')
             {
+                indentation += comment[contentStart] == '\t' ? (int)indentSize : 1;
+                contentStart++;
+            }
+
+            // The caller places the first line. Whitespace-only interior lines keep their exact bytes.
+            int expectedWidth = Math.Max(0, indentation + indentationDelta);
+            if (line.Start == 0 || contentStart == line.End || expectedWidth == indentation)
+            {
+                result.Append(comment, line.Start, line.SpanIncludingLineBreak.Length);
                 continue;
             }
 
-            int currentIndentationLength = CountIndentationLength(line);
-            int expectedLineIndentationLength = currentIndentationLength + additionalIndentation;
-
-            if (expectedLineIndentationLength == currentIndentationLength)
-            {
-                continue;
-            }
-
-            string expectedLineIndentation =
-                expectedLineIndentationLength <= 0
-                    ? string.Empty
-                    : new string(' ', expectedLineIndentationLength);
-
-            string newLineContent = expectedLineIndentation + line.Substring(currentIndentationLength);
             if (indentStyle == IndentStyle.Tab)
             {
-                newLineContent = newLineContent.Replace(oneTabSpaces, "\t");
+                result.Append('\t', expectedWidth / (int)indentSize);
+                result.Append(' ', expectedWidth % (int)indentSize);
+            }
+            else
+            {
+                result.Append(' ', expectedWidth);
             }
 
-            lines[index] = newLineContent;
-            changesExist = true;
+            result.Append(comment, contentStart, line.EndIncludingLineBreak - contentStart);
+            changed = true;
         }
 
-        return changesExist ? string.Join(newLine.ToString(), lines) : null;
+        return changed ? SyntaxFactory.Comment(result.ToString()) : trivia;
     }
 
     /// <summary>
@@ -762,48 +669,4 @@ internal static class SyntaxTriviaExtensions
         trivia.IsKind(SyntaxKind.EndOfLineTrivia)
         || trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
         || trivia.IsDirective;
-
-    private static int CountIndentationLength(string line)
-    {
-        int count = 0;
-        for (int i = 0; i < line.Length; i++)
-        {
-            if (line[i] is ' ')
-            {
-                count++;
-            }
-            else
-            {
-                break;
-            }
-        }
-        return count;
-    }
-
-    private static int GetMinimumIndentation(IReadOnlyList<string> lines, int startIndex)
-    {
-        int minimumIndentation = 0;
-
-        for (int index = startIndex; index < lines.Count; index++)
-        {
-            string line = lines[index];
-            if (line.Length == 0)
-            {
-                continue;
-            }
-
-            int currentIndentationLength = 0;
-            while (currentIndentationLength < line.Length && line[currentIndentationLength] is ' ' or '\t')
-            {
-                currentIndentationLength++;
-            }
-
-            if (minimumIndentation == 0 || currentIndentationLength < minimumIndentation)
-            {
-                minimumIndentation = currentIndentationLength;
-            }
-        }
-
-        return minimumIndentation;
-    }
 }

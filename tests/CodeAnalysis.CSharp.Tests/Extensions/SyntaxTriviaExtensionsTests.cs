@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
@@ -12,6 +11,397 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions;
 
 public sealed class SyntaxTriviaExtensionsTests
 {
+    [Test]
+    public async Task ReformatLeadingTrivia_deindents_partial_tabs_and_clamps_at_column_zero()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                """
+                	  /* outer
+                		 nested
+                	near
+                 clamp
+                zero
+                	  */
+                	  class C { }
+                """
+            );
+
+        (SyntaxTriviaList trivia, bool changed) =
+            node.ReformatLeadingTrivia(new FormattingOptions(120, IndentStyle.Tab, 3, null), 1,
+                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(trivia.ToFullString()).IsEqualTo(
+            """
+            	/* outer
+            	  nested
+             near
+            clamp
+            zero
+            	*/
+            	
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_shifts_custom_tab_width_preserving_remainder_spaces()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                """
+                 /* outer
+                	 nested
+                		  deeper
+                  */
+                 class C { }
+                """
+            );
+
+        (SyntaxTriviaList trivia, bool changed) =
+            node.ReformatLeadingTrivia(new FormattingOptions(120, IndentStyle.Tab, 3, null), 2,
+                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(trivia.ToFullString()).IsEqualTo(
+            """
+            		/* outer
+            			nested
+            				 deeper
+            		 */
+            		
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_preserves_internal_endings_blank_lines_and_nonleading_tabs_while_shifting()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                " /* outer\r\n\t text\tinside\r\n\r \t \n  end\t*/\n class C { }"
+            );
+
+        (SyntaxTriviaList trivia, bool changed) =
+            node.ReformatLeadingTrivia(new FormattingOptions(120, IndentStyle.Space, 3, "\n"), 2,
+                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(trivia.ToFullString()).IsEqualTo(
+            "      /* outer\r\n         text\tinside\r\n\r \t \n       end\t*/\n      "
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_preserves_interiors_when_equal_visual_width_prefix_changes_to_tabs()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                """
+                   /* outer
+                     nested
+                	  mixed
+                   */
+                   class C { }
+                """
+            );
+
+        (SyntaxTriviaList trivia, bool changed) =
+            node.ReformatLeadingTrivia(new FormattingOptions(120, IndentStyle.Tab, 3, null), 1,
+                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(trivia.ToFullString()).IsEqualTo(
+            """
+            	/* outer
+                 nested
+            	  mixed
+               */
+            	
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_preserves_interior_indentation_when_first_line_is_correct()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                """
+                	/* outer
+                     spaces
+                 	 mixed
+                */
+                	class C { }
+                """
+            );
+
+        (SyntaxTriviaList trivia, bool changed) =
+            node.ReformatLeadingTrivia(new FormattingOptions(120, IndentStyle.Tab, 3, null), 1,
+                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+
+        await Assert.That(changed).IsFalse();
+        await Assert.That(trivia.ToFullString()).IsEqualTo(node.GetLeadingTrivia().ToFullString());
+    }
+
+    [Test]
+    public async Task ReformatBoundaryTrivia_shifts_adjacent_standalone_comment_sequence_uniformly()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    void M() /* trailing
+                 untouched */ /* also trailing
+                	unchanged */
+
+                 /* first */ /* second
+                   nested */ /* third
+                	 deeper
+                 end */ // last
+                 { }
+                }
+                """
+            );
+
+        (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
+            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(node.Body,
+                new FormattingOptions(120, IndentStyle.Space, 3, null), 1, false,
+                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+
+        await Assert.That(trailingChanged).IsFalse();
+        await Assert.That(trailing.ToFullString()).IsEqualTo(node.ParameterList.CloseParenToken.TrailingTrivia.ToFullString());
+        await Assert.That(leadingChanged).IsTrue();
+        await Assert.That(leading.ToFullString()).IsEqualTo(
+            """
+               /* first */ /* second
+                 nested */ /* third
+                  deeper
+               end */ // last
+               
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_corrects_equal_length_space_indentation_to_tabs()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                """
+                 // exterior
+                 class C { }
+                """
+            );
+
+        (SyntaxTriviaList trivia, bool changed) =
+            node.ReformatLeadingTrivia(new FormattingOptions(120, IndentStyle.Tab, 4, null), 1,
+                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(trivia.ToFullString()).IsEqualTo(
+            """
+            	// exterior
+            	
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_corrects_equal_length_final_tab_indentation_to_spaces()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                """
+                 /* exterior */	class C { }
+                """
+            );
+
+        (SyntaxTriviaList trivia, bool changed) =
+            node.ReformatLeadingTrivia(new FormattingOptions(120, IndentStyle.Space, 1, null), 1,
+                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(trivia.ToFullString()).IsEqualTo(
+            """
+             /* exterior */
+             
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_preserves_exterior_gaps_structured_trivia_and_disabled_text()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                "\n\n#if false\r\n  disabled\r\n\n\t text\r#endif\n\n/* exterior\r\n\t keep\r\n\n end */\n\n/// <summary>Keep documentation.</summary>\r\nclass C { }"
+            );
+
+        FormattingOptions options = new(120, IndentStyle.Space, 4, "\r\n");
+
+        (SyntaxTriviaList trivia, bool changed) =
+            node.ReformatLeadingTrivia(options, 1, SyntaxFactory.EndOfLine("\r\n"), CancellationToken.None);
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(trivia.ToFullString()).IsEqualTo(
+            "\n\n#if false\r\n  disabled\r\n\n\t text\r#endif\n\n    /* exterior\r\n         keep\r\n\n     end */\n\n/// <summary>Keep documentation.</summary>\r\n    "
+        );
+
+        ClassDeclarationSyntax formatted =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(node.WithLeadingTrivia(trivia).ToFullString());
+
+        (_, bool changedAgain) =
+            formatted.ReformatLeadingTrivia(options, 1, SyntaxFactory.EndOfLine("\r\n"), CancellationToken.None);
+
+        await Assert.That(changedAgain).IsFalse();
+    }
+
+    [Test]
+    public async Task ReformatBoundaryTrivia_preserves_comment_owners_and_is_stable()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    void M()  /* header */ // tail
+
+                /* body
+
+                 untouched */
+
+                { }
+                }
+                """
+            );
+
+        SyntaxToken previous = node.ParameterList.CloseParenToken;
+        FormattingOptions options = new(120, IndentStyle.Space, 4, null);
+
+        (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
+            previous.ReformatBoundaryTrivia(node.Body, options, 1, false, SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+
+        await Assert.That(trailingChanged).IsFalse();
+        await Assert.That(leadingChanged).IsTrue();
+        await Assert.That(trailing.ToFullString()).IsEqualTo("  /* header */ // tail\n");
+        await Assert.That(leading.ToFullString()).IsEqualTo(
+            """
+                /* body
+
+                 untouched */
+                
+            """
+        );
+
+        MethodDeclarationSyntax formatted =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                "class C\n{\n"
+                + node.WithParameterList(node.ParameterList.WithCloseParenToken(previous.WithTrailingTrivia(trailing)))
+                    .WithBody(node.Body!.WithLeadingTrivia(leading)).ToFullString()
+                + "\n}"
+            );
+
+        (_, bool trailingChangedAgain, _, bool leadingChangedAgain) =
+            formatted.ParameterList.CloseParenToken.ReformatBoundaryTrivia(formatted.Body, options, 1, false,
+                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+
+        await Assert.That(trailingChangedAgain).IsFalse();
+        await Assert.That(leadingChangedAgain).IsFalse();
+    }
+
+    [Test]
+    public async Task ReformatBoundaryTrivia_preserves_disabled_text_and_directive_endings_with_symbol()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseText(
+                """
+                class C
+                {
+                    void M()
+
+                #if FIRST
+
+                // first
+
+                #else
+
+                 /* alternate */
+
+                #endif
+
+                { }
+                }
+                """,
+                new CSharpParseOptions(preprocessorSymbols: ["FIRST"])
+            ).FindFirst<MethodDeclarationSyntax>();
+
+        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, bool leadingChanged) =
+            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(node.Body,
+                new FormattingOptions(120, IndentStyle.Space, 4, null), 1, false,
+                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+
+        await Assert.That(leadingChanged).IsTrue();
+        await Assert.That(trailing.ToFullString()).IsEqualTo("\n");
+        await Assert.That(leading.ToFullString()).IsEqualTo("#if FIRST\n    // first\n#else\n\n /* alternate */\n\n#endif\n    ");
+    }
+
+    [Test]
+    public async Task ReformatBoundaryTrivia_preserves_disabled_text_and_directive_endings_without_symbol()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    void M()
+
+                #if FIRST
+
+                // first
+
+                #else
+
+                 /* alternate */
+
+                #endif
+
+                { }
+                }
+                """
+            );
+
+        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, bool leadingChanged) =
+            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(node.Body,
+                new FormattingOptions(120, IndentStyle.Space, 4, null), 1, false,
+                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+
+        await Assert.That(leadingChanged).IsTrue();
+        await Assert.That(trailing.ToFullString()).IsEqualTo("\n");
+        await Assert.That(leading.ToFullString()).IsEqualTo("#if FIRST\n\n// first\n\n#else\n    /* alternate */\n#endif\n    ");
+    }
+
+    [Test]
+    public async Task ReformatBoundaryTrivia_preserves_mixed_comment_endings_when_normalizing_owned_endings()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                "class C\n{\n    void M() /* header\r\n\t keep\r end */\n\n/* body\r\n\n\t keep */\r{ }\n}"
+            );
+
+        (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
+            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(node.Body,
+                new FormattingOptions(120, IndentStyle.Space, 4, "\r\n"), 1, false,
+                SyntaxFactory.EndOfLine("\r\n"), CancellationToken.None);
+
+        await Assert.That(trailingChanged).IsTrue();
+        await Assert.That(leadingChanged).IsTrue();
+        await Assert.That(trailing.ToFullString()).IsEqualTo(" /* header\r\n\t keep\r end */\r\n");
+        await Assert.That(leading.ToFullString()).IsEqualTo("    /* body\r\n\n         keep */\r\n    ");
+    }
+
     [Test]
     [Arguments("")]
     [Arguments("   ")]
@@ -1766,378 +2156,4 @@ public sealed class SyntaxTriviaExtensionsTests
             """
         );
     }
-
-    [Test]
-    public async Task Trim_trims_whitespaces_and_new_lines()
-    {
-        MethodDeclarationSyntax node =
-            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                """
-                class C
-                {
-                    private static string MethodUnderTest()
-                           
-                           
-                        // Simple comment
-                           
-                           
-                        => // Simple comment 
-                        string.Empty;
-                }
-                """
-            );
-
-        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
-
-        SyntaxTriviaList resultTrivia = body.ArrowToken.LeadingTrivia.Trim();
-
-        await Assert.That(resultTrivia.ToFullString()).IsEqualTo("// Simple comment");
-    }
-
-    [Test]
-    public async Task ConcatTrivia_concatenates_nothing_with_simple_comment()
-    {
-        MethodDeclarationSyntax node =
-            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                """
-                class C
-                {
-                    private static string MethodUnderTest()
-                => // Simple comment 
-                        string.Empty;
-                }
-                """
-            );
-
-        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
-
-        SyntaxTriviaList resultTrivia =
-            body.ArrowToken.LeadingTrivia.ConcatTrivia(
-                body.ArrowToken.TrailingTrivia,
-                SyntaxFactory.EndOfLine("\n")
-            );
-
-        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
-            """
-            // Simple comment 
-            
-            """
-        );
-    }
-
-    [Test]
-    public async Task ConcatTrivia_concatenates_noting_with_multiline_comment()
-    {
-        MethodDeclarationSyntax node =
-            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                """
-                class C
-                {
-                    private static string MethodUnderTest()
-                => /* multi
-                            line */ 
-                        string.Empty;
-                }
-                """
-            );
-
-        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
-
-        SyntaxTriviaList resultTrivia =
-            body.ArrowToken.LeadingTrivia.ConcatTrivia(
-                body.ArrowToken.TrailingTrivia,
-                SyntaxFactory.EndOfLine("\n")
-            );
-
-        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
-            """
-            /* multi
-                        line */
-            
-            """
-        );
-    }
-
-    [Test]
-    public async Task ConcatTrivia_concatenates_whitespaces_with_simple_comment()
-    {
-        MethodDeclarationSyntax node =
-            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                """
-                class C
-                {
-                    private static string MethodUnderTest()
-                        => // Simple comment 
-                        string.Empty;
-                }
-                """
-            );
-
-        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
-
-        SyntaxTriviaList resultTrivia =
-            body.ArrowToken.LeadingTrivia.ConcatTrivia(
-                body.ArrowToken.TrailingTrivia,
-                SyntaxFactory.EndOfLine("\n")
-            );
-
-        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
-            """
-            // Simple comment 
-                    
-            """
-        );
-    }
-
-    [Test]
-    public async Task ConcatTrivia_concatenates_whitespaces_with_multiline_comment()
-    {
-        MethodDeclarationSyntax node =
-            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                """
-                class C
-                {
-                    private static string MethodUnderTest()
-                        => /* multi
-                            line */ 
-                        string.Empty;
-                }
-                """
-            );
-
-        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
-
-        SyntaxTriviaList resultTrivia =
-            body.ArrowToken.LeadingTrivia.ConcatTrivia(
-                body.ArrowToken.TrailingTrivia,
-                SyntaxFactory.EndOfLine("\n")
-            );
-
-        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
-            """
-            /* multi
-                        line */
-                    
-            """
-        );
-    }
-
-    [Test]
-    public async Task ConcatTrivia_concatenates_simple_comment_with_multiline_comment()
-    {
-        MethodDeclarationSyntax node =
-            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                """
-                class C
-                {
-                    private static string MethodUnderTest()
-                        // Arrow leading comment
-                        => 
-                        /* multi
-                            line */ 
-                        string.Empty;
-                }
-                """
-            );
-
-        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
-
-        SyntaxTriviaList resultTrivia =
-            body.ArrowToken.LeadingTrivia.ConcatTrivia(
-                body.Expression.GetLeadingTrivia(),
-                SyntaxFactory.EndOfLine("\n")
-            );
-
-        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
-            """
-                    // Arrow leading comment
-            /* multi
-                        line */
-                    
-            """
-        );
-    }
-
-    [Test]
-    public async Task ConcatTrivia_concatenates_multiline_comment_with_multiline_comment()
-    {
-        MethodDeclarationSyntax node =
-            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                """
-                class C
-                {
-                    private static string MethodUnderTest()
-                        /* multi1
-                        line1 */ 
-                        => 
-                        /* multi
-                            line */ 
-                        string.Empty;
-                }
-                """
-            );
-
-        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
-
-        SyntaxTriviaList resultTrivia =
-            body.ArrowToken.LeadingTrivia.ConcatTrivia(
-                body.Expression.GetLeadingTrivia(),
-                SyntaxFactory.EndOfLine("\n")
-            );
-
-        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
-            """
-                    /* multi1
-                    line1 */ 
-            /* multi
-                        line */
-                    
-            """
-        );
-    }
-
-    [Test]
-    public async Task ConcatTrivia_concatenates_multiline_no_spaces_comment_with_multiline_comment()
-    {
-        MethodDeclarationSyntax node =
-            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                """
-                class C
-                {
-                    private static string MethodUnderTest()
-                        /* multi1
-                        line1 */=> 
-                        /* multi
-                            line */ 
-                        string.Empty;
-                }
-                """
-            );
-
-        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
-
-        SyntaxTriviaList resultTrivia =
-            body.ArrowToken.LeadingTrivia.ConcatTrivia(
-                body.Expression.GetLeadingTrivia(),
-                SyntaxFactory.EndOfLine("\n")
-            );
-
-        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
-            """
-                    /* multi1
-                    line1 */
-            /* multi
-                        line */
-            
-            """
-        );
-    }
-
-    [Test]
-    public async Task ConcatTrivia_concatenates_multiline_and_spaces_comment_with_multiline_comment()
-    {
-        MethodDeclarationSyntax node =
-            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                """
-                class C
-                {
-                    private static string MethodUnderTest()
-                        /* multi1
-                        line1 */ => 
-                        /* multi
-                            line */ 
-                        string.Empty;
-                }
-                """
-            );
-
-        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
-
-        SyntaxTriviaList resultTrivia =
-            body.ArrowToken.LeadingTrivia.ConcatTrivia(
-                body.Expression.GetLeadingTrivia(),
-                SyntaxFactory.EndOfLine("\n")
-            );
-
-        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
-            """
-                    /* multi1
-                    line1 */
-            /* multi
-                        line */
-             
-            """
-        );
-    }
-
-    [Test]
-    public async Task ConcatTrivia_concatenates_multiline_no_spaces_comment_with_simple_comment()
-    {
-        MethodDeclarationSyntax node =
-            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                """
-                class C
-                {
-                    private static string MethodUnderTest()
-                        /* multi1
-                        line1 */=> 
-                        // Simple comment
-                        string.Empty;
-                }
-                """
-            );
-
-        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
-
-        SyntaxTriviaList resultTrivia =
-            body.ArrowToken.LeadingTrivia.ConcatTrivia(
-                body.Expression.GetLeadingTrivia(),
-                SyntaxFactory.EndOfLine("\n")
-            );
-
-        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
-            """
-                    /* multi1
-                    line1 */
-            // Simple comment
-
-            """
-        );
-    }
-
-    [Test]
-    public async Task ConcatTrivia_concatenates_multiline_spaces_comment_with_simple_comment()
-    {
-        MethodDeclarationSyntax node =
-            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                """
-                class C
-                {
-                    private static string MethodUnderTest()
-                        /* multi1
-                        line1 */ => 
-                        // Simple comment
-                        string.Empty;
-                }
-                """
-            );
-
-        ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new UnreachableException();
-
-        SyntaxTriviaList resultTrivia =
-            body.ArrowToken.LeadingTrivia.ConcatTrivia(
-                body.Expression.GetLeadingTrivia(),
-                SyntaxFactory.EndOfLine("\n")
-            );
-
-        await Assert.That(resultTrivia.ToFullString()).IsEqualTo(
-            """
-                    /* multi1
-                    line1 */
-            // Simple comment
-             
-            """
-        );
-    }
-
 }

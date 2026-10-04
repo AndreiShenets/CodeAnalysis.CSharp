@@ -15,7 +15,7 @@ Shared rules: [foundation](../foundation.md), [comments](../attachment-and-delim
 - A statement already on the `{` line is a violation even when `}` is on the following line.
 - Braces align with the method header's first token, regardless of header continuation or `where` indentation.
 - Preserve a statement's interior text when moving its start; do not shift all descendant lines. Its own kind supplies later internal formatting.
-- A comment-only body whose braces are on different lines is multiline. Multiline internal comments require the closing brace below the comment, but comment text and interior indentation remain unchanged.
+- A comment-only body whose braces are on different lines is multiline. Multiline internal comments require the closing brace below the comment; apply the shared comment indentation rule at block-owned boundaries.
 - A same-line trailing multiline comment after `}` is excluded from multiline detection and does not itself move or expand a compact empty body. Its text still contributes to relevant full-line width.
 - Incorrect owned indentation, EOLs, structural gaps, or comment placement also trigger fixes. Whole-block noncanonicality is not a method-only diagnostic when this formatter is unavailable.
 
@@ -23,8 +23,8 @@ Shared rules: [foundation](../foundation.md), [comments](../attachment-and-delim
 
 - Remove blank and whitespace-only lines after `{` before the first statement and after the last statement before `}`. An empty multiline body has adjacent brace lines after cleanup.
 - Preserve the exact number of blank lines between direct statements. Preserve the sequence of comments in that gap rather than treating every standalone comment as a new structural edge to collapse.
-- Standalone comments inside braces use statement indentation, including before `}` and in an otherwise empty body. Remove structural gaps around such comments at the block's beginning/end; preserve comment interiors.
-- Same-line trailing comments remain with their preceding token/statement. A multiline comment attached after `{` stays there, with subsequent code below it.
+- Standalone comments inside braces use statement indentation, including before `}` and in an otherwise empty body. Apply [standalone comment indentation](../foundation.md#standalone-comment-indentation) at block-owned boundaries. Remove structural gaps around such comments at the block's beginning/end.
+- Same-line trailing comments remain with their preceding token/statement and retain exact interior bytes. A multiline comment attached after `{` stays there, with subsequent code below it.
 - Directives retain their text, order, and meaning; disabled text remains unchanged. Directives do not shield an immediately adjacent brace-boundary gap from removal. Preserve internal statement-group gaps around directive sections.
 - A directive partitions a boundary trivia sequence: remove the brace-adjacent gap, but do not reach through `#region`/`#endregion` to remove the gaps inside the region merely because it contains the first or last statement. The directive example below makes this distinction explicit.
 - Broken lines carry no trailing whitespace. Apply configured indentation/EOLs only to owned boundaries.
@@ -178,7 +178,7 @@ class C
 }
 ```
 
-### Multiline comment interiors remain unchanged
+### Code-attached multiline comment interiors remain unchanged
 
 Before:
 

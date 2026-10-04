@@ -36,7 +36,7 @@ The header's first-token line supplies the declaration indentation. Ordinary dir
 - An expanded constraint section is one level deeper than the method-name component's line. Each clause starts on its own line; sibling clauses align and do not accumulate indentation.
 - Internal child line breaks and closing delimiters do not establish a new method-body baseline. Closing-delimiter placement itself belongs to the child.
 - A block-body start aligns with the header's first-token indentation. A leading `=>` is one level deeper than that first token; expression placement within the clause follows the [arrow-clause indentation rules](arrow-expression-clause.md#accepted-layouts-and-triggers).
-- Comments take their attached component's indentation and add no levels. Multiline comment interiors remain unchanged.
+- Comments take their attached component's indentation and add no levels. Apply [standalone comment indentation](../foundation.md#standalone-comment-indentation) at method-owned boundaries; code-attached trailing comments retain exact interiors.
 
 ## Accepted Layouts And Canonical Boundaries
 
@@ -79,7 +79,7 @@ When a body break is required and the constraint section is not expanded, the de
 
 The expression-body semicolon belongs to the method, not to its arrow clause. Preserve its authored line placement and horizontal spacing. A standalone semicolon stays standalone, even at a whitespace-only boundary, and aligns with the indentation baseline of the first header token: the first modifier, or the return type when there are no modifiers. It adds no continuation level, regardless of header wrapping, constraint-section indentation, arrow placement, or expression indentation. This alignment applies only to a standalone semicolon; an inline semicolon retains its authored placement and spacing.
 
-Standalone boundary comments attached to the semicolon use that same declaration baseline. A same-line comment before `;` stays attached to the expression. Preserve comment/directive order and remove permitted structural gaps without joining code, editing comment interiors, or changing disabled text.
+Standalone boundary comments attached to the semicolon use that same declaration baseline and the shared standalone comment indentation rule. A same-line comment before `;` stays attached to the expression with exact interiors preserved. Preserve comment/directive order and remove permitted structural gaps without joining code or changing disabled text.
 
 ## Triggers And Right-To-Left Width Processing
 
@@ -434,7 +434,7 @@ class C
 
 The eventual expanded result belongs to [block.md](block.md), not a method-only assertion.
 
-### Header comments retain interior text
+### Standalone header comments shift with their first line
 
 Before:
 
@@ -462,7 +462,7 @@ class C
         // result type
         string
         /* method
-   explanation */
+           explanation */
         M() =>
         string.Empty;
 }

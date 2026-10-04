@@ -85,7 +85,7 @@ Structural honesty treats separate `(...)`, `[...]`, and `{...}` regions as bloc
 - These are general defaults, applied only at boundaries owned by a supported kind. They do not authorize normalization inside unsupported/delegated children.
 - Preserve horizontal whitespace between parts remaining on the same physical line, including tabs, attachment boundaries, punctuation, and comment prefixes. Missing or excess inline spaces are not formatting violations. When a boundary requires a new line, replace its horizontal whitespace with the required line break and indentation rather than retaining trailing whitespace.
 - Preserve same-line trailing-comment spacing, including after an opening delimiter. Comment ownership and required standalone placement still apply; they do not impose a count of inline spaces.
-- Comments and directives are not whitespace. Preserve their text and order while correcting owned indentation and structural gaps. Do not join separated code except at the whitespace-only leading-arrow boundary defined by the [arrow-clause contract](syntax/arrow-expression-clause.md#canonical-shape). Never join across a comment/directive barrier.
+- Comments and directives are not whitespace. Preserve their text and order while correcting owned indentation and structural gaps, applying [standalone comment indentation](#standalone-comment-indentation) where required. Do not join separated code except at the whitespace-only leading-arrow boundary defined by the [arrow-clause contract](syntax/arrow-expression-clause.md#canonical-shape). Never join across a comment/directive barrier.
 - Blank lines inside comment/literal contents or disabled text are not removable structural gaps. Preserved inter-statement gaps retain their count; this rule does not introduce a cleanup pass for their whitespace contents.
 
 ### Multiline classification
@@ -141,6 +141,14 @@ Shared comment placement rules:
 - that closing-token comment is placed on its own line immediately before the closing delimiter
 
 A method-body block explicitly keeps standalone comments inside its braces at statement indentation, including a comment before `}`. This overrides the generic closing-token indentation rule for that body kind. See [block bodies](syntax/block.md).
+
+### Standalone comment indentation
+
+At owned boundaries, when a standalone ordinary comment's first-line indentation moves by a signed delta of visual columns, shift the leading whitespace of every subsequent nonblank line by the same delta. Deindentation stops at column zero. Preserve all text after each line's leading indentation, including non-leading tabs. Preserve exact internal line endings and empty or whitespace-only lines.
+
+Each tab contributes the effective `indent_size` visual columns. Write shifted prefixes using the configured `indent_style`: spaces in space mode; whole tabs plus a space remainder in tab mode. When the first-line visual indentation is unchanged, preserve every interior byte even if the exterior prefix changes indentation style; interior indentation alone is not a violation.
+
+Adjacent comments sharing a line with a preceding standalone comment move by that comment's delta, including a multiline comment whose first line shares the preceding comment's final line. An explicit line break between comments starts a new independently indented sequence. Preserve their order and same-line spacing. Same-line trailing comments attached to code retain their exact interior bytes even when the owning code moves. This rule does not authorize changes inside delegated children, XML documentation, disabled text, or literals.
 
 ## Configuration
 

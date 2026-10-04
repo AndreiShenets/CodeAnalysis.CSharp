@@ -21,7 +21,7 @@ Binding shared rules: [foundation](../foundation.md), [leading parts and comment
 - The initial `ref` retains the method-owned return-type placement. If `ref` is the first header token, it stays at the declaration baseline; later ref-type continuations still use the ordinary header continuation level.
 - Remove structural blank/whitespace-only lines at the two owned boundaries, retaining a break between previously separated code parts.
 - Preserve the underlying type's interior bytes, including generic/tuple/array/nullable syntax, comments, and authored interior breaks.
-- Preserve comment/directive contents, order, and same-line spacing. Standalone comments accompany the following direct part at its continuation indentation. Apply shared leading-comment placement without joining code or shifting comment interiors.
+- Preserve comment/directive order and same-line spacing. Standalone comments accompany the following direct part at its continuation indentation, applying [standalone comment indentation](../foundation.md#standalone-comment-indentation) at ref-type-owned boundaries. Apply shared leading-comment placement without joining code. Code-attached trailing comments retain exact interiors; directive contents remain unchanged.
 - Normalize owned EOLs when configured. Remove trailing whitespace on lines broken by the formatter.
 
 ## Delegated And Excluded Behavior
@@ -34,7 +34,7 @@ Binding shared rules: [foundation](../foundation.md), [leading parts and comment
 
 Applies full global matrix: Yes. Accepted/no-diagnostic, diagnostic+fix, idempotence, and framework-backed compilation safety always apply. Trivia, configuration, nested/delegated types, unsupported hosts, directives, and comment placement all apply.
 
-Cover `ref` and `ref readonly`, inline and individually separated parts, a return type starting on the header's first line or a continuation, flat rather than accumulated indentation, and both method body forms. Cover zero/one/multiple structural blank lines, tabs versus equal-length spaces, configured/inferred LF/CRLF/CR, horizontal-spacing preservation, and unchanged underlying type/comment interiors. Exercise active and disabled directive branches without changing disabled text.
+Cover `ref` and `ref readonly`, inline and individually separated parts, a return type starting on the header's first line or a continuation, flat rather than accumulated indentation, and both method body forms. Cover zero/one/multiple structural blank lines, tabs versus equal-length spaces, configured/inferred LF/CRLF/CR, horizontal-spacing preservation, unchanged underlying type interiors, and shared standalone comment indentation at owned boundaries. Exercise active and disabled directive branches without changing disabled text.
 
 ## Examples
 
