@@ -1233,7 +1233,6 @@ public class Tests
             """
         );
 
-    // ToDo: spaces and comments between ref and return type rules
     [Test]
     public Task Fix_preserves_ref_return_type_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
@@ -1256,7 +1255,6 @@ public class Tests
             """
         );
 
-    // ToDo: omg, more rules for ref readonly
     [Test]
     public Task Fix_preserves_ref_readonly_return_type_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
@@ -1277,6 +1275,69 @@ public class Tests
                     ref
              readonly  int M() =>
                     ref value;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_preserves_ref_type_interior_breaks_blank_lines_indentation_and_comments() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public
+
+            ref // retained
+
+             readonly /* interior
+              unchanged */
+
+               int M() { throw new System.Exception(); }↑
+            }
+            """,
+            """
+            class C
+            {
+                public
+                    ref // retained
+
+             readonly /* interior
+              unchanged */
+
+               int M()
+                { throw new System.Exception(); }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_malformed_formatting_only_inside_ref_type() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                public
+                    ref // retained
+
+             readonly /* interior
+              unchanged */
+
+               int M()
+                { throw new System.Exception(); }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_authored_ref_readonly_underlying_type_break() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                public
+                    ref readonly
+                    int GetValue()
+                { throw new System.Exception(); }
             }
             """
         );
@@ -1781,7 +1842,6 @@ public class Tests
                 """
             );
 
-    // ToDo: ? the test when return type moves as well
     [Test]
     public Task Fix_when_name_movement_satisfies_width_without_return_type_movement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -1911,6 +1971,261 @@ public class Tests
                             int second
                         )
                     { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_method_owned_width_preserves_single_line_parameter_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static void Method(int a, /* p */ int b) { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static void
+                        Method(int a, /* p */ int b)
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_method_owned_width_preserves_multiline_empty_parameter_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static void Method(
+
+                 /* empty */
+                  ) { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static void
+                        Method(
+
+                 /* empty */
+                  )
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_method_owned_width_preserves_parameter_commas_comments_and_directives() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static void Method( // opening
+                 int first // first
+                ,
+
+                #pragma warning disable CS0618
+                  /* second
+                 unchanged */ int second
+                 ) { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static void
+                        Method( // opening
+                 int first // first
+                ,
+
+                #pragma warning disable CS0618
+                  /* second
+                 unchanged */ int second
+                 )
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_method_owned_width_preserves_detached_lists_and_reindents_constraints() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static void MethodName
+                        <T, U>
+                        (T first,
+                 U second
+                )
+                        where T : class
+                        where U : class
+                    { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static void
+                        MethodName
+                        <T, U>
+                        (T first,
+                 U second
+                )
+                            where T : class
+                            where U : class
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_method_owned_width_stops_before_ref_readonly_return_type_at_limit() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(34)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    static int value;
+                    ↓public static ref readonly int M() => ref value;↑
+                }
+                """,
+                """
+                class C
+                {
+                    static int value;
+                    public static ref readonly int
+                        M() =>
+                        ref value;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_method_owned_width_moves_whole_ref_readonly_return_type() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    static int value;
+                    ↓public static ref readonly int M() => ref value;↑
+                }
+                """,
+                """
+                class C
+                {
+                    static int value;
+                    public static
+                        ref readonly int
+                        M() =>
+                        ref value;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_method_owned_width_moves_whole_ref_return_type() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(21)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    static int value;
+                    ↓public static ref int M() => ref value;↑
+                }
+                """,
+                """
+                class C
+                {
+                    static int value;
+                    public static
+                        ref int
+                        M() =>
+                        ref value;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_method_owned_width_preserves_authored_ref_type_breaks() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    static int value;
+                    ↓public static ref readonly
+                      int GetCurrentValue()
+                    { return ref value; }↑
+                }
+                """,
+                """
+                class C
+                {
+                    static int value;
+                    public static
+                        ref readonly
+                      int
+                        GetCurrentValue()
+                    { return ref value; }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_method_owned_width_preserves_first_header_ref_type_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int value;
+                    ↓ref readonly System . Int32 M() => ref value;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int value;
+                    ref readonly System . Int32
+                        M() =>
+                        ref value;
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_overlong_ref_type_interior_after_method_owned_fallbacks() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int value;
+                    public
+                        ref readonly System . Int32
+                        M() =>
+                        ref value;
                 }
                 """
             );
@@ -2871,28 +3186,32 @@ public class Tests
         );
 
     [Test]
-    [Arguments("\n")]
-    [Arguments("\r\n")]
-    [Arguments("\r")]
-    public Task Fix_infers_header_line_endings_without_changing_delegated_interior(string lineEnding) =>
+    public Task Fix_infers_lf_without_changing_ref_type_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                ↓public
-
-            ref
-             readonly int M() { throw new System.Exception(); }↑
-            }
-            """.ReplaceLineEndings(lineEnding),
-            """
-            class C
-            {
-                public
-                    ref
-             readonly int M()
-                { throw new System.Exception(); }
-            }
-            """.ReplaceLineEndings(lineEnding)
+            "class C\n{\n    ↓public\n\nref\n readonly int M() { throw new System.Exception(); }↑\n}",
+            "class C\n{\n    public\n        ref\n readonly int M()\n    { throw new System.Exception(); }\n}"
         );
+
+    [Test]
+    public Task Fix_infers_crlf_without_changing_ref_type_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            "class C\r\n{\r\n    ↓public\r\n\r\nref\r\n readonly int M() { throw new System.Exception(); }↑\r\n}",
+            "class C\r\n{\r\n    public\r\n        ref\r\n readonly int M()\r\n    { throw new System.Exception(); }\r\n}"
+        );
+
+    [Test]
+    public Task Fix_infers_cr_without_changing_ref_type_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            "class C\r{\r    ↓public\r\rref\r readonly int M() { throw new System.Exception(); }↑\r}",
+            "class C\r{\r    public\r        ref\r readonly int M()\r    { throw new System.Exception(); }\r}"
+        );
+
+    [Test]
+    public Task Fix_normalizes_owned_line_endings_without_changing_mixed_ref_type_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithEndOfLine("lf")
+            .VerifyAsync(
+                "class C\n{\n    ↓public\r\n\r\nref // retained\r\n\r\n readonly /* interior\runchanged */\r int M() { throw new System.Exception(); }↑\n}",
+                "class C\n{\n    public\n        ref // retained\r\n\r\n readonly /* interior\runchanged */\r int M()\n    { throw new System.Exception(); }\n}"
+            );
 }

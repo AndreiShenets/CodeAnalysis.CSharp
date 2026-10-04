@@ -44,7 +44,7 @@ Explicit user instructions override these defaults.
 
 ### Issue tracker
 
-Issues and specs live in GitHub Issues; use the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Track implementation work in GitHub Issues using the `gh` CLI. Binding behavior lives in `docs/specs/`. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
@@ -69,6 +69,7 @@ Before adding formatter tests, read the [test contract](docs/specs/structural-ho
 ### Writing specs
 
 - Specs are prescriptive contracts. Every paragraph must define required behavior, clarify scope or ownership, or provide a necessary example or coverage obligation. Omit speculative rules, generic commentary, and redundant explanations.
+- Unimplemented or unspecified syntax is future work, not an exclusion or an unsupported feature. Record it in issues or code TODOs; create a syntax spec only after its behavior is agreed. Reserve exclusion rules for explicit, agreed decisions to exclude behavior, not gaps in implementation or specification.
 - State requirements directly: a reader must not need an ADR to discover expected behavior. Reference shared rules instead of duplicating them unless repetition is necessary to make the owning contract unambiguous.
 - Keep rationale and decision history in ADRs; ADR references belong in the spec index, not binding specs.
-- Put implementation guidance, source/test file paths, ticket references, defect history, and test-migration instructions in the implementation ticket. Record observed coverage gaps in the coverage audit and delivery status in the spec index.
+- Keep ticket references, implementation guidance, source/test file paths, defect history, test-migration instructions, and delivery status out of specs, including the spec index. Put them in implementation tickets; record observed coverage gaps in the coverage audit.

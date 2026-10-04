@@ -4,7 +4,7 @@
 
 This folder collects formatting rules and examples for the structural-honesty formatter under `ASCA0001`.
 
-Binding behavior for this iteration is specified **per supported Roslyn syntax kind** under [`syntax/`](syntax/). Each syntax spec describes the layout that one `SyntaxKind` owns, references the shared rules it relies on, and lists which child constructs are delegated to other kinds or not implemented yet. This mirrors how the analyzer is built: one supported kind, one rewriter path, one test folder.
+Binding behavior is specified **per Roslyn syntax kind** under [`syntax/`](syntax/). Each syntax spec defines its owned layout and delegated child boundaries, and references the shared rules it relies on.
 
 Shared, cross-cutting rules (trigger model, comment ownership, leading parts, configuration, test matrix) live in this folder and are binding where a syntax spec references them.
 
@@ -19,7 +19,7 @@ The earlier, family-based specs are kept under [`legacy/`](legacy/) for ideas an
 | [Original article](https://github.com/AndreiShenets/AndreiShenets/blob/main/code-style-holy-wars/README.md) | Motivation and visual-design principles: readability, grouping, alignment, and stability under edits. Its examples provide context rather than an exhaustive current formatting contract. |
 | [Domain glossary](../../../CONTEXT.md) | Agreed terminology for this iteration. Defines the concepts used to discuss formatting; detailed rules and implementation decisions belong elsewhere. |
 | [Architecture decisions](../../adr/) | Decisions that are hard to reverse and would be surprising without context. They settle conflicts between the other sources. |
-| [Syntax specs](#syntax-specs) | **Current and binding.** One file per supported `SyntaxKind`. Each states the accepted layouts, triggers, canonical shape, comment handling, and test contract for that kind, and lists what is not implemented yet. |
+| [Syntax specs](#syntax-specs) | **Current and binding.** Each states the agreed accepted layouts, triggers, canonical shape, comment handling, ownership, and test contract for one `SyntaxKind`. |
 | [Shared rules](#shared-rules) | Cross-cutting mechanics referenced by syntax specs: trigger model, block model, leading parts, comment ownership, configuration, test matrix. Binding where a syntax spec references them. |
 | [Legacy family specs](legacy/) | **Not a source of truth.** Inherited from the earlier family-based iteration. Useful for ideas, examples, and coverage lists to consider when writing a new syntax spec; nothing in them is binding until a syntax spec adopts it. |
 | [Legacy Roslynator tests](../../tests/RCS1271FixStructuralHonestyTests.cs) | Historical examples from work in another code-analysis project. Both uncommented and commented-out cases are useful evidence of intended or explored behavior. This file is outside the current solution's test project, and neither its expectations nor its diagnostic markup are binding. |
@@ -54,7 +54,6 @@ These points have been discussed and accepted. Their confirmation does not valid
 - [Parameter lists](syntax/parameter-list.md): internal rules are shared across all hosts; the parent places `(` and may request the same normalization used independently by the list. Nonempty lists expand for width or parentheses on different lines. Parameters indent one level beyond the opening-parenthesis line; `)` aligns with that line's leading indentation. Empty lists retain their authored single-line or multiline shape. Remove structural gaps without joining parentheses.
 - [Parameter-list comments and separators](syntax/parameter-list.md#comments-and-directives): trailing comments stay with their owning token, including `(`; standalone comments before `)` align with it. Preserve authored standalone commas, inline spacing, and comment/directive barriers.
 - [Trailing-comment spacing](foundation.md#indentation-and-whitespace): preserve the authored horizontal whitespace before a same-line trailing comment, including after an opening delimiter; spacing alone never triggers a fix.
-- [Ref return-type continuations](syntax/ref-type.md): separately placed `readonly` and underlying type starts use ordinary method-header continuation indentation without accumulation; preserve authored breaks and delegated underlying type interiors.
 
 ### Using These Materials
 
@@ -66,19 +65,16 @@ As behavior is confirmed, update the syntax spec and capture the expected result
 
 ## Syntax Specs
 
-One file per supported `SyntaxKind`, named after the kind in kebab-case. A syntax spec may reference other syntax specs for child kinds and the shared rules below; near-identical kinds may repeat text when that keeps a slice self-contained.
+One file per specified `SyntaxKind`, named after the kind in kebab-case. A syntax spec may reference other syntax specs for child kinds and the shared rules below; near-identical kinds may repeat text when that keeps a contract self-contained.
 
-Template sections: syntax kind and owned layout; terms; accepted layouts; triggers; canonical shape; comments; not implemented yet; test contract; examples.
+Template sections: syntax kind and owned layout; terms; accepted layouts; triggers; canonical shape; comments; delegated and excluded behavior; test contract; examples.
 
-| Syntax kind | Spec | Status |
-| --- | --- | --- |
-| `MethodDeclaration` | [syntax/method-declaration.md](syntax/method-declaration.md) | Specified |
-| `ParameterList` across all hosts | [syntax/parameter-list.md](syntax/parameter-list.md) | Specified |
-| `ArrowExpressionClause` in methods | [syntax/arrow-expression-clause.md](syntax/arrow-expression-clause.md) | Specified; other hosts excluded |
-| `Block` directly owned by methods | [syntax/block.md](syntax/block.md) | Specified future slice |
-| `RefType` directly used as a method return type | [syntax/ref-type.md](syntax/ref-type.md) | Specified future slice; [implementation #15](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/15) |
-
-A spec entry does not mean that kind is already enabled by the implementation.
+| Syntax kind | Spec |
+| --- | --- |
+| `MethodDeclaration` | [syntax/method-declaration.md](syntax/method-declaration.md) |
+| `ParameterList` across all hosts | [syntax/parameter-list.md](syntax/parameter-list.md) |
+| `ArrowExpressionClause` in methods | [syntax/arrow-expression-clause.md](syntax/arrow-expression-clause.md) |
+| `Block` directly owned by methods | [syntax/block.md](syntax/block.md) |
 
 ## Shared Rules
 

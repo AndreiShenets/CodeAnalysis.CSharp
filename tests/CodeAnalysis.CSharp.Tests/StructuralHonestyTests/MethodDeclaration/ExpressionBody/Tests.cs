@@ -1123,7 +1123,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_when_max_line_length_exceeded_and_arrow_with_trailing_comment_with_single_type_parameter_constraint_on_same_line() =>
+    public Task Fix_retains_expression_break_at_comment_after_width_expands_single_constraint() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(50)
             .VerifyAsync(
@@ -1138,7 +1138,8 @@ public class Tests
                 {
                     private static string MethodUnderTest<T>()
                         where T : class
-                        => /* trailing */ string.Empty;
+                        => /* trailing */
+                            string.Empty;
                 }
                 """
             );
@@ -1166,7 +1167,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_when_max_line_length_exceeded_and_arrow_with_trailing_comment_with_two_type_parameter_constraints_on_same_line() =>
+    public Task Fix_retains_expression_break_at_comment_after_width_expands_two_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(50)
             .VerifyAsync(
@@ -1182,7 +1183,8 @@ public class Tests
                     private static string MethodUnderTest<T, T1>()
                         where T : class
                         where T1 : class
-                        => /* trailing */ string.Empty;
+                        => /* trailing */
+                            string.Empty;
                 }
                 """
             );

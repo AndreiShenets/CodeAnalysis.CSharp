@@ -43,7 +43,8 @@ internal static class MethodDeclarationSyntaxExtensions
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            bool expandForWidth = false
         )
         {
             List<SyntaxNodeOrToken> components = [.. node.Modifiers, node.ReturnType];
@@ -87,7 +88,8 @@ internal static class MethodDeclarationSyntaxExtensions
                 !node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(name.Span, node.SyntaxTree, cancellationToken);
 
             bool expandConstraints =
-                node.ConstraintClauses.Count > 2
+                expandForWidth
+                || node.ConstraintClauses.Count > 2
                 || TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.ParameterList.Span.End)
                     .IsMultiline(node.SyntaxTree, cancellationToken)
                 || node.HasExpandedConstraintSection(cancellationToken);
@@ -107,6 +109,40 @@ internal static class MethodDeclarationSyntaxExtensions
 
             return (newNode, changed || constraintsChanged);
         }
+
+        internal (MethodDeclarationSyntax Node, bool Changed) ReformatNamePlacement(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            ReformatHeaderBoundaries(
+                node,
+                [node.ReturnType, node.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? node.Identifier],
+                options,
+                indentCount + 1,
+                newLineRequired: true,
+                newLine,
+                cancellationToken
+            );
+
+        internal (MethodDeclarationSyntax Node, bool Changed) ReformatReturnTypePlacement(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.Modifiers.Count == 0
+                ? (node, false)
+                : ReformatHeaderBoundaries(
+                    node,
+                    [node.Modifiers.Last(), node.ReturnType],
+                    options,
+                    indentCount + 1,
+                    newLineRequired: true,
+                    newLine,
+                    cancellationToken
+                );
 
         internal (MethodDeclarationSyntax Node, bool Changed) ReformatBodyPlacement(
             FormattingOptions options,
@@ -216,6 +252,16 @@ internal static class MethodDeclarationSyntaxExtensions
         }
     }
 
+    /// <summary>
+    /// Normalizes method-owned header boundaries and applies both trivia results,
+    /// leaving component interiors unchanged.
+    /// </summary>
+    /// <remarks>
+    /// Components must be adjacent, in source order, and belong to the same node snapshot.
+    /// Each boundary delegates to <c>ReformatBoundaryTrivia</c> with the same indentation
+    /// and line-placement requirement. Unlike that single-boundary operation, this helper
+    /// collects and applies both sides, merging edits to tokens shared by two boundaries.
+    /// </remarks>
     private static (MethodDeclarationSyntax Node, bool Changed) ReformatHeaderBoundaries(
         MethodDeclarationSyntax node,
         IReadOnlyList<SyntaxNodeOrToken> components,

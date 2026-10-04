@@ -107,6 +107,11 @@ internal static class SyntaxTriviaExtensions
         /// Comments keep their ownership; standalone comment indentation shifts as a unit.
         /// Directives and disabled text retain their contents and original side of the boundary.
         /// </summary>
+        /// <remarks>
+        /// Computes trailing and leading trivia for one boundary without replacing tokens or nodes.
+        /// Callers apply each changed side according to ownership, including separately owned
+        /// host/child boundaries.
+        /// </remarks>
         internal (
             SyntaxTriviaList TrailingTrivia,
             bool TrailingChanged,

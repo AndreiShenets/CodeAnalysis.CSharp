@@ -91,7 +91,7 @@ Apply owned indentation and the required structural placement, preserving inline
 2. Expand the constraint section as a unit: place it below the preceding header, one clause per line, preserving clause interiors. For an expression body, require a leading arrow below the expanded section. Recheck width after applying the section's canonical shape and required body placement.
 3. Chop a nonempty parameter list through its [owning kind](parameter-list.md) before moving the method name or return type. Preserve the opening parenthesis's placement: attached lists remain attached, and authored detached lists remain detached. Place each parameter on its own line one level beyond the leading indentation of the opening-parenthesis line, and place the closing parenthesis alone at that baseline. For attached lists this is the method-name line. Preserve parameter interiors and authored standalone commas. Recheck width and stop if the affected lines fit. Empty lists retain their single-line or multiline shape and do not expand for width alone. Already-chopped lists need no additional chopping.
 4. Move the method-name component to a header continuation line, keeping an initially same-line explicit-interface specifier with the name. Preserve authored specifier/name separation and detached lists. Do not introduce a split after the specifier's dot merely to satisfy width; preserve unavoidable overlength after the permitted fallbacks. Recalculate newlined constraint-section indentation relative to the method-name component's first-token line.
-5. Move the return type to a header continuation line. Do not add a blank first line when the return type is already the header's first component.
+5. Move the whole return-type child to a header continuation line, preserving its interior regardless of syntax kind. Do not add a blank first line when the return type is already the header's first component.
 
 Do not invent additional modifier splits, constraint-internal splits, or child-internal rewrites. A boundary already broken is not broken again. Stop when the relevant lines fit or no remaining permitted transformation can help. A still-overlong child or unbreakable component is an explicit limitation, not a reason for an ineffective diagnostic. A second pass must be stable.
 
@@ -122,7 +122,7 @@ Directives retain their text, order, and meaning. They do not automatically prot
 ## Delegated And Excluded Behavior
 
 - Parameter-list interiors belong to their [owning kind](parameter-list.md), including the required width-driven chopping above. Parent-requested and independent list formatting use the same internal contract. Delegation does not permit bypassing parameter chopping before method-name or return-type wrapping. Type-parameter chopping and other list-interior formatting remain delegated.
-- Return-type, explicit-interface-name, and constraint-clause interiors. The separately owned [method-hosted ref type](ref-type.md) specifies `ref`/`readonly`/type continuation indentation without authorizing method-owned interior rewrites.
+- Return-type, explicit-interface-name, and constraint-clause interiors. Method formatting changes only their owned exterior boundaries.
 - Block internals; their contract is [block.md](block.md).
 - Invocation, argument, lambda, and other expression interiors. No subtree-wide indentation shift.
 - Other method-like kinds or arrow-clause hosts; semicolon-only methods.

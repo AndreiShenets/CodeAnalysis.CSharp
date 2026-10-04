@@ -21,7 +21,7 @@ This spec defines the shared mechanics that apply to all supported structural-ho
 ### Rewrite ownership and contextual observation
 
 - Each syntax-kind formatter places its direct child nodes and tokens. Syntax-list entries are direct children; a list wrapper is not an intervening node.
-- A formatter may inspect parent context and descendant shape to evaluate triggers. Observation does not grant permission to rewrite descendant interiors.
+- A formatter may inspect parent context and descendant shape only for observations required by its owning contract, such as multiline classification or full-line width. Observation does not grant permission to rewrite descendant interiors or introduce child-subtype formatting rules in the host.
 - Moving a child changes its owned start boundary, not every line in its subtree. Do not shift descendant indentation as a unit. Child formatters handle their own direct children when visited.
 - Comments, directives, literal contents, and disabled text inside a delegated child are not incidental whitespace to normalize.
 - Specs distinguish the result of currently supported kinds from eventual composed results. Do not diagnose a delegated interior that the active formatter cannot fix.

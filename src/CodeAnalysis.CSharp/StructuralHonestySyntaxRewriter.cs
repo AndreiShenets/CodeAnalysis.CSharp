@@ -78,12 +78,25 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             ChangesApplied = true;
         }
 
+        node = ReformatMethodStructure(node, contextNode);
+        node = ReformatMethodWidth(node, contextNode);
+
+        return base.VisitMethodDeclaration(node);
+    }
+
+    private MethodDeclarationSyntax ReformatMethodStructure(
+        MethodDeclarationSyntax node,
+        MethodDeclarationSyntax contextNode,
+        bool expandConstraintsForWidth = false
+    )
+    {
         (MethodDeclarationSyntax normalizedHeader, bool headerChanged) =
             node.ReformatHeader(
                 _formattingOptions,
                 _indentationWalker.GetIndentCount(node),
                 _newLine,
-                _cancellationToken
+                _cancellationToken,
+                expandConstraintsForWidth
             );
 
         if (headerChanged)
@@ -203,7 +216,77 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             }
         }
 
-        return base.VisitMethodDeclaration(node);
+        return node;
+    }
+
+    private MethodDeclarationSyntax ReformatMethodWidth(
+        MethodDeclarationSyntax node,
+        MethodDeclarationSyntax contextNode
+    )
+    {
+        // Only measure lines a remaining boundary can affect. An overlong delegated interior
+        // must not force unrelated parts on fitting lines to wrap.
+        if (node.ConstraintClauses.Count > 0
+            && CanWrap(node, contextNode, node.ConstraintClauses[0].WhereKeyword)
+        )
+        {
+            node = ReformatMethodStructure(node, contextNode, expandConstraintsForWidth: true);
+        }
+
+        // Parameter chopping belongs to the separately enabled list formatter. Moving the name
+        // here preserves every list-internal byte, including its authored closing baseline.
+        SyntaxToken name = node.ExplicitInterfaceSpecifier?.GetFirstToken() ?? node.Identifier;
+
+        if (CanWrap(node, contextNode, name))
+        {
+            node =
+                ApplyMethodResult(
+                    node,
+                    node.ReformatNamePlacement(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(node),
+                        _newLine,
+                        _cancellationToken
+                    )
+                );
+            node = ReformatMethodStructure(node, contextNode);
+        }
+
+        if (node.Modifiers.Count > 0 && CanWrap(node, contextNode, node.ReturnType.GetFirstToken()))
+        {
+            node =
+                ApplyMethodResult(
+                    node,
+                    node.ReformatReturnTypePlacement(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(node),
+                        _newLine,
+                        _cancellationToken
+                    )
+                );
+            node = ReformatMethodStructure(node, contextNode);
+        }
+
+        return node;
+    }
+
+    private bool CanWrap(MethodDeclarationSyntax node, MethodDeclarationSyntax contextNode, SyntaxToken token) =>
+        token.GetPreviousToken().Span.ConnectsOnTheSameLineWith(token.Span, node.SyntaxTree, _cancellationToken)
+        && node.IsMaxLineLengthExceeded(_formattingOptions, contextNode, token, _cancellationToken);
+
+    private MethodDeclarationSyntax ApplyMethodResult(
+        MethodDeclarationSyntax node,
+        (MethodDeclarationSyntax Node, bool Changed) result
+    )
+    {
+        if (!result.Changed)
+        {
+            return node;
+        }
+
+        _indentationWalker.UpdateKey(node, result.Node);
+        ChangesApplied = true;
+        return result.Node;
     }
 
     private MethodDeclarationSyntax ReformatBodyBoundary(MethodDeclarationSyntax node, bool newLineRequired)
