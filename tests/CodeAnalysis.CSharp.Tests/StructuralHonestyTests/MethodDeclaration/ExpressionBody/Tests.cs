@@ -2371,7 +2371,78 @@ public class Tests
             {
                 int M() =>
                     0
-                    ;
+                ;
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_standalone_semicolon_aligned_with_public_modifier() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                public int M()
+                    => 0
+                ;
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_standalone_semicolon_below_separated_leading_arrow_expression_with_modifier() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                public int M()
+                    => // expression
+                        0
+                ;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_aligns_standalone_semicolon_with_int_return_type() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓int M() =>
+                    0
+                    ;↑
+            }
+            """,
+            """
+            class C
+            {
+                int M() =>
+                    0
+                ;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_aligns_standalone_semicolon_with_public_modifier() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public int M()
+                    => // expression
+                        0
+                    ;↑
+            }
+            """,
+            """
+            class C
+            {
+                public int M()
+                    => // expression
+                        0
+                ;
             }
             """
         );
@@ -2385,7 +2456,7 @@ public class Tests
                 ↓int M() =>
                     0
 
-                    ;↑
+                ;↑
             }
             """,
             """
@@ -2393,7 +2464,7 @@ public class Tests
             {
                 int M() =>
                     0
-                    ;
+                ;
             }
             """
         );
@@ -2408,7 +2479,7 @@ public class Tests
                     0
 
 
-                    ;↑
+                ;↑
             }
             """,
             """
@@ -2416,7 +2487,7 @@ public class Tests
             {
                 int M() =>
                     0
-                    ;
+                ;
             }
             """
         );
@@ -2431,7 +2502,7 @@ public class Tests
                     0
              	
             	
-                    ;↑
+                ;↑
             }
             """,
             """
@@ -2439,7 +2510,7 @@ public class Tests
             {
                 int M() =>
                     0
-                    ;
+                ;
             }
             """
         );
@@ -2455,7 +2526,7 @@ public class Tests
               "first", "last"
             )
 
-                    ;↑
+                ;↑
             }
             """,
             """
@@ -2465,7 +2536,7 @@ public class Tests
                     string.Concat(
               "first", "last"
             )
-                    ;
+                ;
             }
             """
         );
@@ -2479,7 +2550,7 @@ public class Tests
                 ↓int M()
                     => 0
 
-                    ;↑ // explanation
+                ;↑ // explanation
             }
             """,
             """
@@ -2487,7 +2558,7 @@ public class Tests
             {
                 int M()
                     => 0
-                    ; // explanation
+                ; // explanation
             }
             """
         );
@@ -2512,7 +2583,7 @@ public class Tests
                 ↓string M() =>
                     string.Empty /* explanation */
 
-                    ;↑
+                ;↑
             }
             """,
             """
@@ -2520,7 +2591,7 @@ public class Tests
             {
                 string M() =>
                     string.Empty /* explanation */
-                    ;
+                ;
             }
             """
         );
@@ -2562,7 +2633,7 @@ public class Tests
             {
                 string M() =>
                     string.Empty // explanation
-                    ;
+                ;
             }
             """
         );
@@ -2575,7 +2646,7 @@ public class Tests
             {
                 string M() =>
                     string.Empty // explanation
-                    ;
+                ;
             }
             """
         );
@@ -2599,8 +2670,8 @@ public class Tests
             {
                 string M()
                     => string.Empty
-                    /* explanation */
-                    ;
+                /* explanation */
+                ;
             }
             """
         );
@@ -2626,10 +2697,10 @@ public class Tests
             {
                 string M() =>
                     string.Empty
-                    /* explanation
+                /* explanation
 
              unchanged */
-                    ;
+                ;
             }
             """
         );
@@ -2654,10 +2725,114 @@ public class Tests
                     M<T>()
                         where T : class
                     => string.Empty // explanation
-                    ;
+                ;
             }
             """
         );
+
+    [Test]
+    public Task No_diagnostic_for_standalone_semicolon_below_separated_leading_arrow_expression() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                int M()
+                    => // expression
+                        0
+                ;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_uses_nested_two_space_header_baseline_for_semicolon_after_multiline_expression() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentSize(2)
+            .VerifyAsync(
+                """
+                class C
+                {
+                  class Nested
+                  {
+                    ↓string
+                      M<T>()
+                        where T : class
+                      => // expression
+                        string.Concat(
+                 "first",
+
+                   "last"
+                )
+
+                        ;↑
+                  }
+                }
+                """,
+                """
+                class C
+                {
+                  class Nested
+                  {
+                    string
+                      M<T>()
+                        where T : class
+                      => // expression
+                        string.Concat(
+                 "first",
+
+                   "last"
+                )
+                    ;
+                  }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_preserves_mixed_semicolon_comments_partitioned_by_directive() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓string M()
+                    => // expression
+                        string.Empty  /* attached */ // value
+
+            /* terminator
+
+             unchanged */
+
+            #pragma warning disable CS0618
+
+            // final
+
+                        ;↑  /* trailing
+             unchanged */
+
+
+                int N() => 0;
+            }
+            """,
+            """
+            class C
+            {
+                string M()
+                    => // expression
+                        string.Empty  /* attached */ // value
+                /* terminator
+
+             unchanged */
+            #pragma warning disable CS0618
+                // final
+                ;  /* trailing
+             unchanged */
+
+
+                int N() => 0;
+            }
+            """
+        );
+
     [Test]
     public Task Fix_preserves_directives_between_header_and_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
@@ -2764,7 +2939,7 @@ public class Tests
                 #else
                   2    /* disabled */
                 #endif
-                        ;
+                    ;
                 }
                 """
             );
@@ -2798,7 +2973,7 @@ public class Tests
                 #else
                         2    /* disabled */
                 #endif
-                        ;
+                    ;
                 }
                 """
             );
@@ -2823,7 +2998,7 @@ public class Tests
                 int M() =>
                     0
             #pragma warning disable CS0618
-                    ;
+                ;
             }
             """
         );
@@ -2837,7 +3012,7 @@ public class Tests
                 int M()
                     => 0
             #pragma warning disable CS0618
-                    ;
+                ;
             }
             """
         );
@@ -2851,7 +3026,7 @@ public class Tests
                 class C
                 {
                     ↓int M() => 12345
-                        ;↑
+                    ;↑
                 }
                 """,
                 """
@@ -2859,7 +3034,7 @@ public class Tests
                 {
                     int M() =>
                         12345
-                        ;
+                    ;
                 }
                 """
             );
@@ -3232,7 +3407,7 @@ public class Tests
                     M<T, U>() where T : class where U : class =>
 
                         0
-                    ;↑
+                ;↑
             }
             """,
             """
@@ -3243,7 +3418,7 @@ public class Tests
                         where T : class
                         where U : class
                     => 0
-                    ;
+                ;
             }
             """
         );
@@ -3610,7 +3785,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_uses_tab_indentation_for_standalone_semicolon() =>
+    public Task Fix_replaces_equal_length_wrong_style_standalone_semicolon_indentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithIndentStyle("tab")
             .VerifyAsync(
@@ -3619,7 +3794,7 @@ public class Tests
                 {
                 	↓int M() =>
                 		0 // explanation
-                  ;↑
+                 ;↑
                 }
                 """,
                 """
@@ -3627,7 +3802,7 @@ public class Tests
                 {
                 	int M() =>
                 		0 // explanation
-                		;
+                	;
                 }
                 """
             );
@@ -3638,7 +3813,7 @@ public class Tests
             .WithEndOfLine("crlf")
             .VerifyAsync(
                 "class C\r\n{\r\n    ↓int M()\n        => // arrow\n        0 // value\n        ;↑\r\n}",
-                "class C\r\n{\r\n    int M()\r\n        => // arrow\r\n            0 // value\r\n            ;\r\n}"
+                "class C\r\n{\r\n    int M()\r\n        => // arrow\r\n            0 // value\r\n    ;\r\n}"
             );
 
     [Test]
@@ -3647,7 +3822,7 @@ public class Tests
             .WithEndOfLine("cr")
             .VerifyAsync(
                 "class C\r{\r    ↓int M()\n        => // arrow\n        0 // value\n        ;↑\r}",
-                "class C\r{\r    int M()\r        => // arrow\r            0 // value\r            ;\r}"
+                "class C\r{\r    int M()\r        => // arrow\r            0 // value\r    ;\r}"
             );
 
     [Test]
@@ -3656,7 +3831,7 @@ public class Tests
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "class C\n{\n    ↓int M()\r\n        => // arrow\r\n        0 // value\r\n        ;↑\n}",
-                "class C\n{\n    int M()\n        => // arrow\n            0 // value\n            ;\n}"
+                "class C\n{\n    int M()\n        => // arrow\n            0 // value\n    ;\n}"
             );
 
     [Test]
@@ -3895,7 +4070,7 @@ public class Tests
                 #else
                   2  /* disabled */
                 #endif
-                        ;
+                    ;
                 }
                 """
             );
@@ -3931,7 +4106,7 @@ public class Tests
                 #else
                             2  /* active */
                 #endif
-                        ;
+                    ;
                 }
                 """
             );

@@ -173,6 +173,21 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             node = ReformatExpression(node, leadingArrowToken, expressionMoveRequired);
             node = ReformatExpressionBodyBoundary(node, newLineRequired: leadingArrowToken);
 
+            (MethodDeclarationSyntax normalizedSemicolon, bool semicolonChanged) =
+                node.ReformatSemicolonBoundary(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node),
+                    _newLine,
+                    _cancellationToken
+                );
+
+            if (semicolonChanged)
+            {
+                _indentationWalker.UpdateKey(node, normalizedSemicolon);
+                node = normalizedSemicolon;
+                ChangesApplied = true;
+            }
+
             // Measure after owned boundaries settle, including the semicolon and full-line comments.
             // A leading arrow already supplies the body continuation; never split its inline pair for width.
             if (!leadingArrowToken

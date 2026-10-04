@@ -230,7 +230,8 @@ internal static class SyntaxTriviaExtensions
             uint indentCount,
             bool newLineRequired,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            bool newLineAfterMultilineComment = true
         )
         {
             SyntaxTree syntaxTree = token.SyntaxTree ?? throw new InvalidOperationException();
@@ -320,7 +321,12 @@ internal static class SyntaxTriviaExtensions
                 lineBreak = atLineStart || trivia.IsKind(SyntaxKind.SingleLineCommentTrivia);
                 // A standalone or multiline comment puts the following code below it. This is kept
                 // separate from lineBreak so adjacent comments sharing a line remain together.
-                newLineRequired |= leadingComment || trivia.FullSpan.IsMultiline(syntaxTree, cancellationToken);
+                // A terminator may stay inline after a trailing multiline comment's final line.
+                // Standalone comments still require separation from the following token.
+                newLineRequired |=
+                    leadingComment
+                    || ((newLineAfterMultilineComment || !trivia.IsKind(SyntaxKind.MultiLineCommentTrivia))
+                        && trivia.FullSpan.IsMultiline(syntaxTree, cancellationToken));
             }
 
             // Complete the boundary immediately before the child's first token. Indentation goes

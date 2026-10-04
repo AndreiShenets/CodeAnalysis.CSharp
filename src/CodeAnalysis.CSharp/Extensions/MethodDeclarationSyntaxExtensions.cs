@@ -161,6 +161,43 @@ internal static class MethodDeclarationSyntaxExtensions
                 : (node, false);
         }
 
+        internal (MethodDeclarationSyntax Node, bool Changed) ReformatSemicolonBoundary(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new InvalidOperationException();
+            SyntaxToken expressionToken = body.GetLastToken();
+
+            (SyntaxTriviaList trailingTrivia, bool trailingChanged, SyntaxTriviaList leadingTrivia, bool leadingChanged) =
+                expressionToken.ReformatBoundaryTrivia(
+                    node.SemicolonToken,
+                    options,
+                    // A standalone terminator closes the method at its header baseline.
+                    indentCount,
+                    newLineRequired: false,
+                    newLine,
+                    cancellationToken,
+                    newLineAfterMultilineComment: false
+                );
+
+            // Both edges belong to the method. Only the expression's exterior trivia is replaced;
+            // its interior and the semicolon's trailing comments keep their authored layout.
+            if (trailingChanged)
+            {
+                node = node.ReplaceToken(expressionToken, expressionToken.WithTrailingTrivia(trailingTrivia));
+            }
+
+            if (leadingChanged)
+            {
+                node = node.WithSemicolonToken(node.SemicolonToken.WithLeadingTrivia(leadingTrivia));
+            }
+
+            return (node, trailingChanged || leadingChanged);
+        }
+
         /// <summary>
         /// Returns either last constraint or parameter list
         /// </summary>

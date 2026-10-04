@@ -18,7 +18,7 @@ The method places its direct child nodes and tokens. Reading parent/descendant c
 | Constraint clauses | Each is a direct child node | Constraint-section and clause start placement; `where`/name/constraints inside each clause delegated |
 | Block body | Direct `BlockSyntax` child | Start placement only; braces, statement starts, and interior gaps belong to [block](block.md) |
 | Expression body | Direct `ArrowExpressionClauseSyntax` child | Clause start placement; arrow/expression boundary belongs to [arrow clause](arrow-expression-clause.md) |
-| Expression-body semicolon | Direct token of the method | Boundary comments and authored standalone placement; inline spacing preserved |
+| Expression-body semicolon | Direct token of the method | Boundary comments and authored standalone placement; standalone indentation aligns with the first header token; inline spacing preserved |
 
 Sibling method-like kinds (constructors, destructors, operators, conversions, local functions) are not enabled by this spec. Semicolon-only abstract/interface/partial/extern methods receive no method-owned diagnostic. Independently supported [parameter lists](parameter-list.md) in these hosts still follow their own contract.
 
@@ -77,7 +77,9 @@ When a body break is required and the constraint section is not expanded, the de
 
 ### Semicolon
 
-The expression-body semicolon belongs to the method, not to its arrow clause. Preserve its authored line placement and horizontal spacing. A standalone semicolon stays standalone, even at a whitespace-only boundary, and uses expression-continuation indentation. A same-line comment before `;` stays attached to the expression. Preserve comment/directive order and remove permitted structural gaps without joining code, editing comment interiors, or changing disabled text.
+The expression-body semicolon belongs to the method, not to its arrow clause. Preserve its authored line placement and horizontal spacing. A standalone semicolon stays standalone, even at a whitespace-only boundary, and aligns with the indentation baseline of the first header token: the first modifier, or the return type when there are no modifiers. It adds no continuation level, regardless of header wrapping, constraint-section indentation, arrow placement, or expression indentation. This alignment applies only to a standalone semicolon; an inline semicolon retains its authored placement and spacing.
+
+Standalone boundary comments attached to the semicolon use that same declaration baseline. A same-line comment before `;` stays attached to the expression. Preserve comment/directive order and remove permitted structural gaps without joining code, editing comment interiors, or changing disabled text.
 
 ## Triggers And Right-To-Left Width Processing
 
@@ -143,7 +145,7 @@ Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to eve
 - Method-only observation of multiline parameter lists and return types without interior correction; composed parameter-list formatting follows its own contract. Comments/literals do not authorize a bulk shift of parameter interiors.
 - Attribute and XML-doc exclusion, multiline comments inside attributes, leading/trailing exterior trivia, adjacent members, and trailing terminator comments excluded from multiline triggers but included in relevant full-line width. Leading block comments sharing their final line with the first header token require a header-start break, for both block and expression bodies.
 - Compact empty, multiline empty, comment-only, and non-empty body attachment, separately from block-internal requirements.
-- Inline semicolon spacing preserved; standalone semicolons retain a code-line boundary with or without comments/directives, including leading-arrow layouts.
+- Inline semicolon spacing preserved; standalone semicolons retain a code-line boundary and align with the first header token, with and without modifiers, comments/directives, wrapped headers, and leading arrows with separated expressions. Cover configured tabs and custom-space indentation, including standalone boundary-comment alignment.
 - Required leading arrow after an expanded constraint section, correcting authored trailing arrows; cover authored, count-triggered, preceding-multiline-header, and width-triggered section expansion. Inline sections retain both placements. Keep first-header-token body indentation and existing comment/directive barriers.
 - Right-to-left fallback at each stopping point: body, constraint section, parameters, name, then return type. Cover chopping that avoids name movement and chopping followed by name/return-type movement when still necessary; parameter and closing-parenthesis indentation follows the resulting opening-parenthesis line, including authored detached lists. Stop as soon as affected lines fit and the expanded parts have their canonical shape; empty lists retain their authored shape; unavoidable width yields no repeated fix. Width includes preserved inline whitespace.
 - Limits minus one/equal/plus one, full-line suffixes, normalized indentation, tabs, custom indentation, LF/CRLF/CR, inference, and representative invalid configuration fallback.
@@ -466,7 +468,7 @@ class C
 }
 ```
 
-### Standalone semicolons retain their line placement
+### Standalone semicolons align with the first header token
 
 Before:
 
@@ -482,6 +484,11 @@ class C
         string.Empty // explanation
 
         ;
+
+    public int P()
+        => // expression
+            0
+        ;
 }
 ```
 
@@ -492,11 +499,16 @@ class C
 {
     string M() =>
         string.Empty
-        ;
+    ;
 
     string N() =>
         string.Empty // explanation
-        ;
+    ;
+
+    public int P()
+        => // expression
+            0
+    ;
 }
 ```
 
