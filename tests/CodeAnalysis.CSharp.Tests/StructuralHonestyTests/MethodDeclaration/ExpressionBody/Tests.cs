@@ -3905,8 +3905,8 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\n{\n    ↓int M<T, U, V>() where T : class where U : class where V : class => 0;↑\n}",
-                "class C\n{\n    int M<T, U, V>()\n        where T : class\n        where U : class\n        where V : class\n        => 0;\n}"
+                "class C\r\n{\r\n    ↓int M<T, U, V>() where T : class where U : class where V : class => 0;↑\r\n}",
+                "class C\r\n{\r\n    int M<T, U, V>()\n        where T : class\n        where U : class\n        where V : class\n        => 0;\r\n}"
             );
 
     [Test]
@@ -3914,8 +3914,8 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "class C\r{\r    ↓int M<T, U, V>() where T : class where U : class where V : class => 0;↑\r}",
-                "class C\r{\r    int M<T, U, V>()\r        where T : class\r        where U : class\r        where V : class\r        => 0;\r}"
+                "class C\n{\n    ↓int M<T, U, V>() where T : class where U : class where V : class => 0;↑\n}",
+                "class C\n{\n    int M<T, U, V>()\r        where T : class\r        where U : class\r        where V : class\r        => 0;\n}"
             );
 
     [Test]
@@ -3923,8 +3923,26 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "class C\r\n{\r\n    ↓int M<T, U, V>() where T : class where U : class where V : class => 0;↑\r\n}",
-                "class C\r\n{\r\n    int M<T, U, V>()\r\n        where T : class\r\n        where U : class\r\n        where V : class\r\n        => 0;\r\n}"
+                "class C\r{\r    ↓int M<T, U, V>() where T : class where U : class where V : class => 0;↑\r}",
+                "class C\r{\r    int M<T, U, V>()\r\n        where T : class\r\n        where U : class\r\n        where V : class\r\n        => 0;\r}"
+            );
+
+    [Test]
+    public Task Fix_preserves_existing_header_ending_while_inferring_required_arrow_endings() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            "class C\r\n{\n    ↓public\rint M<T>() where T : class =>\t0;↑\n}",
+            "class C\r\n{\n    public\r        int M<T>()\r\n            where T : class\r\n        =>\t0;\n}"
+        );
+
+    [Test]
+    public Task Fix_applies_configured_whitespace_across_header_arrow_and_semicolon_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentStyle("TaB")
+            .WithIndentSize(3)
+            .WithEndOfLine("LF")
+            .VerifyAsync(
+                "class C\r\n{\r\n\t↓public\r  string\tM<T>() where T : class => /* attached\r unchanged */ @\"first\r\n last\"\r\n ;↑\r\n}",
+                "class C\r\n{\r\n\tpublic\n\t\tstring\tM<T>()\n\t\t\twhere T : class\n\t\t=> /* attached\r unchanged */\n\t\t\t@\"first\r\n last\"\n\t;\r\n}"
             );
 
     [Test]
@@ -4586,5 +4604,29 @@ public class Tests
                     ;
                 }
                 """
+            );
+
+    [Test]
+    public Task Fix_normalizes_owned_endings_while_preserving_disabled_expression_with_symbol() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentStyle("tab")
+            .WithIndentSize(3)
+            .WithEndOfLine("lf")
+            .WithPreprocessorSymbols("FIRST")
+            .VerifyAsync(
+                "class C\r\n{\r\n\t↓int M()\r\n  =>\r\n#if FIRST\r\n\r\n  1\r#else\r\n\r\n  2\t/* branch */\r\n#endif\r\n ;↑\r\n}",
+                "class C\r\n{\r\n\tint M()\n\t\t=>\n#if FIRST\r\n\t\t\t1\n#else\r\n\r\n  2\t/* branch */\r\n#endif\r\n\t;\r\n}"
+            );
+
+    [Test]
+    public Task Fix_normalizes_owned_endings_while_preserving_disabled_expression_without_symbol() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentStyle("tab")
+            .WithIndentSize(3)
+            .WithEndOfLine("lf")
+            .WithPreprocessorSymbols()
+            .VerifyAsync(
+                "class C\r\n{\r\n\t↓int M()\r\n  =>\r\n#if FIRST\r\n\r\n  1\r#else\r\n\r\n  2\t/* branch */\r\n#endif\r\n ;↑\r\n}",
+                "class C\r\n{\r\n\tint M()\n\t\t=>\n#if FIRST\r\n\r\n  1\r#else\r\n\t\t\t2\t/* branch */\n#endif\r\n\t;\r\n}"
             );
 }

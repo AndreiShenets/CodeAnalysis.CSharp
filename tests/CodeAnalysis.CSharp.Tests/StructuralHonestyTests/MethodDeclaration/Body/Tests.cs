@@ -1823,8 +1823,8 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "class C\r\n{\r\n    ↓void M() { return; }↑\r\n}",
-                "class C\r\n{\r\n    void M()\r\n    { return; }\r\n}"
+                "class C\n{\n    ↓void M() { return; }↑\n}",
+                "class C\n{\n    void M()\r\n    { return; }\n}"
             );
 
     [Test]
@@ -1838,8 +1838,35 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("cr")
             .VerifyAsync(
+                "class C\r\n{\r\n    ↓void M() { return; }↑\r\n}",
+                "class C\r\n{\r\n    void M()\r    { return; }\r\n}"
+            );
+
+    [Test]
+    public Task Fix_introduces_lf_body_boundary() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithEndOfLine("lf")
+            .VerifyAsync(
                 "class C\r{\r    ↓void M() { return; }↑\r}",
-                "class C\r{\r    void M()\r    { return; }\r}"
+                "class C\r{\r    void M()\n    { return; }\r}"
+            );
+
+    [Test]
+    public Task Fix_normalizes_existing_body_boundary_to_crlf() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithEndOfLine("crlf")
+            .VerifyAsync(
+                "class C\n{\n    ↓void M()\n    { }↑\n}",
+                "class C\n{\n    void M()\r\n    { }\n}"
+            );
+
+    [Test]
+    public Task Fix_normalizes_existing_body_boundary_to_cr() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithEndOfLine("cr")
+            .VerifyAsync(
+                "class C\n{\n    ↓void M()\n    { }↑\n}",
+                "class C\n{\n    void M()\r    { }\n}"
             );
 
     [Test]
@@ -1872,6 +1899,15 @@ public class Tests
             "class C { ↓void M() { return; }↑ }",
             "class C { void M()\n{ return; } }"
         );
+
+    [Test]
+    public Task Fix_uses_lf_when_source_has_no_line_endings_and_configuration_is_invalid() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithEndOfLine("invalid")
+            .VerifyAsync(
+                "class C { ↓void M() { return; }↑ }",
+                "class C { void M()\n{ return; } }"
+            );
 
     [Test]
     public Task Fix_uses_custom_body_indentation() =>

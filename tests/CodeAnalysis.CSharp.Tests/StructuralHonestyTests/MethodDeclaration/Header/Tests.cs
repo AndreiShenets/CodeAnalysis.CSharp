@@ -2385,6 +2385,14 @@ public class Tests
                 "class C\n{\n    ↓public\r\n        void M(\r\n int value)\n    { }↑\n}",
                 "class C\n{\n    public\n        void M(\r\n int value)\n    { }\n}"
             );
+
+    [Test]
+    public Task Fix_preserves_existing_header_ending_while_inferring_relocated_body_ending() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            "class C\r\n{\n    ↓public\rvoid\tM() { return; }↑\n}",
+            "class C\r\n{\n    public\r        void\tM()\r\n    { return; }\n}"
+        );
+
     [Test]
     public Task Fix_when_all_header_continuations_are_over_indented() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
