@@ -67,7 +67,6 @@ Owned indentation and line placement require fixes. Cover retained code-line sep
 
 - File-level test mapping is required in the coverage audit or implementation ticket, separate from prescriptive syntax specs.
 - Test-method-level mapping is optional and may be added selectively for large families in that audit or ticket.
-- Syntax specs state desired behavior, ownership, examples, and coverage obligations. Keep implementation entry points, ticket/status references, defect history, and migration instructions in the index, coverage audit, or implementation ticket.
 
 ## Family Section Shape
 
