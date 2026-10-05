@@ -53,7 +53,7 @@ Examples:
 
 `await`, `return`, and `yield return` participate in the beginning of the following layout block. Multiline formatting does not introduce a line break after them or a separate indentation level for the expression they precede. This also applies when combined as `return await`.
 
-`=` and `=>` may either end the host line or begin the continuation line where the owning syntax spec accepts both [leading-part placements](../../../CONTEXT.md). Preserve the authored placement unless the owning syntax spec requires a different one. Syntax specs state required placements and which placement the formatter uses when it introduces the break itself. After an expanded method constraint section, `=>` must begin the body continuation line.
+`=` and `=>` may either end the host line or begin the continuation line where the owning syntax spec accepts both [leading-part placements](../../../GLOSSARY.md). Preserve the authored placement unless the owning syntax spec requires a different one. Syntax specs state required placements and which placement the formatter uses when it introduces the break itself. After an expanded method constraint section, `=>` must begin the body continuation line.
 
 ## Attached-Block Rules
 

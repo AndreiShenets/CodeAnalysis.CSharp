@@ -19,7 +19,7 @@ Bracketed parameter lists, type-parameter lists, function-pointer parameter list
 
 ## Terms And Shared Rules
 
-Use [layout block, multiline block, block entry, continuation line, closing delimiter, and comment ownership](../../../../CONTEXT.md). Parameters are this list's block entries. Binding shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md).
+Use [layout block, multiline block, block entry, continuation line, closing delimiter, and comment ownership](../../../../GLOSSARY.md). Parameters are this list's block entries. Binding shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md).
 
 The indentation baseline is the **leading indentation of the line containing `(`**, not the column occupied by `(`. This applies whether the parent places `(` after a name or as the first token on its line. Tabs and spaces follow the configured indentation rules.
 

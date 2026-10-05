@@ -54,11 +54,11 @@ Use the canonical labels `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 
 Before explaining, implementing, testing, or reviewing formatting behavior, read:
 
-- [CONTEXT.md](CONTEXT.md) for agreed domain vocabulary.
+- [GLOSSARY.md](GLOSSARY.md) for agreed domain vocabulary.
 - [Sources and Status](docs/specs/structural-honesty/index.md#sources-and-status) for the meaning and authority of the article, specs, legacy Roslynator examples, current tests, and implementation. This section identifies confirmed decisions and explains how to resolve conflicting sources; inherited examples require validation for this iteration.
 - The binding spec for a construct is its syntax-kind file under `docs/specs/structural-honesty/syntax/`. Files under `docs/specs/structural-honesty/legacy/` are previous-iteration material: consult them for ideas, never treat them as requirements.
 
-This is a single-context repository with root `CONTEXT.md` and `docs/adr/`. See [docs/agents/domain.md](docs/agents/domain.md) for the glossary and ADR workflow.
+This is a single-context repository with root `GLOSSARY.md` and `docs/adr/`. See [docs/agents/domain.md](docs/agents/domain.md) for the glossary and ADR workflow.
 
 ### Formatter implementation
 

@@ -5,7 +5,7 @@ Opinionated C# Analysers and Formatters to format the code according to [structu
 ## Links
 
 - [Repository structure](docs/repository-structure.md)
-- [Domain glossary](CONTEXT.md)
+- [Domain glossary](GLOSSARY.md)
 - [Specs, examples, and source status](docs/specs/structural-honesty/index.md)
 
 ## Structural Honesty

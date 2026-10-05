@@ -17,7 +17,7 @@ The earlier, family-based specs are kept under [`legacy/`](legacy/) for ideas an
 | Source | Meaning and use |
 | --- | --- |
 | [Original article](https://github.com/AndreiShenets/AndreiShenets/blob/main/code-style-holy-wars/README.md) | Motivation and visual-design principles: readability, grouping, alignment, and stability under edits. Its examples provide context rather than an exhaustive current formatting contract. |
-| [Domain glossary](../../../CONTEXT.md) | Agreed terminology for this iteration. Defines the concepts used to discuss formatting; detailed rules and implementation decisions belong elsewhere. |
+| [Domain glossary](../../../GLOSSARY.md) | Agreed terminology for this iteration. Defines the concepts used to discuss formatting; detailed rules and implementation decisions belong elsewhere. |
 | [Architecture decisions](../../adr/) | Decisions that are hard to reverse and would be surprising without context. They settle conflicts between the other sources. |
 | [Syntax specs](#syntax-specs) | **Current and binding.** Each states the agreed accepted layouts, triggers, canonical shape, comment handling, ownership, and test contract for one `SyntaxKind`. |
 | [Shared rules](#shared-rules) | Cross-cutting mechanics referenced by syntax specs: trigger model, block model, leading parts, comment ownership, configuration, test matrix. Binding where a syntax spec references them. |

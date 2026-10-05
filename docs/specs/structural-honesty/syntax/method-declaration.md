@@ -24,7 +24,7 @@ Sibling method-like kinds (constructors, destructors, operators, conversions, lo
 
 ## Terms And Shared Rules
 
-Use [declaration header, constraint section, member body, continuation line, leading-part placement, accepted layout, and comment ownership](../../../../CONTEXT.md). Binding shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md).
+Use [declaration header, constraint section, member body, continuation line, leading-part placement, accepted layout, and comment ownership](../../../../GLOSSARY.md). Binding shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md).
 
 ### Header extent and indentation
 
