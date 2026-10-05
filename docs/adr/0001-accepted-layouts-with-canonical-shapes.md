@@ -4,6 +4,8 @@ status: accepted
 
 # Accepted layouts for expansion, canonical shapes once expanded
 
+> **Partial supersession:** [ADR 0002](0002-structural-layout-without-inline-spacing-normalization.md) supersedes empty-parameter-list collapse and narrows canonical shape's inline-spacing scope. The remaining decisions stay accepted; the text below is preserved as history.
+
 Most formatters (Prettier, CSharpier) produce one unique output for any input. Structural honesty deliberately does not: the *decision* to expand a layout block leaves room for the author (a short assigned expression may stay inline or start on the next indented line), but the *shape* of an expanded block is fixed. Once a trigger requires a block to be multiline, the formatter rewrites it to its canonical shape regardless of the author's arrangement.
 
 We chose this over a fully deterministic formatter because the author's choice to break early carries information about grouping that the formatter cannot infer, and forcing it back inline would fight the readability goal the style exists for. We chose it over a fully permissive formatter because deterministic shapes are what make the analyzer, the fixer, and idempotence tests possible.

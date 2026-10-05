@@ -43,8 +43,9 @@ For every applicable boundary, cover equivalence classes rather than only ordina
 - attachment boundaries and authored detached placement;
 - same-line `//`, single-line `/* */`, multiline `/* */`, standalone comments, and combinations where ownership matters;
 - token/entry ownership and comment interiors, including opening-delimiter comments;
+- standalone comments guarding standalone punctuation: the owning syntax contract's punctuation baseline, shared comment indentation, preserved comment/token order and code-line separation, and a following entry's required separate line;
 - [standalone comment indentation](foundation.md#standalone-comment-indentation): positive/negative visual deltas, column-zero saturation, mixed tabs/spaces and space remainders, unchanged visual indentation with exterior style correction, exact internal LF/CRLF/CR (including mixed endings) and blank-line preservation, non-leading tabs, adjacent comments sharing a line, and code-attached trailing-comment interiors preserved when code moves;
-- directives and disabled text; conditional branches exercised under both relevant symbol configurations;
+- directives preserved exactly, including leading/trailing whitespace, contents/order, and terminating LF/CRLF/CR even with a different configured EOL; removable adjacent structural gaps, protected disabled text, and conditional branches exercised under both relevant symbol configurations;
 - declaration-leading/trailing trivia, documentation, attributes, and adjacent sibling constructs;
 - delegated child interiors preserved exactly, including malformed *formatting* of otherwise compiling syntax, literal contents, and multiline-comment interiors;
 - nested/mixed results labeled as current-kind-only or composed with other supported kinds;

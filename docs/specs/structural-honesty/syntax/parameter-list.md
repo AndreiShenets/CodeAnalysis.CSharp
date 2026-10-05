@@ -34,7 +34,7 @@ Physical line breaks inside parameters, comments, or literals count toward the s
 
 Short single-line nonempty lists remain single-line. A short authored multiline nonempty list retains its multiline shape and takes the canonical layout. Incorrect owned indentation, structural gaps, and line endings are corrected without inventing an additional expansion condition. Inline spacing alone never triggers a list-owned diagnostic.
 
-Measure relevant whole source lines using the shared line-length convention, including prefixes, suffixes, comments, and normalized indentation. Equality fits. Each tab contributes `indent_size`; other characters count in UTF-16 code units.
+Measure every whole source line intersecting the opening-through-closing-parenthesis span using the shared line-length convention, including shared prefixes, suffixes, comments, and normalized indentation. Equality fits. Each tab contributes `indent_size`; other characters count in UTF-16 code units.
 
 ### Empty lists
 
@@ -64,6 +64,8 @@ Parameter interiors remain unchanged, including spacing between a parameter's ty
 
 Preserve whether a comma shares a line with the preceding parameter or starts on a later line. A standalone comma uses parameter indentation, including at whitespace-only boundaries. Preserve same-line horizontal whitespace around the comma and any inline block comment.
 
+A standalone comment guarding a standalone comma precedes it on its own line at parameter indentation, using the [shared punctuation-comment rule](../attachment-and-delimiters.md#comment-ownership) and standalone comment indentation.
+
 Do not join code lines, with or without a line comment, standalone comment, or directive. Preserve code/comment order. The next parameter still starts on its own line in an expanded list, including after a standalone comma. Preserve all code tokens and their order.
 
 ## Comments And Directives
@@ -74,12 +76,13 @@ Do not join code lines, with or without a line comment, standalone comment, or d
 | Same-line trailing comment on a parameter or comma | Stays with its owning token/entry with its authored spacing |
 | Standalone comment before the first parameter | Accompanies the first parameter at parameter indentation |
 | Standalone comment between parameters | Accompanies the following parameter at parameter indentation |
+| Standalone comment guarding a standalone comma | Own line before the comma at parameter indentation |
 | Standalone comment after the last parameter and before `)` | Own line immediately before `)`, aligned with `)` |
 | Standalone comment in a parameterless multiline list | Accompanies `)` at closing-parenthesis indentation |
 
 Opening-parenthesis trailing trivia takes precedence over the general before-first-entry association. A line comment trailing `(` remains there and requires subsequent code on a later line. Apply [standalone comment indentation](../foundation.md#standalone-comment-indentation) at list-owned boundaries; code-attached trailing comments retain exact interiors.
 
-Comments are not independent expansion triggers. Their physical line breaks and width still contribute to the ordinary triggers. Directives retain their contents, order, and meaning; disabled text is preserved. Apply formatting to active syntax under the relevant preprocessor symbols.
+Comments are not independent expansion triggers. Their physical line breaks and width still contribute to the ordinary triggers. Directives retain exact formatting, including their terminating EOL, under the [shared directive-preservation rule](../foundation.md#comments-and-directives); disabled text is preserved. Apply formatting to active syntax under the relevant preprocessor symbols.
 
 ## Parent Cooperation And Width Processing
 
@@ -88,6 +91,8 @@ A parent can request parameter-list reformatting when its width processing reach
 The parent's placement of `(` supplies the baseline. Recalculate list indentation if that placement changes. For [methods](method-declaration.md#triggers-and-right-to-left-width-processing), parameter chopping occurs after body and constraint-section width steps and before method-name or return-type movement. An authored detached opening parenthesis remains detached.
 
 Recheck affected lines after each permitted transformation. Preserve unavoidable overlength when a parameter interior or other unbreakable content still exceeds the limit. An already-normalized list must not produce another ineffective change or diagnostic.
+
+Independent width processing chops a nonempty list when full-line width exceeds the limit because of a shared prefix or suffix, even under an unsupported parent and even when that exterior text remains overlong afterward. Preserve parent-owned text; once the list is normalized, remaining exterior overlength produces no further list diagnostic.
 
 ## Delegated And Excluded Behavior
 
@@ -109,17 +114,17 @@ Applies full global matrix: Yes. Always require canonical/no-diagnostic, diagnos
 
 ### Required coverage
 
-- Every owned boundary: absent/excess spaces and tabs preserved inline without diagnostics for spacing alone; authored breaks, zero/one/multiple blank lines, and whitespace-only lines corrected without joining code.
+- Every owned boundary: authored breaks, zero/one/multiple blank lines, and whitespace-only lines corrected without joining code. Cover inline spacing only incidentally as required by the [shared boundary contract](../test-contract.md#boundary-coverage); indentation and whitespace affecting width still require coverage.
 - The same internal rules across all hosts, including independently formatted lists under parents whose own layout is unsupported.
 - Opening parenthesis attached to preceding code, on a continuation containing other header tokens, and first on its own line; parameter and closing-parenthesis indentation follows its actual line baseline.
 - Zero, one, and multiple parameters; short single-line and authored multiline lists; partial chopping normalized to one parameter per line; no count-only expansion.
 - Empty-list single-line spacing and authored multiline forms preserved; structural gaps removed without joining parentheses; comment-containing and directive-containing parameterless lists preserved appropriately.
 - No inter-parameter grouping blank lines; structural gaps around comments removed, with standalone comments shifted by the shared indentation rule.
-- Standalone commas retain their line placement at whitespace-only and comment/directive boundaries; inline block comments and surrounding whitespace preserved.
+- Standalone commas retain their line placement at whitespace-only and comment/directive boundaries; guarding standalone comments align with commas using shared comment indentation, with the next parameter on a separate line. Cover inline block-comment preservation, with surrounding inline spacing covered incidentally in structural fixtures.
 - Every comment-table position, mixed comment sequences, opener-attached comments, authored trailing-comment spacing, and closing-comment indentation.
 - Exact preservation of parameter interiors, including attributes, modifiers, types, defaults, multiline literals, comments, and their internal indentation and blank lines.
 - Physical multiline triggers inside parameter interiors; comments alone and multiline parent content alone do not trigger list expansion.
-- Width below/equal/above the limit; full-line prefixes/suffixes, tabs, custom indentation, parent width requests, and unavoidable overlength with a stable second pass.
+- Width below/equal/above the limit; full-line prefixes/suffixes, tabs, custom indentation, parent width requests, and unavoidable overlength with a stable second pass, including chopping under an unsupported parent when a shared trailing comment remains overlong.
 - Parent/list composition: earlier parent width steps can satisfy width; required list chopping precedes later parent steps; baseline changes recalculate list indentation.
 - LF/CRLF/CR, configured and inferred endings, equal-length wrong-style indentation, directives under relevant symbol configurations, and disabled-text preservation.
 - Exterior list trivia and unrelated syntax kinds preserved.
@@ -178,6 +183,56 @@ class C
     )
     { }
 }
+```
+
+### Standalone comment guarding a comma
+
+Before:
+
+```csharp
+class C
+{
+    void M(
+        int first
+/* separator */
+        , int second
+    )
+    { }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M(
+        int first
+        /* separator */
+        ,
+        int second
+    )
+    { }
+}
+```
+
+### Shared trailing-comment width under an unsupported parent
+
+With `max_line_length = 40`, the full source line exceeds the limit even though the parameter-list text alone fits.
+
+Before:
+
+```csharp
+delegate void D(int first, int second); // This explanation remains longer than the configured maximum.
+```
+
+After (stable on the second pass despite the overlong suffix):
+
+```csharp
+delegate void D(
+    int first,
+    int second
+); // This explanation remains longer than the configured maximum.
 ```
 
 ### Opening-parenthesis comment stays with its token

@@ -85,7 +85,7 @@ Structural honesty treats separate `(...)`, `[...]`, and `{...}` regions as bloc
 - These are general defaults, applied only at boundaries owned by a supported kind. They do not authorize normalization inside unsupported/delegated children.
 - Preserve horizontal whitespace between parts remaining on the same physical line, including tabs, attachment boundaries, punctuation, and comment prefixes. Missing or excess inline spaces are not formatting violations. When a boundary requires a new line, replace its horizontal whitespace with the required line break and indentation rather than retaining trailing whitespace.
 - Preserve same-line trailing-comment spacing, including after an opening delimiter. Comment ownership and required standalone placement still apply; they do not impose a count of inline spaces.
-- Comments and directives are not whitespace. Preserve their text and order while correcting owned indentation and structural gaps, applying [standalone comment indentation](#standalone-comment-indentation) where required. Do not join separated code except at the whitespace-only leading-arrow boundary defined by the [arrow-clause contract](syntax/arrow-expression-clause.md#canonical-shape). Never join across a comment/directive barrier.
+- Comments and directives are not whitespace. Preserve comment text and order while correcting owned indentation and structural gaps, applying [standalone comment indentation](#standalone-comment-indentation) where required. Preserve directive formatting exactly as specified below. Do not join separated code except at the whitespace-only leading-arrow boundary defined by the [arrow-clause contract](syntax/arrow-expression-clause.md#canonical-shape). Never join across a comment/directive barrier.
 - Blank lines inside comment/literal contents or disabled text are not removable structural gaps. Preserved inter-statement gaps retain their count; this rule does not introduce a cleanup pass for their whitespace contents.
 
 ### Multiline classification
@@ -125,7 +125,7 @@ In particular, multiline formatting does not introduce a line break after `await
 
 ## Comments And Directives
 
-- Directives are preserved and formatting still applies to supported constructs around them.
+- Preserve every directive exactly, including leading and trailing whitespace, contents, order, and its terminating EOL, even when configured `end_of_line` differs. Formatting still applies to supported constructs around directives.
 - Directives do not automatically protect adjacent blank lines: structural boundary gaps may be removed without moving directives across code, changing directive meaning, or editing disabled text. Directive lines do not add continuation levels.
 - Ordinary comments are preserved and reattached to the logical construct they belong to.
 - Documentation comments are preserved as-is internally.
@@ -163,7 +163,7 @@ Missing, invalid, zero, negative, overflowing, or `unset` numeric values fall ba
 
 If a construct is already canonically shaped but indentation or explicit line endings are wrong, the formatter still reports and fixes it.
 
-Normalize existing as well as introduced line endings at owned boundaries when configured. This does not authorize replacing line endings inside delegated children, comment/literal contents, or disabled text. Tests must distinguish actual tabs/spaces, not just equal whitespace lengths.
+Normalize existing as well as introduced line endings at owned boundaries when configured, except directive-terminating EOLs, which remain exact. This does not authorize replacing line endings inside delegated children, comment/literal contents, or disabled text. Tests must distinguish actual tabs/spaces, not just equal whitespace lengths.
 
 ## Safety Boundaries
 
