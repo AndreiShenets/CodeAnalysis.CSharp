@@ -33,9 +33,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     public override SyntaxNode? Visit(SyntaxNode? node)
     {
-        if (node is null)
+        if (node is null || node.ContainsDiagnostics)
         {
-            return null;
+            return node;
         }
 
         // Analysis only needs to know whether at least one rewrite is required.
@@ -50,6 +50,27 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     // Regardless of DoAnalysisOnly && ChangesApplied we don't go into trivia 
     public override SyntaxToken VisitToken(SyntaxToken token) => token;
+
+    public override SyntaxNode? VisitParameterList(ParameterListSyntax node)
+    {
+        ParameterListSyntax contextNode = node;
+        (ParameterListSyntax normalized, bool changed) =
+            node.Reformat(_formattingOptions, node.GetOpeningLineIndentCount(_formattingOptions, _cancellationToken),
+                false, _newLine, _cancellationToken);
+
+        ChangesApplied |= changed;
+        if (normalized.Parameters.Count > 0
+            && normalized.IsMaxLineLengthExceeded(_formattingOptions, contextNode, normalized.OpenParenToken, _cancellationToken))
+        {
+            (normalized, changed) =
+                normalized.Reformat(_formattingOptions, node.GetOpeningLineIndentCount(_formattingOptions, _cancellationToken),
+                    true, _newLine, _cancellationToken);
+
+            ChangesApplied |= changed;
+        }
+
+        return base.VisitParameterList(normalized);
+    }
 
     public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node)
     {
@@ -78,6 +99,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             ChangesApplied = true;
         }
 
+        node = ReformatMethodStructure(node, contextNode);
+        node = ReformatMethodParameters(node, expandForWidth: false);
         node = ReformatMethodStructure(node, contextNode);
         node = ReformatMethodWidth(node, contextNode);
 
@@ -233,8 +256,15 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             node = ReformatMethodStructure(node, contextNode, expandConstraintsForWidth: true);
         }
 
-        // Parameter chopping belongs to the separately enabled list formatter. Moving the name
-        // here preserves every list-internal byte, including its authored closing baseline.
+        // The list owns chopping. Settle its newly multiline header/body before testing
+        // any boundary to its left, so name movement cannot bypass a sufficient chop.
+        if (node.ParameterList.Parameters.Count > 0
+            && node.IsMaxLineLengthExceeded(_formattingOptions, contextNode, node.ParameterList.OpenParenToken, _cancellationToken))
+        {
+            node = ReformatMethodParameters(node, expandForWidth: true);
+            node = ReformatMethodStructure(node, contextNode);
+        }
+
         SyntaxToken name = node.ExplicitInterfaceSpecifier?.GetFirstToken() ?? node.Identifier;
 
         if (CanWrap(node, contextNode, name))
@@ -250,6 +280,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     )
                 );
             node = ReformatMethodStructure(node, contextNode);
+            node = ReformatMethodParameters(node, expandForWidth: false);
         }
 
         if (node.Modifiers.Count > 0 && CanWrap(node, contextNode, node.ReturnType.GetFirstToken()))
@@ -265,9 +296,24 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     )
                 );
             node = ReformatMethodStructure(node, contextNode);
+            node = ReformatMethodParameters(node, expandForWidth: false);
         }
 
         return node;
+    }
+
+    private MethodDeclarationSyntax ReformatMethodParameters(MethodDeclarationSyntax node, bool expandForWidth)
+    {
+        (ParameterListSyntax parameters, bool changed) =
+            node.ParameterList.Reformat(
+                _formattingOptions,
+                node.ParameterList.GetOpeningLineIndentCount(_formattingOptions, _cancellationToken),
+                expandForWidth,
+                _newLine,
+                _cancellationToken
+            );
+
+        return ApplyMethodResult(node, (node.WithParameterList(parameters), changed));
     }
 
     private bool CanWrap(MethodDeclarationSyntax node, MethodDeclarationSyntax contextNode, SyntaxToken token) =>

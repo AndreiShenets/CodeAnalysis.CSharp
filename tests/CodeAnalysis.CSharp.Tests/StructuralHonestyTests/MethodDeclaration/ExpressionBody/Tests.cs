@@ -1,11 +1,65 @@
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using Microsoft.CodeAnalysis.CSharp.Testing;
+using Microsoft.CodeAnalysis.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodDeclaration.ExpressionBody;
 
 public class Tests
 {
+    [Test]
+    public Task Fix_parameter_chopping_requires_constraint_expansion_and_leading_arrow()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithMaxLineLength(50);
+
+        test.NumberOfIncrementalIterations = 1;
+        test.NumberOfFixAllIterations = 1;
+
+        return test.VerifyAsync(
+                """
+                class C
+                {
+                    ↓T Method<T>(T first, T second, T third, T fourth) where T : class => first;↑
+                }
+                """,
+                """
+                class C
+                {
+                    T Method<T>(
+                        T first,
+                        T second,
+                        T third,
+                        T fourth
+                    )
+                        where T : class
+                        => first;
+                }
+                """
+            );
+    }
+
+    [Test]
+    public Task Fix_expression_movement_satisfies_width_without_parameter_chopping() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(35)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int Method(int value) => value + value;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int Method(int value) =>
+                        value + value;
+                }
+                """
+            );
+
     [Test]
     public Task Fix_shifts_standalone_comments_on_both_sides_of_arrow_and_before_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -2077,8 +2131,8 @@ public class Tests
             class C
             {
                 string M(
-            int value
-                        ) =>
+                    int value
+                ) =>
                     string.Empty;
             }
             """

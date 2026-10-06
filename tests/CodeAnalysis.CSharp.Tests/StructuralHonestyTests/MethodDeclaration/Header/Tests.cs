@@ -7,6 +7,29 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodD
 public class Tests
 {
     [Test]
+    public Task Fix_parameter_chopping_satisfies_width_before_name_movement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static void Method(int first, int second) { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static void Method(
+                        int first,
+                        int second
+                    )
+                    { }
+                }
+                """
+            );
+
+    [Test]
     public Task Fix_shifts_leading_multiline_comment_immediately_after_directive() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
@@ -634,10 +657,9 @@ public class Tests
             class C
             {
                 void M<T, U>(
-             T first,
-
-              U second
-            )
+                    T first,
+                    U second
+                )
                     where T : class
                     where U : class
                 { }
@@ -1359,10 +1381,9 @@ public class Tests
             class C
             {
                 void M(
-
-            int first, /* first */
-              int second
-                        )
+                    int first, /* first */
+                    int second
+                )
                 { }
             }
             """
@@ -1439,9 +1460,11 @@ public class Tests
             """
             class C
             {
-                void M(int value /* explanation
+                void M(
+                    int value /* explanation
 
-             unchanged */)
+             unchanged */
+                )
                 { }
             }
             """
@@ -1461,26 +1484,39 @@ public class Tests
             """
             class C
             {
-                void M(string value = @"first
+                void M(
+                    string value = @"first
 
-             last")
+             last"
+                )
                 { }
             }
             """
         );
 
     [Test]
-    public Task No_diagnostic_for_unformatted_parameter_interiors_with_accepted_body_boundary() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
+    public Task Fix_parameter_boundaries_preserves_attributes_modifiers_and_types() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
-                void M(
+                ↓void M(
             [System.Runtime.InteropServices.In] ref int first,
 
               out int second,
             params int [] remaining
                         )
+                { second = 0; }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M(
+                    [System.Runtime.InteropServices.In] ref int first,
+                    out int second,
+                    params int [] remaining
+                )
                 { second = 0; }
             }
             """
@@ -1620,9 +1656,11 @@ public class Tests
             class C
             {
                 [System.Obsolete]
-                public string M(string value = @"first
+                public string M(
+                    string value = @"first
 
-             last") =>
+             last"
+                ) =>
                     value;
             }
             """
@@ -1976,7 +2014,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_method_owned_width_preserves_single_line_parameter_interior() =>
+    public Task Fix_composed_width_chops_parameters_before_name_movement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
@@ -1989,15 +2027,17 @@ public class Tests
                 """
                 class C
                 {
-                    public static void
-                        Method(int a, /* p */ int b)
+                    public static void Method(
+                        int a, /* p */
+                        int b
+                    )
                     { }
                 }
                 """
             );
 
     [Test]
-    public Task Fix_method_owned_width_preserves_multiline_empty_parameter_interior() =>
+    public Task Fix_composed_width_normalizes_multiline_empty_parameter_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(25)
             .VerifyAsync(
@@ -2015,16 +2055,15 @@ public class Tests
                 {
                     public static void
                         Method(
-
-                 /* empty */
-                  )
+                        /* empty */
+                        )
                     { }
                 }
                 """
             );
 
     [Test]
-    public Task Fix_method_owned_width_preserves_parameter_commas_comments_and_directives() =>
+    public Task Fix_composed_width_normalizes_parameter_commas_comments_and_directives() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(25)
             .VerifyAsync(
@@ -2046,20 +2085,20 @@ public class Tests
                 {
                     public static void
                         Method( // opening
-                 int first // first
-                ,
-
+                            int first // first
+                            ,
                 #pragma warning disable CS0618
-                  /* second
-                 unchanged */ int second
-                 )
+                            /* second
+                           unchanged */
+                            int second
+                        )
                     { }
                 }
                 """
             );
 
     [Test]
-    public Task Fix_method_owned_width_preserves_detached_lists_and_reindents_constraints() =>
+    public Task Fix_composed_width_preserves_detached_openers_and_reindents_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
@@ -2082,9 +2121,10 @@ public class Tests
                     public static void
                         MethodName
                         <T, U>
-                        (T first,
-                 U second
-                )
+                        (
+                            T first,
+                            U second
+                        )
                             where T : class
                             where U : class
                     { }
@@ -2698,7 +2738,7 @@ public class Tests
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "class C\n{\n    ↓public\r\n        void M(\r\n int value)\n    { }↑\n}",
-                "class C\n{\n    public\n        void M(\r\n int value)\n    { }\n}"
+                "class C\n{\n    public\n        void M(\n            int value\n        )\n    { }\n}"
             );
 
     [Test]
@@ -3012,13 +3052,11 @@ public class Tests
                 {
                     void M(
                 #if FIRST
-
-                 int value
-
+                        int value
                 #else
                           string  value
                 #endif
-                )
+                    )
                     { }
                 }
                 """
@@ -3052,9 +3090,9 @@ public class Tests
                  int value
 
                 #else
-                          string  value
+                        string  value
                 #endif
-                )
+                    )
                     { }
                 }
                 """

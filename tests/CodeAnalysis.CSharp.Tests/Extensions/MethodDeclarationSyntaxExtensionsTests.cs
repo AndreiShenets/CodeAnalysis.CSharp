@@ -12,6 +12,54 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions;
 public sealed class MethodDeclarationSyntaxExtensionsTests
 {
     [Test]
+    public async Task ReformatNamePlacement_preserves_opaque_parameter_list_interior()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    public static void Method( // opening
+                 int first // first
+                ,
+
+                #pragma warning disable CS0618
+                  /* second
+                 unchanged */ int second
+                 ) { }
+                }
+                """
+            );
+
+        MethodDeclarationSyntax expected =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    public static void
+                        Method( // opening
+                 int first // first
+                ,
+
+                #pragma warning disable CS0618
+                  /* second
+                 unchanged */ int second
+                 ) { }
+                }
+                """
+            );
+
+        FormattingOptions options = new(25, IndentStyle.Space, 4, null);
+
+        (MethodDeclarationSyntax result, bool changed) =
+            node.ReformatNamePlacement(options, 1, SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(result.ToFullString()).IsEqualTo(expected.ToFullString());
+        await Assert.That(result.ParameterList.ToFullString()).IsEqualTo(node.ParameterList.ToFullString());
+    }
+
+    [Test]
     public async Task ReformatHeader_preserves_ref_return_type_interior()
     {
         MethodDeclarationSyntax node =

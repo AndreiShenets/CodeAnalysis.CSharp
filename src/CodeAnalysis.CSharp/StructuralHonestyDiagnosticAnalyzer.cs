@@ -32,6 +32,12 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
         CancellationToken cancellationToken = context.CancellationToken;
         SyntaxNode node = context.Node;
 
+        // Missing/recovery tokens have no trustworthy owned boundaries to normalize.
+        if (node.ContainsDiagnostics)
+        {
+            return;
+        }
+
         AnalyzerConfigOptions configOptions = context.Options.AnalyzerConfigOptionsProvider.GetOptions(node.SyntaxTree);
         bool changesRequired = node.Analyze(configOptions, cancellationToken);
 
