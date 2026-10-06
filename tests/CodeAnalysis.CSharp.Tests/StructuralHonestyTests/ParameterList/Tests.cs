@@ -1,8 +1,13 @@
+using System.Threading;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Testing;
+using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Testing;
+using NSubstitute;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.ParameterList;
 
@@ -206,6 +211,59 @@ class C
               D(int first, int second);
             """
         );
+
+    [Test]
+    public Task No_diagnostic_or_fix_for_valid_list_beside_unfinished_sibling()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
+
+        test.CompilerDiagnostics = CompilerDiagnostics.None;
+
+        return test.VerifyAsync(
+            """
+            delegate void D(
+            int value);
+
+            class Broken
+            {
+            """,
+            """
+            delegate void D(
+            int value);
+
+            class Broken
+            {
+            """
+        );
+    }
+
+    [Test]
+    public async Task Root_fix_preserves_valid_list_beside_unfinished_sibling()
+    {
+        SyntaxNode root =
+            CSharpSyntaxTree.ParseText(
+                """
+                delegate void D(
+                int value);
+
+                class Broken
+                {
+                """
+            ).GetRoot();
+
+        SyntaxNode? result = root.Fix(Substitute.For<AnalyzerConfigOptions>(), CancellationToken.None);
+
+        await Assert.That(result!.ToFullString()).IsEqualTo(
+            """
+            delegate void D(
+            int value);
+
+            class Broken
+            {
+            """
+        );
+    }
 
     [Test]
     public Task No_diagnostic_for_unfinished_parameter_list()

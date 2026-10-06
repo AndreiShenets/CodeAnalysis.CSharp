@@ -641,7 +641,7 @@ public class Tests
 
     // ToDo: Parameter list rules
     [Test]
-    public Task Fix_expands_constraint_section_after_multiline_parameters_without_changing_interiors() =>
+    public Task Fix_composed_multiline_list_expands_constraints_and_preserves_parameter_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
             """
             class C
@@ -1366,7 +1366,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_observes_multiline_parameters_without_rewriting_interiors() =>
+    public Task Fix_composed_multiline_list_boundaries_preserves_parameter_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
             """
             class C
@@ -1448,7 +1448,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_observes_multiline_parameter_comment_without_changing_it() =>
+    public Task Fix_composed_list_expansion_preserves_multiline_parameter_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
             """
             class C
@@ -1472,7 +1472,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_observes_multiline_default_literal_without_changing_it() =>
+    public Task Fix_composed_list_expansion_preserves_multiline_default_literal() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
             """
             class C
@@ -1642,7 +1642,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_observes_multiline_header_literal_after_attributes() =>
+    public Task Fix_composed_list_expansion_after_attributes_preserves_multiline_default_literal() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
             """
             class C
@@ -2740,7 +2740,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_preserves_delegated_endings_while_normalizing_header_boundary() =>
+    public Task Fix_composed_header_and_parameter_boundaries_normalizes_owned_endings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithEndOfLine("lf")

@@ -1,23 +1,17 @@
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
-using Microsoft.CodeAnalysis.CSharp.Testing;
-using Microsoft.CodeAnalysis.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodDeclaration.ExpressionBody;
 
 public class Tests
 {
     [Test]
-    public Task Fix_parameter_chopping_requires_constraint_expansion_and_leading_arrow()
-    {
-        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithMaxLineLength(50);
-
-        test.NumberOfIncrementalIterations = 1;
-        test.NumberOfFixAllIterations = 1;
-
-        return test.VerifyAsync(
+    public Task Fix_parameter_chopping_requires_constraint_expansion_and_leading_arrow() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(50)
+            .VerifyAsync(
                 """
                 class C
                 {
@@ -38,7 +32,6 @@ public class Tests
                 }
                 """
             );
-    }
 
     [Test]
     public Task Fix_expression_movement_satisfies_width_without_parameter_chopping() =>
@@ -2118,7 +2111,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_observes_multiline_header_child_without_shifting_it() =>
+    public Task Fix_composed_multiline_list_boundaries_and_expression_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
             """
             class C
