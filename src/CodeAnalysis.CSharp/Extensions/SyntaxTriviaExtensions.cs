@@ -164,6 +164,7 @@ internal static class SyntaxTriviaExtensions
 
                 if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
                 {
+                    horizontalWhitespace.Clear();
                     // Preserve an existing break unless its ending is explicitly configured.
                     boundaryLineEnding ??= options.LineEnding is null ? trivia : newLine;
                     lineBreak = true;
@@ -194,7 +195,15 @@ internal static class SyntaxTriviaExtensions
                         separatorResult.Add(boundaryLineEnding ?? newLine);
                     }
 
-                    if (!trivia.IsDirective && !trivia.IsKind(SyntaxKind.DisabledTextTrivia) && indentation.Length > 0)
+                    if (trivia.IsDirective)
+                    {
+                        // A directive's prefix is separate trivia, but belongs to its protected line.
+                        foreach ((SyntaxTrivia whitespace, bool leading) in horizontalWhitespace)
+                        {
+                            (leading ? leadingResult : trailingResult).Add(whitespace);
+                        }
+                    }
+                    else if (!trivia.IsKind(SyntaxKind.DisabledTextTrivia) && indentation.Length > 0)
                     {
                         triviaResult.Add(SyntaxFactory.Whitespace(indentation));
                     }
@@ -460,6 +469,16 @@ internal static class SyntaxTriviaExtensions
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 SyntaxTrivia trivia = triviaList[index];
+
+                // Roslyn stores directive indentation outside its structured trivia.
+                // Keep that prefix with the directive rather than treating it as owned indentation.
+                if (trivia.IsKind(SyntaxKind.WhitespaceTrivia)
+                    && index + 1 < triviaList.Count
+                    && triviaList[index + 1].IsDirective)
+                {
+                    newTrivia.Add(trivia);
+                    continue;
+                }
 
                 string triviaExpectedIndentation =
                     (index == triviaList.Count - 1)

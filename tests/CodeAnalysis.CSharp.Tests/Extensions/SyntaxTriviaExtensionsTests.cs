@@ -12,6 +12,54 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions;
 public sealed class SyntaxTriviaExtensionsTests
 {
     [Test]
+    public async Task ReformatBoundaryTrivia_aligns_guarding_comma_comments_with_supplied_baseline()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    void M(
+                        int first
+                /* separator
+                  nested */ , int second
+                    ) { }
+                }
+                """
+            );
+
+        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
+            node.ParameterList.Parameters[0].GetLastToken().ReformatBoundaryTrivia(
+                node.ParameterList.Parameters.GetSeparator(0),
+                new FormattingOptions(120, IndentStyle.Space, 3, null), 2, false,
+                SyntaxFactory.EndOfLine("\n"), CancellationToken.None,
+                newLineAfterMultilineComment: false);
+
+        await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo(
+            "\n      /* separator\n        nested */\n      "
+        );
+    }
+
+    [Test]
+    public async Task ReformatBoundaryTrivia_preserves_directive_line_prefixes_and_mixed_endings_with_symbol()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseText(
+                "class C\n{\n    void M()\n\n \t#if FIRST  // choice\r\n\n // active\n\n  #else \r\n  disabled\r\n\n \t#endif  \r\n\n{ }\n}",
+                new CSharpParseOptions(preprocessorSymbols: ["FIRST"])
+            ).FindFirst<MethodDeclarationSyntax>();
+
+        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
+            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(node.Body,
+                new FormattingOptions(120, IndentStyle.Space, 4, "\n"), 1, false,
+                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+
+        await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo(
+            "\n \t#if FIRST  // choice\r\n    // active\n  #else \r\n  disabled\r\n\n \t#endif  \r\n    "
+        );
+    }
+
+    [Test]
     public async Task ReformatLeadingTrivia_deindents_partial_tabs_and_clamps_at_column_zero()
     {
         ClassDeclarationSyntax node =
