@@ -82,28 +82,28 @@ public sealed class SharedTriviaRegressionTests
             .WithIndentSize(3)
             .VerifyAsync(
                 """
-                class C
-                {
-                	↓int M()
-                		=> // expression
-                			0
-                 /* terminator
-                	  nested
-                  end */ ;↑
-                }
-                """,
+class C
+{
+	↓int M()
+		=> // expression
+			0
+ /* terminator
+	  nested
+  end */ ;↑
+}
+""",
                 """
-                class C
-                {
-                	int M()
-                		=> // expression
-                			0
-                	/* terminator
-                		 nested
-                	 end */
-                	;
-                }
-                """
+class C
+{
+	int M()
+		=> // expression
+			0
+	/* terminator
+		 nested
+	 end */
+	;
+}
+"""
             );
 
     [Test]
