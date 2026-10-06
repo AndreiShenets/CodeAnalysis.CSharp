@@ -43,6 +43,7 @@ public class Tests
     [Test]
     public Task Fix_expression_movement_satisfies_width_without_parameter_chopping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
@@ -2118,7 +2119,7 @@ public class Tests
 
     [Test]
     public Task Fix_observes_multiline_header_child_without_shifting_it() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
             """
             class C
             {

@@ -52,7 +52,7 @@ public sealed class ParameterListSyntaxExtensionsTests
         FormattingOptions options = new(120, IndentStyle.Space, 4, null);
 
         (ParameterListSyntax result, bool changed) =
-            node.Reformat(options, 1, false, SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+            node.Reformat(options, 4, false, SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
 
         await Assert.That(changed).IsTrue();
         await Assert.That(result.ToFullString()).IsEqualTo(expected.ToFullString());
@@ -62,7 +62,7 @@ public sealed class ParameterListSyntaxExtensionsTests
             .IsEquivalentTo(node.Parameters.Select(parameter => parameter.WithoutLeadingTrivia().WithoutTrailingTrivia().ToFullString()).ToArray());
 
         (_, bool changedAgain) =
-            result.Reformat(options, 1, false, SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+            result.Reformat(options, 4, false, SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
 
         await Assert.That(changedAgain).IsFalse();
     }

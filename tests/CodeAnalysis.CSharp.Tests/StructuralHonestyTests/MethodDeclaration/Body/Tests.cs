@@ -9,6 +9,7 @@ public class Tests
     [Test]
     public Task Fix_body_movement_satisfies_width_without_parameter_chopping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(29)
             .VerifyAsync(
                 """
@@ -939,6 +940,7 @@ public class Tests
     [Test]
     public Task Fix_when_max_length_exceeded_with_two_type_parameter_constraints_on_same_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -984,6 +986,7 @@ public class Tests
     [Test]
     public Task Fix_when_max_length_exceeded_with_two_type_parameter_constraints_on_new_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """

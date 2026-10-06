@@ -101,6 +101,13 @@ public static partial class CSharpTestExtensions
         where TAnalyzer : DiagnosticAnalyzer, new()
         where TFix : CodeFixProvider, new()
     {
+        public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithFixIterations(int incrementalIterations = 1)
+        {
+            test.NumberOfIncrementalIterations = incrementalIterations;
+            test.NumberOfFixAllIterations = 1;
+            return test;
+        }
+
         public Task VerifyAsync(string code, string fixedCode, CancellationToken cancellationToken = default)
         {
             (string source, IEnumerable<DiagnosticResult> expectedDiagnosticResults) = GetExpectedDiagnostics<TAnalyzer>(code);

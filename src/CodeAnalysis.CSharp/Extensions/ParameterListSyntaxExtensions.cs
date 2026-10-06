@@ -11,8 +11,10 @@ internal static class ParameterListSyntaxExtensions
 {
     extension(ParameterListSyntax node)
     {
-        internal uint GetOpeningLineIndentCount(FormattingOptions options, CancellationToken cancellationToken)
+        internal uint GetOpeningLineIndentationWidth(FormattingOptions options, CancellationToken cancellationToken)
         {
+            // Unsupported parents can use irregular indentation. Preserve its visual baseline,
+            // not the opener's horizontal column or a rounded number of structural levels.
             SourceText text = node.SyntaxTree.GetText(cancellationToken);
             TextLine line = text.Lines.GetLineFromPosition(node.OpenParenToken.SpanStart);
             uint width = 0;
@@ -28,12 +30,12 @@ internal static class ParameterListSyntaxExtensions
                 width += character == '\t' ? options.IndentSize : 1;
             }
 
-            return width / options.IndentSize;
+            return width;
         }
 
         internal (ParameterListSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
-            uint indentCount,
+            uint indentationWidth,
             bool expandForWidth,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
@@ -57,11 +59,11 @@ internal static class ParameterListSyntaxExtensions
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 bool parameter = child.IsNode;
-                NormalizeBoundary(previous, child, indentCount + 1, expanded && parameter);
+                NormalizeBoundary(previous, child, indentationWidth + options.IndentSize, expanded && parameter);
                 previous = child.IsNode ? child.AsNode()!.GetLastToken() : child.AsToken();
             }
 
-            NormalizeBoundary(previous, node.CloseParenToken, indentCount, expanded);
+            NormalizeBoundary(previous, node.CloseParenToken, indentationWidth, expanded);
 
             return replacements.Count == 0
                 ? (node, false)
@@ -70,8 +72,16 @@ internal static class ParameterListSyntaxExtensions
             void NormalizeBoundary(SyntaxToken preceding, SyntaxNodeOrToken following, uint indentation, bool required)
             {
                 (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-                    preceding.ReformatBoundaryTrivia(following, options, indentation, required, newLine, cancellationToken,
-                        newLineAfterMultilineComment: false);
+                    preceding.ReformatBoundaryTrivia(
+                        following,
+                        options,
+                        indentCount: 0,
+                        required,
+                        newLine,
+                        cancellationToken,
+                        newLineAfterMultilineComment: false,
+                        expectedIndentation: options.GetIndentationFromWidth(indentation)
+                    );
 
                 if (trailingChanged)
                 {

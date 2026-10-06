@@ -110,7 +110,8 @@ internal static class SyntaxTriviaExtensions
         /// <remarks>
         /// Computes trailing and leading trivia for one boundary without replacing tokens or nodes.
         /// Callers apply each changed side according to ownership, including separately owned
-        /// host/child boundaries.
+        /// host/child boundaries. An exact indentation override supports physical-line baselines
+        /// that contain a remainder beyond whole structural levels.
         /// </remarks>
         internal (
             SyntaxTriviaList TrailingTrivia,
@@ -124,7 +125,8 @@ internal static class SyntaxTriviaExtensions
             bool newLineRequired,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken,
-            bool newLineAfterMultilineComment = true
+            bool newLineAfterMultilineComment = true,
+            string? expectedIndentation = null
         )
         {
             SyntaxTree syntaxTree = token.SyntaxTree ?? throw new InvalidOperationException();
@@ -135,7 +137,7 @@ internal static class SyntaxTriviaExtensions
             // A plain list preserves the trivia's source positions. Combining them into a new
             // SyntaxTriviaList would reparent them, invalidating the spans used below.
             List<SyntaxTrivia> boundary = trailingTrivia.Concat(leadingTrivia).ToList();
-            string indentation = options.GetIndentation(indentCount);
+            string indentation = expectedIndentation ?? options.GetIndentation(indentCount);
             List<SyntaxTrivia> trailingResult = [];
             List<SyntaxTrivia> leadingResult = [];
             List<(SyntaxTrivia Trivia, bool Leading)> horizontalWhitespace = [];
@@ -275,9 +277,6 @@ internal static class SyntaxTriviaExtensions
             }
 
             SourceText sourceText = syntaxTree.GetText(cancellationToken);
-            // Generated newLine has no source tree to read from. LF and CR share both kind and length,
-            // so exact comparison needs its 1–2 characters. No node, boundary, or comment is serialized.
-            string lineEnding = newLine.ToFullString();
 
             // Check the joined sequence first: Roslyn may assign the same whitespace to either side,
             // and that bookkeeping difference must not produce a diagnostic. Only an actual formatting
@@ -288,8 +287,6 @@ internal static class SyntaxTriviaExtensions
                     boundary,
                     trailingResult.Concat(leadingResult).ToList(),
                     sourceText,
-                    options.IndentStyle,
-                    lineEnding,
                     cancellationToken
                 )
             )
@@ -299,9 +296,9 @@ internal static class SyntaxTriviaExtensions
 
             return (
                 SyntaxFactory.TriviaList(trailingResult),
-                HasTriviaChanges(trailingTrivia, trailingResult, sourceText, options.IndentStyle, lineEnding, cancellationToken),
+                HasTriviaChanges(trailingTrivia, trailingResult, sourceText, cancellationToken),
                 SyntaxFactory.TriviaList(leadingResult),
-                HasTriviaChanges(leadingTrivia, leadingResult, sourceText, options.IndentStyle, lineEnding, cancellationToken)
+                HasTriviaChanges(leadingTrivia, leadingResult, sourceText, cancellationToken)
             );
         }
 
@@ -334,8 +331,6 @@ internal static class SyntaxTriviaExtensions
         IReadOnlyList<SyntaxTrivia> original,
         IReadOnlyList<SyntaxTrivia> normalized,
         SourceText sourceText,
-        IndentStyle indentStyle,
-        string lineEnding,
         CancellationToken cancellationToken
     )
     {
@@ -369,16 +364,16 @@ internal static class SyntaxTriviaExtensions
 
             // Replacement whitespace cannot be compared by identity. Equal kind/length can still
             // hide tabs versus spaces or LF versus CR, so inspect only these whitespace characters.
-            // Retained whitespace uses its source span; generated whitespace is indentation, and
-            // generated EOLs use the supplied lineEnding. Inline tabs are never indentation here.
+            // Generated indentation can contain tabs plus a space remainder. Inspect only this
+            // whitespace trivia's exact text; never serialize the owning node or boundary.
+            string? replacementText = expected.SyntaxTree is null ? expected.ToFullString() : null;
+
             for (int character = 0; character < current.FullSpan.Length; character++)
             {
                 char expectedCharacter =
                     expected.SyntaxTree is not null
                         ? sourceText[expected.FullSpan.Start + character]
-                        : expected.IsKind(SyntaxKind.WhitespaceTrivia)
-                            ? indentStyle == IndentStyle.Space ? ' ' : '\t'
-                            : lineEnding[character];
+                        : replacementText![character];
 
                 if (sourceText[current.FullSpan.Start + character] != expectedCharacter)
                 {

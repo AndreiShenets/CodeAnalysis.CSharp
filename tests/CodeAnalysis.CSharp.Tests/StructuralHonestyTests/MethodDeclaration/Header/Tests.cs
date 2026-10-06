@@ -9,6 +9,7 @@ public class Tests
     [Test]
     public Task Fix_parameter_chopping_satisfies_width_before_name_movement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -641,7 +642,7 @@ public class Tests
     // ToDo: Parameter list rules
     [Test]
     public Task Fix_expands_constraint_section_after_multiline_parameters_without_changing_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
             """
             class C
             {
@@ -1366,7 +1367,7 @@ public class Tests
 
     [Test]
     public Task Fix_observes_multiline_parameters_without_rewriting_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
             """
             class C
             {
@@ -1448,7 +1449,7 @@ public class Tests
 
     [Test]
     public Task Fix_observes_multiline_parameter_comment_without_changing_it() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
             """
             class C
             {
@@ -1472,7 +1473,7 @@ public class Tests
 
     [Test]
     public Task Fix_observes_multiline_default_literal_without_changing_it() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
             """
             class C
             {
@@ -1496,7 +1497,7 @@ public class Tests
 
     [Test]
     public Task Fix_parameter_boundaries_preserves_attributes_modifiers_and_types() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
             """
             class C
             {
@@ -1642,7 +1643,7 @@ public class Tests
 
     [Test]
     public Task Fix_observes_multiline_header_literal_after_attributes() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
             """
             class C
             {
@@ -1992,6 +1993,7 @@ public class Tests
     [Test]
     public Task Fix_chops_parameters_then_moves_name_without_moving_return_type() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
@@ -2016,6 +2018,7 @@ public class Tests
     [Test]
     public Task Fix_composed_width_chops_parameters_before_name_movement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -2039,6 +2042,7 @@ public class Tests
     [Test]
     public Task Fix_composed_width_normalizes_multiline_empty_parameter_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
@@ -2065,6 +2069,7 @@ public class Tests
     [Test]
     public Task Fix_composed_width_normalizes_parameter_commas_comments_and_directives() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
@@ -2100,6 +2105,7 @@ public class Tests
     [Test]
     public Task Fix_composed_width_preserves_detached_openers_and_reindents_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -2273,6 +2279,7 @@ public class Tests
     [Test]
     public Task Fix_chops_parameters_before_required_name_and_return_type_movement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
@@ -2735,6 +2742,7 @@ public class Tests
     [Test]
     public Task Fix_preserves_delegated_endings_while_normalizing_header_boundary() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "class C\n{\n    ↓public\r\n        void M(\r\n int value)\n    { }↑\n}",
@@ -3031,6 +3039,7 @@ public class Tests
     [Test]
     public Task Fix_preserves_directives_and_disabled_text_inside_parameter_list_with_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
@@ -3065,6 +3074,7 @@ public class Tests
     [Test]
     public Task Fix_preserves_directives_and_disabled_text_inside_parameter_list_without_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """

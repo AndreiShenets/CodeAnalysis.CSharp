@@ -55,7 +55,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     {
         ParameterListSyntax contextNode = node;
         (ParameterListSyntax normalized, bool changed) =
-            node.Reformat(_formattingOptions, node.GetOpeningLineIndentCount(_formattingOptions, _cancellationToken),
+            node.Reformat(_formattingOptions, node.GetOpeningLineIndentationWidth(_formattingOptions, _cancellationToken),
                 false, _newLine, _cancellationToken);
 
         ChangesApplied |= changed;
@@ -63,7 +63,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             && normalized.IsMaxLineLengthExceeded(_formattingOptions, contextNode, normalized.OpenParenToken, _cancellationToken))
         {
             (normalized, changed) =
-                normalized.Reformat(_formattingOptions, node.GetOpeningLineIndentCount(_formattingOptions, _cancellationToken),
+                normalized.Reformat(_formattingOptions, node.GetOpeningLineIndentationWidth(_formattingOptions, _cancellationToken),
                     true, _newLine, _cancellationToken);
 
             ChangesApplied |= changed;
@@ -307,7 +307,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         (ParameterListSyntax parameters, bool changed) =
             node.ParameterList.Reformat(
                 _formattingOptions,
-                node.ParameterList.GetOpeningLineIndentCount(_formattingOptions, _cancellationToken),
+                node.ParameterList.GetOpeningLineIndentationWidth(_formattingOptions, _cancellationToken),
                 expandForWidth,
                 _newLine,
                 _cancellationToken
