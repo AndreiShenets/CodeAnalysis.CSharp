@@ -41,6 +41,7 @@ Explicit user instructions override these defaults.
 - **Implement / TDD:** Select and briefly state the test seams, following existing test patterns. Treat those seams as pre-agreed and automatically confirmed; proceed without a confirmation prompt. This approval covers seam selection only; other permission requirements still apply.
 - **Code review:** Select the starting point automatically when the user supplies none. On a feature branch, use its branch root: the merge-base of `HEAD` and the PR target branch, or the repository's default branch when no PR target is available. On the default branch or detached `HEAD` with uncommitted changes, use `HEAD~1` (the previous commit). State the selected base and resolve it before reviewing; ask only if these rules cannot determine a valid base.
 - **Review scope:** With an automatically selected base, review committed changes since that base and any staged, unstaged, and untracked changes. A `<base>...HEAD` diff alone omits uncommitted changes; include `git diff HEAD` and inspect untracked files as well. Check the combined scope before declaring the review empty.
+- **Worktrees:** Create worktrees only when explicitly requested by the user. Before using `/implement-spec`'s per-implementer worktrees, obtain permission; invoking the skill alone is not permission to create them.
 
 ### Issue tracker
 
