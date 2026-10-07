@@ -100,7 +100,7 @@ internal sealed class StructuralHonestyIndentationWalker
 
         if (parent is null)
         {
-            return (default, 0);
+            return (default(SyntaxNodeOrToken), 0);
         }
 
         // Resolve a shared beginning through the parent, never back through its own first token.
@@ -150,8 +150,19 @@ internal sealed class StructuralHonestyIndentationWalker
                 or ConversionOperatorDeclarationSyntax
             )
             or (SyntaxKind.IdentifierToken, TypeDeclarationSyntax)
-                => (parent, GetFirstHeaderToken(parent).Span.ConnectsOnTheSameLineWith(
-                    GetFirstToken(part).Span, parent.SyntaxTree, _cancellationToken) ? 0u : 1u),
+                => (
+                    Source: parent,
+                    Offset:
+                        GetFirstHeaderToken(parent)
+                            .Span
+                            .ConnectsOnTheSameLineWith(
+                                GetFirstToken(part).Span,
+                                parent.SyntaxTree,
+                                _cancellationToken
+                            )
+                                ? 0u
+                                : 1u
+                ),
 
             _ when !isFirstCodeOnLine
                 => (parent, 0),

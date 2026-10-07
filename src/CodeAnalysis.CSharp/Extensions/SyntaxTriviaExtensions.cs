@@ -467,7 +467,8 @@ internal static class SyntaxTriviaExtensions
                 // Keep that prefix with the directive rather than treating it as owned indentation.
                 if (trivia.IsKind(SyntaxKind.WhitespaceTrivia)
                     && index + 1 < triviaList.Count
-                    && triviaList[index + 1].IsDirective)
+                    && triviaList[index + 1].IsDirective
+                )
                 {
                     newTrivia.Add(trivia);
                     continue;

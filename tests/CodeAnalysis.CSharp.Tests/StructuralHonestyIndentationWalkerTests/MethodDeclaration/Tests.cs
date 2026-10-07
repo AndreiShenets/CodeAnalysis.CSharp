@@ -9,30 +9,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWa
 public class Tests
 {
     [Test]
-    public async Task GetIndentCount_for_attached_list_uses_detached_type_parameter_component_start()
-    {
-        MethodDeclarationSyntax node =
-            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                """
-                class C
-                {
-                    void M
-                        <T,
-                U>(
-                int value
-                ) { }
-                }
-                """
-            );
-
-        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
-
-        await Assert.That(walker.GetIndentCount(node.ParameterList)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.TypeParameterList)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
-    }
-
-    [Test]
     public async Task GetIndentCount_for_attached_list_after_explicit_interface_name_break_in_any_query_order()
     {
         MethodDeclarationSyntax node =

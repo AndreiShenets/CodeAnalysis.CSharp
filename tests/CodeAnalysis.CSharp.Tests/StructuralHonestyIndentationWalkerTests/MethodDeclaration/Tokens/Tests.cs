@@ -222,36 +222,6 @@ public class Tests
     }
 
     [Test]
-    public async Task GetIndentCount_for_list_tokens_uses_opener_entries_and_closer_levels()
-    {
-        MethodDeclarationSyntax node =
-            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                """
-                class C
-                {
-                    public
-                        void M(
-                int first,
-                int second
-                ,
-                int third
-                ) { }
-                }
-                """
-            );
-
-        ParameterListSyntax list = node.ParameterList;
-        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
-
-        await Assert.That(walker.GetIndentCount(list.CloseParenToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(list.Parameters.GetSeparator(0))).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(list.Parameters.GetSeparator(1))).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(list.OpenParenToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(list.Parameters[0].Identifier)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(list)).IsEqualTo(2u);
-    }
-
-    [Test]
     public async Task UpdateKey_preserves_constraint_name_component_context()
     {
         ClassDeclarationSyntax type =

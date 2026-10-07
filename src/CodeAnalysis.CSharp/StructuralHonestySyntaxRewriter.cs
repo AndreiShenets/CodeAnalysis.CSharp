@@ -54,24 +54,42 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode? VisitParameterList(ParameterListSyntax node)
     {
         ParameterListSyntax contextNode = node;
+
         uint indentCount = _indentationWalker.GetIndentCount(node);
 
         (ParameterListSyntax normalized, bool changed) =
-            node.Reformat(_formattingOptions, indentCount,
-                false, _newLine, _cancellationToken);
+            node.Reformat(
+                _formattingOptions,
+                indentCount,
+                false,
+                _newLine,
+                _cancellationToken
+            );
 
         ChangesApplied |= changed;
         if (normalized.Parameters.Count > 0
-            && normalized.IsMaxLineLengthExceeded(_formattingOptions, contextNode, normalized.OpenParenToken, _cancellationToken))
+            && normalized.IsMaxLineLengthExceeded(
+                _formattingOptions,
+                contextNode,
+                normalized.OpenParenToken,
+                _cancellationToken
+            )
+        )
         {
             (normalized, changed) =
-                normalized.Reformat(_formattingOptions, indentCount,
-                    true, _newLine, _cancellationToken);
+                normalized.Reformat(
+                    _formattingOptions,
+                    indentCount,
+                    true,
+                    _newLine,
+                    _cancellationToken
+                );
 
             ChangesApplied |= changed;
         }
 
         _indentationWalker.UpdateKey(node, normalized);
+
         return base.VisitParameterList(normalized);
     }
 
@@ -144,7 +162,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
             // Width includes preserved inline spacing and the corrected structural indentation.
             if (!multilineRequired
-                && node.IsMaxLineLengthExceeded(_formattingOptions, contextNode, node.Body!.OpenBraceToken, _cancellationToken))
+                && node.IsMaxLineLengthExceeded(
+                    _formattingOptions,
+                    contextNode,
+                    node.Body!.OpenBraceToken,
+                    _cancellationToken
+                )
+            )
             {
                 node = ReformatBodyBoundary(node, newLineRequired: true);
             }
@@ -262,7 +286,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         // The list owns chopping. Settle its newly multiline header/body before testing
         // any boundary to its left, so name movement cannot bypass a sufficient chop.
         if (node.ParameterList.Parameters.Count > 0
-            && node.IsMaxLineLengthExceeded(_formattingOptions, contextNode, node.ParameterList.OpenParenToken, _cancellationToken))
+            && node.IsMaxLineLengthExceeded(
+                _formattingOptions,
+                contextNode,
+                node.ParameterList.OpenParenToken,
+                _cancellationToken
+            )
+        )
         {
             node = ReformatMethodParameters(node, expandForWidth: true);
             node = ReformatMethodStructure(node, contextNode);
