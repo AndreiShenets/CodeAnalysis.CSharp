@@ -12,6 +12,76 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions;
 public sealed class SyntaxTriviaExtensionsTests
 {
     [Test]
+    public async Task ReformatBoundaryTrivia_aligns_guarding_comma_comments_with_supplied_baseline()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    void M(
+                        int first
+                /* separator
+                  nested */ , int second
+                    ) { }
+                }
+                """
+            );
+
+        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
+            node.ParameterList.Parameters[index: 0]
+                .GetLastToken()
+                .ReformatBoundaryTrivia(
+                    following: node.ParameterList.Parameters.GetSeparator(0),
+                    options: new FormattingOptions(120, IndentStyle.Space, 3, null),
+                    indentCount: 2,
+                    newLineRequired: false,
+                    newLine: SyntaxFactory.EndOfLine("\n"),
+                    cancellationToken: CancellationToken.None,
+                    newLineAfterMultilineComment: false
+                );
+
+        await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo(
+            """
+
+                  /* separator
+                    nested */
+                  
+            """
+        );
+    }
+
+    [Test]
+    public async Task ReformatBoundaryTrivia_preserves_directive_line_prefixes_and_mixed_endings_with_symbol()
+    {
+        SyntaxTree syntaxTree =
+            CSharpSyntaxTree.ParseText(
+                "class C\n{\n    void M()\n\n \t#if FIRST  // choice\r\n\n // active\n\n  #else \r\n  disabled\r\n\n \t#endif  \r\n\n{ }\n}",
+                new CSharpParseOptions(preprocessorSymbols: ["FIRST"])
+            );
+
+        MethodDeclarationSyntax node = syntaxTree.FindFirst<MethodDeclarationSyntax>();
+
+        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
+            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
+                following: node.Body,
+                options: new FormattingOptions(120, IndentStyle.Space, 4, "\n"),
+                indentCount: 1,
+                newLineRequired: false,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
+
+        await Assert
+            .That(
+                trailing.ToFullString() + leading.ToFullString()
+            )
+            .IsEqualTo(
+                "\n \t#if FIRST  // choice\r\n    // active\n  #else \r\n  disabled\r\n\n \t#endif  \r\n    "
+            );
+    }
+
+    [Test]
     public async Task ReformatLeadingTrivia_deindents_partial_tabs_and_clamps_at_column_zero()
     {
         ClassDeclarationSyntax node =
@@ -28,8 +98,12 @@ public sealed class SyntaxTriviaExtensionsTests
             );
 
         (SyntaxTriviaList trivia, bool changed) =
-            node.ReformatLeadingTrivia(new FormattingOptions(120, IndentStyle.Tab, 3, null), 1,
-                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+            node.ReformatLeadingTrivia(
+                options: new FormattingOptions(120, IndentStyle.Tab, 3, null),
+                indentCount: 1,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
 
         await Assert.That(changed).IsTrue();
         await Assert.That(trivia.ToFullString()).IsEqualTo(
@@ -60,8 +134,12 @@ public sealed class SyntaxTriviaExtensionsTests
             );
 
         (SyntaxTriviaList trivia, bool changed) =
-            node.ReformatLeadingTrivia(new FormattingOptions(120, IndentStyle.Tab, 3, null), 2,
-                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+            node.ReformatLeadingTrivia(
+                options: new FormattingOptions(120, IndentStyle.Tab, 3, null),
+                indentCount: 2,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
 
         await Assert.That(changed).IsTrue();
         await Assert.That(trivia.ToFullString()).IsEqualTo(
@@ -84,8 +162,12 @@ public sealed class SyntaxTriviaExtensionsTests
             );
 
         (SyntaxTriviaList trivia, bool changed) =
-            node.ReformatLeadingTrivia(new FormattingOptions(120, IndentStyle.Space, 3, "\n"), 2,
-                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+            node.ReformatLeadingTrivia(
+                options: new FormattingOptions(120, IndentStyle.Space, 3, "\n"),
+                indentCount: 2,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
 
         await Assert.That(changed).IsTrue();
         await Assert.That(trivia.ToFullString()).IsEqualTo(
@@ -108,8 +190,12 @@ public sealed class SyntaxTriviaExtensionsTests
             );
 
         (SyntaxTriviaList trivia, bool changed) =
-            node.ReformatLeadingTrivia(new FormattingOptions(120, IndentStyle.Tab, 3, null), 1,
-                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+            node.ReformatLeadingTrivia(
+                options: new FormattingOptions(120, IndentStyle.Tab, 3, null),
+                indentCount: 1,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
 
         await Assert.That(changed).IsTrue();
         await Assert.That(trivia.ToFullString()).IsEqualTo(
@@ -138,8 +224,12 @@ public sealed class SyntaxTriviaExtensionsTests
             );
 
         (SyntaxTriviaList trivia, bool changed) =
-            node.ReformatLeadingTrivia(new FormattingOptions(120, IndentStyle.Tab, 3, null), 1,
-                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+            node.ReformatLeadingTrivia(
+                options: new FormattingOptions(120, IndentStyle.Tab, 3, null),
+                indentCount: 1,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
 
         await Assert.That(changed).IsFalse();
         await Assert.That(trivia.ToFullString()).IsEqualTo(node.GetLeadingTrivia().ToFullString());
@@ -167,9 +257,14 @@ public sealed class SyntaxTriviaExtensionsTests
             );
 
         (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(node.Body,
-                new FormattingOptions(120, IndentStyle.Space, 3, null), 1, false,
-                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
+                following: node.Body,
+                options: new FormattingOptions(120, IndentStyle.Space, 3, null),
+                indentCount: 1,
+                newLineRequired: false,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
 
         await Assert.That(trailingChanged).IsFalse();
         await Assert.That(trailing.ToFullString()).IsEqualTo(node.ParameterList.CloseParenToken.TrailingTrivia.ToFullString());
@@ -197,8 +292,12 @@ public sealed class SyntaxTriviaExtensionsTests
             );
 
         (SyntaxTriviaList trivia, bool changed) =
-            node.ReformatLeadingTrivia(new FormattingOptions(120, IndentStyle.Tab, 4, null), 1,
-                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+            node.ReformatLeadingTrivia(
+                options: new FormattingOptions(120, IndentStyle.Tab, 4, null),
+                indentCount: 1,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
 
         await Assert.That(changed).IsTrue();
         await Assert.That(trivia.ToFullString()).IsEqualTo(
@@ -220,8 +319,12 @@ public sealed class SyntaxTriviaExtensionsTests
             );
 
         (SyntaxTriviaList trivia, bool changed) =
-            node.ReformatLeadingTrivia(new FormattingOptions(120, IndentStyle.Space, 1, null), 1,
-                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+            node.ReformatLeadingTrivia(
+                options: new FormattingOptions(120, IndentStyle.Space, 1, null),
+                indentCount: 1,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
 
         await Assert.That(changed).IsTrue();
         await Assert.That(trivia.ToFullString()).IsEqualTo(
@@ -243,7 +346,12 @@ public sealed class SyntaxTriviaExtensionsTests
         FormattingOptions options = new(120, IndentStyle.Space, 4, "\r\n");
 
         (SyntaxTriviaList trivia, bool changed) =
-            node.ReformatLeadingTrivia(options, 1, SyntaxFactory.EndOfLine("\r\n"), CancellationToken.None);
+            node.ReformatLeadingTrivia(
+                options: options,
+                indentCount: 1,
+                newLine: SyntaxFactory.EndOfLine("\r\n"),
+                cancellationToken: CancellationToken.None
+            );
 
         await Assert.That(changed).IsTrue();
         await Assert.That(trivia.ToFullString()).IsEqualTo(
@@ -254,7 +362,12 @@ public sealed class SyntaxTriviaExtensionsTests
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(node.WithLeadingTrivia(trivia).ToFullString());
 
         (_, bool changedAgain) =
-            formatted.ReformatLeadingTrivia(options, 1, SyntaxFactory.EndOfLine("\r\n"), CancellationToken.None);
+            formatted.ReformatLeadingTrivia(
+                options: options,
+                indentCount: 1,
+                newLine: SyntaxFactory.EndOfLine("\r\n"),
+                cancellationToken: CancellationToken.None
+            );
 
         await Assert.That(changedAgain).IsFalse();
     }
@@ -282,11 +395,23 @@ public sealed class SyntaxTriviaExtensionsTests
         FormattingOptions options = new(120, IndentStyle.Space, 4, null);
 
         (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-            previous.ReformatBoundaryTrivia(node.Body, options, 1, false, SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+            previous.ReformatBoundaryTrivia(
+                following: node.Body,
+                options: options,
+                indentCount: 1,
+                newLineRequired: false,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
 
         await Assert.That(trailingChanged).IsFalse();
         await Assert.That(leadingChanged).IsTrue();
-        await Assert.That(trailing.ToFullString()).IsEqualTo("  /* header */ // tail\n");
+        await Assert.That(trailing.ToFullString()).IsEqualTo(
+            """
+              /* header */ // tail
+            
+            """
+        );
         await Assert.That(leading.ToFullString()).IsEqualTo(
             """
                 /* body
@@ -298,15 +423,34 @@ public sealed class SyntaxTriviaExtensionsTests
 
         MethodDeclarationSyntax formatted =
             CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                "class C\n{\n"
-                + node.WithParameterList(node.ParameterList.WithCloseParenToken(previous.WithTrailingTrivia(trailing)))
-                    .WithBody(node.Body!.WithLeadingTrivia(leading)).ToFullString()
-                + "\n}"
+                """
+                class C
+                {
+                
+                """
+                + node
+                    .WithParameterList(
+                        node.ParameterList.WithCloseParenToken(
+                            previous.WithTrailingTrivia(trailing)
+                        )
+                    )
+                    .WithBody(node.Body!.WithLeadingTrivia(leading))
+                    .ToFullString()
+                + """
+
+                }
+                """
             );
 
         (_, bool trailingChangedAgain, _, bool leadingChangedAgain) =
-            formatted.ParameterList.CloseParenToken.ReformatBoundaryTrivia(formatted.Body, options, 1, false,
-                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+            formatted.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
+                following: formatted.Body,
+                options: options,
+                indentCount: 1,
+                newLineRequired: false,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
 
         await Assert.That(trailingChangedAgain).IsFalse();
         await Assert.That(leadingChangedAgain).IsFalse();
@@ -339,13 +483,29 @@ public sealed class SyntaxTriviaExtensionsTests
             ).FindFirst<MethodDeclarationSyntax>();
 
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, bool leadingChanged) =
-            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(node.Body,
-                new FormattingOptions(120, IndentStyle.Space, 4, null), 1, false,
-                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
+                following: node.Body,
+                options: new FormattingOptions(120, IndentStyle.Space, 4, null),
+                indentCount: 1,
+                newLineRequired: false,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
 
         await Assert.That(leadingChanged).IsTrue();
         await Assert.That(trailing.ToFullString()).IsEqualTo("\n");
-        await Assert.That(leading.ToFullString()).IsEqualTo("#if FIRST\n    // first\n#else\n\n /* alternate */\n\n#endif\n    ");
+        await Assert.That(leading.ToFullString()).IsEqualTo(
+            """
+            #if FIRST
+                // first
+            #else
+
+             /* alternate */
+
+            #endif
+                
+            """
+        );
     }
 
     [Test]
@@ -374,13 +534,29 @@ public sealed class SyntaxTriviaExtensionsTests
             );
 
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, bool leadingChanged) =
-            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(node.Body,
-                new FormattingOptions(120, IndentStyle.Space, 4, null), 1, false,
-                SyntaxFactory.EndOfLine("\n"), CancellationToken.None);
+            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
+                following: node.Body,
+                options: new FormattingOptions(120, IndentStyle.Space, 4, null),
+                indentCount: 1,
+                newLineRequired: false,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
 
         await Assert.That(leadingChanged).IsTrue();
         await Assert.That(trailing.ToFullString()).IsEqualTo("\n");
-        await Assert.That(leading.ToFullString()).IsEqualTo("#if FIRST\n\n// first\n\n#else\n    /* alternate */\n#endif\n    ");
+        await Assert.That(leading.ToFullString()).IsEqualTo(
+            """
+            #if FIRST
+
+            // first
+
+            #else
+                /* alternate */
+            #endif
+                
+            """
+        );
     }
 
     [Test]
@@ -392,9 +568,14 @@ public sealed class SyntaxTriviaExtensionsTests
             );
 
         (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(node.Body,
-                new FormattingOptions(120, IndentStyle.Space, 4, "\r\n"), 1, false,
-                SyntaxFactory.EndOfLine("\r\n"), CancellationToken.None);
+            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
+                following: node.Body,
+                options: new FormattingOptions(120, IndentStyle.Space, 4, "\r\n"),
+                indentCount: 1,
+                newLineRequired: false,
+                newLine: SyntaxFactory.EndOfLine("\r\n"),
+                cancellationToken: CancellationToken.None
+            );
 
         await Assert.That(trailingChanged).IsTrue();
         await Assert.That(leadingChanged).IsTrue();
@@ -406,8 +587,8 @@ public sealed class SyntaxTriviaExtensionsTests
     [Arguments("")]
     [Arguments("   ")]
     [Arguments("\t  ")]
-    [Arguments("/* first */\t/* second */")]
-    [Arguments("   /* first */  /* second */\t ")]
+    [Arguments("""/* first */	/* second */""")]
+    [Arguments("""   /* first */  /* second */	 """)]
     public async Task ReformatBoundaryTrivia_preserves_inline_whitespace_and_ownership(string boundary)
     {
         MethodDeclarationSyntax node =
@@ -425,7 +606,14 @@ public sealed class SyntaxTriviaExtensionsTests
         FormattingOptions options = new(120, IndentStyle.Tab, 4, "\r\n");
 
         (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-            previous.ReformatBoundaryTrivia(following, options, 1, false, SyntaxFactory.EndOfLine("\r\n"), CancellationToken.None);
+            previous.ReformatBoundaryTrivia(
+                following: following,
+                options: options,
+                indentCount: 1,
+                newLineRequired: false,
+                newLine: SyntaxFactory.EndOfLine("\r\n"),
+                cancellationToken: CancellationToken.None
+            );
 
         await Assert.That(trailingChanged).IsFalse();
         await Assert.That(leadingChanged).IsFalse();
@@ -459,10 +647,21 @@ public sealed class SyntaxTriviaExtensionsTests
 
         (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
             node.ParameterList.GetLastToken()
-                .ReformatBoundaryTrivia(node.Body, options, 1, false, SyntaxFactory.EndOfLine(lineEnding), CancellationToken.None);
+                .ReformatBoundaryTrivia(
+                    following: node.Body,
+                    options: options,
+                    indentCount: 1,
+                    newLineRequired: false,
+                    newLine: SyntaxFactory.EndOfLine(lineEnding),
+                    cancellationToken: CancellationToken.None
+                );
 
         await Assert.That(trailingChanged || leadingChanged).IsTrue();
-        await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo(lineEnding + (useTabs ? "\t" : "  "));
+        await Assert
+            .That(
+                trailing.ToFullString() + leading.ToFullString()
+            )
+            .IsEqualTo(lineEnding + (useTabs ? "\t" : "  "));
     }
 
     [Test]
@@ -482,11 +681,23 @@ public sealed class SyntaxTriviaExtensionsTests
 
         (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
             node.Modifiers[0].ReformatBoundaryTrivia(
-                node.Modifiers[1], options, 2, true, SyntaxFactory.EndOfLine("\n"), CancellationToken.None
+                following: node.Modifiers[1],
+                options: options,
+                indentCount: 2,
+                newLineRequired: true,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
             );
 
         await Assert.That(trailingChanged || leadingChanged).IsTrue();
-        await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo("  /* first */\n        ");
+        await Assert
+            .That(trailing.ToFullString() + leading.ToFullString())
+            .IsEqualTo(
+                """
+                  /* first */
+                        
+                """
+            );
     }
 
     [Test]
@@ -494,7 +705,9 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                "class C { }"
+                """
+                class C { }
+                """
             );
 
         (_, bool changed) =
@@ -515,7 +728,9 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                "class C { }"
+                """
+                class C { }
+                """
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
@@ -539,7 +754,9 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                "\t  class C { }"
+                """
+                	  class C { }
+                """
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
@@ -563,7 +780,9 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                "      class C { }"
+                """
+                      class C { }
+                """
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
@@ -587,7 +806,9 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                "\t  class C { }"
+                """
+                	  class C { }
+                """
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
@@ -1393,7 +1614,9 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                "class C { }"
+                """
+                class C { }
+                """
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
@@ -1417,7 +1640,9 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                "\t  class C { }"
+                """
+                	  class C { }
+                """
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
@@ -1441,7 +1666,9 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                "\tclass C { }"
+                """
+                	class C { }
+                """
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
@@ -1465,7 +1692,9 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                "\t  class C { }"
+                """
+                	  class C { }
+                """
             );
 
         (SyntaxTriviaList triviaList, bool changed) =
@@ -1510,10 +1739,10 @@ public sealed class SyntaxTriviaExtensionsTests
 
         await Assert.That(changed).IsTrue();
         await Assert.That(triviaAsString).IsEqualTo(
-            $"""
+            """
 
-            {"\t"}// Comment
-            {"\t"}
+            	// Comment
+            	
             """
         );
     }
@@ -1523,10 +1752,10 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                $$"""
+                """
                 
-                {{"\t"}}// Comment
-                {{"\t"}}class C { }
+                	// Comment
+                	class C { }
                 """
             );
 
@@ -1579,11 +1808,11 @@ public sealed class SyntaxTriviaExtensionsTests
 
         await Assert.That(changed).IsTrue();
         await Assert.That(triviaAsString).IsEqualTo(
-            $"""
+            """
 
-            {"\t"}/* multi
-            {"\t"}line */
-            {"\t"}
+            	/* multi
+            	line */
+            	
             """
         );
     }
@@ -1593,10 +1822,10 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                $$"""
-                {{"\t"}}/* multi
-                {{"\t"}}line */
-                {{"\t"}}class C { }
+                """
+                	/* multi
+                	line */
+                	class C { }
                 """
             );
 
@@ -1618,11 +1847,11 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                $$"""
+                """
                 
-                {{"\t"}}/* multi
-                {{"\t"}}line */
-                {{"\t"}}class C { }
+                	/* multi
+                	line */
+                	class C { }
                 """
             );
 
@@ -1675,11 +1904,11 @@ public sealed class SyntaxTriviaExtensionsTests
 
         await Assert.That(changed).IsTrue();
         await Assert.That(triviaAsString).IsEqualTo(
-            $"""
+            """
 
-            {"\t"}/* multi
-            {"\t"}line */
-            {"\t"}
+            	/* multi
+            	line */
+            	
             """
         );
     }
@@ -1710,11 +1939,11 @@ public sealed class SyntaxTriviaExtensionsTests
 
         await Assert.That(changed).IsTrue();
         await Assert.That(triviaAsString).IsEqualTo(
-            $"""
+            """
 
-            {"\t"}/* multi
-            {"\t"}line */
-            {"\t"}
+            	/* multi
+            	line */
+            	
             """
         );
     }
@@ -1724,10 +1953,10 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                $$"""
+                """
 
-                {{"\t"}}{{"\t"}}/* multi
-                {{"\t"}}{{"\t"}}line */class C { }
+                		/* multi
+                		line */class C { }
                 """
             );
 
@@ -1745,11 +1974,11 @@ public sealed class SyntaxTriviaExtensionsTests
 
         await Assert.That(changed).IsTrue();
         await Assert.That(triviaAsString).IsEqualTo(
-            $"""
+            """
 
-            {"\t"}/* multi
-            {"\t"}line */
-            {"\t"}
+            	/* multi
+            	line */
+            	
             """
         );
     }
@@ -1759,10 +1988,10 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                $$"""
+                """
 
-                {{"\t"}}{{"\t"}}/* multi
-                {{"\t"}}{{"\t"}}line */  class C { }
+                		/* multi
+                		line */  class C { }
                 """
             );
 
@@ -1780,11 +2009,11 @@ public sealed class SyntaxTriviaExtensionsTests
 
         await Assert.That(changed).IsTrue();
         await Assert.That(triviaAsString).IsEqualTo(
-            $"""
+            """
 
-            {"\t"}/* multi
-            {"\t"}line */
-            {"\t"}
+            	/* multi
+            	line */
+            	
             """
         );
     }
@@ -1794,11 +2023,11 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                $$"""
+                """
 
                 /* multi
                 line */
-                {{"\t"}}{{"\t"}}class C { }
+                		class C { }
                 """
             );
 
@@ -1816,11 +2045,11 @@ public sealed class SyntaxTriviaExtensionsTests
 
         await Assert.That(changed).IsTrue();
         await Assert.That(triviaAsString).IsEqualTo(
-            $"""
+            """
 
-            {"\t"}/* multi
-            {"\t"}line */
-            {"\t"}
+            	/* multi
+            	line */
+            	
             """
         );
     }
@@ -1830,12 +2059,12 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                $$"""
+                """
 
                 /* multi
-                {{"\t"}}line1
-                {{"\t"}}{{"\t"}}line2
-                {{"\t"}}line3
+                	line1
+                		line2
+                	line3
                 line */
                 class C { }
                 """
@@ -1855,14 +2084,14 @@ public sealed class SyntaxTriviaExtensionsTests
 
         await Assert.That(changed).IsTrue();
         await Assert.That(triviaAsString).IsEqualTo(
-            $"""
+            """
 
-            {"\t"}/* multi
-            {"\t"}{"\t"}line1
-            {"\t"}{"\t"}{"\t"}line2
-            {"\t"}{"\t"}line3
-            {"\t"}line */
-            {"\t"}
+            	/* multi
+            		line1
+            			line2
+            		line3
+            	line */
+            	
             """
         );
     }
@@ -1872,12 +2101,12 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                $$"""
+                """
 
                 /* multi
-                {{"\t"}}line1
-                {{"\t"}}{{"\t"}}line2
-                {{"\t"}}line3
+                	line1
+                		line2
+                	line3
                 line */
                 class C { }
                 """
@@ -1897,14 +2126,14 @@ public sealed class SyntaxTriviaExtensionsTests
 
         await Assert.That(changed).IsTrue();
         await Assert.That(triviaAsString).IsEqualTo(
-            $"""
+            """
 
-            {"\t"}/* multi
-            {"\t"}{"\t"}line1
-            {"\t"}{"\t"}{"\t"}line2
-            {"\t"}{"\t"}line3
-            {"\t"}line */
-            {"\t"}
+            	/* multi
+            		line1
+            			line2
+            		line3
+            	line */
+            	
             """
         );
     }
@@ -1914,15 +2143,15 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                $$"""
+                """
 
-                {{"\t"}}/* multi
-                {{"\t"}}{{"\t"}}line1
-                {{"\t"}}{{"\t"}}{{"\t"}}line2
-                {{"\t"}}{{"\t"}}line3
+                	/* multi
+                		line1
+                			line2
+                		line3
                 deindented
-                {{"\t"}}line */
-                {{"\t"}}class C { }
+                	line */
+                	class C { }
                 """
             );
 
@@ -1940,15 +2169,15 @@ public sealed class SyntaxTriviaExtensionsTests
 
         await Assert.That(changed).IsTrue();
         await Assert.That(triviaAsString).IsEqualTo(
-            $"""
+            """
 
-            {"\t"}{"\t"}/* multi
-            {"\t"}{"\t"}{"\t"}line1
-            {"\t"}{"\t"}{"\t"}{"\t"}line2
-            {"\t"}{"\t"}{"\t"}line3
-            {"\t"}deindented
-            {"\t"}{"\t"}line */
-            {"\t"}{"\t"}
+            		/* multi
+            			line1
+            				line2
+            			line3
+            	deindented
+            		line */
+            		
             """
         );
     }
@@ -1958,15 +2187,15 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                $$"""
+                """
 
-                {{"\t"}}/* multi
-                {{"\t"}}{{"\t"}}line1
-                {{"\t"}}{{"\t"}}{{"\t"}}line2
-                {{"\t"}}{{"\t"}}line3
+                	/* multi
+                		line1
+                			line2
+                		line3
                 deindented
-                {{"\t"}}line */
-                {{"\t"}}class C { }
+                	line */
+                	class C { }
                 """
             );
 
@@ -1984,12 +2213,12 @@ public sealed class SyntaxTriviaExtensionsTests
 
         await Assert.That(changed).IsTrue();
         await Assert.That(triviaAsString).IsEqualTo(
-            $"""
+            """
 
             /* multi
-            {"\t"}line1
-            {"\t"}{"\t"}line2
-            {"\t"}line3
+            	line1
+            		line2
+            	line3
             deindented
             line */
             
@@ -2002,11 +2231,11 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                $$"""
+                """
 
                 /* multi
-                {{"\t"}}line1 */ /* line2
-                {{"\t"}}line3
+                	line1 */ /* line2
+                	line3
                 line */
                 class C { }
                 """
@@ -2026,13 +2255,13 @@ public sealed class SyntaxTriviaExtensionsTests
 
         await Assert.That(changed).IsTrue();
         await Assert.That(triviaAsString).IsEqualTo(
-            $"""
+            """
 
-            {"\t"}/* multi
-            {"\t"}{"\t"}line1 */ /* line2
-            {"\t"}{"\t"}line3
-            {"\t"}line */
-            {"\t"}
+            	/* multi
+            		line1 */ /* line2
+            		line3
+            	line */
+            	
             """
         );
     }
@@ -2042,10 +2271,10 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                $$"""
+                """
 
                 /* multi
-                {{"\t"}}line1 */ // Comment
+                	line1 */ // Comment
                 class C { }
                 """
             );
@@ -2064,11 +2293,11 @@ public sealed class SyntaxTriviaExtensionsTests
 
         await Assert.That(changed).IsTrue();
         await Assert.That(triviaAsString).IsEqualTo(
-            $"""
+            """
 
-            {"\t"}/* multi
-            {"\t"}{"\t"}line1 */ // Comment
-            {"\t"}
+            	/* multi
+            		line1 */ // Comment
+            	
             """
         );
     }
@@ -2078,12 +2307,12 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                $$"""
+                """
 
                 /* multi
                     line1
-                    {{"\t"}} line2
-                {{"\t"}}line3
+                    	 line2
+                	line3
                 line */
                 class C { }
                 """
@@ -2120,12 +2349,12 @@ public sealed class SyntaxTriviaExtensionsTests
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                $$"""
+                """
 
                 /* multi
                     line1
-                    {{"\t"}} line2
-                {{"\t"}}line3
+                    	 line2
+                	line3
                 line */
                 class C { }
                 """
@@ -2145,14 +2374,14 @@ public sealed class SyntaxTriviaExtensionsTests
 
         await Assert.That(changed).IsTrue();
         await Assert.That(triviaAsString).IsEqualTo(
-            $"""
+            """
 
-            {"\t"}/* multi
-            {"\t"}{"\t"}line1
-            {"\t"}{"\t"}{"\t"} line2
-            {"\t"}{"\t"}line3
-            {"\t"}line */
-            {"\t"}
+            	/* multi
+            		line1
+            			 line2
+            		line3
+            	line */
+            	
             """
         );
     }

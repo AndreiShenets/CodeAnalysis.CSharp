@@ -18,5 +18,7 @@ Use the [specs](../specs/structural-honesty/index.md) to determine behavior and 
 
 ## Shared mechanisms
 
+- Resolve code indentation for both nodes and tokens through `StructuralHonestyIndentationWalker`, using structural levels rather than authored whitespace widths.
+- Keep indentation source-and-offset relationships in the walker's existing switch. Helpers may identify source nodes or tokens; resolve their levels through the same walker. During review, trace each baseline to its structural source to catch parallel indentation calculations.
 - Use shared trivia normalization and apply its changed result independently of expansion triggers. Correct common trivia rules in the shared helper rather than adding kind-specific checks.
 - Avoid `ToString()` / `ToFullString()` for formatting decisions and change detection. Prefer syntax kinds, tokens, trivia, spans, source-line information, and explicit change tracking. When exact text is necessary, inspect the smallest relevant region and explain why. Trivia-insensitive equivalence cannot establish unchanged formatting.

@@ -164,6 +164,7 @@ internal static class SyntaxTriviaExtensions
 
                 if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
                 {
+                    horizontalWhitespace.Clear();
                     // Preserve an existing break unless its ending is explicitly configured.
                     boundaryLineEnding ??= options.LineEnding is null ? trivia : newLine;
                     lineBreak = true;
@@ -194,7 +195,15 @@ internal static class SyntaxTriviaExtensions
                         separatorResult.Add(boundaryLineEnding ?? newLine);
                     }
 
-                    if (!trivia.IsDirective && !trivia.IsKind(SyntaxKind.DisabledTextTrivia) && indentation.Length > 0)
+                    if (trivia.IsDirective)
+                    {
+                        // A directive's prefix is separate trivia, but belongs to its protected line.
+                        foreach ((SyntaxTrivia whitespace, bool leading) in horizontalWhitespace)
+                        {
+                            (leading ? leadingResult : trailingResult).Add(whitespace);
+                        }
+                    }
+                    else if (!trivia.IsKind(SyntaxKind.DisabledTextTrivia) && indentation.Length > 0)
                     {
                         triviaResult.Add(SyntaxFactory.Whitespace(indentation));
                     }
@@ -266,9 +275,6 @@ internal static class SyntaxTriviaExtensions
             }
 
             SourceText sourceText = syntaxTree.GetText(cancellationToken);
-            // Generated newLine has no source tree to read from. LF and CR share both kind and length,
-            // so exact comparison needs its 1–2 characters. No node, boundary, or comment is serialized.
-            string lineEnding = newLine.ToFullString();
 
             // Check the joined sequence first: Roslyn may assign the same whitespace to either side,
             // and that bookkeeping difference must not produce a diagnostic. Only an actual formatting
@@ -279,8 +285,6 @@ internal static class SyntaxTriviaExtensions
                     boundary,
                     trailingResult.Concat(leadingResult).ToList(),
                     sourceText,
-                    options.IndentStyle,
-                    lineEnding,
                     cancellationToken
                 )
             )
@@ -290,9 +294,9 @@ internal static class SyntaxTriviaExtensions
 
             return (
                 SyntaxFactory.TriviaList(trailingResult),
-                HasTriviaChanges(trailingTrivia, trailingResult, sourceText, options.IndentStyle, lineEnding, cancellationToken),
+                HasTriviaChanges(trailingTrivia, trailingResult, sourceText, cancellationToken),
                 SyntaxFactory.TriviaList(leadingResult),
-                HasTriviaChanges(leadingTrivia, leadingResult, sourceText, options.IndentStyle, lineEnding, cancellationToken)
+                HasTriviaChanges(leadingTrivia, leadingResult, sourceText, cancellationToken)
             );
         }
 
@@ -325,8 +329,6 @@ internal static class SyntaxTriviaExtensions
         IReadOnlyList<SyntaxTrivia> original,
         IReadOnlyList<SyntaxTrivia> normalized,
         SourceText sourceText,
-        IndentStyle indentStyle,
-        string lineEnding,
         CancellationToken cancellationToken
     )
     {
@@ -360,16 +362,16 @@ internal static class SyntaxTriviaExtensions
 
             // Replacement whitespace cannot be compared by identity. Equal kind/length can still
             // hide tabs versus spaces or LF versus CR, so inspect only these whitespace characters.
-            // Retained whitespace uses its source span; generated whitespace is indentation, and
-            // generated EOLs use the supplied lineEnding. Inline tabs are never indentation here.
+            // Generated indentation can contain tabs plus a space remainder. Inspect only this
+            // whitespace trivia's exact text; never serialize the owning node or boundary.
+            string? replacementText = expected.SyntaxTree is null ? expected.ToFullString() : null;
+
             for (int character = 0; character < current.FullSpan.Length; character++)
             {
                 char expectedCharacter =
                     expected.SyntaxTree is not null
                         ? sourceText[expected.FullSpan.Start + character]
-                        : expected.IsKind(SyntaxKind.WhitespaceTrivia)
-                            ? indentStyle == IndentStyle.Space ? ' ' : '\t'
-                            : lineEnding[character];
+                        : replacementText![character];
 
                 if (sourceText[current.FullSpan.Start + character] != expectedCharacter)
                 {
@@ -460,6 +462,17 @@ internal static class SyntaxTriviaExtensions
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 SyntaxTrivia trivia = triviaList[index];
+
+                // Roslyn stores directive indentation outside its structured trivia.
+                // Keep that prefix with the directive rather than treating it as owned indentation.
+                if (trivia.IsKind(SyntaxKind.WhitespaceTrivia)
+                    && index + 1 < triviaList.Count
+                    && triviaList[index + 1].IsDirective
+                )
+                {
+                    newTrivia.Add(trivia);
+                    continue;
+                }
 
                 string triviaExpectedIndentation =
                     (index == triviaList.Count - 1)
@@ -585,18 +598,13 @@ internal static class SyntaxTriviaExtensions
     {
         SourceText text = trivia.SyntaxTree!.GetText(cancellationToken);
         int lineStart = text.Lines.GetLineFromPosition(trivia.SpanStart).Start;
-        int indentation = 0;
+        (uint indentation, int contentStart) =
+            text.MeasureLeadingIndentation(TextSpan.FromBounds(lineStart, trivia.SpanStart), indentSize);
 
-        for (int position = lineStart; position < trivia.SpanStart; position++)
+        if (contentStart != trivia.SpanStart)
         {
-            char character = text[position];
-            if (character is not (' ' or '\t'))
-            {
-                // A code token before the comment makes it trailing, not a standalone indentation owner.
-                return 0;
-            }
-
-            indentation += character == '\t' ? (int)indentSize : 1;
+            // A code token before the comment makes it trailing, not a standalone indentation owner.
+            return 0;
         }
 
         int expectedWidth = 0;
@@ -605,7 +613,7 @@ internal static class SyntaxTriviaExtensions
             expectedWidth += character == '\t' ? (int)indentSize : 1;
         }
 
-        return expectedWidth - indentation;
+        return expectedWidth - (int)indentation;
     }
 
     private static SyntaxTrivia ReindentMultilineComment(
@@ -633,14 +641,8 @@ internal static class SyntaxTriviaExtensions
         foreach (TextLine line in text.Lines)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            int contentStart = line.Start;
-            int indentation = 0;
-
-            while (contentStart < line.End && comment[contentStart] is ' ' or '\t')
-            {
-                indentation += comment[contentStart] == '\t' ? (int)indentSize : 1;
-                contentStart++;
-            }
+            (uint indentationWidth, int contentStart) = text.MeasureLeadingIndentation(line.Span, indentSize);
+            int indentation = (int)indentationWidth;
 
             // The caller places the first line. Whitespace-only interior lines keep their exact bytes.
             int expectedWidth = Math.Max(0, indentation + indentationDelta);

@@ -21,7 +21,11 @@ Bracketed parameter lists, type-parameter lists, function-pointer parameter list
 
 Use [layout block, multiline block, block entry, continuation line, closing delimiter, and comment ownership](../../../../GLOSSARY.md). Parameters are this list's block entries. Binding shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md).
 
-The indentation baseline is the **leading indentation of the line containing `(`**, not the column occupied by `(`. This applies whether the parent places `(` after a name or as the first token on its line. Tabs and spaces follow the configured indentation rules.
+The indentation baseline is the **expected structural indentation level of `(`**, established by parent formatting before list normalization. Use the resolved parent level and the continuation offset required by the opener's placement. Do not measure authored leading whitespace or the horizontal column occupied by `(`. Render the baseline and list-relative offsets using the configured indentation rules.
+
+An attached opener shares its preceding component's indentation baseline. In a method header, this is the method-name component or its type-parameter list. Use that component's start level, not the line of a closing token inside its delegated interior. An authored detached opener uses the header-continuation level, one level below the declaration baseline. Successive header breaks do not add further levels.
+
+Parent-owned indentation corrections belong to the parent formatter. The list applies only its relative offsets: parameters use the opener's resolved level plus one, and `)` uses the opener's resolved level. Independent list analysis must resolve the same expected structural context as parent-requested formatting.
 
 ## Accepted Layouts And Triggers
 
@@ -38,7 +42,7 @@ Measure every whole source line intersecting the opening-through-closing-parenth
 
 ### Empty lists
 
-An empty list retains its authored single-line or multiline shape. Preserve whitespace inside a single-line empty list. In a multiline empty list, align `)` with the opening-parenthesis line's indentation baseline and remove structural blank lines without joining the parentheses. Width alone does not expand an empty list.
+An empty list retains its authored single-line or multiline shape. Preserve whitespace inside a single-line empty list. In a multiline empty list, place `)` at the opener's expected structural baseline and remove structural blank lines without joining the parentheses. Width alone does not expand an empty list.
 
 A parameterless list containing a comment likewise preserves its single-line or multiline shape while correcting owned indentation and structural gaps. Preserve directives and disabled text.
 
@@ -54,7 +58,7 @@ Parameter interiors remain unchanged, including spacing between a parameter's ty
 
 - Preserve the parent's placement of `(`.
 - Start each parameter on a separate line, one indentation level beyond the baseline.
-- Place `)` on its own line at the baseline. Its indentation is not derived from a different line containing an earlier parent token.
+- Place `)` on its own line at the opener's expected structural baseline, including any required header-continuation level.
 - Sibling parameters align without accumulating indentation. A parameter's descendant lines are not shifted as a unit.
 - Remove structural blank and whitespace-only lines after `(`, between parameters, and before `)`, including gaps around boundary comments and directives where their contents can be preserved.
 - Preserve line breaks and blank lines inside parameter interiors, comments, literals, and disabled text.
@@ -88,7 +92,7 @@ Comments are not independent expansion triggers. Their physical line breaks and 
 
 A parent can request parameter-list reformatting when its width processing reaches the list. Parent-requested and independently initiated formatting use the same internal normalization contract; the parent does not supply an alternative parameter layout.
 
-The parent's placement of `(` supplies the baseline. Recalculate list indentation if that placement changes. For [methods](method-declaration.md#triggers-and-right-to-left-width-processing), parameter chopping occurs after body and constraint-section width steps and before method-name or return-type movement. An authored detached opening parenthesis remains detached.
+The parent's structural placement of `(` determines the baseline. Recalculate list indentation if that placement changes its structural level. For [methods](method-declaration.md#triggers-and-right-to-left-width-processing), parameter chopping occurs after body and constraint-section width steps and before method-name or return-type movement. An authored detached opening parenthesis remains detached.
 
 Recheck affected lines after each permitted transformation. Preserve unavoidable overlength when a parameter interior or other unbreakable content still exceeds the limit. An already-normalized list must not produce another ineffective change or diagnostic.
 
@@ -116,7 +120,7 @@ Applies full global matrix: Yes. Always require canonical/no-diagnostic, diagnos
 
 - Every owned boundary: authored breaks, zero/one/multiple blank lines, and whitespace-only lines corrected without joining code. Cover inline spacing only incidentally as required by the [shared boundary contract](../test-contract.md#boundary-coverage); indentation and whitespace affecting width still require coverage.
 - The same internal rules across all hosts, including independently formatted lists under parents whose own layout is unsupported.
-- Opening parenthesis attached to preceding code, on a continuation containing other header tokens, and first on its own line; parameter and closing-parenthesis indentation follows its actual line baseline.
+- Opening parenthesis attached to preceding code, on a continuation containing other header tokens, and first on its own line; parameter and closing-parenthesis indentation follows its resolved structural level. Cover parent indentation correction before list normalization and the same relative levels rendered with configured spaces or tabs.
 - Zero, one, and multiple parameters; short single-line and authored multiline lists; partial chopping normalized to one parameter per line; no count-only expansion.
 - Empty-list single-line spacing and authored multiline forms preserved; structural gaps removed without joining parentheses; comment-containing and directive-containing parameterless lists preserved appropriately.
 - No inter-parameter grouping blank lines; structural gaps around comments removed, with standalone comments shifted by the shared indentation rule.
@@ -261,7 +265,7 @@ class C
 }
 ```
 
-### Opening-parenthesis line supplies the baseline
+### Header continuation supplies the opener's structural baseline
 
 Before:
 
@@ -299,7 +303,7 @@ Before:
 class C
 {
     void M
-        (
+(
     int first,
     int second
     )

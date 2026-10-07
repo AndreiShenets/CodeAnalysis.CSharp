@@ -56,7 +56,7 @@ public class Tests
         }
 
         await Assert.That(walker.GetIndentCount(node.ReturnType)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.Body!)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.Body)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(2u);
     }
 
@@ -259,7 +259,7 @@ public class Tests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(node.ExplicitInterfaceSpecifier!)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ExplicitInterfaceSpecifier)).IsEqualTo(2u);
     }
 
     [Test]
@@ -279,7 +279,7 @@ public class Tests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(node.TypeParameterList!)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.TypeParameterList)).IsEqualTo(2u);
     }
 
     [Test]
@@ -324,7 +324,7 @@ public class Tests
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(walker.GetIndentCount(node.ReturnType)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.TypeParameterList!)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.TypeParameterList)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.ParameterList)).IsEqualTo(2u);
     }
 
@@ -531,7 +531,7 @@ public class Tests
 
         await Assert.That(walker.GetIndentCount(replacement)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(replacement.ReturnType)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(replacement.Body!)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(replacement.Body)).IsEqualTo(2u);
     }
 
     [Test]
@@ -668,8 +668,8 @@ public class Tests
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(walker.GetIndentCount(first.ReturnType)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(second.Body!)).IsEqualTo(1u);
-        await Assert.That(walker.GetIndentCount(first.Body!)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(second.Body)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(first.Body)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(second)).IsEqualTo(1u);
     }
 
@@ -713,7 +713,7 @@ public class Tests
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(walker.GetIndentCount(node.ReturnType)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.TypeParameterList!)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.TypeParameterList)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.ParameterList)).IsEqualTo(2u);
     }
 
@@ -733,7 +733,7 @@ public class Tests
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(walker.GetIndentCount(node.ReturnType)).IsEqualTo(1u);
-        await Assert.That(walker.GetIndentCount(node.TypeParameterList!)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.TypeParameterList)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node.ParameterList)).IsEqualTo(1u);
     }
 
@@ -781,7 +781,7 @@ public class Tests
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(walker.GetIndentCount(node.ReturnType)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.TypeParameterList!)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.TypeParameterList)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.ParameterList)).IsEqualTo(2u);
     }
 }

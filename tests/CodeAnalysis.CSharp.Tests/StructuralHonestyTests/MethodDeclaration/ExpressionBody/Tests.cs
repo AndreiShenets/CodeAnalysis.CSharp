@@ -7,6 +7,78 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodD
 public class Tests
 {
     [Test]
+    public Task Fix_moves_multiline_expression_below_trailing_arrow_without_reindenting_its_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓string M() =>	/* keep */ string.Concat(
+                  "first"
+                )  ;↑ // end
+                }
+                """,
+                """
+                class C
+                {
+                    string M() =>	/* keep */
+                        string.Concat(
+                  "first"
+                )  ; // end
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_parameter_chopping_requires_constraint_expansion_and_leading_arrow() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(50)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓T Method<T>(T first, T second, T third, T fourth) where T : class => first;↑
+                }
+                """,
+                """
+                class C
+                {
+                    T Method<T>(
+                        T first,
+                        T second,
+                        T third,
+                        T fourth
+                    )
+                        where T : class
+                        => first;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_expression_movement_satisfies_width_without_parameter_chopping() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(35)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int Method(int value) => value + value;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int Method(int value) =>
+                        value + value;
+                }
+                """
+            );
+
+    [Test]
     public Task Fix_shifts_standalone_comments_on_both_sides_of_arrow_and_before_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithIndentStyle("tab")
@@ -2063,26 +2135,28 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_observes_multiline_header_child_without_shifting_it() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                ↓string M(
-            int value
-                        ) => string.Empty;↑
-            }
-            """,
-            """
-            class C
-            {
-                string M(
-            int value
-                        ) =>
-                    string.Empty;
-            }
-            """
-        );
+    public Task Fix_composed_multiline_list_boundaries_and_expression_body() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓string M(
+                int value
+                            ) => string.Empty;↑
+                }
+                """,
+                """
+                class C
+                {
+                    string M(
+                        int value
+                    ) =>
+                        string.Empty;
+                }
+                """
+            );
 
     [Test]
     public Task No_diagnostic_for_leading_arrow_after_fully_split_header() =>

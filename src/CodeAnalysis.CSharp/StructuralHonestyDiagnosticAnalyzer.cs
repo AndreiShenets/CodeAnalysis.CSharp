@@ -32,6 +32,13 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
         CancellationToken cancellationToken = context.CancellationToken;
         SyntaxNode node = context.Node;
 
+        // The fixer rewrites the document root and excludes unfinished documents. Match that
+        // safety perimeter even when this registered node has no recovery tokens of its own.
+        if (node.SyntaxTree.GetRoot(cancellationToken).ContainsDiagnostics)
+        {
+            return;
+        }
+
         AnalyzerConfigOptions configOptions = context.Options.AnalyzerConfigOptionsProvider.GetOptions(node.SyntaxTree);
         bool changesRequired = node.Analyze(configOptions, cancellationToken);
 

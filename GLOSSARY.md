@@ -27,7 +27,7 @@ A source line whose length does not exceed the configured maximum line length.
 The length of the entire source line from its beginning, including leading whitespace and all text preceding the construct being considered.
 
 **Indentation baseline**:
-The reference indentation level for a construct's placement, established by its structural or attachment relationship. It is distinct from the horizontal position where an inline part happens to begin.
+The reference indentation level for a construct's placement, established by its structural or attachment relationship. It is expressed as a whole number of indentation levels, not measured from authored whitespace or the horizontal position where an inline part happens to begin.
 _Avoid_: Indentation start (ambiguous with the beginning of visible code)
 
 **Line-leading code**:

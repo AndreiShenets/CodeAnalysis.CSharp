@@ -60,7 +60,7 @@ Examples:
 - Every separate `(...)`, `[...]`, `{...}`, or `<...>` is treated as a block.
 - If a block is attached to an identifier or access expression, it remains part of that identifier or access expression.
 - Split identifier-plus-block forms still count as one attached construct.
-- In a method header, detached type-parameter and parameter lists use the same header-continuation level as other direct components; they do not add another header level. Their interiors belong to their own kinds. In a [parameter list](syntax/parameter-list.md), parameters indent one level beyond the leading indentation of the `(` line, and `)` returns to that baseline, including when `(` is detached. A closing delimiter does not create a new body baseline.
+- In a method header, detached type-parameter and parameter lists use the same header-continuation level as other direct components; they do not add another header level. Their interiors belong to their own kinds. In a [parameter list](syntax/parameter-list.md), parameters indent one level beyond the expected structural level of `(`, and `)` returns to that baseline, including when `(` is detached. Authored whitespace does not determine that level. A closing delimiter does not create a new body baseline.
 - Already-compact empty blocks stay compact unless the owning kind requires expansion. Authored multiline empty blocks are not collapsed.
 - Empty [parameter lists](syntax/parameter-list.md) retain their authored single-line or multiline shape and do not expand for width alone. Structural gaps may be removed without joining parentheses; directives and disabled text remain protected.
 - Single-entry blocks expand when the single entry becomes multiline.

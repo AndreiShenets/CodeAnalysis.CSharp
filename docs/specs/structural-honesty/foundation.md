@@ -77,6 +77,7 @@ Structural honesty treats separate `(...)`, `[...]`, and `{...}` regions as bloc
 
 ## Indentation And Whitespace
 
+- Resolve code indentation baselines from structural and attachment relationships as whole indentation levels, then render those levels using `indent_style` and `indent_size`. Parent formatting establishes the expected indentation before child formatting applies its relative offsets. Correct indentation at each construct's owned boundaries; children use the resolved parent level rather than measuring authored whitespace.
 - Ordinary continuation parts at the same structural level use one shared continuation indentation. Successive line breaks do not accumulate indentation.
 - Extra indentation comes from nested structure or an explicit section rule. A method's own-line `where` section is one level below its method-name component; it does not change the body baseline.
 - A method's block-body start aligns with the first header token. Expression-body indentation follows the [arrow-clause contract](syntax/arrow-expression-clause.md#accepted-layouts-and-triggers). Attributes are excluded from that baseline.

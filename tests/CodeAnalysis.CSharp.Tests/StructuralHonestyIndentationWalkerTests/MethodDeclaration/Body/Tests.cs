@@ -78,7 +78,7 @@ public class Tests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(node.Body!)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.Body)).IsEqualTo(1u);
     }
 
     [Test]
@@ -98,7 +98,7 @@ public class Tests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(node.Body!)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.Body)).IsEqualTo(1u);
     }
 
     [Test]
@@ -119,7 +119,7 @@ public class Tests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(node.Body!)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.Body)).IsEqualTo(1u);
     }
 
     [Test]
@@ -144,7 +144,7 @@ public class Tests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(node.Body!)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.Body)).IsEqualTo(1u);
     }
 
     [Test]
@@ -164,7 +164,7 @@ public class Tests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(node.Body!)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.Body)).IsEqualTo(1u);
     }
     [Test]
     public async Task GetIndentCount_for_inline_body_with_tabs()
@@ -181,7 +181,7 @@ public class Tests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(node.Body!)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.Body)).IsEqualTo(1u);
     }
 
     [Test]
@@ -202,7 +202,7 @@ public class Tests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(node.Body!)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.Body)).IsEqualTo(1u);
     }
 
     [Test]
@@ -221,6 +221,6 @@ public class Tests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(node.Body!)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.Body)).IsEqualTo(1u);
     }
 }
