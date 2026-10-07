@@ -8,6 +8,17 @@ The method owns placement of the block child. The block owns its `{` and `}` tok
 
 Shared rules: [foundation](../foundation.md), [comments](../attachment-and-delimiters.md), [method context](method-declaration.md), and [test contract](../test-contract.md).
 
+### Direct-child boundary contract
+
+| Component | Ownership and applicability |
+| --- | --- |
+| `AttributeLists` | Empty on a valid source-parsed direct method body. Invalid attributed blocks follow the shared compiling-code safety boundary. |
+| `OpenBraceToken` | The method places the block start; the block owns its brace token and the following interior boundary. |
+| Each `Statements` entry | A direct child treated as a black box: place its first token, normalize its exterior boundary trivia, and preserve its interior. |
+| `CloseBraceToken` | The block owns its placement, indentation, and preceding interior boundary. Trivia exterior to the body retains its existing ownership. |
+
+The statement-start rule applies uniformly to every direct statement kind. A labeled statement starts at its first label identifier, an attributed local function at its first `[`, an empty statement at `;`, and a direct nested block at `{`. Empty statements count as statements. Moving a nested block's start does not authorize changing its closing brace or contents. Independently supported descendants follow their own contracts; treating a statement as a black box does not disable them.
+
 ## Accepted Layouts, Triggers, And Canonical Shape
 
 - Compact empty `{ }` and `{}` are both accepted inline or on their own line. Header/body relocation never expands a compact empty body. Do not collapse an already multiline empty body.
@@ -18,6 +29,12 @@ Shared rules: [foundation](../foundation.md), [comments](../attachment-and-delim
 - A comment-only body whose braces are on different lines is multiline. Multiline internal comments require the closing brace below the comment; apply the shared comment indentation rule at block-owned boundaries.
 - A same-line trailing multiline comment after `}` is excluded from multiline detection and does not itself move or expand a compact empty body. Its text still contributes to relevant full-line width.
 - Incorrect owned indentation, EOLs, structural gaps, or comment placement also trigger fixes. Whole-block noncanonicality is not a method-only diagnostic when this formatter is unavailable.
+
+### Comment-only bodies and width
+
+A single-line comment-only body may remain compact when the relevant full source line fits. Apply required method placement and structural indentation before evaluating block-internal width. If the line remains overlong, place `}` on its own line at the brace baseline. Opening-brace-attached comments remain with `{`; preserve their text, interior bytes, order, and inline spacing. The block does not split a comment or comment sequence to satisfy width.
+
+This is an application of the [standard right-to-left width rule](../foundation.md#right-to-left-width-processing), including whole-line prefixes/suffixes, equality at the limit, and width after indentation normalization. Perform the closing-brace break even when the remaining comment line cannot fit. Once the permitted step is exhausted, unavoidable overlength produces no further diagnostic. Comment-free compact empty bodies retain their existing protection; an already multiline body never collapses.
 
 ## Blank Lines, Comments, And Directives
 
@@ -39,6 +56,8 @@ Applies full global matrix: Yes. Accepted/no-diagnostic, diagnostic+fix, idempot
 - Statement starts and closing brace lines, not merely block relocation.
 - Compact empty `{ }`/`{}` preserved, multiline empty body preserved, one or multiple internal blank lines removed without collapsing braces.
 - One/multiple statements, same-line statements, statements sharing `{` or `}`, and unchanged nested interiors.
+- Uniform black-box starts for labeled statements, attributed local functions, empty statements, and direct nested blocks; independently supported descendants still compose through their own contracts.
+- Short compact comment-only bodies and width-driven closing-brace placement; method relocation that satisfies width without expansion, normalized-baseline changes, full-line suffixes, threshold edges, and unavoidable overlength stable after one fix.
 - Structural gaps containing standalone single-/multiline comments, including comment-only bodies and a comment immediately before `}` at statement indentation.
 - Exact one/multiple inter-statement blank-line preservation, including comments between statements.
 - `#region`, `#if`/`#else`, `#pragma`, `#nullable`; both conditional configurations, disabled text unchanged, no directive/code reordering.
@@ -47,6 +66,77 @@ Applies full global matrix: Yes. Accepted/no-diagnostic, diagnostic+fix, idempot
 - Non-method blocks unsupported by this slice; semicolon-bodied methods do not invoke it.
 
 ## Examples
+
+### Comment-only width expansion
+
+With `max_line_length = 32`, the body line is 34 characters before formatting and the opening-brace/comment line is 32 afterward.
+
+Before:
+
+```csharp
+class C
+{
+    void M()
+    { /* 12345678901234567890 */ }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M()
+    { /* 12345678901234567890 */
+    }
+}
+```
+
+The same step applies when the comment line remains overlong at that limit.
+
+Before:
+
+```csharp
+class C
+{
+    void M()
+    { /* 123456789012345678901234567890 */ }
+}
+```
+
+After (stable despite remaining overlength):
+
+```csharp
+class C
+{
+    void M()
+    { /* 123456789012345678901234567890 */
+    }
+}
+```
+
+### Direct nested block as a black-box statement
+
+Before:
+
+```csharp
+class C
+{
+    void M() { { System.Console.WriteLine("nested"); } }
+}
+```
+
+After (method and direct method-body boundaries):
+
+```csharp
+class C
+{
+    void M()
+    {
+        { System.Console.WriteLine("nested"); }
+    }
+}
+```
 
 ### Non-empty body (composed with method placement)
 

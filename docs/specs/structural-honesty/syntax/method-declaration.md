@@ -65,6 +65,8 @@ A block starts below the header when the header is multiline, the block is multi
 
 Compact empty `{ }` and `{}` bodies remain compact, whether inline or already on their own line. Moving one below the header does not expand it. A block already containing separate brace lines is not collapsed. A multiline trailing comment after a compact body does not itself require moving the body; its text still contributes to relevant full-line width.
 
+After method-owned placement and indentation, comment-only body width follows the [block contract](block.md#comment-only-bodies-and-width). Method and block operations must compose to a stable result in one fix, without unnecessary header wrapping for an overlong body line that header changes cannot shorten.
+
 Remove blank lines between header and body while preserving boundary comments/directives. Interior brace/statement gaps belong to the block, not the method.
 
 ### Expression-body start and contextual cooperation
