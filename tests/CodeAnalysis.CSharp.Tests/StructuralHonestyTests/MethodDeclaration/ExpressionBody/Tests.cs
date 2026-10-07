@@ -7,6 +7,30 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodD
 public class Tests
 {
     [Test]
+    public Task Fix_moves_multiline_expression_below_trailing_arrow_without_reindenting_its_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓string M() =>	/* keep */ string.Concat(
+                  "first"
+                )  ;↑ // end
+                }
+                """,
+                """
+                class C
+                {
+                    string M() =>	/* keep */
+                        string.Concat(
+                  "first"
+                )  ; // end
+                }
+                """
+            );
+
+    [Test]
     public Task Fix_parameter_chopping_requires_constraint_expansion_and_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
