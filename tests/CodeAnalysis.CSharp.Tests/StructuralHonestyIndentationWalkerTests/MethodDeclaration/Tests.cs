@@ -9,6 +9,80 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWa
 public class Tests
 {
     [Test]
+    public async Task GetIndentCount_for_attached_list_uses_detached_type_parameter_component_start()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    void M
+                        <T,
+                U>(
+                int value
+                ) { }
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ParameterList)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.TypeParameterList!)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_attached_list_after_explicit_interface_name_break_in_any_query_order()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C : I
+                {
+                void I.
+                 M(
+                int value
+                ) { }
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker childFirst = new(CancellationToken.None);
+        StructuralHonestyIndentationWalker parentFirst = new(CancellationToken.None);
+
+        await Assert.That(childFirst.GetIndentCount(node.ParameterList)).IsEqualTo(2u);
+        await Assert.That(childFirst.GetIndentCount(node)).IsEqualTo(1u);
+        await Assert.That(parentFirst.GetIndentCount(node)).IsEqualTo(1u);
+        await Assert.That(parentFirst.GetIndentCount(node.ParameterList)).IsEqualTo(2u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_detached_list_does_not_accumulate_header_breaks()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                public
+                 void
+                  M
+                   (
+                int value
+                ) { }
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.ParameterList)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ReturnType)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
+    }
+
+    [Test]
     public async Task GetIndentCount_return_correct_value_for_in_class_declaration()
     {
         MethodDeclarationSyntax node =

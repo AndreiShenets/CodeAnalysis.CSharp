@@ -110,8 +110,7 @@ internal static class SyntaxTriviaExtensions
         /// <remarks>
         /// Computes trailing and leading trivia for one boundary without replacing tokens or nodes.
         /// Callers apply each changed side according to ownership, including separately owned
-        /// host/child boundaries. An exact indentation override supports physical-line baselines
-        /// that contain a remainder beyond whole structural levels.
+        /// host/child boundaries.
         /// </remarks>
         internal (
             SyntaxTriviaList TrailingTrivia,
@@ -125,8 +124,7 @@ internal static class SyntaxTriviaExtensions
             bool newLineRequired,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken,
-            bool newLineAfterMultilineComment = true,
-            string? expectedIndentation = null
+            bool newLineAfterMultilineComment = true
         )
         {
             SyntaxTree syntaxTree = token.SyntaxTree ?? throw new InvalidOperationException();
@@ -137,7 +135,7 @@ internal static class SyntaxTriviaExtensions
             // A plain list preserves the trivia's source positions. Combining them into a new
             // SyntaxTriviaList would reparent them, invalidating the spans used below.
             List<SyntaxTrivia> boundary = trailingTrivia.Concat(leadingTrivia).ToList();
-            string indentation = expectedIndentation ?? options.GetIndentation(indentCount);
+            string indentation = options.GetIndentation(indentCount);
             List<SyntaxTrivia> trailingResult = [];
             List<SyntaxTrivia> leadingResult = [];
             List<(SyntaxTrivia Trivia, bool Leading)> horizontalWhitespace = [];
@@ -599,18 +597,13 @@ internal static class SyntaxTriviaExtensions
     {
         SourceText text = trivia.SyntaxTree!.GetText(cancellationToken);
         int lineStart = text.Lines.GetLineFromPosition(trivia.SpanStart).Start;
-        int indentation = 0;
+        (uint indentation, int contentStart) =
+            text.MeasureLeadingIndentation(TextSpan.FromBounds(lineStart, trivia.SpanStart), indentSize);
 
-        for (int position = lineStart; position < trivia.SpanStart; position++)
+        if (contentStart != trivia.SpanStart)
         {
-            char character = text[position];
-            if (character is not (' ' or '\t'))
-            {
-                // A code token before the comment makes it trailing, not a standalone indentation owner.
-                return 0;
-            }
-
-            indentation += character == '\t' ? (int)indentSize : 1;
+            // A code token before the comment makes it trailing, not a standalone indentation owner.
+            return 0;
         }
 
         int expectedWidth = 0;
@@ -619,7 +612,7 @@ internal static class SyntaxTriviaExtensions
             expectedWidth += character == '\t' ? (int)indentSize : 1;
         }
 
-        return expectedWidth - indentation;
+        return expectedWidth - (int)indentation;
     }
 
     private static SyntaxTrivia ReindentMultilineComment(
@@ -647,14 +640,8 @@ internal static class SyntaxTriviaExtensions
         foreach (TextLine line in text.Lines)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            int contentStart = line.Start;
-            int indentation = 0;
-
-            while (contentStart < line.End && comment[contentStart] is ' ' or '\t')
-            {
-                indentation += comment[contentStart] == '\t' ? (int)indentSize : 1;
-                contentStart++;
-            }
+            (uint indentationWidth, int contentStart) = text.MeasureLeadingIndentation(line.Span, indentSize);
+            int indentation = (int)indentationWidth;
 
             // The caller places the first line. Whitespace-only interior lines keep their exact bytes.
             int expectedWidth = Math.Max(0, indentation + indentationDelta);

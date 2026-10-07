@@ -13,12 +13,6 @@ internal static class FormattingOptionsExtensions
             ? new string('\t', (int)count)
             : new string(' ', (int)(count * formattingOptions.IndentSize));
 
-    internal static string GetIndentationFromWidth(this FormattingOptions formattingOptions, uint width)
-        => formattingOptions.IndentStyle == IndentStyle.Tab
-            ? new string('\t', (int)(width / formattingOptions.IndentSize))
-                + new string(' ', (int)(width % formattingOptions.IndentSize))
-            : new string(' ', (int)width);
-
     internal static string GetLineEnding(
         this FormattingOptions formattingOptions,
         SyntaxNode root,

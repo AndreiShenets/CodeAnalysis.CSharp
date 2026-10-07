@@ -54,8 +54,10 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode? VisitParameterList(ParameterListSyntax node)
     {
         ParameterListSyntax contextNode = node;
+        uint indentCount = _indentationWalker.GetIndentCount(node);
+
         (ParameterListSyntax normalized, bool changed) =
-            node.Reformat(_formattingOptions, node.GetOpeningLineIndentationWidth(_formattingOptions, _cancellationToken),
+            node.Reformat(_formattingOptions, indentCount,
                 false, _newLine, _cancellationToken);
 
         ChangesApplied |= changed;
@@ -63,12 +65,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             && normalized.IsMaxLineLengthExceeded(_formattingOptions, contextNode, normalized.OpenParenToken, _cancellationToken))
         {
             (normalized, changed) =
-                normalized.Reformat(_formattingOptions, node.GetOpeningLineIndentationWidth(_formattingOptions, _cancellationToken),
+                normalized.Reformat(_formattingOptions, indentCount,
                     true, _newLine, _cancellationToken);
 
             ChangesApplied |= changed;
         }
 
+        _indentationWalker.UpdateKey(node, normalized);
         return base.VisitParameterList(normalized);
     }
 
@@ -307,7 +310,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         (ParameterListSyntax parameters, bool changed) =
             node.ParameterList.Reformat(
                 _formattingOptions,
-                node.ParameterList.GetOpeningLineIndentationWidth(_formattingOptions, _cancellationToken),
+                _indentationWalker.GetIndentCount(node.ParameterList),
                 expandForWidth,
                 _newLine,
                 _cancellationToken

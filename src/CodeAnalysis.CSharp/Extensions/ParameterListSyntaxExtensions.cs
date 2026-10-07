@@ -3,7 +3,6 @@ using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -11,31 +10,9 @@ internal static class ParameterListSyntaxExtensions
 {
     extension(ParameterListSyntax node)
     {
-        internal uint GetOpeningLineIndentationWidth(FormattingOptions options, CancellationToken cancellationToken)
-        {
-            // Unsupported parents can use irregular indentation. Preserve its visual baseline,
-            // not the opener's horizontal column or a rounded number of structural levels.
-            SourceText text = node.SyntaxTree.GetText(cancellationToken);
-            TextLine line = text.Lines.GetLineFromPosition(node.OpenParenToken.SpanStart);
-            uint width = 0;
-
-            for (int position = line.Start; position < node.OpenParenToken.SpanStart; position++)
-            {
-                char character = text[position];
-                if (character is not (' ' or '\t'))
-                {
-                    break;
-                }
-
-                width += character == '\t' ? options.IndentSize : 1;
-            }
-
-            return width;
-        }
-
         internal (ParameterListSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
-            uint indentationWidth,
+            uint indentCount,
             bool expandForWidth,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
@@ -59,11 +36,11 @@ internal static class ParameterListSyntaxExtensions
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 bool parameter = child.IsNode;
-                NormalizeBoundary(previous, child, indentationWidth + options.IndentSize, expanded && parameter);
+                NormalizeBoundary(previous, child, indentCount + 1, expanded && parameter);
                 previous = child.IsNode ? child.AsNode()!.GetLastToken() : child.AsToken();
             }
 
-            NormalizeBoundary(previous, node.CloseParenToken, indentationWidth, expanded);
+            NormalizeBoundary(previous, node.CloseParenToken, indentCount, expanded);
 
             return replacements.Count == 0
                 ? (node, false)
@@ -75,12 +52,11 @@ internal static class ParameterListSyntaxExtensions
                     preceding.ReformatBoundaryTrivia(
                         following,
                         options,
-                        indentCount: 0,
+                        indentation,
                         required,
                         newLine,
                         cancellationToken,
-                        newLineAfterMultilineComment: false,
-                        expectedIndentation: options.GetIndentationFromWidth(indentation)
+                        newLineAfterMultilineComment: false
                     );
 
                 if (trailingChanged)

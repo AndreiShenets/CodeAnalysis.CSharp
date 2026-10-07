@@ -14,7 +14,317 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Paramet
 public class Tests
 {
     [Test]
-    public Task Fix_irregular_attached_opener_baseline_preserves_parent_indentation() =>
+    public Task Fix_attached_list_uses_multiline_type_parameter_start_not_closing_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
+            """
+            class C
+            {
+                ↓void M<T,
+            U>(
+            int value
+            )
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M<T,
+            U>(
+                    int value
+                )
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_local_function_list_shares_detached_type_parameter_start_level() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
+            """
+            class C
+            {
+                ↓void M()
+                {
+                    void Local
+                        <T,
+            U>(
+            int value
+            ) { }
+                    Local<int, int>(0);
+                }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    void Local
+                        <T,
+            U>(
+                            int value
+                        ) { }
+                    Local<int, int>(0);
+                }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_named_declaration_lists_share_detached_type_parameter_level() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
+            """
+            delegate void D
+                <T>↓(
+            int value
+            )↑;
+            record R
+                <T>↓(
+            int Value
+            )↑;
+            """,
+            """
+            delegate void D
+                <T>(
+                    int value
+                );
+            record R
+                <T>(
+                    int Value
+                );
+            """
+        );
+
+    [Test]
+    public Task Fix_constructor_list_shares_continued_identifier_level_without_parent_changes() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
+            """
+            class C
+            {
+                public
+             C↓(
+            int value
+            )↑ { }
+            }
+            """,
+            """
+            class C
+            {
+                public
+             C(
+                        int value
+                    ) { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_operator_list_shares_continued_operator_token_level_without_parent_changes() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
+            """
+            class C
+            {
+                public static C operator
+             +↓(
+            C first,
+            C second
+            )↑ => first;
+            }
+            """,
+            """
+            class C
+            {
+                public static C operator
+             +(
+                        C first,
+                        C second
+                    ) => first;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_conversion_list_shares_continued_type_start_level_without_parent_changes() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
+            """
+            class C
+            {
+                public static explicit operator
+             int↓(
+            C value
+            )↑ => 0;
+            }
+            """,
+            """
+            class C
+            {
+                public static explicit operator
+             int(
+                        C value
+                    ) => 0;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_attached_list_shares_detached_type_parameter_component_level() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
+            """
+            class C
+            {
+                ↓void M
+                    <T>(
+            int value
+            )
+                { }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M
+                    <T>(
+                        int value
+                    )
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_parent_header_and_attached_list_render_whole_levels_with_custom_tabs() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations()
+            .WithIndentStyle("tab").WithIndentSize(3).VerifyAsync(
+                """
+class C
+{
+  ↓public
+   void M(
+ int value
+  )
+ { }↑
+}
+""",
+                """
+class C
+{
+	public
+		void M(
+			int value
+		)
+	{ }
+}
+"""
+            );
+
+    [Test]
+    public Task Fix_explicit_interface_name_split_resolves_attached_list_level() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
+            """
+            interface I { void M(int value); }
+            class C : I
+            {
+            ↓void I.
+             M(
+            int value
+            )
+            { }↑
+            }
+            """,
+            """
+            interface I { void M(int value); }
+            class C : I
+            {
+                void I.
+                    M(
+                        int value
+                    )
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_independent_list_under_continued_semicolon_only_method_uses_parent_context() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
+            """
+            abstract class C
+            {
+                ↓public abstract
+                    void M(
+                    int value
+                );↑
+            }
+            """,
+            """
+            abstract class C
+            {
+                public abstract
+                    void M(
+                        int value
+                    );
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_successive_header_breaks_share_one_continuation_with_configured_spaces() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations()
+            .WithIndentSize(2).VerifyAsync(
+                """
+                class C
+                {
+                ↓public
+                 void
+                  M
+                   (
+                int value
+                )
+                { }↑
+                }
+                """,
+                """
+                class C
+                {
+                  public
+                    void
+                    M
+                    (
+                      int value
+                    )
+                  { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_parent_header_before_attached_list_structural_indentation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
+            """
+            class C
+            {
+            ↓public
+             void M(
+            int value
+            )
+            { }↑
+            }
+            """,
+            """
+            class C
+            {
+                public
+                    void M(
+                        int value
+                    )
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_structural_attached_opener_baseline_preserves_unsupported_parent_indentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
             """
             class C
@@ -27,15 +337,15 @@ public class Tests
             class C
             {
                delegate void D(
-                   int first,
-                   int second
-               );
+                    int first,
+                    int second
+                );
             }
             """
         );
 
     [Test]
-    public Task Fix_mixed_tab_baseline_with_space_remainder() =>
+    public Task Fix_mixed_tab_parent_uses_whole_structural_counts() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations()
             .WithIndentStyle("tab").WithIndentSize(3).VerifyAsync(
                 """
@@ -51,15 +361,15 @@ class C
 class C
 {
 	  delegate void D(
-		  int first,
-		  int second
-	  );
+		int first,
+		int second
+	);
 }
 """
             );
 
     [Test]
-    public Task Fix_detached_irregular_baseline_uses_configured_tabs_and_remainder() =>
+    public Task Fix_detached_irregular_parent_uses_whole_structural_counts() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations()
             .WithIndentStyle("tab").WithIndentSize(2).VerifyAsync(
                 """
@@ -71,8 +381,8 @@ int value
                 """
 delegate void D
    (
-		 int value
-	 );
+		int value
+	);
 """
             );
 
@@ -105,16 +415,16 @@ class C
             );
 
     [Test]
-    public Task No_diagnostic_for_normalized_tab_remainders_and_comment_interiors() =>
+    public Task No_diagnostic_for_structural_tabs_under_irregular_parent_and_preserved_comment_interiors() =>
         StructuralHonestyAnalyzer.CreateTest().WithIndentStyle("tab").WithIndentSize(3).VerifyAsync(
             """
 class C
 {
 	  delegate void D(
-		  /* entry
+		/* entry
  irregular */
-		  int value
-	  );
+		int value
+	);
 }
 """
         );
@@ -449,8 +759,8 @@ delegate void D(
             class C
             {
               delegate void D(
-                  int value
-              );
+                    int value
+                );
 
 
                delegate void E(int value);

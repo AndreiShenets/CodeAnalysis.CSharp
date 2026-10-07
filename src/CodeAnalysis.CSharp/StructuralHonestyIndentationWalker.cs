@@ -98,6 +98,35 @@ internal sealed class StructuralHonestyIndentationWalker
             return (null, 0);
         }
 
+        if (node is ParameterListSyntax)
+        {
+            if (node.GetFirstToken() == GetFirstHeaderToken(parent))
+            {
+                return (parent, 0);
+            }
+
+            if (IsFirstCodeOnLine(node))
+            {
+                return (parent, 1);
+            }
+
+            // An attached opener shares the preceding direct component's start level.
+            // Its opaque interior's closing-token line must not introduce another level.
+            SyntaxToken precedingStart = GetFirstHeaderToken(parent);
+
+            foreach (SyntaxNodeOrToken component in parent.ChildNodesAndTokens())
+            {
+                if (component.AsNode() == node)
+                {
+                    break;
+                }
+
+                precedingStart = component.IsNode ? component.AsNode()!.GetFirstToken() : component.AsToken();
+            }
+
+            return (parent, GetHeaderContinuation(parent, precedingStart));
+        }
+
         if (!IsFirstCodeOnLine(node))
         {
             return (parent, 0);
@@ -156,9 +185,12 @@ internal sealed class StructuralHonestyIndentationWalker
             return 0;
         }
 
-        SyntaxToken first = GetFirstHeaderToken(declaration);
+        return GetHeaderContinuation(declaration, name);
+    }
 
-        return first.Span.ConnectsOnTheSameLineWith(name.Span, declaration.SyntaxTree, _cancellationToken)
+    private uint GetHeaderContinuation(SyntaxNode declaration, SyntaxToken token)
+    {
+        return GetFirstHeaderToken(declaration).Span.ConnectsOnTheSameLineWith(token.Span, declaration.SyntaxTree, _cancellationToken)
             ? 0u
             : 1u;
     }
