@@ -8,6 +8,20 @@ Opinionated C# Analysers and Formatters to format the code according to [structu
 - [Domain glossary](GLOSSARY.md)
 - [Specs, examples, and source status](docs/specs/structural-honesty/index.md)
 
+## PR validation
+
+[GitHub Actions](.github/workflows/pr-validation.yml) builds the solution and runs the full test suite on pull requests using an Ubuntu runner and the SDK policy in `global.json`. Superseded runs are cancelled, and each job has a 15-minute timeout. The workflow can also be run manually from the Actions tab after it reaches the default branch.
+
+Run the same checks locally:
+
+```sh
+dotnet restore CodeAnalysis.CSharp.slnx
+dotnet build CodeAnalysis.CSharp.slnx --configuration Release --no-restore
+dotnet test --solution CodeAnalysis.CSharp.slnx --configuration Release --no-build
+```
+
+To require validation before merging, configure the `Build and test` status check as required in the target branch's protection rule or ruleset after its first run.
+
 ## Structural Honesty
 
 Structural honesty is an opinionated formatter packaged as one analyzer/code-fix pair under `ASCA0001`.
