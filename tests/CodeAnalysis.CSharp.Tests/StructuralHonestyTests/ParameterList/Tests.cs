@@ -14,6 +14,31 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Paramet
 public class Tests
 {
     [Test]
+    public Task Fix_operator_list_uses_inline_operator_token_on_continuation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
+            """
+            class C
+            {
+                public
+             static C operator +↓(
+            C first,
+            C second
+            )↑ => first;
+            }
+            """,
+            """
+            class C
+            {
+                public
+             static C operator +(
+                        C first,
+                        C second
+                    ) => first;
+            }
+            """
+        );
+
+    [Test]
     public Task Fix_attached_list_uses_multiline_type_parameter_start_not_closing_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
             """

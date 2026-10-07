@@ -2,25 +2,26 @@ using System.Collections.Generic;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp;
 
 /// <summary>
 /// Resolves structural indentation levels from syntax relationships and line-leading placement,
-/// caching results by node reference for a single rewrite operation.
+/// caching results by node reference or token location for a single rewrite operation.
 /// </summary>
 /// <remarks>
-/// Use this when choosing indentation for a node's current layout. Results are indentation levels,
+/// Use this when choosing indentation for a node or token's current layout. Results are indentation levels,
 /// not whitespace widths; formatting options determine how each level is rendered.
-/// When replacing a node without changing its indentation baseline, call <see cref="UpdateKey"/>
-/// before resolving indentation in the replacement subtree so it retains its enclosing context.
+/// When replacing a part without changing its indentation baseline, call <see cref="UpdateKey"/>
+/// before resolving the replacement or its children so it retains its enclosing context.
 /// </remarks>
 internal sealed class StructuralHonestyIndentationWalker
 {
     private readonly CancellationToken _cancellationToken;
 
-    private readonly Dictionary<SyntaxNode, uint> _stateCache = new(ReferenceSyntaxNodeComparer.Instance);
+    private readonly Dictionary<SyntaxNodeOrToken, uint> _stateCache = new(SyntaxPartComparer.Instance);
 
     internal StructuralHonestyIndentationWalker(CancellationToken cancellationToken)
     {
@@ -28,49 +29,49 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
-    /// Associates a replacement node with the original node's indentation level,
+    /// Associates a replacement node or token with the original part's indentation level,
     /// resolving the original level first if it is not already cached.
     /// </summary>
     /// <remarks>
-    /// Call after a rewrite that preserves the node's indentation baseline and before querying the
+    /// Call after a rewrite that preserves the part's indentation baseline and before querying the
     /// replacement or its descendants. This preserves context when the replacement has no parent.
     /// The original cache entry is retained; descendant cache entries are not copied.
     /// Do not use this to carry indentation across a move to a different structural baseline.
     /// </remarks>
-    internal void UpdateKey(SyntaxNode oldNode, SyntaxNode newNode)
+    internal void UpdateKey(SyntaxNodeOrToken oldPart, SyntaxNodeOrToken newPart)
     {
-        _stateCache[newNode] = GetIndentCount(oldNode);
+        _stateCache[newPart] = GetIndentCount(oldPart);
     }
 
     /// <summary>
-    /// Returns the node's structural indentation level, using its cached value or resolving and
-    /// caching the syntax relationships up to a cached ancestor or the root.
+    /// Returns a node or token's structural indentation level, resolving source-and-offset
+    /// relationships up to a cached part or the root and caching the resulting levels.
     /// </summary>
     /// <remarks>
-    /// Use before formatting a node's indentation, once its line placement is established.
+    /// Use before formatting a part's indentation, once its line placement is established.
     /// The result depends on syntax relationships and which tokens are line-leading, not on the
-    /// number of spaces or tabs currently present. Supply a node with its enclosing context intact,
+    /// number of spaces or tabs currently present. Supply a part with its enclosing context intact,
     /// or preserve that context with <see cref="UpdateKey"/> when replacing an ancestor.
-    /// An uncached parentless node starts at level zero.
+    /// An uncached parentless part or a default part starts at level zero.
     /// </remarks>
     /// <returns>The number of indentation levels to render using the formatting options.</returns>
-    internal uint GetIndentCount(SyntaxNode node)
+    internal uint GetIndentCount(SyntaxNodeOrToken part)
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        if (_stateCache.TryGetValue(node, out uint indent))
+        if (_stateCache.TryGetValue(part, out uint indent))
         {
             return indent;
         }
 
-        Stack<(SyntaxNode Node, uint Offset)> unresolvedPath = new();
-        SyntaxNode? current = node;
+        Stack<(SyntaxNodeOrToken Part, uint Offset)> unresolvedPath = new();
+        SyntaxNodeOrToken current = part;
 
-        while (current is not null && !_stateCache.TryGetValue(current, out indent))
+        while (current.RawKind != 0 && !_stateCache.TryGetValue(current, out indent))
         {
             _cancellationToken.ThrowIfCancellationRequested();
 
-            (SyntaxNode? source, uint offset) = GetIndentationRelation(current);
+            (SyntaxNodeOrToken source, uint offset) = GetIndentationRelation(current);
 
             unresolvedPath.Push((current, offset));
             current = source;
@@ -80,7 +81,7 @@ internal sealed class StructuralHonestyIndentationWalker
         {
             _cancellationToken.ThrowIfCancellationRequested();
 
-            (SyntaxNode resolved, uint offset) = unresolvedPath.Pop();
+            (SyntaxNodeOrToken resolved, uint offset) = unresolvedPath.Pop();
 
             indent += offset;
             _stateCache[resolved] = indent;
@@ -89,57 +90,72 @@ internal sealed class StructuralHonestyIndentationWalker
         return indent;
     }
 
-    private (SyntaxNode? Source, uint Offset) GetIndentationRelation(SyntaxNode node)
+    /// <summary>
+    /// Identifies the node or token whose expected level supplies this part's baseline and the
+    /// whole-level offset to add. A default source denotes the root's zero baseline.
+    /// </summary>
+    private (SyntaxNodeOrToken Source, uint Offset) GetIndentationRelation(SyntaxNodeOrToken part)
     {
-        SyntaxNode? parent = node.Parent;
+        SyntaxNode? parent = part.Parent;
 
         if (parent is null)
         {
-            return (null, 0);
+            return (default, 0);
         }
 
-        if (node is ParameterListSyntax)
-        {
-            if (node.GetFirstToken() == GetFirstHeaderToken(parent))
-            {
-                return (parent, 0);
-            }
-
-            if (IsFirstCodeOnLine(node))
-            {
-                return (parent, 1);
-            }
-
-            // An attached opener shares the preceding direct component's start level.
-            // Its opaque interior's closing-token line must not introduce another level.
-            SyntaxToken precedingStart = GetFirstHeaderToken(parent);
-
-            foreach (SyntaxNodeOrToken component in parent.ChildNodesAndTokens())
-            {
-                if (component.AsNode() == node)
-                {
-                    break;
-                }
-
-                precedingStart = component.IsNode ? component.AsNode()!.GetFirstToken() : component.AsToken();
-            }
-
-            return (parent, GetHeaderContinuation(parent, precedingStart));
-        }
-
-        if (!IsFirstCodeOnLine(node))
+        // Resolve a shared beginning through the parent, never back through its own first token.
+        if (GetFirstToken(part) == GetFirstHeaderToken(parent))
         {
             return (parent, 0);
         }
 
-        // A declaration and its first header part share one beginning.
-        if (node.GetFirstToken() == GetFirstHeaderToken(parent))
-        {
-            return (parent, 0);
-        }
+        bool isFirstCodeOnLine = IsFirstCodeOnLine(part);
 
-        return (node, parent) switch
+        return (part.Kind(), parent) switch
         {
+            (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList, _) when !isFirstCodeOnLine
+                => (GetPrecedingDirectComponent(parent, part), 0),
+
+            (SyntaxKind.CloseParenToken, ParameterListSyntax) => (parent, 0),
+
+            (SyntaxKind.CommaToken, ParameterListSyntax) => (parent, 1),
+
+            (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, BlockSyntax) => (parent, 0),
+
+            (SyntaxKind.SemicolonToken, MethodDeclarationSyntax) => (parent, 0),
+
+            (
+                SyntaxKind.Block
+                or SyntaxKind.AccessorList
+                or SyntaxKind.AttributeList
+                or SyntaxKind.FileScopedNamespaceDeclaration
+                or SyntaxKind.GlobalStatement,
+                _
+            )
+                => (parent, 0),
+
+            (SyntaxKind.TypeParameterConstraintClause, _)
+                => isFirstCodeOnLine
+                    ? (GetDeclarationNameComponent(parent), 1u)
+                    : (parent, 0u),
+
+            (
+                not SyntaxKind.ArrowExpressionClause,
+                MethodDeclarationSyntax
+                or LocalFunctionStatementSyntax
+                or DelegateDeclarationSyntax
+                or ConstructorDeclarationSyntax
+                or DestructorDeclarationSyntax
+                or OperatorDeclarationSyntax
+                or ConversionOperatorDeclarationSyntax
+            )
+            or (SyntaxKind.IdentifierToken, TypeDeclarationSyntax)
+                => (parent, GetFirstHeaderToken(parent).Span.ConnectsOnTheSameLineWith(
+                    GetFirstToken(part).Span, parent.SyntaxTree, _cancellationToken) ? 0u : 1u),
+
+            _ when !isFirstCodeOnLine
+                => (parent, 0),
+
             (
                 _,
                 CompilationUnitSyntax
@@ -148,52 +164,41 @@ internal sealed class StructuralHonestyIndentationWalker
             )
                 => (parent, 0),
 
-            (
-                BlockSyntax
-                or AccessorListSyntax
-                or AttributeListSyntax
-                or FileScopedNamespaceDeclarationSyntax
-                or GlobalStatementSyntax,
-                _
-            )
-                => (parent, 0),
-
-            (TypeParameterConstraintClauseSyntax, _)
-                => (parent, 1 + GetDeclarationNameContinuation(parent)),
-
             _ => (parent, 1)
         };
     }
 
-    private uint GetDeclarationNameContinuation(SyntaxNode declaration)
+    private SyntaxNodeOrToken GetPrecedingDirectComponent(SyntaxNode parent, SyntaxNodeOrToken part)
     {
-        SyntaxToken name =
-            declaration switch
-            {
-                MethodDeclarationSyntax method =>
-                    method.ExplicitInterfaceSpecifier?.GetFirstToken()
-                    ?? method.Identifier,
-                LocalFunctionStatementSyntax function => function.Identifier,
-                TypeDeclarationSyntax type => type.Identifier,
-                DelegateDeclarationSyntax @delegate => @delegate.Identifier,
-                _ => default
-            };
+        SyntaxNodeOrToken preceding = parent;
 
-        // Unnamed declarations retain their header baseline.
-        if (name.RawKind == 0)
+        // Attachment inherits a sibling's resolved start, never a closing line inside its interior.
+        foreach (SyntaxNodeOrToken component in parent.ChildNodesAndTokens())
         {
-            return 0;
+            _cancellationToken.ThrowIfCancellationRequested();
+
+            if (component == part)
+            {
+                break;
+            }
+
+            preceding = component;
         }
 
-        return GetHeaderContinuation(declaration, name);
+        return preceding;
     }
 
-    private uint GetHeaderContinuation(SyntaxNode declaration, SyntaxToken token)
-    {
-        return GetFirstHeaderToken(declaration).Span.ConnectsOnTheSameLineWith(token.Span, declaration.SyntaxTree, _cancellationToken)
-            ? 0u
-            : 1u;
-    }
+    private static SyntaxNodeOrToken GetDeclarationNameComponent(SyntaxNode declaration)
+        => declaration switch
+        {
+            // Constraints use the combined name's start; a parameter list uses its actual sibling.
+            MethodDeclarationSyntax method =>
+                method.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? method.Identifier,
+            LocalFunctionStatementSyntax function => function.Identifier,
+            TypeDeclarationSyntax type when type.Identifier.RawKind != 0 => type.Identifier,
+            DelegateDeclarationSyntax @delegate => @delegate.Identifier,
+            _ => declaration
+        };
 
     private static SyntaxToken GetFirstHeaderToken(SyntaxNode node)
     {
@@ -211,26 +216,34 @@ internal sealed class StructuralHonestyIndentationWalker
             : attributes[attributes.Count - 1].GetLastToken().GetNextToken();
     }
 
-    private bool IsFirstCodeOnLine(SyntaxNode node)
+    private static SyntaxToken GetFirstToken(SyntaxNodeOrToken part)
+        => part.IsNode ? part.AsNode()!.GetFirstToken() : part.AsToken();
+
+    private bool IsFirstCodeOnLine(SyntaxNodeOrToken part)
     {
-        SyntaxToken first = node.GetFirstToken();
+        SyntaxToken first = GetFirstToken(part);
         SyntaxToken previous = first.GetPreviousToken();
 
         return previous.RawKind == 0
-            || !previous.Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, _cancellationToken);
+            || !previous.Span.ConnectsOnTheSameLineWith(first.Span, part.Parent!.SyntaxTree, _cancellationToken);
     }
 
-    private sealed class ReferenceSyntaxNodeComparer : IEqualityComparer<SyntaxNode>
+    private sealed class SyntaxPartComparer : IEqualityComparer<SyntaxNodeOrToken>
     {
-        internal static ReferenceSyntaxNodeComparer Instance { get; } = new();
+        internal static SyntaxPartComparer Instance { get; } = new();
 
-        private ReferenceSyntaxNodeComparer()
+        private SyntaxPartComparer()
         {
         }
 
-        public bool Equals(SyntaxNode x, SyntaxNode y) => ReferenceEquals(x, y);
+        public bool Equals(SyntaxNodeOrToken x, SyntaxNodeOrToken y)
+            => x.IsNode && y.IsNode
+                ? ReferenceEquals(x.AsNode(), y.AsNode())
+                : x == y;
 
-        public int GetHashCode(SyntaxNode obj)
-            => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(obj);
+        public int GetHashCode(SyntaxNodeOrToken obj)
+            => obj.IsNode
+                ? System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(obj.AsNode())
+                : obj.AsToken().GetHashCode();
     }
 }

@@ -35,7 +35,7 @@ public class Tests
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[0])).IsEqualTo(4u);
         await Assert.That(walker.GetIndentCount(node.ReturnType)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.AttributeLists[0])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.Body!)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.Body)).IsEqualTo(2u);
     }
 
     [Test]

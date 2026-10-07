@@ -28,7 +28,7 @@ public class Tests
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(walker.GetIndentCount(node.ParameterList)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.TypeParameterList!)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.TypeParameterList)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
     }
 
@@ -80,6 +80,9 @@ public class Tests
         await Assert.That(walker.GetIndentCount(node.ParameterList)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.ReturnType)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.Identifier)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ParameterList.OpenParenToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ParameterList.CloseParenToken)).IsEqualTo(2u);
     }
 
     [Test]
