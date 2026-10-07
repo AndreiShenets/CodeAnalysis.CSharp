@@ -52,32 +52,34 @@ public sealed class SharedTriviaRegressionTests
 
     [Test]
     public Task Fix_aligns_guarding_semicolon_comment_with_declaration_and_shifts_adjacent_comments() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓string M()
-                    => // expression
-                        string.Empty
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓string M()
+                        => // expression
+                            string.Empty
 
-                        /* terminator
-              clamp */ /* adjacent
-                          nested */ ;↑
-            }
-            """,
-            """
-            class C
-            {
-                string M()
-                    => // expression
-                        string.Empty
-                /* terminator
-            clamp */ /* adjacent
-                  nested */
-                ;
-            }
-            """
-        );
+                            /* terminator
+                  clamp */ /* adjacent
+                              nested */ ;↑
+                }
+                """,
+                """
+                class C
+                {
+                    string M()
+                        => // expression
+                            string.Empty
+                    /* terminator
+                clamp */ /* adjacent
+                      nested */
+                    ;
+                }
+                """
+            );
 
     [Test]
     public Task Fix_aligns_guarding_semicolon_comments_using_custom_tabs_and_remainder_spaces() =>
@@ -87,28 +89,28 @@ public sealed class SharedTriviaRegressionTests
             .WithIndentSize(3)
             .VerifyAsync(
                 """
-class C
-{
-	↓int M()
-		=> // expression
-			0
- /* terminator
-	  nested
-  end */ ;↑
-}
-""",
+                class C
+                {
+                	↓int M()
+                		=> // expression
+                			0
+                 /* terminator
+                	  nested
+                  end */ ;↑
+                }
+                """,
                 """
-class C
-{
-	int M()
-		=> // expression
-			0
-	/* terminator
-		 nested
-	 end */
-	;
-}
-"""
+                class C
+                {
+                	int M()
+                		=> // expression
+                			0
+                	/* terminator
+                		 nested
+                	 end */
+                	;
+                }
+                """
             );
 
     [Test]

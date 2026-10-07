@@ -670,31 +670,33 @@ public class Tests
     // ToDo: Parameter list rules
     [Test]
     public Task Fix_composed_multiline_list_expands_constraints_and_preserves_parameter_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓void M<T, U>(
-             T first,
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M<T, U>(
+                 T first,
 
-              U second
-            ) where T : class where U : class
-                { }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M<T, U>(
-                    T first,
-                    U second
-                )
-                    where T : class
-                    where U : class
-                { }
-            }
-            """
-        );
+                  U second
+                ) where T : class where U : class
+                    { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M<T, U>(
+                        T first,
+                        U second
+                    )
+                        where T : class
+                        where U : class
+                    { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_when_three_inline_constraint_clauses_fit_within_width_limit() =>
@@ -1395,28 +1397,30 @@ public class Tests
 
     [Test]
     public Task Fix_composed_multiline_list_boundaries_preserves_parameter_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓void M(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M(
 
-            int first, /* first */
-              int second
-                        ) { }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M(
-                    int first, /* first */
-                    int second
-                )
-                { }
-            }
-            """
-        );
+                int first, /* first */
+                  int second
+                            ) { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M(
+                        int first, /* first */
+                        int second
+                    )
+                    { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_observes_multiline_type_parameters_without_rewriting_interiors() =>
@@ -1477,79 +1481,85 @@ public class Tests
 
     [Test]
     public Task Fix_composed_list_expansion_preserves_multiline_parameter_comment() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓void M(int value /* explanation
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M(int value /* explanation
 
-             unchanged */) { }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M(
-                    int value /* explanation
+                 unchanged */) { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M(
+                        int value /* explanation
 
-             unchanged */
-                )
-                { }
-            }
-            """
-        );
+                 unchanged */
+                    )
+                    { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_composed_list_expansion_preserves_multiline_default_literal() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓void M(string value = @"first
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M(string value = @"first
 
-             last") { }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M(
-                    string value = @"first
+                 last") { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M(
+                        string value = @"first
 
-             last"
-                )
-                { }
-            }
-            """
-        );
+                 last"
+                    )
+                    { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_parameter_boundaries_preserves_attributes_modifiers_and_types() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓void M(
-            [System.Runtime.InteropServices.In] ref int first,
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M(
+                [System.Runtime.InteropServices.In] ref int first,
 
-              out int second,
-            params int [] remaining
-                        )
-                { second = 0; }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M(
-                    [System.Runtime.InteropServices.In] ref int first,
-                    out int second,
-                    params int [] remaining
-                )
-                { second = 0; }
-            }
-            """
-        );
+                  out int second,
+                params int [] remaining
+                            )
+                    { second = 0; }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M(
+                        [System.Runtime.InteropServices.In] ref int first,
+                        out int second,
+                        params int [] remaining
+                    )
+                    { second = 0; }
+                }
+                """
+            );
     [Test]
     public Task No_diagnostic_for_attributes_documentation_and_exterior_comments() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -1671,29 +1681,31 @@ public class Tests
 
     [Test]
     public Task Fix_composed_list_expansion_after_attributes_preserves_multiline_default_literal() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓[System.Obsolete]
-                public string M(string value = @"first
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓[System.Obsolete]
+                    public string M(string value = @"first
 
-             last") =>value;↑
-            }
-            """,
-            """
-            class C
-            {
-                [System.Obsolete]
-                public string M(
-                    string value = @"first
+                 last") =>value;↑
+                }
+                """,
+                """
+                class C
+                {
+                    [System.Obsolete]
+                    public string M(
+                        string value = @"first
 
-             last"
-                ) =>
-                    value;
-            }
-            """
-        );
+                 last"
+                    ) =>
+                        value;
+                }
+                """
+            );
 
     // ToDo: attributes formatting rule
     [Test]

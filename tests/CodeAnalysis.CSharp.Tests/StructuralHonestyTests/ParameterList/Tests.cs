@@ -43,319 +43,346 @@ public class Tests
 
     [Test]
     public Task Fix_preserves_attribute_ref_type_default_literal_interiors_and_parent_owned_edges() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                /* parent */ delegate void D  ↓(
-            [System.Runtime.InteropServices.In] ref
-             int first,
-            string second = @"first
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    /* parent */ delegate void D  ↓(
+                [System.Runtime.InteropServices.In] ref
+                 int first,
+                string second = @"first
 
-             last"
-                  )↑  /* exterior
-             unchanged */ ;
-            }
-            """,
-            """
-            class C
-            {
-                /* parent */ delegate void D  (
-                    [System.Runtime.InteropServices.In] ref
-             int first,
-                    string second = @"first
+                 last"
+                      )↑  /* exterior
+                 unchanged */ ;
+                }
+                """,
+                """
+                class C
+                {
+                    /* parent */ delegate void D  (
+                        [System.Runtime.InteropServices.In] ref
+                 int first,
+                        string second = @"first
 
-             last"
-                )  /* exterior
-             unchanged */ ;
-            }
-            """
-        );
+                 last"
+                    )  /* exterior
+                 unchanged */ ;
+                }
+                """
+            );
 
     [Test]
     public Task Fix_operator_list_uses_inline_operator_token_on_continuation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                public
-             static C operator +↓(
-            C first,
-            C second
-            )↑ => first;
-            }
-            """,
-            """
-            class C
-            {
-                public
-             static C operator +(
-                        C first,
-                        C second
-                    ) => first;
-            }
-            """
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    public
+                 static C operator +↓(
+                C first,
+                C second
+                )↑ => first;
+                }
+                """,
+                """
+                class C
+                {
+                    public
+                 static C operator +(
+                            C first,
+                            C second
+                        ) => first;
+                }
+                """
+            );
 
     [Test]
     public Task Fix_attached_list_uses_multiline_type_parameter_start_not_closing_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓void M<T,
-            U>(
-            int value
-            )
-                { }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M<T,
-            U>(
-                    int value
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M<T,
+                U>(
+                int value
                 )
-                { }
-            }
-            """
-        );
+                    { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M<T,
+                U>(
+                        int value
+                    )
+                    { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_local_function_list_shares_detached_type_parameter_start_level() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓void M()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
-                    void Local
-                        <T,
-            U>(
-            int value
-            ) { }
-                    Local<int, int>(0);
-                }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M()
-                {
-                    void Local
-                        <T,
-            U>(
-                            int value
-                        ) { }
-                    Local<int, int>(0);
+                    ↓void M()
+                    {
+                        void Local
+                            <T,
+                U>(
+                int value
+                ) { }
+                        Local<int, int>(0);
+                    }↑
                 }
-            }
-            """
-        );
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        void Local
+                            <T,
+                U>(
+                                int value
+                            ) { }
+                        Local<int, int>(0);
+                    }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_named_declaration_lists_share_detached_type_parameter_level() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            delegate void D
-                <T>↓(
-            int value
-            )↑;
-            record R
-                <T>↓(
-            int Value
-            )↑;
-            """,
-            """
-            delegate void D
-                <T>(
-                    int value
-                );
-            record R
-                <T>(
-                    int Value
-                );
-            """
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                delegate void D
+                    <T>↓(
+                int value
+                )↑;
+                record R
+                    <T>↓(
+                int Value
+                )↑;
+                """,
+                """
+                delegate void D
+                    <T>(
+                        int value
+                    );
+                record R
+                    <T>(
+                        int Value
+                    );
+                """
+            );
 
     [Test]
     public Task Fix_constructor_list_shares_continued_identifier_level_without_parent_changes() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                public
-             C↓(
-            int value
-            )↑ { }
-            }
-            """,
-            """
-            class C
-            {
-                public
-             C(
-                        int value
-                    ) { }
-            }
-            """
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    public
+                 C↓(
+                int value
+                )↑ { }
+                }
+                """,
+                """
+                class C
+                {
+                    public
+                 C(
+                            int value
+                        ) { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_operator_list_shares_continued_operator_token_level_without_parent_changes() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                public static C operator
-             +↓(
-            C first,
-            C second
-            )↑ => first;
-            }
-            """,
-            """
-            class C
-            {
-                public static C operator
-             +(
-                        C first,
-                        C second
-                    ) => first;
-            }
-            """
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    public static C operator
+                 +↓(
+                C first,
+                C second
+                )↑ => first;
+                }
+                """,
+                """
+                class C
+                {
+                    public static C operator
+                 +(
+                            C first,
+                            C second
+                        ) => first;
+                }
+                """
+            );
 
     [Test]
     public Task Fix_conversion_list_shares_continued_type_start_level_without_parent_changes() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                public static explicit operator
-             int↓(
-            C value
-            )↑ => 0;
-            }
-            """,
-            """
-            class C
-            {
-                public static explicit operator
-             int(
-                        C value
-                    ) => 0;
-            }
-            """
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    public static explicit operator
+                 int↓(
+                C value
+                )↑ => 0;
+                }
+                """,
+                """
+                class C
+                {
+                    public static explicit operator
+                 int(
+                            C value
+                        ) => 0;
+                }
+                """
+            );
 
     [Test]
     public Task Fix_attached_list_shares_detached_type_parameter_component_level() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓void M
-                    <T>(
-            int value
-            )
-                { }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M
-                    <T>(
-                        int value
-                    )
-                { }
-            }
-            """
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M
+                        <T>(
+                int value
+                )
+                    { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M
+                        <T>(
+                            int value
+                        )
+                    { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_parent_header_and_attached_list_render_whole_levels_with_custom_tabs() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations()
-            .WithIndentStyle("tab").WithIndentSize(3).VerifyAsync(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithIndentStyle("tab")
+            .WithIndentSize(3)
+            .VerifyAsync(
                 """
-class C
-{
-  ↓public
-   void M(
- int value
-  )
- { }↑
-}
-""",
+                class C
+                {
+                  ↓public
+                   void M(
+                 int value
+                  )
+                 { }↑
+                }
+                """,
                 """
-class C
-{
-	public
-		void M(
-			int value
-		)
-	{ }
-}
-"""
+                class C
+                {
+                	public
+                		void M(
+                			int value
+                		)
+                	{ }
+                }
+                """
             );
 
     [Test]
     public Task Fix_explicit_interface_name_split_resolves_attached_list_level() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            interface I { void M(int value); }
-            class C : I
-            {
-            ↓void I.
-             M(
-            int value
-            )
-            { }↑
-            }
-            """,
-            """
-            interface I { void M(int value); }
-            class C : I
-            {
-                void I.
-                    M(
-                        int value
-                    )
-                { }
-            }
-            """
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                interface I { void M(int value); }
+                class C : I
+                {
+                ↓void I.
+                 M(
+                int value
+                )
+                { }↑
+                }
+                """,
+                """
+                interface I { void M(int value); }
+                class C : I
+                {
+                    void I.
+                        M(
+                            int value
+                        )
+                    { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_independent_list_under_continued_semicolon_only_method_uses_parent_context() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            abstract class C
-            {
-                ↓public abstract
-                    void M(
-                    int value
-                );↑
-            }
-            """,
-            """
-            abstract class C
-            {
-                public abstract
-                    void M(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                abstract class C
+                {
+                    ↓public abstract
+                        void M(
                         int value
-                    );
-            }
-            """
-        );
+                    );↑
+                }
+                """,
+                """
+                abstract class C
+                {
+                    public abstract
+                        void M(
+                            int value
+                        );
+                }
+                """
+            );
 
     [Test]
     public Task Fix_successive_header_breaks_share_one_continuation_with_configured_spaces() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations()
-            .WithIndentSize(2).VerifyAsync(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithIndentSize(2)
+            .VerifyAsync(
                 """
                 class C
                 {
@@ -384,139 +411,156 @@ class C
 
     [Test]
     public Task Fix_parent_header_before_attached_list_structural_indentation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-            ↓public
-             void M(
-            int value
-            )
-            { }↑
-            }
-            """,
-            """
-            class C
-            {
-                public
-                    void M(
-                        int value
-                    )
-                { }
-            }
-            """
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                ↓public
+                 void M(
+                int value
+                )
+                { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public
+                        void M(
+                            int value
+                        )
+                    { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_structural_attached_opener_baseline_preserves_unsupported_parent_indentation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-               delegate void D↓(int first,
-            int second)↑;
-            }
-            """,
-            """
-            class C
-            {
-               delegate void D(
-                    int first,
-                    int second
-                );
-            }
-            """
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                   delegate void D↓(int first,
+                int second)↑;
+                }
+                """,
+                """
+                class C
+                {
+                   delegate void D(
+                        int first,
+                        int second
+                    );
+                }
+                """
+            );
 
     [Test]
     public Task Fix_mixed_tab_parent_uses_whole_structural_counts() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations()
-            .WithIndentStyle("tab").WithIndentSize(3).VerifyAsync(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithIndentStyle("tab")
+            .WithIndentSize(3)
+            .VerifyAsync(
                 """
-class C
-{
-	  delegate void D↓(
- int first,
- int second
-)↑;
-}
-""",
+                class C
+                {
+                	  delegate void D↓(
+                 int first,
+                 int second
+                )↑;
+                }
+                """,
                 """
-class C
-{
-	  delegate void D(
-		int first,
-		int second
-	);
-}
-"""
+                class C
+                {
+                	  delegate void D(
+                		int first,
+                		int second
+                	);
+                }
+                """
             );
 
     [Test]
     public Task Fix_detached_irregular_parent_uses_whole_structural_counts() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations()
-            .WithIndentStyle("tab").WithIndentSize(2).VerifyAsync(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithIndentStyle("tab")
+            .WithIndentSize(2)
+            .VerifyAsync(
                 """
-delegate void D
-   ↓(
-int value
-)↑;
-""",
+                delegate void D
+                   ↓(
+                int value
+                )↑;
+                """,
                 """
-delegate void D
-   (
-		int value
-	);
-"""
+                delegate void D
+                   (
+                		int value
+                	);
+                """
             );
 
     [Test]
     public Task Fix_equal_visual_comment_indentation_style_preserves_exact_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations()
-            .WithIndentStyle("tab").VerifyAsync(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithIndentStyle("tab")
+            .VerifyAsync(
                 """
-class C
-{
-	delegate void D↓(
-        /* explanation
- irregular
-	keep interior */
-		int value
-	)↑;
-}
-""",
+                class C
+                {
+                	delegate void D↓(
+                        /* explanation
+                 irregular
+                	keep interior */
+                		int value
+                	)↑;
+                }
+                """,
                 """
-class C
-{
-	delegate void D(
-		/* explanation
- irregular
-	keep interior */
-		int value
-	);
-}
-"""
+                class C
+                {
+                	delegate void D(
+                		/* explanation
+                 irregular
+                	keep interior */
+                		int value
+                	);
+                }
+                """
             );
 
     [Test]
     public Task No_diagnostic_for_structural_tabs_under_irregular_parent_and_preserved_comment_interiors() =>
-        StructuralHonestyAnalyzer.CreateTest().WithIndentStyle("tab").WithIndentSize(3).VerifyAsync(
-            """
-class C
-{
-	  delegate void D(
-		/* entry
- irregular */
-		int value
-	);
-}
-"""
-        );
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithIndentStyle("tab")
+            .WithIndentSize(3)
+            .VerifyAsync(
+                """
+                class C
+                {
+                	  delegate void D(
+                		/* entry
+                 irregular */
+                		int value
+                	);
+                }
+                """
+            );
 
     [Test]
     public Task Fix_empty_directive_only_list_with_first_symbol() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations()
-            .WithPreprocessorSymbols("FIRST").VerifyAsync(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithPreprocessorSymbols("FIRST")
+            .VerifyAsync(
                 """
                 delegate void D↓(
 
@@ -541,8 +585,10 @@ class C
 
     [Test]
     public Task Fix_empty_directive_only_list_without_first_symbol() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations()
-            .WithPreprocessorSymbols().VerifyAsync(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithPreprocessorSymbols()
+            .VerifyAsync(
                 """
                 delegate void D↓(
 
@@ -577,24 +623,27 @@ class C
 
     [Test]
     public Task Fix_normalized_indentation_width_is_measured_before_expansion() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().WithMaxLineLength(25).VerifyAsync(
-            """
-            class C
-            {
-                delegate void D↓(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    delegate void D↓(
+                            int value
+                            )↑;
+                }
+                """,
+                """
+                class C
+                {
+                    delegate void D(
                         int value
-                        )↑;
-            }
-            """,
-            """
-            class C
-            {
-                delegate void D(
-                    int value
-                );
-            }
-            """
-        );
+                    );
+                }
+                """
+            );
 
     [Test]
     public Task No_diagnostic_for_independent_list_under_unformatted_parent_header() =>
@@ -676,165 +725,186 @@ class C
 
     [Test]
     public Task Fix_directive_bytes_and_terminating_endings_despite_configured_lf() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().WithEndOfLine("lf").VerifyAsync(
-            "delegate void D↓(\n\n  #nullable enable  \r\n\n int first,\n \t#pragma warning disable CS0618  \r\n\n int second\n )↑;",
-            "delegate void D(\n  #nullable enable  \r\n    int first,\n \t#pragma warning disable CS0618  \r\n    int second\n);"
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithEndOfLine("lf")
+            .VerifyAsync(
+                "delegate void D↓(\n\n  #nullable enable  \r\n\n int first,\n \t#pragma warning disable CS0618  \r\n\n int second\n )↑;",
+                "delegate void D(\n  #nullable enable  \r\n    int first,\n \t#pragma warning disable CS0618  \r\n    int second\n);"
+            );
 
     [Test]
     public Task Fix_standalone_comment_guards_comma_on_its_own_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            delegate void D↓(
-                int first
-            /* separator */ , int second
-            )↑;
-            """,
-            """
-            delegate void D(
-                int first
-                /* separator */
-                ,
-                int second
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                delegate void D↓(
+                    int first
+                /* separator */ , int second
+                )↑;
+                """,
+                """
+                delegate void D(
+                    int first
+                    /* separator */
+                    ,
+                    int second
+                );
+                """
             );
-            """
-        );
 
     [Test]
     public Task Fix_positive_comment_delta_preserves_adjacent_sequence_and_blank_interior_lines() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            delegate void D↓(
-            /* first */ /* next
-              text	with tab
-
-             end */ int value
-            )↑;
-            """,
-            """
-            delegate void D(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                delegate void D↓(
                 /* first */ /* next
                   text	with tab
 
-                 end */
-                int value
+                 end */ int value
+                )↑;
+                """,
+                """
+                delegate void D(
+                    /* first */ /* next
+                      text	with tab
+
+                     end */
+                    int value
+                );
+                """
             );
-            """
-        );
 
     [Test]
     public Task Fix_negative_comment_delta_saturates_at_column_zero() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            delegate void D↓(
-                        /* first
-              text
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                delegate void D↓(
+                            /* first
+                  text
+                    end */
+                    int value
+                )↑;
+                """,
+                """
+                delegate void D(
+                    /* first
+                text
                 end */
-                int value
-            )↑;
-            """,
-            """
-            delegate void D(
-                /* first
-            text
-            end */
-                int value
+                    int value
+                );
+                """
             );
-            """
-        );
 
     [Test]
     public Task Fix_comment_indentation_preserves_mixed_internal_endings() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().WithEndOfLine("lf").VerifyAsync(
-            "delegate void D↓(\n/* first\r\n  text\r end */ int value\n)↑;",
-            "delegate void D(\n    /* first\r\n      text\r     end */\n    int value\n);"
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithEndOfLine("lf")
+            .VerifyAsync(
+                "delegate void D↓(\n/* first\r\n  text\r end */ int value\n)↑;",
+                "delegate void D(\n    /* first\r\n      text\r     end */\n    int value\n);"
+            );
 
     [Test]
     public Task No_diagnostic_for_correct_visual_comment_indent_with_irregular_interior() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-delegate void D(
-    /* first
- irregular
-	text */
-    int value
-);
-"""
+            delegate void D(
+                /* first
+             irregular
+            	text */
+                int value
+            );
+            """
         );
 
     [Test]
     public Task Fix_owned_mixed_endings_and_structural_gaps_at_every_boundary() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().WithEndOfLine("lf").VerifyAsync(
-            "delegate void D↓(\r\n\n  \t\rint first\n\n\r\n,\r\n\n  \t\rint second,\n\n\r\nint third\n\n  \t\r)↑;",
-            """
-            delegate void D(
-                int first
-                ,
-                int second,
-                int third
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithEndOfLine("lf")
+            .VerifyAsync(
+                "delegate void D↓(\r\n\n  \t\rint first\n\n\r\n,\r\n\n  \t\rint second,\n\n\r\nint third\n\n  \t\r)↑;",
+                """
+                delegate void D(
+                    int first
+                    ,
+                    int second,
+                    int third
+                );
+                """
             );
-            """
-        );
 
     [Test]
     public Task Fix_directives_and_disabled_text_with_first_branch_active() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().WithPreprocessorSymbols("FIRST").VerifyAsync(
-            """
-            delegate void D↓(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithPreprocessorSymbols("FIRST")
+            .VerifyAsync(
+                """
+                delegate void D↓(
 
-            #if FIRST
+                #if FIRST
 
-            int first
-
-            #else
-             string   second
-
-            #endif
-
-                )↑;
-            """,
-            """
-            delegate void D(
-            #if FIRST
                 int first
-            #else
-             string   second
 
-            #endif
+                #else
+                 string   second
+
+                #endif
+
+                    )↑;
+                """,
+                """
+                delegate void D(
+                #if FIRST
+                    int first
+                #else
+                 string   second
+
+                #endif
+                );
+                """
             );
-            """
-        );
 
     [Test]
     public Task Fix_directives_and_disabled_text_with_second_branch_active() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().WithPreprocessorSymbols().VerifyAsync(
-            """
-            delegate void D↓(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithPreprocessorSymbols()
+            .VerifyAsync(
+                """
+                delegate void D↓(
 
-            #if FIRST
+                #if FIRST
 
-            int first
+                int first
 
-            #else
-             string   second
+                #else
+                 string   second
 
-            #endif
+                #endif
 
-                )↑;
-            """,
-            """
-            delegate void D(
-            #if FIRST
+                    )↑;
+                """,
+                """
+                delegate void D(
+                #if FIRST
 
-            int first
+                int first
 
-            #else
-                string   second
-            #endif
+                #else
+                    string   second
+                #endif
+                );
+                """
             );
-            """
-        );
 
     [Test]
     public Task No_diagnostic_for_parent_owned_exterior_indentation_and_gaps() =>
@@ -854,38 +924,47 @@ delegate void D(
 
     [Test]
     public Task No_diagnostic_for_width_limit_minus_one() =>
-        StructuralHonestyAnalyzer.CreateTest().WithMaxLineLength(24).VerifyAsync(
-            """
-            delegate void D(int x);
-            """
-        );
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(24)
+            .VerifyAsync(
+                """
+                delegate void D(int x);
+                """
+            );
 
     [Test]
     public Task No_diagnostic_for_width_equal_to_limit() =>
-        StructuralHonestyAnalyzer.CreateTest().WithMaxLineLength(23).VerifyAsync(
-            """
-            delegate void D(int x);
-            """
-        );
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(23)
+            .VerifyAsync(
+                """
+                delegate void D(int x);
+                """
+            );
 
     [Test]
     public Task Fix_width_limit_plus_one_includes_suffix() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().WithMaxLineLength(22).VerifyAsync(
-            """
-            delegate void D↓(int x)↑;
-            """,
-            """
-            delegate void D(
-                int x
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(22)
+            .VerifyAsync(
+                """
+                delegate void D↓(int x)↑;
+                """,
+                """
+                delegate void D(
+                    int x
+                );
+                """
             );
-            """
-        );
 
     [Test]
     public Task Fix_width_includes_tabs_outside_indentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(26).WithIndentSize(8).VerifyAsync(
+            .WithMaxLineLength(26)
+            .WithIndentSize(8)
+            .VerifyAsync(
                 """
                 delegate void D↓(int	value)↑;
                 """,
@@ -898,86 +977,106 @@ delegate void D(
 
     [Test]
     public Task Fix_width_counts_utf16_code_units() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().WithMaxLineLength(38).VerifyAsync(
-            """
-            delegate void D↓(string value = "😀😀")↑;
-            """,
-            """
-            delegate void D(
-                string value = "😀😀"
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(38)
+            .VerifyAsync(
+                """
+                delegate void D↓(string value = "😀😀")↑;
+                """,
+                """
+                delegate void D(
+                    string value = "😀😀"
+                );
+                """
             );
-            """
-        );
 
     [Test]
     public Task Fix_tabs_and_custom_size_at_owned_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithIndentStyle("tab").WithIndentSize(2).VerifyAsync(
+            .WithIndentStyle("tab")
+            .WithIndentSize(2)
+            .VerifyAsync(
                 """
-class C
-{
-	delegate void D↓(
-  int value
-    )↑;
-}
-""",
+                class C
+                {
+                	delegate void D↓(
+                  int value
+                    )↑;
+                }
+                """,
                 """
-class C
-{
-	delegate void D(
-		int value
-	);
-}
-"""
+                class C
+                {
+                	delegate void D(
+                		int value
+                	);
+                }
+                """
             );
 
     [Test]
     public Task Fix_configured_lf_preserves_parameter_interior_crlf() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().WithEndOfLine("lf").VerifyAsync(
-            "delegate void D↓(\r\n string value = @\"first\r\n last\"\r\n )↑;",
-            "delegate void D(\n    string value = @\"first\r\n last\"\n);"
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithEndOfLine("lf")
+            .VerifyAsync(
+                "delegate void D↓(\r\n string value = @\"first\r\n last\"\r\n )↑;",
+                "delegate void D(\n    string value = @\"first\r\n last\"\n);"
+            );
 
     [Test]
     public Task Fix_configured_crlf_at_owned_boundaries() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().WithEndOfLine("crlf").VerifyAsync(
-            "delegate void D↓(\n int first, int second\n )↑;",
-            "delegate void D(\r\n    int first,\r\n    int second\r\n);"
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithEndOfLine("crlf")
+            .VerifyAsync(
+                "delegate void D↓(\n int first, int second\n )↑;",
+                "delegate void D(\r\n    int first,\r\n    int second\r\n);"
+            );
 
     [Test]
     public Task Fix_configured_cr_at_owned_boundaries() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().WithEndOfLine("cr").VerifyAsync(
-            "delegate void D↓(\n int first, int second\n )↑;",
-            "delegate void D(\r    int first,\r    int second\r);"
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithEndOfLine("cr")
+            .VerifyAsync(
+                "delegate void D↓(\n int first, int second\n )↑;",
+                "delegate void D(\r    int first,\r    int second\r);"
+            );
 
     [Test]
     public Task Fix_inferred_crlf_for_introduced_boundaries() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            "delegate void D↓(\r\n int first, int second)↑;",
-            "delegate void D(\r\n    int first,\r\n    int second\r\n);"
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                "delegate void D↓(\r\n int first, int second)↑;",
+                "delegate void D(\r\n    int first,\r\n    int second\r\n);"
+            );
 
     [Test]
     public Task Fix_invalid_configuration_uses_default_indentation_and_inferred_eol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithIndentStyle("invalid").WithEndOfLine("invalid").VerifyAsync(
+            .WithIndentStyle("invalid")
+            .WithEndOfLine("invalid")
+            .VerifyAsync(
                 "delegate void D↓(\r int first, int second)↑;",
                 "delegate void D(\r    int first,\r    int second\r);"
             );
 
     [Test]
     public Task No_diagnostic_for_unavoidable_parameter_width_after_chopping() =>
-        StructuralHonestyAnalyzer.CreateTest().WithMaxLineLength(20).VerifyAsync(
-            """
-            delegate void D(
-                string deliberatelyLongParameterName
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                delegate void D(
+                    string deliberatelyLongParameterName
+                );
+                """
             );
-            """
-        );
 
     [Test]
     public Task No_diagnostic_for_delegated_other_list_kinds() =>
@@ -1018,240 +1117,258 @@ class C
 
     [Test]
     public Task Fix_lists_under_unsupported_declaration_hosts_preserves_parent_layout() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            abstract class C
-            {
-                C↓(int first,
-            int second)↑ { }
-                ~C↓(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                abstract class C
+                {
+                    C↓(int first,
+                int second)↑ { }
+                    ~C↓(
 
-                    )↑ { }
-                ↓public abstract void M(int first,
-            int second);↑
-                public static C operator +↓(C first,
-            C second)↑ => first;
-                public static explicit operator int↓(C value
-                  )↑ => 0;
-            }
-            """,
-            """
-            abstract class C
-            {
-                C(
-                    int first,
-                    int second
-                ) { }
-                ~C(
-                ) { }
-                public abstract void M(
-                    int first,
-                    int second
-                );
-                public static C operator +(
-                    C first,
-                    C second
-                ) => first;
-                public static explicit operator int(
-                    C value
-                ) => 0;
-            }
-            """
-        );
+                        )↑ { }
+                    ↓public abstract void M(int first,
+                int second);↑
+                    public static C operator +↓(C first,
+                C second)↑ => first;
+                    public static explicit operator int↓(C value
+                      )↑ => 0;
+                }
+                """,
+                """
+                abstract class C
+                {
+                    C(
+                        int first,
+                        int second
+                    ) { }
+                    ~C(
+                    ) { }
+                    public abstract void M(
+                        int first,
+                        int second
+                    );
+                    public static C operator +(
+                        C first,
+                        C second
+                    ) => first;
+                    public static explicit operator int(
+                        C value
+                    ) => 0;
+                }
+                """
+            );
 
     [Test]
     public Task Fix_local_function_lambda_and_anonymous_method_lists() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓void M()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
-                    int Local(int first,
-            int second) => first;
-                    System.Func<int, int, int> f = (int first,
-            int second) => first;
-                    System.Func<int, int, int> g = delegate(int first,
-            int second) { return first; };
-                }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M()
-                {
-                    int Local(
-                        int first,
-                        int second
-                    ) => first;
-                    System.Func<int, int, int> f = (
-                        int first,
-                        int second
-                    ) => first;
-                    System.Func<int, int, int> g = delegate(
-                        int first,
-                        int second
-                    ) { return first; };
+                    ↓void M()
+                    {
+                        int Local(int first,
+                int second) => first;
+                        System.Func<int, int, int> f = (int first,
+                int second) => first;
+                        System.Func<int, int, int> g = delegate(int first,
+                int second) { return first; };
+                    }↑
                 }
-            }
-            """
-        );
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        int Local(
+                            int first,
+                            int second
+                        ) => first;
+                        System.Func<int, int, int> f = (
+                            int first,
+                            int second
+                        ) => first;
+                        System.Func<int, int, int> g = delegate(
+                            int first,
+                            int second
+                        ) { return first; };
+                    }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_class_struct_and_record_primary_constructor_lists() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C↓(int first,
-            int second)↑ { }
-            struct S↓(int first,
-            int second)↑ { }
-            record R↓(int First,
-            int Second)↑;
-            record struct RS↓(int First,
-            int Second)↑;
-            """,
-            """
-            class C(
-                int first,
-                int second
-            ) { }
-            struct S(
-                int first,
-                int second
-            ) { }
-            record R(
-                int First,
-                int Second
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C↓(int first,
+                int second)↑ { }
+                struct S↓(int first,
+                int second)↑ { }
+                record R↓(int First,
+                int Second)↑;
+                record struct RS↓(int First,
+                int Second)↑;
+                """,
+                """
+                class C(
+                    int first,
+                    int second
+                ) { }
+                struct S(
+                    int first,
+                    int second
+                ) { }
+                record R(
+                    int First,
+                    int Second
+                );
+                record struct RS(
+                    int First,
+                    int Second
+                );
+                """
             );
-            record struct RS(
-                int First,
-                int Second
-            );
-            """
-        );
 
     [Test]
     public Task Fix_extension_block_receiver_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            static class Extensions
-            {
-                extension↓(
-            string value)↑
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                static class Extensions
                 {
-                    public int Length => value.Length;
+                    extension↓(
+                string value)↑
+                    {
+                        public int Length => value.Length;
+                    }
                 }
-            }
-            """,
-            """
-            static class Extensions
-            {
-                extension(
-                    string value
-                )
+                """,
+                """
+                static class Extensions
                 {
-                    public int Length => value.Length;
+                    extension(
+                        string value
+                    )
+                    {
+                        public int Length => value.Length;
+                    }
                 }
-            }
-            """
-        );
+                """
+            );
 
     [Test]
     public Task Fix_detached_opener_uses_its_own_line_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            delegate void D
-                ↓(
-            int first,
-            int second
-            )↑;
-            """,
-            """
-            delegate void D
-                (
-                    int first,
-                    int second
-                );
-            """
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                delegate void D
+                    ↓(
+                int first,
+                int second
+                )↑;
+                """,
+                """
+                delegate void D
+                    (
+                        int first,
+                        int second
+                    );
+                """
+            );
 
     [Test]
     public Task Fix_owned_boundaries_preserves_standalone_commas_and_comment_ownership() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            delegate void D↓(/* opener */ int first // first
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                delegate void D↓(/* opener */ int first // first
 
-            , int second,
+                , int second,
 
-            // third
-            int third /* trailing
-             unchanged */
-
-                // closer
-                )↑;
-            """,
-            """
-            delegate void D(/* opener */
-                int first // first
-                ,
-                int second,
                 // third
                 int third /* trailing
-             unchanged */
-            // closer
+                 unchanged */
+
+                    // closer
+                    )↑;
+                """,
+                """
+                delegate void D(/* opener */
+                    int first // first
+                    ,
+                    int second,
+                    // third
+                    int third /* trailing
+                 unchanged */
+                // closer
+                );
+                """
             );
-            """
-        );
 
     [Test]
     public Task Fix_parameterless_comment_list_preserves_shape_and_inline_empty_spacing() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            delegate void D↓(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                delegate void D↓(
 
+                    /* reserved */
+
+                    )↑;
+                delegate void E(  /* inline */  );
+                delegate void F(  );
+                """,
+                """
+                delegate void D(
                 /* reserved */
-
-                )↑;
-            delegate void E(  /* inline */  );
-            delegate void F(  );
-            """,
-            """
-            delegate void D(
-            /* reserved */
+                );
+                delegate void E(  /* inline */  );
+                delegate void F(  );
+                """
             );
-            delegate void E(  /* inline */  );
-            delegate void F(  );
-            """
-        );
 
     [Test]
     public Task No_diagnostic_for_empty_lists_exceeding_width() =>
-        StructuralHonestyAnalyzer.CreateTest().WithMaxLineLength(10).VerifyAsync(
-            """
-            delegate void LongDelegateName(  );
-            delegate void AnotherLongDelegateName(
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(10)
+            .VerifyAsync(
+                """
+                delegate void LongDelegateName(  );
+                delegate void AnotherLongDelegateName(
+                );
+                """
             );
-            """
-        );
 
     [Test]
     public Task Fix_parameter_interior_multiline_literal_preserves_bytes() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            delegate void D↓(string value = @"first
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                delegate void D↓(string value = @"first
 
-              interior", int second = 1)↑;
-            """,
-            """
-            delegate void D(
-                string value = @"first
+                  interior", int second = 1)↑;
+                """,
+                """
+                delegate void D(
+                    string value = @"first
 
-              interior",
-                int second = 1
+                  interior",
+                    int second = 1
+                );
+                """
             );
-            """
-        );
 
     [Test]
     public Task Fix_full_line_width_with_unavoidable_trailing_comment() =>
@@ -1272,19 +1389,21 @@ class C
 
     [Test]
     public Task Fix_delegate_partial_chopping_and_structural_gaps() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            delegate void D↓(
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                delegate void D↓(
 
-            int first, int second
+                int first, int second
 
-                )↑;
-            """,
-            """
-            delegate void D(
-                int first,
-                int second
+                    )↑;
+                """,
+                """
+                delegate void D(
+                    int first,
+                    int second
+                );
+                """
             );
-            """
-        );
 }

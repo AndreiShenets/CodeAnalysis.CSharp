@@ -13,7 +13,9 @@ public sealed class DiagnosticTestExtensionsTests
     {
         CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test = new();
 
-        test.WithMaxLineLength(120).WithIndentStyle("tab").WithIndentSize(2);
+        test.WithMaxLineLength(120)
+            .WithIndentStyle("tab")
+            .WithIndentSize(2);
 
         (string fileName, SourceText content) = test.TestState.AnalyzerConfigFiles.Single();
 
@@ -36,7 +38,8 @@ public sealed class DiagnosticTestExtensionsTests
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, EmptyCodeFixProvider, DefaultVerifier> test = new();
 
-        test.WithIndentSize(2).WithIndentSize(8);
+        test.WithIndentSize(2)
+            .WithIndentSize(8);
 
         (string fileName, SourceText content) = test.TestState.AnalyzerConfigFiles.Single();
 

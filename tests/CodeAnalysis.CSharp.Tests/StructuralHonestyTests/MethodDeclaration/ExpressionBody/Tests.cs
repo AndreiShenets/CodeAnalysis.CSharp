@@ -2136,25 +2136,27 @@ public class Tests
 
     [Test]
     public Task Fix_composed_multiline_list_boundaries_and_expression_body() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓string M(
-            int value
-                        ) => string.Empty;↑
-            }
-            """,
-            """
-            class C
-            {
-                string M(
-                    int value
-                ) =>
-                    string.Empty;
-            }
-            """
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓string M(
+                int value
+                            ) => string.Empty;↑
+                }
+                """,
+                """
+                class C
+                {
+                    string M(
+                        int value
+                    ) =>
+                        string.Empty;
+                }
+                """
+            );
 
     [Test]
     public Task No_diagnostic_for_leading_arrow_after_fully_split_header() =>
