@@ -14,6 +14,65 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Paramet
 public class Tests
 {
     [Test]
+    public Task Diagnostic_for_independent_list_below_continued_semicolon_only_method_name() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            abstract class C
+            {
+                ↓public abstract
+                    void M(
+                    int value
+                );↑
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_independent_list_below_continued_semicolon_only_method_name() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            abstract class C
+            {
+                public abstract
+                    void M(
+                        int value
+                    );
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_preserves_attribute_ref_type_default_literal_interiors_and_parent_owned_edges() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
+            """
+            class C
+            {
+                /* parent */ delegate void D  ↓(
+            [System.Runtime.InteropServices.In] ref
+             int first,
+            string second = @"first
+
+             last"
+                  )↑  /* exterior
+             unchanged */ ;
+            }
+            """,
+            """
+            class C
+            {
+                /* parent */ delegate void D  (
+                    [System.Runtime.InteropServices.In] ref
+             int first,
+                    string second = @"first
+
+             last"
+                )  /* exterior
+             unchanged */ ;
+            }
+            """
+        );
+
+    [Test]
     public Task Fix_operator_list_uses_inline_operator_token_on_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
             """

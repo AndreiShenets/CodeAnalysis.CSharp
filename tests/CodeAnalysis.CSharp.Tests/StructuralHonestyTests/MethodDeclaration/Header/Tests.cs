@@ -7,6 +7,34 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodD
 public class Tests
 {
     [Test]
+    public Task Fix_name_width_movement_preserves_multiline_ref_parameter_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static void Method(
+                 ref
+                  int value
+                 ) { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static void
+                        Method(
+                            ref
+                  int value
+                        )
+                    { }
+                }
+                """
+            );
+
+    [Test]
     public Task Fix_parameter_chopping_satisfies_width_before_name_movement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
