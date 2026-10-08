@@ -160,7 +160,7 @@ Shared comment placement rules:
 - a standalone comment after the last entry attaches to the closing token
 - that closing-token comment is placed on its own line immediately before the closing delimiter
 
-A method- or constructor-body block explicitly keeps standalone comments inside its braces at statement indentation, including a comment before `}`. This overrides the generic closing-token indentation rule for those body contexts. See [block bodies](syntax/block.md).
+A `BlockSyntax` keeps standalone comments inside its braces at statement indentation, including a comment before `}`. This overrides the generic closing-token indentation rule in every block context. See [blocks](syntax/block.md).
 
 ### Standalone comment indentation
 

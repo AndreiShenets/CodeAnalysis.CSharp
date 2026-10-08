@@ -88,7 +88,7 @@ The following remain attached forms rather than detached bodies:
 - A comment reattached to the closing token is placed on its own line immediately before the closing delimiter.
 - Comments use the indentation of the block they attach to.
 
-Comments and blank lines do not themselves introduce indentation levels. Apply [standalone comment indentation](foundation.md#standalone-comment-indentation) at owned boundaries; same-line trailing comments attached to code retain exact interior bytes. Apply the shared structural-gap rules around comments. Standalone comments inside a method- or constructor-body block remain at statement indentation, including before its closing brace.
+Comments and blank lines do not themselves introduce indentation levels. Apply [standalone comment indentation](foundation.md#standalone-comment-indentation) at owned boundaries; same-line trailing comments attached to code retain exact interior bytes. Apply the shared structural-gap rules around comments. Standalone comments inside a `BlockSyntax` remain at statement indentation in every context, including before its closing brace.
 
 ## Examples
 
