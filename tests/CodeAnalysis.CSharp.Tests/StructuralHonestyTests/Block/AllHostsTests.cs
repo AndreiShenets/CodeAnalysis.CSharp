@@ -14,6 +14,126 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Block;
 public class AllHostsTests
 {
     [Test]
+    public async Task No_diagnostic_for_independent_deep_lambda_block_at_settled_width_limit()
+    {
+        MethodDeclarationSyntax method =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    System.Action M() => () => { { { /* short */ }  } };
+                }
+                """
+            );
+
+        BlockSyntax block = method.DescendantNodes().OfType<BlockSyntax>().Last();
+        AnalyzerConfigOptions options = Substitute.For<AnalyzerConfigOptions>();
+        options.TryGetValue("max_line_length", out Arg.Any<string?>()).Returns(
+            call =>
+            {
+                call[1] = "31";
+                return true;
+            }
+        );
+
+        await Assert.That(block.Analyze(options, CancellationToken.None)).IsFalse();
+        SyntaxNode root = block.SyntaxTree.GetRoot();
+        SyntaxNode result = root.ReplaceNode(block, block.Fix(options, CancellationToken.None)!);
+
+        await Assert.That(result.ToFullString()).IsEqualTo(
+            """
+            class C
+            {
+                System.Action M() => () => { { { /* short */ }  } };
+            }
+            """
+        );
+
+        await T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(31)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓System.Action M() => () => { { { /* short */ }  } };↑
+                }
+                """,
+                """
+                class C
+                {
+                    System.Action M() =>
+                        () => {
+                            {
+                                { /* short */ }
+                            }
+                        };
+                }
+                """
+            );
+    }
+
+    [Test]
+    public async Task Fix_independent_nested_lambda_block_uses_method_established_baseline()
+    {
+        MethodDeclarationSyntax method =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    System.Action M() => () => { { /* short */ } };
+                }
+                """
+            );
+
+        BlockSyntax block = method.DescendantNodes().OfType<BlockSyntax>().Last();
+        AnalyzerConfigOptions options = Substitute.For<AnalyzerConfigOptions>();
+        options.TryGetValue("max_line_length", out Arg.Any<string?>()).Returns(
+            call =>
+            {
+                call[1] = "25";
+                return true;
+            }
+        );
+
+        await Assert.That(block.Analyze(options, CancellationToken.None)).IsTrue();
+        SyntaxNode root = block.SyntaxTree.GetRoot();
+        SyntaxNode result = root.ReplaceNode(block, block.Fix(options, CancellationToken.None)!);
+
+        await Assert.That(result.ToFullString()).IsEqualTo(
+            """
+            class C
+            {
+                System.Action M() => () => { { /* short */
+                        } };
+            }
+            """
+        );
+
+        await T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓System.Action M() => () => { { /* short */ } };↑
+                }
+                """,
+                """
+                class C
+                {
+                    System.Action M() =>
+                        () => {
+                            { /* short */
+                            }
+                        };
+                }
+                """
+            );
+    }
+
+    [Test]
     public async Task Fix_independent_later_block_preserves_unvisited_sibling()
     {
         FieldDeclarationSyntax field =

@@ -126,8 +126,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     private (SyntaxNode Node, SyntaxNode Context, BlockSyntax Block) GetBlockWidthContext(BlockSyntax node, BlockSyntax normalized)
     {
-        // Stop at the nearest owner that can settle this statement's exterior. Unsupported
-        // intermediate nodes contribute only their direct parameter-list sibling, never a subtree visit.
+        // Include the containing member: its placement can change baselines through nested blocks.
+        // Unsupported intermediaries contribute only a direct parameter-list sibling, never a subtree visit.
         // Whitespace edits retain child order, so a direct-child path survives these replacements.
         List<int> path = [];
         SyntaxNode context = node;
@@ -135,7 +135,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         {
             path.Insert(0, parent.ChildNodes().TakeWhile(child => child != context).Count());
             context = parent;
-            if (context is BlockSyntax or MemberDeclarationSyntax or GlobalStatementSyntax)
+            if (context is MemberDeclarationSyntax or GlobalStatementSyntax)
             {
                 break;
             }
