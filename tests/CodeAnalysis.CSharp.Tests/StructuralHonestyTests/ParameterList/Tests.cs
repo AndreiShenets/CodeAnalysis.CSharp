@@ -14,7 +14,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Paramet
 public class Tests
 {
     [Test]
-    public Task Fix_opaque_lambda_list_composes_with_direct_statement_start() =>
+    public Task Fix_lambda_list_and_block_compose_with_direct_statement_start() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -33,14 +33,16 @@ public class Tests
                     {
                         System.Action<int> action = (
                             int value
-                        ) => { System.Console.WriteLine(value); };
+                        ) => {
+                            System.Console.WriteLine(value);
+                        };
                     }
                 }
                 """
             );
 
     [Test]
-    public Task Fix_attributed_local_function_list_preserves_opaque_body() =>
+    public Task Fix_attributed_local_function_list_composes_with_block_internals() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -59,7 +61,9 @@ public class Tests
                     {
                         [System.Obsolete] void Local(
                             int value
-                        ) { System.Console.WriteLine(value); }
+                        ) {
+                            System.Console.WriteLine(value);
+                        }
                     }
                 }
                 """
@@ -1247,7 +1251,9 @@ public class Tests
                         System.Func<int, int, int> g = delegate(
                             int first,
                             int second
-                        ) { return first; };
+                        ) {
+                            return first;
+                        };
                     }
                 }
                 """

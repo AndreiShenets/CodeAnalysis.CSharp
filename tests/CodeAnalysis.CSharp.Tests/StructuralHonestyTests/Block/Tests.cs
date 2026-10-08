@@ -283,13 +283,13 @@ public class Tests
     }
 
     [Test]
-    public Task Fix_multiline_direct_nested_block_moves_only_its_first_token() =>
+    public Task Fix_multiline_direct_nested_block_normalizes_owned_endings_preserving_comment_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
                 "class C\n{\n    ↓void M() { {\r System.Console.WriteLine(1); /* inner\nexact */\r\n  } }↑\n}",
-                "class C\n{\n    void M()\r\n    {\r\n        {\r System.Console.WriteLine(1); /* inner\nexact */\r\n  }\r\n    }\n}"
+                "class C\n{\n    void M()\r\n    {\r\n        {\r\n            System.Console.WriteLine(1); /* inner\nexact */\r\n        }\r\n    }\n}"
             );
 
     [Test]
@@ -445,7 +445,7 @@ class C
         );
 
     [Test]
-    public Task Fix_uniform_black_box_starts_preserves_embedded_and_nested_interiors() =>
+    public Task Fix_uniform_statement_starts_composes_nested_blocks_preserving_embedded_statement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -466,8 +466,12 @@ class C
                         goto label;
                         label: System.Console.WriteLine(1);
                         ;
-                        { System.Console.WriteLine(2); }
-                        [System.Obsolete] void Local() { System.Console.WriteLine(3); }
+                        {
+                            System.Console.WriteLine(2);
+                        }
+                        [System.Obsolete] void Local() {
+                            System.Console.WriteLine(3);
+                        }
                         if (false)
                   System.Console.WriteLine(4);
                     }
@@ -711,27 +715,58 @@ class C
             );
 
     [Test]
-    public Task No_diagnostic_for_other_block_hosts_and_nested_interiors() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                C() { System.Console.WriteLine(0); }
-                int P { get { return 0; } }
-                void M()
+    public Task Fix_other_block_hosts_and_nested_interiors() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
-                    { System.Console.WriteLine(1); }
-                    if (true) { System.Console.WriteLine(2); }
-                    void Local() { System.Console.WriteLine(3); }
-                    System.Action action = () => { System.Console.WriteLine(4); };
-                    System.Action other = delegate { System.Console.WriteLine(5); };
+                    C() ↓{ System.Console.WriteLine(0); }↑
+                    int P { get ↓{ return 0; }↑ }
+                    ↓void M()
+                    {
+                        { System.Console.WriteLine(1); }
+                        if (true) { System.Console.WriteLine(2); }
+                        void Local() { System.Console.WriteLine(3); }
+                        System.Action action = () => { System.Console.WriteLine(4); };
+                        System.Action other = delegate { System.Console.WriteLine(5); };
+                    }↑
                 }
-            }
-            """
-        );
+                """,
+                """
+                class C
+                {
+                    C() {
+                        System.Console.WriteLine(0);
+                    }
+                    int P { get {
+                        return 0;
+                    } }
+                    void M()
+                    {
+                        {
+                            System.Console.WriteLine(1);
+                        }
+                        if (true) {
+                            System.Console.WriteLine(2);
+                        }
+                        void Local() {
+                            System.Console.WriteLine(3);
+                        }
+                        System.Action action = () => {
+                            System.Console.WriteLine(4);
+                        };
+                        System.Action other = delegate {
+                            System.Console.WriteLine(5);
+                        };
+                    }
+                }
+                """
+            );
 
     [Test]
-    public Task Fix_supported_local_function_list_inside_opaque_direct_nested_block() =>
+    public Task Fix_supported_local_function_list_and_blocks_through_unsupported_host() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -748,9 +783,14 @@ class C
                 {
                     void M()
                     {
-                        { void Local(
-                            int value
-                        ) { System.Console.WriteLine(value); } Local(1); }
+                        {
+                            void Local(
+                                int value
+                            ) {
+                                System.Console.WriteLine(value);
+                            }
+                            Local(1);
+                        }
                     }
                 }
                 """

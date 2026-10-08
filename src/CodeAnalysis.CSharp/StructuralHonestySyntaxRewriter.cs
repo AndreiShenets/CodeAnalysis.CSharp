@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -15,6 +16,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private readonly CancellationToken _cancellationToken;
     private readonly StructuralHonestyIndentationWalker _indentationWalker;
     private MethodDeclarationSyntax? _methodContext;
+    private SyntaxAnnotation? _blockWidthTarget;
 
     internal bool DoAnalysisOnly { get; set; }
     internal bool ChangesApplied { get; set; }
@@ -22,19 +24,25 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     internal StructuralHonestySyntaxRewriter(
         SyntaxNode root,
         FormattingOptions formattingOptions,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        StructuralHonestyIndentationWalker? indentationWalker = null
     )
     {
         _newLine = formattingOptions.CreateEndOfLineTrivia(root, cancellationToken);
         _formattingOptions = formattingOptions;
         _cancellationToken = cancellationToken;
 
-        _indentationWalker = new StructuralHonestyIndentationWalker(cancellationToken);
+        _indentationWalker = indentationWalker ?? new StructuralHonestyIndentationWalker(cancellationToken);
     }
 
     public override SyntaxNode? Visit(SyntaxNode? node)
     {
         if (node is null || node.ContainsDiagnostics)
+        {
+            return node;
+        }
+
+        if (_blockWidthTarget is not null && node.HasAnnotation(_blockWidthTarget))
         {
             return node;
         }
@@ -54,47 +62,83 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     public override SyntaxNode? VisitBlock(BlockSyntax node)
     {
-        if (node.Parent is not MethodDeclarationSyntax method)
-        {
-            return base.VisitBlock(node);
-        }
-
         (BlockSyntax normalized, bool changed) =
             node.ReformatInterior(_formattingOptions, _indentationWalker, _newLine, _cancellationToken);
 
         ChangesApplied |= changed;
         _indentationWalker.UpdateKey(node, normalized);
 
-        if (normalized.IsCompactCommentOnly(_cancellationToken))
+        if (_blockWidthTarget is null && normalized.IsCompactCommentOnly(_cancellationToken))
         {
-            MethodDeclarationSyntax contextNode = _methodContext ?? method;
+            SyntaxNode widthNode;
+            SyntaxNode contextNode;
+            BlockSyntax widthBlock;
+            SyntaxAnnotation? target = null;
 
-            if (_methodContext is null)
+            if (node.Parent is MethodDeclarationSyntax method)
             {
-                // An independent block visit observes the same settled host as parent traversal,
-                // but host-only changes must neither diagnose nor rewrite the block.
-                bool changesApplied = ChangesApplied;
-                method = ReformatMethod(method, contextNode);
-                ChangesApplied = changesApplied;
-            }
+                contextNode = _methodContext ?? method;
 
-            // Measure the current header/body together, borrowing only the original method's
-            // exterior. Detached methods otherwise lose following-member suffixes.
-            MethodDeclarationSyntax widthNode = method.WithBody(normalized.WithLeadingTrivia(method.Body!.GetLeadingTrivia()));
+                if (_methodContext is null)
+                {
+                    // Observe settled parent placement without diagnosing or applying host-only edits.
+                    bool changesApplied = ChangesApplied;
+                    method = ReformatMethod(method, (MethodDeclarationSyntax)contextNode);
+                    ChangesApplied = changesApplied;
+                }
+
+                // Only a direct method body borrows method context; nested blocks retain their own host.
+                MethodDeclarationSyntax widthMethod = method.WithBody(normalized.WithLeadingTrivia(method.Body!.GetLeadingTrivia()));
+                _indentationWalker.UpdateKey(method, widthMethod);
+                widthNode = widthMethod;
+                widthBlock = widthMethod.Body!;
+            }
+            else
+            {
+                // Observe required ancestor boundaries and supported siblings before measuring.
+                // The target remains untouched, and preview-only edits never escape this visit.
+                SyntaxNode root = node;
+                while (root.Parent is not null)
+                {
+                    root = root.Parent;
+                }
+
+                target = new();
+                SyntaxNode annotatedRoot = root.ReplaceNode(node, normalized.WithAdditionalAnnotations(target));
+                StructuralHonestySyntaxRewriter preview =
+                    new(annotatedRoot, _formattingOptions, _cancellationToken, _indentationWalker)
+                    {
+                        _blockWidthTarget = target
+                    };
+
+                // A parent replacement may already be detached but retain a cached structural level.
+                _indentationWalker.UpdateKey(root, annotatedRoot);
+                widthNode = preview.Visit(annotatedRoot)!;
+                _indentationWalker.UpdateKey(annotatedRoot, widthNode);
+                widthBlock = widthNode.GetAnnotatedNodes(target).OfType<BlockSyntax>().Single();
+                contextNode = root is MethodDeclarationSyntax ? _methodContext ?? root : root;
+            }
 
             if (widthNode.IsMaxLineLengthExceeded(
                     _formattingOptions,
                     contextNode,
-                    widthNode.Body!.OpenBraceToken,
+                    widthBlock.OpenBraceToken,
                     _cancellationToken
                 )
             )
             {
                 (BlockSyntax expanded, bool expandedChanged) =
-                    normalized.ReformatInterior(_formattingOptions, _indentationWalker, _newLine, _cancellationToken, expandForWidth: true);
+                    widthBlock.ReformatInterior(_formattingOptions, _indentationWalker, _newLine, _cancellationToken, expandForWidth: true);
+
+                // Borrow the settled baseline, but leave exterior placement with the actual parent.
+                expanded = expanded.WithLeadingTrivia(normalized.GetLeadingTrivia());
+                if (target is not null)
+                {
+                    expanded = expanded.WithoutAnnotations(target);
+                }
 
                 ChangesApplied |= expandedChanged;
-                _indentationWalker.UpdateKey(normalized, expanded);
+                _indentationWalker.UpdateKey(widthBlock, expanded);
                 normalized = expanded;
             }
         }

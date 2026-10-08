@@ -1686,8 +1686,8 @@ public class Tests
 
 
                     if (value.Length > 0) {
-             System.Console.WriteLine(value);
-                        }
+                        System.Console.WriteLine(value);
+                    }
                 }
             }
             """

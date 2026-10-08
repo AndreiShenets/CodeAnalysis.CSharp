@@ -1,0 +1,539 @@
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Diagnostics;
+using NSubstitute;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Block;
+
+public class AllHostsTests
+{
+    [Test]
+    public async Task Fix_independent_lambda_comment_block_uses_post_method_placement_baseline()
+    {
+        BlockSyntax block =
+            CSharpSyntaxTree.ParseFirst<BlockSyntax>(
+                """
+                class C
+                {
+                    System.Action M() => () => { /* 1234567890 */ };
+                }
+                """
+            );
+
+        AnalyzerConfigOptions options = Substitute.For<AnalyzerConfigOptions>();
+        options.TryGetValue("max_line_length", out Arg.Any<string?>()).Returns(
+            call =>
+            {
+                call[1] = "30";
+                return true;
+            }
+        );
+
+        await Assert.That(block.Analyze(options, CancellationToken.None)).IsTrue();
+        SyntaxNode root = block.SyntaxTree.GetRoot();
+        SyntaxNode result = root.ReplaceNode(block, block.Fix(options, CancellationToken.None)!);
+
+        await Assert.That(result.ToFullString()).IsEqualTo(
+            """
+            class C
+            {
+                System.Action M() => () => { /* 1234567890 */
+                    };
+            }
+            """
+        );
+
+        await T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓System.Action M() => () => { /* 1234567890 */ };↑
+                }
+                """,
+                """
+                class C
+                {
+                    System.Action M() =>
+                        () => { /* 1234567890 */
+                        };
+                }
+                """
+            );
+    }
+
+    [Test]
+    public Task Fix_static_constructor_destructor_and_operator_blocks() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    static C() ↓{ System.Console.WriteLine(0); }↑
+                    ~C() ↓{ System.Console.WriteLine(1); }↑
+                    public static C operator +(C left, C right) ↓{ return left; }↑
+                    public static implicit operator int(C value) ↓{ return 0; }↑
+                }
+                """,
+                """
+                class C
+                {
+                    static C() {
+                        System.Console.WriteLine(0);
+                    }
+                    ~C() {
+                        System.Console.WriteLine(1);
+                    }
+                    public static C operator +(C left, C right) {
+                        return left;
+                    }
+                    public static implicit operator int(C value) {
+                        return 0;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_property_indexer_and_event_accessor_blocks() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int P
+                    {
+                        get ↓{ return 0; }↑
+                        set ↓{ System.Console.WriteLine(value); }↑
+                    }
+                    int this[int index] { get ↓{ return index; }↑ }
+                    event System.Action E
+                    {
+                        add ↓{ System.Console.WriteLine(value); }↑
+                        remove ↓{ System.Console.WriteLine(value); }↑
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    int P
+                    {
+                        get {
+                            return 0;
+                        }
+                        set {
+                            System.Console.WriteLine(value);
+                        }
+                    }
+                    int this[int index] { get {
+                        return index;
+                    } }
+                    event System.Action E
+                    {
+                        add {
+                            System.Console.WriteLine(value);
+                        }
+                        remove {
+                            System.Console.WriteLine(value);
+                        }
+                    }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_control_flow_blocks_preserves_host_headers_and_placement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    C() ↓{
+                        if (true) { ; } else { ; }
+                        while (false) { break; }
+                        do { ; } while (false);
+                        for (int i = 0; i < 1; i++) { ; }
+                        foreach (int i in new[] { 1 }) { ; }
+                        lock (this) { ; }
+                        using (var stream = new System.IO.MemoryStream()) { ; }
+                        checked { ; }
+                        unchecked { ; }
+                        try { ; } catch (System.Exception) { ; } finally { ; }
+                        switch (0) { case 0: { break; } }
+                    }↑
+                }
+                """,
+                """
+                class C
+                {
+                    C() {
+                        if (true) {
+                            ;
+                        } else {
+                            ;
+                        }
+                        while (false) {
+                            break;
+                        }
+                        do {
+                            ;
+                        } while (false);
+                        for (int i = 0; i < 1; i++) {
+                            ;
+                        }
+                        foreach (int i in new[] { 1 }) {
+                            ;
+                        }
+                        lock (this) {
+                            ;
+                        }
+                        using (var stream = new System.IO.MemoryStream()) {
+                            ;
+                        }
+                        checked {
+                            ;
+                        }
+                        unchecked {
+                            ;
+                        }
+                        try {
+                            ;
+                        } catch (System.Exception) {
+                            ;
+                        } finally {
+                            ;
+                        }
+                        switch (0) { case 0: {
+                            break;
+                        } }
+                    }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_supported_lists_through_unsupported_intermediaries_are_absorbed_by_outer_block() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    C()
+                    ↓{
+                        if (true)
+                        {
+                            void Local(
+                int value
+                ) { }
+                            System.Action<int> action = (
+                int value
+                ) => { };
+                        }
+                    }↑
+                }
+                """,
+                """
+                class C
+                {
+                    C()
+                    {
+                        if (true)
+                        {
+                            void Local(
+                                int value
+                            ) { }
+                            System.Action<int> action = (
+                                int value
+                            ) => { };
+                        }
+                    }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_top_level_nested_blocks_and_local_function() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .AsConsoleApplication()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓{ { System.Console.WriteLine(1); } void Local() { return; } }↑
+                """,
+                """
+                {
+                    {
+                        System.Console.WriteLine(1);
+                    }
+                    void Local() {
+                        return;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_simple_lambda_and_anonymous_method_blocks_inside_field_initializers() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    System.Action<int> first = value => ↓{ System.Console.WriteLine(value); }↑;
+                    System.Action second = delegate ↓{ System.Console.WriteLine(2); }↑;
+                    System.Action third = () => ↓{ System.Console.WriteLine(3); }↑;
+                }
+                """,
+                """
+                class C
+                {
+                    System.Action<int> first = value => {
+                        System.Console.WriteLine(value);
+                    };
+                    System.Action second = delegate {
+                        System.Console.WriteLine(2);
+                    };
+                    System.Action third = () => {
+                        System.Console.WriteLine(3);
+                    };
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_compact_blocks_and_unsupported_parent_placement() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                C() { }
+                ~C() {}
+                int P { set { } }
+                System.Action action = () => { /* short */ };
+                void M()
+                {
+                    { }
+                    if (true) {}
+                    void Local() { }
+                    System.Action other = delegate { };
+                }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_nested_comment_boundaries_use_custom_indentation_preserving_statement_interiors() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithIndentSize(2)
+            .VerifyAsync(
+                """
+                class C
+                {
+                  C() ↓{
+                if (true) {
+
+                /* leading
+                 shifted */ System.Console.WriteLine(
+                 "literal"); // attached
+
+                // end
+
+                }
+                  }↑
+                }
+                """,
+                """
+                class C
+                {
+                  C() {
+                    if (true) {
+                      /* leading
+                       shifted */
+                      System.Console.WriteLine(
+                 "literal"); // attached
+                      // end
+                    }
+                  }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_nested_comment_only_width_uses_its_own_host_context() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M() { if (true) { /* short */ } }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        if (true) { /* short */
+                        }
+                    }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_outer_placement_keeps_nested_comment_block_compact_when_line_fits() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M() { { /* short */ } }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        { /* short */ }
+                    }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_constructor_list_does_not_expand_comment_block_after_sibling_normalization() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    C↓(int first,
+                int second)↑ { /* short */ }
+                }
+                """,
+                """
+                class C
+                {
+                    C(
+                        int first,
+                        int second
+                    ) { /* short */ }
+                }
+                """
+            );
+
+    [Test]
+    public async Task No_diagnostic_for_independent_nested_comment_block_after_parent_statement_placement()
+    {
+        BlockSyntax block =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    void M() { { /* short */ } }
+                }
+                """
+            ).Body!.Statements.OfType<BlockSyntax>().Single();
+
+        AnalyzerConfigOptions options = Substitute.For<AnalyzerConfigOptions>();
+        options.TryGetValue("max_line_length", out Arg.Any<string?>()).Returns(
+            call =>
+            {
+                call[1] = "25";
+                return true;
+            }
+        );
+
+        await Assert.That(block.Analyze(options, CancellationToken.None)).IsFalse();
+        await Assert.That(block.Fix(options, CancellationToken.None)!.ToFullString()).IsEqualTo("{ /* short */ } ");
+    }
+
+    [Test]
+    public Task Fix_expression_body_with_compact_lambda_block_is_stable_after_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓System.Func<int> M() => () => { return 1; };↑
+                }
+                """,
+                """
+                class C
+                {
+                    System.Func<int> M() =>
+                        () => {
+                            return 1;
+                        };
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_constructor_comment_only_width_counts_full_line_prefix_and_suffix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(33)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    C() ↓{ /* short */ }↑ int field;
+                }
+                """,
+                """
+                class C
+                {
+                    C() { /* short */
+                    } int field;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_constructor_block_internals_preserves_host_placement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    public
+                  C() : base() ↓{ System.Console.WriteLine(1); return; }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public
+                  C() : base() {
+                        System.Console.WriteLine(1);
+                        return;
+                    }
+                }
+                """
+            );
+}

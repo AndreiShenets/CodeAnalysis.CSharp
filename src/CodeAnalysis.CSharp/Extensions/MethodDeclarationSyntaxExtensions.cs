@@ -22,7 +22,10 @@ internal static class MethodDeclarationSyntaxExtensions
         {
             TextSpan span = TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.Span.End);
 
-            return span.IsMultiline(node.SyntaxTree, cancellationToken);
+            // Nonempty nested blocks necessarily become multiline through their own formatter.
+            // Settle expression-body placement first so children measure the post-host line.
+            return span.IsMultiline(node.SyntaxTree, cancellationToken)
+                || (node.ExpressionBody?.DescendantNodes().OfType<BlockSyntax>().Any(block => block.Statements.Count > 0) ?? false);
         }
 
         // A clause is separately placed even when a leading comment shares its first code line.

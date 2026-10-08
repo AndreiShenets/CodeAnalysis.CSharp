@@ -2665,7 +2665,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_moves_multiline_lambda_start_without_shifting_descendants() =>
+    public Task Fix_moves_multiline_lambda_start_and_composes_block_internals() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -2680,8 +2680,8 @@ public class Tests
             {
                 System.Func<int> M() =>
                     () => {
-             return 1;
-            };
+                        return 1;
+                    };
             }
             """
         );
@@ -4424,7 +4424,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_joins_leading_arrow_without_shifting_lambda_interior() =>
+    public Task Fix_joins_leading_arrow_and_composes_lambda_block_internals() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -4442,8 +4442,8 @@ public class Tests
             {
                 System.Func<int> M()
                     => () => {
-             return 1;
-            };
+                        return 1;
+                    };
             }
             """
         );

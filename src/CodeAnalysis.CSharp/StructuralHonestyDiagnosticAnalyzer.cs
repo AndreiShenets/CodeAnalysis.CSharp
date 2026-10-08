@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Rules;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
@@ -31,11 +32,6 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
     {
         CancellationToken cancellationToken = context.CancellationToken;
         SyntaxNode node = context.Node;
-
-        if (!node.IsSupportedNode())
-        {
-            return;
-        }
 
         // The fixer rewrites the document root and excludes unfinished documents. Match that
         // safety perimeter even when this registered node has no recovery tokens of its own.
@@ -86,7 +82,7 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
     {
         for (SyntaxNode? ancestor = node.Parent; ancestor is not null; ancestor = ancestor.Parent)
         {
-            if (ancestor.IsSupportedNode())
+            if (((SyntaxKind)ancestor.RawKind).IsSupportedKind())
             {
                 return true;
             }
