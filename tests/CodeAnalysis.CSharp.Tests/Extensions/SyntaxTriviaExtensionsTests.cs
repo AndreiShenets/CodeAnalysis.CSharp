@@ -12,6 +12,76 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions;
 public sealed class SyntaxTriviaExtensionsTests
 {
     [Test]
+    public async Task ReformatBoundaryTrivia_preserves_grouping_whitespace_while_normalizing_owned_eols()
+    {
+        BlockSyntax body =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                "class C\n{\n    void M()\n    {\nSystem.Console.WriteLine(1);\r\n \t\r\n// next\r\n  \r\nreturn;\n}\n}"
+            ).Body!;
+
+        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
+            body.Statements[0].GetLastToken().ReformatBoundaryTrivia(
+                body.Statements[1],
+                new FormattingOptions(120, IndentStyle.Space, 4, "\n"),
+                indentCount: 2,
+                newLineRequired: true,
+                SyntaxFactory.LineFeed,
+                CancellationToken.None,
+                preserveBlankLines: true
+            );
+
+        await Assert.That(trailing.ToFullString() + leading.ToFullString())
+            .IsEqualTo("\n \t\n        // next\n  \n        ");
+    }
+
+    [Test]
+    public async Task ReformatBoundaryTrivia_uses_distinct_comment_and_token_baselines()
+    {
+        BlockSyntax body =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                "class C\n{\n    void M()\n    {\n\n/* end\r\n detail */\n\n}\n}"
+            ).Body!;
+
+        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
+            body.OpenBraceToken.ReformatBoundaryTrivia(
+                body.CloseBraceToken,
+                new FormattingOptions(120, IndentStyle.Space, 4, "\n"),
+                indentCount: 1,
+                newLineRequired: true,
+                SyntaxFactory.LineFeed,
+                CancellationToken.None,
+                commentIndentCount: 2
+            );
+
+        await Assert.That(trailing.ToFullString() + leading.ToFullString())
+            .IsEqualTo("\n        /* end\r\n         detail */\n    ");
+    }
+
+    [Test]
+    public async Task ReformatBoundaryTrivia_keeps_only_interior_directive_partitions()
+    {
+        BlockSyntax body =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                "class C\n{\n    void M()\n    {\n\n \t#region Empty \r\n \t\n\n  #endregion  \r\n\n}\n}"
+            ).Body!;
+
+        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
+            body.OpenBraceToken.ReformatBoundaryTrivia(
+                body.CloseBraceToken,
+                new FormattingOptions(120, IndentStyle.Space, 4, "\n"),
+                indentCount: 1,
+                newLineRequired: true,
+                SyntaxFactory.LineFeed,
+                CancellationToken.None,
+                preserveBlankLinesAfterFirstDirective: true,
+                preserveBlankLinesBeforeLastDirective: true
+            );
+
+        await Assert.That(trailing.ToFullString() + leading.ToFullString())
+            .IsEqualTo("\n \t#region Empty \r\n \t\n\n  #endregion  \r\n    ");
+    }
+
+    [Test]
     public async Task ReformatBoundaryTrivia_aligns_guarding_comma_comments_with_supplied_baseline()
     {
         MethodDeclarationSyntax node =

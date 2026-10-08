@@ -113,6 +113,12 @@ internal sealed class StructuralHonestyIndentationWalker
 
         return (part.Kind(), parent) switch
         {
+            // Direct statement starts have a structural level even before the block moves them.
+            // In particular a nested block is a statement here, not a host's body at offset zero.
+            // A cached replacement body is parentless but retains this relationship.
+            (_, BlockSyntax { Parent: MethodDeclarationSyntax or null }) when part.IsNode && part.AsNode() is StatementSyntax
+                => (parent, 1),
+
             (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList, _) when !isFirstCodeOnLine
                 => (GetPrecedingDirectComponent(parent, part), 0),
 

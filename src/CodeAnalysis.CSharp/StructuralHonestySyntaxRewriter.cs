@@ -51,6 +51,36 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     // Regardless of DoAnalysisOnly && ChangesApplied we don't go into trivia 
     public override SyntaxToken VisitToken(SyntaxToken token) => token;
 
+    public override SyntaxNode? VisitBlock(BlockSyntax node)
+    {
+        if (node.Parent is not MethodDeclarationSyntax)
+        {
+            return base.VisitBlock(node);
+        }
+
+        (BlockSyntax normalized, bool changed) =
+            node.ReformatInterior(_formattingOptions, _indentationWalker, _newLine, _cancellationToken);
+
+        ChangesApplied |= changed;
+        _indentationWalker.UpdateKey(node, normalized);
+
+        // Method placement has settled before traversal reaches its body. The sole internal
+        // width step keeps opener-attached comments intact, even if their line cannot fit.
+        if (normalized.IsCompactCommentOnly(_cancellationToken)
+            && normalized.IsMaxLineLengthExceeded(_formattingOptions, node, normalized.OpenBraceToken, _cancellationToken)
+        )
+        {
+            (BlockSyntax expanded, bool expandedChanged) =
+                normalized.ReformatInterior(_formattingOptions, _indentationWalker, _newLine, _cancellationToken, expandForWidth: true);
+
+            ChangesApplied |= expandedChanged;
+            _indentationWalker.UpdateKey(normalized, expanded);
+            normalized = expanded;
+        }
+
+        return base.VisitBlock(normalized);
+    }
+
     public override SyntaxNode? VisitParameterList(ParameterListSyntax node)
     {
         ParameterListSyntax contextNode = node;

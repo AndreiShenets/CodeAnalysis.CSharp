@@ -124,7 +124,11 @@ internal static class SyntaxTriviaExtensions
             bool newLineRequired,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken,
-            bool newLineAfterMultilineComment = true
+            bool newLineAfterMultilineComment = true,
+            bool preserveBlankLines = false,
+            uint? commentIndentCount = null,
+            bool preserveBlankLinesAfterFirstDirective = false,
+            bool preserveBlankLinesBeforeLastDirective = false
         )
         {
             SyntaxTree syntaxTree = token.SyntaxTree ?? throw new InvalidOperationException();
@@ -135,10 +139,14 @@ internal static class SyntaxTriviaExtensions
             // A plain list preserves the trivia's source positions. Combining them into a new
             // SyntaxTriviaList would reparent them, invalidating the spans used below.
             List<SyntaxTrivia> boundary = trailingTrivia.Concat(leadingTrivia).ToList();
+            int firstDirective = boundary.FindIndex(trivia => trivia.IsDirective);
+            int lastDirective = boundary.FindLastIndex(trivia => trivia.IsDirective);
             string indentation = options.GetIndentation(indentCount);
+            string commentIndentation = options.GetIndentation(commentIndentCount ?? indentCount);
             List<SyntaxTrivia> trailingResult = [];
             List<SyntaxTrivia> leadingResult = [];
             List<(SyntaxTrivia Trivia, bool Leading)> horizontalWhitespace = [];
+            List<(SyntaxTrivia Trivia, bool Leading)> whitespaceRun = [];
             bool leadingRegion = false;
             // A pending break and an already-emitted break are different: directives/disabled text
             // may include their own terminating EOL, which must not be duplicated.
@@ -159,11 +167,13 @@ internal static class SyntaxTriviaExtensions
                 if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
                 {
                     horizontalWhitespace.Add((trivia, index >= trailingTrivia.Count));
+                    whitespaceRun.Add((trivia, index >= trailingTrivia.Count));
                     continue;
                 }
 
                 if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
                 {
+                    whitespaceRun.Add((trivia, index >= trailingTrivia.Count));
                     horizontalWhitespace.Clear();
                     // Preserve an existing break unless its ending is explicitly configured.
                     boundaryLineEnding ??= options.LineEnding is null ? trivia : newLine;
@@ -179,7 +189,7 @@ internal static class SyntaxTriviaExtensions
                 if (leadingComment)
                 {
                     commentIndentationDelta =
-                        GetCommentIndentationDelta(trivia, indentation, options.IndentSize, cancellationToken);
+                        GetCommentIndentationDelta(trivia, commentIndentation, options.IndentSize, cancellationToken);
 
                 }
 
@@ -190,7 +200,7 @@ internal static class SyntaxTriviaExtensions
 
                 if (lineBreak || leadingComment || trivia.IsDirective)
                 {
-                    if (!atLineStart)
+                    if (!EmitPreservedBreaks(index) && !atLineStart)
                     {
                         separatorResult.Add(boundaryLineEnding ?? newLine);
                     }
@@ -203,9 +213,9 @@ internal static class SyntaxTriviaExtensions
                             (leading ? leadingResult : trailingResult).Add(whitespace);
                         }
                     }
-                    else if (!trivia.IsKind(SyntaxKind.DisabledTextTrivia) && indentation.Length > 0)
+                    else if (!trivia.IsKind(SyntaxKind.DisabledTextTrivia) && commentIndentation.Length > 0)
                     {
-                        triviaResult.Add(SyntaxFactory.Whitespace(indentation));
+                        triviaResult.Add(SyntaxFactory.Whitespace(commentIndentation));
                     }
                 }
                 else
@@ -219,6 +229,7 @@ internal static class SyntaxTriviaExtensions
                 }
 
                 horizontalWhitespace.Clear();
+                whitespaceRun.Clear();
                 // Adjacent comments on the same line move together, including a comment beginning
                 // on the final line of a preceding multiline comment. Trailing code comments use zero delta.
                 triviaResult.Add(
@@ -256,7 +267,7 @@ internal static class SyntaxTriviaExtensions
 
             if (newLineRequired || lineBreak)
             {
-                if (!atLineStart)
+                if (!EmitPreservedBreaks(boundary.Count) && !atLineStart)
                 {
                     finalSeparatorResult.Add(boundaryLineEnding ?? newLine);
                 }
@@ -298,6 +309,37 @@ internal static class SyntaxTriviaExtensions
                 SyntaxFactory.TriviaList(leadingResult),
                 HasTriviaChanges(leadingTrivia, leadingResult, sourceText, cancellationToken)
             );
+
+            bool EmitPreservedBreaks(int position)
+            {
+                // Directives partition an owned brace edge. Only its exterior partition is a
+                // structural gap; intervening and interior partitions retain authored grouping.
+                bool directivePartition =
+                    firstDirective >= 0
+                    && (preserveBlankLinesAfterFirstDirective || preserveBlankLinesBeforeLastDirective)
+                    && (!preserveBlankLinesAfterFirstDirective || position > firstDirective)
+                    && (!preserveBlankLinesBeforeLastDirective || position <= lastDirective);
+
+                if (!preserveBlankLines && !directivePartition)
+                {
+                    return false;
+                }
+
+                int firstBreak = whitespaceRun.FindIndex(item => item.Trivia.IsKind(SyntaxKind.EndOfLineTrivia));
+                int lastBreak = whitespaceRun.FindLastIndex(item => item.Trivia.IsKind(SyntaxKind.EndOfLineTrivia));
+                // Preserve blank-line contents and ordering, but the final prefix is owned indentation.
+                // A directive has already terminated its line, so whitespace before the first EOL
+                // in that partition belongs to a blank line rather than trailing code whitespace.
+                for (int index = atLineStart ? 0 : firstBreak; firstBreak >= 0 && index <= lastBreak; index++)
+                {
+                    (SyntaxTrivia trivia, bool leading) = whitespaceRun[index];
+                    (leading ? leadingResult : trailingResult).Add(
+                        trivia.IsKind(SyntaxKind.EndOfLineTrivia) && options.LineEnding is not null ? newLine : trivia
+                    );
+                }
+
+                return firstBreak >= 0;
+            }
         }
 
         internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(

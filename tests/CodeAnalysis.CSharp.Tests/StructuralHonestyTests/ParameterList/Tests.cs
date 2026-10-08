@@ -14,6 +14,58 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Paramet
 public class Tests
 {
     [Test]
+    public Task Fix_opaque_lambda_list_composes_with_direct_statement_start() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M() { System.Action<int> action = (
+                int value
+                ) => { System.Console.WriteLine(value); }; }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        System.Action<int> action = (
+                            int value
+                        ) => { System.Console.WriteLine(value); };
+                    }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_attributed_local_function_list_preserves_opaque_body() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M() { [System.Obsolete] void Local(
+                int value
+                ) { System.Console.WriteLine(value); } }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        [System.Obsolete] void Local(
+                            int value
+                        ) { System.Console.WriteLine(value); }
+                    }
+                }
+                """
+            );
+
+    [Test]
     public Task Diagnostic_for_independent_list_below_continued_semicolon_only_method_name() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """

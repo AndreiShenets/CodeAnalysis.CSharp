@@ -47,6 +47,23 @@ internal static class MethodDeclarationSyntaxExtensions
             bool expandForWidth = false
         )
         {
+            bool headerStartChanged = false;
+            SyntaxToken firstHeader = node.GetFirstHeaderToken();
+
+            if (node.AttributeLists.Count > 0 && firstHeader.IsLeading(cancellationToken))
+            {
+                // Declaration-leading trivia belongs to the attributes. Correct a separately
+                // placed header token without altering attribute placement or exterior gaps.
+                (SyntaxTriviaList leadingTrivia, bool leadingChanged) =
+                    firstHeader.ReformatLeadingTrivia(options, indentCount, newLine, cancellationToken);
+
+                if (leadingChanged)
+                {
+                    node = node.ReplaceToken(firstHeader, firstHeader.WithLeadingTrivia(leadingTrivia));
+                    headerStartChanged = true;
+                }
+            }
+
             List<SyntaxNodeOrToken> components = [.. node.Modifiers, node.ReturnType];
 
             if (node.ExplicitInterfaceSpecifier is not null)
@@ -75,6 +92,7 @@ internal static class MethodDeclarationSyntaxExtensions
                 );
 
             node = newNode;
+            changed |= headerStartChanged;
 
             if (node.ConstraintClauses.Count == 0)
             {

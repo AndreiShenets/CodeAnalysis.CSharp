@@ -3,6 +3,7 @@ using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace AndreiShenets.CodeAnalysis.CSharp;
@@ -14,6 +15,7 @@ internal static class StructuralHonesty
             // Do not remove, required for future
             SyntaxKind.MethodDeclaration,
             SyntaxKind.ParameterList,
+            SyntaxKind.Block,
             // TODO: Specify RefType formatting in a future slice with its own VisitRefType path.
             // SyntaxKind.RefType,
             // SyntaxKind.SimpleLambdaExpression,
@@ -102,7 +104,8 @@ internal static class StructuralHonesty
 
     internal static bool IsSupportedKind(this SyntaxKind kind) => SupportedKinds.Contains(kind);
 
-    internal static bool IsSupportedNode(this SyntaxNode node) => ((SyntaxKind)node.RawKind).IsSupportedKind();
+    internal static bool IsSupportedNode(this SyntaxNode node) =>
+        node is BlockSyntax ? node.Parent is MethodDeclarationSyntax : ((SyntaxKind)node.RawKind).IsSupportedKind();
 
     internal static bool HasSupportedAncestor(this SyntaxNode node)
     {
