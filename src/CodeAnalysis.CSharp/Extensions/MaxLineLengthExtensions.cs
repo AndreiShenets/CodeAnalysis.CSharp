@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -12,9 +13,13 @@ internal static class MaxLineLengthExtensions
         /// <summary>
         /// Measures the full physical line containing the token's start from current syntax.
         /// </summary>
-        internal bool IsMaxLineLengthExceeded(FormattingOptions options, CancellationToken cancellationToken) =>
-            MeasureLineWidth(token, backwards: true, default, options.IndentSize, cancellationToken)
-            + MeasureLineWidth(token, backwards: false, default, options.IndentSize, cancellationToken)
+        internal bool IsMaxLineLengthExceeded(
+            FormattingOptions options,
+            CancellationToken cancellationToken,
+            IReadOnlyDictionary<SyntaxToken, SyntaxToken>? completedBoundaries = null
+        ) =>
+            MeasureLineWidth(token, backwards: true, default, options.IndentSize, cancellationToken, completedBoundaries)
+            + MeasureLineWidth(token, backwards: false, default, options.IndentSize, cancellationToken, completedBoundaries)
             > options.MaxLineLength;
     }
 
@@ -28,12 +33,13 @@ internal static class MaxLineLengthExtensions
             FormattingOptions options,
             SyntaxNode contextNode,
             SyntaxToken token,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            IReadOnlyDictionary<SyntaxToken, SyntaxToken>? completedBoundaries = null
         )
         {
             if (node.Parent is not null)
             {
-                return token.IsMaxLineLengthExceeded(options, cancellationToken);
+                return token.IsMaxLineLengthExceeded(options, cancellationToken, completedBoundaries);
             }
 
             // Walk the replacement first. Only reaching its edge without a line break permits
@@ -41,8 +47,8 @@ internal static class MaxLineLengthExtensions
             SyntaxToken previous = contextNode.GetFirstToken(includeZeroWidth: true).GetPreviousToken(includeZeroWidth: true);
             SyntaxToken next = contextNode.GetLastToken(includeZeroWidth: true).GetNextToken(includeZeroWidth: true);
 
-            return MeasureLineWidth(token, backwards: true, previous, options.IndentSize, cancellationToken)
-                + MeasureLineWidth(token, backwards: false, next, options.IndentSize, cancellationToken)
+            return MeasureLineWidth(token, backwards: true, previous, options.IndentSize, cancellationToken, completedBoundaries)
+                + MeasureLineWidth(token, backwards: false, next, options.IndentSize, cancellationToken, completedBoundaries)
                 > options.MaxLineLength;
         }
     }
@@ -52,7 +58,8 @@ internal static class MaxLineLengthExtensions
         bool backwards,
         SyntaxToken exteriorToken,
         uint indentSize,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        IReadOnlyDictionary<SyntaxToken, SyntaxToken>? completedBoundaries
     )
     {
         long width = 0;
@@ -62,16 +69,23 @@ internal static class MaxLineLengthExtensions
         {
             cancellationToken.ThrowIfCancellationRequested();
 
+            // Read completed sibling trivia while following the original token links: replacement
+            // tokens may be detached, but the surrounding prefix/suffix still belongs to this line.
+            SyntaxToken current =
+                completedBoundaries is not null && completedBoundaries.TryGetValue(token, out SyntaxToken replacement)
+                    ? replacement
+                    : token;
+
             // Split at the target token's start: its leading trivia belongs to the backward
             // scan, while its text and trailing trivia belong to the forward scan.
             bool lineEnded =
                 backwards
-                    ? (!first && AddTriviaWidth(token.TrailingTrivia, true, indentSize, ref width, cancellationToken))
-                        || (!first && AddTextWidth(token.Text, true, indentSize, ref width, cancellationToken))
-                        || AddTriviaWidth(token.LeadingTrivia, true, indentSize, ref width, cancellationToken)
-                    : (!first && AddTriviaWidth(token.LeadingTrivia, false, indentSize, ref width, cancellationToken))
-                        || AddTextWidth(token.Text, false, indentSize, ref width, cancellationToken)
-                        || AddTriviaWidth(token.TrailingTrivia, false, indentSize, ref width, cancellationToken);
+                    ? (!first && AddTriviaWidth(current.TrailingTrivia, true, indentSize, ref width, cancellationToken))
+                        || (!first && AddTextWidth(current.Text, true, indentSize, ref width, cancellationToken))
+                        || AddTriviaWidth(current.LeadingTrivia, true, indentSize, ref width, cancellationToken)
+                    : (!first && AddTriviaWidth(current.LeadingTrivia, false, indentSize, ref width, cancellationToken))
+                        || AddTextWidth(current.Text, false, indentSize, ref width, cancellationToken)
+                        || AddTriviaWidth(current.TrailingTrivia, false, indentSize, ref width, cancellationToken);
 
             if (lineEnded)
             {

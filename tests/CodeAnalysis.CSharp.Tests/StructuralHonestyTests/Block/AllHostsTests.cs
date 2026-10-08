@@ -14,6 +14,225 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Block;
 public class AllHostsTests
 {
     [Test]
+    public async Task Fix_independent_later_block_preserves_unvisited_sibling()
+    {
+        FieldDeclarationSyntax field =
+            CSharpSyntaxTree.ParseFirst<FieldDeclarationSyntax>(
+                """
+                class C
+                {
+                    System.Action A = () => { /* a */ }, B = () => { /* b */ };
+                }
+                """
+            );
+
+        BlockSyntax block = field.DescendantNodes().OfType<BlockSyntax>().Last();
+        AnalyzerConfigOptions options = Substitute.For<AnalyzerConfigOptions>();
+        options.TryGetValue("max_line_length", out Arg.Any<string?>()).Returns(
+            call =>
+            {
+                call[1] = "40";
+                return true;
+            }
+        );
+
+        await Assert.That(block.Analyze(options, CancellationToken.None)).IsTrue();
+        SyntaxNode root = block.SyntaxTree.GetRoot();
+        SyntaxNode result = root.ReplaceNode(block, block.Fix(options, CancellationToken.None)!);
+
+        await Assert.That(result.ToFullString()).IsEqualTo(
+            """
+            class C
+            {
+                System.Action A = () => { /* a */ }, B = () => { /* b */
+                };
+            }
+            """
+        );
+    }
+
+    [Test]
+    public Task Fix_later_field_block_measures_completed_method_body_break() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(45)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M() { /* a */ }↑ System.Action B = () => ↓{ /* b */ }↑;
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    { /* a */
+                    } System.Action B = () => { /* b */ };
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_else_comment_block_measures_completed_if_block_break() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(35)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M()
+                    {
+                        if (true) { /* a */ } else { /* b */ }
+                    }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        if (true) { /* a */
+                        } else { /* b */ }
+                    }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_later_member_block_measures_completed_exterior_prefix_break() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(55)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    System.Action A = () => ↓{ /* a */ }↑; System.Action B = () => ↓{ /* b */ }↑;
+                }
+                """,
+                """
+                class C
+                {
+                    System.Action A = () => { /* a */
+                    }; System.Action B = () => { /* b */ };
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_fitting_later_field_block_after_sibling_break() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    System.Action A = () => { /* a */
+                    }, B = () => { /* b */ };
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_fitting_else_block_after_if_block_break() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(35)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        if (true) { /* a */
+                        } else { /* b */ }
+                    }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_later_field_lambda_block_measures_completed_sibling_break() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    System.Action A = () => ↓{ /* a */ }↑, B = () => ↓{ /* b */ }↑;
+                }
+                """,
+                """
+                class C
+                {
+                    System.Action A = () => { /* a */
+                    }, B = () => { /* b */ };
+                }
+                """
+            );
+
+    [Test]
+    public async Task Fix_independent_nested_comment_block_preserves_both_exterior_boundaries()
+    {
+        BlockSyntax block =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    void M() {  { /* 12345678901234567890 */ }   System.Console.WriteLine(1); }
+                }
+                """
+            ).Body!.Statements.OfType<BlockSyntax>().Single();
+
+        AnalyzerConfigOptions options = Substitute.For<AnalyzerConfigOptions>();
+        options.TryGetValue("max_line_length", out Arg.Any<string?>()).Returns(
+            call =>
+            {
+                call[1] = "30";
+                return true;
+            }
+        );
+
+        SyntaxNode root = block.SyntaxTree.GetRoot();
+        SyntaxNode result = root.ReplaceNode(block, block.Fix(options, CancellationToken.None)!);
+
+        await Assert.That(result.ToFullString()).IsEqualTo(
+            """
+            class C
+            {
+                void M() {  { /* 12345678901234567890 */
+                    }   System.Console.WriteLine(1); }
+            }
+            """
+        );
+
+        await T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M() {  { /* 12345678901234567890 */ }   System.Console.WriteLine(1); }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        { /* 12345678901234567890 */
+                        }
+                        System.Console.WriteLine(1);
+                    }
+                }
+                """
+            );
+    }
+
+    [Test]
     public async Task Fix_independent_lambda_comment_block_uses_post_method_placement_baseline()
     {
         BlockSyntax block =
