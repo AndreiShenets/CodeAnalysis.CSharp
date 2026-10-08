@@ -14,6 +14,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private readonly FormattingOptions _formattingOptions;
     private readonly CancellationToken _cancellationToken;
     private readonly StructuralHonestyIndentationWalker _indentationWalker;
+    private MethodDeclarationSyntax? _methodContext;
 
     internal bool DoAnalysisOnly { get; set; }
     internal bool ChangesApplied { get; set; }
@@ -53,7 +54,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     public override SyntaxNode? VisitBlock(BlockSyntax node)
     {
-        if (node.Parent is not MethodDeclarationSyntax)
+        if (node.Parent is not MethodDeclarationSyntax method)
         {
             return base.VisitBlock(node);
         }
@@ -64,18 +65,38 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         ChangesApplied |= changed;
         _indentationWalker.UpdateKey(node, normalized);
 
-        // Method placement has settled before traversal reaches its body. The sole internal
-        // width step keeps opener-attached comments intact, even if their line cannot fit.
-        if (normalized.IsCompactCommentOnly(_cancellationToken)
-            && normalized.IsMaxLineLengthExceeded(_formattingOptions, node, normalized.OpenBraceToken, _cancellationToken)
-        )
+        if (normalized.IsCompactCommentOnly(_cancellationToken))
         {
-            (BlockSyntax expanded, bool expandedChanged) =
-                normalized.ReformatInterior(_formattingOptions, _indentationWalker, _newLine, _cancellationToken, expandForWidth: true);
+            MethodDeclarationSyntax contextNode = _methodContext ?? method;
 
-            ChangesApplied |= expandedChanged;
-            _indentationWalker.UpdateKey(normalized, expanded);
-            normalized = expanded;
+            if (_methodContext is null)
+            {
+                // An independent block visit observes the same settled host as parent traversal,
+                // but host-only changes must neither diagnose nor rewrite the block.
+                bool changesApplied = ChangesApplied;
+                method = ReformatMethod(method, contextNode);
+                ChangesApplied = changesApplied;
+            }
+
+            // Measure the current header/body together, borrowing only the original method's
+            // exterior. Detached methods otherwise lose following-member suffixes.
+            MethodDeclarationSyntax widthNode = method.WithBody(normalized.WithLeadingTrivia(method.Body!.GetLeadingTrivia()));
+
+            if (widthNode.IsMaxLineLengthExceeded(
+                    _formattingOptions,
+                    contextNode,
+                    widthNode.Body!.OpenBraceToken,
+                    _cancellationToken
+                )
+            )
+            {
+                (BlockSyntax expanded, bool expandedChanged) =
+                    normalized.ReformatInterior(_formattingOptions, _indentationWalker, _newLine, _cancellationToken, expandForWidth: true);
+
+                ChangesApplied |= expandedChanged;
+                _indentationWalker.UpdateKey(normalized, expanded);
+                normalized = expanded;
+            }
         }
 
         return base.VisitBlock(normalized);
@@ -132,7 +153,23 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         // Retain this visit's ancestor/sibling context when With* operations detach the method.
         MethodDeclarationSyntax contextNode = node;
+        node = ReformatMethod(node, contextNode);
 
+        MethodDeclarationSyntax? previousContext = _methodContext;
+        _methodContext = contextNode;
+
+        try
+        {
+            return base.VisitMethodDeclaration(node);
+        }
+        finally
+        {
+            _methodContext = previousContext;
+        }
+    }
+
+    private MethodDeclarationSyntax ReformatMethod(MethodDeclarationSyntax node, MethodDeclarationSyntax contextNode)
+    {
         (SyntaxTriviaList leadingTrivia, bool leadingTriviaChanged) =
             node.ReformatLeadingTrivia(
                 _formattingOptions,
@@ -153,9 +190,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         node = ReformatMethodStructure(node, contextNode);
         node = ReformatMethodParameters(node, expandForWidth: false);
         node = ReformatMethodStructure(node, contextNode);
-        node = ReformatMethodWidth(node, contextNode);
-
-        return base.VisitMethodDeclaration(node);
+        return ReformatMethodWidth(node, contextNode);
     }
 
     private MethodDeclarationSyntax ReformatMethodStructure(

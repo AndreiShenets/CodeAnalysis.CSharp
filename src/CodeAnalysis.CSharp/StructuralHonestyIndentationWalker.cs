@@ -91,10 +91,22 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
+    /// Returns the shared statement and standalone-comment level inside a method body.
+    /// </summary>
+    internal uint GetBlockInteriorIndentCount(BlockSyntax body)
+    {
+        // The closing boundary exists even in comment-only bodies. Resolve its interior relation
+        // without caching that level as the brace's own indentation.
+        (SyntaxNodeOrToken source, uint offset) = GetIndentationRelation(body.CloseBraceToken, blockInterior: true);
+
+        return GetIndentCount(source) + offset;
+    }
+
+    /// <summary>
     /// Identifies the node or token whose expected level supplies this part's baseline and the
     /// whole-level offset to add. A default source denotes the root's zero baseline.
     /// </summary>
-    private (SyntaxNodeOrToken Source, uint Offset) GetIndentationRelation(SyntaxNodeOrToken part)
+    private (SyntaxNodeOrToken Source, uint Offset) GetIndentationRelation(SyntaxNodeOrToken part, bool blockInterior = false)
     {
         SyntaxNode? parent = part.Parent;
 
@@ -116,7 +128,8 @@ internal sealed class StructuralHonestyIndentationWalker
             // Direct statement starts have a structural level even before the block moves them.
             // In particular a nested block is a statement here, not a host's body at offset zero.
             // A cached replacement body is parentless but retains this relationship.
-            (_, BlockSyntax { Parent: MethodDeclarationSyntax or null }) when part.IsNode && part.AsNode() is StatementSyntax
+            (_, BlockSyntax { Parent: MethodDeclarationSyntax or null })
+                when blockInterior || (part.IsNode && part.AsNode() is StatementSyntax)
                 => (parent, 1),
 
             (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList, _) when !isFirstCodeOnLine

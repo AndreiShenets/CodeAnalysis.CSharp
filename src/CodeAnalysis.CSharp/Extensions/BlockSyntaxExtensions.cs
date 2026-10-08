@@ -59,7 +59,7 @@ internal static class BlockSyntaxExtensions
                         newLine,
                         cancellationToken,
                         preserveBlankLines: preceding != body.OpenBraceToken && following != body.CloseBraceToken,
-                        commentIndentCount: indentationWalker.GetIndentCount(body) + 1,
+                        commentIndentCount: indentationWalker.GetBlockInteriorIndentCount(body),
                         preserveBlankLinesAfterFirstDirective: preceding == body.OpenBraceToken,
                         preserveBlankLinesBeforeLastDirective: following == body.CloseBraceToken
                     );
