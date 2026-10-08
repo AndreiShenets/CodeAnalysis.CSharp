@@ -7,7 +7,7 @@ Use the [specs](../specs/structural-honesty/index.md) to determine behavior and 
 - Group syntax-formatting extensions by Roslyn syntax kind. Compose host and child formatting through these kind-specific operations; keep cross-cutting operations in shared helpers.
 - Compose the rewriter from these operations. It owns traversal, context, result application, indentation-cache updates, and change tracking; extensions own detailed syntax transformations.
 - A kind-specific `Visit*` method operates on the supplied node's direct children and tokens. Treat children without an implemented formatter as opaque: place their owned exterior boundaries while preserving their interiors. Format child kinds through their own `Visit*` methods rather than dispatching on child subtypes inside the host visit.
-- Any exception to direct-child observation or child-specific traversal requires an explicit, agreed justification in the owning contract. The method/arrow cooperation specified in the method and arrow contracts is such an exception: required body placement and expression normalization must settle before the next method-width decision. This does not enable other child kinds.
+- Contextual cooperation follows the owning contracts: [methods](../specs/structural-honesty/syntax/method-declaration.md) and [constructors](../specs/structural-honesty/syntax/constructor-declaration.md) settle required child placement, joining, and normalization before the next width decision. Each kind retains its direct-boundary ownership; further observation or traversal exceptions require explicit agreement.
 
 ## Ownership and results
 
@@ -21,4 +21,5 @@ Use the [specs](../specs/structural-honesty/index.md) to determine behavior and 
 - Resolve code indentation for both nodes and tokens through `StructuralHonestyIndentationWalker`, using structural levels rather than authored whitespace widths.
 - Keep indentation source-and-offset relationships in the walker's existing switch. Helpers may identify source nodes or tokens; resolve their levels through the same walker. During review, trace each baseline to its structural source to catch parallel indentation calculations.
 - Use shared trivia normalization and apply its changed result independently of expansion triggers. Correct common trivia rules in the shared helper rather than adding kind-specific checks.
+- Use one shared whitespace-only boundary-joining operation with caller-selected eligibility and separator. Apply eligible joins before layout calculations and reapply after required moves; resolve changed child baselines before measuring again.
 - Avoid `ToString()` / `ToFullString()` for formatting decisions and change detection. Prefer syntax kinds, tokens, trivia, spans, source-line information, and explicit change tracking. When exact text is necessary, inspect the smallest relevant region and explain why. Trivia-insensitive equivalence cannot establish unchanged formatting.

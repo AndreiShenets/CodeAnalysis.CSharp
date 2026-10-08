@@ -79,7 +79,7 @@ The association between a comment and the token or block entry it accompanies du
 ### Declarations and bodies
 
 **Declaration header**:
-The part of a member declaration from its first modifier or return type through the last token before its body, such as the closing parenthesis of the parameter list or the last `where` constraint. Attribute lists are not part of the header, whether inline or on preceding lines, so the header beginning need not be line-leading code.
+The part of a member declaration from its first non-attribute component (a modifier, return type, or constructor name) through the last token before its body or bodyless terminator, such as the parameter-list closer, last `where` constraint, or constructor initializer. Attribute lists are not part of the header, whether inline or on preceding lines, so the header beginning need not be line-leading code.
 _Avoid_: Signature (when the body boundary matters), method head
 
 **Constraint section**:

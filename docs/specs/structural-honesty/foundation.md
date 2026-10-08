@@ -9,12 +9,13 @@ This spec defines the shared mechanics that apply to all supported structural-ho
 - The formatter is exposed as one analyzer and one code fix provider under `ASCA0001`.
 - Analyzer and fixer share one normalization core and must not diverge.
 - Once a trigger is met, a supported construct takes its canonical shape by correcting indentation and adding required line breaks. Preserve previously separated code parts except where an owning syntax spec explicitly requires moving a part onto another code line.
-- Preserve authored code-line boundaries and horizontal whitespace between parts remaining on the same line. Do not normalize inline space counts. The [arrow-clause contract](syntax/arrow-expression-clause.md#canonical-shape) defines the exception for joining a separated expression to a leading arrow across a whitespace-only boundary.
+- Preserve authored code-line boundaries and horizontal whitespace between parts remaining on the same line. Do not normalize inline space counts. [Whitespace-only boundary joining](#whitespace-only-boundary-joining) defines the exceptions selected by owning syntax contracts.
 
 ## Processing Model
 
 - Formatting rules apply to code structure: each construct is evaluated within its own structural scope, including nested constructs. Counts of structural elements are not counts of matching characters in source text.
 - Processing starts from the root or parent construct first and then flows into child constructs.
+- Apply opted-in whitespace-only boundary joins before header classification, multiline triggers, or width calculations. Reapply those joins after required child moves, and resolve any changed child baseline before making further layout decisions.
 - Each construct decides whether its own trigger is met before child-specific fallback rules are applied.
 - Child constructs may force parent multiline normalization when the parent family explicitly depends on multiline children.
 
@@ -46,10 +47,11 @@ Line-length limits apply to the entire relevant source line, including leading w
 
 For a supported construct:
 
-1. Apply the construct's normal canonical multiline shape.
-2. Apply already-triggered child formatting rules.
-3. Apply accepted fallback mechanics, such as generic `<...>` splitting, last.
-4. If the line is still too long after all accepted mechanics, keep the code as-is.
+1. Apply opted-in [whitespace-only boundary joins](#whitespace-only-boundary-joining), then classify the resulting shape.
+2. Apply the construct's normal canonical multiline shape.
+3. Apply already-triggered child formatting rules. Reconcile required joins, baselines, and parent placement after child moves before further decisions.
+4. Apply accepted fallback mechanics, such as generic `<...>` splitting, last.
+5. If the line is still too long after all accepted mechanics, keep the code as-is.
 
 ### Right-to-left width processing
 
@@ -63,7 +65,7 @@ For every supported construct, when a line exceeds the configured limit, apply p
 
 This order governs width-reduction choices within a construct's structural scope. Parent-first traversal and required child normalization still follow the processing model above.
 
-For example, [method declarations](syntax/method-declaration.md#triggers-and-right-to-left-width-processing) apply the common rule to body placement, constraint-section expansion, parameter chopping, method-name placement, and finally return-type placement.
+For example, [method declarations](syntax/method-declaration.md#triggers-and-right-to-left-width-processing) apply the common rule to body placement, constraint-section expansion, parameter chopping, method-name placement, and finally return-type placement. [Constructor declarations](syntax/constructor-declaration.md) apply it to body placement, initializer placement, initializer-argument chopping, constructor-parameter chopping, and finally name placement, reconciling required body placement after each step.
 
 ## Block Model
 
@@ -80,14 +82,30 @@ Structural honesty treats separate `(...)`, `[...]`, and `{...}` regions as bloc
 - Resolve code indentation baselines from structural and attachment relationships as whole indentation levels, then render those levels using `indent_style` and `indent_size`. Parent formatting establishes the expected indentation before child formatting applies its relative offsets. Correct indentation at each construct's owned boundaries; children use the resolved parent level rather than measuring authored whitespace.
 - Ordinary continuation parts at the same structural level use one shared continuation indentation. Successive line breaks do not accumulate indentation.
 - Extra indentation comes from nested structure or an explicit section rule. A method's own-line `where` section is one level below its method-name component; it does not change the body baseline.
-- A method's block-body start aligns with the first header token. Expression-body indentation follows the [arrow-clause contract](syntax/arrow-expression-clause.md#accepted-layouts-and-triggers). Attributes are excluded from that baseline.
-- Preserve authored code-line boundaries, even when the code would fit inline. Remove intervening blank or whitespace-only lines within headers and at structural body boundaries, but retain a break between previously separated code parts. The owning kind must enumerate its boundaries.
+- A method's or constructor's block-body start aligns with the first header token. Expression-body indentation follows the [arrow-clause contract](syntax/arrow-expression-clause.md#accepted-layouts-and-triggers). Attributes are excluded from that baseline.
+- Preserve authored code-line boundaries, even when the code would fit inline, except at opted-in [joining boundaries](#whitespace-only-boundary-joining). Remove intervening blank or whitespace-only lines within headers and at structural body boundaries, but retain a break between previously separated code parts at other boundaries. The owning kind must enumerate its boundaries.
 - Preserve the exact number of authored blank lines between statements. Spacing between declarations belongs to their containing construct, not to either declaration.
 - These are general defaults, applied only at boundaries owned by a supported kind. They do not authorize normalization inside unsupported/delegated children.
 - Preserve horizontal whitespace between parts remaining on the same physical line, including tabs, attachment boundaries, punctuation, and comment prefixes. Missing or excess inline spaces are not formatting violations. When a boundary requires a new line, replace its horizontal whitespace with the required line break and indentation rather than retaining trailing whitespace.
 - Preserve same-line trailing-comment spacing, including after an opening delimiter. Comment ownership and required standalone placement still apply; they do not impose a count of inline spaces.
-- Comments and directives are not whitespace. Preserve comment text and order while correcting owned indentation and structural gaps, applying [standalone comment indentation](#standalone-comment-indentation) where required. Preserve directive formatting exactly as specified below. Do not join separated code except at the whitespace-only leading-arrow boundary defined by the [arrow-clause contract](syntax/arrow-expression-clause.md#canonical-shape). Never join across a comment/directive barrier.
+- Comments and directives are not whitespace. Preserve comment text and order while correcting owned indentation and structural gaps, applying [standalone comment indentation](#standalone-comment-indentation) where required. Preserve directive formatting exactly as specified below. Join separated code only at opted-in whitespace-only boundaries. Never join across protective trivia.
 - Blank lines inside comment/literal contents or disabled text are not removable structural gaps. Preserved inter-statement gaps retain their count; this rule does not introduce a cleanup pass for their whitespace contents.
+
+### Whitespace-only boundary joining
+
+Each owning syntax contract explicitly selects the boundaries that join. At a selected boundary containing a line break, replace the entire separating trivia with the specified spacing only when it consists exclusively of whitespace and line endings. Join across any number of blank or whitespace-only lines. Any comment, directive, disabled text, or other trivia prevents joining. Preserve all horizontal whitespace at boundaries already inline.
+
+| Selected boundary | Spacing when joined | Owning contract |
+| --- | --- | --- |
+| Leading `=>` / expression | One space | [Arrow clause](syntax/arrow-expression-clause.md#canonical-shape) in methods and constructors |
+| Leading initializer `:` / `base` or `this` | One space | [Constructor declaration and initializer](syntax/constructor-declaration.md) |
+| Method name, or its type-parameter child, / parameter `(` | No space | [Method declaration](syntax/method-declaration.md#header) |
+| Constructor name / parameter `(` | No space | [Constructor declaration](syntax/constructor-declaration.md) |
+| Initializer `base` or `this` / argument `(` | No space | [Constructor declaration and initializer](syntax/constructor-declaration.md) |
+
+Trailing `=>` and trailing initializer `:` do not join a separated operand. The method-name / type-parameter `<` boundary is unchanged. Semicolon-only methods retain their existing method-owned exclusion; they and other parameter-list hosts do not acquire opener joining from the shared list contract.
+
+Joining precedes header, multiline, and width calculations and can remove a multiline trigger. Reapply selected joins after required child moves before further decisions. When an opener becomes attached, recalculate the child's structural baseline from that attachment. Joining changes only the selected boundary; do not shift descendant lines as a unit.
 
 ### Multiline classification
 
@@ -104,7 +122,7 @@ The multiline invocation therefore follows the multiline block rules, including 
 
 ## Leading-Part Model
 
-Some tokens behave as leading parts of the expression they introduce rather than becoming their own independent anchor.
+Some tokens behave as leading parts of the construct they introduce rather than becoming their own independent anchor.
 
 Included leading parts:
 
@@ -115,12 +133,13 @@ Included leading parts:
 - `new`
 - `=` when it leads a declaration or assignment value on the next line
 - `=>` when it leads an expression body on the next line
+- `:` when it leads a constructor initializer on the next line
 - spread `..`
 - `ref`, `in`, `out`
 - `ref readonly`
 - prefix unary operators
 
-Leading parts stay structurally attached to the operand they lead without introducing an additional host. Preserve an authored break between them unless the owning syntax spec requires joining, as at a whitespace-only [leading-arrow boundary](syntax/arrow-expression-clause.md#canonical-shape). The owning syntax spec defines the indentation of an operand that remains separately placed.
+Leading parts stay structurally attached to the operand they lead without introducing an additional host. Preserve an authored break between them unless the owning syntax spec selects [whitespace-only joining](#whitespace-only-boundary-joining). The owning syntax spec defines the indentation of an operand that remains separately placed: a protected expression below a leading arrow adds one level below the arrow, while a protected constructor-initializer keyword stays at the initializer continuation level.
 
 In particular, multiline formatting does not introduce a line break after `await`, `return`, or `yield return`. They participate in the beginning of the following layout block rather than adding a separate nesting level.
 
@@ -141,7 +160,7 @@ Shared comment placement rules:
 - a standalone comment after the last entry attaches to the closing token
 - that closing-token comment is placed on its own line immediately before the closing delimiter
 
-A method-body block explicitly keeps standalone comments inside its braces at statement indentation, including a comment before `}`. This overrides the generic closing-token indentation rule for that body kind. See [block bodies](syntax/block.md).
+A method- or constructor-body block explicitly keeps standalone comments inside its braces at statement indentation, including a comment before `}`. This overrides the generic closing-token indentation rule for those body contexts. See [block bodies](syntax/block.md).
 
 ### Standalone comment indentation
 

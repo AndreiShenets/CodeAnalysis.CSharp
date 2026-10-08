@@ -1,5 +1,6 @@
 ---
 status: accepted
+partially-superseded-by: 0003-explicit-boundary-joining-before-layout.md
 ---
 
 # Structural layout without inline-spacing normalization

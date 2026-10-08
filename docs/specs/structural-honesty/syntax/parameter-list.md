@@ -8,7 +8,7 @@ This includes methods (including semicolon-only declarations), constructors, des
 
 | Component / boundary | Ownership |
 | --- | --- |
-| Placement of `(` relative to preceding code | Parent-owned; the list preserves that placement |
+| Placement of `(` relative to preceding code | Parent-owned, including any parent-required joining; the list uses the resulting placement |
 | After `(` and before the first parameter | List-owned breaks and comment placement; inline spacing preserved |
 | Each parameter | List-owned start placement; parameter interiors delegated |
 | Parameter / comma and comma / next parameter | List-owned indentation, breaks, and boundary trivia; inline spacing and authored comma separation preserved |
@@ -23,7 +23,9 @@ Use [layout block, multiline block, block entry, continuation line, closing deli
 
 The indentation baseline is the **expected structural indentation level of `(`**, established by parent formatting before list normalization. Use the resolved parent level and the continuation offset required by the opener's placement. Do not measure authored leading whitespace or the horizontal column occupied by `(`. Render the baseline and list-relative offsets using the configured indentation rules.
 
-An attached opener shares its preceding component's indentation baseline. In a method header, this is the method-name component or its type-parameter list. Use that component's start level, not the line of a closing token inside its delegated interior. An authored detached opener uses the header-continuation level, one level below the declaration baseline. Successive header breaks do not add further levels.
+An attached opener shares its preceding component's indentation baseline. In a method header, this is the method-name component or its type-parameter list; in a constructor header, it is the constructor name. Use that component's start level, not the line of a closing token inside its delegated interior. A detached opener retained in either header uses the header-continuation level, one level below the declaration baseline. This includes protective trivia and authored detachment in semicolon-only methods outside method-owned formatting. Successive header breaks do not add further levels.
+
+The [method](method-declaration.md#header) and [constructor](constructor-declaration.md) contracts join a separated opener across a whitespace-only boundary before header, multiline, or width decisions, and reapply joining after required child moves. Any comment, directive, disabled text, or other non-whitespace trivia preserves detachment. Already-inline whitespace remains unchanged. These are parent-owned rules: the list does not introduce opener joining in other hosts or in semicolon-only methods excluded from method-owned formatting.
 
 Parent-owned indentation corrections belong to the parent formatter. The list applies only its relative offsets: parameters use the opener's resolved level plus one, and `)` uses the opener's resolved level. Independent list analysis must resolve the same expected structural context as parent-requested formatting.
 
@@ -56,7 +58,7 @@ Parameter interiors remain unchanged, including spacing between a parameter's ty
 
 ### Expanded shape
 
-- Preserve the parent's placement of `(`.
+- Use the parent's placement of `(` after any required joining.
 - Start each parameter on a separate line, one indentation level beyond the baseline.
 - Place `)` on its own line at the opener's expected structural baseline, including any required header-continuation level.
 - Sibling parameters align without accumulating indentation. A parameter's descendant lines are not shifted as a unit.
@@ -92,7 +94,7 @@ Comments are not independent expansion triggers. Their physical line breaks and 
 
 A parent can request parameter-list reformatting when its width processing reaches the list. Parent-requested and independently initiated formatting use the same internal normalization contract; the parent does not supply an alternative parameter layout.
 
-The parent's structural placement of `(` determines the baseline. Recalculate list indentation if that placement changes its structural level. For [methods](method-declaration.md#triggers-and-right-to-left-width-processing), parameter chopping occurs after body and constraint-section width steps and before method-name or return-type movement. An authored detached opening parenthesis remains detached.
+The parent's structural placement of `(` determines the baseline. Recalculate list indentation if joining or another parent move changes its structural level. For [methods](method-declaration.md#triggers-and-right-to-left-width-processing), parameter chopping occurs after body and constraint-section width steps and before method-name or return-type movement. For [constructors](constructor-declaration.md), it follows body placement, initializer placement, and initializer-argument chopping, and precedes constructor-name movement. A detached opener remains detached only where the parent preserves it, including protective trivia in method and constructor headers. Other hosts retain their existing opener-placement rules.
 
 Recheck affected lines after each permitted transformation. Preserve unavoidable overlength when a parameter interior or other unbreakable content still exceeds the limit. An already-normalized list must not produce another ineffective change or diagnostic.
 
@@ -120,7 +122,7 @@ Applies full global matrix: Yes. Always require canonical/no-diagnostic, diagnos
 
 - Every owned boundary: authored breaks, zero/one/multiple blank lines, and whitespace-only lines corrected without joining code. Cover inline spacing only incidentally as required by the [shared boundary contract](../test-contract.md#boundary-coverage); indentation and whitespace affecting width still require coverage.
 - The same internal rules across all hosts, including independently formatted lists under parents whose own layout is unsupported.
-- Opening parenthesis attached to preceding code, on a continuation containing other header tokens, and first on its own line; parameter and closing-parenthesis indentation follows its resolved structural level. Cover parent indentation correction before list normalization and the same relative levels rendered with configured spaces or tabs.
+- Opening parenthesis attached to preceding code, on a continuation containing other header tokens, and first on its own line; parameter and closing-parenthesis indentation follows its resolved structural level. Cover parent indentation correction and required joining before list normalization, protected detachment in method and constructor headers, unchanged detachment in other hosts, and the same relative levels rendered with configured spaces or tabs.
 - Zero, one, and multiple parameters; short single-line and authored multiline lists; partial chopping normalized to one parameter per line; no count-only expansion.
 - Empty-list single-line spacing and authored multiline forms preserved; structural gaps removed without joining parentheses; comment-containing and directive-containing parameterless lists preserved appropriately.
 - No inter-parameter grouping blank lines; structural gaps around comments removed, with standalone comments shifted by the shared indentation rule.
@@ -295,7 +297,7 @@ class C
 }
 ```
 
-### Detached opening parenthesis
+### Parent joins an unprotected opening parenthesis
 
 Before:
 
@@ -316,7 +318,36 @@ After:
 ```csharp
 class C
 {
-    void M
+    void M(
+        int first,
+        int second
+    )
+    { }
+}
+```
+
+### Protected detached opening parenthesis retains its baseline
+
+Before:
+
+```csharp
+class C
+{
+    void M // parameters
+(
+    int first,
+    int second
+    )
+    { }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M // parameters
         (
             int first,
             int second
