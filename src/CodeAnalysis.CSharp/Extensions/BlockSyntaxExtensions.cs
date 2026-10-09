@@ -25,6 +25,8 @@ internal static class BlockSyntaxExtensions
         /// </example>
         internal bool IsCompactCommentOnly(CancellationToken cancellationToken) =>
             body.Statements.Count == 0
+            // Any intervening line break, including inside comment trivia, puts } on a later source line.
+            // This rejects multiline interiors before the comment-presence check below.
             && body.OpenBraceToken.Span.ConnectsOnTheSameLineWith(body.CloseBraceToken.Span, body.SyntaxTree, cancellationToken)
             // Look for a comment inside the braces, whether owned by { as trailing trivia or } as leading trivia.
             // Before adding an interior comment (false):
@@ -110,6 +112,22 @@ internal static class BlockSyntaxExtensions
                 ? (body, false)
                 : (body.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
 
+            // Collects both sides of one block-owned boundary using the walker's code/comment indentation.
+            // required forces a break; otherwise existing breaks and comment-placement rules still apply.
+            // Brace-edge gaps are removed, while inter-statement grouping and directive partitions are preserved.
+            // Merges into captured replacements so editing one side of a token retains earlier edits to its other side.
+            // With required = true and four-space indentation, for the { / return boundary only:
+            // Before:
+            // class C
+            // {
+            //     void M() { return; }
+            // }
+            // After applying the collected replacements (closing-brace placement is a separate boundary):
+            // class C
+            // {
+            //     void M() {
+            //         return; }
+            // }
             void NormalizeBoundary(SyntaxToken preceding, SyntaxToken following, bool required)
             {
                 (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =

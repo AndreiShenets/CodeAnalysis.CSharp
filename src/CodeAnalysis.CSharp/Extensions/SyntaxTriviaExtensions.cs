@@ -398,6 +398,15 @@ internal static class SyntaxTriviaExtensions
                 HasTriviaChanges(leadingTrivia, leadingResult, sourceText, cancellationToken)
             );
 
+            // Appends the captured whitespace run through its last EOL when grouping must be preserved.
+            // position is the next trivia's boundary index (or boundary.Count before the following token);
+            // it selects whether the run is inside a protected directive partition.
+            // Keeps each emitted trivia's trailing/leading ownership, applying configured EOLs only.
+            // Leaves the final indentation prefix to the caller and does not clear the buffered run.
+            // Input/result examples, with escapes identifying exact whitespace:
+            // preserveBlankLines = true, atLineStart = false, run = "  \n\n    ": emits "\n\n", returns true.
+            // Same run with preservation disabled outside protected directive partitions: emits nothing, returns false.
+            // A run containing only spaces emits nothing and returns false even when preservation is enabled.
             bool EmitPreservedBreaks(int position)
             {
                 // Directives partition an owned brace edge. Only its exterior partition is a

@@ -207,6 +207,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         return (widthNode, exterior, (BlockSyntax)GetPart(path.Count));
 
+        // Resolves a node in the current width-observation snapshot using the captured child-index path.
+        // Re-resolving after Apply avoids stale nodes; replacements must preserve the path's child ordering.
+        // Input/result: depth 0 returns widthNode; path.Count returns the observed block in that snapshot.
         SyntaxNode GetPart(int depth)
         {
             SyntaxNode part = widthNode;
@@ -218,6 +221,10 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             return part;
         }
 
+        // Replaces a node in the captured widthNode snapshot and transfers cached indentation for both
+        // the replaced subtree and the new snapshot root. The snapshot is used only for width observation.
+        // Input/result: replacing the target block makes GetPart(path.Count) resolve its updated version;
+        // supplying the same node instance leaves both widthNode and the indentation cache unchanged.
         void Apply(SyntaxNode original, SyntaxNode replacement)
         {
             if (ReferenceEquals(original, replacement))
