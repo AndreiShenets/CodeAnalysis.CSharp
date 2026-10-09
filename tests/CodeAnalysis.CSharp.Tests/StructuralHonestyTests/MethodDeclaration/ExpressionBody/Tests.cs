@@ -3990,7 +3990,12 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "class C\n{\n    ↓int M<T, U, V>() where T : class where U : class where V : class => 0;↑\n}",
+                """
+                class C
+                {
+                    ↓int M<T, U, V>() where T : class where U : class where V : class => 0;↑
+                }
+                """,
                 "class C\n{\n    int M<T, U, V>()\r        where T : class\r        where U : class\r        where V : class\r        => 0;\n}"
             );
 
@@ -4402,7 +4407,15 @@ public class Tests
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "class C\n{\n    ↓int M()\r\n        => // arrow\r\n        0 // value\r\n        ;↑\n}",
-                "class C\n{\n    int M()\n        => // arrow\n            0 // value\n    ;\n}"
+                """
+                class C
+                {
+                    int M()
+                        => // arrow
+                            0 // value
+                    ;
+                }
+                """
             );
 
     [Test]

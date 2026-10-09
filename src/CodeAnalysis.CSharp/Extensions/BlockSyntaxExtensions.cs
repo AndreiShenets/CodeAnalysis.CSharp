@@ -27,6 +27,8 @@ internal static class BlockSyntaxExtensions
             StatementSyntax? boundaryStatement = null
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(body);
+
             bool expanded =
                 expandForWidth
                 || body.Statements.Count > 0
@@ -44,7 +46,7 @@ internal static class BlockSyntaxExtensions
                 SyntaxToken following = next?.GetFirstToken() ?? body.CloseBraceToken;
                 uint followingIndent =
                     next is null
-                        ? indentationWalker.GetIndentCount(body.CloseBraceToken)
+                        ? indentCount
                         : indentationWalker.GetIndentCount(next);
 
                 NormalizeBoundary(preceding, boundaryStatement.GetFirstToken(), indentationWalker.GetIndentCount(boundaryStatement), true);
@@ -59,7 +61,7 @@ internal static class BlockSyntaxExtensions
                     previous = statement.GetLastToken();
                 }
 
-                NormalizeBoundary(previous, body.CloseBraceToken, indentationWalker.GetIndentCount(body.CloseBraceToken), expanded);
+                NormalizeBoundary(previous, body.CloseBraceToken, indentCount, expanded);
             }
 
             return replacements.Count == 0
@@ -77,7 +79,7 @@ internal static class BlockSyntaxExtensions
                         newLine,
                         cancellationToken,
                         preserveBlankLines: preceding != body.OpenBraceToken && following != body.CloseBraceToken,
-                        commentIndentCount: indentationWalker.GetBlockInteriorIndentCount(body),
+                        commentIndentCount: indentCount + 1,
                         preserveBlankLinesAfterFirstDirective: preceding == body.OpenBraceToken,
                         preserveBlankLinesBeforeLastDirective: following == body.CloseBraceToken
                     );

@@ -413,9 +413,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 leadingArrowToken = true;
             }
 
+            // Required child expansion affects placement, not the current syntax's multiline classification.
+            bool childExpansionRequired =
+                expressionBody.DescendantNodes().OfType<BlockSyntax>().Any(block => block.Statements.Count > 0);
+
             bool expressionMoveRequired =
                 !leadingArrowToken
-                && node.HasMultilineHeaderOrBody(_cancellationToken);
+                && (node.HasMultilineHeaderOrBody(_cancellationToken) || childExpansionRequired);
 
             // The method places the clause before the clause normalizes its expression boundary.
             if (arrowMoveRequired)

@@ -1971,7 +1971,12 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "class C\n{\n    ↓void M() { return; }↑\n}",
+                """
+                class C
+                {
+                    ↓void M() { return; }↑
+                }
+                """,
                 "class C\n{\n    void M()\r\n    {\r\n        return;\r\n    }\n}"
             );
 
@@ -2006,7 +2011,13 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "class C\n{\n    ↓void M()\n    { }↑\n}",
+                """
+                class C
+                {
+                    ↓void M()
+                    { }↑
+                }
+                """,
                 "class C\n{\n    void M()\r\n    { }\n}"
             );
 
@@ -2015,7 +2026,13 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "class C\n{\n    ↓void M()\n    { }↑\n}",
+                """
+                class C
+                {
+                    ↓void M()
+                    { }↑
+                }
+                """,
                 "class C\n{\n    void M()\r    { }\n}"
             );
 
@@ -2043,13 +2060,26 @@ public class Tests
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "class C\n{\n    ↓void M()\r\n    {\r\n return;\r\n }↑\n}",
-                "class C\n{\n    void M()\n    {\n        return;\n    }\n}"
+                """
+                class C
+                {
+                    void M()
+                    {
+                        return;
+                    }
+                }
+                """
             );
     [Test]
     public Task Fix_uses_lf_when_source_has_no_line_endings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
             "class C { ↓void M() { return; }↑ }",
-            "class C { void M()\n{\n    return;\n} }"
+            """
+            class C { void M()
+            {
+                return;
+            } }
+            """
         );
 
     [Test]
@@ -2059,7 +2089,12 @@ public class Tests
             .WithEndOfLine("invalid")
             .VerifyAsync(
                 "class C { ↓void M() { return; }↑ }",
-                "class C { void M()\n{\n    return;\n} }"
+                """
+                class C { void M()
+                {
+                    return;
+                } }
+                """
             );
 
     [Test]

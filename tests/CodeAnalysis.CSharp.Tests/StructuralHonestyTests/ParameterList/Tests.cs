@@ -1088,7 +1088,11 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "delegate void D↓(\n int first, int second\n )↑;",
+                """
+                delegate void D↓(
+                 int first, int second
+                 )↑;
+                """,
                 "delegate void D(\r\n    int first,\r\n    int second\r\n);"
             );
 
@@ -1098,7 +1102,11 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "delegate void D↓(\n int first, int second\n )↑;",
+                """
+                delegate void D↓(
+                 int first, int second
+                 )↑;
+                """,
                 "delegate void D(\r    int first,\r    int second\r);"
             );
 

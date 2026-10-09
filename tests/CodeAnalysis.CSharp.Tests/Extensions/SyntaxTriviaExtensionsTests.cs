@@ -31,7 +31,15 @@ public sealed class SyntaxTriviaExtensionsTests
             );
 
         await Assert.That(trailing.ToFullString() + leading.ToFullString())
-            .IsEqualTo("\n \t\n        // next\n  \n        ");
+            .IsEqualTo(
+                """
+
+                 	
+                        // next
+                  
+                        
+                """
+            );
     }
 
     [Test]

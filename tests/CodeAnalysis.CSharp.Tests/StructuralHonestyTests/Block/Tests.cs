@@ -584,8 +584,24 @@ class C
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\n{\n    ↓void M()\n    {\n \t\n\t \n }↑\n}",
-                "class C\n{\n    void M()\n    {\n    }\n}"
+                """
+                class C
+                {
+                    ↓void M()
+                    {
+                 	
+                	 
+                 }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                    }
+                }
+                """
             );
 
     [Test]
@@ -594,7 +610,20 @@ class C
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "class C\n{\n    ↓void M()\n    {\nSystem.Console.WriteLine(1);\n \t\n\t \n// group\n  \nreturn;\n}↑\n}",
+                """
+                class C
+                {
+                    ↓void M()
+                    {
+                System.Console.WriteLine(1);
+                 	
+                	 
+                // group
+                  
+                return;
+                }↑
+                }
+                """,
                 "class C\n{\n    void M()\r\n    {\r\n        System.Console.WriteLine(1);\r\n \t\r\n\t \r\n        // group\r\n  \r\n        return;\r\n    }\n}"
             );
 

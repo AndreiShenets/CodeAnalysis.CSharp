@@ -103,11 +103,13 @@ internal static class StructuralHonesty
 
     internal static bool IsSupportedKind(this SyntaxKind kind) => SupportedKinds.Contains(kind);
 
+    internal static bool IsSupportedNode(this SyntaxNode node) => node.Kind().IsSupportedKind();
+
     internal static bool HasSupportedAncestor(this SyntaxNode node)
     {
         for (SyntaxNode? parent = node.Parent; parent is not null; parent = parent.Parent)
         {
-            if (((SyntaxKind)parent.RawKind).IsSupportedKind())
+            if (parent.IsSupportedNode())
             {
                 return true;
             }
@@ -120,7 +122,7 @@ internal static class StructuralHonesty
     {
         for (SyntaxNode? current = node; current is not null; current = current.Parent)
         {
-            if (((SyntaxKind)current.RawKind).IsSupportedKind())
+            if (current.IsSupportedNode())
             {
                 return current;
             }

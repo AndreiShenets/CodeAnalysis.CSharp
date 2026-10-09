@@ -2801,7 +2801,14 @@ public class Tests
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "class C\n{\n    ↓public\r\n        void M()\n    { }↑\n}",
-                "class C\n{\n    public\n        void M()\n    { }\n}"
+                """
+                class C
+                {
+                    public
+                        void M()
+                    { }
+                }
+                """
             );
 
     [Test]
@@ -2829,7 +2836,16 @@ public class Tests
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "class C\n{\n    ↓public\r\n        void M(\r\n int value)\n    { }↑\n}",
-                "class C\n{\n    public\n        void M(\n            int value\n        )\n    { }\n}"
+                """
+                class C
+                {
+                    public
+                        void M(
+                            int value
+                        )
+                    { }
+                }
+                """
             );
 
     [Test]
@@ -3319,8 +3335,26 @@ public class Tests
     [Test]
     public Task Fix_infers_lf_without_changing_ref_type_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            "class C\n{\n    ↓public\n\nref\n readonly int M() { throw new System.Exception(); }↑\n}",
-            "class C\n{\n    public\n        ref\n readonly int M()\n    {\n        throw new System.Exception();\n    }\n}"
+            """
+            class C
+            {
+                ↓public
+
+            ref
+             readonly int M() { throw new System.Exception(); }↑
+            }
+            """,
+            """
+            class C
+            {
+                public
+                    ref
+             readonly int M()
+                {
+                    throw new System.Exception();
+                }
+            }
+            """
         );
 
     [Test]

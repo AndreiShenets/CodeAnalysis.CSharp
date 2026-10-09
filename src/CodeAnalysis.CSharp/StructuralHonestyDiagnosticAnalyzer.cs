@@ -3,7 +3,6 @@ using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Rules;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
@@ -82,7 +81,7 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
     {
         for (SyntaxNode? ancestor = node.Parent; ancestor is not null; ancestor = ancestor.Parent)
         {
-            if (((SyntaxKind)ancestor.RawKind).IsSupportedKind())
+            if (ancestor.IsSupportedNode())
             {
                 return true;
             }
