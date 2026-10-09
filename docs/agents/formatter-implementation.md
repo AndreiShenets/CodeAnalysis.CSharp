@@ -16,6 +16,13 @@ Use the [specs](../specs/structural-honesty/index.md) to determine behavior and 
 - Return `(Node, Changed)` or the equivalent trivia result. Extensions do not mutate rewriter state.
 - Preserve cached indentation context before resolving indentation in a replacement subtree that retains the same baseline.
 
+## Method documentation
+
+- When adding or changing syntax-related methods, maintain XML documentation explaining their purpose, observation or edit boundaries, and non-obvious preservation behavior. This applies regardless of accessibility, including private and protected helpers, whether or not they are extension methods. Focus on meaningful syntax behavior; trivial wrappers and configuration/test plumbing need no boilerplate.
+- Include concrete `Before` / `After` examples for transformations, both `true` and `false` cases for predicates, or input/result examples for syntax queries. Show the method's own effect, stating any required context, indentation, or options.
+- When comments, directives, or other barriers prevent a transformation, include a representative unchanged `Before` / `After` example alongside the transforming case, identifying the barrier and the unchanged result (such as `Changed = false`).
+- Keep examples aligned with actual method behavior and update them when that behavior changes.
+
 ## Shared mechanisms
 
 - Resolve code indentation for both nodes and tokens through `StructuralHonestyIndentationWalker`, using structural levels rather than authored whitespace widths.

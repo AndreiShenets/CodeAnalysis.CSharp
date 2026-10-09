@@ -63,7 +63,7 @@ This is a single-context repository with root `GLOSSARY.md` and `docs/adr/`. See
 
 ### Formatter implementation
 
-Before implementing, refactoring, or reviewing analyzer/code-fix code or formatter tests, read [formatter implementation conventions](docs/agents/formatter-implementation.md).
+Before implementing, refactoring, documenting, or reviewing analyzer/code-fix code or formatter tests, read [formatter implementation conventions](docs/agents/formatter-implementation.md).
 
 Before adding formatter tests, read the [test contract](docs/specs/structural-honesty/test-contract.md#boundary-coverage) for coverage scope, including limits on inline-spacing coverage.
 

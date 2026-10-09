@@ -11,6 +11,45 @@ internal static class ArrowExpressionClauseSyntaxExtensions
 {
     extension(ArrowExpressionClauseSyntax clause)
     {
+        /// <summary>
+        /// Joins a line-leading expression to its arrow with one space when only whitespace separates them.
+        /// Leaves inline spacing and comment/directive barriers unchanged; the caller decides whether joining is allowed.
+        /// </summary>
+        /// <example>
+        /// Replacing only the clause:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     int M()
+        ///         =&gt;
+        ///             0;
+        /// }
+        /// // After (Changed = true):
+        /// class C
+        /// {
+        ///     int M()
+        ///         =&gt; 0;
+        /// }
+        /// </code>
+        /// A comment between the arrow and expression prevents joining:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     int M()
+        ///         =&gt; // Keep the explanation with the arrow.
+        ///             0;
+        /// }
+        /// // After (unchanged, Changed = false):
+        /// class C
+        /// {
+        ///     int M()
+        ///         =&gt; // Keep the explanation with the arrow.
+        ///             0;
+        /// }
+        /// </code>
+        /// </example>
         private (ArrowExpressionClauseSyntax Node, bool Changed) JoinExpression(CancellationToken cancellationToken)
         {
             if (!clause.Expression.IsLeading(cancellationToken)
@@ -31,6 +70,27 @@ internal static class ArrowExpressionClauseSyntaxExtensions
             );
         }
 
+        /// <summary>
+        /// Applies the clause's leading-trivia side of the header/arrow boundary at the supplied continuation level.
+        /// The host applies the header's trailing side; expression placement within the clause is unchanged.
+        /// </summary>
+        /// <example>
+        /// Four-space indentation and <c>continuationIndentCount = 2</c>:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     int M()
+        /// =&gt; 0;
+        /// }
+        /// // After (Changed = true):
+        /// class C
+        /// {
+        ///     int M()
+        ///         =&gt; 0;
+        /// }
+        /// </code>
+        /// </example>
         internal (ArrowExpressionClauseSyntax Node, bool Changed) ReformatPlacement(
             FormattingOptions options,
             uint continuationIndentCount,
@@ -52,6 +112,27 @@ internal static class ArrowExpressionClauseSyntaxExtensions
             return changed ? (clause.WithLeadingTrivia(leadingTrivia), true) : (clause, false);
         }
 
+        /// <summary>
+        /// Normalizes the arrow/expression boundary while preserving the expression's interior.
+        /// A leading arrow permits whitespace-only joining; a required break after a trailing arrow uses the continuation level.
+        /// </summary>
+        /// <example>
+        /// Four-space indentation, <c>continuationIndentCount = 2</c>,
+        /// <c>leadingArrowToken = false</c>, and <c>newLineRequired = true</c>:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     int M() =&gt; 0;
+        /// }
+        /// // After replacing the clause (Changed = true):
+        /// class C
+        /// {
+        ///     int M() =&gt;
+        ///         0;
+        /// }
+        /// </code>
+        /// </example>
         internal (ArrowExpressionClauseSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
             uint continuationIndentCount,

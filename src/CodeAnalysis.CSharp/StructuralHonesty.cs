@@ -60,8 +60,27 @@ internal static class StructuralHonesty
         ];
 
     /// <summary>
-    /// Returns <c>true</c> if the node has structural honesty issues.
+    /// Returns whether normalization would change this node or a supported descendant, without applying changes.
+    /// Stops after the first required change; malformed syntax follows the rewriter's safety boundary.
     /// </summary>
+    /// <example>
+    /// Analyzing each root with default formatting options:
+    /// <code>
+    /// // true:
+    /// class C
+    /// {
+    ///     void M() { return; }
+    /// }
+    /// // false:
+    /// class C
+    /// {
+    ///     void M()
+    ///     {
+    ///         return;
+    ///     }
+    /// }
+    /// </code>
+    /// </example>
     internal static bool Analyze(
         this SyntaxNode node,
         AnalyzerConfigOptions options,
@@ -78,9 +97,27 @@ internal static class StructuralHonesty
     }
 
     /// <summary>
-    /// Returns changed node with fixed structural honesty issues.
-    /// If the returning node is null, then the node is unchanged.
+    /// Returns normalized syntax for the supplied node and its supported descendants.
+    /// An unchanged visit normally returns the original node; null is not an unchanged-result sentinel.
     /// </summary>
+    /// <example>
+    /// Fixing the root with default formatting options:
+    /// <code>
+    /// // Before:
+    /// class C
+    /// {
+    ///     void M() { return; }
+    /// }
+    /// // After:
+    /// class C
+    /// {
+    ///     void M()
+    ///     {
+    ///         return;
+    ///     }
+    /// }
+    /// </code>
+    /// </example>
     internal static SyntaxNode? Fix(
         this SyntaxNode node,
         AnalyzerConfigOptions options,

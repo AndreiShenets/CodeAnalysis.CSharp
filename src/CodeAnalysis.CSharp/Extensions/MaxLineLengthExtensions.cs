@@ -11,8 +11,20 @@ internal static class MaxLineLengthExtensions
     extension(SyntaxToken token)
     {
         /// <summary>
-        /// Measures the full physical line containing the token's start from current syntax.
+        /// Tests the full physical line containing the token's start, including surrounding code and trivia; equality with the limit fits.
         /// </summary>
+        /// <remarks>
+        /// Reads current syntax rather than stale source spans; callers supply completed boundary replacements
+        /// when siblings have already changed. These substitute text/trivia while navigation follows original token links.
+        /// Tabs count as IndentSize; other characters count as UTF-16 units. Embedded breaks stop measurement,
+        /// so later lines of a multiline token are not checked.
+        /// </remarks>
+        /// <example><code>
+        /// // Entire source; target is the identifier C, with no boundary substitutions:
+        /// class C { }
+        /// // Width is 11, including text before and after C.
+        /// // max_line_length = 10: true; max_line_length = 11: false (equality fits).
+        /// </code></example>
         internal bool IsMaxLineLengthExceeded(
             FormattingOptions options,
             CancellationToken cancellationToken,
@@ -29,6 +41,20 @@ internal static class MaxLineLengthExtensions
         /// Measures the full line containing an owned token after boundary normalization.
         /// A detached replacement borrows only exterior tokens from its host's current context.
         /// </summary>
+        /// <remarks>
+        /// The old host interior is skipped. Exterior scanning continues only if the replacement edge has no line break.
+        /// Attached nodes use the token overload; completed boundaries substitute text/trivia without changing navigation.
+        /// Tabs count as IndentSize.
+        /// </remarks>
+        /// <example><code>
+        /// // Context source (contextNode is the variable declaration "int x"):
+        /// int x;
+        /// // Detached replacement node: "int longer"; target token: longer.
+        /// // The exterior semicolon is borrowed, giving the measured line:
+        /// int longer;
+        /// // max_line_length = 10: true; max_line_length = 11: false.
+        /// // The old "int x" interior is not counted; completedBoundaries is null.
+        /// </code></example>
         internal bool IsMaxLineLengthExceeded(
             FormattingOptions options,
             SyntaxNode contextNode,
@@ -53,6 +79,25 @@ internal static class MaxLineLengthExtensions
         }
     }
 
+    /// <summary>
+    /// Measures one side of the target token's start, stopping at the first physical line break or end of syntax.
+    /// The backward scan includes its leading trivia; the forward scan includes its text and trailing trivia.
+    /// Adding both results measures the line without counting any text twice.
+    /// </summary>
+    /// <remarks>
+    /// Completed boundary replacements supply text while original tokens supply navigation.
+    /// If the scan exhausts replacement syntax before finding a break, it continues once at
+    /// <paramref name="exteriorToken"/> to include the host's surviving prefix or suffix.
+    /// </remarks>
+    /// <example>
+    /// With C as the target token, no replacements, and no exterior token:
+    /// <code>
+    /// class C { }
+    /// </code>
+    /// Backward result: 6 for <c>"class "</c>. Forward result: 5 for <c>"C { }"</c>.
+    /// If a preceding sibling's replacement trivia ends with a newline, the backward scan stops there
+    /// instead of counting the sibling's code on the previous line.
+    /// </example>
     private static long MeasureLineWidth(
         SyntaxToken token,
         bool backwards,
@@ -105,6 +150,23 @@ internal static class MaxLineLengthExtensions
         return width;
     }
 
+    /// <summary>
+    /// Adds trivia width in scan order until a direct EOL or a line break inside trivia is reached.
+    /// Returns true at that break, leaving the remaining trivia unmeasured; false means the whole list was consumed.
+    /// </summary>
+    /// <remarks>
+    /// Backward scans reverse both trivia order and each trivia's text traversal. Comments, directives,
+    /// and disabled text contribute width only on the current line; line-break characters add no width.
+    /// </remarks>
+    /// <example>
+    /// Each case starts with width 0 and scans forward; quoted items are individual trivia:
+    /// <code>
+    /// // Input: whitespace(" "), comment("/* a\nb */"), whitespace("  ")
+    /// // Result: true, width = 5 (the space and "/* a"); later text is not measured.
+    /// // Input: whitespace(" "), comment("/* a */"), whitespace("  ")
+    /// // Result: false, width = 10; all three trivia are measured.
+    /// </code>
+    /// </example>
     private static bool AddTriviaWidth(
         SyntaxTriviaList triviaList,
         bool backwards,
@@ -130,6 +192,22 @@ internal static class MaxLineLengthExtensions
         return false;
     }
 
+    /// <summary>
+    /// Adds text width from the selected end until a line break, returning true if one is encountered.
+    /// Tabs add a fixed <paramref name="indentSize"/>; other characters add one UTF-16 code unit.
+    /// </summary>
+    /// <remarks>
+    /// Stops before CR, LF, NEL, line separator, or paragraph separator. A backward scan measures only
+    /// the suffix after the last break; a forward scan measures only the prefix before the first break.
+    /// </remarks>
+    /// <example>
+    /// Each call starts with width 2 and indentSize 4; escapes identify the exact tab and newline:
+    /// <code>
+    /// // Input: "a\tb\ncd", forward.  Result: true, width = 8 (2 + 1 + 4 + 1).
+    /// // Input: "a\tb\ncd", backward. Result: true, width = 4 (2 + 2 for "cd").
+    /// // Input: "a\tb", forward.      Result: false, width = 8; no break was encountered.
+    /// </code>
+    /// </example>
     private static bool AddTextWidth(
         string text,
         bool backwards,

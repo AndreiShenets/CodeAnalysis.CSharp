@@ -12,12 +12,60 @@ internal static class BlockSyntaxExtensions
 {
     extension(BlockSyntax body)
     {
+        /// <summary>
+        /// Identifies a statement-free block whose braces share a line and enclose an ordinary comment.
+        /// Used to decide whether closing-brace expansion is an available width step.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// class C { void M() { /* note */ } } // true for M's body
+        /// class C { void M() { } }            // false: no comment
+        /// class C { void M() { return; } }    // false: contains a statement
+        /// </code>
+        /// </example>
         internal bool IsCompactCommentOnly(CancellationToken cancellationToken) =>
             body.Statements.Count == 0
             && body.OpenBraceToken.Span.ConnectsOnTheSameLineWith(body.CloseBraceToken.Span, body.SyntaxTree, cancellationToken)
+            // Look for a comment inside the braces, whether owned by { as trailing trivia or } as leading trivia.
+            // Before adding an interior comment (false):
+            // class C
+            // {
+            //     void M() { }
+            // }
+            // After adding an interior comment (true):
+            // class C
+            // {
+            //     void M() { /* note */ }
+            // }
             && body.OpenBraceToken.TrailingTrivia.Concat(body.CloseBraceToken.LeadingTrivia)
                 .Any(trivia => trivia.Kind() is SyntaxKind.SingleLineCommentTrivia or SyntaxKind.MultiLineCommentTrivia);
 
+        /// <summary>
+        /// Normalizes direct statement starts, the closing brace, and their boundary trivia.
+        /// Preserves block-start placement, statement interiors, and inter-statement grouping.
+        /// </summary>
+        /// <remarks>
+        /// The walker supplies code and comment baselines. <paramref name="expandForWidth"/>
+        /// requests a closing-brace break; <paramref name="boundaryStatement"/> limits observation
+        /// to that direct statement's two exterior boundaries. The caller visits supported descendants separately.
+        /// </remarks>
+        /// <example>
+        /// Four-space indentation, with the body at level 1; replacing only the returned block:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     void M() { return; }
+        /// }
+        /// // After (Changed = true; the parent still owns the opening-brace placement):
+        /// class C
+        /// {
+        ///     void M() {
+        ///         return;
+        ///     }
+        /// }
+        /// </code>
+        /// </example>
         internal (BlockSyntax Node, bool Changed) ReformatInterior(
             FormattingOptions options,
             StructuralHonestyIndentationWalker indentationWalker,
@@ -92,11 +140,42 @@ internal static class BlockSyntaxExtensions
             }
         }
 
+        /// <summary>
+        /// Checks for child syntax or a brace-adjacent multiline-trivia trigger that requires body placement.
+        /// A compact single-line comment alone is not sufficient; this is not a search for every comment.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// class C { void M() { return; } } // true: a direct statement
+        /// class C { void M() { } }         // false: no child or multiline trivia
+        /// </code>
+        /// </example>
         internal bool HasChildrenOrComments(CancellationToken cancellationToken) =>
             body.ChildNodes().Any()
             || body.OpenBraceToken.AsSyntaxNodeOrToken().HasMultilineTrailingTrivia(cancellationToken)
             || body.CloseBraceToken.AsSyntaxNodeOrToken().HasMultilineLeadingTrivia(cancellationToken);
 
+        /// <summary>
+        /// Applies the block-owned leading-trivia side of its boundary with the preceding token.
+        /// The parent applies the preceding token's trailing-trivia result; block internals are unchanged.
+        /// </summary>
+        /// <example>
+        /// With four-space indentation and <c>indentCount = 1</c>:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     void M()
+        /// { }
+        /// }
+        /// // After (Changed = true):
+        /// class C
+        /// {
+        ///     void M()
+        ///     { }
+        /// }
+        /// </code>
+        /// </example>
         internal (BlockSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
             uint indentCount,

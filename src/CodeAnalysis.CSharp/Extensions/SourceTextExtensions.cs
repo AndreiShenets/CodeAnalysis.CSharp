@@ -6,6 +6,14 @@ internal static class SourceTextExtensions
 {
     extension(SourceText text)
     {
+        /// <summary>Measures spaces and fixed-width tabs from the span's start, returning visual width and the stopping text offset.</summary>
+        /// <remarks>The caller selects the prefix span and handles comments or line endings at the stopping offset; this does not resolve structural indentation levels.</remarks>
+        /// <example><code>
+        /// // Input: the entire source below, starting with two spaces and one tab; indentSize = 4.
+        ///   	/* note */ M();
+        /// // Result: (Width: 6, ContentStart: 3), stopping at the comment's slash.
+        /// // ContentStart is an absolute text offset, not a visual column or a code-token position.
+        /// </code></example>
         internal (uint Width, int ContentStart) MeasureLeadingIndentation(TextSpan span, uint indentSize)
         {
             uint width = 0;
