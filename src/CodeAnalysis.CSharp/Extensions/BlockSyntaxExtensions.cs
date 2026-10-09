@@ -27,8 +27,6 @@ internal static class BlockSyntaxExtensions
             StatementSyntax? boundaryStatement = null
         )
         {
-            uint indentCount = indentationWalker.GetIndentCount(body);
-
             bool expanded =
                 expandForWidth
                 || body.Statements.Count > 0
@@ -44,42 +42,38 @@ internal static class BlockSyntaxExtensions
                 SyntaxToken preceding = index == 0 ? body.OpenBraceToken : body.Statements[index - 1].GetLastToken();
                 StatementSyntax? next = index + 1 < body.Statements.Count ? body.Statements[index + 1] : null;
                 SyntaxToken following = next?.GetFirstToken() ?? body.CloseBraceToken;
-                uint followingIndent =
-                    next is null
-                        ? indentCount
-                        : indentationWalker.GetIndentCount(next);
 
-                NormalizeBoundary(preceding, boundaryStatement.GetFirstToken(), indentationWalker.GetIndentCount(boundaryStatement), true);
-                NormalizeBoundary(boundaryStatement.GetLastToken(), following, followingIndent, true);
+                NormalizeBoundary(preceding, boundaryStatement.GetFirstToken(), true);
+                NormalizeBoundary(boundaryStatement.GetLastToken(), following, true);
             }
             else
             {
                 SyntaxToken previous = body.OpenBraceToken;
                 foreach (StatementSyntax statement in body.Statements)
                 {
-                    NormalizeBoundary(previous, statement.GetFirstToken(), indentationWalker.GetIndentCount(statement), true);
+                    NormalizeBoundary(previous, statement.GetFirstToken(), true);
                     previous = statement.GetLastToken();
                 }
 
-                NormalizeBoundary(previous, body.CloseBraceToken, indentCount, expanded);
+                NormalizeBoundary(previous, body.CloseBraceToken, expanded);
             }
 
             return replacements.Count == 0
                 ? (body, false)
                 : (body.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
 
-            void NormalizeBoundary(SyntaxToken preceding, SyntaxToken following, uint indentation, bool required)
+            void NormalizeBoundary(SyntaxToken preceding, SyntaxToken following, bool required)
             {
                 (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
                     preceding.ReformatBoundaryTrivia(
                         following,
                         options,
-                        indentation,
+                        indentationWalker.GetIndentCount(following),
                         required,
                         newLine,
                         cancellationToken,
                         preserveBlankLines: preceding != body.OpenBraceToken && following != body.CloseBraceToken,
-                        commentIndentCount: indentCount + 1,
+                        commentIndentCount: indentationWalker.GetLeadingTriviaIndentCount(following),
                         preserveBlankLinesAfterFirstDirective: preceding == body.OpenBraceToken,
                         preserveBlankLinesBeforeLastDirective: following == body.CloseBraceToken
                     );

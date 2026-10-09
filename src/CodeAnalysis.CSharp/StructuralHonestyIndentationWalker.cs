@@ -91,6 +91,21 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
+    /// Returns the indentation of standalone leading trivia without changing the code's baseline.
+    /// </summary>
+    internal uint GetLeadingTriviaIndentCount(SyntaxNodeOrToken part)
+    {
+        uint indentCount = GetIndentCount(part);
+
+        // Leading comments stay inside these delimiters; the closing tokens retain their own baseline.
+        return part.Kind() switch
+        {
+            SyntaxKind.CloseBraceToken or SyntaxKind.CloseParenToken => indentCount + 1,
+            _ => indentCount
+        };
+    }
+
+    /// <summary>
     /// Identifies the node or token whose expected level supplies this part's baseline and the
     /// whole-level offset to add. A default source denotes the root's zero baseline.
     /// </summary>

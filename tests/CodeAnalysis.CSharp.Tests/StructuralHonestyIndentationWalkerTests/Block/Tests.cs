@@ -9,6 +9,60 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWa
 public class Tests
 {
     [Test]
+    public async Task Leading_comments_before_closing_delimiters_use_content_indentation()
+    {
+        MethodDeclarationSyntax method =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    void M(
+                        int value
+                        // End of parameters.
+                    )
+                    {
+                        // End of body.
+                    }
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+        BlockSyntax body = method.Body!;
+
+        await Assert.That(walker.GetLeadingTriviaIndentCount(body.CloseBraceToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(body.CloseBraceToken)).IsEqualTo(1u);
+        await Assert.That(walker.GetLeadingTriviaIndentCount(method.ParameterList.CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(method.ParameterList.CloseParenToken)).IsEqualTo(1u);
+    }
+
+    [Test]
+    public async Task Leading_trivia_uses_code_baseline_for_other_nodes_and_delimiters()
+    {
+        ClassDeclarationSyntax declaration =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                """
+                class C
+                {
+                    void M(
+                        int value
+                    )
+                    {
+                        return;
+                    }
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+        MethodDeclarationSyntax method = (MethodDeclarationSyntax)declaration.Members[0];
+
+        await Assert.That(walker.GetLeadingTriviaIndentCount(method)).IsEqualTo(1u);
+        await Assert.That(walker.GetLeadingTriviaIndentCount(method.Body!.OpenBraceToken)).IsEqualTo(1u);
+        await Assert.That(walker.GetLeadingTriviaIndentCount(method.Body.Statements[0].GetFirstToken())).IsEqualTo(2u);
+    }
+
+    [Test]
     public async Task Nested_constructor_blocks_and_statements_use_structural_levels()
     {
         ConstructorDeclarationSyntax constructor =
@@ -57,6 +111,7 @@ public class Tests
         await Assert.That(walker.GetIndentCount(replacement)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(nested)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(nested.Statements[0].GetFirstToken())).IsEqualTo(4u);
+        await Assert.That(walker.GetLeadingTriviaIndentCount(nested.CloseBraceToken)).IsEqualTo(4u);
         await Assert.That(walker.GetIndentCount(nested.CloseBraceToken)).IsEqualTo(3u);
     }
 
