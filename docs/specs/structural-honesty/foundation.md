@@ -14,15 +14,16 @@ This spec defines the shared mechanics that apply to all supported structural-ho
 ## Processing Model
 
 - Formatting rules apply to code structure: each construct is evaluated within its own structural scope, including nested constructs. Counts of structural elements are not counts of matching characters in source text.
-- Processing starts from the root or parent construct first and then flows into child constructs.
+- Processing starts from the root or parent construct first and then flows into child constructs. Apply available parent-owned placement before child formatting. A parent with unspecified or unimplemented formatting retains its layout; traversal still reaches independently supported descendants.
 - Apply opted-in whitespace-only boundary joins before header classification, multiline triggers, or width calculations. Reapply those joins after required child moves, and resolve any changed child baseline before making further layout decisions.
 - Each construct decides whether its own trigger is met before child-specific fallback rules are applied.
 - Child constructs may force parent multiline normalization when the parent family explicitly depends on multiline children.
 
 ### Rewrite ownership and contextual observation
 
-- Each syntax-kind formatter places its direct child nodes and tokens. Syntax-list entries are direct children; a list wrapper is not an intervening node.
-- A formatter may inspect parent context and descendant shape only for observations required by its owning contract, such as multiline classification or full-line width. Observation does not grant permission to rewrite descendant interiors or introduce child-subtype formatting rules in the host.
+- Each syntax-kind formatter handles its node's own tokens/trivia and the boundaries of direct children exposed by its syntax properties. Syntax-list entries are direct children; a list wrapper is not an intervening node. Child interiors belong to their own syntax-kind formatters.
+- Ancestor/sibling observation, deeper descendant inspection, and cross-kind contextual cooperation require an explicit exception in the owning contract defining the permitted observation or operation. A general requirement to classify multiline shape or measure line length is not blanket permission to traverse outside the formatter's scope.
+- Missing ancestor or sibling formatting does not expand a formatter's responsibility. Format within the current construct's contract without simulating missing ancestor formatting or introducing compensating child transformations. Declaration separation belongs to the containing construct: a neighboring class member left on the same line must not trigger method-header or method-body wrapping.
 - Moving a child changes its owned start boundary, not every line in its subtree. Do not shift descendant indentation as a unit. Child formatters handle their own direct children when visited.
 - Comments, directives, literal contents, and disabled text inside a delegated child are not incidental whitespace to normalize.
 - Specs distinguish the result of currently supported kinds from eventual composed results. Do not diagnose a delegated interior that the active formatter cannot fix.
@@ -42,6 +43,8 @@ The formatter evaluates supported constructs using the following trigger sources
 The formatter does not introduce separate item-count triggers for generic comma-separated block families unless a family spec explicitly says otherwise.
 
 Line-length limits apply to the entire relevant source line, including leading whitespace, preceding text, preserved inline spacing, and trailing text/comments. Equality with the limit is accepted. Each tab contributes the effective configured `indent_size` to line length, regardless of its position or `indent_style`; all other characters are measured in UTF-16 code units. Each tab has this fixed width rather than advancing to a tab stop. Re-evaluate affected lines after owned indentation/line-placement changes and after each width-reduction step.
+
+The relevant line context remains subject to [rewrite ownership and contextual observation](#rewrite-ownership-and-contextual-observation). Full-line measurement does not authorize compensating for another construct's missing placement, including declaration separation.
 
 ## Rewrite Order
 

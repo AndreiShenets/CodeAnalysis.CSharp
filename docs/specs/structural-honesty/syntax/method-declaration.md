@@ -4,7 +4,7 @@
 
 `SyntaxKind.MethodDeclaration` (`MethodDeclarationSyntax`).
 
-The method places its direct child nodes and tokens. Reading parent/descendant context is allowed; rewriting descendant interiors is not. Syntax-list entries are direct children. There is no Roslyn node for the conceptual declaration header.
+The method handles its own tokens/trivia and places direct children exposed by its syntax properties. Syntax-list entries are direct children. Contextual observation and cooperation are limited to the operations explicitly specified below, under the [shared ownership boundary](../foundation.md#rewrite-ownership-and-contextual-observation); child interiors remain delegated. There is no Roslyn node for the conceptual declaration header.
 
 | Component | Relationship | Method-owned placement / delegated interior |
 | --- | --- | --- |

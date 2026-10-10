@@ -7,13 +7,15 @@ Use the [specs](../specs/structural-honesty/index.md) to determine behavior and 
 - Ground formatting behavior in agreed requirements; choose implementation details autonomously when they preserve that behavior.
 - Before implementing behavior for an unspecified syntax kind or an unspecified interaction (including between specified kinds), check existing contracts. If an observable decision remains unresolved, present the smallest concrete example and obtain agreement before implementing it.
 - Tests and architectural workarounds are not sources of new requirements. Resolve missing behavior with the user rather than choosing output to accommodate the current implementation.
+- A parent's rules may be unspecified or unimplemented. Keep that missing work with its owner: descendants continue within their own scope rather than simulating or compensating for missing ancestor or sibling formatting.
 
 ## Structure
 
 - Group syntax-formatting extensions by Roslyn syntax kind. Compose host and child formatting through these kind-specific operations; keep cross-cutting operations in shared helpers.
 - Compose the rewriter from these operations. It owns traversal, context, result application, indentation-cache updates, and change tracking; extensions own detailed syntax transformations.
-- A kind-specific `Visit*` method operates on the supplied node's direct children and tokens. Treat children without an implemented formatter as opaque: place their owned exterior boundaries while preserving their interiors. Format child kinds through their own `Visit*` methods rather than dispatching on child subtypes inside the host visit.
-- Contextual cooperation follows the owning contracts: [methods](../specs/structural-honesty/syntax/method-declaration.md) and [constructors](../specs/structural-honesty/syntax/constructor-declaration.md) settle required child placement, joining, and normalization before the next width decision. Each kind retains its direct-boundary ownership; further observation or traversal exceptions require explicit agreement.
+- Syntax is a tree. A kind-specific formatter's default scope is the supplied node's own tokens/trivia and, at most, the direct children exposed by its syntax properties, including list entries. Place child boundaries as specified; leave child interiors to their own formatters. Shared traversal reaches supported descendants through unformatted nodes without granting a kind-specific formatter deeper access.
+- Treat access outside that scope as a design smell, including ancestor/sibling observation, inspection through a direct child into deeper structure, and previews of another owner's formatting. Before introducing an exception, present a compelling reason and concrete example, obtain explicit user approval, and record its exact scope in the owning contract. Convenience, current tests, and incomplete formatter coverage are insufficient reasons.
+- Apply only the contextual cooperation explicitly defined by the owning contracts: [methods](../specs/structural-honesty/syntax/method-declaration.md) and [constructors](../specs/structural-honesty/syntax/constructor-declaration.md) settle required child placement, joining, and normalization before the next width decision. An approved exception does not authorize similar exceptions elsewhere.
 
 ## Ownership and results
 
