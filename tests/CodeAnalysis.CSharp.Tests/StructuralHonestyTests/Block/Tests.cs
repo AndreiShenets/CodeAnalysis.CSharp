@@ -375,12 +375,12 @@ public class Tests
             .WithMaxLineLength(18)
             .VerifyAsync(
                 """
-class C
-{
-	void M()
-	{	/*	x */ }
-}
-"""
+                class C
+                {
+                	void M()
+                	{	/*	x */ }
+                }
+                """
             );
 
     [Test]
@@ -646,16 +646,16 @@ class C
                 }
                 """,
                 """
-class C
-{
-	void M()
-	{
-		/* first
-		  text	inside */
-		return;
-	}
-}
-"""
+                class C
+                {
+                	void M()
+                	{
+                		/* first
+                		  text	inside */
+                		return;
+                	}
+                }
+                """
             );
 
     [Test]
@@ -677,16 +677,16 @@ class C
                 }
                 """,
                 """
-class C
-{
-	void M()
-	{
-		/* same
-   exact */
-		return;
-	}
-}
-"""
+                class C
+                {
+                	void M()
+                	{
+                		/* same
+                   exact */
+                		return;
+                	}
+                }
+                """
             );
 
     [Test]
@@ -954,20 +954,20 @@ class C
             .WithMaxLineLength(17)
             .VerifyAsync(
                 """
-class C
-{
-	↓void M()
-	{	/*	x */ }↑
-}
-""",
+                class C
+                {
+                	↓void M()
+                	{	/*	x */ }↑
+                }
+                """,
                 """
-class C
-{
-	void M()
-	{	/*	x */
-	}
-}
-"""
+                class C
+                {
+                	void M()
+                	{	/*	x */
+                	}
+                }
+                """
             );
 
     [Test]

@@ -231,52 +231,54 @@ public class Tests
 
     [Test]
     public Task Fix_uses_nested_declaration_baseline_without_shifting_statement_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            namespace Outer
-            {
-                namespace Inner
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                namespace Outer
                 {
-                    class C
+                    namespace Inner
                     {
-                        class Nested
+                        class C
                         {
-                            ↓void
-                                M<T>()
-                                    where T : class
-                    {
-                System.Console.WriteLine(
-                    "unchanged"
-                );
-                            }↑
-                        }
-                    }
-                }
-            }
-            """,
-            """
-            namespace Outer
-            {
-                namespace Inner
-                {
-                    class C
-                    {
-                        class Nested
-                        {
-                            void
-                                M<T>()
-                                    where T : class
+                            class Nested
                             {
-                                System.Console.WriteLine(
-                    "unchanged"
-                );
+                                ↓void
+                                    M<T>()
+                                        where T : class
+                        {
+                    System.Console.WriteLine(
+                        "unchanged"
+                    );
+                                }↑
                             }
                         }
                     }
                 }
-            }
-            """
-        );
+                """,
+                """
+                namespace Outer
+                {
+                    namespace Inner
+                    {
+                        class C
+                        {
+                            class Nested
+                            {
+                                void
+                                    M<T>()
+                                        where T : class
+                                {
+                                    System.Console.WriteLine(
+                        "unchanged"
+                    );
+                                }
+                            }
+                        }
+                    }
+                }
+                """
+            );
 
     [Test]
     public Task Not_diagnostic_if_empty() =>
@@ -423,129 +425,139 @@ public class Tests
 
     [Test]
     public Task Fix_if_not_empty() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓private static void M<T>(T param1, T param2) { Do(); }↑
-
-                static void Do() { }
-            }
-            """,
-            """
-            class C
-            {
-                private static void M<T>(T param1, T param2)
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
-                    Do();
-                }
+                    ↓private static void M<T>(T param1, T param2) { Do(); }↑
 
-                static void Do() { }
-            }
-            """
-        );
+                    static void Do() { }
+                }
+                """,
+                """
+                class C
+                {
+                    private static void M<T>(T param1, T param2)
+                    {
+                        Do();
+                    }
+
+                    static void Do() { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_if_not_empty_with_single_type_parameter_constraint_on_same_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓private static void M<T>(T param1, T param2) where T : class { Do(); }↑
-
-                static void Do() { }
-            }
-            """,
-            """
-            class C
-            {
-                private static void M<T>(T param1, T param2) where T : class
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
-                    Do();
-                }
+                    ↓private static void M<T>(T param1, T param2) where T : class { Do(); }↑
 
-                static void Do() { }
-            }
-            """
-        );
+                    static void Do() { }
+                }
+                """,
+                """
+                class C
+                {
+                    private static void M<T>(T param1, T param2) where T : class
+                    {
+                        Do();
+                    }
+
+                    static void Do() { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_if_not_empty_with_single_type_parameter_constraint_on_new_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓private static void M<T>(T param1, T param2)
-                    where T : class { Do(); }↑
-
-                static void Do() { }
-            }
-            """,
-            """
-            class C
-            {
-                private static void M<T>(T param1, T param2)
-                    where T : class
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
-                    Do();
-                }
+                    ↓private static void M<T>(T param1, T param2)
+                        where T : class { Do(); }↑
 
-                static void Do() { }
-            }
-            """
-        );
+                    static void Do() { }
+                }
+                """,
+                """
+                class C
+                {
+                    private static void M<T>(T param1, T param2)
+                        where T : class
+                    {
+                        Do();
+                    }
+
+                    static void Do() { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_if_not_empty_with_two_type_parameter_constraints_on_same_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓private static void M<T, T1>(T param1, T param2) where T : class where T1 : class { Do(); }↑
-
-                static void Do() { }
-            }
-            """,
-            """
-            class C
-            {
-                private static void M<T, T1>(T param1, T param2) where T : class where T1 : class
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
-                    Do();
-                }
+                    ↓private static void M<T, T1>(T param1, T param2) where T : class where T1 : class { Do(); }↑
 
-                static void Do() { }
-            }
-            """
-        );
+                    static void Do() { }
+                }
+                """,
+                """
+                class C
+                {
+                    private static void M<T, T1>(T param1, T param2) where T : class where T1 : class
+                    {
+                        Do();
+                    }
+
+                    static void Do() { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_if_not_empty_with_two_type_parameter_constraints_on_new_lines() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓private static void M<T, T1>(T param1, T param2)
-                    where T : class
-                    where T1 : class { Do(); }↑
-
-                static void Do() { }
-            }
-            """,
-            """
-            class C
-            {
-                private static void M<T, T1>(T param1, T param2)
-                    where T : class
-                    where T1 : class
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
-                    Do();
-                }
+                    ↓private static void M<T, T1>(T param1, T param2)
+                        where T : class
+                        where T1 : class { Do(); }↑
 
-                static void Do() { }
-            }
-            """
-        );
+                    static void Do() { }
+                }
+                """,
+                """
+                class C
+                {
+                    private static void M<T, T1>(T param1, T param2)
+                        where T : class
+                        where T1 : class
+                    {
+                        Do();
+                    }
+
+                    static void Do() { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_if_open_brace_leading_comment() =>
@@ -675,134 +687,144 @@ public class Tests
 
     [Test]
     public Task Fix_if_open_brace_trailing_comment() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓private static void M<T>(T param1, T param2) {/*multi
-                line*/ }↑
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓private static void M<T>(T param1, T param2) {/*multi
+                    line*/ }↑
 
-                static void Do() { }
-            }
-            """,
-            """
-            class C
-            {
-                private static void M<T>(T param1, T param2)
-                {/*multi
-                line*/
+                    static void Do() { }
                 }
+                """,
+                """
+                class C
+                {
+                    private static void M<T>(T param1, T param2)
+                    {/*multi
+                    line*/
+                    }
 
-                static void Do() { }
-            }
-            """
-        );
+                    static void Do() { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_if_open_brace_trailing_comment_with_single_type_parameter_constraint_on_same_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓private static void M<T>(T param1, T param2) where T : class {/*multi
-                line*/ }↑
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓private static void M<T>(T param1, T param2) where T : class {/*multi
+                    line*/ }↑
 
-                static void Do() { }
-            }
-            """,
-            """
-            class C
-            {
-                private static void M<T>(T param1, T param2) where T : class
-                {/*multi
-                line*/
+                    static void Do() { }
                 }
+                """,
+                """
+                class C
+                {
+                    private static void M<T>(T param1, T param2) where T : class
+                    {/*multi
+                    line*/
+                    }
 
-                static void Do() { }
-            }
-            """
-        );
+                    static void Do() { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_if_open_brace_trailing_comment_with_single_type_parameter_constraint_on_new_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓private static void M<T>(T param1, T param2)
-                    where T : class {/*multi
-                line*/ }↑
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓private static void M<T>(T param1, T param2)
+                        where T : class {/*multi
+                    line*/ }↑
 
-                static void Do() { }
-            }
-            """,
-            """
-            class C
-            {
-                private static void M<T>(T param1, T param2)
-                    where T : class
-                {/*multi
-                line*/
+                    static void Do() { }
                 }
+                """,
+                """
+                class C
+                {
+                    private static void M<T>(T param1, T param2)
+                        where T : class
+                    {/*multi
+                    line*/
+                    }
 
-                static void Do() { }
-            }
-            """
-        );
+                    static void Do() { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_if_open_brace_trailing_comment_with_two_type_parameter_constraints_on_same_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓private static void M<T, T1>(T param1, T param2) where T : class where T1 : class {/*multi
-                line*/ }↑
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓private static void M<T, T1>(T param1, T param2) where T : class where T1 : class {/*multi
+                    line*/ }↑
 
-                static void Do() { }
-            }
-            """,
-            """
-            class C
-            {
-                private static void M<T, T1>(T param1, T param2) where T : class where T1 : class
-                {/*multi
-                line*/
+                    static void Do() { }
                 }
+                """,
+                """
+                class C
+                {
+                    private static void M<T, T1>(T param1, T param2) where T : class where T1 : class
+                    {/*multi
+                    line*/
+                    }
 
-                static void Do() { }
-            }
-            """
-        );
+                    static void Do() { }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_if_open_brace_trailing_comment_with_two_type_parameter_constraints_on_new_lines() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓private static void M<T, T1>(T param1, T param2)
-                    where T : class
-                    where T1 : class {/*multi
-                line*/ }↑
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓private static void M<T, T1>(T param1, T param2)
+                        where T : class
+                        where T1 : class {/*multi
+                    line*/ }↑
 
-                static void Do() { }
-            }
-            """,
-            """
-            class C
-            {
-                private static void M<T, T1>(T param1, T param2)
-                    where T : class
-                    where T1 : class
-                {/*multi
-                line*/
+                    static void Do() { }
                 }
+                """,
+                """
+                class C
+                {
+                    private static void M<T, T1>(T param1, T param2)
+                        where T : class
+                        where T1 : class
+                    {/*multi
+                    line*/
+                    }
 
-                static void Do() { }
-            }
-            """
-        );
+                    static void Do() { }
+                }
+                """
+            );
 
     [Test]
     public Task No_diagnostic_if_close_brace_trailing_multiline_comment() =>
@@ -1363,24 +1385,26 @@ public class Tests
 
     [Test]
     public Task Fix_when_both_body_braces_are_under_indented() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓void M()
-            {
-              }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
+                    ↓void M()
+                {
+                  }↑
                 }
-            }
-            """
-        );
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                    }
+                }
+                """
+            );
 
     [Test]
     public Task No_diagnostic_when_body_has_no_preceding_space() =>
@@ -1543,153 +1567,165 @@ public class Tests
 
     [Test]
     public Task Fix_moves_multiline_comment_only_body_preserving_attached_comment_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓void M() { /* explanation
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M() { /* explanation
 
-             unchanged */ }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M()
-                { /* explanation
-
-             unchanged */
+                 unchanged */ }↑
                 }
-            }
-            """
-        );
+                """,
+                """
+                class C
+                {
+                    void M()
+                    { /* explanation
+
+                 unchanged */
+                    }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_multiline_comment_only_body_boundaries() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓void M()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
+                    ↓void M()
+                    {
 
-            // explanation
+                // explanation
 
-              }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M()
-                {
-                    // explanation
+                  }↑
                 }
-            }
-            """
-        );
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        // explanation
+                    }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_multiline_empty_body_interior_gaps() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓void M()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
+                    ↓void M()
+                    {
 
 
-             }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M()
-                {
+                 }↑
                 }
-            }
-            """
-        );
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                    }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_statement_on_open_brace_line_when_body_start_is_correct() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓void M()
-                { return; // statement
-              }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
-                    return; // statement
+                    ↓void M()
+                    { return; // statement
+                  }↑
                 }
-            }
-            """
-        );
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        return; // statement
+                    }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_moves_body_and_separates_multiple_statement_starts() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓void M() { int value = 0; value++; }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
-                    int value = 0;
-                    value++;
+                    ↓void M() { int value = 0; value++; }↑
                 }
-            }
-            """
-        );
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        int value = 0;
+                        value++;
+                    }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_preserves_nested_statement_literal_and_statement_grouping() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓void M() {
-
-            string value = @"first
-              last";
-
-
-              if (value.Length > 0) {
-             System.Console.WriteLine(value);
-                        }
-
-               }↑
-            }
-            """,
-            """
-            class C
-            {
-                void M()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
-                    string value = @"first
-              last";
+                    ↓void M() {
+
+                string value = @"first
+                  last";
 
 
-                    if (value.Length > 0) {
-                        System.Console.WriteLine(value);
+                  if (value.Length > 0) {
+                 System.Console.WriteLine(value);
+                            }
+
+                   }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        string value = @"first
+                  last";
+
+
+                        if (value.Length > 0) {
+                            System.Console.WriteLine(value);
+                        }
                     }
                 }
-            }
-            """
-        );
+                """
+            );
 
     [Test]
     public Task No_diagnostic_for_single_line_comment_after_body() =>
@@ -2036,10 +2072,12 @@ public class Tests
 
     [Test]
     public Task Fix_infers_first_line_ending_for_body_boundary() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            "class C\r\n{\n    ↓void M() { return; }↑\n}",
-            "class C\r\n{\n    void M()\r\n    {\r\n        return;\r\n    }\n}"
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                "class C\r\n{\n    ↓void M() { return; }↑\n}",
+                "class C\r\n{\n    void M()\r\n    {\r\n        return;\r\n    }\n}"
+            );
 
     [Test]
     public Task Fix_infers_line_ending_when_configuration_is_invalid() =>
@@ -2070,15 +2108,17 @@ public class Tests
             );
     [Test]
     public Task Fix_uses_lf_when_source_has_no_line_endings() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            "class C { ↓void M() { return; }↑ }",
-            """
-            class C { void M()
-            {
-                return;
-            } }
-            """
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                "class C { ↓void M() { return; }↑ }",
+                """
+                class C { void M()
+                {
+                    return;
+                } }
+                """
+            );
 
     [Test]
     public Task Fix_uses_lf_when_source_has_no_line_endings_and_configuration_is_invalid() =>

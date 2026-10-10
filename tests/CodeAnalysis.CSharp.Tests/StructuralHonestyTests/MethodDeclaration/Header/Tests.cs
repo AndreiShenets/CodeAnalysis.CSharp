@@ -1334,94 +1334,100 @@ public class Tests
 
     [Test]
     public Task Fix_preserves_ref_type_interior_breaks_blank_lines_indentation_and_comments() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓public
-
-            ref // retained
-
-             readonly /* interior
-              unchanged */
-
-               int M() { throw new System.Exception(); }↑
-            }
-            """,
-            """
-            class C
-            {
-                public
-                    ref // retained
-
-             readonly /* interior
-              unchanged */
-
-               int M()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
-                    throw new System.Exception();
+                    ↓public
+
+                ref // retained
+
+                 readonly /* interior
+                  unchanged */
+
+                   int M() { throw new System.Exception(); }↑
                 }
-            }
-            """
-        );
+                """,
+                """
+                class C
+                {
+                    public
+                        ref // retained
+
+                 readonly /* interior
+                  unchanged */
+
+                   int M()
+                    {
+                        throw new System.Exception();
+                    }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_block_preserves_malformed_formatting_only_inside_ref_type() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓public
-                    ref // retained
-
-             readonly /* interior
-              unchanged */
-
-               int M()
-                { throw new System.Exception(); }↑
-            }
-            """,
-            """
-            class C
-            {
-                public
-                    ref // retained
-
-             readonly /* interior
-              unchanged */
-
-               int M()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
-                    throw new System.Exception();
+                    ↓public
+                        ref // retained
+
+                 readonly /* interior
+                  unchanged */
+
+                   int M()
+                    { throw new System.Exception(); }↑
                 }
-            }
-            """
-        );
+                """,
+                """
+                class C
+                {
+                    public
+                        ref // retained
+
+                 readonly /* interior
+                  unchanged */
+
+                   int M()
+                    {
+                        throw new System.Exception();
+                    }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_block_preserves_authored_ref_readonly_underlying_type_break() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓public
-                    ref readonly
-                    int GetValue()
-                { throw new System.Exception(); }↑
-            }
-            """,
-            """
-            class C
-            {
-                public
-                    ref readonly
-                    int GetValue()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
-                    throw new System.Exception();
+                    ↓public
+                        ref readonly
+                        int GetValue()
+                    { throw new System.Exception(); }↑
                 }
-            }
-            """
-        );
+                """,
+                """
+                class C
+                {
+                    public
+                        ref readonly
+                        int GetValue()
+                    {
+                        throw new System.Exception();
+                    }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_composed_multiline_list_boundaries_preserves_parameter_interiors() =>
@@ -1910,25 +1916,27 @@ public class Tests
 
     [Test]
     public Task Fix_local_function_start_preserves_unsupported_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓int M()
-                { return Local(); int   Local ( ) =>0; }↑
-            }
-            """,
-            """
-            class C
-            {
-                int M()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
-                    return Local();
-                    int   Local ( ) =>0;
+                    ↓int M()
+                    { return Local(); int   Local ( ) =>0; }↑
                 }
-            }
-            """
-        );
+                """,
+                """
+                class C
+                {
+                    int M()
+                    {
+                        return Local();
+                        int   Local ( ) =>0;
+                    }
+                }
+                """
+            );
 
     [Test]
     public Task No_diagnostic_for_top_level_local_function() =>
@@ -2850,10 +2858,12 @@ public class Tests
 
     [Test]
     public Task Fix_preserves_existing_header_ending_while_inferring_relocated_body_ending() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            "class C\r\n{\n    ↓public\rvoid\tM() { return; }↑\n}",
-            "class C\r\n{\n    public\r        void\tM()\r\n    {\r\n        return;\r\n    }\n}"
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                "class C\r\n{\n    ↓public\rvoid\tM() { return; }↑\n}",
+                "class C\r\n{\n    public\r        void\tM()\r\n    {\r\n        return;\r\n    }\n}"
+            );
 
     [Test]
     public Task Fix_when_all_header_continuations_are_over_indented() =>
@@ -3334,42 +3344,48 @@ public class Tests
 
     [Test]
     public Task Fix_infers_lf_without_changing_ref_type_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            """
-            class C
-            {
-                ↓public
-
-            ref
-             readonly int M() { throw new System.Exception(); }↑
-            }
-            """,
-            """
-            class C
-            {
-                public
-                    ref
-             readonly int M()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
                 {
-                    throw new System.Exception();
+                    ↓public
+
+                ref
+                 readonly int M() { throw new System.Exception(); }↑
                 }
-            }
-            """
-        );
+                """,
+                """
+                class C
+                {
+                    public
+                        ref
+                 readonly int M()
+                    {
+                        throw new System.Exception();
+                    }
+                }
+                """
+            );
 
     [Test]
     public Task Fix_infers_crlf_without_changing_ref_type_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            "class C\r\n{\r\n    ↓public\r\n\r\nref\r\n readonly int M() { throw new System.Exception(); }↑\r\n}",
-            "class C\r\n{\r\n    public\r\n        ref\r\n readonly int M()\r\n    {\r\n        throw new System.Exception();\r\n    }\r\n}"
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                "class C\r\n{\r\n    ↓public\r\n\r\nref\r\n readonly int M() { throw new System.Exception(); }↑\r\n}",
+                "class C\r\n{\r\n    public\r\n        ref\r\n readonly int M()\r\n    {\r\n        throw new System.Exception();\r\n    }\r\n}"
+            );
 
     [Test]
     public Task Fix_infers_cr_without_changing_ref_type_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
-            "class C\r{\r    ↓public\r\rref\r readonly int M() { throw new System.Exception(); }↑\r}",
-            "class C\r{\r    public\r        ref\r readonly int M()\r    {\r        throw new System.Exception();\r    }\r}"
-        );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                "class C\r{\r    ↓public\r\rref\r readonly int M() { throw new System.Exception(); }↑\r}",
+                "class C\r{\r    public\r        ref\r readonly int M()\r    {\r        throw new System.Exception();\r    }\r}"
+            );
 
     [Test]
     public Task Fix_normalizes_owned_line_endings_without_changing_mixed_ref_type_interior() =>
