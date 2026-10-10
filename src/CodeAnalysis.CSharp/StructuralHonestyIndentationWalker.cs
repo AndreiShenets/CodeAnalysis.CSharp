@@ -22,7 +22,6 @@ internal sealed class StructuralHonestyIndentationWalker
     private readonly CancellationToken _cancellationToken;
 
     private readonly Dictionary<SyntaxNodeOrToken, uint> _stateCache = new(SyntaxPartComparer.Instance);
-    private readonly Dictionary<RefTypeSyntax, uint> _refTypeContinuationCache = [];
 
     internal StructuralHonestyIndentationWalker(CancellationToken cancellationToken)
     {
@@ -36,49 +35,13 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <remarks>
     /// Call after a rewrite that preserves the part's indentation baseline and before querying the
     /// replacement or its descendants. This preserves context when the replacement has no parent.
-    /// The original cache entry is retained; descendant cache entries are not copied.
-    /// Ref-type replacements also retain the host continuation level, which can equal their start level.
+    /// The original cache entry is retained; descendant cache entries are not copied. The caller must
+    /// transfer a child's context separately when its source lies outside the replacement subtree.
     /// Do not use this to carry indentation across a move to a different structural baseline.
     /// </remarks>
     internal void UpdateKey(SyntaxNodeOrToken oldPart, SyntaxNodeOrToken newPart)
     {
         _stateCache[newPart] = GetIndentCount(oldPart);
-
-        if (oldPart.AsNode() is RefTypeSyntax oldRefType && newPart.AsNode() is RefTypeSyntax newRefType)
-        {
-            // A detached ref-type replacement must retain both its start and its host continuation context.
-            _refTypeContinuationCache[newRefType] = GetRefTypeContinuationIndentCount(oldRefType);
-        }
-    }
-
-    /// <summary>
-    /// Returns one continuation level beyond the structural host, ignoring authored indentation and scoped wrappers.
-    /// A ref type already on that continuation does not introduce another level for its internal parts.
-    /// </summary>
-    /// <example>
-    /// In each method below the result is 2; the ref type's own start level may be 1 or 2:
-    /// <code>
-    /// class C
-    /// {
-    ///     ref readonly int M() { throw new System.Exception(); }
-    ///     public
-    ///         ref readonly int N() { throw new System.Exception(); }
-    /// }
-    /// </code>
-    /// </example>
-    internal uint GetRefTypeContinuationIndentCount(RefTypeSyntax node)
-    {
-        _cancellationToken.ThrowIfCancellationRequested();
-
-        if (_refTypeContinuationCache.TryGetValue(node, out uint indent))
-        {
-            return indent;
-        }
-
-        (SyntaxNodeOrToken source, uint offset) = GetRefTypeContinuationRelation(node);
-        indent = GetIndentCount(source) + offset;
-        _refTypeContinuationCache[node] = indent;
-        return indent;
     }
 
     /// <summary>
@@ -261,7 +224,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <summary>
     /// Relates internal ref-type continuations to their declaration, statement header, or lambda host.
     /// Scoped wrappers and variable-declaration containers add no continuation levels.
-    /// A detached replacement's preserved start cannot exceed its host continuation level.
+    /// Used only for line-leading parts in the current layout; inline attachment follows the preceding part.
     /// </summary>
     /// <example>
     /// For the ref type in <c>foreach (ref readonly int item in values)</c>, the source is the foreach
@@ -275,18 +238,10 @@ internal sealed class StructuralHonestyIndentationWalker
             host = host.Parent;
         }
 
-        // For detached replacements, the cached start may already include the host's continuation.
-        // The remaining offset is nonnegative; checked subtraction rejects inconsistent cached context.
         return host switch
         {
             VariableDeclarationSyntax declaration => (declaration.Parent ?? declaration, 1),
-            null => (
-                node,
-                _refTypeContinuationCache.TryGetValue(node, out uint continuation)
-                    ? checked(continuation - GetIndentCount(node))
-                    : 1u
-            ),
-            _ => (host, 1)
+            _ => (host ?? node, 1)
         };
     }
 

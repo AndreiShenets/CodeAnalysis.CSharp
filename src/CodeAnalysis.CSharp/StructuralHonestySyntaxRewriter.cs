@@ -52,7 +52,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxToken VisitToken(SyntaxToken token) => token;
 
     /// <summary>
-    /// Normalizes ref-type-owned boundaries using the actual host continuation context, then visits the delegated type.
+    /// Normalizes ref-type-owned boundaries using the internal parts' current structural indentation, then visits the type.
     /// Does not move the ref type itself or enable formatting of other ref-bearing syntax.
     /// </summary>
     /// <example>
@@ -79,13 +79,22 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         (RefTypeSyntax normalized, bool changed) =
             node.Reformat(
                 _formattingOptions,
-                _indentationWalker.GetRefTypeContinuationIndentCount(node),
+                _indentationWalker.GetIndentCount(node.Type),
                 _newLine,
                 _cancellationToken
             );
 
         ChangesApplied |= changed;
         _indentationWalker.UpdateKey(node, normalized);
+
+        // Ref normalization preserves these parts' structural levels: even comment-required moves
+        // already follow an earlier code line. Transfer their context before visiting the detached result.
+        _indentationWalker.UpdateKey(node.Type, normalized.Type);
+        if (node.ReadOnlyKeyword.RawKind != 0)
+        {
+            _indentationWalker.UpdateKey(node.ReadOnlyKeyword, normalized.ReadOnlyKeyword);
+        }
+
         return base.VisitRefType(normalized);
     }
 
@@ -98,10 +107,17 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         _indentationWalker.UpdateKey(node, normalized);
 
         if (normalized.IsCompactCommentOnly(_cancellationToken)
-            && normalized.IsMaxLineLengthExceeded(_formattingOptions, normalized.OpenBraceToken, _cancellationToken))
+            && normalized.IsMaxLineLengthExceeded(_formattingOptions, normalized.OpenBraceToken, _cancellationToken)
+        )
         {
             (BlockSyntax expanded, bool expandedChanged) =
-                normalized.ReformatInterior(_formattingOptions, _indentationWalker, _newLine, _cancellationToken, expandForWidth: true);
+                normalized.ReformatInterior(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken,
+                    expandForWidth: true
+                );
 
             ChangesApplied |= expandedChanged;
             _indentationWalker.UpdateKey(normalized, expanded);
@@ -349,7 +365,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         (RefTypeSyntax normalized, bool changed) =
             refType.Reformat(
                 _formattingOptions,
-                _indentationWalker.GetRefTypeContinuationIndentCount(refType),
+                _indentationWalker.GetIndentCount(refType.Type),
                 _newLine,
                 _cancellationToken
             );

@@ -29,7 +29,6 @@ public class Tests
         await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(2u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
     }
 
@@ -54,7 +53,6 @@ public class Tests
         await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(2u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(2u);
     }
 
     [Test]
@@ -72,9 +70,10 @@ public class Tests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(1u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(2u);
     }
 
     [Test]
@@ -96,6 +95,7 @@ public class Tests
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(1u);
     }
 
     [Test]
@@ -116,7 +116,8 @@ public class Tests
 
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(1u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(1u);
     }
 
     [Test]
@@ -141,7 +142,6 @@ public class Tests
         await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(2u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(2u);
     }
 
     [Test]
@@ -167,7 +167,7 @@ public class Tests
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(2u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(2u);
     }
 
     [Test]
@@ -197,9 +197,9 @@ public class Tests
 
         await Assert.That(walker.GetIndentCount(node.Parent)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(4u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(4u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(4u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(4u);
     }
 
     [Test]
@@ -224,9 +224,9 @@ public class Tests
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(3u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(3u);
     }
 
     [Test]
@@ -253,9 +253,9 @@ public class Tests
 
         await Assert.That(walker.GetIndentCount(node.Parent)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(3u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(3u);
     }
 
     [Test]
@@ -274,9 +274,9 @@ public class Tests
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(0u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(0u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(1u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(1u);
     }
 
     [Test]
@@ -302,13 +302,13 @@ public class Tests
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(3u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(3u);
     }
 
     [Test]
-    public async Task GetIndentCount_for_separated_scoped_for_continuations_does_not_accumulate()
+    public async Task UpdateKey_with_explicit_part_context_transfer_preserves_separated_scoped_for_levels()
     {
         RefTypeSyntax node =
             CSharpSyntaxTree.ParseFirst<RefTypeSyntax>(
@@ -335,19 +335,20 @@ public class Tests
         await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(3u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(3u);
 
         RefTypeSyntax replacement = node.WithType(node.Type.WithAdditionalAnnotations(new SyntaxAnnotation()));
+        walker.UpdateKey(node.ReadOnlyKeyword, replacement.ReadOnlyKeyword);
+        walker.UpdateKey(node.Type, replacement.Type);
         walker.UpdateKey(node, replacement);
 
         await Assert.That(walker.GetIndentCount(replacement)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(replacement.RefKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(replacement.ReadOnlyKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(replacement.Type)).IsEqualTo(3u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(replacement)).IsEqualTo(3u);
     }
 
     [Test]
-    public async Task GetIndentCount_for_inline_scoped_for_parts_retains_continuation_context()
+    public async Task UpdateKey_with_explicit_part_context_transfer_preserves_inline_scoped_for_levels()
     {
         RefTypeSyntax node =
             CSharpSyntaxTree.ParseFirst<RefTypeSyntax>(
@@ -371,15 +372,16 @@ public class Tests
         await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.Parent)).IsEqualTo(3u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(3u);
 
         RefTypeSyntax replacement = node.WithType(node.Type.WithAdditionalAnnotations(new SyntaxAnnotation()));
+        walker.UpdateKey(node.ReadOnlyKeyword, replacement.ReadOnlyKeyword);
+        walker.UpdateKey(node.Type, replacement.Type);
         walker.UpdateKey(node, replacement);
 
         await Assert.That(walker.GetIndentCount(replacement.Type)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(replacement.ReadOnlyKeyword)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(replacement.RefKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(replacement)).IsEqualTo(3u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(replacement)).IsEqualTo(3u);
     }
 
     [Test]
@@ -403,9 +405,9 @@ public class Tests
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(3u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(3u);
     }
 
     [Test]
@@ -430,9 +432,9 @@ public class Tests
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(3u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(3u);
     }
 
     [Test]
@@ -461,9 +463,9 @@ public class Tests
 
         await Assert.That(walker.GetIndentCount(node.Parent)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(4u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(4u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(4u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(4u);
     }
 
     [Test]
@@ -483,9 +485,9 @@ public class Tests
 
         await Assert.That(walker.GetIndentCount(node.Parent)).IsEqualTo(0u);
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(1u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(1u);
     }
 
     [Test]
@@ -511,9 +513,9 @@ public class Tests
 
         await Assert.That(walker.GetIndentCount(node.Parent)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(3u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(3u);
     }
 
     [Test]
@@ -536,9 +538,9 @@ public class Tests
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(2u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(2u);
     }
 
     [Test]
@@ -560,9 +562,9 @@ public class Tests
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(2u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(2u);
     }
 
     [Test]
@@ -583,9 +585,9 @@ public class Tests
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(2u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(2u);
     }
 
     [Test]
@@ -607,9 +609,9 @@ public class Tests
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(2u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(2u);
     }
 
     [Test]
@@ -636,9 +638,11 @@ public class Tests
         StructuralHonestyIndentationWalker parentFirst = new(CancellationToken.None);
 
         await Assert.That(childFirst.GetIndentCount(node.Type)).IsEqualTo(3u);
-        await Assert.That(childFirst.GetRefTypeContinuationIndentCount(node)).IsEqualTo(3u);
+        await Assert.That(childFirst.GetIndentCount(node)).IsEqualTo(3u);
+        await Assert.That(childFirst.GetIndentCount(node.RefKeyword)).IsEqualTo(3u);
         await Assert.That(parentFirst.GetIndentCount(node.Parent)).IsEqualTo(2u);
-        await Assert.That(parentFirst.GetRefTypeContinuationIndentCount(node)).IsEqualTo(3u);
+        await Assert.That(parentFirst.GetIndentCount(node)).IsEqualTo(3u);
+        await Assert.That(parentFirst.GetIndentCount(node.RefKeyword)).IsEqualTo(3u);
         await Assert.That(parentFirst.GetIndentCount(node.Type)).IsEqualTo(3u);
         await Assert.That(childFirst.GetIndentCount(node.Parent)).IsEqualTo(2u);
         await Assert.That(childFirst.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(3u);
@@ -646,7 +650,7 @@ public class Tests
     }
 
     [Test]
-    public async Task UpdateKey_preserves_uncached_ref_type_start_and_continuation_context()
+    public async Task UpdateKey_with_explicit_part_context_transfer_preserves_uncached_ref_type_levels()
     {
         RefTypeSyntax node =
             CSharpSyntaxTree.ParseFirst<RefTypeSyntax>(
@@ -665,17 +669,22 @@ public class Tests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
         RefTypeSyntax replacement = node.WithType(SyntaxFactory.ParseTypeName("long").WithLeadingTrivia(node.Type.GetLeadingTrivia()));
+        walker.UpdateKey(node.ReadOnlyKeyword, replacement.ReadOnlyKeyword);
+        walker.UpdateKey(node.Type, replacement.Type);
         walker.UpdateKey(node, replacement);
 
         await Assert.That(walker.GetIndentCount(replacement)).IsEqualTo(2u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(replacement)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(replacement.RefKeyword)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(replacement.ReadOnlyKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(replacement.Type)).IsEqualTo(3u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(3u);
     }
 
     [Test]
-    public async Task UpdateKey_preserves_cached_already_continued_ref_type_context()
+    public async Task UpdateKey_with_explicit_part_context_transfer_preserves_cached_ref_type_levels_across_replacements()
     {
         RefTypeSyntax node =
             CSharpSyntaxTree.ParseFirst<RefTypeSyntax>(
@@ -695,19 +704,33 @@ public class Tests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(3u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(3u);
 
         RefTypeSyntax replacement = node.WithType(SyntaxFactory.ParseTypeName("long").WithLeadingTrivia(node.Type.GetLeadingTrivia()));
+        walker.UpdateKey(node.ReadOnlyKeyword, replacement.ReadOnlyKeyword);
+        walker.UpdateKey(node.Type, replacement.Type);
         walker.UpdateKey(node, replacement);
 
         await Assert.That(walker.GetIndentCount(replacement)).IsEqualTo(3u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(replacement)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(replacement.RefKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(replacement.ReadOnlyKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(replacement.Type)).IsEqualTo(3u);
+
+        RefTypeSyntax secondReplacement = replacement.WithType(SyntaxFactory.ParseTypeName("short").WithLeadingTrivia(replacement.Type.GetLeadingTrivia()));
+        walker.UpdateKey(replacement.ReadOnlyKeyword, secondReplacement.ReadOnlyKeyword);
+        walker.UpdateKey(replacement.Type, secondReplacement.Type);
+        walker.UpdateKey(replacement, secondReplacement);
+
+        await Assert.That(walker.GetIndentCount(secondReplacement)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(secondReplacement.RefKeyword)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(secondReplacement.ReadOnlyKeyword)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(secondReplacement.Type)).IsEqualTo(3u);
     }
 
     [Test]
-    public async Task UpdateKey_recalculates_ref_type_context_after_parent_replacement()
+    public async Task UpdateKey_recalculates_parent_snapshot_then_explicitly_transfers_detached_ref_type_parts()
     {
         MethodDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
@@ -727,7 +750,8 @@ public class Tests
         RefTypeSyntax originalType = (RefTypeSyntax)node.ReturnType;
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
         await Assert.That(walker.GetIndentCount(originalType)).IsEqualTo(2u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(originalType)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(originalType.RefKeyword)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(originalType.ReadOnlyKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(originalType.Type)).IsEqualTo(3u);
 
         MethodDeclarationSyntax replacement = node.WithReturnType(originalType.WithLeadingTrivia(SyntaxFactory.LineFeed));
@@ -735,17 +759,22 @@ public class Tests
         RefTypeSyntax continuedType = (RefTypeSyntax)replacement.ReturnType;
 
         await Assert.That(walker.GetIndentCount(continuedType)).IsEqualTo(3u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(continuedType)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(continuedType.RefKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(continuedType.ReadOnlyKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(continuedType.Type)).IsEqualTo(3u);
 
         RefTypeSyntax secondReplacement = continuedType.WithType(SyntaxFactory.ParseTypeName("long").WithLeadingTrivia(continuedType.Type.GetLeadingTrivia()));
+        walker.UpdateKey(continuedType.ReadOnlyKeyword, secondReplacement.ReadOnlyKeyword);
+        walker.UpdateKey(continuedType.Type, secondReplacement.Type);
         walker.UpdateKey(continuedType, secondReplacement);
 
         await Assert.That(walker.GetIndentCount(secondReplacement)).IsEqualTo(3u);
-        await Assert.That(walker.GetRefTypeContinuationIndentCount(secondReplacement)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(secondReplacement.RefKeyword)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(secondReplacement.ReadOnlyKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(secondReplacement.Type)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(originalType)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(originalType.RefKeyword)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(originalType.ReadOnlyKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(originalType.Type)).IsEqualTo(3u);
     }
 }
