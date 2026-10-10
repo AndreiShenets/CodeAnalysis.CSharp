@@ -47,7 +47,12 @@ internal static class RefTypeSyntaxExtensions
             SyntaxToken lastKeyword = hasReadonly ? node.ReadOnlyKeyword : node.RefKeyword;
             BoundaryLayout layout = BoundaryLayout.Structural(continuationIndentCount, breakRequired: false);
 
-            (SyntaxTriviaList trailingTrivia, bool trailingChanged, SyntaxTriviaList leadingTrivia, bool leadingChanged) =
+            (
+                SyntaxTriviaList trailingTrivia,
+                bool trailingChanged,
+                SyntaxTriviaList leadingTrivia,
+                bool leadingChanged
+            ) =
                 lastKeyword.ReformatBoundaryTrivia(node.Type, layout, options, newLine, cancellationToken);
 
             SyntaxToken refKeyword = node.RefKeyword;
@@ -56,7 +61,12 @@ internal static class RefTypeSyntaxExtensions
 
             if (hasReadonly)
             {
-                (SyntaxTriviaList refTrailing, bool refTrailingChanged, SyntaxTriviaList readonlyLeading, bool readonlyLeadingChanged) =
+                (
+                    SyntaxTriviaList refTrailing,
+                    bool refTrailingChanged,
+                    SyntaxTriviaList readonlyLeading,
+                    bool readonlyLeadingChanged
+                ) =
                     refKeyword.ReformatBoundaryTrivia(readonlyKeyword, layout, options, newLine, cancellationToken);
 
                 // Both scans use original positions; merge the two owned edges on the intermediate keyword.
@@ -91,7 +101,11 @@ internal static class RefTypeSyntaxExtensions
             return (
                 node.WithRefKeyword(refKeyword)
                     .WithReadOnlyKeyword(readonlyKeyword)
-                    .WithType(leadingChanged ? node.Type.WithLeadingTrivia(leadingTrivia) : node.Type),
+                    .WithType(
+                        leadingChanged
+                            ? node.Type.WithLeadingTrivia(leadingTrivia)
+                            : node.Type
+                    ),
                 true
             );
         }
