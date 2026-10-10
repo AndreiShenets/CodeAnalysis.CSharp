@@ -223,7 +223,7 @@ internal sealed class StructuralHonestyIndentationWalker
 
     /// <summary>
     /// Relates internal ref-type continuations to their declaration, statement header, or lambda host.
-    /// Scoped wrappers and variable-declaration containers add no continuation levels.
+    /// The optional scoped wrapper and variable-declaration container add no continuation levels.
     /// Used only for line-leading parts in the current layout; inline attachment follows the preceding part.
     /// </summary>
     /// <example>
@@ -233,7 +233,7 @@ internal sealed class StructuralHonestyIndentationWalker
     private (SyntaxNodeOrToken Source, uint Offset) GetRefTypeContinuationRelation(RefTypeSyntax node)
     {
         SyntaxNode? host = node.Parent;
-        while (host is ScopedTypeSyntax)
+        if (host is ScopedTypeSyntax)
         {
             host = host.Parent;
         }
