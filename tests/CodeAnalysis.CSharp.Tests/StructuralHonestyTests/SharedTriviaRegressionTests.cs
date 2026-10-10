@@ -29,25 +29,25 @@ public sealed class SharedTriviaRegressionTests
             );
 
     [Test]
-    public Task Fix_preserves_directive_containing_delegated_block_interiors_with_symbol() =>
+    public Task Fix_block_boundaries_preserves_directives_and_disabled_text_with_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 "class C\n{\n    ↓void M()\n    {\n\n \t#if FIRST  \r\n\nreturn;\n\n  #else \r disabled\r\n\n #endif \n\n}↑\n}",
-                "class C\n{\n    void M()\r\n    {\n\n \t#if FIRST  \r\n\nreturn;\n\n  #else \r disabled\r\n\n #endif \n\n}\n}"
+                "class C\n{\n    void M()\r\n    {\r\n \t#if FIRST  \r\n\r\n        return;\r\n\r\n  #else \r disabled\r\n\n #endif \n    }\n}"
             );
 
     [Test]
-    public Task Fix_preserves_directive_containing_delegated_block_interiors_without_symbol() =>
+    public Task Fix_block_boundaries_preserves_directives_and_disabled_text_without_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 "class C\n{\n    ↓void M()\n    {\n\n \t#if FIRST  \r\n disabled\r\n\n  #else \r\nreturn;\n\n #endif \n\n}↑\n}",
-                "class C\n{\n    void M()\r\n    {\n\n \t#if FIRST  \r\n disabled\r\n\n  #else \r\nreturn;\n\n #endif \n\n}\n}"
+                "class C\n{\n    void M()\r\n    {\r\n \t#if FIRST  \r\n disabled\r\n\n  #else \r\n        return;\r\n\r\n #endif \n    }\n}"
             );
 
     [Test]

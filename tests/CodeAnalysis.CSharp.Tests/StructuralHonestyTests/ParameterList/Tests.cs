@@ -1,18 +1,70 @@
-using System.Threading;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Testing;
-using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Testing;
-using NSubstitute;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.ParameterList;
 
 public class Tests
 {
+    [Test]
+    public Task Fix_lambda_list_and_block_compose_with_direct_statement_start() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M() { System.Action<int> action = (
+                int value
+                ) => { System.Console.WriteLine(value); }; }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        System.Action<int> action = (
+                            int value
+                        ) => {
+                            System.Console.WriteLine(value);
+                        };
+                    }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_attributed_local_function_list_composes_with_block_internals() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M() { [System.Obsolete] void Local(
+                int value
+                ) { System.Console.WriteLine(value); } }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        [System.Obsolete]
+                        void Local(
+                            int value
+                        ) {
+                            System.Console.WriteLine(value);
+                        }
+                    }
+                }
+                """
+            );
+
     [Test]
     public Task Diagnostic_for_independent_list_below_continued_semicolon_only_method_name() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -682,33 +734,6 @@ public class Tests
     }
 
     [Test]
-    public async Task Root_fix_preserves_valid_list_beside_unfinished_sibling()
-    {
-        SyntaxNode root =
-            CSharpSyntaxTree.ParseText(
-                """
-                delegate void D(
-                int value);
-
-                class Broken
-                {
-                """
-            ).GetRoot();
-
-        SyntaxNode? result = root.Fix(Substitute.For<AnalyzerConfigOptions>(), CancellationToken.None);
-
-        await Assert.That(result!.ToFullString()).IsEqualTo(
-            """
-            delegate void D(
-            int value);
-
-            class Broken
-            {
-            """
-        );
-    }
-
-    [Test]
     public Task No_diagnostic_for_unfinished_parameter_list()
     {
         CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test = StructuralHonestyAnalyzer.CreateTest();
@@ -923,7 +948,37 @@ public class Tests
         );
 
     [Test]
-    public Task No_diagnostic_for_width_limit_minus_one() =>
+    public Task Fix_lambda_list_width_includes_enclosing_if_header() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(34)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M()
+                    {
+                        System.Func<int, int> f;
+                        if (true) f = (int x) => x;
+                    }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        System.Func<int, int> f;
+                        if (true) f = (
+                            int x
+                        ) => x;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_full_line_width_limit_minus_one() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(24)
             .VerifyAsync(
@@ -933,7 +988,7 @@ public class Tests
             );
 
     [Test]
-    public Task No_diagnostic_for_width_equal_to_limit() =>
+    public Task No_diagnostic_for_full_line_width_equal_to_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(23)
             .VerifyAsync(
@@ -943,7 +998,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_width_limit_plus_one_includes_suffix() =>
+    public Task Fix_full_line_width_limit_plus_one() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(22)
@@ -962,7 +1017,7 @@ public class Tests
     public Task Fix_width_includes_tabs_outside_indentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(26)
+            .WithMaxLineLength(33)
             .WithIndentSize(8)
             .VerifyAsync(
                 """
@@ -1032,7 +1087,11 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "delegate void D↓(\n int first, int second\n )↑;",
+                """
+                delegate void D↓(
+                 int first, int second
+                 )↑;
+                """,
                 "delegate void D(\r\n    int first,\r\n    int second\r\n);"
             );
 
@@ -1042,7 +1101,11 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "delegate void D↓(\n int first, int second\n )↑;",
+                """
+                delegate void D↓(
+                 int first, int second
+                 )↑;
+                """,
                 "delegate void D(\r    int first,\r    int second\r);"
             );
 
@@ -1195,7 +1258,9 @@ public class Tests
                         System.Func<int, int, int> g = delegate(
                             int first,
                             int second
-                        ) { return first; };
+                        ) {
+                            return first;
+                        };
                     }
                 }
                 """

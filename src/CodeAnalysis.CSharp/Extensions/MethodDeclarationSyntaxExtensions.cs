@@ -13,11 +13,85 @@ internal static class MethodDeclarationSyntaxExtensions
 {
     extension(MethodDeclarationSyntax node)
     {
+        /// <summary>
+        /// Returns the first modifier, or the first return-type token when there are no modifiers; skips attributes.
+        /// </summary>
+        /// <example>
+        /// <code><![CDATA[
+        /// // Input method: [System.Obsolete] public void M() { }
+        /// // Result: the public keyword token.
+        /// // Input method: int M() => 0;
+        /// // Result: the int keyword token.
+        /// ]]></code>
+        /// </example>
         internal SyntaxToken GetFirstHeaderToken() =>
             node.Modifiers.Count > 0
                 ? node.Modifiers[0]
                 : node.ReturnType.GetFirstToken();
 
+        /// <summary>
+        /// Separates the header from its final attribute list when the declaration itself is multiline.
+        /// Preserves attribute interiors/grouping and all other header and body boundaries.
+        /// </summary>
+        /// <example>
+        /// Four-space indentation and indentCount = 1, applying only the attribute/header boundary:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     [System.Obsolete] void M()
+        ///     { }
+        /// }
+        /// // After:
+        /// class C
+        /// {
+        ///     [System.Obsolete]
+        ///     void M()
+        ///     { }
+        /// }
+        /// </code>
+        /// </example>
+        internal (MethodDeclarationSyntax Node, bool Changed) ReformatAttributePlacement(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.AttributeLists.Count == 0
+                || !node.HasMultilineHeaderOrBody(cancellationToken)
+                || !node.AttributeLists.Last().GetLastToken().Span.ConnectsOnTheSameLineWith(
+                    node.GetFirstHeaderToken().Span, node.SyntaxTree, cancellationToken
+                )
+                ? (node, false)
+                : ReformatHeaderBoundaries(
+                    node,
+                    [node.AttributeLists.Last(), node.GetFirstHeaderToken()],
+                    options,
+                    indentCount,
+                    newLineRequired: true,
+                    newLine,
+                    cancellationToken
+                );
+
+        /// <summary>
+        /// Checks whether the actual source span from the first header token through the method terminator crosses lines.
+        /// Excludes attributes and trivia after the terminator; does not predict future child expansion.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// // true:
+        /// class C
+        /// {
+        ///     void M()
+        ///     { }
+        /// }
+        /// // false:
+        /// class C
+        /// {
+        ///     void M() { }
+        /// }
+        /// </code>
+        /// </example>
         internal bool HasMultilineHeaderOrBody(CancellationToken cancellationToken)
         {
             TextSpan span = TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.Span.End);
@@ -25,7 +99,25 @@ internal static class MethodDeclarationSyntaxExtensions
             return span.IsMultiline(node.SyntaxTree, cancellationToken);
         }
 
-        // A clause is separately placed even when a leading comment shares its first code line.
+        /// <summary>
+        /// Checks whether any constraint's <c>where</c> keyword starts on a different line from its preceding code token.
+        /// Comments between those tokens do not hide an authored constraint-section break.
+        /// </summary>
+        /// <example>
+        /// <code><![CDATA[
+        /// // true:
+        /// class C
+        /// {
+        ///     void M<T>()
+        ///         where T : class { }
+        /// }
+        /// // false:
+        /// class C
+        /// {
+        ///     void M<T>() where T : class { }
+        /// }
+        /// ]]></code>
+        /// </example>
         internal bool HasExpandedConstraintSection(CancellationToken cancellationToken) =>
             node.ConstraintClauses.Any(
                 clause =>
@@ -39,6 +131,31 @@ internal static class MethodDeclarationSyntaxExtensions
                         )
             );
 
+        /// <summary>
+        /// Normalizes direct header-component boundaries and places constraint clauses as one section.
+        /// Preserves component interiors and inline spacing; does not format parameter-list interiors or move the body.
+        /// </summary>
+        /// <remarks>
+        /// Ordinary continuations use <paramref name="indentCount"/> plus one. Constraint expansion follows
+        /// authored breaks, preceding header shape, clause count, or <paramref name="expandForWidth"/>.
+        /// </remarks>
+        /// <example>
+        /// Four-space indentation and <c>indentCount = 1</c>:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     public
+        /// static void M() { }
+        /// }
+        /// // After (Changed = true; body placement is a separate operation):
+        /// class C
+        /// {
+        ///     public
+        ///         static void M() { }
+        /// }
+        /// </code>
+        /// </example>
         internal (MethodDeclarationSyntax Node, bool Changed) ReformatHeader(
             FormattingOptions options,
             uint indentCount,
@@ -47,6 +164,23 @@ internal static class MethodDeclarationSyntaxExtensions
             bool expandForWidth = false
         )
         {
+            bool headerStartChanged = false;
+            SyntaxToken firstHeader = node.GetFirstHeaderToken();
+
+            if (node.AttributeLists.Count > 0 && firstHeader.IsLeading(cancellationToken))
+            {
+                // Declaration-leading trivia belongs to the attributes. Correct a separately
+                // placed header token without altering attribute placement or exterior gaps.
+                (SyntaxTriviaList leadingTrivia, bool leadingChanged) =
+                    firstHeader.ReformatLeadingTrivia(options, indentCount, newLine, cancellationToken);
+
+                if (leadingChanged)
+                {
+                    node = node.ReplaceToken(firstHeader, firstHeader.WithLeadingTrivia(leadingTrivia));
+                    headerStartChanged = true;
+                }
+            }
+
             List<SyntaxNodeOrToken> components = [.. node.Modifiers, node.ReturnType];
 
             if (node.ExplicitInterfaceSpecifier is not null)
@@ -75,6 +209,7 @@ internal static class MethodDeclarationSyntaxExtensions
                 );
 
             node = newNode;
+            changed |= headerStartChanged;
 
             if (node.ConstraintClauses.Count == 0)
             {
@@ -110,6 +245,26 @@ internal static class MethodDeclarationSyntaxExtensions
             return (newNode, changed || constraintsChanged);
         }
 
+        /// <summary>
+        /// Breaks before the method-name component at one level beyond the method baseline.
+        /// An explicit-interface specifier moves with the name; return-type and attached-list interiors remain unchanged.
+        /// </summary>
+        /// <example>
+        /// Four-space indentation and <c>indentCount = 1</c>:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     public void M() { }
+        /// }
+        /// // After applying this operation alone (Changed = true):
+        /// class C
+        /// {
+        ///     public void
+        ///         M() { }
+        /// }
+        /// </code>
+        /// </example>
         internal (MethodDeclarationSyntax Node, bool Changed) ReformatNamePlacement(
             FormattingOptions options,
             uint indentCount,
@@ -126,6 +281,26 @@ internal static class MethodDeclarationSyntaxExtensions
                 cancellationToken
             );
 
+        /// <summary>
+        /// Breaks between the final modifier and the return type at header-continuation indentation.
+        /// Returns the original method with <c>Changed = false</c> when no modifier precedes the type.
+        /// </summary>
+        /// <example>
+        /// Four-space indentation and <c>indentCount = 1</c>:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     public static void M() { }
+        /// }
+        /// // After applying this operation alone (Changed = true):
+        /// class C
+        /// {
+        ///     public static
+        ///         void M() { }
+        /// }
+        /// </code>
+        /// </example>
         internal (MethodDeclarationSyntax Node, bool Changed) ReformatReturnTypePlacement(
             FormattingOptions options,
             uint indentCount,
@@ -144,6 +319,26 @@ internal static class MethodDeclarationSyntaxExtensions
                     cancellationToken
                 );
 
+        /// <summary>
+        /// Applies only the header's trailing-trivia side of the boundary before an existing block body.
+        /// Block-leading indentation and block internals are applied separately by block operations.
+        /// </summary>
+        /// <example>
+        /// With <c>newLineRequired = true</c> and LF, before the block applies its leading-trivia side:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     void M() { }
+        /// }
+        /// // After this header-only operation (Changed = true):
+        /// class C
+        /// {
+        ///     void M()
+        /// { }
+        /// }
+        /// </code>
+        /// </example>
         internal (MethodDeclarationSyntax Node, bool Changed) ReformatBodyPlacement(
             FormattingOptions options,
             uint indentCount,
@@ -158,9 +353,8 @@ internal static class MethodDeclarationSyntaxExtensions
             (SyntaxTriviaList trailingTrivia, bool changed, _, _) =
                 header.GetLastToken().ReformatBoundaryTrivia(
                     body,
+                    BoundaryLayout.Structural(indentCount: indentCount, breakRequired: newLineRequired),
                     options,
-                    indentCount,
-                    newLineRequired,
                     newLine,
                     cancellationToken
                 );
@@ -170,6 +364,26 @@ internal static class MethodDeclarationSyntaxExtensions
                 : (node, false);
         }
 
+        /// <summary>
+        /// Applies only the header's trailing-trivia side of the boundary before an existing arrow clause.
+        /// The clause separately applies its leading indentation and arrow/expression boundary.
+        /// </summary>
+        /// <example>
+        /// With <c>newLineRequired = true</c> and LF, before clause-leading indentation is applied:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     int M() =&gt; 0;
+        /// }
+        /// // After this header-only operation (Changed = true):
+        /// class C
+        /// {
+        ///     int M()
+        /// =&gt; 0;
+        /// }
+        /// </code>
+        /// </example>
         internal (MethodDeclarationSyntax Node, bool Changed) ReformatExpressionBodyPlacement(
             FormattingOptions options,
             uint indentCount,
@@ -184,9 +398,8 @@ internal static class MethodDeclarationSyntaxExtensions
             (SyntaxTriviaList trailingTrivia, bool changed, _, _) =
                 headerToken.ReformatBoundaryTrivia(
                     body,
+                    BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: newLineRequired),
                     options,
-                    indentCount + 1,
-                    newLineRequired,
                     newLine,
                     cancellationToken
                 );
@@ -197,6 +410,28 @@ internal static class MethodDeclarationSyntaxExtensions
                 : (node, false);
         }
 
+        /// <summary>
+        /// Normalizes both sides of the expression/semicolon boundary, keeping a standalone semicolon at the method baseline.
+        /// Preserves inline placement, expression interiors, and trivia after the semicolon.
+        /// </summary>
+        /// <example>
+        /// Four-space indentation and <c>indentCount = 1</c>:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     int M() =&gt; 0
+        ///
+        ///         ;
+        /// }
+        /// // After (Changed = true):
+        /// class C
+        /// {
+        ///     int M() =&gt; 0
+        ///     ;
+        /// }
+        /// </code>
+        /// </example>
         internal (MethodDeclarationSyntax Node, bool Changed) ReformatSemicolonBoundary(
             FormattingOptions options,
             uint indentCount,
@@ -210,13 +445,11 @@ internal static class MethodDeclarationSyntaxExtensions
             (SyntaxTriviaList trailingTrivia, bool trailingChanged, SyntaxTriviaList leadingTrivia, bool leadingChanged) =
                 expressionToken.ReformatBoundaryTrivia(
                     node.SemicolonToken,
-                    options,
                     // A standalone terminator closes the method at its header baseline.
-                    indentCount,
-                    newLineRequired: false,
+                    BoundaryLayout.Attached(indentCount: indentCount, breakRequired: false),
+                    options,
                     newLine,
-                    cancellationToken,
-                    newLineAfterMultilineComment: false
+                    cancellationToken
                 );
 
             // Both edges belong to the method. Only the expression's exterior trivia is replaced;
@@ -235,9 +468,17 @@ internal static class MethodDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Returns either last constraint or parameter list
+        /// Returns the final individual type-parameter constraint, or the parameter list when no constraint exists.
+        /// Its last token supplies the method's header/body boundary; it is not the entire constraint clause.
         /// </summary>
-        /// <returns></returns>
+        /// <example>
+        /// <code><![CDATA[
+        /// // Input method: void M<T>() where T : class, new() { }
+        /// // Result: the new() constraint node.
+        /// // Input method: void M(int value) { }
+        /// // Result: the (int value) parameter-list node.
+        /// ]]></code>
+        /// </example>
         internal SyntaxNode GetLastHeaderSyntaxNode()
         {
             TypeParameterConstraintClauseSyntax? lastConstraintClause = node.ConstraintClauses.LastOrDefault();
@@ -262,6 +503,28 @@ internal static class MethodDeclarationSyntaxExtensions
     /// and line-placement requirement. Unlike that single-boundary operation, this helper
     /// collects and applies both sides, merging edits to tokens shared by two boundaries.
     /// </remarks>
+    /// <example>
+    /// With components [public, static, void], four-space indentation, indentCount 2,
+    /// and newLineRequired false, authored breaks remain while gaps and indentation normalize:
+    /// <code>
+    /// // Before:
+    /// class C
+    /// {
+    ///     public
+    ///
+    /// static
+    ///
+    /// void M() { }
+    /// }
+    /// // After (Changed = true; both sides of static receive edits):
+    /// class C
+    /// {
+    ///     public
+    ///         static
+    ///         void M() { }
+    /// }
+    /// </code>
+    /// </example>
     private static (MethodDeclarationSyntax Node, bool Changed) ReformatHeaderBoundaries(
         MethodDeclarationSyntax node,
         IReadOnlyList<SyntaxNodeOrToken> components,
@@ -284,9 +547,8 @@ internal static class MethodDeclarationSyntaxExtensions
             (SyntaxTriviaList trailingTrivia, bool trailingChanged, SyntaxTriviaList leadingTrivia, bool leadingChanged) =
                 previousToken.ReformatBoundaryTrivia(
                     following,
+                    BoundaryLayout.Structural(indentCount: indentCount, breakRequired: newLineRequired),
                     options,
-                    indentCount,
-                    newLineRequired,
                     newLine,
                     cancellationToken
                 );

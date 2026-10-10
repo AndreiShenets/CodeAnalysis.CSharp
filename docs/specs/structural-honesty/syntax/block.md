@@ -1,19 +1,19 @@
-# BlockSyntax In Method Bodies
+# BlockSyntax
 
 ## Syntax Kind And Owned Layout
 
-`SyntaxKind.Block` (`BlockSyntax`), limited here to a direct `MethodDeclarationSyntax.Body`. Other block hosts require their own contextual contracts.
+`SyntaxKind.Block` (`BlockSyntax`) in every context. The internal contract applies independently of whether the containing syntax kind has a formatter, including nested blocks, declaration bodies, accessors, anonymous functions, and statement bodies. Semicolon-only declarations have no block; their semicolon remains parent-owned.
 
-The method owns placement of the block child. The block owns its `{` and `}` tokens, its direct statements' start placement, and the trivia between them. Statement interiors and nested expression/block contents remain delegated. Parent context may be read to obtain the first-header-token indentation; it does not authorize descendant rewrites.
+The parent owns placement of the block child. The block owns its `{` and `}` tokens, its direct statements' start placement, and the trivia between them. Statement interiors remain delegated; independently supported nested blocks and other children format through their own visits. Parent context supplies the block's structural indentation baseline; it does not authorize rewriting the parent's boundaries.
 
-Shared rules: [foundation](../foundation.md), [comments](../attachment-and-delimiters.md), [method context](method-declaration.md), and [test contract](../test-contract.md).
+Shared rules: [foundation](../foundation.md), [comments](../attachment-and-delimiters.md), [method context](method-declaration.md), [constructor context](constructor-declaration.md), and [test contract](../test-contract.md).
 
 ### Direct-child boundary contract
 
 | Component | Ownership and applicability |
 | --- | --- |
-| `AttributeLists` | Empty on a valid source-parsed direct method body. Invalid attributed blocks follow the shared compiling-code safety boundary. |
-| `OpenBraceToken` | The method places the block start; the block owns its brace token and the following interior boundary. |
+| `AttributeLists` | Empty on a valid source-parsed direct method or constructor body. Invalid attributed blocks follow the shared compiling-code safety boundary. |
+| `OpenBraceToken` | The parent places the block start; the block owns its brace token and the following interior boundary. |
 | Each `Statements` entry | A direct child treated as a black box: place its first token, normalize its exterior boundary trivia, and preserve its interior. |
 | `CloseBraceToken` | The block owns its placement, indentation, and preceding interior boundary. Trivia exterior to the body retains its existing ownership. |
 
@@ -22,17 +22,17 @@ The statement-start rule applies uniformly to every direct statement kind. A lab
 ## Accepted Layouts, Triggers, And Canonical Shape
 
 - Compact empty `{ }` and `{}` are both accepted inline or on their own line. Header/body relocation never expands a compact empty body. Do not collapse an already multiline empty body.
-- A body with statements requires `{` on its own line, each direct statement starting on its own line one level inside, and `}` on its own line. Same-line attached comments may accompany these tokens.
+- A block with statements requires each direct statement to start on its own line one level inside, and `}` on its own line. Placement of `{` relative to preceding code belongs to the parent contract. Same-line attached comments may accompany these tokens.
 - A statement already on the `{` line is a violation even when `}` is on the following line.
-- Braces align with the method header's first token, regardless of header continuation or `where` indentation.
+- The closing brace uses the block's resolved structural baseline; direct statements use one additional level. A directly nested block is itself a statement and has that statement-start baseline. Method- and constructor-body blocks retain the first-header-token baseline regardless of header continuation, `where` indentation, or constructor-initializer placement.
 - Preserve a statement's interior text when moving its start; do not shift all descendant lines. Its own kind supplies later internal formatting.
 - A comment-only body whose braces are on different lines is multiline. Multiline internal comments require the closing brace below the comment; apply the shared comment indentation rule at block-owned boundaries.
 - A same-line trailing multiline comment after `}` is excluded from multiline detection and does not itself move or expand a compact empty body. Its text still contributes to relevant full-line width.
-- Incorrect owned indentation, EOLs, structural gaps, or comment placement also trigger fixes. Whole-block noncanonicality is not a method-only diagnostic when this formatter is unavailable.
+- Incorrect owned indentation, EOLs, structural gaps, or comment placement also trigger fixes. Whole-block noncanonicality is not a declaration-only diagnostic when this formatter is unavailable.
 
 ### Comment-only bodies and width
 
-A single-line comment-only body may remain compact when the relevant full source line fits. Apply required method placement and structural indentation before evaluating block-internal width. If the line remains overlong, place `}` on its own line at the brace baseline. Opening-brace-attached comments remain with `{`; preserve their text, interior bytes, order, and inline spacing. The block does not split a comment or comment sequence to satisfy width.
+A single-line comment-only body may remain compact when the relevant full source line fits. Apply required supported-parent placement and structural indentation before evaluating block-internal width. If parent formatting is unspecified or unimplemented, format the block within its own contract; do not simulate the missing parent formatting or compensate for it with block-internal breaks. Relevant line context follows the [shared ownership boundary](../foundation.md#rewrite-ownership-and-contextual-observation); a neighboring class member left inline does not contribute a method-block width trigger. If the relevant line remains overlong, place `}` on its own line at the brace baseline. Opening-brace-attached comments remain with `{`; preserve their text, interior bytes, order, and inline spacing. The block does not split a comment or comment sequence to satisfy width.
 
 This is an application of the [standard right-to-left width rule](../foundation.md#right-to-left-width-processing), including whole-line prefixes/suffixes, equality at the limit, and width after indentation normalization. Perform the closing-brace break even when the remaining comment line cannot fit. Once the permitted step is exhausted, unavoidable overlength produces no further diagnostic. Comment-free compact empty bodies retain their existing protection; an already multiline body never collapses.
 
@@ -49,23 +49,50 @@ This is an application of the [standard right-to-left width rule](../foundation.
 
 ## Test Contract
 
-Applies full global matrix: Yes. Accepted/no-diagnostic, diagnostic+fix, idempotence, and compilation safety always apply. Trivia, nested/mixed, configuration, unsupported hosts, directives, and comment placement apply.
+Apply the [global test contract](../test-contract.md). All conditional categories apply, including unsupported-parent preservation.
 
 ### Required cases
 
 - Statement starts and closing brace lines, not merely block relocation.
+- Constructor bodies with and without modifiers, static constructors, continued constructor names, and inline or separated initializers; braces retain the first-header-token baseline. Apply the same direct-statement, trivia, compact-body, and width contract as for methods.
 - Compact empty `{ }`/`{}` preserved, multiline empty body preserved, one or multiple internal blank lines removed without collapsing braces.
-- One/multiple statements, same-line statements, statements sharing `{` or `}`, and unchanged nested interiors.
+- One/multiple statements, same-line statements, statements sharing `{` or `}`, and delegated statement interiors with independently formatted nested blocks.
 - Uniform black-box starts for labeled statements, attributed local functions, empty statements, and direct nested blocks; independently supported descendants still compose through their own contracts.
-- Short compact comment-only bodies and width-driven closing-brace placement; method relocation that satisfies width without expansion, normalized-baseline changes, full-line suffixes, threshold edges, and unavoidable overlength stable after one fix.
+- Short compact comment-only bodies and width-driven closing-brace placement; declaration relocation that satisfies width without expansion, normalized-baseline changes, full-line suffixes, threshold edges, and unavoidable overlength stable after one fix.
 - Structural gaps containing standalone single-/multiline comments, including comment-only bodies and a comment immediately before `}` at statement indentation.
 - Exact one/multiple inter-statement blank-line preservation, including comments between statements.
 - `#region`, `#if`/`#else`, `#pragma`, `#nullable`; both conditional configurations, disabled text unchanged, no directive/code reordering.
 - LF/CRLF/CR, tabs/custom indent sizes, wrong indentation style of equal character length, and second-pass stability.
-- Inline spacing and comment-prefix spacing preserved, including during composed method/block placement; authored code-line boundaries never collapse.
-- Non-method blocks unsupported by this slice; semicolon-bodied methods do not invoke it.
+- Inline spacing and comment-prefix spacing preserved, including during composed declaration/block placement; authored block-owned code-line boundaries never collapse.
+- Blocks in declaration, accessor, anonymous-function, control-flow, directly nested, and top-level contexts follow the same internal rules. Unsupported parents retain their own boundaries while supported blocks and lists remain reachable through unsupported intermediary syntax. Semicolon-only declarations have no block to format.
 
 ## Examples
+
+### Constructor body retains the declaration baseline
+
+Before:
+
+```csharp
+class C
+{
+    public
+        C() : base() { System.Console.WriteLine("created"); }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    public
+        C()
+        : base()
+    {
+        System.Console.WriteLine("created");
+    }
+}
+```
 
 ### Comment-only width expansion
 
@@ -115,7 +142,7 @@ class C
 }
 ```
 
-### Direct nested block as a black-box statement
+### Direct nested block with independent interior formatting
 
 Before:
 
@@ -126,14 +153,16 @@ class C
 }
 ```
 
-After (method and direct method-body boundaries):
+After (method placement and both block visits):
 
 ```csharp
 class C
 {
     void M()
     {
-        { System.Console.WriteLine("nested"); }
+        {
+            System.Console.WriteLine("nested");
+        }
     }
 }
 ```

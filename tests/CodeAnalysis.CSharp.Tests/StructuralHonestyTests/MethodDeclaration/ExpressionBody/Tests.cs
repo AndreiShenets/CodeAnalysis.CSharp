@@ -2665,7 +2665,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_moves_multiline_lambda_start_without_shifting_descendants() =>
+    public Task Fix_moves_multiline_lambda_start_and_composes_block_internals() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -2680,8 +2680,8 @@ public class Tests
             {
                 System.Func<int> M() =>
                     () => {
-             return 1;
-            };
+                        return 1;
+                    };
             }
             """
         );
@@ -3990,7 +3990,12 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "class C\n{\n    ↓int M<T, U, V>() where T : class where U : class where V : class => 0;↑\n}",
+                """
+                class C
+                {
+                    ↓int M<T, U, V>() where T : class where U : class where V : class => 0;↑
+                }
+                """,
                 "class C\n{\n    int M<T, U, V>()\r        where T : class\r        where U : class\r        where V : class\r        => 0;\n}"
             );
 
@@ -4402,7 +4407,15 @@ public class Tests
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "class C\n{\n    ↓int M()\r\n        => // arrow\r\n        0 // value\r\n        ;↑\n}",
-                "class C\n{\n    int M()\n        => // arrow\n            0 // value\n    ;\n}"
+                """
+                class C
+                {
+                    int M()
+                        => // arrow
+                            0 // value
+                    ;
+                }
+                """
             );
 
     [Test]
@@ -4424,7 +4437,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_joins_leading_arrow_without_shifting_lambda_interior() =>
+    public Task Fix_joins_leading_arrow_and_composes_lambda_block_internals() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -4442,8 +4455,8 @@ public class Tests
             {
                 System.Func<int> M()
                     => () => {
-             return 1;
-            };
+                        return 1;
+                    };
             }
             """
         );

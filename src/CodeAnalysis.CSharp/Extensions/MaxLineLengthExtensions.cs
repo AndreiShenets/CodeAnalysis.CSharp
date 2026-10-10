@@ -10,9 +10,24 @@ internal static class MaxLineLengthExtensions
     extension(SyntaxToken token)
     {
         /// <summary>
-        /// Measures the full physical line containing the token's start from current syntax.
+        /// Tests the full physical line containing the token's start in the current syntax snapshot.
+        /// Scans to line breaks or the available tree edges; equality with the limit fits.
         /// </summary>
-        internal bool IsMaxLineLengthExceeded(FormattingOptions options, CancellationToken cancellationToken) =>
+        /// <remarks>
+        /// Parent-owned placement must precede child width decisions. Measurement reads the resulting
+        /// line directly; it neither selects an ancestor scope nor previews missing parent formatting.
+        /// Tabs count as IndentSize; other characters count as UTF-16 units. Later lines of multiline
+        /// tokens are not checked. A detached snapshot contributes only the text it contains.
+        /// </remarks>
+        /// <example><code>
+        /// delegate void D(int x);
+        /// // Target: parameter opener. Full-line width is 23, including the prefix and semicolon.
+        /// // max_line_length = 22: true; max_line_length = 23: false.
+        /// </code></example>
+        internal bool IsMaxLineLengthExceeded(
+            FormattingOptions options,
+            CancellationToken cancellationToken
+        ) =>
             MeasureLineWidth(token, backwards: true, default, options.IndentSize, cancellationToken)
             + MeasureLineWidth(token, backwards: false, default, options.IndentSize, cancellationToken)
             > options.MaxLineLength;
@@ -21,36 +36,84 @@ internal static class MaxLineLengthExtensions
     extension(SyntaxNode node)
     {
         /// <summary>
-        /// Measures the full line containing an owned token after boundary normalization.
-        /// A detached replacement borrows only exterior tokens from its host's current context.
+        /// Tests the line containing the target token's start within the supplied measurement context.
+        /// Includes this node's first/last-token trivia; equality with the limit fits.
         /// </summary>
+        /// <remarks>
+        /// The measurement context can include the prefix and suffix outside a child being rewritten.
+        /// Callers select that context separately from edit ownership. The target must belong to its snapshot.
+        /// Attached and detached contexts use the same first/last-token boundaries.
+        /// Reads current token text and trivia, including indentation, rather than stale source spans.
+        /// Tabs count as IndentSize; other characters count as UTF-16 units. Embedded breaks stop measurement,
+        /// so later lines of a multiline token are not checked.
+        /// </remarks>
+        /// <example><code>
+        /// class C { int M() => 0; int field; }
+        /// // Scope: method M, target: 0. Measured text: "int M() => 0; " (14 characters).
+        /// // max_line_length = 13: true; max_line_length = 14: false.
+        /// // The class prefix, following field, and class closing brace are outside the scope.
+        ///
+        /// delegate void D(int x);
+        /// // Context: delegate declaration, target: parameter opener. Width is 23, not the list's 7.
+        /// // max_line_length = 22: true; max_line_length = 23: false.
+        /// </code></example>
         internal bool IsMaxLineLengthExceeded(
             FormattingOptions options,
-            SyntaxNode contextNode,
             SyntaxToken token,
             CancellationToken cancellationToken
-        )
-        {
-            if (node.Parent is not null)
-            {
-                return token.IsMaxLineLengthExceeded(options, cancellationToken);
-            }
-
-            // Walk the replacement first. Only reaching its edge without a line break permits
-            // continuing outside the replaced host; its old interior is never measured.
-            SyntaxToken previous = contextNode.GetFirstToken(includeZeroWidth: true).GetPreviousToken(includeZeroWidth: true);
-            SyntaxToken next = contextNode.GetLastToken(includeZeroWidth: true).GetNextToken(includeZeroWidth: true);
-
-            return MeasureLineWidth(token, backwards: true, previous, options.IndentSize, cancellationToken)
-                + MeasureLineWidth(token, backwards: false, next, options.IndentSize, cancellationToken)
-                > options.MaxLineLength;
-        }
+        ) =>
+            MeasureLineWidth(token, backwards: true, node.GetFirstToken(includeZeroWidth: true), options.IndentSize, cancellationToken)
+            + MeasureLineWidth(token, backwards: false, node.GetLastToken(includeZeroWidth: true), options.IndentSize, cancellationToken)
+            > options.MaxLineLength;
     }
 
+    /// <summary>
+    /// Measures one side of the target token's start, stopping at a physical line break, an optional
+    /// boundary token, or the available tree edge, whichever comes first.
+    /// </summary>
+    /// <param name="token">The target token whose line is being measured.</param>
+    /// <param name="backwards">
+    /// True scans toward preceding tokens, starting with the target's leading trivia.
+    /// False scans toward following tokens, starting with the target's text and trailing trivia.
+    /// </param>
+    /// <param name="boundary">
+    /// The inclusive terminal token: the scope node's first token for a backward scan, or its last token
+    /// for a forward scan. It must be reachable in that direction within the same syntax snapshot.
+    /// Its text/trivia contributes up to any line break; navigation never proceeds beyond it.
+    /// A default token leaves measurement bounded only by physical line breaks and tree edges.
+    /// </param>
+    /// <param name="indentSize">The fixed visual width of each tab.</param>
+    /// <param name="cancellationToken">Cancels measurement between tokens and while scanning their text/trivia.</param>
+    /// <remarks>
+    /// The target's text belongs only to the forward scan, even when the target is also the backward boundary.
+    /// Adding both results measures the line without counting any text twice. With an explicit boundary,
+    /// code beyond the boundary is excluded even when it shares the same physical line.
+    /// </remarks>
+    /// <example>
+    /// Scope: method M. Target: 0. Both scans reach their boundary without an intervening newline:
+    /// <code>
+    /// class C { int M() => 0; int field; }
+    /// </code>
+    /// Backward boundary: method's int keyword. Result: 11 for <c>"int M() =&gt; "</c>.
+    /// Forward boundary: method's semicolon. Result: 3 for <c>"0; "</c>, including its trailing space.
+    /// The class prefix, following field, and class closing brace are not measured.
+    /// </example>
+    /// <example>
+    /// Same scope, target, and boundary tokens; the backward scan now encounters a newline first:
+    /// <code>
+    /// class C
+    /// {
+    ///     int M() =&gt;
+    ///         0;
+    /// }
+    /// </code>
+    /// Backward result: 8 for the indentation; scanning stops before reaching the int boundary.
+    /// Forward result: 2 for <c>"0;"</c>. Neither scan counts the newline itself.
+    /// </example>
     private static long MeasureLineWidth(
         SyntaxToken token,
         bool backwards,
-        SyntaxToken exteriorToken,
+        SyntaxToken boundary,
         uint indentSize,
         CancellationToken cancellationToken
     )
@@ -73,24 +136,35 @@ internal static class MaxLineLengthExtensions
                         || AddTextWidth(token.Text, false, indentSize, ref width, cancellationToken)
                         || AddTriviaWidth(token.TrailingTrivia, false, indentSize, ref width, cancellationToken);
 
-            if (lineEnded)
+            if (lineEnded || token == boundary)
             {
                 break;
             }
 
             first = false;
             token = backwards ? token.GetPreviousToken(includeZeroWidth: true) : token.GetNextToken(includeZeroWidth: true);
-
-            if (token.RawKind == 0)
-            {
-                token = exteriorToken;
-                exteriorToken = default;
-            }
         }
 
         return width;
     }
 
+    /// <summary>
+    /// Adds trivia width in scan order until a direct EOL or a line break inside trivia is reached.
+    /// Returns true at that break, leaving the remaining trivia unmeasured; false means the whole list was consumed.
+    /// </summary>
+    /// <remarks>
+    /// Backward scans reverse both trivia order and each trivia's text traversal. Comments, directives,
+    /// and disabled text contribute width only on the current line; line-break characters add no width.
+    /// </remarks>
+    /// <example>
+    /// Each case starts with width 0 and scans forward; quoted items are individual trivia:
+    /// <code>
+    /// // Input: whitespace(" "), comment("/* a\nb */"), whitespace("  ")
+    /// // Result: true, width = 5 (the space and "/* a"); later text is not measured.
+    /// // Input: whitespace(" "), comment("/* a */"), whitespace("  ")
+    /// // Result: false, width = 10; all three trivia are measured.
+    /// </code>
+    /// </example>
     private static bool AddTriviaWidth(
         SyntaxTriviaList triviaList,
         bool backwards,
@@ -116,6 +190,22 @@ internal static class MaxLineLengthExtensions
         return false;
     }
 
+    /// <summary>
+    /// Adds text width from the selected end until a line break, returning true if one is encountered.
+    /// Tabs add a fixed <paramref name="indentSize"/>; other characters add one UTF-16 code unit.
+    /// </summary>
+    /// <remarks>
+    /// Stops before CR, LF, NEL, line separator, or paragraph separator. A backward scan measures only
+    /// the suffix after the last break; a forward scan measures only the prefix before the first break.
+    /// </remarks>
+    /// <example>
+    /// Each call starts with width 2 and indentSize 4; escapes identify the exact tab and newline:
+    /// <code>
+    /// // Input: "a\tb\ncd", forward.  Result: true, width = 8 (2 + 1 + 4 + 1).
+    /// // Input: "a\tb\ncd", backward. Result: true, width = 4 (2 + 2 for "cd").
+    /// // Input: "a\tb", forward.      Result: false, width = 8; no break was encountered.
+    /// </code>
+    /// </example>
     private static bool AddTextWidth(
         string text,
         bool backwards,

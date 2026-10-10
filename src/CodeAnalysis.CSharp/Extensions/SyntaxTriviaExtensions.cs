@@ -18,6 +18,14 @@ internal static class SyntaxTriviaExtensions
         /// Normalizes direct end-of-line trivia in a caller-owned list. Structured trivia,
         /// comment interiors, disabled text, and the number of line breaks are preserved.
         /// </summary>
+        /// <example>
+        /// With <c>newLine = SyntaxFactory.LineFeed</c>; escapes identify exact EOL bytes:
+        /// <code>
+        /// // Before: whitespace("    "), EndOfLine("\r\n"), comment("/* a\r\nb */")
+        /// // After:  whitespace("    "), EndOfLine("\n"),   comment("/* a\r\nb */")
+        /// // Changed = true. The newline inside the comment is not a direct EOL trivia and stays unchanged.
+        /// </code>
+        /// </example>
         internal (SyntaxTriviaList TriviaList, bool Changed) NormalizeEndOfLineTrivia(SyntaxTrivia newLine)
         {
             if (!newLine.IsKind(SyntaxKind.EndOfLineTrivia))
@@ -48,6 +56,19 @@ internal static class SyntaxTriviaExtensions
             return (result is null ? triviaList : SyntaxFactory.TriviaList(result), changed);
         }
 
+        /// <summary>
+        /// Removes final whitespace trivia and appends a line break unless the remaining list already ends with one.
+        /// An existing final EOL retains its spelling; comment contents are not trimmed.
+        /// </summary>
+        /// <example>
+        /// With <c>newLine = SyntaxFactory.LineFeed</c>; each quoted item is one trivia:
+        /// <code>
+        /// // Before: comment("/* note */"), whitespace("  ")
+        /// // After:  comment("/* note */"), EndOfLine("\n"); changed = true.
+        /// // Before: comment("/* note */"), EndOfLine("\r\n")
+        /// // After:  unchanged; changed = false, even though newLine is LF.
+        /// </code>
+        /// </example>
         internal SyntaxTriviaList EnsureEndsWithEndOfLineTrivia(SyntaxTrivia newLine, out bool changed)
         {
             changed = false;
@@ -75,6 +96,21 @@ internal static class SyntaxTriviaExtensions
 
     extension(SyntaxNode node)
     {
+        /// <summary>
+        /// Reindents a node's leading comments and first code token to the same configured level.
+        /// Returns trivia for the caller to apply to the node; descendant indentation is preserved.
+        /// </summary>
+        /// <example>
+        /// For this top-level return statement, with space indentation and indentCount 0:
+        /// <code>
+        /// // Before:
+        ///     // Finished.
+        ///     return;
+        /// // After applying the returned leading trivia (Changed = true):
+        /// // Finished.
+        /// return;
+        /// </code>
+        /// </example>
         internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(
             FormattingOptions options,
             uint indentCount,
@@ -83,6 +119,29 @@ internal static class SyntaxTriviaExtensions
         ) =>
             node.AsSyntaxNodeOrToken().ReformatLeadingTrivia(options, indentCount, newLine, cancellationToken);
 
+        /// <summary>
+        /// Reindents a node's leading comments at indentCount and its first code token at lastIndentCount.
+        /// Returns only leading trivia, allowing the caller to place comments separately without shifting the node's interior.
+        /// </summary>
+        /// <example>
+        /// For M's block node, with four-space indentation, indentCount 2, and lastIndentCount 1:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     void M()
+        /// // Body.
+        /// { }
+        /// }
+        /// // After applying the returned leading trivia (Changed = true):
+        /// class C
+        /// {
+        ///     void M()
+        ///         // Body.
+        ///     { }
+        /// }
+        /// </code>
+        /// </example>
         internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(
             FormattingOptions options,
             uint indentCount,
@@ -111,7 +170,35 @@ internal static class SyntaxTriviaExtensions
         /// Computes trailing and leading trivia for one boundary without replacing tokens or nodes.
         /// Callers apply each changed side according to ownership, including separately owned
         /// host/child boundaries.
+        /// <para>
+        /// <paramref name="layout"/> supplies the owner's target placement and named trivia contract,
+        /// including statement grouping, protected directive partitions, and comment indentation.
+        /// Changed flags compare the resulting trivia, including line-ending-only changes.
+        /// </para>
         /// </remarks>
+        /// <example>
+        /// Boundary from the invocation's semicolon to <c>return</c>, with four-space indentation,
+        /// <c>layout = BoundaryLayout.BetweenStatements(indentCount: 2)</c>:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     void M()
+        ///     {
+        ///         System.Console.WriteLine(1); /* keep */ return;
+        ///     }
+        /// }
+        /// // After applying both returned trivia lists:
+        /// class C
+        /// {
+        ///     void M()
+        ///     {
+        ///         System.Console.WriteLine(1); /* keep */
+        ///         return;
+        ///     }
+        /// }
+        /// </code>
+        /// </example>
         internal (
             SyntaxTriviaList TrailingTrivia,
             bool TrailingChanged,
@@ -119,12 +206,10 @@ internal static class SyntaxTriviaExtensions
             bool LeadingChanged
         ) ReformatBoundaryTrivia(
             SyntaxNodeOrToken following,
+            BoundaryLayout layout,
             FormattingOptions options,
-            uint indentCount,
-            bool newLineRequired,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken,
-            bool newLineAfterMultilineComment = true
+            CancellationToken cancellationToken
         )
         {
             SyntaxTree syntaxTree = token.SyntaxTree ?? throw new InvalidOperationException();
@@ -135,10 +220,15 @@ internal static class SyntaxTriviaExtensions
             // A plain list preserves the trivia's source positions. Combining them into a new
             // SyntaxTriviaList would reparent them, invalidating the spans used below.
             List<SyntaxTrivia> boundary = trailingTrivia.Concat(leadingTrivia).ToList();
-            string indentation = options.GetIndentation(indentCount);
+            int firstDirective = boundary.FindIndex(trivia => trivia.IsDirective);
+            int lastDirective = boundary.FindLastIndex(trivia => trivia.IsDirective);
+            string indentation = options.GetIndentation(layout.CodeIndent);
+            string commentIndentation = options.GetIndentation(layout.CommentIndent);
+            bool newLineRequired = layout.BreakRequired;
             List<SyntaxTrivia> trailingResult = [];
             List<SyntaxTrivia> leadingResult = [];
             List<(SyntaxTrivia Trivia, bool Leading)> horizontalWhitespace = [];
+            List<(SyntaxTrivia Trivia, bool Leading)> whitespaceRun = [];
             bool leadingRegion = false;
             // A pending break and an already-emitted break are different: directives/disabled text
             // may include their own terminating EOL, which must not be duplicated.
@@ -159,11 +249,13 @@ internal static class SyntaxTriviaExtensions
                 if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
                 {
                     horizontalWhitespace.Add((trivia, index >= trailingTrivia.Count));
+                    whitespaceRun.Add((trivia, index >= trailingTrivia.Count));
                     continue;
                 }
 
                 if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
                 {
+                    whitespaceRun.Add((trivia, index >= trailingTrivia.Count));
                     horizontalWhitespace.Clear();
                     // Preserve an existing break unless its ending is explicitly configured.
                     boundaryLineEnding ??= options.LineEnding is null ? trivia : newLine;
@@ -179,7 +271,7 @@ internal static class SyntaxTriviaExtensions
                 if (leadingComment)
                 {
                     commentIndentationDelta =
-                        GetCommentIndentationDelta(trivia, indentation, options.IndentSize, cancellationToken);
+                        GetCommentIndentationDelta(trivia, commentIndentation, options.IndentSize, cancellationToken);
 
                 }
 
@@ -190,7 +282,7 @@ internal static class SyntaxTriviaExtensions
 
                 if (lineBreak || leadingComment || trivia.IsDirective)
                 {
-                    if (!atLineStart)
+                    if (!EmitPreservedBreaks(index) && !atLineStart)
                     {
                         separatorResult.Add(boundaryLineEnding ?? newLine);
                     }
@@ -203,9 +295,9 @@ internal static class SyntaxTriviaExtensions
                             (leading ? leadingResult : trailingResult).Add(whitespace);
                         }
                     }
-                    else if (!trivia.IsKind(SyntaxKind.DisabledTextTrivia) && indentation.Length > 0)
+                    else if (!trivia.IsKind(SyntaxKind.DisabledTextTrivia) && commentIndentation.Length > 0)
                     {
-                        triviaResult.Add(SyntaxFactory.Whitespace(indentation));
+                        triviaResult.Add(SyntaxFactory.Whitespace(commentIndentation));
                     }
                 }
                 else
@@ -219,6 +311,7 @@ internal static class SyntaxTriviaExtensions
                 }
 
                 horizontalWhitespace.Clear();
+                whitespaceRun.Clear();
                 // Adjacent comments on the same line move together, including a comment beginning
                 // on the final line of a preceding multiline comment. Trailing code comments use zero delta.
                 triviaResult.Add(
@@ -246,7 +339,7 @@ internal static class SyntaxTriviaExtensions
                 // Standalone comments still require separation from the following token.
                 newLineRequired |=
                     leadingComment
-                    || ((newLineAfterMultilineComment || !trivia.IsKind(SyntaxKind.MultiLineCommentTrivia))
+                    || ((layout.BreakAfterMultilineComment || !trivia.IsKind(SyntaxKind.MultiLineCommentTrivia))
                         && trivia.FullSpan.IsMultiline(syntaxTree, cancellationToken));
             }
 
@@ -256,7 +349,7 @@ internal static class SyntaxTriviaExtensions
 
             if (newLineRequired || lineBreak)
             {
-                if (!atLineStart)
+                if (!EmitPreservedBreaks(boundary.Count) && !atLineStart)
                 {
                     finalSeparatorResult.Add(boundaryLineEnding ?? newLine);
                 }
@@ -298,8 +391,55 @@ internal static class SyntaxTriviaExtensions
                 SyntaxFactory.TriviaList(leadingResult),
                 HasTriviaChanges(leadingTrivia, leadingResult, sourceText, cancellationToken)
             );
+
+            // Appends the captured whitespace run through its last EOL when grouping must be preserved.
+            // position is the next trivia's boundary index (or boundary.Count before the following token);
+            // it selects whether the run is inside a protected directive partition.
+            // Keeps each emitted trivia's trailing/leading ownership, applying configured EOLs only.
+            // Leaves the final indentation prefix to the caller and does not clear the buffered run.
+            // Input/result examples, with escapes identifying exact whitespace:
+            // BetweenStatements, atLineStart = false, run = "  \n\n    ": emits "\n\n", returns true.
+            // Same run under Structural: emits nothing, returns false.
+            // A run containing only spaces emits nothing and returns false even when preservation is enabled.
+            bool EmitPreservedBreaks(int position)
+            {
+                if (!layout.PreservesBlankLines(position, firstDirective, lastDirective))
+                {
+                    return false;
+                }
+
+                int firstBreak = whitespaceRun.FindIndex(item => item.Trivia.IsKind(SyntaxKind.EndOfLineTrivia));
+                int lastBreak = whitespaceRun.FindLastIndex(item => item.Trivia.IsKind(SyntaxKind.EndOfLineTrivia));
+                // Preserve blank-line contents and ordering, but the final prefix is owned indentation.
+                // A directive has already terminated its line, so whitespace before the first EOL
+                // in that partition belongs to a blank line rather than trailing code whitespace.
+                for (int index = atLineStart ? 0 : firstBreak; firstBreak >= 0 && index <= lastBreak; index++)
+                {
+                    (SyntaxTrivia trivia, bool leading) = whitespaceRun[index];
+                    (leading ? leadingResult : trailingResult).Add(
+                        trivia.IsKind(SyntaxKind.EndOfLineTrivia) && options.LineEnding is not null ? newLine : trivia
+                    );
+                }
+
+                return firstBreak >= 0;
+            }
         }
 
+        /// <summary>
+        /// Reindents a token and its standalone leading comments to the same configured level.
+        /// Returns leading trivia for the caller to apply; token text and trailing trivia are preserved.
+        /// </summary>
+        /// <example>
+        /// For the return keyword, with space indentation and indentCount 0:
+        /// <code>
+        /// // Before:
+        ///     // Finished.
+        ///     return;
+        /// // After applying the returned leading trivia (Changed = true):
+        /// // Finished.
+        /// return;
+        /// </code>
+        /// </example>
         internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(
             FormattingOptions options,
             uint indentCount,
@@ -308,6 +448,31 @@ internal static class SyntaxTriviaExtensions
         ) =>
             token.AsSyntaxNodeOrToken().ReformatLeadingTrivia(options, indentCount, newLine, cancellationToken);
 
+        /// <summary>
+        /// Reindents standalone leading comments at indentCount and the token at lastIndentCount.
+        /// Use separate levels for interior comments before a closing delimiter; the caller applies the returned trivia.
+        /// </summary>
+        /// <example>
+        /// For M's closing brace, with four-space indentation, indentCount 2, and lastIndentCount 1:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     void M()
+        ///     {
+        /// // Finished.
+        /// }
+        /// }
+        /// // After applying the returned leading trivia (Changed = true):
+        /// class C
+        /// {
+        ///     void M()
+        ///     {
+        ///         // Finished.
+        ///     }
+        /// }
+        /// </code>
+        /// </example>
         internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(
             FormattingOptions options,
             uint indentCount,
@@ -325,6 +490,22 @@ internal static class SyntaxTriviaExtensions
                 );
     }
 
+    /// <summary>
+    /// Detects changes in trivia count, kind, length, or whitespace/EOL text, including equal-length replacements.
+    /// Reused trivia is unchanged by identity; a different non-whitespace trivia is treated as changed without scanning its contents.
+    /// </summary>
+    /// <remarks>
+    /// The supplied source text must contain the original trivia and any tree-backed replacements.
+    /// Detached replacement whitespace is compared using its own text.
+    /// </remarks>
+    /// <example>
+    /// Comparing one-item lists; escapes distinguish equal-length line endings:
+    /// <code>
+    /// // Original: EndOfLine("\r"); normalized: EndOfLine("\n"). Result: true.
+    /// // Original: whitespace("  "); normalized: newly created whitespace("  "). Result: false.
+    /// // Original and normalized contain the same comment trivia instance. Result: false.
+    /// </code>
+    /// </example>
     private static bool HasTriviaChanges(
         IReadOnlyList<SyntaxTrivia> original,
         IReadOnlyList<SyntaxTrivia> normalized,
@@ -385,6 +566,21 @@ internal static class SyntaxTriviaExtensions
 
     extension(SyntaxNodeOrToken nodeOrToken)
     {
+        /// <summary>
+        /// Converts one structural indentation level to the configured prefix for both leading comments and code.
+        /// Returns normalized leading trivia without replacing the node or token; internal and trailing trivia remain untouched.
+        /// </summary>
+        /// <example>
+        /// For either this top-level return statement or its return keyword, with indentCount 0:
+        /// <code>
+        /// // Before:
+        ///     // Finished.
+        ///     return;
+        /// // After applying the returned leading trivia (Changed = true):
+        /// // Finished.
+        /// return;
+        /// </code>
+        /// </example>
         internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(
             FormattingOptions options,
             uint indentCount,
@@ -400,6 +596,31 @@ internal static class SyntaxTriviaExtensions
                     cancellationToken
                 );
 
+        /// <summary>
+        /// Converts separate comment and code indentation levels to configured prefixes before normalizing leading trivia.
+        /// indentCount controls standalone comments; lastIndentCount controls the following code's final prefix.
+        /// </summary>
+        /// <example>
+        /// For M's closing-brace token, with four-space indentation, indentCount 2, and lastIndentCount 1:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     void M()
+        ///     {
+        /// // Finished.
+        /// }
+        /// }
+        /// // After applying the returned leading trivia (Changed = true):
+        /// class C
+        /// {
+        ///     void M()
+        ///     {
+        ///         // Finished.
+        ///     }
+        /// }
+        /// </code>
+        /// </example>
         internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(
             FormattingOptions options,
             uint indentCount,
@@ -417,6 +638,33 @@ internal static class SyntaxTriviaExtensions
                     cancellationToken
                 );
 
+        /// <summary>
+        /// Reindents standalone leading comments and the following code with the same literal indentation prefix.
+        /// Returns leading trivia for the caller to apply; neither the syntax interior nor its trailing trivia is rewritten.
+        /// </summary>
+        /// <example>
+        /// For the return statement, with <c>expectedIndentation = "        "</c> and four-space indentation:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     void M()
+        ///     {
+        /// // explanation
+        /// return;
+        ///     }
+        /// }
+        /// // After applying the returned leading trivia (Changed = true):
+        /// class C
+        /// {
+        ///     void M()
+        ///     {
+        ///         // explanation
+        ///         return;
+        ///     }
+        /// }
+        /// </code>
+        /// </example>
         internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(
             string expectedIndentation,
             IndentStyle indentStyle,
@@ -433,6 +681,36 @@ internal static class SyntaxTriviaExtensions
                 cancellationToken
             );
 
+        /// <summary>
+        /// Reindents leading trivia using one prefix for standalone comments and another for the final code token.
+        /// Keeps leading comments above code, shifting multiline-comment indentation while preserving text and internal EOLs.
+        /// </summary>
+        /// <remarks>
+        /// Existing exterior line breaks and directive prefixes are preserved. <paramref name="newLine"/>
+        /// supplies only required new breaks. The result does not change the node/token until the caller applies it.
+        /// </remarks>
+        /// <example>
+        /// For the method body's closing brace, use eight spaces for <c>expectedIndentation</c>
+        /// and four for <c>expectedLastIndentation</c>:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     void M()
+        ///     {
+        /// // End of body.
+        /// }
+        /// }
+        /// // After applying the returned leading trivia (Changed = true):
+        /// class C
+        /// {
+        ///     void M()
+        ///     {
+        ///         // End of body.
+        ///     }
+        /// }
+        /// </code>
+        /// </example>
         internal (SyntaxTriviaList TrivialList, bool Changed) ReformatLeadingTrivia(
             string expectedIndentation,
             string expectedLastIndentation,
@@ -589,6 +867,20 @@ internal static class SyntaxTriviaExtensions
         }
     }
 
+    /// <summary>
+    /// Computes the visual-width shift from a standalone comment's authored indentation to the requested prefix.
+    /// Returns zero when any non-whitespace text precedes the comment on its line, protecting trailing-comment interiors.
+    /// </summary>
+    /// <example>
+    /// With an eight-space expected prefix and indentSize 4, this comment yields +4:
+    /// <code>
+    ///     /* explanation */
+    /// </code>
+    /// This comment yields 0 because code precedes it, regardless of the requested prefix:
+    /// <code>
+    /// int value; /* explanation */
+    /// </code>
+    /// </example>
     private static int GetCommentIndentationDelta(
         SyntaxTrivia trivia,
         string expectedIndentation,
@@ -616,6 +908,25 @@ internal static class SyntaxTriviaExtensions
         return expectedWidth - (int)indentation;
     }
 
+    /// <summary>
+    /// Shifts nonblank continuation lines inside an ordinary multiline comment by the supplied visual-width delta.
+    /// The caller owns first-line placement; comment text, blank-line bytes, and original line endings are preserved.
+    /// </summary>
+    /// <remarks>
+    /// Negative shifts stop at column zero. A zero delta, another trivia kind, or a single-line comment
+    /// returns the original trivia. Tabs use fixed indentSize width; tab output retains a space remainder.
+    /// </remarks>
+    /// <example>
+    /// With indentationDelta +4 and space indentation; only the comment trivia is replaced:
+    /// <code>
+    /// // Before:
+    /// /* first
+    ///    second */
+    /// // After (the first line's exterior indentation is applied separately):
+    /// /* first
+    ///        second */
+    /// </code>
+    /// </example>
     private static SyntaxTrivia ReindentMultilineComment(
         SyntaxTrivia trivia,
         int indentationDelta,
@@ -670,8 +981,16 @@ internal static class SyntaxTriviaExtensions
     }
 
     /// <summary>
-    /// Before a following token, line documentation and directives include their terminating newline.
+    /// Treats direct EOLs, line documentation, and directives as line terminators when placing following code.
+    /// Structured documentation and directive trivia carry their own terminating break.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// // EndOfLineTrivia: true.
+    /// // SingleLineDocumentationCommentTrivia or a #region directive: true.
+    /// // WhitespaceTrivia or /* ordinary comment */: false.
+    /// </code>
+    /// </example>
     private static bool IsEndOfLine(this SyntaxTrivia trivia) =>
         trivia.IsKind(SyntaxKind.EndOfLineTrivia)
         || trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)

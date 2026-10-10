@@ -6,6 +6,12 @@ The language of opinionated C# formatting that uses visual grouping and alignmen
 
 ### Layout decisions
 
+**Current layout**:
+The arrangement of code and trivia being evaluated, including existing line breaks and attachment. It may contain formatting violations.
+
+**Target layout**:
+The arrangement selected by an agreed formatting operation applied to the current layout. It describes that operation's intended result, not a unique layout for the entire program.
+
 **Accepted layout**:
 A placement of code that satisfies the formatting rules. Author choices include permitted line breaks, leading-part placement, and blank lines between entries where the owning spec preserves grouping; these choices do not permit arbitrary indentation or structural gaps.
 _Avoid_: Unique canonical layout
@@ -63,7 +69,7 @@ A source line of a multiline layout block after its first line that carries part
 The token that ends a multiline attached block. It stands alone on its own line at the indentation of the block's beginning, so both boundaries of the block can be read vertically.
 
 **Host**:
-The construct that owns where a layout block begins: a declaration or assignment, an expression-bodied member header, a statement header such as `if` or `catch`, or a lambda. A multiline block starts on the line below its host, indented one level.
+The construct that owns where a layout block begins: a declaration or assignment, an expression-bodied member header, a statement header such as `if` or `catch`, or a lambda.
 _Avoid_: Anchor, host anchor, value anchor
 
 **Leading part**:
@@ -79,7 +85,7 @@ The association between a comment and the token or block entry it accompanies du
 ### Declarations and bodies
 
 **Declaration header**:
-The part of a member declaration from its first modifier or return type through the last token before its body, such as the closing parenthesis of the parameter list or the last `where` constraint. Attribute lists are not part of the header, whether inline or on preceding lines, so the header beginning need not be line-leading code.
+The part of a member declaration from its first non-attribute component (a modifier, return type, or constructor name) through the last token before its body or bodyless terminator, such as the parameter-list closer, last `where` constraint, or constructor initializer. Attribute lists are not part of the header, whether inline or on preceding lines, so the header beginning need not be line-leading code.
 _Avoid_: Signature (when the body boundary matters), method head
 
 **Constraint section**:

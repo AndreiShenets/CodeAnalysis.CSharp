@@ -1,47 +1,28 @@
 # Attachment And Delimiters
 
-## Purpose
-
-This spec defines how structural honesty classifies hosts, attached blocks, and leading parts. It also defines shared delimiter and comment ownership rules that apply across all formatter families.
-
 ## Role Model
 
-Structural honesty classifies participating syntax into three roles.
+Use the [glossary's host, attached block, and leading part](../../../GLOSSARY.md#blocks-and-their-parts) roles.
 
 ### Hosts
 
-Hosts own the outer placement decision for a multiline construct.
-
-Examples:
-
-- assignment-like hosts
-- expression-bodied member headers
-- lambda and anonymous-method hosts
-- statement headers such as `if`, `for`, `catch`, `switch`
+Hosts own outer placement. Examples include assignments, member headers, lambdas, anonymous methods, and statement headers (`if`, `for`, `catch`, `switch`). The owning syntax contract defines the placed construct's indentation.
 
 ### Attached blocks
 
-Attached blocks are delimiter-based regions that remain part of the identifier or expression they belong to.
-
-Examples:
-
-- `(...)`
-- `[...]`
-- `{...}`
-- `<...>`
-
-If an attached block belongs to an identifier, that block stays part of that identifier even when split across lines.
+Delimited regions `(...)`, `[...]`, `{...}`, and `<...>` remain attached to their identifier or expression even across lines. Apply the [attached-block rules](#attached-block-rules).
 
 ### Leading parts
 
-Leading parts stay attached to the expression they introduce and do not become independent bodies.
+Leading parts stay attached to the construct they introduce and do not become independent bodies.
 
-Preserve authored line breaks between a leading part and its expression unless the owning syntax spec requires joining. The [method arrow-clause contract](syntax/arrow-expression-clause.md#canonical-shape) joins a separated expression to a leading `=>` when only whitespace remains between them. The owning syntax spec defines the indentation of an expression that remains separately placed.
+Preserve authored operand separation except at explicitly selected [whitespace-only joining boundaries](foundation.md#whitespace-only-boundary-joining). The owning contract defines indentation behind a barrier: [leading-arrow expressions](syntax/arrow-expression-clause.md#accepted-layouts-and-triggers) add a level below the arrow; [initializer keywords](syntax/constructor-initializer.md#canonical-shape-and-context) retain the initializer continuation level.
 
 Examples:
 
 - `=` when it leads a declaration or assignment value on the next line
 - `=>` when it leads an expression body on the next line
+- `:` when it leads a constructor initializer on the next line
 - `await`
 - `return`
 - `yield return`
@@ -53,15 +34,16 @@ Examples:
 
 `await`, `return`, and `yield return` participate in the beginning of the following layout block. Multiline formatting does not introduce a line break after them or a separate indentation level for the expression they precede. This also applies when combined as `return await`.
 
-`=` and `=>` may either end the host line or begin the continuation line where the owning syntax spec accepts both [leading-part placements](../../../GLOSSARY.md). Preserve the authored placement unless the owning syntax spec requires a different one. Syntax specs state required placements and which placement the formatter uses when it introduces the break itself. After an expanded method constraint section, `=>` must begin the body continuation line.
+`=`, `=>`, and constructor-initializer `:` may either end the host line or begin the continuation line where the owning syntax spec accepts both [leading-part placements](../../../GLOSSARY.md). Preserve the authored placement unless the owning syntax spec requires a different one. Syntax specs state required placements and which placement the formatter uses when it introduces the break itself. After an expanded method constraint section or a separated constructor initializer, `=>` must begin the body continuation line. A trailing arrow or initializer colon does not join a separated operand.
 
 ## Attached-Block Rules
 
 - Every separate `(...)`, `[...]`, `{...}`, or `<...>` is treated as a block.
 - If a block is attached to an identifier or access expression, it remains part of that identifier or access expression.
 - Split identifier-plus-block forms still count as one attached construct.
-- In a method header, detached type-parameter and parameter lists use the same header-continuation level as other direct components; they do not add another header level. Their interiors belong to their own kinds. In a [parameter list](syntax/parameter-list.md), parameters indent one level beyond the expected structural level of `(`, and `)` returns to that baseline, including when `(` is detached. Authored whitespace does not determine that level. A closing delimiter does not create a new body baseline.
-- Already-compact empty blocks stay compact unless the owning kind requires expansion. Authored multiline empty blocks are not collapsed.
+- Within their declaration contracts' scope, [methods](syntax/method-declaration.md#header) and [constructors](syntax/constructor-declaration.md) join a separated parameter opener to the preceding name (or method type-parameter child) with no space at a whitespace-only boundary. A constructor initializer likewise joins `base` or `this` to its argument opener with no space. Apply the shared joining rule before classification and width decisions, and again after required child moves; already-inline spacing remains unchanged.
+- In a method or constructor header, a parameter list detached by protective trivia uses the same header-continuation level as other direct components; it does not add another header level. A detached method type-parameter list also uses that level, and its name / `<` boundary remains unchanged. List interiors belong to their own kinds. In a [parameter list](syntax/parameter-list.md), parameters indent one level beyond the expected structural level of `(`, and `)` returns to that baseline. Recalculate the baseline when joining attaches an opener. Authored whitespace does not determine that level. A closing delimiter does not create a new body baseline.
+- Already-compact empty blocks stay compact unless internal comments trigger expansion under the owning contract. Authored multiline empty blocks are not collapsed.
 - Empty [parameter lists](syntax/parameter-list.md) retain their authored single-line or multiline shape and do not expand for width alone. Structural gaps may be removed without joining parentheses; directives and disabled text remain protected.
 - Single-entry blocks expand when the single entry becomes multiline.
 
@@ -70,7 +52,7 @@ Examples:
 The following remain attached forms rather than detached bodies:
 
 - declaration or assignment host on one line and leading `=` on the next line
-- identifier on one line and `(` on the next line
+- identifier on one line and `(` on the next line where the owning contract preserves that separation, including protective trivia in method and constructor headers
 - identifier plus `<...>` fallback plus `(...)`
 - chained attached sequences such as `GetClients(...)[...]`
 
@@ -78,7 +60,7 @@ The following remain attached forms rather than detached bodies:
 
 - A comment before the first block entry attaches to the first entry, except opening-delimiter trailing comments retained by the owning syntax spec. In a parameter list, a same-line comment after `(` stays with `(` when the list expands.
 - A standalone comment between entries attaches to the following entry.
-- A standalone comment guarding standalone punctuation aligns with that punctuation and precedes it on a separate line. Use the punctuation baseline required by its owning syntax contract, not an arbitrary syntax parent's indentation: [parameter-list commas](syntax/parameter-list.md#comma-line-placement-and-barriers) use parameter indentation; [method semicolons](syntax/method-declaration.md#semicolon) use the first header token's baseline. Preserve comment/token order and code-line separation; a following entry starts on the next line where the owning expanded-list shape requires it. This rule does not enable formatting of other punctuation or establish new baselines.
+- A standalone comment guarding standalone punctuation aligns with that punctuation and precedes it on a separate line. Use the punctuation baseline required by its owning syntax contract, not an arbitrary syntax parent's indentation: [parameter-list commas](syntax/parameter-list.md#comma-line-placement-and-barriers) use parameter indentation; [method semicolons](syntax/method-declaration.md#semicolon) and [constructor semicolons](syntax/constructor-declaration.md) use the first header token's baseline. Preserve comment/token order and code-line separation; a following entry starts on the next line where the owning expanded-list shape requires it. This rule does not enable formatting of other punctuation or establish new baselines.
 - A leading comment precedes its following construct: when the comment's final line also contains that construct's first token, place the construct below the comment at its indentation baseline. This is a common comment-placement rule, independent of the construct's multiline classification. Preserve comment text and existing exterior gaps.
 - A same-line trailing comment remains attached to its owning token or preceding entry, including the last entry, and stays beside it during formatting.
 - At owned boundaries, preserve the horizontal whitespace before a same-line trailing comment, including after an opening delimiter. Spacing alone does not trigger a fix.
@@ -86,7 +68,7 @@ The following remain attached forms rather than detached bodies:
 - A comment reattached to the closing token is placed on its own line immediately before the closing delimiter.
 - Comments use the indentation of the block they attach to.
 
-Comments and blank lines do not themselves introduce indentation levels. Apply [standalone comment indentation](foundation.md#standalone-comment-indentation) at owned boundaries; same-line trailing comments attached to code retain exact interior bytes. Apply the shared structural-gap rules around comments. Standalone comments inside a method-body block remain at statement indentation, including before its closing brace.
+Comments and blank lines do not themselves introduce indentation levels. Apply [standalone comment indentation](foundation.md#standalone-comment-indentation) at owned boundaries; same-line trailing comments attached to code retain exact interior bytes. Apply the shared structural-gap rules around comments. Standalone comments inside a `BlockSyntax` remain at statement indentation in every context, including before its closing brace.
 
 ## Examples
 
@@ -142,6 +124,8 @@ class C
 
 ### Attached leading part
 
+The three-hop chain below exceeds the confirmed 80-character threshold under default configuration.
+
 Before:
 
 ```csharp
@@ -150,7 +134,7 @@ class C
     string M()
     {
         var value
-            = service.GetClient().GetRepository().GetValue();
+            = service.GetClientConfiguration().GetRepositoryConfiguration().GetCurrentValue();
     }
 }
 ```
@@ -164,9 +148,9 @@ class C
     {
         var value
             = service
-                .GetClient()
-                .GetRepository()
-                .GetValue();
+                .GetClientConfiguration()
+                .GetRepositoryConfiguration()
+                .GetCurrentValue();
     }
 }
 ```

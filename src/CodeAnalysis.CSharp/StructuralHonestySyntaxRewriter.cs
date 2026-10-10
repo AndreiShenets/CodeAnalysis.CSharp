@@ -51,10 +51,30 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     // Regardless of DoAnalysisOnly && ChangesApplied we don't go into trivia 
     public override SyntaxToken VisitToken(SyntaxToken token) => token;
 
+    public override SyntaxNode? VisitBlock(BlockSyntax node)
+    {
+        (BlockSyntax normalized, bool changed) =
+            node.ReformatInterior(_formattingOptions, _indentationWalker, _newLine, _cancellationToken);
+
+        ChangesApplied |= changed;
+        _indentationWalker.UpdateKey(node, normalized);
+
+        if (normalized.IsCompactCommentOnly(_cancellationToken)
+            && normalized.IsMaxLineLengthExceeded(_formattingOptions, normalized.OpenBraceToken, _cancellationToken))
+        {
+            (BlockSyntax expanded, bool expandedChanged) =
+                normalized.ReformatInterior(_formattingOptions, _indentationWalker, _newLine, _cancellationToken, expandForWidth: true);
+
+            ChangesApplied |= expandedChanged;
+            _indentationWalker.UpdateKey(normalized, expanded);
+            normalized = expanded;
+        }
+
+        return base.VisitBlock(normalized);
+    }
+
     public override SyntaxNode? VisitParameterList(ParameterListSyntax node)
     {
-        ParameterListSyntax contextNode = node;
-
         uint indentCount = _indentationWalker.GetIndentCount(node);
 
         (ParameterListSyntax normalized, bool changed) =
@@ -68,10 +88,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         ChangesApplied |= changed;
         if (normalized.Parameters.Count > 0
-            && normalized.IsMaxLineLengthExceeded(
+            && normalized.OpenParenToken.Span.ConnectsOnTheSameLineWith(
+                normalized.CloseParenToken.Span,
+                normalized.SyntaxTree,
+                _cancellationToken
+            )
+            && normalized.OpenParenToken.IsMaxLineLengthExceeded(
                 _formattingOptions,
-                contextNode,
-                normalized.OpenParenToken,
                 _cancellationToken
             )
         )
@@ -93,6 +116,29 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return base.VisitParameterList(normalized);
     }
 
+    /// <summary>
+    /// Formats method-owned placement before children, then reconciles attribute separation if their actual
+    /// edits make the declaration multiline. Resulting body moves precede child indentation reconciliation.
+    /// </summary>
+    /// <example>
+    /// With default options, child block expansion also requires attribute and expression placement:
+    /// <code>
+    /// // Before:
+    /// class C
+    /// {
+    ///     [System.Obsolete] System.Action M() =&gt; () =&gt; { return; };
+    /// }
+    /// // After:
+    /// class C
+    /// {
+    ///     [System.Obsolete]
+    ///     System.Action M() =&gt;
+    ///         () =&gt; {
+    ///             return;
+    ///         };
+    /// }
+    /// </code>
+    /// </example>
     public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node)
     {
         if (node.Body is null && node.ExpressionBody is null)
@@ -100,9 +146,89 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             return base.VisitMethodDeclaration(node);
         }
 
-        // Retain this visit's ancestor/sibling context when With* operations detach the method.
-        MethodDeclarationSyntax contextNode = node;
+        MethodDeclarationSyntax normalized = ReformatMethod(node);
+        MethodDeclarationSyntax visited = (MethodDeclarationSyntax)base.VisitMethodDeclaration(normalized)!;
 
+        // Reconcile only this owner's attribute boundary after actual child formatting, never a preview.
+        _indentationWalker.UpdateKey(normalized, visited);
+
+        // A child can make an initially single-line declaration multiline. Attribute separation is
+        // decided after that first child visit; it does not itself need a second traversal. However,
+        // the resulting method-body placement can change child indentation, requiring the revisit below.
+        // For example, with default options:
+        // Before:
+        // class C
+        // {
+        //     [System.Obsolete] System.Action M() => () => { return; };
+        // }
+        // After the first child visit (intermediate):
+        // class C
+        // {
+        //     [System.Obsolete] System.Action M() => () => {
+        //         return;
+        //     };
+        // }
+        // After attribute separation, method-body placement, and the second child visit:
+        // class C
+        // {
+        //     [System.Obsolete]
+        //     System.Action M() =>
+        //         () => {
+        //             return;
+        //         };
+        // }
+        // Settle this within one code-fix application: the IDE reruns analysis after a fix,
+        // but does not automatically apply another fix to finish the formatting.
+        MethodDeclarationSyntax result = ReformatMethodAttributes(visited);
+        if (ReferenceEquals(result, visited))
+        {
+            return visited;
+        }
+
+        // The child made this attributed declaration multiline. Settle the method's resulting
+        // body placement, then let children resolve their indentation in that actual target layout.
+        return base.VisitMethodDeclaration(ReformatMethodStructure(result));
+    }
+
+    /// <summary>
+    /// Applies local-function-owned attribute separation before children and reconciles it after their actual edits.
+    /// Keeps the statement baseline across replacement snapshots; other local-function placement stays untouched.
+    /// </summary>
+    public override SyntaxNode? VisitLocalFunctionStatement(LocalFunctionStatementSyntax node)
+    {
+        uint indentCount = _indentationWalker.GetIndentCount(node);
+        (LocalFunctionStatementSyntax normalized, bool changed) =
+            node.ReformatAttributePlacement(_formattingOptions, indentCount, _newLine, _cancellationToken);
+
+        ChangesApplied |= changed;
+        _indentationWalker.UpdateKey(node, normalized);
+        LocalFunctionStatementSyntax visited = (LocalFunctionStatementSyntax)base.VisitLocalFunctionStatement(normalized)!;
+        _indentationWalker.UpdateKey(normalized, visited);
+
+        (LocalFunctionStatementSyntax result, bool attributesChanged) =
+            visited.ReformatAttributePlacement(_formattingOptions, indentCount, _newLine, _cancellationToken);
+
+        ChangesApplied |= attributesChanged;
+        _indentationWalker.UpdateKey(visited, result);
+        return result;
+    }
+
+    /// <summary>
+    /// Applies the method's attribute/header result and preserves its cached declaration baseline.
+    /// </summary>
+    private MethodDeclarationSyntax ReformatMethodAttributes(MethodDeclarationSyntax node) =>
+        ApplyMethodResult(
+            node,
+            node.ReformatAttributePlacement(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node),
+                _newLine,
+                _cancellationToken
+            )
+        );
+
+    private MethodDeclarationSyntax ReformatMethod(MethodDeclarationSyntax node)
+    {
         (SyntaxTriviaList leadingTrivia, bool leadingTriviaChanged) =
             node.ReformatLeadingTrivia(
                 _formattingOptions,
@@ -120,17 +246,14 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             ChangesApplied = true;
         }
 
-        node = ReformatMethodStructure(node, contextNode);
+        node = ReformatMethodStructure(node);
         node = ReformatMethodParameters(node, expandForWidth: false);
-        node = ReformatMethodStructure(node, contextNode);
-        node = ReformatMethodWidth(node, contextNode);
-
-        return base.VisitMethodDeclaration(node);
+        node = ReformatMethodStructure(node);
+        return ReformatMethodWidth(node);
     }
 
     private MethodDeclarationSyntax ReformatMethodStructure(
         MethodDeclarationSyntax node,
-        MethodDeclarationSyntax contextNode,
         bool expandConstraintsForWidth = false
     )
     {
@@ -150,6 +273,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             ChangesApplied = true;
         }
 
+        node = ReformatMethodAttributes(node);
+
         if (node.Body is not null)
         {
             BlockSyntax body = node.Body;
@@ -159,12 +284,12 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 || body.HasChildrenOrComments(_cancellationToken);
 
             node = ReformatBodyBoundary(node, multilineRequired);
+            node = ReformatMethodAttributes(node);
 
             // Width includes preserved inline spacing and the corrected structural indentation.
             if (!multilineRequired
                 && node.IsMaxLineLengthExceeded(
                     _formattingOptions,
-                    contextNode,
                     node.Body!.OpenBraceToken,
                     _cancellationToken
                 )
@@ -252,11 +377,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             }
 
             // Measure after owned boundaries settle, including the semicolon and full-line comments.
+            node = ReformatMethodAttributes(node);
             // A leading arrow already supplies the body continuation; never split its inline pair for width.
             if (!leadingArrowToken
                 && node.IsMaxLineLengthExceeded(
                     _formattingOptions,
-                    contextNode,
                     node.ExpressionBody!.Expression.GetFirstToken(),
                     _cancellationToken
                 )
@@ -266,21 +391,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             }
         }
 
-        return node;
+        return ReformatMethodAttributes(node);
     }
 
-    private MethodDeclarationSyntax ReformatMethodWidth(
-        MethodDeclarationSyntax node,
-        MethodDeclarationSyntax contextNode
-    )
+    private MethodDeclarationSyntax ReformatMethodWidth(MethodDeclarationSyntax node)
     {
         // Only measure lines a remaining boundary can affect. An overlong delegated interior
         // must not force unrelated parts on fitting lines to wrap.
         if (node.ConstraintClauses.Count > 0
-            && CanWrap(node, contextNode, node.ConstraintClauses[0].WhereKeyword)
+            && CanWrap(node, node.ConstraintClauses[0].WhereKeyword)
         )
         {
-            node = ReformatMethodStructure(node, contextNode, expandConstraintsForWidth: true);
+            node = ReformatMethodStructure(node, expandConstraintsForWidth: true);
         }
 
         // The list owns chopping. Settle its newly multiline header/body before testing
@@ -288,19 +410,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         if (node.ParameterList.Parameters.Count > 0
             && node.IsMaxLineLengthExceeded(
                 _formattingOptions,
-                contextNode,
                 node.ParameterList.OpenParenToken,
                 _cancellationToken
             )
         )
         {
             node = ReformatMethodParameters(node, expandForWidth: true);
-            node = ReformatMethodStructure(node, contextNode);
+            node = ReformatMethodStructure(node);
         }
 
         SyntaxToken name = node.ExplicitInterfaceSpecifier?.GetFirstToken() ?? node.Identifier;
 
-        if (CanWrap(node, contextNode, name))
+        if (CanWrap(node, name))
         {
             node =
                 ApplyMethodResult(
@@ -312,11 +433,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                         _cancellationToken
                     )
                 );
-            node = ReformatMethodStructure(node, contextNode);
+            node = ReformatMethodStructure(node);
             node = ReformatMethodParameters(node, expandForWidth: false);
         }
 
-        if (node.Modifiers.Count > 0 && CanWrap(node, contextNode, node.ReturnType.GetFirstToken()))
+        if (node.Modifiers.Count > 0 && CanWrap(node, node.ReturnType.GetFirstToken()))
         {
             node =
                 ApplyMethodResult(
@@ -328,7 +449,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                         _cancellationToken
                     )
                 );
-            node = ReformatMethodStructure(node, contextNode);
+            node = ReformatMethodStructure(node);
             node = ReformatMethodParameters(node, expandForWidth: false);
         }
 
@@ -349,9 +470,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return ApplyMethodResult(node, (node.WithParameterList(parameters), changed));
     }
 
-    private bool CanWrap(MethodDeclarationSyntax node, MethodDeclarationSyntax contextNode, SyntaxToken token) =>
+    private bool CanWrap(MethodDeclarationSyntax node, SyntaxToken token) =>
         token.GetPreviousToken().Span.ConnectsOnTheSameLineWith(token.Span, node.SyntaxTree, _cancellationToken)
-        && node.IsMaxLineLengthExceeded(_formattingOptions, contextNode, token, _cancellationToken);
+        && node.IsMaxLineLengthExceeded(_formattingOptions, token, _cancellationToken);
 
     private MethodDeclarationSyntax ApplyMethodResult(
         MethodDeclarationSyntax node,

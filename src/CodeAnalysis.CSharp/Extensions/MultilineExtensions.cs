@@ -11,8 +11,16 @@ internal static class IsMultilineExtensions
     extension(TextSpan span)
     {
         /// <summary>
-        /// Checks if the beginning and the end of the span are not on the same line
+        /// Checks whether the span's start and exclusive end belong to different source lines.
         /// </summary>
+        /// <remarks>The caller supplies the tree containing these offsets and chooses whether exterior trivia belongs to the observation.</remarks>
+        /// <example><code>
+        /// // true for the class declaration's Span:
+        /// class C
+        /// { }
+        /// // false for the class declaration's Span:
+        /// class C { }
+        /// </code></example>
         internal bool IsMultiline(SyntaxTree syntaxTree, CancellationToken cancellationToken)
         {
             FileLinePositionSpan lineSpan = syntaxTree.GetLineSpan(span, cancellationToken);
@@ -21,14 +29,22 @@ internal static class IsMultilineExtensions
         }
 
         /// <summary>
-        /// Checks if the beginning and the end of the span are on the same line
+        /// Negates IsMultiline using the same tree and exclusive-end boundary.
         /// </summary>
         internal bool IsSingleLine(SyntaxTree syntaxTree, CancellationToken cancellationToken) =>
             !span.IsMultiline(syntaxTree, cancellationToken);
 
         /// <summary>
-        /// Checks if the beginning and the end of the span are on the same line
+        /// Checks whether this span's end and the other span's start share a source line, regardless of intervening text.
         /// </summary>
+        /// <remarks>Neither span must itself be single-line, and they need not be adjacent or ordered. Both offsets must belong to the supplied tree.</remarks>
+        /// <example><code>
+        /// // true for the class keyword's Span followed by C's Span:
+        /// class C { }
+        /// // false for the same token spans:
+        /// class
+        /// C { }
+        /// </code></example>
         internal bool ConnectsOnTheSameLineWith(TextSpan otherSpan, SyntaxTree syntaxTree, CancellationToken cancellationToken)
         {
             FileLinePositionSpan targetLineSpan = syntaxTree.GetLineSpan(span, cancellationToken);
@@ -41,20 +57,37 @@ internal static class IsMultilineExtensions
     extension(SyntaxNode node)
     {
         /// <summary>
-        /// Checks if the beginning and the end of the node.Span are not on the same line
+        /// Checks whether the node spans multiple physical lines, excluding exterior trivia.
         /// </summary>
+        /// <remarks>Line breaks inside comments or literals within the node count just like code-line breaks.</remarks>
+        /// <example><code>
+        /// // true for class C:
+        /// class C
+        /// { }
+        /// // false for class C, despite its leading comment:
+        /// /* first
+        ///    second */ class C { }
+        /// </code></example>
         internal bool HasMultilineSpan(CancellationToken cancellationToken)
             => node.Span.IsMultiline(node.SyntaxTree, cancellationToken);
 
         /// <summary>
-        /// Checks if the beginning and the end of the node.Span are not on the same line
+        /// Negates HasMultilineSpan; exterior trivia is excluded from both checks.
         /// </summary>
         internal bool HasSingleLineSpan(CancellationToken cancellationToken)
             => !node.HasMultilineSpan(cancellationToken);
 
         /// <summary>
-        /// Checks if the beginning and the end of the node.FullSpan are not on the same line
+        /// Checks for multiple lines in the full span after trimming consecutive exterior EOL trivia.
         /// </summary>
+        /// <remarks>Trimming stops at the first non-EOL trivia, including whitespace; comments and internal line breaks still count.</remarks>
+        /// <example><code>
+        /// // true for class C because its leading comment spans lines:
+        /// /* first
+        ///    second */ class C { }
+        /// // false for class C, even with a final EOL immediately after }:
+        /// class C { }
+        /// </code></example>
         internal bool HasMultilineFullSpan(CancellationToken cancellationToken)
         {
             TextSpan fullSpan = node.FullSpan;
@@ -73,7 +106,7 @@ internal static class IsMultilineExtensions
         }
 
         /// <summary>
-        /// Checks if the beginning and the end of the node.FullSpan are on the same line
+        /// Negates HasMultilineFullSpan, retaining its EOL-only trimming and comment-inclusive boundary.
         /// </summary>
         internal bool HasSingleLineFullSpan(CancellationToken cancellationToken)
             => !node.HasMultilineFullSpan(cancellationToken);
@@ -82,8 +115,23 @@ internal static class IsMultilineExtensions
     extension(SyntaxNodeOrToken nodeOrToken)
     {
         /// <summary>
-        /// Checks if the beginning and the end of the nodeOrToken leading trivia, excluding leading end of line trivia, are not on the same line.
+        /// Checks the start-trimmed full span for multiple lines when leading trivia exists.
         /// </summary>
+        /// <remarks>
+        /// This currently includes the node/token and trailing trivia, not just leading trivia.
+        /// Only consecutive initial EOL trivia are trimmed; no leading trivia returns false.
+        /// </remarks>
+        /// <example>
+        /// True for the class in this complete source: one leading space enables the full-span check.
+        /// <code>
+        ///  class C
+        /// { }
+        /// </code>
+        /// False for the class in this complete source: no leading trivia, despite the multiline body.
+        /// <code>
+        /// class C
+        /// { }
+        /// </code></example>
         internal bool HasMultilineLeadingTrivia(CancellationToken cancellationToken)
         {
             SyntaxTree syntaxTree = nodeOrToken.SyntaxTree ?? throw new InvalidOperationException();
@@ -101,8 +149,23 @@ internal static class IsMultilineExtensions
         }
 
         /// <summary>
-        /// Checks if the beginning and the end of the nodeOrToken leading trivia, excluding leading end of line trivia, are not on the same line.
+        /// Checks the end-trimmed full span for multiple lines when leading trivia exists.
         /// </summary>
+        /// <remarks>
+        /// This currently gates on HasLeadingTrivia, not HasTrailingTrivia, and includes leading trivia
+        /// and the node/token. Only consecutive final EOL trivia are trimmed.
+        /// </remarks>
+        /// <example>
+        /// True for the class in this complete source: leading whitespace enables the check; the body spans lines.
+        /// <code>
+        ///  class C
+        /// { }
+        /// </code>
+        /// False for the class in this complete source: no leading trivia, even with a multiline trailing comment.
+        /// <code>
+        /// class C { } /* first
+        ///    second */
+        /// </code></example>
         internal bool HasMultilineTrailingTrivia(CancellationToken cancellationToken)
         {
             SyntaxTree syntaxTree = nodeOrToken.SyntaxTree ?? throw new InvalidOperationException();
@@ -120,6 +183,19 @@ internal static class IsMultilineExtensions
         }
     }
 
+    /// <summary>
+    /// Moves the observation start past consecutive leading EOL trivia, leaving the supplied end unchanged.
+    /// Whitespace or a comment stops trimming; if no other leading trivia remains, observation starts at the code span.
+    /// </summary>
+    /// <example>
+    /// Given the node's FullSpan and these leading-trivia lists, with escapes showing exact EOLs:
+    /// <code>
+    /// // Input: EndOfLine("\n"), whitespace("  "), EndOfLine("\n")
+    /// // Result: starts at the whitespace; the second EOL remains inside the observed span.
+    /// // Input: EndOfLine("\n"), EndOfLine("\n")
+    /// // Result: starts at nodeOrToken.Span.Start; both leading EOLs are excluded.
+    /// </code>
+    /// </example>
 #pragma warning disable IDE0051 // False positive not used detection
     private static TextSpan GetStartTrimmedLeadingTriviaFullSpan(SyntaxNodeOrToken nodeOrToken, TextSpan fullSpan)
 #pragma warning restore IDE0051
@@ -147,6 +223,19 @@ internal static class IsMultilineExtensions
         return fullSpan;
     }
 
+    /// <summary>
+    /// Moves the observation end before consecutive trailing EOL trivia, leaving the supplied start unchanged.
+    /// Whitespace or a comment stops trimming; if no other trailing trivia remains, observation ends at the code span.
+    /// </summary>
+    /// <example>
+    /// Given the node's FullSpan and these trailing-trivia lists, with escapes showing exact EOLs:
+    /// <code>
+    /// // Input: comment("/* note */"), EndOfLine("\r\n")
+    /// // Result: ends immediately after the comment; its contents remain observed.
+    /// // Input: EndOfLine("\n"), whitespace("  ")
+    /// // Result: ends after the whitespace; the EOL remains inside the observed span.
+    /// </code>
+    /// </example>
 #pragma warning disable IDE0051 // False positive not used detection
     private static TextSpan GetEndTrimmedTrailingTriviaFullSpan(SyntaxNodeOrToken nodeOrToken, TextSpan fullSpan)
 #pragma warning restore IDE0051

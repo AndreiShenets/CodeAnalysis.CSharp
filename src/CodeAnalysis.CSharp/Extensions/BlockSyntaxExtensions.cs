@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -10,11 +12,180 @@ internal static class BlockSyntaxExtensions
 {
     extension(BlockSyntax body)
     {
+        /// <summary>
+        /// Identifies a statement-free block whose braces share a line and enclose an ordinary comment.
+        /// Used to decide whether closing-brace expansion is an available width step.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// class C { void M() { /* note */ } } // true for M's body
+        /// class C { void M() { } }            // false: no comment
+        /// class C { void M() { return; } }    // false: contains a statement
+        /// </code>
+        /// </example>
+        internal bool IsCompactCommentOnly(CancellationToken cancellationToken) =>
+            body.Statements.Count == 0
+            // Any intervening line break, including inside comment trivia, puts } on a later source line.
+            // This rejects multiline interiors before the comment-presence check below.
+            && body.OpenBraceToken.Span.ConnectsOnTheSameLineWith(body.CloseBraceToken.Span, body.SyntaxTree, cancellationToken)
+            // Look for a comment inside the braces, whether owned by { as trailing trivia or } as leading trivia.
+            // Before adding an interior comment (false):
+            // class C
+            // {
+            //     void M() { }
+            // }
+            // After adding an interior comment (true):
+            // class C
+            // {
+            //     void M() { /* note */ }
+            // }
+            && body.OpenBraceToken.TrailingTrivia.Concat(body.CloseBraceToken.LeadingTrivia)
+                .Any(trivia => trivia.Kind() is SyntaxKind.SingleLineCommentTrivia or SyntaxKind.MultiLineCommentTrivia);
+
+        /// <summary>
+        /// Normalizes direct statement starts, the closing brace, and their boundary trivia.
+        /// Preserves block-start placement, statement interiors, and inter-statement grouping.
+        /// </summary>
+        /// <remarks>
+        /// The walker supplies code and comment baselines. <paramref name="expandForWidth"/>
+        /// requests a closing-brace break. The caller visits supported descendants separately.
+        /// </remarks>
+        /// <example>
+        /// Four-space indentation, with the body at level 1; replacing only the returned block:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     void M() { return; }
+        /// }
+        /// // After (Changed = true; the parent still owns the opening-brace placement):
+        /// class C
+        /// {
+        ///     void M() {
+        ///         return;
+        ///     }
+        /// }
+        /// </code>
+        /// </example>
+        internal (BlockSyntax Node, bool Changed) ReformatInterior(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken,
+            bool expandForWidth = false
+        )
+        {
+            bool expanded =
+                expandForWidth
+                || body.Statements.Count > 0
+                || !body.OpenBraceToken.Span.ConnectsOnTheSameLineWith(body.CloseBraceToken.Span, body.SyntaxTree, cancellationToken);
+
+            // Both sides of each direct boundary belong to the block. Collect against one snapshot
+            // so a one-token statement can receive independent leading and trailing edits.
+            Dictionary<SyntaxToken, SyntaxToken> replacements = [];
+            SyntaxToken previous = body.OpenBraceToken;
+            foreach (StatementSyntax statement in body.Statements)
+            {
+                SyntaxToken first = statement.GetFirstToken();
+                uint statementIndent = indentationWalker.GetIndentCount(first);
+                BoundaryLayout layout =
+                    previous == body.OpenBraceToken
+                        ? BoundaryLayout.BlockStart(indentCount: statementIndent)
+                        : BoundaryLayout.BetweenStatements(indentCount: statementIndent);
+
+                NormalizeBoundary(previous, first, layout);
+                previous = statement.GetLastToken();
+            }
+
+            uint closingIndent = indentationWalker.GetIndentCount(body.CloseBraceToken);
+            uint commentIndent = indentationWalker.GetLeadingTriviaIndentCount(body.CloseBraceToken);
+            BoundaryLayout closingLayout =
+                body.Statements.Count == 0
+                    ? BoundaryLayout.EmptyBlock(codeIndent: closingIndent, commentIndent: commentIndent, breakRequired: expanded)
+                    : BoundaryLayout.BlockEnd(codeIndent: closingIndent, commentIndent: commentIndent);
+
+            NormalizeBoundary(previous, body.CloseBraceToken, closingLayout);
+
+            return replacements.Count == 0
+                ? (body, false)
+                : (body.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
+
+            // Collects both sides of one block-owned boundary using its selected layout and resolved indentation.
+            // The layout distinguishes brace-edge trimming from inter-statement grouping preservation.
+            // Merges into captured replacements so editing one side of a token retains earlier edits to its other side.
+            // With BlockStart(indentCount: 2) and four-space indentation, for the { / return boundary only:
+            // Before:
+            // class C
+            // {
+            //     void M() { return; }
+            // }
+            // After applying the collected replacements (closing-brace placement is a separate boundary):
+            // class C
+            // {
+            //     void M() {
+            //         return; }
+            // }
+            void NormalizeBoundary(SyntaxToken preceding, SyntaxToken following, BoundaryLayout layout)
+            {
+                (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
+                    preceding.ReformatBoundaryTrivia(
+                        following,
+                        layout,
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                if (trailingChanged)
+                {
+                    SyntaxToken current = replacements.TryGetValue(preceding, out SyntaxToken replacement) ? replacement : preceding;
+                    replacements[preceding] = current.WithTrailingTrivia(trailing);
+                }
+
+                if (leadingChanged)
+                {
+                    SyntaxToken current = replacements.TryGetValue(following, out SyntaxToken replacement) ? replacement : following;
+                    replacements[following] = current.WithLeadingTrivia(leading);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Checks for child syntax or a brace-adjacent multiline-trivia trigger that requires body placement.
+        /// A compact single-line comment alone is not sufficient; this is not a search for every comment.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// class C { void M() { return; } } // true: a direct statement
+        /// class C { void M() { } }         // false: no child or multiline trivia
+        /// </code>
+        /// </example>
         internal bool HasChildrenOrComments(CancellationToken cancellationToken) =>
             body.ChildNodes().Any()
             || body.OpenBraceToken.AsSyntaxNodeOrToken().HasMultilineTrailingTrivia(cancellationToken)
             || body.CloseBraceToken.AsSyntaxNodeOrToken().HasMultilineLeadingTrivia(cancellationToken);
 
+        /// <summary>
+        /// Applies the block-owned leading-trivia side of its boundary with the preceding token.
+        /// The parent applies the preceding token's trailing-trivia result; block internals are unchanged.
+        /// </summary>
+        /// <example>
+        /// With four-space indentation and <c>indentCount = 1</c>:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     void M()
+        /// { }
+        /// }
+        /// // After (Changed = true):
+        /// class C
+        /// {
+        ///     void M()
+        ///     { }
+        /// }
+        /// </code>
+        /// </example>
         internal (BlockSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
             uint indentCount,
@@ -26,9 +197,8 @@ internal static class BlockSyntaxExtensions
             (_, _, SyntaxTriviaList leadingTrivia, bool changed) =
                 body.OpenBraceToken.GetPreviousToken().ReformatBoundaryTrivia(
                     body,
+                    BoundaryLayout.Structural(indentCount: indentCount, breakRequired: newLineRequired),
                     options,
-                    indentCount,
-                    newLineRequired,
                     newLine,
                     cancellationToken
                 );

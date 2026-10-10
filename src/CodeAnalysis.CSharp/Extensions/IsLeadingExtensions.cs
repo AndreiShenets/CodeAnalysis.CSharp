@@ -11,8 +11,16 @@ internal static class IsLeadingExtensions
     extension(SyntaxNodeOrToken nodeOrToken)
     {
         /// <summary>
-        /// Check's if there is nothing in front except whitespace trivia
+        /// Checks the first token's source column and final leading trivia; an inline comment can prevent success even without preceding code.
         /// </summary>
+        /// <remarks>A final leading EOL succeeds immediately; other non-whitespace final trivia fails. Otherwise the final whitespace (or token span) must start at column zero in the syntax tree.</remarks>
+        /// <example><code>
+        /// // true for class C: a preceding comment on its own line does not interfere.
+        /// /* comment */
+        ///     class C { }
+        /// // false for class C: the whitespace after the inline comment is not at column zero.
+        /// /* comment */ class C { }
+        /// </code></example>
         internal bool IsLeading(CancellationToken cancellationToken)
         {
             TextSpan targetSpan;
@@ -60,7 +68,7 @@ internal static class IsLeadingExtensions
     extension(SyntaxNode node)
     {
         /// <summary>
-        /// Check's if there is nothing in front except whitespace trivia
+        /// Applies the node-or-token overload's final-trivia and source-column check to this node.
         /// </summary>
         internal bool IsLeading(CancellationToken cancellationToken) =>
             node.AsSyntaxNodeOrToken().IsLeading(cancellationToken);
@@ -69,7 +77,7 @@ internal static class IsLeadingExtensions
     extension(SyntaxToken token)
     {
         /// <summary>
-        /// Check's if there is nothing in front except whitespace trivia
+        /// Applies the node-or-token overload's final-trivia and source-column check to this token.
         /// </summary>
         internal bool IsLeading(CancellationToken cancellationToken) =>
             token.AsSyntaxNodeOrToken().IsLeading(cancellationToken);
