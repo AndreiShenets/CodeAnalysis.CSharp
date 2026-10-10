@@ -7,14 +7,42 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
 internal static class MaxLineLengthExtensions
 {
+    extension(SyntaxToken token)
+    {
+        /// <summary>
+        /// Tests the full physical line containing the token's start in the current syntax snapshot.
+        /// Scans to line breaks or the available tree edges; equality with the limit fits.
+        /// </summary>
+        /// <remarks>
+        /// Parent-owned placement must precede child width decisions. Measurement reads the resulting
+        /// line directly; it neither selects an ancestor scope nor previews missing parent formatting.
+        /// Tabs count as IndentSize; other characters count as UTF-16 units. Later lines of multiline
+        /// tokens are not checked. A detached snapshot contributes only the text it contains.
+        /// </remarks>
+        /// <example><code>
+        /// delegate void D(int x);
+        /// // Target: parameter opener. Full-line width is 23, including the prefix and semicolon.
+        /// // max_line_length = 22: true; max_line_length = 23: false.
+        /// </code></example>
+        internal bool IsMaxLineLengthExceeded(
+            FormattingOptions options,
+            CancellationToken cancellationToken
+        ) =>
+            MeasureLineWidth(token, backwards: true, default, options.IndentSize, cancellationToken)
+            + MeasureLineWidth(token, backwards: false, default, options.IndentSize, cancellationToken)
+            > options.MaxLineLength;
+    }
+
     extension(SyntaxNode node)
     {
         /// <summary>
-        /// Tests the line containing an owned token's start, bounded by this node's first and last tokens.
-        /// Includes their trivia but never neighboring nodes; equality with the limit fits.
+        /// Tests the line containing the target token's start within the supplied measurement context.
+        /// Includes this node's first/last-token trivia; equality with the limit fits.
         /// </summary>
         /// <remarks>
-        /// The target token must belong to this node's snapshot. Attached and detached nodes use the same boundary.
+        /// The measurement context can include the prefix and suffix outside a child being rewritten.
+        /// Callers select that context separately from edit ownership. The target must belong to its snapshot.
+        /// Attached and detached contexts use the same first/last-token boundaries.
         /// Reads current token text and trivia, including indentation, rather than stale source spans.
         /// Tabs count as IndentSize; other characters count as UTF-16 units. Embedded breaks stop measurement,
         /// so later lines of a multiline token are not checked.
@@ -24,6 +52,10 @@ internal static class MaxLineLengthExtensions
         /// // Scope: method M, target: 0. Measured text: "int M() => 0; " (14 characters).
         /// // max_line_length = 13: true; max_line_length = 14: false.
         /// // The class prefix, following field, and class closing brace are outside the scope.
+        ///
+        /// delegate void D(int x);
+        /// // Context: delegate declaration, target: parameter opener. Width is 23, not the list's 7.
+        /// // max_line_length = 22: true; max_line_length = 23: false.
         /// </code></example>
         internal bool IsMaxLineLengthExceeded(
             FormattingOptions options,
@@ -36,21 +68,47 @@ internal static class MaxLineLengthExtensions
     }
 
     /// <summary>
-    /// Measures one side of the target token's start, stopping at the first physical line break or inclusive boundary token.
-    /// The backward scan includes its leading trivia; the forward scan includes its text and trailing trivia.
-    /// Adding both results measures the line without counting any text twice.
+    /// Measures one side of the target token's start, stopping at a physical line break, an optional
+    /// boundary token, or the available tree edge, whichever comes first.
     /// </summary>
+    /// <param name="token">The target token whose line is being measured.</param>
+    /// <param name="backwards">
+    /// True scans toward preceding tokens, starting with the target's leading trivia.
+    /// False scans toward following tokens, starting with the target's text and trailing trivia.
+    /// </param>
+    /// <param name="boundary">
+    /// The inclusive terminal token: the scope node's first token for a backward scan, or its last token
+    /// for a forward scan. It must be reachable in that direction within the same syntax snapshot.
+    /// Its text/trivia contributes up to any line break; navigation never proceeds beyond it.
+    /// A default token leaves measurement bounded only by physical line breaks and tree edges.
+    /// </param>
+    /// <param name="indentSize">The fixed visual width of each tab.</param>
+    /// <param name="cancellationToken">Cancels measurement between tokens and while scanning their text/trivia.</param>
     /// <remarks>
-    /// Checks the boundary before navigating to another token, so attached nodes cannot leak into neighboring syntax.
+    /// The target's text belongs only to the forward scan, even when the target is also the backward boundary.
+    /// Adding both results measures the line without counting any text twice. With an explicit boundary,
+    /// code beyond the boundary is excluded even when it shares the same physical line.
     /// </remarks>
     /// <example>
-    /// With C as the target token and the class keyword / closing brace as the respective boundaries:
+    /// Scope: method M. Target: 0. Both scans reach their boundary without an intervening newline:
     /// <code>
-    /// class C { }
+    /// class C { int M() => 0; int field; }
     /// </code>
-    /// Backward result: 6 for <c>"class "</c>. Forward result: 5 for <c>"C { }"</c>.
-    /// If a preceding token's trailing trivia ends with a newline, the backward scan stops there
-    /// instead of counting that token's code on the previous line.
+    /// Backward boundary: method's int keyword. Result: 11 for <c>"int M() =&gt; "</c>.
+    /// Forward boundary: method's semicolon. Result: 3 for <c>"0; "</c>, including its trailing space.
+    /// The class prefix, following field, and class closing brace are not measured.
+    /// </example>
+    /// <example>
+    /// Same scope, target, and boundary tokens; the backward scan now encounters a newline first:
+    /// <code>
+    /// class C
+    /// {
+    ///     int M() =&gt;
+    ///         0;
+    /// }
+    /// </code>
+    /// Backward result: 8 for the indentation; scanning stops before reaching the int boundary.
+    /// Forward result: 2 for <c>"0;"</c>. Neither scan counts the newline itself.
     /// </example>
     private static long MeasureLineWidth(
         SyntaxToken token,

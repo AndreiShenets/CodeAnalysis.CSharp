@@ -25,7 +25,7 @@ The indentation baseline is the **expected structural indentation level of `(`**
 
 An attached opener shares its preceding component's indentation baseline. In a method header, this is the method-name component or its type-parameter list; in a constructor header, it is the constructor name. Use that component's start level, not the line of a closing token inside its delegated interior. A detached opener retained in either header uses the header-continuation level, one level below the declaration baseline. This includes protective trivia and authored detachment in semicolon-only methods outside method-owned formatting. Successive header breaks do not add further levels.
 
-The [method](method-declaration.md#header) and [constructor](constructor-declaration.md) contracts join a separated opener across a whitespace-only boundary before header, multiline, or width decisions, and reapply joining after required child moves. Any comment, directive, disabled text, or other non-whitespace trivia preserves detachment. Already-inline whitespace remains unchanged. These are parent-owned rules: the list does not introduce opener joining in other hosts or in semicolon-only methods excluded from method-owned formatting.
+Opener joining belongs to the [method](method-declaration.md#header) or [constructor](constructor-declaration.md#joining-before-classification), under the shared joining/processing rules. The list does not introduce joining in other hosts or in semicolon-only methods excluded from method-owned formatting.
 
 Parent-owned indentation corrections belong to the parent formatter. The list applies only its relative offsets: parameters use the opener's resolved level plus one, and `)` uses the opener's resolved level. Independent list analysis must resolve the same expected structural context as parent-requested formatting.
 
@@ -52,7 +52,7 @@ A parameterless list containing a comment likewise preserves its single-line or 
 
 ### Single-line spacing preservation
 
-Preserve horizontal whitespace at boundaries remaining on the same line: after `(`, before `)`, around commas, and around inline comments. No space-count rule applies, including before a trailing comment or punctuation. When expansion introduces a break, replace the broken boundary's whitespace with the required EOL and indentation, leaving no trailing whitespace on the broken line.
+Apply the [shared inline-whitespace rule](../foundation.md#indentation-and-whitespace) after `(`, before `)`, and around commas and comments, including replacement with EOL/indentation when a boundary breaks.
 
 Parameter interiors remain unchanged, including spacing between a parameter's type and name.
 
@@ -64,7 +64,6 @@ Parameter interiors remain unchanged, including spacing between a parameter's ty
 - Sibling parameters align without accumulating indentation. A parameter's descendant lines are not shifted as a unit.
 - Remove structural blank and whitespace-only lines after `(`, between parameters, and before `)`, including gaps around boundary comments and directives where their contents can be preserved.
 - Preserve line breaks and blank lines inside parameter interiors, comments, literals, and disabled text.
-- Remove trailing whitespace on lines broken by the formatter; normalize owned line endings according to configuration.
 
 ### Comma line placement and barriers
 
@@ -94,7 +93,7 @@ Comments are not independent expansion triggers. Their physical line breaks and 
 
 A parent can request parameter-list reformatting when its width processing reaches the list. Parent-requested and independently initiated formatting use the same internal normalization contract; the parent does not supply an alternative parameter layout.
 
-The parent's structural placement of `(` determines the baseline. Recalculate list indentation if joining or another parent move changes its structural level. For [methods](method-declaration.md#triggers-and-right-to-left-width-processing), parameter chopping occurs after body and constraint-section width steps and before method-name or return-type movement. For [constructors](constructor-declaration.md), it follows body placement, initializer placement, and initializer-argument chopping, and precedes constructor-name movement. A detached opener remains detached only where the parent preserves it, including protective trivia in method and constructor headers. Other hosts retain their existing opener-placement rules.
+Recalculate the list baseline after parent-owned joining or movement. The [method](method-declaration.md#triggers-and-right-to-left-width-processing) and [constructor](constructor-declaration.md#triggers-and-right-to-left-width-processing) contracts specify when to request chopping. Opener placement in every host remains parent-owned.
 
 Recheck affected lines after each permitted transformation. Preserve unavoidable overlength when a parameter interior or other unbreakable content still exceeds the limit. An already-normalized list must not produce another ineffective change or diagnostic.
 
@@ -109,14 +108,7 @@ Independent width processing chops a nonempty list when full-line width exceeds 
 
 ## Test Contract
 
-Applies full global matrix: Yes. Always require canonical/no-diagnostic, diagnostic-plus-fix, idempotence, and framework-backed compilation safety.
-
-- Trivia preservation: Applies.
-- Nested/mixed constructs: Applies.
-- Configuration variants: Applies.
-- Unsupported boundaries: Applies.
-- Directive handling: Applies.
-- Comment-placement edge cases: Applies.
+Apply the [global test contract](../test-contract.md). All conditional categories apply.
 
 ### Required coverage
 

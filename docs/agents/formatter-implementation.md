@@ -34,8 +34,9 @@ Use the [specs](../specs/structural-honesty/index.md) to determine behavior and 
 
 ## Shared mechanisms
 
-- Resolve code indentation for both nodes and tokens through `StructuralHonestyIndentationWalker`, using structural levels rather than authored whitespace widths.
-- Keep indentation source-and-offset relationships in the walker's existing switch. Helpers may identify source nodes or tokens; resolve their levels through the same walker. During review, trace each baseline to its structural source to catch parallel indentation calculations.
+- Width checks use the [current full line](../specs/structural-honesty/foundation.md#trigger-model) after parent-owned placement and required joining. Keep measurement distinct from edit ownership. Missing parent formatting is parent work, not a reason to walk ancestors to select measurement boundaries or preview their formatting.
+- Resolve code indentation for the **current layout** through `StructuralHonestyIndentationWalker`, using structural levels rather than authored whitespace widths. Keep current-layout source-and-offset relationships in its existing switch.
+- When an owned transformation changes placement, the formatter may apply the contract's relative offset to establish indentation for the **target layout**. A current-layout query does not predict future placement; these adjustments need not move into the walker. Trace each baseline and adjustment to its structural source and owning rule.
 - Use shared trivia normalization and apply its changed result independently of expansion triggers. Correct common trivia rules in the shared helper rather than adding kind-specific checks.
 - Use one shared whitespace-only boundary-joining operation with caller-selected eligibility and separator. Apply eligible joins before layout calculations and reapply after required moves; resolve changed child baselines before measuring again.
 - Avoid `ToString()` / `ToFullString()` for formatting decisions and change detection. Prefer syntax kinds, tokens, trivia, spans, source-line information, and explicit change tracking. When exact text is necessary, inspect the smallest relevant region and explain why. Trivia-insensitive equivalence cannot establish unchanged formatting.

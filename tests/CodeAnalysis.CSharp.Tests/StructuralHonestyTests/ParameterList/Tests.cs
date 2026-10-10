@@ -979,30 +979,60 @@ public class Tests
         );
 
     [Test]
-    public Task No_diagnostic_for_list_width_limit_minus_one() =>
-        StructuralHonestyAnalyzer.CreateTest()
-            .WithMaxLineLength(8)
-            .VerifyAsync(
-                """
-                delegate void D(int x);
-                """
-            );
-
-    [Test]
-    public Task No_diagnostic_for_list_width_equal_to_limit() =>
-        StructuralHonestyAnalyzer.CreateTest()
-            .WithMaxLineLength(7)
-            .VerifyAsync(
-                """
-                delegate void D(int x);
-                """
-            );
-
-    [Test]
-    public Task Fix_list_width_limit_plus_one() =>
+    public Task Fix_lambda_list_width_includes_enclosing_if_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(6)
+            .WithMaxLineLength(34)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M()
+                    {
+                        System.Func<int, int> f;
+                        if (true) f = (int x) => x;
+                    }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        System.Func<int, int> f;
+                        if (true) f = (
+                            int x
+                        ) => x;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_full_line_width_limit_minus_one() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(24)
+            .VerifyAsync(
+                """
+                delegate void D(int x);
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_full_line_width_equal_to_limit() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(23)
+            .VerifyAsync(
+                """
+                delegate void D(int x);
+                """
+            );
+
+    [Test]
+    public Task Fix_full_line_width_limit_plus_one() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(22)
             .VerifyAsync(
                 """
                 delegate void D↓(int x)↑;
@@ -1018,7 +1048,7 @@ public class Tests
     public Task Fix_width_includes_tabs_outside_indentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(17)
+            .WithMaxLineLength(33)
             .WithIndentSize(8)
             .VerifyAsync(
                 """
@@ -1035,7 +1065,7 @@ public class Tests
     public Task Fix_width_counts_utf16_code_units() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(22)
+            .WithMaxLineLength(38)
             .VerifyAsync(
                 """
                 delegate void D↓(string value = "😀😀")↑;
@@ -1437,7 +1467,6 @@ public class Tests
             );
 
     [Test]
-    [Skip("Parent-provided width context for an independent parameter list needs specification under scoped ownership. Revisit expected output and remove this skip when specified; do not scan outside the list.")]
     public Task Fix_full_line_width_with_unavoidable_trailing_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()

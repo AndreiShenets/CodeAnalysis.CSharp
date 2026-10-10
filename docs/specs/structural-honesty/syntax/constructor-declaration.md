@@ -31,27 +31,25 @@ Block starts and standalone semicolons align with the first header token. A lead
 
 ### Joining before classification
 
-Apply eligible [whitespace-only joins](../foundation.md) before indentation-dependent width or multiline calculations. Join a detached parameter opener to the constructor name with no separator. The initializer joins its leading colon/keyword with one space and keyword/opener with no separator; the arrow clause joins its leading arrow/expression with one space. Reapply newly eligible joins after required placement before further calculations.
+Join a detached parameter opener to the constructor name with no separator under the [shared joining rule](../foundation.md#whitespace-only-boundary-joining). Initializer and arrow boundaries follow their own contracts. Apply and reapply joins before classification and width as required by the shared processing order.
 
-Any intervening comment, directive, disabled text, or other non-whitespace trivia prevents joining. Blank and whitespace-only lines alone do not. Preserve already-inline horizontal whitespace. Joining changes only the participating exterior boundary; it never shifts descendant lines wholesale. Recalculate a list's expected baseline when its opener attaches or its host moves. A detached opener protected by trivia remains at ordinary header-continuation indentation.
+Recalculate a list's baseline when its opener attaches or its host moves. A detached opener protected by trivia remains at ordinary header-continuation indentation; list interiors remain delegated.
 
 Preserve other authored header breaks, including modifier/name separation. Do not introduce a break between name and opener for width. Remove structural blank lines at owned boundaries without joining code except at the enumerated joining boundaries. Preserve gaps inside delegated children and exterior declaration trivia.
 
 ### Initializer placement
 
-Use the [initializer contract](constructor-initializer.md). A short single-line signature and initializer may share a line. The initializer keyword must start below the preceding signature when that signature or initializer is multiline, width processing reaches initializer placement, or a boundary comment requires separation.
-
-When introducing this separation, move the colon with the keyword to a **leading-colon** continuation by default. Preserve an authored leading colon. Also preserve an authored trailing colon whose keyword already starts on a later line. A leading colon joins a separated keyword only at a whitespace-only boundary; a trailing colon does not. Both placements use the same ordinary continuation baseline for separately placed initializer components.
+Place the initializer according to its [accepted layouts and triggers](constructor-initializer.md#accepted-layouts-and-triggers), including the default leading colon and preservation of authored leading/trailing placements. The constructor moves the initializer start; initializer-owned keyword/opener boundaries follow its [canonical shape](constructor-initializer.md#canonical-shape-and-context).
 
 After required initializer/argument normalization, re-evaluate header shape and body placement before further width decisions. A multiline parameter list moves the initializer below the signature but does not itself expand a short initializer argument list.
 
 ### Body placement
 
-Apply the [method block-start rules](method-declaration.md#block-body-start) using the constructor's first-header-token baseline. A multiline header/body, a nonempty body, relevant width, or an included multiline comment requires the block below the header. Compact empty bodies move intact; already-multiline empty bodies do not collapse. Block interiors normalize only through their [owning contract](block.md). Remove header/body structural gaps and preserve boundary comments/directives.
+Apply the [method block-start rules](method-declaration.md#block-body-start) using the constructor's first-header-token baseline. Block interiors normalize through their [owning contract](block.md).
 
 Apply the ordinary [method expression-body rules](method-declaration.md#expression-body-start-and-contextual-cooperation) and [arrow contract](arrow-expression-clause.md), with this constructor-specific section condition: **a separated initializer requires a leading arrow below it**, analogous to an expanded method constraint section. This includes a leading colon or a trailing colon with its keyword below the signature, whether authored or formatter-introduced. The arrow uses declaration baseline +1 regardless of initializer or constructor-name placement.
 
-Without a separated initializer, ordinary method choices apply: preserve authored leading arrows, and default to a trailing arrow with the expression below when an expression break is required. A multiline header-trailing comment requires a leading arrow. Leading-arrow joining and protective trivia follow the arrow contract. Expression interiors remain delegated.
+Without a separated initializer, ordinary method arrow-placement choices apply; expression interiors remain delegated.
 
 ### Semicolons and bodyless forms
 
@@ -81,7 +79,7 @@ Comments/directives block joining but do not automatically protect adjacent stru
 
 ## Test Contract
 
-Applies full global matrix: Yes. Require accepted/no-diagnostic, diagnostic-plus-fix, one-application composition, fixed-state stability, and framework-backed compilation safety. Trivia preservation, nested/mixed constructs, configuration, unsupported boundaries, directives, and comment-placement cases all apply.
+Apply the [global test contract](../test-contract.md). All conditional categories apply; additionally require one-application composition.
 
 - Every ownership-table boundary: inline, authored break, blank/whitespace-only lines, wrong indentation, and comment/directive barriers. Exercise first-token baselines with and without modifiers and flat continued names/initializers.
 - Instance/static constructors; block/expression/extern/partial forms; classes, structs, records, valid interface static constructors, and explicit constructors in primary-constructor types. Use compiling delegation, copy-constructor, modifier, and partial-pair combinations.

@@ -18,7 +18,7 @@ Shared rules: [foundation](../foundation.md), [attachment and delimiters](../att
 
 A short single-line initializer may remain on a single-line signature. Preserve an authored leading colon, and a trailing colon whose keyword already starts below the signature. The constructor requires the keyword below the signature when the preceding signature or initializer is multiline, relevant width reaches initializer placement, or a boundary comment requires separation. An introduced separation uses a leading colon by default.
 
-Apply eligible joining before classification or width: a leading colon joins its separated keyword with one space; the keyword joins a detached argument opener with no separator. Join only when all intervening trivia is whitespace/EOL, including blank lines. Preserve already-inline spacing. A trailing colon never joins a separately placed keyword. Comments, directives, disabled text, and all other non-whitespace trivia protect separation.
+Apply the [shared joining rule](../foundation.md#whitespace-only-boundary-joining) before classification or width: leading colon / keyword joins with one space; keyword / argument opener joins with no separator. A trailing colon never joins a separately placed keyword.
 
 The initializer is multiline when its colon and argument-list closer lie on different physical lines after eligible joining; breaks inside arguments, comments, and literals count. The constructor may inspect that shape without rewriting initializer interiors itself. Incorrect owned indentation, EOLs, structural gaps, and comment placement are independent triggers. Comments are not width-free; whole relevant source lines use the shared measurement rules.
 
@@ -26,7 +26,7 @@ The initializer is multiline when its colon and argument-list closer lie on diff
 
 - All separately placed initializer components use constructor declaration baseline +1: leading colon, separated keyword, and protected detached argument opener. Do not add an extra level after the colon or after a continued constructor identifier.
 - An attached argument opener shares the keyword's expected structural start level. When the initializer is inline on the signature, use that line's resolved header-component baseline, not the keyword's horizontal column or an authored whitespace count. When the keyword is below the signature, use declaration baseline +1.
-- Recalculate the argument-list baseline after joining or placement changes. The list's argument starts use opener baseline +1, and its closer uses opener baseline.
+- Recalculate the argument-list baseline after joining or placement changes; its [internal offsets](argument-list.md#canonical-boundaries) are list-owned.
 - Preserve authored colon/keyword separation behind protective trivia. Remove structural blank lines at owned boundaries without crossing comments/directives or joining protected code lines.
 - Do not introduce a keyword/opener break for width. Request argument chopping through the list's contract after constructor-owned body and initializer placement steps.
 - A separated initializer includes either a leading colon or a trailing colon with its keyword below the signature. Both require the constructor's expression-body arrow below the initializer, at declaration baseline +1. The initializer does not own that arrow or body.
@@ -40,7 +40,7 @@ Use shared standalone-comment indentation for owned standalone comments, preserv
 
 ## Test Contract
 
-Applies full global matrix: Yes. Always require accepted/no-diagnostic, diagnostic-plus-fix, framework-backed compilation safety, and one-fix/second-pass stability. Trivia, nested/mixed, configuration, unsupported boundaries, directives, and comment-placement categories all apply.
+Apply the [global test contract](../test-contract.md). All conditional categories apply; additionally require one-fix composition.
 
 - `base` and `this`, with empty/nonempty lists, both colon placements, authored leading-colon joining, and protected keyword/opener separation.
 - Zero/one/multiple blank lines at each boundary; no inline-spacing-only diagnostics; caller-specific one-space/zero-space joins before trigger calculations.

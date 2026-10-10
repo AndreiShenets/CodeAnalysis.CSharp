@@ -88,9 +88,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         ChangesApplied |= changed;
         if (normalized.Parameters.Count > 0
-            && normalized.IsMaxLineLengthExceeded(
+            && normalized.OpenParenToken.Span.ConnectsOnTheSameLineWith(
+                normalized.CloseParenToken.Span,
+                normalized.SyntaxTree,
+                _cancellationToken
+            )
+            && normalized.OpenParenToken.IsMaxLineLengthExceeded(
                 _formattingOptions,
-                normalized.OpenParenToken,
                 _cancellationToken
             )
         )

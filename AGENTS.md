@@ -69,8 +69,12 @@ Before adding formatter tests, read the [test contract](docs/specs/structural-ho
 
 ### Writing specs
 
+- Write for agents first: prefer compact ownership tables, condition/result rules, and ordered steps where order matters. Keep preconditions, exceptions, indentation baselines, and stopping conditions explicit; concision must preserve precision.
 - Specs are prescriptive contracts. Every paragraph must define required behavior, clarify scope or ownership, or provide a necessary example or coverage obligation. Omit speculative rules, generic commentary, and redundant explanations.
 - Unimplemented or unspecified syntax is future work, not an exclusion or an unsupported feature. Record it in issues or code TODOs; create a syntax spec only after its behavior is agreed. Reserve exclusion rules for explicit, agreed decisions to exclude behavior, not gaps in implementation or specification.
-- State requirements directly: a reader must not need an ADR to discover expected behavior. Reference shared rules instead of duplicating them unless repetition is necessary to make the owning contract unambiguous.
+- State requirements directly: a reader must not need an ADR to discover expected behavior. Give each rule one authoritative home; reference shared and child contracts unless repetition is necessary to make ownership unambiguous. The index provides navigation and authority, not a second copy of the rules.
+- Coverage sections inherit the global test matrix and declare applicability plus kind-specific cases and interactions. Preserve coverage obligations without repeating the global permutations.
+- Examples must exercise their stated triggers and identify kind-only versus composed results. A child-only example that requires parent-established placement must start from that layout. Missing parent formatting does not justify extra child rules or architectural workarounds.
 - Keep rationale and decision history in ADRs; ADR references belong in the spec index, not binding specs.
 - Keep ticket references, implementation guidance, source/test file paths, defect history, test-migration instructions, and delivery status out of specs, including the spec index. Put them in implementation tickets; record observed coverage gaps in the coverage audit.
+- Before finalizing, check consistency across owning/shared contracts, glossary, examples, and coverage; verify stated width calculations and links. When shortening, locate each removed requirement's surviving authoritative clause and preserve uniquely recorded decisions. Resolve behavioral disagreements explicitly rather than hiding them through editing.

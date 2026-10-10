@@ -1,8 +1,6 @@
 # Exclusions
 
-## Purpose
-
-This spec lists syntax families that are explicitly outside structural-honesty formatter scope for MVP.
+Explicit exclusions from structural-honesty formatting.
 
 ## Excluded Constructs
 

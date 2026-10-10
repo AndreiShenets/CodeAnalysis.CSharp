@@ -93,13 +93,13 @@ Apply required joining, owned indentation, and required structural placement, pr
 
 1. Move the body below the header (using method/arrow cooperation for expression bodies). Body internals normalize only through their own supported kind. A compact empty body remains compact.
 2. Expand the constraint section as a unit: place it below the preceding header, one clause per line, preserving clause interiors. For an expression body, require a leading arrow below the expanded section. Recheck width after applying the section's canonical shape and required body placement.
-3. Chop a nonempty parameter list through its [owning kind](parameter-list.md) before moving the method name or return type. Preserve the opening parenthesis's placement after required joining: attached lists remain attached, and lists detached by protective trivia remain detached. Place each parameter on its own line one level beyond the opener's expected structural baseline, and place the closing parenthesis alone at that baseline. An attached opener shares the preceding header component's start level; a protected detached opener uses the header-continuation level. Preserve parameter interiors and authored standalone commas. Recheck width and stop if the affected lines fit. Empty lists retain their single-line or multiline shape and do not expand for width alone. Already-chopped lists need no additional chopping.
+3. Chop a nonempty, not-yet-chopped parameter list through its [owning contract](parameter-list.md#canonical-boundaries) before moving the method name or return type. Preserve the method-established opener placement and use its [resolved structural baseline](parameter-list.md#terms-and-shared-rules).
 4. Move the method-name component to a header continuation line, keeping an initially same-line explicit-interface specifier with the name. Preserve authored specifier/name separation, detached type-parameter lists, and parameter-list detachment protected by trivia. Do not introduce a split after the specifier's dot merely to satisfy width; preserve unavoidable overlength after the permitted fallbacks. Recalculate newlined constraint-section indentation relative to the method-name component's first-token line.
 5. Move the whole return-type child to a header continuation line, preserving its interior regardless of syntax kind. Do not add a blank first line when the return type is already the header's first component.
 
 Do not invent additional modifier splits, constraint-internal splits, or child-internal rewrites. A boundary already broken is not broken again. Stop when the relevant lines fit or no remaining permitted transformation can help. A still-overlong child or unbreakable component is an explicit limitation, not a reason for an ineffective diagnostic. A second pass must be stable.
 
-The configured threshold is ordinary configuration, not a special test mode. Equality fits. Measure whole relevant source lines including prefixes and trailing comments, using the shared line-length convention: each tab contributes `indent_size`, and other characters count in UTF-16 code units. Width after normalized indentation matters.
+Measure relevant full source lines under the [shared width convention](../foundation.md#trigger-model), after owned indentation normalization.
 
 ## Trivia And Trigger Perimeter
 
@@ -125,7 +125,7 @@ Directives retain their text, order, and meaning. They do not automatically prot
 
 ## Delegated And Excluded Behavior
 
-- Parameter-list interiors belong to their [owning kind](parameter-list.md), including the required width-driven chopping above. Parent-requested and independent list formatting use the same internal contract. Delegation does not permit bypassing parameter chopping before method-name or return-type wrapping. Type-parameter chopping and other list-interior formatting remain delegated.
+- Parameter-list interiors and width-driven chopping follow their [owning contract](parameter-list.md). Type-parameter chopping and other list-interior formatting remain delegated.
 - Return-type, explicit-interface-name, and constraint-clause interiors. Method formatting changes only their owned exterior boundaries.
 - Block internals; their contract is [block.md](block.md).
 - Invocation, argument, lambda, and other expression interiors. No subtree-wide indentation shift.
@@ -133,15 +133,15 @@ Directives retain their text, order, and meaning. They do not automatically prot
 
 ## Test Contract
 
-Applies full global matrix: Yes. Always require accepted/no-diagnostic, diagnostic+fix, idempotence, and framework-backed compilation safety. Trivia, nested/mixed, configuration, unsupported boundaries, directives, and comment-placement cases all apply.
+Apply the [global test contract](../test-contract.md). All conditional categories apply.
 
 ### Required boundary inventory
 
 Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to every owned row above. In particular:
 
-- All modifier/type/interface/name/list/clause boundary breaks; zero/one/multiple blank lines and whitespace-only lines. Cover attachment preservation during required structural fixes.
+- Modifier/type/interface/name/list/clause boundaries, including attachment preservation during structural fixes.
 - Flat header continuations, detached type-parameter lists, protected detached parameter lists, sibling `where` clauses, and first-token body anchoring; no accumulated indentation.
-- Whitespace-only parameter-opener joining after a plain name and after a generic type-parameter child, across zero/one/multiple blank lines, before all header/width decisions. Cover joining that removes the only multiline header trigger, avoiding constraint expansion or body movement; preserve the name / `<` boundary. Any comment, directive, disabled text, or other trivia blocks joining; already-inline whitespace is preserved. Reapply joining after child moves and recalculate list baselines without shifting delegated interiors.
+- Parameter-opener joining after plain and generic names: removal of the only multiline trigger, avoided constraint/body moves, protected detachment, unchanged name / `<` boundary, rejoining after child moves, and recalculated list baselines without interior shifts. Apply the global joining/barrier matrix.
 - Constraint sections with one, two, and three clauses; one/two inline clauses accepted when no expansion condition applies; three clauses expanded even within the width limit. Count clauses separately from constraints inside a clause.
 - Whole-section expansion after multiline preceding header content, an authored break before the first clause, or a break between clauses; mixed inline/newlined clauses normalize to one clause per line below the header.
 - Constraint-section width expansion as a unit, including when moving only the last clause would suffice for width; body movement that satisfies width without expanding an otherwise accepted inline section. Cover block and expression bodies, clause-interior preservation, comments/directives, and stable output.
@@ -153,7 +153,7 @@ Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to eve
 - Inline semicolon spacing preserved; standalone semicolons retain a code-line boundary and align with the first header token, with and without modifiers, comments/directives, wrapped headers, and leading arrows with separated expressions. Cover configured tabs and custom-space indentation, including standalone boundary-comment alignment.
 - Required leading arrow after an expanded constraint section, correcting authored trailing arrows; cover authored, count-triggered, preceding-multiline-header, and width-triggered section expansion. Inline sections retain both placements. Keep first-header-token body indentation and existing comment/directive barriers.
 - Right-to-left fallback at each stopping point: body, constraint section, parameters, name, then return type. Cover chopping that avoids name movement and chopping followed by name/return-type movement when still necessary; parameter and closing-parenthesis indentation follows the resulting opener's expected structural level, including newly attached and protected detached lists. Stop as soon as affected lines fit and the expanded parts have their canonical shape; empty lists retain their authored shape; unavoidable width yields no repeated fix. Width includes preserved inline whitespace.
-- Limits minus one/equal/plus one, full-line suffixes, normalized indentation, tabs, custom indentation, LF/CRLF/CR, inference, and representative invalid configuration fallback.
+- Apply the global width/configuration matrix, including full-line suffixes and normalized indentation.
 - Semicolon-only declarations and sibling kinds receive no method-owned changes; independently supported parameter-list boundaries are covered separately. Syntax must compile, even when formatting is irregular.
 
 ## Examples

@@ -1,42 +1,22 @@
 # Attachment And Delimiters
 
-## Purpose
-
-This spec defines how structural honesty classifies hosts, attached blocks, and leading parts. It also defines shared delimiter and comment ownership rules that apply across all formatter families.
-
 ## Role Model
 
-Structural honesty classifies participating syntax into three roles.
+Use the [glossary's host, attached block, and leading part](../../../GLOSSARY.md#blocks-and-their-parts) roles.
 
 ### Hosts
 
-Hosts own the outer placement decision for a multiline construct.
-
-Examples:
-
-- assignment-like hosts
-- expression-bodied member headers
-- lambda and anonymous-method hosts
-- statement headers such as `if`, `for`, `catch`, `switch`
+Hosts own outer placement. Examples include assignments, member headers, lambdas, anonymous methods, and statement headers (`if`, `for`, `catch`, `switch`). The owning syntax contract defines the placed construct's indentation.
 
 ### Attached blocks
 
-Attached blocks are delimiter-based regions that remain part of the identifier or expression they belong to.
-
-Examples:
-
-- `(...)`
-- `[...]`
-- `{...}`
-- `<...>`
-
-If an attached block belongs to an identifier, that block stays part of that identifier even when split across lines.
+Delimited regions `(...)`, `[...]`, `{...}`, and `<...>` remain attached to their identifier or expression even across lines. Apply the [attached-block rules](#attached-block-rules).
 
 ### Leading parts
 
 Leading parts stay attached to the construct they introduce and do not become independent bodies.
 
-Preserve authored line breaks between a leading part and its operand unless the owning syntax spec selects [whitespace-only boundary joining](foundation.md#whitespace-only-boundary-joining). The [arrow-clause contract](syntax/arrow-expression-clause.md#canonical-shape) joins a separated expression to a leading `=>`; the [constructor contract](syntax/constructor-declaration.md) joins a separated `base` or `this` to a leading initializer `:`. Each join inserts one space, only across whitespace and line endings. Protected separation follows the owning indentation rule: an expression below a leading arrow adds one level, while a separately placed initializer keyword stays at the initializer continuation level.
+Preserve authored operand separation except at explicitly selected [whitespace-only joining boundaries](foundation.md#whitespace-only-boundary-joining). The owning contract defines indentation behind a barrier: [leading-arrow expressions](syntax/arrow-expression-clause.md#accepted-layouts-and-triggers) add a level below the arrow; [initializer keywords](syntax/constructor-initializer.md#canonical-shape-and-context) retain the initializer continuation level.
 
 Examples:
 
@@ -63,7 +43,7 @@ Examples:
 - Split identifier-plus-block forms still count as one attached construct.
 - Within their declaration contracts' scope, [methods](syntax/method-declaration.md#header) and [constructors](syntax/constructor-declaration.md) join a separated parameter opener to the preceding name (or method type-parameter child) with no space at a whitespace-only boundary. A constructor initializer likewise joins `base` or `this` to its argument opener with no space. Apply the shared joining rule before classification and width decisions, and again after required child moves; already-inline spacing remains unchanged.
 - In a method or constructor header, a parameter list detached by protective trivia uses the same header-continuation level as other direct components; it does not add another header level. A detached method type-parameter list also uses that level, and its name / `<` boundary remains unchanged. List interiors belong to their own kinds. In a [parameter list](syntax/parameter-list.md), parameters indent one level beyond the expected structural level of `(`, and `)` returns to that baseline. Recalculate the baseline when joining attaches an opener. Authored whitespace does not determine that level. A closing delimiter does not create a new body baseline.
-- Already-compact empty blocks stay compact unless the owning kind requires expansion. Authored multiline empty blocks are not collapsed.
+- Already-compact empty blocks stay compact unless internal comments trigger expansion under the owning contract. Authored multiline empty blocks are not collapsed.
 - Empty [parameter lists](syntax/parameter-list.md) retain their authored single-line or multiline shape and do not expand for width alone. Structural gaps may be removed without joining parentheses; directives and disabled text remain protected.
 - Single-entry blocks expand when the single entry becomes multiline.
 
@@ -144,6 +124,8 @@ class C
 
 ### Attached leading part
 
+The three-hop chain below exceeds the confirmed 80-character threshold under default configuration.
+
 Before:
 
 ```csharp
@@ -152,7 +134,7 @@ class C
     string M()
     {
         var value
-            = service.GetClient().GetRepository().GetValue();
+            = service.GetClientConfiguration().GetRepositoryConfiguration().GetCurrentValue();
     }
 }
 ```
@@ -166,9 +148,9 @@ class C
     {
         var value
             = service
-                .GetClient()
-                .GetRepository()
-                .GetValue();
+                .GetClientConfiguration()
+                .GetRepositoryConfiguration()
+                .GetCurrentValue();
     }
 }
 ```

@@ -49,7 +49,7 @@ This is an application of the [standard right-to-left width rule](../foundation.
 
 ## Test Contract
 
-Applies full global matrix: Yes. Accepted/no-diagnostic, diagnostic+fix, idempotence, and compilation safety always apply. Trivia, nested/mixed, configuration, unsupported-parent preservation, directives, and comment placement apply.
+Apply the [global test contract](../test-contract.md). All conditional categories apply, including unsupported-parent preservation.
 
 ### Required cases
 

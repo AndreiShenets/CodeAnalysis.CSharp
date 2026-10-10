@@ -119,7 +119,7 @@ internal static class BlockSyntaxExtensions
                         following,
                         options,
                         indentationWalker.GetIndentCount(following),
-                        required,
+                        newLineRequired: required,
                         newLine,
                         cancellationToken,
                         preserveBlankLines: preceding != body.OpenBraceToken && following != body.CloseBraceToken,

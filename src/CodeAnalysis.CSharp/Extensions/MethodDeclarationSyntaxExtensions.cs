@@ -231,7 +231,6 @@ internal static class MethodDeclarationSyntaxExtensions
                 node,
                 [node.ReturnType, node.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? node.Identifier],
                 options,
-                // ToDo: analyze if we can move all indent + X that are not part of walker to walker and remove such +1
                 indentCount + 1,
                 newLineRequired: true,
                 newLine,

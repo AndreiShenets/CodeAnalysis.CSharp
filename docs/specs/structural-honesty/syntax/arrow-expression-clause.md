@@ -14,7 +14,7 @@ Shared rules: [foundation](../foundation.md), [leading parts and comments](../at
 
 - Inline `header => expression;` is accepted when the header and expression are single-line, no included multiline comment requires expansion, and the relevant line fits.
 - An author may choose a trailing arrow with the expression below it, or a leading arrow, except after an expanded method constraint section or a separated constructor initializer. In either case a leading arrow is required, whether separation is authored or introduced during formatting. A separated initializer includes a leading colon and an authored trailing colon with `base` or `this` on a later line. Inline constraint sections and constructor headers without a separated initializer retain both arrow placements.
-- Join a separated expression to a leading arrow under the [shared whitespace-only joining rule](../foundation.md#whitespace-only-boundary-joining), before header, multiline, or width calculations and again after required child moves. Any non-whitespace trivia preserves separation; joining does not shift descendant lines.
+- Apply leading-arrow joining under the canonical-shape rules before classification and width, and reapply after required child moves.
 - A leading arrow uses one level relative to the declaration header's **first** token, independent of header wrapping, `where` indentation, or initializer placement. For a constructor, that token is the first modifier, or the name without modifiers. An expression on a later line uses one additional level below that leading arrow (two levels below the first header token). A separated expression after a trailing arrow uses one level below the first header token. An expression sharing the arrow's line adds no indentation level.
 - A multiline header requires the expression below it. So does a multiline expression, included multiline comment, or applicable width trigger.
 - Observe comments between the arrow and the declaration semicolon for multiline triggers. Exclude all trivia after the semicolon from multiline detection, including attached multiline comments; their text still contributes to relevant full-line width. Exclude attributes, XML documentation, and exterior standalone comments as specified by the parent.
@@ -24,9 +24,9 @@ Shared rules: [foundation](../foundation.md), [leading parts and comments](../at
 
 1. After an expanded method constraint section or a separated constructor initializer, place the arrow on the body continuation line below it, at declaration baseline +1. Otherwise, when introducing an expression break, keep the arrow trailing the header by default and place the expression on the next permitted line.
 2. A multiline comment trailing the header requires a leading arrow after the comment; the declaration supplies that clause placement.
-3. Preserve an already-leading arrow's placement. Join a separated expression to the arrow with one space when only whitespace and line endings lie between them, including across blank lines. This applies to authored leading arrows and arrows moved below the header, including expanded constraint sections and separated constructor initializers. Any comment, directive, disabled text, or other trivia between the arrow and expression prevents joining; a separated expression starts one level below the leading arrow. An initially same-line arrow/expression pair moves together. A trailing arrow does not join a separated expression.
+3. Preserve an already-leading arrow. Join its separated expression with one space under the [shared joining rule](../foundation.md#whitespace-only-boundary-joining), whether the arrow was authored or moved below the header. Behind protective trivia, the expression starts one level below it. An initially same-line arrow/expression pair moves together. A trailing arrow does not join a separated expression.
 4. Preserve horizontal spacing between an already-inline arrow and expression. Remove blank/whitespace-only lines at the arrow/expression boundary. Retain the final break unless rule 3 requires joining.
-5. Do not join clause-owned code lines except at the leading-arrow boundary in rule 3. Never join across protective trivia. Keep code/comment order and meaning, removing only structural gaps. A barrier may require additional separation; a separated expression retains the indentation required by the arrow's placement.
+5. Preserve code/comment order and protective trivia. Additional separation required by a barrier uses the indentation associated with the arrow's placement.
 6. Moving an expression modifies its start boundary only. Do not shift its descendant lines as a unit, even if they look incorrectly indented after the move.
 7. Apply [standalone comment indentation](../foundation.md#standalone-comment-indentation) at clause-owned boundaries. Preserve code-attached trailing-comment interiors, literal contents, and disabled text. Broken lines have no trailing whitespace; normalize owned EOLs when configured.
 
@@ -50,7 +50,7 @@ Do not move comments across the arrow or move code across directives. Preserve t
 
 ## Test Contract
 
-Applies full global matrix: Yes. Always require accepted/no-diagnostic, diagnostic+fix, idempotence, and framework-backed compilation safety. Trivia, nested/mixed, configuration, unsupported hosts, directives, and all comment-table rows apply.
+Apply the [global test contract](../test-contract.md). All conditional categories and comment-table rows apply.
 
 ### Required cases
 
