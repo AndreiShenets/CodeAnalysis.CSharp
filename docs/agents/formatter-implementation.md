@@ -7,6 +7,7 @@ Use the [specs](../specs/structural-honesty/index.md) to determine behavior and 
 - Ground formatting behavior in agreed requirements; choose implementation details autonomously when they preserve that behavior.
 - Before implementing behavior for an unspecified syntax kind or an unspecified interaction (including between specified kinds), check existing contracts. If an observable decision remains unresolved, present the smallest concrete example and obtain agreement before implementing it.
 - Tests and architectural workarounds are not sources of new requirements. Resolve missing behavior with the user rather than choosing output to accommodate the current implementation.
+- When an existing test asserts unspecified behavior, preserve it as skipped. State the unresolved decision in the skip reason and require reviewing its expectations and removing the skip once behavior is agreed and implemented. Do not skip regressions in already-agreed behavior merely to make checks pass.
 - A parent's rules may be unspecified or unimplemented. Keep that missing work with its owner: descendants continue within their own scope rather than simulating or compensating for missing ancestor or sibling formatting.
 
 ## Structure
