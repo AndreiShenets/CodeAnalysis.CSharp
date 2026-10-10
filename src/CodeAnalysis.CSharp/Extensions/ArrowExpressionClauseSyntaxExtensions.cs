@@ -102,9 +102,8 @@ internal static class ArrowExpressionClauseSyntaxExtensions
             (_, _, SyntaxTriviaList leadingTrivia, bool changed) =
                 clause.ArrowToken.GetPreviousToken().ReformatBoundaryTrivia(
                     clause,
+                    BoundaryLayout.Structural(indentCount: continuationIndentCount, breakRequired: newLineRequired),
                     options,
-                    continuationIndentCount,
-                    newLineRequired,
                     newLine,
                     cancellationToken
                 );
@@ -152,11 +151,13 @@ internal static class ArrowExpressionClauseSyntaxExtensions
             (SyntaxTriviaList trailingTrivia, bool trailingChanged, SyntaxTriviaList leadingTrivia, bool leadingChanged) =
                 clause.ArrowToken.ReformatBoundaryTrivia(
                     clause.Expression,
-                    options,
                     // A barrier keeps a separated expression nested below a leading arrow.
                     // Inline whitespace is unaffected by this indentation.
-                    continuationIndentCount + (leadingArrowToken ? 1u : 0u),
-                    newLineRequired: newLineRequired && !leadingArrowToken,
+                    BoundaryLayout.Structural(
+                        indentCount: continuationIndentCount + (leadingArrowToken ? 1u : 0u),
+                        breakRequired: newLineRequired && !leadingArrowToken
+                    ),
+                    options,
                     newLine,
                     cancellationToken
                 );

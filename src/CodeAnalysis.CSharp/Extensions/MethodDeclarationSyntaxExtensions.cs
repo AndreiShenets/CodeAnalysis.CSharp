@@ -309,9 +309,8 @@ internal static class MethodDeclarationSyntaxExtensions
             (SyntaxTriviaList trailingTrivia, bool changed, _, _) =
                 header.GetLastToken().ReformatBoundaryTrivia(
                     body,
+                    BoundaryLayout.Structural(indentCount: indentCount, breakRequired: newLineRequired),
                     options,
-                    indentCount,
-                    newLineRequired,
                     newLine,
                     cancellationToken
                 );
@@ -355,9 +354,8 @@ internal static class MethodDeclarationSyntaxExtensions
             (SyntaxTriviaList trailingTrivia, bool changed, _, _) =
                 headerToken.ReformatBoundaryTrivia(
                     body,
+                    BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: newLineRequired),
                     options,
-                    indentCount + 1,
-                    newLineRequired,
                     newLine,
                     cancellationToken
                 );
@@ -403,13 +401,11 @@ internal static class MethodDeclarationSyntaxExtensions
             (SyntaxTriviaList trailingTrivia, bool trailingChanged, SyntaxTriviaList leadingTrivia, bool leadingChanged) =
                 expressionToken.ReformatBoundaryTrivia(
                     node.SemicolonToken,
-                    options,
                     // A standalone terminator closes the method at its header baseline.
-                    indentCount,
-                    newLineRequired: false,
+                    BoundaryLayout.Attached(indentCount: indentCount, breakRequired: false),
+                    options,
                     newLine,
-                    cancellationToken,
-                    newLineAfterMultilineComment: false
+                    cancellationToken
                 );
 
             // Both edges belong to the method. Only the expression's exterior trivia is replaced;
@@ -507,9 +503,8 @@ internal static class MethodDeclarationSyntaxExtensions
             (SyntaxTriviaList trailingTrivia, bool trailingChanged, SyntaxTriviaList leadingTrivia, bool leadingChanged) =
                 previousToken.ReformatBoundaryTrivia(
                     following,
+                    BoundaryLayout.Structural(indentCount: indentCount, breakRequired: newLineRequired),
                     options,
-                    indentCount,
-                    newLineRequired,
                     newLine,
                     cancellationToken
                 );

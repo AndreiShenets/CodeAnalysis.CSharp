@@ -171,15 +171,14 @@ internal static class SyntaxTriviaExtensions
         /// Callers apply each changed side according to ownership, including separately owned
         /// host/child boundaries.
         /// <para>
-        /// <paramref name="preserveBlankLines"/> retains statement grouping. The directive flags protect
-        /// interior portions of a brace boundary. <paramref name="commentIndentCount"/> can differ from
-        /// the following token's indentation, as for comments before a block's closing brace.
+        /// <paramref name="layout"/> supplies the owner's target placement and named trivia contract,
+        /// including statement grouping, protected directive partitions, and comment indentation.
         /// Changed flags compare the resulting trivia, including line-ending-only changes.
         /// </para>
         /// </remarks>
         /// <example>
         /// Boundary from the invocation's semicolon to <c>return</c>, with four-space indentation,
-        /// <c>indentCount = 2</c>, and <c>newLineRequired = true</c>:
+        /// <c>layout = BoundaryLayout.BetweenStatements(indentCount: 2)</c>:
         /// <code>
         /// // Before:
         /// class C
@@ -207,16 +206,10 @@ internal static class SyntaxTriviaExtensions
             bool LeadingChanged
         ) ReformatBoundaryTrivia(
             SyntaxNodeOrToken following,
+            BoundaryLayout layout,
             FormattingOptions options,
-            uint indentCount,
-            bool newLineRequired,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken,
-            bool newLineAfterMultilineComment = true,
-            bool preserveBlankLines = false,
-            uint? commentIndentCount = null,
-            bool preserveBlankLinesAfterFirstDirective = false,
-            bool preserveBlankLinesBeforeLastDirective = false
+            CancellationToken cancellationToken
         )
         {
             SyntaxTree syntaxTree = token.SyntaxTree ?? throw new InvalidOperationException();
@@ -229,8 +222,9 @@ internal static class SyntaxTriviaExtensions
             List<SyntaxTrivia> boundary = trailingTrivia.Concat(leadingTrivia).ToList();
             int firstDirective = boundary.FindIndex(trivia => trivia.IsDirective);
             int lastDirective = boundary.FindLastIndex(trivia => trivia.IsDirective);
-            string indentation = options.GetIndentation(indentCount);
-            string commentIndentation = options.GetIndentation(commentIndentCount ?? indentCount);
+            string indentation = options.GetIndentation(layout.CodeIndent);
+            string commentIndentation = options.GetIndentation(layout.CommentIndent);
+            bool newLineRequired = layout.BreakRequired;
             List<SyntaxTrivia> trailingResult = [];
             List<SyntaxTrivia> leadingResult = [];
             List<(SyntaxTrivia Trivia, bool Leading)> horizontalWhitespace = [];
@@ -345,7 +339,7 @@ internal static class SyntaxTriviaExtensions
                 // Standalone comments still require separation from the following token.
                 newLineRequired |=
                     leadingComment
-                    || ((newLineAfterMultilineComment || !trivia.IsKind(SyntaxKind.MultiLineCommentTrivia))
+                    || ((layout.BreakAfterMultilineComment || !trivia.IsKind(SyntaxKind.MultiLineCommentTrivia))
                         && trivia.FullSpan.IsMultiline(syntaxTree, cancellationToken));
             }
 
@@ -404,20 +398,12 @@ internal static class SyntaxTriviaExtensions
             // Keeps each emitted trivia's trailing/leading ownership, applying configured EOLs only.
             // Leaves the final indentation prefix to the caller and does not clear the buffered run.
             // Input/result examples, with escapes identifying exact whitespace:
-            // preserveBlankLines = true, atLineStart = false, run = "  \n\n    ": emits "\n\n", returns true.
-            // Same run with preservation disabled outside protected directive partitions: emits nothing, returns false.
+            // BetweenStatements, atLineStart = false, run = "  \n\n    ": emits "\n\n", returns true.
+            // Same run under Structural: emits nothing, returns false.
             // A run containing only spaces emits nothing and returns false even when preservation is enabled.
             bool EmitPreservedBreaks(int position)
             {
-                // Directives partition an owned brace edge. Only its exterior partition is a
-                // structural gap; intervening and interior partitions retain authored grouping.
-                bool directivePartition =
-                    firstDirective >= 0
-                    && (preserveBlankLinesAfterFirstDirective || preserveBlankLinesBeforeLastDirective)
-                    && (!preserveBlankLinesAfterFirstDirective || position > firstDirective)
-                    && (!preserveBlankLinesBeforeLastDirective || position <= lastDirective);
-
-                if (!preserveBlankLines && !directivePartition)
+                if (!layout.PreservesBlankLines(position, firstDirective, lastDirective))
                 {
                     return false;
                 }

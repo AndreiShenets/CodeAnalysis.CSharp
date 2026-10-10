@@ -86,21 +86,34 @@ internal static class BlockSyntaxExtensions
             SyntaxToken previous = body.OpenBraceToken;
             foreach (StatementSyntax statement in body.Statements)
             {
-                NormalizeBoundary(previous, statement.GetFirstToken(), true);
+                SyntaxToken first = statement.GetFirstToken();
+                uint statementIndent = indentationWalker.GetIndentCount(first);
+                BoundaryLayout layout =
+                    previous == body.OpenBraceToken
+                        ? BoundaryLayout.BlockStart(indentCount: statementIndent)
+                        : BoundaryLayout.BetweenStatements(indentCount: statementIndent);
+
+                NormalizeBoundary(previous, first, layout);
                 previous = statement.GetLastToken();
             }
 
-            NormalizeBoundary(previous, body.CloseBraceToken, expanded);
+            uint closingIndent = indentationWalker.GetIndentCount(body.CloseBraceToken);
+            uint commentIndent = indentationWalker.GetLeadingTriviaIndentCount(body.CloseBraceToken);
+            BoundaryLayout closingLayout =
+                body.Statements.Count == 0
+                    ? BoundaryLayout.EmptyBlock(codeIndent: closingIndent, commentIndent: commentIndent, breakRequired: expanded)
+                    : BoundaryLayout.BlockEnd(codeIndent: closingIndent, commentIndent: commentIndent);
+
+            NormalizeBoundary(previous, body.CloseBraceToken, closingLayout);
 
             return replacements.Count == 0
                 ? (body, false)
                 : (body.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
 
-            // Collects both sides of one block-owned boundary using the walker's code/comment indentation.
-            // required forces a break; otherwise existing breaks and comment-placement rules still apply.
-            // Brace-edge gaps are removed, while inter-statement grouping and directive partitions are preserved.
+            // Collects both sides of one block-owned boundary using its selected layout and resolved indentation.
+            // The layout distinguishes brace-edge trimming from inter-statement grouping preservation.
             // Merges into captured replacements so editing one side of a token retains earlier edits to its other side.
-            // With required = true and four-space indentation, for the { / return boundary only:
+            // With BlockStart(indentCount: 2) and four-space indentation, for the { / return boundary only:
             // Before:
             // class C
             // {
@@ -112,20 +125,15 @@ internal static class BlockSyntaxExtensions
             //     void M() {
             //         return; }
             // }
-            void NormalizeBoundary(SyntaxToken preceding, SyntaxToken following, bool required)
+            void NormalizeBoundary(SyntaxToken preceding, SyntaxToken following, BoundaryLayout layout)
             {
                 (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
                     preceding.ReformatBoundaryTrivia(
                         following,
+                        layout,
                         options,
-                        indentationWalker.GetIndentCount(following),
-                        newLineRequired: required,
                         newLine,
-                        cancellationToken,
-                        preserveBlankLines: preceding != body.OpenBraceToken && following != body.CloseBraceToken,
-                        commentIndentCount: indentationWalker.GetLeadingTriviaIndentCount(following),
-                        preserveBlankLinesAfterFirstDirective: preceding == body.OpenBraceToken,
-                        preserveBlankLinesBeforeLastDirective: following == body.CloseBraceToken
+                        cancellationToken
                     );
 
                 if (trailingChanged)
@@ -189,9 +197,8 @@ internal static class BlockSyntaxExtensions
             (_, _, SyntaxTriviaList leadingTrivia, bool changed) =
                 body.OpenBraceToken.GetPreviousToken().ReformatBoundaryTrivia(
                     body,
+                    BoundaryLayout.Structural(indentCount: indentCount, breakRequired: newLineRequired),
                     options,
-                    indentCount,
-                    newLineRequired,
                     newLine,
                     cancellationToken
                 );

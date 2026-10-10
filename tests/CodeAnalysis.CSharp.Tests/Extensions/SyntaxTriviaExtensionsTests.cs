@@ -22,12 +22,10 @@ public sealed class SyntaxTriviaExtensionsTests
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
             body.Statements[0].GetLastToken().ReformatBoundaryTrivia(
                 body.Statements[1],
+                BoundaryLayout.BetweenStatements(indentCount: 2),
                 new FormattingOptions(120, IndentStyle.Space, 4, "\n"),
-                indentCount: 2,
-                newLineRequired: true,
                 SyntaxFactory.LineFeed,
-                CancellationToken.None,
-                preserveBlankLines: true
+                CancellationToken.None
             );
 
         await Assert.That(trailing.ToFullString() + leading.ToFullString())
@@ -53,12 +51,10 @@ public sealed class SyntaxTriviaExtensionsTests
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
             body.OpenBraceToken.ReformatBoundaryTrivia(
                 body.CloseBraceToken,
+                BoundaryLayout.EmptyBlock(codeIndent: 1, commentIndent: 2, breakRequired: true),
                 new FormattingOptions(120, IndentStyle.Space, 4, "\n"),
-                indentCount: 1,
-                newLineRequired: true,
                 SyntaxFactory.LineFeed,
-                CancellationToken.None,
-                commentIndentCount: 2
+                CancellationToken.None
             );
 
         await Assert.That(trailing.ToFullString() + leading.ToFullString())
@@ -76,13 +72,10 @@ public sealed class SyntaxTriviaExtensionsTests
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
             body.OpenBraceToken.ReformatBoundaryTrivia(
                 body.CloseBraceToken,
+                BoundaryLayout.EmptyBlock(codeIndent: 1, commentIndent: 2, breakRequired: true),
                 new FormattingOptions(120, IndentStyle.Space, 4, "\n"),
-                indentCount: 1,
-                newLineRequired: true,
                 SyntaxFactory.LineFeed,
-                CancellationToken.None,
-                preserveBlankLinesAfterFirstDirective: true,
-                preserveBlankLinesBeforeLastDirective: true
+                CancellationToken.None
             );
 
         await Assert.That(trailing.ToFullString() + leading.ToFullString())
@@ -111,12 +104,10 @@ public sealed class SyntaxTriviaExtensionsTests
                 .GetLastToken()
                 .ReformatBoundaryTrivia(
                     following: node.ParameterList.Parameters.GetSeparator(0),
+                    layout: BoundaryLayout.Attached(indentCount: 2, breakRequired: false),
                     options: new FormattingOptions(120, IndentStyle.Space, 3, null),
-                    indentCount: 2,
-                    newLineRequired: false,
                     newLine: SyntaxFactory.EndOfLine("\n"),
-                    cancellationToken: CancellationToken.None,
-                    newLineAfterMultilineComment: false
+                    cancellationToken: CancellationToken.None
                 );
 
         await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo(
@@ -143,9 +134,8 @@ public sealed class SyntaxTriviaExtensionsTests
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
             node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
                 following: node.Body,
+                layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: new FormattingOptions(120, IndentStyle.Space, 4, "\n"),
-                indentCount: 1,
-                newLineRequired: false,
                 newLine: SyntaxFactory.EndOfLine("\n"),
                 cancellationToken: CancellationToken.None
             );
@@ -337,9 +327,8 @@ public sealed class SyntaxTriviaExtensionsTests
         (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
             node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
                 following: node.Body,
+                layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: new FormattingOptions(120, IndentStyle.Space, 3, null),
-                indentCount: 1,
-                newLineRequired: false,
                 newLine: SyntaxFactory.EndOfLine("\n"),
                 cancellationToken: CancellationToken.None
             );
@@ -475,9 +464,8 @@ public sealed class SyntaxTriviaExtensionsTests
         (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
             previous.ReformatBoundaryTrivia(
                 following: node.Body,
+                layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: options,
-                indentCount: 1,
-                newLineRequired: false,
                 newLine: SyntaxFactory.EndOfLine("\n"),
                 cancellationToken: CancellationToken.None
             );
@@ -523,9 +511,8 @@ public sealed class SyntaxTriviaExtensionsTests
         (_, bool trailingChangedAgain, _, bool leadingChangedAgain) =
             formatted.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
                 following: formatted.Body,
+                layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: options,
-                indentCount: 1,
-                newLineRequired: false,
                 newLine: SyntaxFactory.EndOfLine("\n"),
                 cancellationToken: CancellationToken.None
             );
@@ -563,9 +550,8 @@ public sealed class SyntaxTriviaExtensionsTests
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, bool leadingChanged) =
             node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
                 following: node.Body,
+                layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: new FormattingOptions(120, IndentStyle.Space, 4, null),
-                indentCount: 1,
-                newLineRequired: false,
                 newLine: SyntaxFactory.EndOfLine("\n"),
                 cancellationToken: CancellationToken.None
             );
@@ -614,9 +600,8 @@ public sealed class SyntaxTriviaExtensionsTests
         (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, bool leadingChanged) =
             node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
                 following: node.Body,
+                layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: new FormattingOptions(120, IndentStyle.Space, 4, null),
-                indentCount: 1,
-                newLineRequired: false,
                 newLine: SyntaxFactory.EndOfLine("\n"),
                 cancellationToken: CancellationToken.None
             );
@@ -648,9 +633,8 @@ public sealed class SyntaxTriviaExtensionsTests
         (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
             node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
                 following: node.Body,
+                layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: new FormattingOptions(120, IndentStyle.Space, 4, "\r\n"),
-                indentCount: 1,
-                newLineRequired: false,
                 newLine: SyntaxFactory.EndOfLine("\r\n"),
                 cancellationToken: CancellationToken.None
             );
@@ -686,9 +670,8 @@ public sealed class SyntaxTriviaExtensionsTests
         (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
             previous.ReformatBoundaryTrivia(
                 following: following,
+                layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                 options: options,
-                indentCount: 1,
-                newLineRequired: false,
                 newLine: SyntaxFactory.EndOfLine("\r\n"),
                 cancellationToken: CancellationToken.None
             );
@@ -727,9 +710,8 @@ public sealed class SyntaxTriviaExtensionsTests
             node.ParameterList.GetLastToken()
                 .ReformatBoundaryTrivia(
                     following: node.Body,
+                    layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
                     options: options,
-                    indentCount: 1,
-                    newLineRequired: false,
                     newLine: SyntaxFactory.EndOfLine(lineEnding),
                     cancellationToken: CancellationToken.None
                 );
@@ -760,9 +742,8 @@ public sealed class SyntaxTriviaExtensionsTests
         (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
             node.Modifiers[0].ReformatBoundaryTrivia(
                 following: node.Modifiers[1],
+                layout: BoundaryLayout.Structural(indentCount: 2, breakRequired: true),
                 options: options,
-                indentCount: 2,
-                newLineRequired: true,
                 newLine: SyntaxFactory.EndOfLine("\n"),
                 cancellationToken: CancellationToken.None
             );

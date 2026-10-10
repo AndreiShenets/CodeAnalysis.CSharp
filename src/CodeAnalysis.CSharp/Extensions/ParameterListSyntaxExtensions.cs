@@ -92,12 +92,10 @@ internal static class ParameterListSyntaxExtensions
                 (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
                     preceding.ReformatBoundaryTrivia(
                         following,
+                        BoundaryLayout.Attached(indentCount: indentation, breakRequired: required),
                         options,
-                        indentation,
-                        required,
                         newLine,
-                        cancellationToken,
-                        newLineAfterMultilineComment: false
+                        cancellationToken
                     );
 
                 if (trailingChanged)
