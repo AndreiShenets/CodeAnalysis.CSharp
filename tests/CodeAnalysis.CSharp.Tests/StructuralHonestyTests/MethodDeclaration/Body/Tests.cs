@@ -1407,14 +1407,12 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_counts_source_line_prefix_with_unspaced_body_boundary() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+    public Task No_diagnostic_for_unspaced_method_body_when_only_class_prefix_exceeds_width() =>
+        StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(19)
             .VerifyAsync(
-                "class C { ↓void M(){}↑ }",
                 """
-                class C { void M()
-                {} }
+                class C { void M(){} }
                 """
             );
 

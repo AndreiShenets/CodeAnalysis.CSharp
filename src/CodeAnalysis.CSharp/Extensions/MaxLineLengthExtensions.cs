@@ -7,85 +7,44 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
 internal static class MaxLineLengthExtensions
 {
-    extension(SyntaxToken token)
+    extension(SyntaxNode node)
     {
         /// <summary>
-        /// Tests the full physical line containing the token's start, including surrounding code and trivia; equality with the limit fits.
+        /// Tests the line containing an owned token's start, bounded by this node's first and last tokens.
+        /// Includes their trivia but never neighboring nodes; equality with the limit fits.
         /// </summary>
         /// <remarks>
-        /// Reads token text and trivia from the supplied syntax snapshot rather than stale source spans.
+        /// The target token must belong to this node's snapshot. Attached and detached nodes use the same boundary.
+        /// Reads current token text and trivia, including indentation, rather than stale source spans.
         /// Tabs count as IndentSize; other characters count as UTF-16 units. Embedded breaks stop measurement,
         /// so later lines of a multiline token are not checked.
         /// </remarks>
         /// <example><code>
-        /// // Entire source; target is the identifier C:
-        /// class C { }
-        /// // Width is 11, including text before and after C.
-        /// // max_line_length = 10: true; max_line_length = 11: false (equality fits).
+        /// class C { int M() => 0; int field; }
+        /// // Scope: method M, target: 0. Measured text: "int M() => 0; " (14 characters).
+        /// // max_line_length = 13: true; max_line_length = 14: false.
+        /// // The class prefix, following field, and class closing brace are outside the scope.
         /// </code></example>
         internal bool IsMaxLineLengthExceeded(
             FormattingOptions options,
+            SyntaxToken token,
             CancellationToken cancellationToken
         ) =>
-            MeasureLineWidth(token, backwards: true, default, options.IndentSize, cancellationToken)
-            + MeasureLineWidth(token, backwards: false, default, options.IndentSize, cancellationToken)
+            MeasureLineWidth(token, backwards: true, node.GetFirstToken(includeZeroWidth: true), options.IndentSize, cancellationToken)
+            + MeasureLineWidth(token, backwards: false, node.GetLastToken(includeZeroWidth: true), options.IndentSize, cancellationToken)
             > options.MaxLineLength;
     }
 
-    extension(SyntaxNode node)
-    {
-        /// <summary>
-        /// Measures the full line containing an owned token after boundary normalization.
-        /// A detached replacement borrows only exterior tokens from its host's current context.
-        /// </summary>
-        /// <remarks>
-        /// The old host interior is skipped. Exterior scanning continues only if the replacement edge has no line break.
-        /// Attached nodes use the token overload and its supplied syntax snapshot.
-        /// Tabs count as IndentSize.
-        /// </remarks>
-        /// <example><code>
-        /// // Context source (contextNode is the variable declaration "int x"):
-        /// int x;
-        /// // Detached replacement node: "int longer"; target token: longer.
-        /// // The exterior semicolon is borrowed, giving the measured line:
-        /// int longer;
-        /// // max_line_length = 10: true; max_line_length = 11: false.
-        /// // The old "int x" interior is not counted.
-        /// </code></example>
-        internal bool IsMaxLineLengthExceeded(
-            FormattingOptions options,
-            SyntaxNode contextNode,
-            SyntaxToken token,
-            CancellationToken cancellationToken
-        )
-        {
-            if (node.Parent is not null)
-            {
-                return token.IsMaxLineLengthExceeded(options, cancellationToken);
-            }
-
-            // Walk the replacement first. Only reaching its edge without a line break permits
-            // continuing outside the replaced host; its old interior is never measured.
-            SyntaxToken previous = contextNode.GetFirstToken(includeZeroWidth: true).GetPreviousToken(includeZeroWidth: true);
-            SyntaxToken next = contextNode.GetLastToken(includeZeroWidth: true).GetNextToken(includeZeroWidth: true);
-
-            return MeasureLineWidth(token, backwards: true, previous, options.IndentSize, cancellationToken)
-                + MeasureLineWidth(token, backwards: false, next, options.IndentSize, cancellationToken)
-                > options.MaxLineLength;
-        }
-    }
-
     /// <summary>
-    /// Measures one side of the target token's start, stopping at the first physical line break or end of syntax.
+    /// Measures one side of the target token's start, stopping at the first physical line break or inclusive boundary token.
     /// The backward scan includes its leading trivia; the forward scan includes its text and trailing trivia.
     /// Adding both results measures the line without counting any text twice.
     /// </summary>
     /// <remarks>
-    /// If the scan exhausts replacement syntax before finding a break, it continues once at
-    /// <paramref name="exteriorToken"/> to include the host's surviving prefix or suffix.
+    /// Checks the boundary before navigating to another token, so attached nodes cannot leak into neighboring syntax.
     /// </remarks>
     /// <example>
-    /// With C as the target token and no exterior token:
+    /// With C as the target token and the class keyword / closing brace as the respective boundaries:
     /// <code>
     /// class C { }
     /// </code>
@@ -96,7 +55,7 @@ internal static class MaxLineLengthExtensions
     private static long MeasureLineWidth(
         SyntaxToken token,
         bool backwards,
-        SyntaxToken exteriorToken,
+        SyntaxToken boundary,
         uint indentSize,
         CancellationToken cancellationToken
     )
@@ -119,19 +78,13 @@ internal static class MaxLineLengthExtensions
                         || AddTextWidth(token.Text, false, indentSize, ref width, cancellationToken)
                         || AddTriviaWidth(token.TrailingTrivia, false, indentSize, ref width, cancellationToken);
 
-            if (lineEnded)
+            if (lineEnded || token == boundary)
             {
                 break;
             }
 
             first = false;
             token = backwards ? token.GetPreviousToken(includeZeroWidth: true) : token.GetNextToken(includeZeroWidth: true);
-
-            if (token.RawKind == 0)
-            {
-                token = exteriorToken;
-                exteriorToken = default;
-            }
         }
 
         return width;

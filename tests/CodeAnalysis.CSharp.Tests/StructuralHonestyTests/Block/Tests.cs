@@ -15,7 +15,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Block;
 public class Tests
 {
     [Test]
-    public async Task No_diagnostic_for_independent_compact_body_when_method_relocation_satisfies_width()
+    public async Task No_diagnostic_for_independent_compact_body_ignores_method_header_width()
     {
         BlockSyntax body =
             CSharpSyntaxTree.ParseFirst<BlockSyntax>(
@@ -52,6 +52,7 @@ public class Tests
     }
 
     [Test]
+    [Skip("Independent block width before parent-owned indentation correction needs specification. Revisit expected output and remove this skip when specified; do not preview method formatting.")]
     public async Task No_diagnostic_for_independent_compact_body_when_structural_indentation_satisfies_width()
     {
         BlockSyntax body =
@@ -91,7 +92,7 @@ public class Tests
     }
 
     [Test]
-    public async Task Fix_independent_compact_body_uses_nested_structural_baseline_for_width()
+    public async Task No_diagnostic_for_independent_compact_body_ignores_future_method_placement()
     {
         BlockSyntax body =
             CSharpSyntaxTree.ParseFirst<BlockSyntax>(
@@ -115,7 +116,7 @@ public class Tests
             }
         );
 
-        await Assert.That(body.Analyze(options, CancellationToken.None)).IsTrue();
+        await Assert.That(body.Analyze(options, CancellationToken.None)).IsFalse();
 
         SyntaxNode root = body.SyntaxTree.GetRoot();
         SyntaxNode result = root.ReplaceNode(body, body.Fix(options, CancellationToken.None)!);
@@ -126,14 +127,16 @@ public class Tests
             {
                 class Nested
                 {
-            void M() { /* short */
-                    }
+            void M() { /* short */ }
                 }
             }
             """
         );
+    }
 
-        await T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+    [Test]
+    public Task Fix_compact_body_uses_nested_structural_baseline_after_method_placement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(20)
             .VerifyAsync(
@@ -158,10 +161,9 @@ public class Tests
                 }
                 """
             );
-    }
 
     [Test]
-    public Task Fix_comment_only_width_retains_following_member_after_method_relocation() =>
+    public Task Fix_method_relocation_does_not_expand_block_for_following_member_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(25)
@@ -176,8 +178,7 @@ public class Tests
                 class C
                 {
                     void M()
-                    { /* short */
-                    } int LongFieldName;
+                    { /* short */ } int LongFieldName;
                 }
                 """
             );

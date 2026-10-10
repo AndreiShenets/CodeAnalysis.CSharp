@@ -48,8 +48,7 @@ internal static class BlockSyntaxExtensions
         /// </summary>
         /// <remarks>
         /// The walker supplies code and comment baselines. <paramref name="expandForWidth"/>
-        /// requests a closing-brace break; <paramref name="boundaryStatement"/> limits observation
-        /// to that direct statement's two exterior boundaries. The caller visits supported descendants separately.
+        /// requests a closing-brace break. The caller visits supported descendants separately.
         /// </remarks>
         /// <example>
         /// Four-space indentation, with the body at level 1; replacing only the returned block:
@@ -73,8 +72,7 @@ internal static class BlockSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken,
-            bool expandForWidth = false,
-            StatementSyntax? boundaryStatement = null
+            bool expandForWidth = false
         )
         {
             bool expanded =
@@ -85,28 +83,14 @@ internal static class BlockSyntaxExtensions
             // Both sides of each direct boundary belong to the block. Collect against one snapshot
             // so a one-token statement can receive independent leading and trailing edits.
             Dictionary<SyntaxToken, SyntaxToken> replacements = [];
-            if (boundaryStatement is not null)
+            SyntaxToken previous = body.OpenBraceToken;
+            foreach (StatementSyntax statement in body.Statements)
             {
-                // Width observation needs only the two parent-owned edges of this statement.
-                int index = body.Statements.IndexOf(boundaryStatement);
-                SyntaxToken preceding = index == 0 ? body.OpenBraceToken : body.Statements[index - 1].GetLastToken();
-                StatementSyntax? next = index + 1 < body.Statements.Count ? body.Statements[index + 1] : null;
-                SyntaxToken following = next?.GetFirstToken() ?? body.CloseBraceToken;
-
-                NormalizeBoundary(preceding, boundaryStatement.GetFirstToken(), true);
-                NormalizeBoundary(boundaryStatement.GetLastToken(), following, true);
+                NormalizeBoundary(previous, statement.GetFirstToken(), true);
+                previous = statement.GetLastToken();
             }
-            else
-            {
-                SyntaxToken previous = body.OpenBraceToken;
-                foreach (StatementSyntax statement in body.Statements)
-                {
-                    NormalizeBoundary(previous, statement.GetFirstToken(), true);
-                    previous = statement.GetLastToken();
-                }
 
-                NormalizeBoundary(previous, body.CloseBraceToken, expanded);
-            }
+            NormalizeBoundary(previous, body.CloseBraceToken, expanded);
 
             return replacements.Count == 0
                 ? (body, false)
