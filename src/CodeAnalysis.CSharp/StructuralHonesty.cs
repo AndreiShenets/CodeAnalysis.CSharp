@@ -16,8 +16,7 @@ internal static class StructuralHonesty
             SyntaxKind.LocalFunctionStatement,
             SyntaxKind.ParameterList,
             SyntaxKind.Block,
-            // TODO: Specify RefType formatting in a future slice with its own VisitRefType path.
-            // SyntaxKind.RefType,
+            SyntaxKind.RefType,
             // SyntaxKind.SimpleLambdaExpression,
             // SyntaxKind.ParenthesizedLambdaExpression,
             // SyntaxKind.EqualsValueClause,

@@ -22,6 +22,7 @@ internal sealed class StructuralHonestyIndentationWalker
     private readonly CancellationToken _cancellationToken;
 
     private readonly Dictionary<SyntaxNodeOrToken, uint> _stateCache = new(SyntaxPartComparer.Instance);
+    private readonly Dictionary<RefTypeSyntax, uint> _refTypeContinuationCache = [];
 
     internal StructuralHonestyIndentationWalker(CancellationToken cancellationToken)
     {
@@ -36,11 +37,48 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Call after a rewrite that preserves the part's indentation baseline and before querying the
     /// replacement or its descendants. This preserves context when the replacement has no parent.
     /// The original cache entry is retained; descendant cache entries are not copied.
+    /// Ref-type replacements also retain the host continuation level, which can equal their start level.
     /// Do not use this to carry indentation across a move to a different structural baseline.
     /// </remarks>
     internal void UpdateKey(SyntaxNodeOrToken oldPart, SyntaxNodeOrToken newPart)
     {
         _stateCache[newPart] = GetIndentCount(oldPart);
+
+        if (oldPart.AsNode() is RefTypeSyntax oldRefType && newPart.AsNode() is RefTypeSyntax newRefType)
+        {
+            // A detached ref-type replacement must retain both its start and its host continuation context.
+            _refTypeContinuationCache[newRefType] = GetRefTypeContinuationIndentCount(oldRefType);
+        }
+    }
+
+    /// <summary>
+    /// Returns one continuation level beyond the structural host, ignoring authored indentation and scoped wrappers.
+    /// A ref type already on that continuation does not introduce another level for its internal parts.
+    /// </summary>
+    /// <example>
+    /// In each method below the result is 2; the ref type's own start level may be 1 or 2:
+    /// <code>
+    /// class C
+    /// {
+    ///     ref readonly int M() { throw new System.Exception(); }
+    ///     public
+    ///         ref readonly int N() { throw new System.Exception(); }
+    /// }
+    /// </code>
+    /// </example>
+    internal uint GetRefTypeContinuationIndentCount(RefTypeSyntax node)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        if (_refTypeContinuationCache.TryGetValue(node, out uint indent))
+        {
+            return indent;
+        }
+
+        (SyntaxNodeOrToken source, uint offset) = GetRefTypeContinuationRelation(node);
+        indent = GetIndentCount(source) + offset;
+        _refTypeContinuationCache[node] = indent;
+        return indent;
     }
 
     /// <summary>
@@ -128,6 +166,11 @@ internal sealed class StructuralHonestyIndentationWalker
 
         return (part.Kind(), parent) switch
         {
+            (_, RefTypeSyntax refType)
+                => isFirstCodeOnLine
+                    ? GetRefTypeContinuationRelation(refType)
+                    : (GetPrecedingDirectComponent(parent, part), 0),
+
             // Direct statement starts have a structural level even before the block moves them.
             // In particular a nested block is a statement here, not a host's body at offset zero.
             // A cached replacement body is parentless but retains this relationship.
@@ -198,6 +241,37 @@ internal sealed class StructuralHonestyIndentationWalker
                 => (parent, 0),
 
             _ => (parent, 1)
+        };
+    }
+
+    /// <summary>
+    /// Relates internal ref-type continuations to their declaration, statement header, or lambda host.
+    /// Scoped wrappers and variable-declaration containers add no continuation levels.
+    /// </summary>
+    /// <example>
+    /// For the ref type in <c>foreach (ref readonly int item in values)</c>, the source is the foreach
+    /// statement and the offset is 1, whether ref is inline or on an authored continuation line.
+    /// </example>
+    private (SyntaxNodeOrToken Source, uint Offset) GetRefTypeContinuationRelation(RefTypeSyntax node)
+    {
+        SyntaxNode? host = node.Parent;
+        while (host is ScopedTypeSyntax)
+        {
+            host = host.Parent;
+        }
+
+        // For detached replacements, the cached start may already include the host's continuation.
+        // Add only the remaining structural offset rather than another level for each internal break.
+        return host switch
+        {
+            VariableDeclarationSyntax declaration => (declaration.Parent ?? declaration, 1),
+            null => (
+                node,
+                _refTypeContinuationCache.TryGetValue(node, out uint continuation)
+                    ? continuation - GetIndentCount(node)
+                    : 1u
+            ),
+            _ => (host, 1)
         };
     }
 

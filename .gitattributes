@@ -1,1 +1,5 @@
 * text=auto eol=lf
+
+# Literal formatter fixtures intentionally contain mixed indentation and whitespace-only lines.
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/RefType/ConfigurationTests.cs whitespace=-blank-at-eol,-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/RefType/TriviaTests.cs whitespace=-blank-at-eol,-space-before-tab
