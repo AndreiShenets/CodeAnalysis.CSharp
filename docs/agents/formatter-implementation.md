@@ -2,6 +2,12 @@
 
 Use the [specs](../specs/structural-honesty/index.md) to determine behavior and ownership.
 
+## Requirements and autonomy
+
+- Ground formatting behavior in agreed requirements; choose implementation details autonomously when they preserve that behavior.
+- Before implementing behavior for an unspecified syntax kind or an unspecified interaction (including between specified kinds), check existing contracts. If an observable decision remains unresolved, present the smallest concrete example and obtain agreement before implementing it.
+- Tests and architectural workarounds are not sources of new requirements. Resolve missing behavior with the user rather than choosing output to accommodate the current implementation.
+
 ## Structure
 
 - Group syntax-formatting extensions by Roslyn syntax kind. Compose host and child formatting through these kind-specific operations; keep cross-cutting operations in shared helpers.

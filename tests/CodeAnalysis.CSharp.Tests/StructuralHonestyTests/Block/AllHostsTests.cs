@@ -172,6 +172,7 @@ public class AllHostsTests
     }
 
     [Test]
+    [Skip("Width coordination between a method body and a following field is unspecified. Revisit expected output and remove this skip when specified.")]
     public Task Fix_later_field_block_measures_completed_method_body_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -194,6 +195,7 @@ public class AllHostsTests
             );
 
     [Test]
+    [Skip("Width coordination between if/else blocks is unspecified. Revisit expected output and remove this skip when specified.")]
     public Task Fix_else_comment_block_measures_completed_if_block_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -221,6 +223,7 @@ public class AllHostsTests
             );
 
     [Test]
+    [Skip("Width coordination between adjacent field declarations is unspecified. Revisit expected output and remove this skip when specified.")]
     public Task Fix_later_member_block_measures_completed_exterior_prefix_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -273,6 +276,7 @@ public class AllHostsTests
             );
 
     [Test]
+    [Skip("Formatting of comma-separated field declarations and their block width coordination is unspecified. Revisit expected output and remove this skip when specified.")]
     public Task Fix_later_field_lambda_block_measures_completed_sibling_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()

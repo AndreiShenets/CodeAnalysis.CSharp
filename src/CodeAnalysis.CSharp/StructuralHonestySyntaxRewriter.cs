@@ -16,7 +16,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private readonly FormattingOptions _formattingOptions;
     private readonly CancellationToken _cancellationToken;
     private readonly StructuralHonestyIndentationWalker _indentationWalker;
-    private readonly Dictionary<SyntaxToken, SyntaxToken> _completedBlockBoundaries = [];
     private MethodDeclarationSyntax? _methodContext;
 
     internal bool DoAnalysisOnly { get; set; }
@@ -96,8 +95,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _formattingOptions,
                     contextNode,
                     widthBlock.OpenBraceToken,
-                    _cancellationToken,
-                    _completedBlockBoundaries
+                    _cancellationToken
                 )
             )
             {
@@ -112,16 +110,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             }
         }
 
-        BlockSyntax result = (BlockSyntax)base.VisitBlock(normalized)!;
-        if (!ReferenceEquals(node, result))
-        {
-            // A later sibling still sees the original immutable parent during base traversal.
-            // Retain both sides of the completed closing boundary; its EOL can belong to either token.
-            _completedBlockBoundaries[node.CloseBraceToken.GetPreviousToken()] = result.CloseBraceToken.GetPreviousToken();
-            _completedBlockBoundaries[node.CloseBraceToken] = result.CloseBraceToken;
-        }
-
-        return result;
+        return base.VisitBlock(normalized);
     }
 
     private (SyntaxNode Node, SyntaxNode Context, BlockSyntax Block) GetBlockWidthContext(BlockSyntax node, BlockSyntax normalized)
@@ -141,20 +130,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             }
         }
 
-        List<SyntaxToken> completedBoundaries = [];
-        for (SyntaxToken previous = node.OpenBraceToken.GetPreviousToken();
-            previous.RawKind != 0 && previous.Span.ConnectsOnTheSameLineWith(node.OpenBraceToken.Span, node.SyntaxTree, _cancellationToken);
-            previous = previous.GetPreviousToken())
-        {
-            _cancellationToken.ThrowIfCancellationRequested();
-            if (context.FullSpan.Contains(previous.Span) && _completedBlockBoundaries.ContainsKey(previous))
-            {
-                completedBoundaries.Add(previous);
-            }
-        }
-
-        SyntaxNode widthNode = context.ReplaceTokens(completedBoundaries, (original, _) => _completedBlockBoundaries[original]);
-        _indentationWalker.UpdateKey(context, widthNode);
+        SyntaxNode widthNode = context;
         Apply(GetPart(path.Count), normalized);
         SyntaxNode exterior = context is MethodDeclarationSyntax ? _methodContext ?? context : context;
         bool changesApplied = ChangesApplied;
@@ -190,7 +166,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     parameters = GetPart(depth).ChildNodes().OfType<ParameterListSyntax>().Single();
                     if (parameters.Parameters.Count > 0
                         && widthNode.IsMaxLineLengthExceeded(
-                            _formattingOptions, exterior, parameters.OpenParenToken, _cancellationToken, _completedBlockBoundaries
+                            _formattingOptions, exterior, parameters.OpenParenToken, _cancellationToken
                         )
                     )
                     {
@@ -297,16 +273,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         try
         {
-            MethodDeclarationSyntax result = (MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!;
-            if (!ReferenceEquals(contextNode, result) && contextNode.Body is { } originalBody && result.Body is { } body)
-            {
-                // Header/body placement can replace the method before its block is visited.
-                // Later members still refer to the original method's closing boundary.
-                _completedBlockBoundaries[originalBody.CloseBraceToken.GetPreviousToken()] = body.CloseBraceToken.GetPreviousToken();
-                _completedBlockBoundaries[originalBody.CloseBraceToken] = body.CloseBraceToken;
-            }
-
-            return result;
+            return base.VisitMethodDeclaration(node);
         }
         finally
         {
