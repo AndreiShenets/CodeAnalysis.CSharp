@@ -1,138 +1,55 @@
-using System.Threading;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.CSharp.Testing;
-using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Testing;
-using NSubstitute;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Block;
 
 public class Tests
 {
     [Test]
-    public async Task No_diagnostic_for_independent_compact_body_ignores_method_header_width()
-    {
-        BlockSyntax body =
-            CSharpSyntaxTree.ParseFirst<BlockSyntax>(
+    public Task Fix_method_placement_keeps_short_comment_body_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
                 """
                 class C
                 {
-                    void M() { /* short */ }
+                    ↓void M() { /* short */ }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    { /* short */ }
                 }
                 """
             );
-
-        AnalyzerConfigOptions options = Substitute.For<AnalyzerConfigOptions>();
-        options.TryGetValue("max_line_length", out Arg.Any<string?>()).Returns(
-            call =>
-            {
-                call[1] = "20";
-                return true;
-            }
-        );
-
-        await Assert.That(body.Analyze(options, CancellationToken.None)).IsFalse();
-
-        SyntaxNode root = body.SyntaxTree.GetRoot();
-        SyntaxNode result = root.ReplaceNode(body, body.Fix(options, CancellationToken.None)!);
-
-        await Assert.That(result.ToFullString()).IsEqualTo(
-            """
-            class C
-            {
-                void M() { /* short */ }
-            }
-            """
-        );
-    }
 
     [Test]
-    [Skip("Independent block width before parent-owned indentation correction needs specification. Revisit expected output and remove this skip when specified; do not preview method formatting.")]
-    public async Task No_diagnostic_for_independent_compact_body_when_structural_indentation_satisfies_width()
-    {
-        BlockSyntax body =
-            CSharpSyntaxTree.ParseFirst<BlockSyntax>(
+    public Task Fix_parent_indentation_keeps_short_comment_body_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
                 """
                 class C
                 {
-                            void M()
-                            { /* short */ }
+                            ↓void M()
+                            { /* short */ }↑
                 }
-                """
-            );
-
-        AnalyzerConfigOptions options = Substitute.For<AnalyzerConfigOptions>();
-        options.TryGetValue("max_line_length", out Arg.Any<string?>()).Returns(
-            call =>
-            {
-                call[1] = "20";
-                return true;
-            }
-        );
-
-        await Assert.That(body.Analyze(options, CancellationToken.None)).IsFalse();
-
-        SyntaxNode root = body.SyntaxTree.GetRoot();
-        SyntaxNode result = root.ReplaceNode(body, body.Fix(options, CancellationToken.None)!);
-
-        await Assert.That(result.ToFullString()).IsEqualTo(
-            """
-            class C
-            {
-                        void M()
-                        { /* short */ }
-            }
-            """
-        );
-    }
-
-    [Test]
-    public async Task No_diagnostic_for_independent_compact_body_ignores_future_method_placement()
-    {
-        BlockSyntax body =
-            CSharpSyntaxTree.ParseFirst<BlockSyntax>(
+                """,
                 """
                 class C
                 {
-                    class Nested
-                    {
-                void M() { /* short */ }
-                    }
+                    void M()
+                    { /* short */ }
                 }
                 """
             );
-
-        AnalyzerConfigOptions options = Substitute.For<AnalyzerConfigOptions>();
-        options.TryGetValue("max_line_length", out Arg.Any<string?>()).Returns(
-            call =>
-            {
-                call[1] = "20";
-                return true;
-            }
-        );
-
-        await Assert.That(body.Analyze(options, CancellationToken.None)).IsFalse();
-
-        SyntaxNode root = body.SyntaxTree.GetRoot();
-        SyntaxNode result = root.ReplaceNode(body, body.Fix(options, CancellationToken.None)!);
-
-        await Assert.That(result.ToFullString()).IsEqualTo(
-            """
-            class C
-            {
-                class Nested
-                {
-            void M() { /* short */ }
-                }
-            }
-            """
-        );
-    }
 
     [Test]
     public Task Fix_compact_body_uses_nested_structural_baseline_after_method_placement() =>

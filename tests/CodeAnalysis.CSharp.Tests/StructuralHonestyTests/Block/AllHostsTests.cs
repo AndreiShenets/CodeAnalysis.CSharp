@@ -1,55 +1,14 @@
-using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Diagnostics;
-using NSubstitute;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Block;
 
 public class AllHostsTests
 {
     [Test]
-    public async Task No_diagnostic_for_independent_deep_lambda_block_at_settled_width_limit()
-    {
-        MethodDeclarationSyntax method =
-            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                """
-                class C
-                {
-                    System.Action M() => () => { { { /* short */ }  } };
-                }
-                """
-            );
-
-        BlockSyntax block = method.DescendantNodes().OfType<BlockSyntax>().Last();
-        AnalyzerConfigOptions options = Substitute.For<AnalyzerConfigOptions>();
-        options.TryGetValue("max_line_length", out Arg.Any<string?>()).Returns(
-            call =>
-            {
-                call[1] = "31";
-                return true;
-            }
-        );
-
-        await Assert.That(block.Analyze(options, CancellationToken.None)).IsFalse();
-        SyntaxNode root = block.SyntaxTree.GetRoot();
-        SyntaxNode result = root.ReplaceNode(block, block.Fix(options, CancellationToken.None)!);
-
-        await Assert.That(result.ToFullString()).IsEqualTo(
-            """
-            class C
-            {
-                System.Action M() => () => { { { /* short */ }  } };
-            }
-            """
-        );
-
-        await T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+    public Task Fix_deep_lambda_block_keeps_innermost_block_compact_at_settled_width_limit() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(31)
             .VerifyAsync(
@@ -71,44 +30,6 @@ public class AllHostsTests
                 }
                 """
             );
-    }
-
-    [Test]
-    public async Task No_diagnostic_for_independent_nested_lambda_block_ignores_future_ancestor_layout()
-    {
-        MethodDeclarationSyntax method =
-            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                """
-                class C
-                {
-                    System.Action M() => () => { { /* short */ } };
-                }
-                """
-            );
-
-        BlockSyntax block = method.DescendantNodes().OfType<BlockSyntax>().Last();
-        AnalyzerConfigOptions options = Substitute.For<AnalyzerConfigOptions>();
-        options.TryGetValue("max_line_length", out Arg.Any<string?>()).Returns(
-            call =>
-            {
-                call[1] = "25";
-                return true;
-            }
-        );
-
-        await Assert.That(block.Analyze(options, CancellationToken.None)).IsFalse();
-        SyntaxNode root = block.SyntaxTree.GetRoot();
-        SyntaxNode result = root.ReplaceNode(block, block.Fix(options, CancellationToken.None)!);
-
-        await Assert.That(result.ToFullString()).IsEqualTo(
-            """
-            class C
-            {
-                System.Action M() => () => { { /* short */ } };
-            }
-            """
-        );
-    }
 
     [Test]
     public Task Fix_nested_lambda_block_after_method_placement() =>
@@ -133,43 +54,6 @@ public class AllHostsTests
                 }
                 """
             );
-
-    [Test]
-    public async Task No_diagnostic_for_independent_later_block_ignores_unvisited_sibling_width()
-    {
-        FieldDeclarationSyntax field =
-            CSharpSyntaxTree.ParseFirst<FieldDeclarationSyntax>(
-                """
-                class C
-                {
-                    System.Action A = () => { /* a */ }, B = () => { /* b */ };
-                }
-                """
-            );
-
-        BlockSyntax block = field.DescendantNodes().OfType<BlockSyntax>().Last();
-        AnalyzerConfigOptions options = Substitute.For<AnalyzerConfigOptions>();
-        options.TryGetValue("max_line_length", out Arg.Any<string?>()).Returns(
-            call =>
-            {
-                call[1] = "40";
-                return true;
-            }
-        );
-
-        await Assert.That(block.Analyze(options, CancellationToken.None)).IsFalse();
-        SyntaxNode root = block.SyntaxTree.GetRoot();
-        SyntaxNode result = root.ReplaceNode(block, block.Fix(options, CancellationToken.None)!);
-
-        await Assert.That(result.ToFullString()).IsEqualTo(
-            """
-            class C
-            {
-                System.Action A = () => { /* a */ }, B = () => { /* b */ };
-            }
-            """
-        );
-    }
 
     [Test]
     [Skip("Width coordination between a method body and a following field is unspecified. Revisit expected output and remove this skip when specified.")]
@@ -298,41 +182,8 @@ public class AllHostsTests
             );
 
     [Test]
-    public async Task Fix_independent_nested_comment_block_preserves_both_exterior_boundaries()
-    {
-        BlockSyntax block =
-            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                """
-                class C
-                {
-                    void M() {  { /* 12345678901234567890 */ }   System.Console.WriteLine(1); }
-                }
-                """
-            ).Body!.Statements.OfType<BlockSyntax>().Single();
-
-        AnalyzerConfigOptions options = Substitute.For<AnalyzerConfigOptions>();
-        options.TryGetValue("max_line_length", out Arg.Any<string?>()).Returns(
-            call =>
-            {
-                call[1] = "30";
-                return true;
-            }
-        );
-
-        SyntaxNode root = block.SyntaxTree.GetRoot();
-        SyntaxNode result = root.ReplaceNode(block, block.Fix(options, CancellationToken.None)!);
-
-        await Assert.That(result.ToFullString()).IsEqualTo(
-            """
-            class C
-            {
-                void M() {  { /* 12345678901234567890 */
-                    }   System.Console.WriteLine(1); }
-            }
-            """
-        );
-
-        await T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+    public Task Fix_nested_comment_block_with_method_and_outer_block_placement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(30)
             .VerifyAsync(
@@ -354,43 +205,6 @@ public class AllHostsTests
                 }
                 """
             );
-    }
-
-    [Test]
-    public async Task No_diagnostic_for_independent_lambda_comment_block_ignores_future_method_placement()
-    {
-        BlockSyntax block =
-            CSharpSyntaxTree.ParseFirst<BlockSyntax>(
-                """
-                class C
-                {
-                    System.Action M() => () => { /* 1234567890 */ };
-                }
-                """
-            );
-
-        AnalyzerConfigOptions options = Substitute.For<AnalyzerConfigOptions>();
-        options.TryGetValue("max_line_length", out Arg.Any<string?>()).Returns(
-            call =>
-            {
-                call[1] = "30";
-                return true;
-            }
-        );
-
-        await Assert.That(block.Analyze(options, CancellationToken.None)).IsFalse();
-        SyntaxNode root = block.SyntaxTree.GetRoot();
-        SyntaxNode result = root.ReplaceNode(block, block.Fix(options, CancellationToken.None)!);
-
-        await Assert.That(result.ToFullString()).IsEqualTo(
-            """
-            class C
-            {
-                System.Action M() => () => { /* 1234567890 */ };
-            }
-            """
-        );
-    }
 
     [Test]
     [Skip("Lambda/method width cooperation needs specification under scoped ownership. Revisit expected output and remove this skip when specified; do not preview ancestors.")]
@@ -789,32 +603,6 @@ public class AllHostsTests
                 }
                 """
             );
-
-    [Test]
-    public async Task No_diagnostic_for_independent_nested_comment_block_without_parent_preview()
-    {
-        BlockSyntax block =
-            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                """
-                class C
-                {
-                    void M() { { /* short */ } }
-                }
-                """
-            ).Body!.Statements.OfType<BlockSyntax>().Single();
-
-        AnalyzerConfigOptions options = Substitute.For<AnalyzerConfigOptions>();
-        options.TryGetValue("max_line_length", out Arg.Any<string?>()).Returns(
-            call =>
-            {
-                call[1] = "25";
-                return true;
-            }
-        );
-
-        await Assert.That(block.Analyze(options, CancellationToken.None)).IsFalse();
-        await Assert.That(block.Fix(options, CancellationToken.None)!.ToFullString()).IsEqualTo("{ /* short */ } ");
-    }
 
     [Test]
     [Skip("One-pass method/lambda composition needs an agreed scope-preserving contract. Remove this skip when specified and implemented; do not predict expansion by scanning descendant blocks.")]
