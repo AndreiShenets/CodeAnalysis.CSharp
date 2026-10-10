@@ -153,10 +153,10 @@ Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to eve
 - Constraint sections with one, two, and three clauses; one/two inline clauses accepted when no expansion condition applies; three clauses expanded even within the width limit. Count clauses separately from constraints inside a clause.
 - Whole-section expansion after multiline preceding header content, an authored break before the first clause, or a break between clauses; mixed inline/newlined clauses normalize to one clause per line below the header.
 - Constraint-section width expansion as a unit, including when moving only the last clause would suffice for width; body movement that satisfies width without expanding an otherwise accepted inline section. Cover block and expression bodies, clause-interior preservation, comments/directives, and stable output.
-- Simple/generic/tuple/ref/ref-readonly return types and explicit-interface implementations: method-only operations move direct starts and preserve internal bytes.
+- Simple/generic/tuple/ref/ref-readonly return types and explicit-interface implementations: whole-child placement preserves interior bytes except for changes required by the child's own contract.
 - Explicit-interface specifier/name separation preserved across authored breaks, blank lines, and whitespace-only lines; initially same-line qualified-name continuation as a unit for width; stable unavoidable overlength; comment/directive barriers preserved.
 - Composed method/list/type formatting reacts to multiline parameter lists and return types. Method operations preserve child interiors; independently supported child boundaries follow their owning contracts. Comments/literals do not authorize a bulk shift of child interiors.
-- Keep method-only ref-type interior-preservation coverage separate from composed [ref-type normalization](ref-type.md). Cover internal continuation indentation before and after whole-return-type movement and one-fix reconciliation of method placement after ref-type comment corrections.
+- [Ref-type normalization](ref-type.md): correct internal continuation indentation before and after whole-return-type movement and one-fix reconciliation of method placement after ref-type comment corrections.
 - Attribute/header separation for authored and formatting-introduced multiline declarations, including header-only and body-only breaks, block and expression bodies, and declarations with modifiers. Cover aligned header starts, preserved attribute-list interiors/order/grouping, already-separated attributes, and single-line declarations requiring no separation.
 - Attribute and XML-doc interiors, multiline comments inside attributes, leading/trailing exterior trivia, adjacent members, and trailing terminator comments excluded from multiline triggers but included in relevant full-line width. Leading block comments sharing their final line with the first header token require a header-start break, for both block and expression bodies.
 - Compact empty, multiline empty, comment-only, and non-empty body attachment, separately from block-internal requirements.
@@ -495,7 +495,7 @@ class C
 }
 ```
 
-The eventual expanded result belongs to [block.md](block.md), not a method-only assertion.
+Block interior expansion follows [block.md](block.md).
 
 ### Standalone header comments shift with their first line
 

@@ -10,7 +10,7 @@
 - canonical or no-diagnostic coverage
 - non-canonical diagnostic-and-fix coverage
 - idempotence coverage
-- framework-backed post-fix compilation safety for every fixer scenario
+- compilation safety for every fixer scenario
 
 ## Conditionally Applicable
 
@@ -47,20 +47,13 @@ For every applicable boundary, cover equivalence classes rather than only ordina
 
 For constructs with multiple eligible width-reduction steps, cover the [common right-to-left order](foundation.md#right-to-left-width-processing): a rightmost step that makes the affected lines fit without changing earlier parts, continued movement left when needed, and inapplicable steps skipped without reordering the remaining steps. Required child formatting must be reflected in composed expectations before fallbacks to its left.
 
-Each applicable class needs accepted/no-diagnostic and/or diagnostic-plus-fix cases as appropriate, plus second-pass stability and framework-backed compilation safety. Include representative interactions (for example, a blank-line gap containing a directive or comment), not merely isolated happy paths. A boundary excluded from a kind still needs a preservation/no-diagnostic test; it must not silently disappear from the inventory.
+Each applicable class needs accepted/no-diagnostic and/or diagnostic-plus-fix cases as appropriate, plus second-pass stability and compilation safety. Include representative interactions (for example, a blank-line gap containing a directive or comment), not merely isolated happy paths. A boundary excluded from a kind still needs a preservation/no-diagnostic test; it must not silently disappear from the inventory.
 
-Owned indentation and line placement require fixes. Cover retained code-line separation at whitespace-only boundaries as well as comment/directive barriers. Removing structural blank lines must retain the final break except at explicitly permitted joining boundaries. Test these joins before multiline and width calculations, including removed triggers, recalculated child baselines, newly introduced leading parts, and protection by every non-whitespace trivia category. Test explicit part-movement exceptions in their owning syntax kind, including both qualifying cases and preservation when a precondition is absent. Preserved blank-line counts between statements and between declarations must not be mistaken for gaps to trim. Configuration behavior inherited from the shared binder should be tested there once, with representative syntax-kind integration cases.
+Owned indentation and line placement require fixes. Cover retained code-line separation at whitespace-only boundaries as well as comment/directive barriers. Removing structural blank lines must retain the final break except at explicitly permitted joining boundaries. Test these joins before multiline and width calculations, including removed triggers, recalculated child baselines, newly introduced leading parts, and protection by every non-whitespace trivia category. Test explicit part-movement exceptions in their owning syntax kind, including both qualifying cases and preservation when a precondition is absent. Preserved blank-line counts between statements and between declarations must not be mistaken for gaps to trim. Include representative interactions between configuration behavior and syntax-specific formatting.
 
 ## Compilation Safety
 
-- Every fixer scenario should use the standard framework-backed code-fix test pipeline.
-- In normal code-fix tests, successful framework execution is treated as proof that the fixed code compiles.
-- Additional dedicated compilation-safety tests are only required for special cases not already covered by normal fixer execution.
-
-## Mapping Rules
-
-- File-level test mapping is required in the coverage audit or implementation ticket, separate from prescriptive syntax specs.
-- Test-method-level mapping is optional and may be added selectively for large families in that audit or ticket.
+Formatting valid source must produce source that compiles under the same language version, references, and compilation options.
 
 ## Family Section Shape
 

@@ -9,6 +9,34 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.RefType
 public sealed class ConfigurationTests
 {
     [Test]
+    public Task Fix_composed_infers_crlf_preserving_existing_ref_type_cr() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                "class C\r\n{\r\n    ↓public\r\n\r\nref\r readonly int M() { throw new System.Exception(); }↑\r\n}",
+                "class C\r\n{\r\n    public\r\n        ref\r        readonly int M()\r\n    {\r\n        throw new System.Exception();\r\n    }\r\n}"
+            );
+
+    [Test]
+    public Task Fix_composed_infers_cr_preserving_existing_ref_type_lf() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                "class C\r{\r    ↓public\r\rref\n readonly int M() { throw new System.Exception(); }↑\r}",
+                "class C\r{\r    public\r        ref\n        readonly int M()\r    {\r        throw new System.Exception();\r    }\r}"
+            );
+
+    [Test]
+    public Task Fix_composed_normalizes_owned_endings_preserving_comment_interior_cr() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithEndOfLine("lf")
+            .VerifyAsync(
+                "class C\n{\n    ↓public\r\n\r\nref // retained\r\n\r\n readonly /* interior\runchanged */\r int M() { throw new System.Exception(); }↑\n}",
+                "class C\n{\n    public\n        ref // retained\n        readonly /* interior\runchanged */\n        int M()\n    {\n        throw new System.Exception();\n    }\n}"
+            );
+
+    [Test]
     public Task No_diagnostic_for_tab_continuations_at_both_boundaries() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithIndentStyle("tab")

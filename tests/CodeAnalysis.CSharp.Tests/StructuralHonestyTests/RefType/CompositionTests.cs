@@ -7,6 +7,197 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.RefType
 public class CompositionTests
 {
     [Test]
+    public Task Fix_composed_authored_ref_return_type_start_and_expression_body() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int value;
+                    ↓public
+                ref  int M() => ref value;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int value;
+                    public
+                        ref  int M() =>
+                        ref value;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_composed_authored_ref_readonly_return_type_start_and_internal_break() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int value;
+                    ↓public
+                ref
+                 readonly  int M() => ref value;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int value;
+                    public
+                        ref
+                        readonly  int M() =>
+                        ref value;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_composed_return_type_start_and_child_gaps_preserves_comment_interiors() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public
+
+                ref // retained
+
+                 readonly /* interior
+                  unchanged */
+
+                   int M() { throw new System.Exception(); }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public
+                        ref // retained
+                        readonly /* interior
+                  unchanged */
+                        int M()
+                    {
+                        throw new System.Exception();
+                    }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_composed_child_gaps_with_already_correct_return_type_start() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public
+                        ref // retained
+
+                 readonly /* interior
+                  unchanged */
+
+                   int M()
+                    { throw new System.Exception(); }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public
+                        ref // retained
+                        readonly /* interior
+                  unchanged */
+                        int M()
+                    {
+                        throw new System.Exception();
+                    }
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_composed_authored_ref_readonly_underlying_type_break() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                public
+                    ref readonly
+                    int GetValue()
+                {
+                    throw new System.Exception();
+                }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_composed_width_moves_whole_ref_type_and_normalizes_child_gap() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static ref // retained
+
+                 int GetValue() { throw new System.Exception(); }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static
+                        ref // retained
+                        int GetValue()
+                    {
+                        throw new System.Exception();
+                    }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_composed_width_moves_whole_ref_readonly_type_preserving_delegated_name() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static ref
+
+                 readonly /* retained
+                interior */
+                  System . Int32 GetValue() { throw new System.Exception(); }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static
+                        ref
+                        readonly /* retained
+                interior */
+                        System . Int32
+                        GetValue()
+                    {
+                        throw new System.Exception();
+                    }
+                }
+                """
+            );
+
+    [Test]
     public Task Fix_composed_attributes_constraints_and_expression_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()

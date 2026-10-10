@@ -32,6 +32,13 @@ Use the [specs](../specs/structural-honesty/index.md) to determine behavior and 
 - When comments, directives, or other barriers prevent a transformation, include a representative unchanged `Before` / `After` example alongside the transforming case, identifying the barrier and the unchanged result (such as `Changed = false`).
 - Keep examples aligned with actual method behavior and update them when that behavior changes.
 
+## Formatter tests
+
+- Verify formatting behavior through the existing analyzer and code-fix before/after helpers. Use the standard `No_diagnostic_`, `Diagnostic_`, and `Fix_` cases; direct extension calls, `Changed` assertions, and node-identity assertions do not replace the framework-backed formatting scenario.
+- Successful framework execution supplies post-fix compilation and fixed-state diagnostic checks. Use the existing fix-iteration configuration for one-fix requirements; add separate compilation checks only for cases that the normal pipeline cannot verify.
+- Keep direct assertions for query and helper contracts distinct from formatter behavior. Specs define expected behavior and ownership, not internal-call test seams or assertion styles.
+- Test shared configuration binding once at its existing seam, with representative syntax-specific integration cases.
+
 ## Shared mechanisms
 
 - Width checks use the [current full line](../specs/structural-honesty/foundation.md#trigger-model) after parent-owned placement and required joining. Keep measurement distinct from edit ownership. Missing parent formatting is parent work, not a reason to walk ancestors to select measurement boundaries or preview their formatting.

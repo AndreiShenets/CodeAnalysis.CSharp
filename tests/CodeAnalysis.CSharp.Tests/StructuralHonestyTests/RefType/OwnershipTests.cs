@@ -7,6 +7,222 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.RefType
 public class OwnershipTests
 {
     [Test]
+    public Task Fix_nested_generic_interior_and_parent_exterior_remain_exact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                  /* before */ delegate
+
+                 ↓ref
+                readonly
+                System.Collections.Generic.Dictionary<
+                 string,
+                        System.Collections.Generic.List<
+                 int
+                    >
+                 >↑
+
+                 D()
+                  /* after */ ;
+                }
+                """,
+                """
+                class C
+                {
+                  /* before */ delegate
+
+                 ref
+                        readonly
+                        System.Collections.Generic.Dictionary<
+                 string,
+                        System.Collections.Generic.List<
+                 int
+                    >
+                 >
+
+                 D()
+                  /* after */ ;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_tuple_start_preserves_multiline_element_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    delegate ↓ref
+                (
+                 int first,
+                         string /* tuple
+                 interior */ second
+                 )↑ D();
+                }
+                """,
+                """
+                class C
+                {
+                    delegate ref
+                        (
+                 int first,
+                         string /* tuple
+                 interior */ second
+                 ) D();
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_qualified_type_start_preserves_multiline_qualification_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    delegate ↓ref readonly
+                System
+                 . /* qualification
+                   interior */ Int32↑ D();
+                }
+                """,
+                """
+                class C
+                {
+                    delegate ref readonly
+                        System
+                 . /* qualification
+                   interior */ Int32 D();
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_array_type_start_preserves_multiple_rank_specifiers() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    delegate ↓ref
+                int
+                 [
+                      , /* rank */
+                 ]
+                 [
+                       ]↑ D();
+                }
+                """,
+                """
+                class C
+                {
+                    delegate ref
+                        int
+                 [
+                      , /* rank */
+                 ]
+                 [
+                       ] D();
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_nullable_type_start_preserves_trailing_multiline_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    delegate ↓ref
+                readonly
+                int /* nullable
+                 interior */
+                  ?↑ D();
+                }
+                """,
+                """
+                class C
+                {
+                    delegate ref
+                        readonly
+                        int /* nullable
+                 interior */
+                  ? D();
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_inline_multiline_generic_type_exceeding_width() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(10)
+            .VerifyAsync(
+                """
+                delegate ref readonly System.Collections.Generic.List<
+                  int
+                 > D();
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_inline_multiline_tuple_type() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            delegate ref (
+              int first,
+             int second) D();
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_inline_multiline_qualified_type() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            delegate ref readonly System
+             . Int32 D();
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_inline_multiline_array_type() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            delegate ref int
+             [
+                  ,
+             ] D();
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_inline_multiline_nullable_type() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            delegate ref readonly int
+              ? D();
+            """
+        );
+
+    [Test]
+    public Task Fix_owned_eols_preserves_delegated_and_exterior_eols() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithEndOfLine("lf")
+            .VerifyAsync(
+                "class C\r\n{\r\n    delegate\r\n ↓ref\r\nreadonly\r\nSystem.Collections.Generic.List<\r\n int\r\n >↑\r\n D();\r\n}",
+                "class C\r\n{\r\n    delegate\r\n ref\n        readonly\n        System.Collections.Generic.List<\r\n int\r\n >\r\n D();\r\n}"
+            );
+
+    [Test]
     public Task Fix_generic_type_start_preserves_irregular_delegated_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
