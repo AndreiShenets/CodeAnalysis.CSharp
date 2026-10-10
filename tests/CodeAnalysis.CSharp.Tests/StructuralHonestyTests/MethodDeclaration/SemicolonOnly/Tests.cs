@@ -48,7 +48,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_partial_header_gaps_and_join_parameter_opener() =>
+    public Task Fix_partial_header_gaps_and_indentation_preserves_detached_parameter_opener() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -71,7 +71,8 @@ public class Tests
                 {
                     partial
                         void
-                        M()
+                        M
+                        ()
                     ;
                 }
                 """
@@ -207,27 +208,6 @@ public class Tests
                     void M<T, U>()
                         where T:class,new()
                         where U : class  ;
-                }
-                """
-            );
-
-    [Test]
-    public Task Fix_generic_opener_join_removes_only_multiline_trigger_before_attributes_and_constraints() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .VerifyAsync(
-                """
-                interface I
-                {
-                    ↓[System.Obsolete] void M<T>
-
-                            () where T : class;↑
-                }
-                """,
-                """
-                interface I
-                {
-                    [System.Obsolete] void M<T>() where T : class;
                 }
                 """
             );

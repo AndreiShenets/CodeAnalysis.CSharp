@@ -2113,7 +2113,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_detached_type_parameters_require_expression_below_header_after_opener_join() =>
+    public Task Fix_when_detached_lists_require_expression_below_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -2127,7 +2127,8 @@ public class Tests
             class C
             {
                 string M
-                    <T>() =>
+                    <T>
+                    () =>
                     string.Empty;
             }
             """
@@ -2158,7 +2159,7 @@ public class Tests
             );
 
     [Test]
-    public Task No_diagnostic_for_leading_arrow_after_split_header_with_protected_parameter_detachment() =>
+    public Task No_diagnostic_for_leading_arrow_after_fully_split_header() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -2167,7 +2168,7 @@ public class Tests
                     static
                     string
                     M
-                    <T> /* parameters */
+                    <T>
                     ()
                         where T : class
                     => string.Empty;

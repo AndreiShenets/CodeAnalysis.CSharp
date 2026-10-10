@@ -20,7 +20,7 @@ The method handles its own tokens/trivia and places direct children exposed by i
 | Expression body | Direct `ArrowExpressionClauseSyntax` child | Clause start placement; arrow/expression boundary belongs to [arrow clause](arrow-expression-clause.md) |
 | Terminating semicolon | Direct token of an expression-bodied or semicolon-only method | Boundary comments and authored standalone placement; standalone indentation aligns with the first header token; inline spacing preserved |
 
-The same header rules apply to body-bearing and semicolon-only abstract/interface/partial/extern methods: indentation, gaps, attributes, constraints, opener joining, and width processing. Body placement applies only when a body exists. Sibling method-like kinds are not enabled by this spec; constructors have their [own contract](constructor-declaration.md). [Parameter lists](parameter-list.md) and [ref types](ref-type.md) follow their own contracts after method-owned placement.
+Header indentation, gaps, attributes, constraints, and width processing apply to both body-bearing and semicolon-only abstract/interface/partial/extern methods. Body placement applies only when a body exists. Sibling method-like kinds are not enabled by this spec; constructors have their [own contract](constructor-declaration.md). [Parameter lists](parameter-list.md) and [ref types](ref-type.md) follow their own contracts after method-owned placement.
 
 ## Terms And Shared Rules
 

@@ -132,7 +132,7 @@ internal static class MethodDeclarationSyntaxExtensions
             );
 
         /// <summary>
-        /// Joins an eligible parameter opener, normalizes direct header boundaries, and places constraints as one section.
+        /// Normalizes direct header-component boundaries and places constraint clauses as one section.
         /// Preserves component interiors and inline spacing; does not format parameter-list interiors or move the body.
         /// </summary>
         /// <remarks>
@@ -164,10 +164,6 @@ internal static class MethodDeclarationSyntaxExtensions
             bool expandForWidth = false
         )
         {
-            // Joining can remove the only multiline header trigger. Classify the updated snapshot,
-            // and let the rewriter resolve parameter indentation after attachment has settled.
-            (node, bool openerJoined) = node.JoinParameterList(cancellationToken);
-
             bool headerStartChanged = false;
             SyntaxToken firstHeader = node.GetFirstHeaderToken();
 
@@ -213,7 +209,7 @@ internal static class MethodDeclarationSyntaxExtensions
                 );
 
             node = newNode;
-            changed |= headerStartChanged || openerJoined;
+            changed |= headerStartChanged;
 
             if (node.ConstraintClauses.Count == 0)
             {
@@ -247,52 +243,6 @@ internal static class MethodDeclarationSyntaxExtensions
                 );
 
             return (newNode, changed || constraintsChanged);
-        }
-
-        /// <summary>
-        /// Joins a whitespace-separated parameter opener to the name or type-parameter list without changing child interiors.
-        /// Comments and directives preserve detachment; already-inline spacing is retained.
-        /// </summary>
-        /// <example>
-        /// <code>
-        /// // Before:
-        /// interface I
-        /// {
-        ///     void M
-        ///         ();
-        /// }
-        /// // After (Changed = true):
-        /// interface I
-        /// {
-        ///     void M();
-        /// }
-        /// // Before:
-        /// interface I
-        /// {
-        ///     void N /* keep */
-        ///         ();
-        /// }
-        /// // After (unchanged, Changed = false):
-        /// interface I
-        /// {
-        ///     void N /* keep */
-        ///         ();
-        /// }
-        /// </code>
-        /// </example>
-        private (MethodDeclarationSyntax Node, bool Changed) JoinParameterList(CancellationToken cancellationToken)
-        {
-            SyntaxToken precedingToken = node.TypeParameterList?.GetLastToken() ?? node.Identifier;
-            (SyntaxTriviaList trailingTrivia, SyntaxTriviaList leadingTrivia, bool changed) =
-                precedingToken.JoinBoundaryTrivia(node.ParameterList, default, cancellationToken);
-
-            return changed
-                ? (
-                    node.ReplaceToken(precedingToken, precedingToken.WithTrailingTrivia(trailingTrivia))
-                        .WithParameterList(node.ParameterList.WithLeadingTrivia(leadingTrivia)),
-                    true
-                )
-                : (node, false);
         }
 
         /// <summary>

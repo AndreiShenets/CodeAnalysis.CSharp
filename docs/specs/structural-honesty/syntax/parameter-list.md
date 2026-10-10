@@ -23,9 +23,9 @@ Use [layout block, multiline block, block entry, continuation line, closing deli
 
 The indentation baseline is the **expected structural indentation level of `(`**, established by parent formatting before list normalization. Use the resolved parent level and the continuation offset required by the opener's placement. Do not measure authored leading whitespace or the horizontal column occupied by `(`. Render the baseline and list-relative offsets using the configured indentation rules.
 
-An attached opener shares its preceding component's indentation baseline. In a method header, this is the method-name component or its type-parameter list; in a constructor header, it is the constructor name. Use that component's start level, not the line of a closing token inside its delegated interior. A detached opener retained by protective trivia in either header uses the header-continuation level, one level below the declaration baseline. Successive header breaks do not add further levels.
+An attached opener shares its preceding component's indentation baseline. In a method header, this is the method-name component or its type-parameter list; in a constructor header, it is the constructor name. Use that component's start level, not the line of a closing token inside its delegated interior. A detached opener retained in either header uses the header-continuation level, one level below the declaration baseline. Successive header breaks do not add further levels.
 
-Opener joining belongs to the [method](method-declaration.md#header), including semicolon-only declarations, or [constructor](constructor-declaration.md#joining-before-classification), under the shared joining/processing rules. The list does not introduce joining in other hosts.
+Opener joining belongs to the [method](method-declaration.md#header) or [constructor](constructor-declaration.md#joining-before-classification), under the shared joining/processing rules. The list does not introduce joining in other hosts.
 
 Parent-owned indentation corrections belong to the parent formatter. The list applies only its relative offsets: parameters use the opener's resolved level plus one, and `)` uses the opener's resolved level. Independent list analysis must resolve the same expected structural context as parent-requested formatting.
 

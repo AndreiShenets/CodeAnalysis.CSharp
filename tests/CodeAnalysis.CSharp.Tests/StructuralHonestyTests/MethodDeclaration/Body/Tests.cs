@@ -28,7 +28,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_block_uses_corrected_first_header_baseline_after_attributes_and_opener_join() =>
+    public Task Fix_block_uses_corrected_first_header_baseline_after_attributes_and_detached_lists() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -47,7 +47,8 @@ public class Tests
                 {
                     [System.Obsolete]
                     public
-                        void M<T>(T value)
+                        void M<T>
+                        (T value)
                             where T : class
                     {
                         return;

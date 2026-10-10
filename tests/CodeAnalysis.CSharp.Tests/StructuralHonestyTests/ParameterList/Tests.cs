@@ -405,7 +405,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_semicolon_only_method_joins_opener_before_resolving_continued_list_baseline() =>
+    public Task Fix_list_under_continued_semicolon_only_method_uses_parent_context() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -413,9 +413,7 @@ public class Tests
                 abstract class C
                 {
                     ↓public abstract
-                        void M
-
-                (
+                        void M(
                         int value
                     );↑
                 }
@@ -425,32 +423,6 @@ public class Tests
                 {
                     public abstract
                         void M(
-                            int value
-                        );
-                }
-                """
-            );
-
-    [Test]
-    public Task Fix_semicolon_only_method_preserves_protected_opener_and_normalizes_list_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .VerifyAsync(
-                """
-                abstract class C
-                {
-                    ↓public abstract void M // parameters
-
-                (
-                int value
-                );↑
-                }
-                """,
-                """
-                abstract class C
-                {
-                    public abstract void M // parameters
-                        (
                             int value
                         );
                 }
@@ -480,7 +452,8 @@ public class Tests
                 {
                   public
                     void
-                    M(
+                    M
+                    (
                       int value
                     )
                   { }
