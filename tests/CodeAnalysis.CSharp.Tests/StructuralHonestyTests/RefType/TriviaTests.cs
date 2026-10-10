@@ -6,7 +6,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.RefType
 
 public sealed class TriviaTests
 {
-    // Semicolon-only methods isolate ref-type-owned trivia from parent header/body formatting.
+    // Semicolon-only methods exercise ref-type trivia within normal method-header formatting.
     [Test]
     public Task No_diagnostic_for_inline_boundaries_with_block_comments() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -641,7 +641,7 @@ public sealed class TriviaTests
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 "abstract class C\n{\n    ↓public abstract ref readonly\r\n\n \t#if FIRST  // choice\r\n\nint\r\n\n  #else \r disabled\r\n\n #endif  \n\nM();↑\n}",
-                "abstract class C\n{\n    public abstract ref readonly\n \t#if FIRST  // choice\r\n        int\r\n\n  #else \r disabled\r\n\n #endif  \n\nM();\n}"
+                "abstract class C\n{\n    public abstract ref readonly\n \t#if FIRST  // choice\r\n        int\n  #else \r disabled\r\n\n #endif  \n        M();\n}"
             );
 
     [Test]
@@ -652,7 +652,7 @@ public sealed class TriviaTests
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 "abstract class C\n{\n    ↓public abstract ref readonly\r\n\n \t#if FIRST  // choice\r\n disabled\r\n\n  #else \r\r\nint\r\n\n #endif  \n\nM();↑\n}",
-                "abstract class C\n{\n    public abstract ref readonly\n \t#if FIRST  // choice\r\n disabled\r\n\n  #else \r        int\r\n\n #endif  \n\nM();\n}"
+                "abstract class C\n{\n    public abstract ref readonly\n \t#if FIRST  // choice\r\n disabled\r\n\n  #else \r        int\n #endif  \n        M();\n}"
             );
 
     [Test]
@@ -725,36 +725,36 @@ public sealed class TriviaTests
             );
 
     [Test]
-    public Task Fix_internal_boundaries_preserves_exterior_documentation_attributes_comments_and_gaps() =>
+    public Task Fix_internal_boundaries_preserves_unsupported_delegate_exterior_documentation_attributes_comments_and_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
-                abstract class C
-                {
-                    /// <summary>Keep documentation.</summary>
-                    ↓[System.Obsolete("old")]
-                public abstract
-
-                /* parent
-                 irregular */ ref
-
-                readonly
-                int /* after type
-                  unshifted */
-
-                M();↑ // exterior
-
-
-                    public abstract ref int N();
-                }
-                """,
-                """
-                abstract class C
+                class C
                 {
                     /// <summary>Keep documentation.</summary>
                     [System.Obsolete("old")]
-                public abstract
+                public delegate
+
+                /* parent
+                 irregular */ ↓ref
+
+                readonly
+                int↑ /* after type
+                  unshifted */
+
+                M(); // exterior
+
+
+                    public delegate ref int N();
+                }
+                """,
+                """
+                class C
+                {
+                    /// <summary>Keep documentation.</summary>
+                    [System.Obsolete("old")]
+                public delegate
 
                 /* parent
                  irregular */ ref
@@ -765,7 +765,7 @@ public sealed class TriviaTests
                 M(); // exterior
 
 
-                    public abstract ref int N();
+                    public delegate ref int N();
                 }
                 """
             );

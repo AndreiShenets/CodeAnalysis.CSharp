@@ -18,9 +18,9 @@ The method handles its own tokens/trivia and places direct children exposed by i
 | Constraint clauses | Each is a direct child node | Constraint-section and clause start placement; `where`/name/constraints inside each clause delegated |
 | Block body | Direct `BlockSyntax` child | Start placement only; braces, statement starts, and interior gaps belong to [block](block.md) |
 | Expression body | Direct `ArrowExpressionClauseSyntax` child | Clause start placement; arrow/expression boundary belongs to [arrow clause](arrow-expression-clause.md) |
-| Expression-body semicolon | Direct token of the method | Boundary comments and authored standalone placement; standalone indentation aligns with the first header token; inline spacing preserved |
+| Terminating semicolon | Direct token of an expression-bodied or semicolon-only method | Boundary comments and authored standalone placement; standalone indentation aligns with the first header token; inline spacing preserved |
 
-Sibling method-like kinds are not enabled by this spec; constructors have their [own contract](constructor-declaration.md). Semicolon-only abstract/interface/partial/extern methods receive no method-owned diagnostic, including no method-owned opener joining. Independently supported [parameter lists](parameter-list.md) and [ref types](ref-type.md) in these hosts still follow their own contracts.
+The same header rules apply to body-bearing and semicolon-only abstract/interface/partial/extern methods: indentation, gaps, attributes, constraints, opener joining, and width processing. Body placement applies only when a body exists. Sibling method-like kinds are not enabled by this spec; constructors have their [own contract](constructor-declaration.md). [Parameter lists](parameter-list.md) and [ref types](ref-type.md) follow their own contracts after method-owned placement.
 
 ## Terms And Shared Rules
 
@@ -89,9 +89,9 @@ When a body break is required and the constraint section is not expanded, the de
 
 ### Semicolon
 
-The expression-body semicolon belongs to the method, not to its arrow clause. Preserve its authored line placement and horizontal spacing. A standalone semicolon stays standalone, even at a whitespace-only boundary, and aligns with the indentation baseline of the first header token: the first modifier, or the return type when there are no modifiers. It adds no continuation level, regardless of header wrapping, constraint-section indentation, arrow placement, or expression indentation. This alignment applies only to a standalone semicolon; an inline semicolon retains its authored placement and spacing.
+The terminating semicolon belongs to the method. It follows the expression body, or the final header component in a semicolon-only declaration. Preserve its authored line placement and horizontal spacing. A standalone semicolon stays standalone, even at a whitespace-only boundary, and aligns with the indentation baseline of the first header token: the first modifier, or the return type when there are no modifiers. It adds no continuation level, regardless of header wrapping, constraint-section indentation, arrow placement, or expression indentation. This alignment applies only to a standalone semicolon; an inline semicolon retains its authored placement and spacing.
 
-Standalone boundary comments attached to the semicolon use that same declaration baseline and the shared standalone comment indentation rule. A same-line comment before `;` stays attached to the expression with exact interiors preserved. Preserve comment/directive order and remove permitted structural gaps without joining code or changing disabled text.
+Standalone boundary comments attached to the semicolon use that same declaration baseline and the shared standalone comment indentation rule. A same-line comment before `;` stays attached to the preceding code with exact interiors preserved. Preserve comment/directive order and remove permitted structural gaps without joining code or changing disabled text.
 
 ## Triggers And Right-To-Left Width Processing
 
@@ -104,6 +104,8 @@ Apply required joining, owned indentation, and required structural placement, pr
 3. Chop a nonempty, not-yet-chopped parameter list through its [owning contract](parameter-list.md#canonical-boundaries) before moving the method name or return type. Preserve the method-established opener placement and use its [resolved structural baseline](parameter-list.md#terms-and-shared-rules).
 4. Move the method-name component to a header continuation line, keeping an initially same-line explicit-interface specifier with the name. Preserve authored specifier/name separation, detached type-parameter lists, and parameter-list detachment protected by trivia. Do not introduce a split after the specifier's dot merely to satisfy width; preserve unavoidable overlength after the permitted fallbacks. Recalculate newlined constraint-section indentation relative to the method-name component's first-token line.
 5. Move the whole return-type child to a header continuation line, preserving its interior regardless of syntax kind. Do not add a blank first line when the return type is already the header's first component.
+
+Semicolon-only methods skip body placement and apply the remaining header steps. Their semicolon does not introduce an additional width fallback.
 
 Do not invent additional modifier splits, constraint-internal splits, or child-internal rewrites. A boundary already broken is not broken again. Stop when the relevant lines fit or no remaining permitted transformation can help. A still-overlong child or unbreakable component is an explicit limitation, not a reason for an ineffective diagnostic. A second pass must be stable.
 
@@ -127,7 +129,7 @@ For multiline detection, observe the method from the first header token through 
 | Comment inside block or expression | May be observed as a trigger; rewrite only through the owning child kind |
 | Same-line multiline comment after `}` or `;` | Excluded from multiline triggers; contributes to relevant full-line width and remains attached to that terminator |
 | Standalone multiline comment after the method | Exterior trivia, not this method's trigger |
-| Expression / semicolon boundary | Method-owned, using the semicolon rules above |
+| Expression or final header component / semicolon boundary | Method-owned, using the semicolon rules above |
 
 Directives retain their text, order, and meaning. They do not automatically protect adjacent structural gaps. Preserve disabled text, code-line separation, and directive boundaries. Include symbol-dependent tests of active branches. Do not treat multiline XML documentation, attributes, or adjacent-member trivia as part of a body's trigger merely because they fall within a Roslyn full span.
 
@@ -137,7 +139,7 @@ Directives retain their text, order, and meaning. They do not automatically prot
 - Return-type, explicit-interface-name, and constraint-clause interiors. Method formatting changes only their owned exterior boundaries; [ref-type](ref-type.md) internal normalization follows its own contract.
 - Block internals; their contract is [block.md](block.md).
 - Invocation, argument, lambda, and other expression interiors. No subtree-wide indentation shift.
-- Other method-like kinds or arrow-clause hosts; semicolon-only methods.
+- Other method-like kinds or arrow-clause hosts.
 
 ## Test Contract
 
@@ -164,9 +166,39 @@ Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to eve
 - Required leading arrow after an expanded constraint section, correcting authored trailing arrows; cover authored, count-triggered, preceding-multiline-header, and width-triggered section expansion. Inline sections retain both placements. Keep first-header-token body indentation and existing comment/directive barriers.
 - Right-to-left fallback at each stopping point: body, constraint section, parameters, name, then return type. Cover chopping that avoids name movement and chopping followed by name/return-type movement when still necessary; parameter and closing-parenthesis indentation follows the resulting opener's expected structural level, including newly attached and protected detached lists. Stop as soon as affected lines fit and the expanded parts have their canonical shape; empty lists retain their authored shape; unavoidable width yields no repeated fix. Width includes preserved inline whitespace.
 - Apply the global width/configuration matrix, including full-line suffixes and normalized indentation.
-- Semicolon-only declarations and sibling kinds receive no method-owned changes; independently supported parameter-list and ref-type boundaries are covered separately. Syntax must compile, even when formatting is irregular.
+- Semicolon-only abstract/interface/partial/extern declarations follow the header and semicolon rules, including parent/child composition, constraints before the terminator, and width processing without a body. Sibling kinds retain their own scope. Syntax must compile, even when formatting is irregular.
 
 ## Examples
+
+### Semicolon-only header and terminator
+
+Before:
+
+```csharp
+abstract class C
+{
+  public
+
+ abstract ref
+int
+
+ M()
+  ;
+}
+```
+
+After (method and ref-type formatting):
+
+```csharp
+abstract class C
+{
+    public
+        abstract ref
+        int
+        M()
+    ;
+}
+```
 
 ### Attributes above a multiline declaration
 

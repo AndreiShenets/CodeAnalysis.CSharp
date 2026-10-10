@@ -267,7 +267,7 @@ public class Tests
         );
 
     [Test]
-    public Task No_diagnostic_for_flat_header_continuations() =>
+    public Task No_diagnostic_for_flat_header_continuations_with_protected_parameter_detachment() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -276,7 +276,7 @@ public class Tests
                     static
                     void
                     M
-                    <T, U>
+                    <T, U> // parameters
                     (T first, U second)
                         where T : class
                         where U : class
@@ -426,7 +426,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_when_detached_nongeneric_parameter_list_is_over_indented() =>
+    public Task Fix_joins_over_indented_nongeneric_parameter_opener() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -439,15 +439,14 @@ public class Tests
             """
             class C
             {
-                void M
-                    ()
+                void M()
                 { }
             }
             """
         );
 
     [Test]
-    public Task Fix_when_detached_generic_parameter_list_is_under_indented() =>
+    public Task Fix_joins_under_indented_generic_parameter_opener() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -460,8 +459,7 @@ public class Tests
             """
             class C
             {
-                void M<T>
-                    (T value)
+                void M<T>(T value)
                 { }
             }
             """
@@ -493,7 +491,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_when_constraints_follow_detached_parameters_but_name_is_on_first_line() =>
+    public Task Fix_aligns_constraints_after_joining_parameters_to_first_line_name() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -507,8 +505,7 @@ public class Tests
             """
             class C
             {
-                void M<T>
-                    (T value)
+                void M<T>(T value)
                     where T : class
                 { }
             }
@@ -569,8 +566,7 @@ public class Tests
                     static
                     void
                     M
-                    <T, U>
-                    (T first, U second)
+                    <T, U>(T first, U second)
                         where T : class
                         where U : class
                 { }
@@ -1016,8 +1012,7 @@ public class Tests
                     static
                     void
                     M
-                    <T, U>
-                    (T first, U second)
+                    <T, U>(T first, U second)
                         where T : class
                         where U : class
                 { }
@@ -1056,8 +1051,7 @@ public class Tests
                     static
                     void
                     M
-                    <T, U>
-                    (T a, U b)
+                    <T, U>(T a, U b)
                         where T : class
                         where U : class
                 { }
@@ -1087,8 +1081,7 @@ public class Tests
             {
                 void
                     System.IDisposable.
-                    Dispose
-                    ()
+                    Dispose()
                 { }
             }
             """
@@ -1869,29 +1862,49 @@ public class Tests
         );
 
     [Test]
-    public Task No_diagnostic_for_semicolon_only_methods() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            abstract partial class C
-            {
-                public   abstract
+    public Task Fix_headers_of_semicolon_only_methods() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                abstract partial class C
+                {
+                    ↓public   abstract
 
-            void M ( ) ;
+                void M ( ) ;↑
 
-                partial   void N <T> (T value) ;
+                    partial   void N <T> (T value) ;
 
-                [System.Runtime.InteropServices.DllImport("native")]
-                public   static   extern void P ( ) ;
-            }
+                    [System.Runtime.InteropServices.DllImport("native")]
+                    public   static   extern void P ( ) ;
+                }
 
-            interface I
-            {
-                void   M <T> ( )
+                interface I
+                {
+                    ↓void   M <T> ( )
 
-            where T:class ;
-            }
-            """
-        );
+                where T:class ;↑
+                }
+                """,
+                """
+                abstract partial class C
+                {
+                    public   abstract
+                        void M ( ) ;
+
+                    partial   void N <T> (T value) ;
+
+                    [System.Runtime.InteropServices.DllImport("native")]
+                    public   static   extern void P ( ) ;
+                }
+
+                interface I
+                {
+                    void   M <T> ( )
+                        where T:class ;
+                }
+                """
+            );
 
     [Test]
     public Task No_diagnostic_for_sibling_method_like_kinds() =>
@@ -2187,7 +2200,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_composed_width_preserves_detached_openers_and_reindents_constraints() =>
+    public Task Fix_composed_width_joins_parameter_opener_and_reindents_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(30)
@@ -2210,8 +2223,7 @@ public class Tests
                 {
                     public static void
                         MethodName
-                        <T, U>
-                        (
+                        <T, U>(
                             T first,
                             U second
                         )
@@ -2430,7 +2442,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_preserves_authored_detached_lists_during_width_fallback() =>
+    public Task Fix_preserves_detached_type_parameters_and_joins_parameter_opener_during_width_fallback() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(25)
             .VerifyAsync(
@@ -2448,8 +2460,7 @@ public class Tests
                 {
                     public static void
                         MethodWithAVeryLongName
-                        <T>
-                        (T value)
+                        <T>(T value)
                     { }
                 }
                 """
@@ -2885,8 +2896,7 @@ public class Tests
                     static
                     void
                     M
-                    <T, U>
-                    (T first, U second)
+                    <T, U>(T first, U second)
                         where T : class
                         where U : class
                 { }
@@ -2901,8 +2911,7 @@ public class Tests
             class C : System.IDisposable
             {
                 void
-                    System.IDisposable.Dispose
-                    ()
+                    System.IDisposable.Dispose()
                 { }
             }
             """
@@ -2929,8 +2938,7 @@ public class Tests
             {
                 void
                     System.IDisposable.
-                    Dispose
-                    ()
+                    Dispose()
                 { }
             }
             """
@@ -2962,7 +2970,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_when_nongeneric_parameter_list_has_structural_gaps() =>
+    public Task Fix_joins_nongeneric_parameter_opener_across_structural_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -2978,8 +2986,7 @@ public class Tests
             """
             class C
             {
-                void M
-                    ()
+                void M()
                 { }
             }
             """

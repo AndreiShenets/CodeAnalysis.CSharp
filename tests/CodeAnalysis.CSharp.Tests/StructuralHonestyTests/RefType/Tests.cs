@@ -33,7 +33,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_independent_ref_type_in_semicolon_only_method() =>
+    public Task Fix_semicolon_only_method_header_and_ref_type_compose() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -52,8 +52,7 @@ public class Tests
                 abstract class C
                 {
                     public abstract
-
-                ref
+                        ref
                         readonly
                         int M();
                 }

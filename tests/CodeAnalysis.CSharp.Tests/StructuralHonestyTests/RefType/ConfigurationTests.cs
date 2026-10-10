@@ -326,7 +326,7 @@ public sealed class ConfigurationTests
             "abstract class C\r\n{\n    public abstract ref\r        readonly\n        int M();\n}"
         );
 
-    // Ref types have no internal width fallback; these bodyless hosts exclude parent width movement.
+    // Unsupported delegates isolate ref-type normalization from parent-owned width movement.
     [Test]
     public Task Fix_normalized_indentation_exceeds_limit_without_splitting_inline_keyword_type_boundary() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -334,16 +334,16 @@ public sealed class ConfigurationTests
             .WithMaxLineLength(24)
             .VerifyAsync(
                 """
-                abstract class C
+                class C
                 {
-                    ↓public abstract ref
-                    readonly int M();↑
+                    public delegate ↓ref
+                    readonly int↑ M();
                 }
                 """,
                 """
-                abstract class C
+                class C
                 {
-                    public abstract ref
+                    public delegate ref
                         readonly int M();
                 }
                 """
@@ -355,10 +355,10 @@ public sealed class ConfigurationTests
             .WithMaxLineLength(1)
             .VerifyAsync(
                 """
-                abstract class C
+                class C
                 {
-                    public abstract ref readonly int UnavoidablyLongDeclarationName();
-                    public abstract ref int AlsoUnavoidablyLongDeclarationName();
+                    public delegate ref readonly int UnavoidablyLongDeclarationName();
+                    public delegate ref int AlsoUnavoidablyLongDeclarationName();
                 }
                 """
             );

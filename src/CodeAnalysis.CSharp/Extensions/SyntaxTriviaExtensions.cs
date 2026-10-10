@@ -162,6 +162,70 @@ internal static class SyntaxTriviaExtensions
     extension(SyntaxToken token)
     {
         /// <summary>
+        /// Joins a separated, whitespace-only boundary using the caller's separator.
+        /// Returns both trivia sides without applying them; inline spacing and non-whitespace barriers remain unchanged.
+        /// </summary>
+        /// <example>
+        /// With an empty separator at a method's name/opener boundary:
+        /// <code>
+        /// // Before:
+        /// interface I
+        /// {
+        ///     void M
+        ///         ();
+        /// }
+        /// // After applying both sides (Changed = true):
+        /// interface I
+        /// {
+        ///     void M();
+        /// }
+        /// // Before:
+        /// interface I
+        /// {
+        ///     void N // parameters
+        ///         ();
+        /// }
+        /// // After (unchanged, Changed = false):
+        /// interface I
+        /// {
+        ///     void N // parameters
+        ///         ();
+        /// }
+        /// </code>
+        /// </example>
+        internal (SyntaxTriviaList TrailingTrivia, SyntaxTriviaList LeadingTrivia, bool Changed) JoinBoundaryTrivia(
+            SyntaxNodeOrToken following,
+            SyntaxTriviaList separator,
+            CancellationToken cancellationToken
+        )
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            SyntaxTriviaList trailingTrivia = token.TrailingTrivia;
+            SyntaxTriviaList leadingTrivia = following.GetLeadingTrivia();
+            bool hasLineBreak = false;
+
+            foreach (SyntaxTrivia trivia in trailingTrivia.Concat(leadingTrivia))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+                {
+                    hasLineBreak = true;
+                }
+                else if (!trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+                {
+                    return (trailingTrivia, leadingTrivia, false);
+                }
+            }
+
+            // A join changes only an authored separation; inline spacing belongs to the author.
+            return hasLineBreak
+                ? (separator, default(SyntaxTriviaList), true)
+                : (trailingTrivia, leadingTrivia, false);
+        }
+
+        /// <summary>
         /// Normalizes the boundary before a following child, returning separate results for each owner.
         /// Comments keep their ownership; standalone comment indentation shifts as a unit.
         /// Directives and disabled text retain their contents and original side of the boundary.

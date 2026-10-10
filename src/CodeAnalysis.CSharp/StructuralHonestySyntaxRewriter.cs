@@ -195,11 +195,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// </example>
     public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node)
     {
-        if (node.Body is null && node.ExpressionBody is null)
-        {
-            return base.VisitMethodDeclaration(node);
-        }
-
         MethodDeclarationSyntax normalized = ReformatMethod(node);
         MethodDeclarationSyntax visited = (MethodDeclarationSyntax)base.VisitMethodDeclaration(normalized)!;
 
@@ -510,6 +505,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             {
                 node = ReformatExpression(node, leadingArrowToken: false, newLineRequired: true);
             }
+        }
+        else
+        {
+            node =
+                ApplyMethodResult(
+                    node,
+                    node.ReformatSemicolonBoundary(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(node),
+                        _newLine,
+                        _cancellationToken
+                    )
+                );
         }
 
         return ReformatMethodAttributes(node);

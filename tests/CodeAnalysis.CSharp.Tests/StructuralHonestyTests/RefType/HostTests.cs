@@ -51,7 +51,7 @@ public class HostTests
             );
 
     [Test]
-    public Task Fix_bodyless_methods_without_normalizing_the_exterior() =>
+    public Task Fix_semicolon_only_method_headers_compose_with_ref_type_normalization() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -79,22 +79,18 @@ public class HostTests
                 """
                 abstract class C
                 {
-                  public
-
-                 abstract ref
+                    public
+                        abstract ref
                         int
+                        M()
+                    ;
 
-                 M()
-                  ;
-
-                  public abstract
-
-                 ref
+                    public abstract
+                        ref
                         readonly
                         int
-
-                 N()
-                  ;
+                        N()
+                    ;
                 }
                 """
             );

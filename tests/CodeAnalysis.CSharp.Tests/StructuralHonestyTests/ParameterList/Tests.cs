@@ -66,7 +66,7 @@ public class Tests
             );
 
     [Test]
-    public Task Diagnostic_for_independent_list_below_continued_semicolon_only_method_name() =>
+    public Task Diagnostic_for_list_below_continued_semicolon_only_method_name() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             abstract class C
@@ -80,7 +80,7 @@ public class Tests
         );
 
     [Test]
-    public Task No_diagnostic_for_independent_list_below_continued_semicolon_only_method_name() =>
+    public Task No_diagnostic_for_list_below_continued_semicolon_only_method_name() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             abstract class C
@@ -405,7 +405,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_independent_list_under_continued_semicolon_only_method_uses_parent_context() =>
+    public Task Fix_semicolon_only_method_joins_opener_before_resolving_continued_list_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -413,7 +413,9 @@ public class Tests
                 abstract class C
                 {
                     ↓public abstract
-                        void M(
+                        void M
+
+                (
                         int value
                     );↑
                 }
@@ -423,6 +425,32 @@ public class Tests
                 {
                     public abstract
                         void M(
+                            int value
+                        );
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_semicolon_only_method_preserves_protected_opener_and_normalizes_list_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                abstract class C
+                {
+                    ↓public abstract void M // parameters
+
+                (
+                int value
+                );↑
+                }
+                """,
+                """
+                abstract class C
+                {
+                    public abstract void M // parameters
+                        (
                             int value
                         );
                 }
@@ -452,8 +480,7 @@ public class Tests
                 {
                   public
                     void
-                    M
-                    (
+                    M(
                       int value
                     )
                   { }
@@ -1179,7 +1206,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_lists_under_unsupported_declaration_hosts_preserves_parent_layout() =>
+    public Task Fix_lists_under_supported_and_unsupported_declaration_hosts_preserves_unsupported_parent_layout() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
