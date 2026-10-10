@@ -137,31 +137,28 @@ internal sealed class StructuralHonestyIndentationWalker
     {
         SyntaxNode? parent = part.Parent;
 
-        if (continuation)
-        {
-            return (part.Kind(), parent) switch
-            {
-                (SyntaxKind.RefType or SyntaxKind.ScopedType or SyntaxKind.VariableDeclaration, not null)
-                    => (parent, 0, true),
-                _ => (part, 1, false)
-            };
-        }
-
         if (parent is null)
         {
-            return (default(SyntaxNodeOrToken), 0, false);
+            return continuation
+                ? (part, 1u, false)
+                : (default(SyntaxNodeOrToken), 0u, false);
         }
 
         // Resolve a shared beginning through the parent, never back through its own first token.
-        if (GetFirstToken(part) == GetFirstHeaderToken(parent))
+        if (!continuation && GetFirstToken(part) == GetFirstHeaderToken(parent))
         {
             return (parent, 0, false);
         }
 
-        bool isFirstCodeOnLine = IsFirstCodeOnLine(part);
+        bool isFirstCodeOnLine = !continuation && IsFirstCodeOnLine(part);
 
         return (part.Kind(), parent) switch
         {
+            (SyntaxKind.RefType or SyntaxKind.ScopedType or SyntaxKind.VariableDeclaration, _) when continuation
+                => (parent, 0, true),
+
+            _ when continuation => (part, 1, false),
+
             // Scoped does not stack another continuation onto an already-continued statement header.
             (SyntaxKind.RefType, ScopedTypeSyntax) when isFirstCodeOnLine
                 => (parent, 0, true),
