@@ -147,6 +147,16 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Identifies the node or token whose expected level supplies this part's baseline and the
     /// whole-level offset to add. A default source denotes the root's zero baseline.
     /// </summary>
+    /// <example>
+    /// In this level-2 statement, scoped, ref, readonly, and int all resolve to level 3:
+    /// <code>
+    /// for (
+    ///     scoped
+    ///     ref
+    ///     readonly
+    ///     int alias = ref value; false;) { }
+    /// </code>
+    /// </example>
     private (SyntaxNodeOrToken Source, uint Offset) GetIndentationRelation(SyntaxNodeOrToken part)
     {
         SyntaxNode? parent = part.Parent;
@@ -166,6 +176,10 @@ internal sealed class StructuralHonestyIndentationWalker
 
         return (part.Kind(), parent) switch
         {
+            // Scoped does not stack another continuation onto an already-continued statement header.
+            (SyntaxKind.RefType, ScopedTypeSyntax) when isFirstCodeOnLine
+                => GetRefTypeContinuationRelation((RefTypeSyntax)part.AsNode()!),
+
             (_, RefTypeSyntax refType)
                 => isFirstCodeOnLine
                     ? GetRefTypeContinuationRelation(refType)
@@ -247,6 +261,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <summary>
     /// Relates internal ref-type continuations to their declaration, statement header, or lambda host.
     /// Scoped wrappers and variable-declaration containers add no continuation levels.
+    /// A detached replacement's preserved start cannot exceed its host continuation level.
     /// </summary>
     /// <example>
     /// For the ref type in <c>foreach (ref readonly int item in values)</c>, the source is the foreach
@@ -261,14 +276,14 @@ internal sealed class StructuralHonestyIndentationWalker
         }
 
         // For detached replacements, the cached start may already include the host's continuation.
-        // Add only the remaining structural offset rather than another level for each internal break.
+        // The remaining offset is nonnegative; checked subtraction rejects inconsistent cached context.
         return host switch
         {
             VariableDeclarationSyntax declaration => (declaration.Parent ?? declaration, 1),
             null => (
                 node,
                 _refTypeContinuationCache.TryGetValue(node, out uint continuation)
-                    ? continuation - GetIndentCount(node)
+                    ? checked(continuation - GetIndentCount(node))
                     : 1u
             ),
             _ => (host, 1)

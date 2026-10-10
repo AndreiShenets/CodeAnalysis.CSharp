@@ -308,6 +308,81 @@ public class Tests
     }
 
     [Test]
+    public async Task GetIndentCount_for_separated_scoped_for_continuations_does_not_accumulate()
+    {
+        RefTypeSyntax node =
+            CSharpSyntaxTree.ParseFirst<RefTypeSyntax>(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        int value = 0;
+                        for (
+                            scoped
+                            ref
+                readonly
+                int alias = ref value; false;) { }
+                    }
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.Parent)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(3u);
+        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(3u);
+
+        RefTypeSyntax replacement = node.WithType(node.Type.WithAdditionalAnnotations(new SyntaxAnnotation()));
+        walker.UpdateKey(node, replacement);
+
+        await Assert.That(walker.GetIndentCount(replacement)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(replacement.ReadOnlyKeyword)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(replacement.Type)).IsEqualTo(3u);
+        await Assert.That(walker.GetRefTypeContinuationIndentCount(replacement)).IsEqualTo(3u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_inline_scoped_for_parts_retains_continuation_context()
+    {
+        RefTypeSyntax node =
+            CSharpSyntaxTree.ParseFirst<RefTypeSyntax>(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        int value = 0;
+                        for (
+                            scoped ref readonly int alias = ref value; false;) { }
+                    }
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.Parent)).IsEqualTo(3u);
+        await Assert.That(walker.GetRefTypeContinuationIndentCount(node)).IsEqualTo(3u);
+
+        RefTypeSyntax replacement = node.WithType(node.Type.WithAdditionalAnnotations(new SyntaxAnnotation()));
+        walker.UpdateKey(node, replacement);
+
+        await Assert.That(walker.GetIndentCount(replacement.Type)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(replacement.ReadOnlyKeyword)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(replacement)).IsEqualTo(3u);
+        await Assert.That(walker.GetRefTypeContinuationIndentCount(replacement)).IsEqualTo(3u);
+    }
+
+    [Test]
     public async Task GetIndentCount_for_inline_foreach_type_uses_statement_host()
     {
         RefTypeSyntax node =
