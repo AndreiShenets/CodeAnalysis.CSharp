@@ -280,6 +280,51 @@ public class Tests
     }
 
     [Test]
+    public async Task GetIndentCount_preserves_scoped_and_declaration_current_levels_across_internal_queries()
+    {
+        RefTypeSyntax node =
+            CSharpSyntaxTree.ParseFirst<RefTypeSyntax>(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        int value = 0;
+                        scoped ref
+                readonly
+                int alias = ref value;
+                    }
+                }
+                """
+            );
+
+        ScopedTypeSyntax scopedType = (ScopedTypeSyntax)node.Parent!;
+        VariableDeclarationSyntax declaration = (VariableDeclarationSyntax)scopedType.Parent!;
+        StructuralHonestyIndentationWalker parentFirst = new(CancellationToken.None);
+        StructuralHonestyIndentationWalker childFirst = new(CancellationToken.None);
+
+        await Assert.That(parentFirst.GetIndentCount(declaration.Parent)).IsEqualTo(2u);
+        await Assert.That(parentFirst.GetIndentCount(declaration)).IsEqualTo(2u);
+        await Assert.That(parentFirst.GetIndentCount(scopedType)).IsEqualTo(2u);
+        await Assert.That(parentFirst.GetIndentCount(node)).IsEqualTo(2u);
+        await Assert.That(parentFirst.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(3u);
+        await Assert.That(parentFirst.GetIndentCount(node.Type)).IsEqualTo(3u);
+        await Assert.That(parentFirst.GetIndentCount(node)).IsEqualTo(2u);
+        await Assert.That(parentFirst.GetIndentCount(scopedType)).IsEqualTo(2u);
+        await Assert.That(parentFirst.GetIndentCount(declaration)).IsEqualTo(2u);
+        await Assert.That(parentFirst.GetIndentCount(declaration.Parent)).IsEqualTo(2u);
+
+        await Assert.That(childFirst.GetIndentCount(node.Type)).IsEqualTo(3u);
+        await Assert.That(childFirst.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(3u);
+        await Assert.That(childFirst.GetIndentCount(node)).IsEqualTo(2u);
+        await Assert.That(childFirst.GetIndentCount(scopedType)).IsEqualTo(2u);
+        await Assert.That(childFirst.GetIndentCount(declaration)).IsEqualTo(2u);
+        await Assert.That(childFirst.GetIndentCount(declaration.Parent)).IsEqualTo(2u);
+        await Assert.That(childFirst.GetIndentCount(node.Type)).IsEqualTo(3u);
+        await Assert.That(childFirst.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(3u);
+    }
+
+    [Test]
     public async Task GetIndentCount_for_for_initializer_uses_statement_host()
     {
         RefTypeSyntax node =
@@ -516,6 +561,36 @@ public class Tests
         await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(3u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_already_continued_lambda_uses_its_own_host_continuation()
+    {
+        RefTypeSyntax node =
+            CSharpSyntaxTree.ParseFirst<RefTypeSyntax>(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        var action =
+                            static ref
+                readonly
+                int () => throw new System.Exception();
+                    }
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(node.Parent)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.RefKeyword)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.ReadOnlyKeyword)).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(node.Type)).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(node.Parent)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node)).IsEqualTo(3u);
     }
 
     [Test]
