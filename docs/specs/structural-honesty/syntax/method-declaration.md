@@ -10,7 +10,7 @@ The method handles its own tokens/trivia and places direct children exposed by i
 | --- | --- | --- |
 | Attribute lists | Direct child nodes | Separate the final attribute list from a multiline declaration's header under the attribute-placement rule below; list interiors remain delegated |
 | Modifiers | Direct tokens | Authored continuation placement; inline spacing preserved |
-| Return type | Direct child node | Start placement; internal type syntax, including `ref readonly`, delegated |
+| Return type | Direct child node | Start placement; internal type syntax delegated, including `ref` / `readonly` boundaries governed by [ref type](ref-type.md) |
 | Explicit-interface specifier | Direct child node | Start placement; qualifying name and terminal dot inside it delegated |
 | Method name | Direct identifier token | Authored and width-introduced continuation placement; inline spacing and existing specifier/name separation preserved |
 | Type-parameter list | Direct child node | Start placement; `<`, entries, separators, `>` delegated |
@@ -20,7 +20,7 @@ The method handles its own tokens/trivia and places direct children exposed by i
 | Expression body | Direct `ArrowExpressionClauseSyntax` child | Clause start placement; arrow/expression boundary belongs to [arrow clause](arrow-expression-clause.md) |
 | Expression-body semicolon | Direct token of the method | Boundary comments and authored standalone placement; standalone indentation aligns with the first header token; inline spacing preserved |
 
-Sibling method-like kinds are not enabled by this spec; constructors have their [own contract](constructor-declaration.md). Semicolon-only abstract/interface/partial/extern methods receive no method-owned diagnostic, including no method-owned opener joining. Independently supported [parameter lists](parameter-list.md) in these hosts still follow their own contract.
+Sibling method-like kinds are not enabled by this spec; constructors have their [own contract](constructor-declaration.md). Semicolon-only abstract/interface/partial/extern methods receive no method-owned diagnostic, including no method-owned opener joining. Independently supported [parameter lists](parameter-list.md) and [ref types](ref-type.md) in these hosts still follow their own contracts.
 
 ## Terms And Shared Rules
 
@@ -134,7 +134,7 @@ Directives retain their text, order, and meaning. They do not automatically prot
 ## Delegated And Excluded Behavior
 
 - Parameter-list interiors and width-driven chopping follow their [owning contract](parameter-list.md). Type-parameter chopping and other list-interior formatting remain delegated.
-- Return-type, explicit-interface-name, and constraint-clause interiors. Method formatting changes only their owned exterior boundaries.
+- Return-type, explicit-interface-name, and constraint-clause interiors. Method formatting changes only their owned exterior boundaries; [ref-type](ref-type.md) internal normalization follows its own contract.
 - Block internals; their contract is [block.md](block.md).
 - Invocation, argument, lambda, and other expression interiors. No subtree-wide indentation shift.
 - Other method-like kinds or arrow-clause hosts; semicolon-only methods.
@@ -153,9 +153,10 @@ Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to eve
 - Constraint sections with one, two, and three clauses; one/two inline clauses accepted when no expansion condition applies; three clauses expanded even within the width limit. Count clauses separately from constraints inside a clause.
 - Whole-section expansion after multiline preceding header content, an authored break before the first clause, or a break between clauses; mixed inline/newlined clauses normalize to one clause per line below the header.
 - Constraint-section width expansion as a unit, including when moving only the last clause would suffice for width; body movement that satisfies width without expanding an otherwise accepted inline section. Cover block and expression bodies, clause-interior preservation, comments/directives, and stable output.
-- Simple/generic/tuple/ref/ref-readonly return types and explicit-interface implementations: move only direct starts and preserve internal bytes.
+- Simple/generic/tuple/ref/ref-readonly return types and explicit-interface implementations: method-only operations move direct starts and preserve internal bytes.
 - Explicit-interface specifier/name separation preserved across authored breaks, blank lines, and whitespace-only lines; initially same-line qualified-name continuation as a unit for width; stable unavoidable overlength; comment/directive barriers preserved.
-- Composed method/list formatting reacts to multiline parameter lists and return types while preserving delegated return-type and parameter interiors. Parameter-list boundaries follow their owning contract. Comments/literals do not authorize a bulk shift of parameter interiors.
+- Composed method/list/type formatting reacts to multiline parameter lists and return types. Method operations preserve child interiors; independently supported child boundaries follow their owning contracts. Comments/literals do not authorize a bulk shift of child interiors.
+- Keep method-only ref-type interior-preservation coverage separate from composed [ref-type normalization](ref-type.md). Cover internal continuation indentation before and after whole-return-type movement and one-fix reconciliation of method placement after ref-type comment corrections.
 - Attribute/header separation for authored and formatting-introduced multiline declarations, including header-only and body-only breaks, block and expression bodies, and declarations with modifiers. Cover aligned header starts, preserved attribute-list interiors/order/grouping, already-separated attributes, and single-line declarations requiring no separation.
 - Attribute and XML-doc interiors, multiline comments inside attributes, leading/trailing exterior trivia, adjacent members, and trailing terminator comments excluded from multiline triggers but included in relevant full-line width. Leading block comments sharing their final line with the first header token require a header-start break, for both block and expression bodies.
 - Compact empty, multiline empty, comment-only, and non-empty body attachment, separately from block-internal requirements.
@@ -163,7 +164,7 @@ Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to eve
 - Required leading arrow after an expanded constraint section, correcting authored trailing arrows; cover authored, count-triggered, preceding-multiline-header, and width-triggered section expansion. Inline sections retain both placements. Keep first-header-token body indentation and existing comment/directive barriers.
 - Right-to-left fallback at each stopping point: body, constraint section, parameters, name, then return type. Cover chopping that avoids name movement and chopping followed by name/return-type movement when still necessary; parameter and closing-parenthesis indentation follows the resulting opener's expected structural level, including newly attached and protected detached lists. Stop as soon as affected lines fit and the expanded parts have their canonical shape; empty lists retain their authored shape; unavoidable width yields no repeated fix. Width includes preserved inline whitespace.
 - Apply the global width/configuration matrix, including full-line suffixes and normalized indentation.
-- Semicolon-only declarations and sibling kinds receive no method-owned changes; independently supported parameter-list boundaries are covered separately. Syntax must compile, even when formatting is irregular.
+- Semicolon-only declarations and sibling kinds receive no method-owned changes; independently supported parameter-list and ref-type boundaries are covered separately. Syntax must compile, even when formatting is irregular.
 
 ## Examples
 
