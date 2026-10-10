@@ -13,6 +13,7 @@ internal static class StructuralHonesty
         [
             // Do not remove, required for future
             SyntaxKind.MethodDeclaration,
+            SyntaxKind.LocalFunctionStatement,
             SyntaxKind.ParameterList,
             SyntaxKind.Block,
             // TODO: Specify RefType formatting in a future slice with its own VisitRefType path.

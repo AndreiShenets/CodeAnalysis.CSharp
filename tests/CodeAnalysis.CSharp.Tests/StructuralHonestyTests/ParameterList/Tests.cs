@@ -54,7 +54,8 @@ public class Tests
                 {
                     void M()
                     {
-                        [System.Obsolete] void Local(
+                        [System.Obsolete]
+                        void Local(
                             int value
                         ) {
                             System.Console.WriteLine(value);

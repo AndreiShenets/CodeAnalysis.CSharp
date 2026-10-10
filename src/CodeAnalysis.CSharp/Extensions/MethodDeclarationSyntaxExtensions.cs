@@ -30,6 +30,50 @@ internal static class MethodDeclarationSyntaxExtensions
                 : node.ReturnType.GetFirstToken();
 
         /// <summary>
+        /// Separates the header from its final attribute list when the declaration itself is multiline.
+        /// Preserves attribute interiors/grouping and all other header and body boundaries.
+        /// </summary>
+        /// <example>
+        /// Four-space indentation and indentCount = 1, applying only the attribute/header boundary:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     [System.Obsolete] void M()
+        ///     { }
+        /// }
+        /// // After:
+        /// class C
+        /// {
+        ///     [System.Obsolete]
+        ///     void M()
+        ///     { }
+        /// }
+        /// </code>
+        /// </example>
+        internal (MethodDeclarationSyntax Node, bool Changed) ReformatAttributePlacement(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.AttributeLists.Count == 0
+                || !node.HasMultilineHeaderOrBody(cancellationToken)
+                || !node.AttributeLists.Last().GetLastToken().Span.ConnectsOnTheSameLineWith(
+                    node.GetFirstHeaderToken().Span, node.SyntaxTree, cancellationToken
+                )
+                ? (node, false)
+                : ReformatHeaderBoundaries(
+                    node,
+                    [node.AttributeLists.Last(), node.GetFirstHeaderToken()],
+                    options,
+                    indentCount,
+                    newLineRequired: true,
+                    newLine,
+                    cancellationToken
+                );
+
+        /// <summary>
         /// Checks whether the actual source span from the first header token through the method terminator crosses lines.
         /// Excludes attributes and trivia after the terminator; does not predict future child expansion.
         /// </summary>

@@ -387,7 +387,8 @@ public class Tests
                         {
                             System.Console.WriteLine(2);
                         }
-                        [System.Obsolete] void Local() {
+                        [System.Obsolete]
+                        void Local() {
                             System.Console.WriteLine(3);
                         }
                         if (false)

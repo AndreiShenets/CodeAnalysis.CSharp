@@ -8,7 +8,7 @@ The method handles its own tokens/trivia and places direct children exposed by i
 
 | Component | Relationship | Method-owned placement / delegated interior |
 | --- | --- | --- |
-| Attribute lists | Direct child nodes | Excluded; contents and exterior placement unchanged |
+| Attribute lists | Direct child nodes | Separate the final attribute list from a multiline declaration's header under the attribute-placement rule below; list interiors remain delegated |
 | Modifiers | Direct tokens | Authored continuation placement; inline spacing preserved |
 | Return type | Direct child node | Start placement; internal type syntax, including `ref readonly`, delegated |
 | Explicit-interface specifier | Direct child node | Start placement; qualifying name and terminal dot inside it delegated |
@@ -39,6 +39,14 @@ The declaration's structural context supplies the first header token's indentati
 - Comments take their attached component's indentation and add no levels. Apply [standalone comment indentation](../foundation.md#standalone-comment-indentation) at method-owned boundaries; code-attached trailing comments retain exact interiors.
 
 ## Accepted Layouts And Canonical Boundaries
+
+### Attribute placement
+
+When the declaration spans multiple physical lines from its first header token through its terminating `}` or `;`, place the first header token on a line below the final declaration attribute list. The header starts at the declaration's structural indentation baseline, aligned with its attributes, without adding a continuation level. This rule also applies to [local functions](local-function-statement.md).
+
+Attribute contents and trivia before the first header token do not themselves make the declaration multiline. Preserve attribute order, list interiors, and placement between attribute lists; this rule owns only the final attribute-list / header boundary. Preserve comments and directives under the shared trivia rules. A declaration that remains single-line does not require attribute separation under this rule; never join an authored separation.
+
+Re-evaluate this requirement when owned or delegated formatting makes the declaration multiline. Apply required separation and resolve the header baseline before the next width decision. Moving the header start does not shift child interiors.
 
 ### Header
 
@@ -107,7 +115,7 @@ For multiline detection, observe the method from the first header token through 
 
 | Region / boundary | Rule |
 | --- | --- |
-| Attributes, documentation, standalone comments before the first header token | Excluded from multiline-comment/body triggers; preserve attribute placement, documentation, and exterior gaps |
+| Attributes, documentation, standalone comments before the first header token | Excluded from multiline-comment/body triggers; apply attribute/header separation, preserving attribute interiors, documentation, and exterior gaps |
 | Leading comment before the first header token | Apply the [shared leading-comment placement rule](../attachment-and-delimiters.md#comment-ownership) at the header start; this boundary correction does not independently relocate the body |
 | Exterior gaps before/after the declaration and before the next member | Preserve; containing construct owns them |
 | Inside header child syntax | Observe physical multiline shape; do not rewrite interiors |
@@ -148,7 +156,8 @@ Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to eve
 - Simple/generic/tuple/ref/ref-readonly return types and explicit-interface implementations: move only direct starts and preserve internal bytes.
 - Explicit-interface specifier/name separation preserved across authored breaks, blank lines, and whitespace-only lines; initially same-line qualified-name continuation as a unit for width; stable unavoidable overlength; comment/directive barriers preserved.
 - Composed method/list formatting reacts to multiline parameter lists and return types while preserving delegated return-type and parameter interiors. Parameter-list boundaries follow their owning contract. Comments/literals do not authorize a bulk shift of parameter interiors.
-- Attribute and XML-doc exclusion, multiline comments inside attributes, leading/trailing exterior trivia, adjacent members, and trailing terminator comments excluded from multiline triggers but included in relevant full-line width. Leading block comments sharing their final line with the first header token require a header-start break, for both block and expression bodies.
+- Attribute/header separation for authored and formatting-introduced multiline declarations, including header-only and body-only breaks, block and expression bodies, and declarations with modifiers. Cover aligned header starts, preserved attribute-list interiors/order/grouping, already-separated attributes, and single-line declarations requiring no separation.
+- Attribute and XML-doc interiors, multiline comments inside attributes, leading/trailing exterior trivia, adjacent members, and trailing terminator comments excluded from multiline triggers but included in relevant full-line width. Leading block comments sharing their final line with the first header token require a header-start break, for both block and expression bodies.
 - Compact empty, multiline empty, comment-only, and non-empty body attachment, separately from block-internal requirements.
 - Inline semicolon spacing preserved; standalone semicolons retain a code-line boundary and align with the first header token, with and without modifiers, comments/directives, wrapped headers, and leading arrows with separated expressions. Cover configured tabs and custom-space indentation, including standalone boundary-comment alignment.
 - Required leading arrow after an expanded constraint section, correcting authored trailing arrows; cover authored, count-triggered, preceding-multiline-header, and width-triggered section expansion. Inline sections retain both placements. Keep first-header-token body indentation and existing comment/directive barriers.
@@ -157,6 +166,33 @@ Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to eve
 - Semicolon-only declarations and sibling kinds receive no method-owned changes; independently supported parameter-list boundaries are covered separately. Syntax must compile, even when formatting is irregular.
 
 ## Examples
+
+### Attributes above a multiline declaration
+
+Before:
+
+```csharp
+class C
+{
+    [System.Obsolete] void M()
+    {
+        System.Console.WriteLine(1);
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    [System.Obsolete]
+    void M()
+    {
+        System.Console.WriteLine(1);
+    }
+}
+```
 
 ### Trailing comment does not make a compact method multiline
 

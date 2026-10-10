@@ -38,6 +38,7 @@ Specify agreed behavior per Roslyn syntax kind. Each contract identifies its hos
 | Syntax kind | Spec |
 | --- | --- |
 | `MethodDeclaration` | [syntax/method-declaration.md](syntax/method-declaration.md) |
+| `LocalFunctionStatement` attribute/header separation | [syntax/local-function-statement.md](syntax/local-function-statement.md) |
 | `ConstructorDeclaration` | [syntax/constructor-declaration.md](syntax/constructor-declaration.md) |
 | `BaseConstructorInitializer`, `ThisConstructorInitializer` | [syntax/constructor-initializer.md](syntax/constructor-initializer.md) |
 | `ParameterList` across all hosts | [syntax/parameter-list.md](syntax/parameter-list.md) |

@@ -3231,7 +3231,8 @@ public class Tests
                 """
                 class C
                 {
-                    [System.Obsolete] void M()
+                    [System.Obsolete]
+                    void M()
                     { }
                 }
                 """
