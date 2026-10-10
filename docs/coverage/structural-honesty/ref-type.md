@@ -1,6 +1,6 @@
 # Ref-Type Coverage Audit
 
-Implementation ticket: [#43](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/43). Binding behavior: [ref type](../../specs/structural-honesty/syntax/ref-type.md) and the [global matrix](../../specs/structural-honesty/test-contract.md#boundary-coverage).
+Binding behavior: [ref type](../../specs/structural-honesty/syntax/ref-type.md) and the [global matrix](../../specs/structural-honesty/test-contract.md#boundary-coverage).
 
 Paths below are relative to `tests/CodeAnalysis.CSharp.Tests/`. Bare filenames share the preceding file's directory in that cell.
 
