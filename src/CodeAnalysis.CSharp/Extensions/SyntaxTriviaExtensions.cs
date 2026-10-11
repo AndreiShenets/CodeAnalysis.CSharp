@@ -367,6 +367,48 @@ internal static class SyntaxTriviaExtensions
     extension(SyntaxToken token)
     {
         /// <summary>
+        /// Joins a separated whitespace-only boundary with the caller-selected separator.
+        /// The caller owns eligibility and both edges; inline spacing and protective trivia stay exact.
+        /// </summary>
+        /// <remarks>Both adjacent parts must belong to the same syntax snapshot.</remarks>
+        /// <example>With a one-space separator and an eligible leading arrow:
+        /// <code>
+        /// // Before:
+        /// int M()
+        ///     =&gt;
+        ///
+        ///         0;
+        /// // After applying both results (Changed = true):
+        /// int M()
+        ///     =&gt; 0;
+        /// // Before:
+        /// int M()
+        ///     =&gt; // explanation
+        ///         0;
+        /// // After (unchanged, Changed = false):
+        /// int M()
+        ///     =&gt; // explanation
+        ///         0;
+        /// </code></example>
+        internal (SyntaxTriviaList Trailing, SyntaxTriviaList Leading, bool Changed) JoinWhitespaceOnlyBoundary(
+            SyntaxNodeOrToken following,
+            SyntaxTriviaList separator,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxToken first = following.IsNode ? following.AsNode()!.GetFirstToken() : following.AsToken();
+            if (token.Span.ConnectsOnTheSameLineWith(first.Span, token.SyntaxTree!, cancellationToken)
+                || !token.TrailingTrivia.Concat(first.LeadingTrivia)
+                    .All(static trivia => trivia.Kind() is SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia)
+            )
+            {
+                return (token.TrailingTrivia, first.LeadingTrivia, false);
+            }
+
+            return (separator, default, true);
+        }
+
+        /// <summary>
         /// Normalizes the boundary before a following child, returning separate results for each owner.
         /// Comments keep their ownership; standalone comment indentation shifts as a unit.
         /// Directives and disabled text retain their contents and original side of the boundary.

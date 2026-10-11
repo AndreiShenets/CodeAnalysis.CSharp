@@ -135,7 +135,7 @@ internal static class MethodDeclarationSyntaxExtensions
         /// </summary>
         /// <remarks>
         /// Ordinary continuations use <paramref name="indentCount"/> plus one. Constraint expansion follows
-        /// authored breaks, preceding header shape, clause count, or <paramref name="expandForWidth"/>.
+        /// authored breaks, preceding header or clause shape, clause count, or <paramref name="expandForWidth"/>.
         /// </remarks>
         /// <example>
         /// Four-space indentation and <c>indentCount = 1</c>:
@@ -218,19 +218,13 @@ internal static class MethodDeclarationSyntaxExtensions
             bool continuedName =
                 !node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(name.Span, node.SyntaxTree, cancellationToken);
 
-            bool expandConstraints =
-                expandForWidth
-                || node.ConstraintClauses.Count > 2
-                || TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.ParameterList.Span.End)
-                    .IsMultiline(node.SyntaxTree, cancellationToken)
-                || node.HasExpandedConstraintSection(cancellationToken);
-
-            components = [node.ParameterList, .. node.ConstraintClauses];
-
             (newNode, bool constraintsChanged) =
-                node.ReformatBoundaries(
-                    components,
-                    BoundaryLayout.Structural(indentCount: indentCount + (continuedName ? 2u : 1u), breakRequired: expandConstraints),
+                node.ReformatConstraintSection(
+                    node.ConstraintClauses,
+                    node.GetFirstHeaderToken(),
+                    node.ParameterList,
+                    indentCount + (continuedName ? 2u : 1u),
+                    expandForWidth,
                     options,
                     newLine,
                     cancellationToken

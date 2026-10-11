@@ -881,7 +881,6 @@ public class Tests
             """
         );
 
-    // ToDo: type parameter rules
     [Test]
     public Task Fix_preserves_multiline_constraint_interior_when_expanding_authored_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
@@ -899,7 +898,8 @@ public class Tests
             class C
             {
                 void M<T, U>()
-                    where T : System.Collections.Generic.IEnumerable<
+                    where T
+                        : System.Collections.Generic.IEnumerable<
 
              U>
                     where U : class
@@ -1491,7 +1491,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_preserves_constraint_interiors_and_aligns_siblings() =>
+    public Task Fix_normalizes_clause_boundaries_and_preserves_constraint_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -1511,10 +1511,9 @@ public class Tests
             {
                 void
                     M<T, U>()
-                        where T:
-              class,
-
-            new()
+                        where T
+                            : class,
+                            new()
                         where U : System.Collections.Generic.IEnumerable< T >
                 { }
             }

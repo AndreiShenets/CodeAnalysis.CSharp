@@ -21,6 +21,8 @@ Kind-owned formatting applies in every valid host by default, using the same sha
 
 Host-specific placement, joining, width sequences, and contextual observation still require the owning contracts' authorization. Applying a child's rules in another host does not introduce unrelated parent transformations.
 
+The [all-host constraint-section contract](constraint-sections.md) authorizes parent-owned clause-start placement independently of broader host formatting. Clause interiors remain child-owned; other host boundaries require their own contracts.
+
 ### Rewrite ownership and contextual observation
 
 - Each syntax-kind formatter handles its node's own tokens/trivia and the boundaries of direct children exposed by its syntax properties. Syntax-list entries are direct children; a list wrapper is not an intervening node. Child interiors belong to their own syntax-kind formatters.
@@ -80,7 +82,7 @@ Apply the [attached-block rules](attachment-and-delimiters.md#attached-block-rul
 
 - Resolve code indentation baselines from structural and attachment relationships as whole indentation levels, then render those levels using `indent_style` and `indent_size`. Parent formatting establishes the expected indentation before child formatting applies its relative offsets. Correct indentation at each construct's owned boundaries; children use the resolved parent level rather than measuring authored whitespace.
 - Ordinary continuation parts at the same structural level use one shared continuation indentation. Successive line breaks do not accumulate indentation.
-- Extra indentation comes from nested structure or an explicit section rule. Declaration and child contracts define their baselines, including [method constraints and bodies](syntax/method-declaration.md#header-extent-and-indentation) and [constructor bodies](syntax/constructor-declaration.md#terms-and-shared-rules).
+- Extra indentation comes from nested structure or an explicit section rule. Declaration and child contracts define their baselines, including [all-host constraint sections](constraint-sections.md#placement), [method bodies](syntax/method-declaration.md#header-extent-and-indentation), and [constructor bodies](syntax/constructor-declaration.md#terms-and-shared-rules).
 - Preserve authored code-line boundaries, even when the code would fit inline, except at opted-in [joining boundaries](#whitespace-only-boundary-joining). Remove intervening blank or whitespace-only lines within headers and at structural body boundaries, but retain a break between previously separated code parts at other boundaries. The owning kind must enumerate its boundaries.
 - Preserve the exact number of authored blank lines between statements. Spacing between declarations belongs to their containing construct, not to either declaration.
 - These are general defaults, applied only at boundaries owned by a supported kind. They do not authorize normalization inside unsupported/delegated children.

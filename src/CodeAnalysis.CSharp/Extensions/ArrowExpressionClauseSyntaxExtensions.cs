@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -52,22 +51,14 @@ internal static class ArrowExpressionClauseSyntaxExtensions
         /// </example>
         private (ArrowExpressionClauseSyntax Node, bool Changed) JoinExpression(CancellationToken cancellationToken)
         {
-            if (!clause.Expression.IsLeading(cancellationToken)
-                || !clause.ArrowToken.TrailingTrivia.Concat(clause.Expression.GetLeadingTrivia())
-                    .All(static trivia => trivia.Kind() is SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia))
-            {
-                return (clause, false);
-            }
+            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool changed) =
+                clause.ArrowToken.JoinWhitespaceOnlyBoundary(
+                    clause.Expression, SyntaxFactory.TriviaList(SyntaxFactory.Space), cancellationToken
+                );
 
-            // Only a newly joined boundary gets one space. Comments/directives block joining,
-            // and an already-inline boundary retains its authored horizontal whitespace.
-            return (
-                clause.Update(
-                    clause.ArrowToken.WithTrailingTrivia(SyntaxFactory.Space),
-                    clause.Expression.WithoutLeadingTrivia()
-                ),
-                true
-            );
+            return changed
+                ? (clause.Update(clause.ArrowToken.WithTrailingTrivia(trailing), clause.Expression.WithLeadingTrivia(leading)), true)
+                : (clause, false);
         }
 
         /// <summary>

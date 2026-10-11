@@ -123,6 +123,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Argument-list closers return to that baseline and standalone commas use one additional level.
     /// Type-parameter entries and commas use one level beyond the list start even when inline;
     /// the closing angle bracket returns to the list baseline without observing entry interiors.
+    /// Clause direct continuations use one flat level beyond where; inline clauses inherit the
+    /// preceding direct header component's start, not a closing line inside that component.
     /// </summary>
     /// <example>
     /// In this level-2 statement, scoped, ref, readonly, and int all resolve to level 3:
@@ -155,6 +157,22 @@ internal sealed class StructuralHonestyIndentationWalker
     /// int>(
     /// 1
     /// );
+    /// }
+    /// ]]></code>
+    /// </example>
+    /// <example>
+    /// Here the clause starts at level 3 because the declaration name continues at level 2;
+    /// its separated name, colon, constraints, and comma all use level 4 without accumulating breaks:
+    /// <code><![CDATA[
+    /// class C
+    /// {
+    ///     void
+    ///         M<T>()
+    ///             where
+    ///                 T
+    ///                 : class
+    ///                 ,
+    ///                 new() { }
     /// }
     /// ]]></code>
     /// </example>
@@ -234,6 +252,8 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.TypeParameter or SyntaxKind.CommaToken, TypeParameterListSyntax)
                 => (parent, 1, false),
 
+            (_, TypeParameterConstraintClauseSyntax) => (parent, 1, false),
+
             (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, BlockSyntax) => (parent, 0, false),
 
             (SyntaxKind.SemicolonToken, MethodDeclarationSyntax or ConstructorDeclarationSyntax) => (parent, 0, false),
@@ -251,7 +271,7 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.TypeParameterConstraintClause, _)
                 => isFirstCodeOnLine
                     ? (GetDeclarationNameComponent(parent), 1u, false)
-                    : (parent, 0u, false),
+                    : (GetPrecedingDirectComponent(parent, part), 0u, false),
 
             (
                 not SyntaxKind.ArrowExpressionClause,
