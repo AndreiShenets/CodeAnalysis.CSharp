@@ -51,6 +51,8 @@ Each applicable class needs accepted/no-diagnostic and/or diagnostic-plus-fix ca
 
 Owned indentation and line placement require fixes. Cover retained code-line separation at whitespace-only boundaries as well as comment/directive barriers. Removing structural blank lines must retain the final break except at explicitly permitted joining boundaries. Test these joins before multiline and width calculations, including removed triggers, recalculated child baselines, newly introduced leading parts, and protection by every non-whitespace trivia category. Test explicit part-movement exceptions in their owning syntax kind, including both qualifying cases and preservation when a precondition is absent. Preserved blank-line counts between statements and between declarations must not be mistaken for gaps to trim. Include representative interactions between configuration behavior and syntax-specific formatting.
 
+At [guarded joining boundaries](attachment-and-delimiters.md#guarded-boundaries), cover following code initially sharing a multiline comment's final line, mixed same-line comment sequences, separation below those comments at the code's normal structural baseline, and already-inline single-line block comments that require no new separation.
+
 ## Compilation Safety
 
 Formatting valid source must produce source that compiles under the same language version, references, and compilation options.

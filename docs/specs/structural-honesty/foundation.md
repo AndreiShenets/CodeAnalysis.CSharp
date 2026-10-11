@@ -91,6 +91,7 @@ Each owning syntax contract explicitly selects the boundaries that join. At a se
 | --- | --- | --- |
 | Leading `=>` / expression | One space | [Arrow clause](syntax/arrow-expression-clause.md#canonical-shape) in methods and constructors |
 | Leading initializer `:` / `base` or `this` | One space | [Constructor declaration and initializer](syntax/constructor-declaration.md) |
+| Leading constraint-clause `:` / first constraint | One space | [Type-parameter constraint clause](syntax/type-parameter-constraint-clause.md#canonical-boundaries) |
 | Method name, or its type-parameter child, / parameter `(` | No space | [Method declaration](syntax/method-declaration.md#header) |
 | Constructor name / parameter `(` | No space | [Constructor declaration](syntax/constructor-declaration.md) |
 | Initializer `base` or `this` / argument `(` | No space | [Constructor declaration and initializer](syntax/constructor-declaration.md) |

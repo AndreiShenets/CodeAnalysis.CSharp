@@ -16,13 +16,14 @@ Delimited regions `(...)`, `[...]`, `{...}`, and `<...>` remain attached to thei
 
 Leading parts stay attached to the construct they introduce and do not become independent bodies.
 
-Preserve authored operand separation except at explicitly selected [whitespace-only joining boundaries](foundation.md#whitespace-only-boundary-joining). The owning contract defines indentation behind a barrier: [leading-arrow expressions](syntax/arrow-expression-clause.md#accepted-layouts-and-triggers) add a level below the arrow; [initializer keywords](syntax/constructor-initializer.md#canonical-shape-and-context) retain the initializer continuation level.
+Preserve authored operand separation except at explicitly selected [whitespace-only joining boundaries](foundation.md#whitespace-only-boundary-joining). Apply the shared [guarded-boundary rules](#guarded-boundaries) when protective trivia prevents joining.
 
 Examples:
 
 - `=` when it leads a declaration or assignment value on the next line
 - `=>` when it leads an expression body on the next line
 - `:` when it leads a constructor initializer on the next line
+- `:` when it leads the constraints of a multiline [type-parameter constraint clause](syntax/type-parameter-constraint-clause.md)
 - `await`
 - `return`
 - `yield return`
@@ -56,6 +57,14 @@ The following remain attached forms rather than detached bodies:
 - identifier on one line and `(` on the next line where the owning contract preserves that separation, including protective trivia in method and constructor headers
 - identifier plus `<...>` fallback plus `(...)`
 - chained attached sequences such as `GetClients(...)[...]`
+
+## Guarded Boundaries
+
+At every owned boundary eligible for [whitespace-only joining](foundation.md#whitespace-only-boundary-joining), protective trivia prevents joining and preserves code-line separation. Preserve code/comment order and attachment; apply the [comment-ownership rules](#comment-ownership) and shared [directive preservation](foundation.md#comments-and-directives).
+
+If a multiline comment at a guarded joining boundary shares its final line with following code, place that code below the intervening comment sequence. Preserve the comments' attachment, order, and same-line grouping. A single-line block comment does not by itself require separating already-inline code.
+
+Guarding trivia introduces no indentation level. Separated following code uses the structural indentation required by its owning syntax contract: [leading-arrow expressions](syntax/arrow-expression-clause.md#accepted-layouts-and-triggers) add a level below the arrow; [initializer keywords](syntax/constructor-initializer.md#canonical-shape-and-context) retain the initializer continuation level. A joining barrier does not change those syntax-specific baselines.
 
 ## Comment Ownership
 

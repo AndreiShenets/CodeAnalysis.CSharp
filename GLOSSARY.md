@@ -89,8 +89,11 @@ The part of a member declaration from its first non-attribute component (a modif
 _Avoid_: Signature (when the body boundary matters), method head
 
 **Constraint section**:
-The group of type-parameter constraint clauses in a declaration header, treated as one layout unit. Each `where T : ...` clause is one entry in the section.
+The group of type-parameter constraint clauses in a declaration header, treated as one layout unit. Each constraint clause is one entry in the section.
 _Avoid_: Parameter list (when referring to `where` clauses)
+
+**Constraint clause**:
+One `where T : ...` layout unit within a constraint section, containing the individual constraints on one type parameter. A clause and an individual constraint are different levels of grouping.
 
 **Member body**:
 The block body `{ ... }` or expression body `=> expression;` attached to a declaration header. Its beginning is decided by the header's shape, not by the body's contents alone.
