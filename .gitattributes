@@ -4,3 +4,5 @@
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/MethodDeclaration/SemicolonOnly/Tests.cs whitespace=-blank-at-eol,-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/RefType/ConfigurationTests.cs whitespace=-blank-at-eol,-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/RefType/TriviaTests.cs whitespace=-blank-at-eol,-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/TypeParameterList/ConfigurationTests.cs whitespace=-blank-at-eol,-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/TypeParameterList/TriviaTests.cs whitespace=-blank-at-eol,-space-before-tab

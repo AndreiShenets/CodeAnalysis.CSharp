@@ -171,8 +171,10 @@ public class Tests
                 """
                 class C
                 {
-                    void M<T,
-                U>(
+                    void M<
+                        T,
+                        U
+                    >(
                         int value
                     )
                     { }
@@ -205,8 +207,10 @@ public class Tests
                     void M()
                     {
                         void Local
-                            <T,
-                U>(
+                            <
+                                T,
+                                U
+                            >(
                                 int value
                             ) { }
                         Local<int, int>(0);
@@ -1143,11 +1147,26 @@ public class Tests
             );
 
     [Test]
-    public Task No_diagnostic_for_delegated_other_list_kinds() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
+    public Task Fix_type_parameter_list_preserves_delegated_other_list_kinds() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            delegate void D<T,
-            U>(int value);
+            delegate void D↓<T,
+            U>↑(int value);
+            class C
+            {
+                int this[int first,
+            int second] => 0;
+                int[] values = new[] { 1,
+            2 };
+                int result = System.Math.Max(1,
+            2);
+            }
+            """,
+            """
+            delegate void D<
+                T,
+                U
+            >(int value);
             class C
             {
                 int this[int first,

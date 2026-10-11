@@ -404,6 +404,48 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
+    /// Normalizes list-owned boundaries after parent placement, preserving entry interiors.
+    /// Method traversal completes its earlier width steps before visiting this child.
+    /// </summary>
+    /// <example>
+    /// With default options and parent placement already established:
+    /// <code><![CDATA[
+    /// // Before:
+    /// class C<T,
+    /// U>
+    /// { }
+    /// // After:
+    /// class C<
+    ///     T,
+    ///     U
+    /// >
+    /// { }
+    /// ]]></code>
+    /// </example>
+    public override SyntaxNode? VisitTypeParameterList(TypeParameterListSyntax node)
+    {
+        uint indentCount = _indentationWalker.GetIndentCount(node);
+        (TypeParameterListSyntax normalized, bool changed) =
+            node.Reformat(_formattingOptions, indentCount, false, _newLine, _cancellationToken);
+
+        ChangesApplied |= changed;
+        if (normalized.LessThanToken.Span.ConnectsOnTheSameLineWith(
+                normalized.GreaterThanToken.Span, normalized.SyntaxTree, _cancellationToken
+            )
+            && normalized.LessThanToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+        )
+        {
+            (normalized, changed) =
+                normalized.Reformat(_formattingOptions, indentCount, true, _newLine, _cancellationToken);
+
+            ChangesApplied |= changed;
+        }
+
+        _indentationWalker.UpdateKey(node, normalized);
+        return base.VisitTypeParameterList(normalized);
+    }
+
+    /// <summary>
     /// Normalizes list-owned boundaries in the established opener context. Method/constructor width uses that
     /// declaration's current full lines, including its prefixes and suffixes but excluding neighboring declarations.
     /// Other hosts retain independent full-line measurement; no host placement is previewed here.
@@ -647,7 +689,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
 
     /// <summary>
-    /// Establishes method-owned placement, normalizes the parameter and ref-type children, then reconciles
+    /// Establishes method-owned placement, normalizes both lists and the ref-type child, then reconciles
     /// method structure before right-to-left width processing. Width sees actual child edits, not previews.
     /// </summary>
     /// <example>
@@ -691,6 +733,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         }
 
         node = ReformatMethodStructure(node);
+        node = ReformatMethodTypeParameters(node, expandForWidth: false);
         node = ReformatMethodParameters(node, expandForWidth: false);
         node = ReformatMethodRefType(node);
         node = ReformatMethodStructure(node);
@@ -893,6 +936,32 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return ReformatMethodAttributes(node);
     }
 
+    /// <summary>
+    /// Applies remaining width steps after body placement: constraints, parameters, name, return type,
+    /// then type parameters. Each step observes the current layout and retains earlier breaks.
+    /// Child operations own list interiors; method structure and changed baselines settle between steps.
+    /// </summary>
+    /// <example>
+    /// With max_line_length = 40 and body placement already established:
+    /// <code><![CDATA[
+    /// // Before:
+    /// class C
+    /// {
+    ///     void M<TFirstParameterName, TSecondParameterName>()
+    ///     { }
+    /// }
+    /// // After:
+    /// class C
+    /// {
+    ///     void
+    ///         M<
+    ///             TFirstParameterName,
+    ///             TSecondParameterName
+    ///         >()
+    ///     { }
+    /// }
+    /// ]]></code>
+    /// </example>
     private MethodDeclarationSyntax ReformatMethodWidth(MethodDeclarationSyntax node)
     {
         // Only measure lines a remaining boundary can affect. An overlong delegated interior
@@ -933,6 +1002,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     )
                 );
             node = ReformatMethodStructure(node);
+            node = ReformatMethodTypeParameters(node, expandForWidth: false);
             node = ReformatMethodParameters(node, expandForWidth: false);
         }
 
@@ -949,10 +1019,67 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     )
                 );
             node = ReformatMethodStructure(node);
+            node = ReformatMethodTypeParameters(node, expandForWidth: false);
+            node = ReformatMethodParameters(node, expandForWidth: false);
+        }
+
+        if (node.TypeParameterList is { } typeParameters
+            && typeParameters.LessThanToken.Span.ConnectsOnTheSameLineWith(
+                typeParameters.GreaterThanToken.Span, node.SyntaxTree, _cancellationToken
+            )
+            && typeParameters.LessThanToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+        )
+        {
+            // Generic splitting is last: retain earlier header moves and reconcile the
+            // actual expanded child before visiting either list in its resulting context.
+            node = ReformatMethodTypeParameters(node, expandForWidth: true);
+            node = ReformatMethodStructure(node);
             node = ReformatMethodParameters(node, expandForWidth: false);
         }
 
         return node;
+    }
+
+    /// <summary>
+    /// Requests list-owned normalization in the current method context; the method never edits entries.
+    /// Width expansion is requested only after the method's earlier fallbacks have been exhausted.
+    /// </summary>
+    /// <example>
+    /// With baseline 1 and default options, normalizing the child alone:
+    /// <code><![CDATA[
+    /// // Before:
+    /// class C
+    /// {
+    ///     void M<T,
+    /// U>() { }
+    /// }
+    /// // After (method structure is reconciled by the caller):
+    /// class C
+    /// {
+    ///     void M<
+    ///         T,
+    ///         U
+    ///     >() { }
+    /// }
+    /// ]]></code>
+    /// </example>
+    private MethodDeclarationSyntax ReformatMethodTypeParameters(MethodDeclarationSyntax node, bool expandForWidth)
+    {
+        if (node.TypeParameterList is not { } typeParameters)
+        {
+            return node;
+        }
+
+        (TypeParameterListSyntax normalized, bool changed) =
+            typeParameters.Reformat(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(typeParameters),
+                expandForWidth,
+                _newLine,
+                _cancellationToken
+            );
+
+        return ApplyMethodResult(node, (node.WithTypeParameterList(normalized), changed));
     }
 
     private MethodDeclarationSyntax ReformatMethodParameters(MethodDeclarationSyntax node, bool expandForWidth)

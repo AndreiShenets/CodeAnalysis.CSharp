@@ -42,6 +42,8 @@ Specify agreed behavior per Roslyn syntax kind. Each contract identifies its hos
 | `ConstructorDeclaration` | [syntax/constructor-declaration.md](syntax/constructor-declaration.md) |
 | `BaseConstructorInitializer`, `ThisConstructorInitializer` | [syntax/constructor-initializer.md](syntax/constructor-initializer.md) |
 | `ParameterList` across all hosts | [syntax/parameter-list.md](syntax/parameter-list.md) |
+| `TypeParameterList` across all hosts | [syntax/type-parameter-list.md](syntax/type-parameter-list.md) |
+| `TypeParameterConstraintClause` across all hosts | [syntax/type-parameter-constraint-clause.md](syntax/type-parameter-constraint-clause.md) |
 | `RefType` across all hosts | [syntax/ref-type.md](syntax/ref-type.md) |
 | `ArgumentList` in constructor initializers | [syntax/argument-list.md](syntax/argument-list.md) |
 | `ArrowExpressionClause` in methods and constructors | [syntax/arrow-expression-clause.md](syntax/arrow-expression-clause.md) |
