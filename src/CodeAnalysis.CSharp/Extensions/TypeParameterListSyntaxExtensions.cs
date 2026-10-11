@@ -38,11 +38,6 @@ internal static class TypeParameterListSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.ContainsDiagnostics)
-            {
-                return (node, false);
-            }
-
             bool expanded =
                 expandForWidth
                 || !node.LessThanToken.Span.ConnectsOnTheSameLineWith(node.GreaterThanToken.Span, node.SyntaxTree, cancellationToken);
@@ -50,21 +45,34 @@ internal static class TypeParameterListSyntaxExtensions
             Dictionary<SyntaxToken, SyntaxToken> replacements = [];
             SyntaxToken previous = node.LessThanToken;
 
-            // Enumerate only direct parts. All trivia decisions use the original snapshot;
+            // All trivia decisions use the original snapshot;
             // merging token edits preserves both edges of a single-token entry.
-            foreach (SyntaxNodeOrToken part in node.ChildNodesAndTokens())
+            foreach (SyntaxNodeOrToken part in node.Parameters.GetWithSeparators())
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (part == node.LessThanToken)
-                {
-                    continue;
-                }
+                NormalizeBoundary(previous, part, indentCount + 1, expanded && part.IsNode);
+                previous = part.IsNode ? part.AsNode()!.GetLastToken() : part.AsToken();
+            }
 
-                bool closer = part == node.GreaterThanToken;
+            NormalizeBoundary(previous, node.GreaterThanToken, indentCount, expanded);
+
+            return replacements.Count == 0
+                ? (node, false)
+                : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
+
+            // Collect only the two trivia edges at this boundary, preserving entry interiors.
+            // A required comma / entry break at level 1 with default options:
+            // Before:
+            // class C<T, U> { }
+            // After this boundary alone (other boundaries are separate calls):
+            // class C<T,
+            //     U> { }
+            void NormalizeBoundary(SyntaxToken preceding, SyntaxNodeOrToken following, uint indentation, bool required)
+            {
                 (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-                    previous.ReformatBoundaryTrivia(
-                        part,
-                        BoundaryLayout.Attached(indentCount + (closer ? 0u : 1u), expanded && (part.IsNode || closer)),
+                    preceding.ReformatBoundaryTrivia(
+                        following,
+                        BoundaryLayout.Attached(indentation, required),
                         options,
                         newLine,
                         cancellationToken
@@ -72,23 +80,17 @@ internal static class TypeParameterListSyntaxExtensions
 
                 if (trailingChanged)
                 {
-                    SyntaxToken current = replacements.TryGetValue(previous, out SyntaxToken replacement) ? replacement : previous;
-                    replacements[previous] = current.WithTrailingTrivia(trailing);
+                    SyntaxToken current = replacements.TryGetValue(preceding, out SyntaxToken replacement) ? replacement : preceding;
+                    replacements[preceding] = current.WithTrailingTrivia(trailing);
                 }
 
-                SyntaxToken first = part.IsNode ? part.AsNode()!.GetFirstToken() : part.AsToken();
                 if (leadingChanged)
                 {
+                    SyntaxToken first = following.IsNode ? following.AsNode()!.GetFirstToken() : following.AsToken();
                     SyntaxToken current = replacements.TryGetValue(first, out SyntaxToken replacement) ? replacement : first;
                     replacements[first] = current.WithLeadingTrivia(leading);
                 }
-
-                previous = part.IsNode ? part.AsNode()!.GetLastToken() : part.AsToken();
             }
-
-            return replacements.Count == 0
-                ? (node, false)
-                : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
         }
     }
 }
