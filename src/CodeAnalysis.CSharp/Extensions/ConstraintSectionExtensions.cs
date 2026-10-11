@@ -54,10 +54,18 @@ internal static class ConstraintSectionExtensions
                 || clauses.Count > 2
                 || TextSpan.FromBounds(firstHeaderToken.SpanStart, precedingHeader.Span.End)
                     .IsMultiline(node.SyntaxTree, cancellationToken)
-                || clauses.Any(clause =>
-                    clause.Span.IsMultiline(node.SyntaxTree, cancellationToken)
-                    || !clause.WhereKeyword.GetPreviousToken().Span.ConnectsOnTheSameLineWith(
-                        clause.WhereKeyword.Span, node.SyntaxTree, cancellationToken));
+                || clauses.Any(
+                    clause =>
+                        clause.Span.IsMultiline(node.SyntaxTree, cancellationToken)
+                        || !clause.WhereKeyword
+                            .GetPreviousToken()
+                            .Span
+                            .ConnectsOnTheSameLineWith(
+                                clause.WhereKeyword.Span,
+                                node.SyntaxTree,
+                                cancellationToken
+                            )
+                );
 
             return node.ReformatBoundaries(
                 [precedingHeader, .. clauses],

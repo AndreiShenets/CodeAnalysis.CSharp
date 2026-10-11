@@ -135,7 +135,13 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
         internal (TypeParameterConstraintClauseSyntax Node, bool Changed) JoinFirstConstraint(CancellationToken cancellationToken)
         {
             if (node.Constraints.Count == 0
-                || node.Name.GetLastToken().Span.ConnectsOnTheSameLineWith(node.ColonToken.Span, node.SyntaxTree, cancellationToken)
+                || node.Name.GetLastToken()
+                    .Span
+                    .ConnectsOnTheSameLineWith(
+                        node.ColonToken.Span,
+                        node.SyntaxTree,
+                        cancellationToken
+                    )
             )
             {
                 return (node, false);
@@ -147,9 +153,18 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
                 );
 
             return changed
-                ? (node.WithColonToken(node.ColonToken.WithTrailingTrivia(trailing))
-                    .WithConstraints(node.Constraints.Replace(node.Constraints[0], node.Constraints[0].WithLeadingTrivia(leading))), true)
-                : (node, false);
+                ? (
+                    Node:
+                        node.WithColonToken(node.ColonToken.WithTrailingTrivia(trailing))
+                            .WithConstraints(
+                                node.Constraints.Replace(
+                                    node.Constraints[0],
+                                    node.Constraints[0].WithLeadingTrivia(leading)
+                                )
+                            ),
+                    Changed: true
+                )
+                : (Node: node, Changed: false);
         }
     }
 }
