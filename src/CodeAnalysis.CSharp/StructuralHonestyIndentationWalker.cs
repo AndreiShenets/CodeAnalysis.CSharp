@@ -119,6 +119,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// whole-level offset to add. A default source denotes the root's zero baseline.
     /// Continuation relations pass through placement containers to the immediate parent;
     /// other constructs establish their continuation one level beyond their own current start.
+    /// Attached argument lists inherit the preceding direct component's start, including a continued creation type.
+    /// Argument-list closers return to that baseline and standalone commas use one additional level.
     /// Type-parameter entries and commas use one level beyond the list start even when inline;
     /// the closing angle bracket returns to the list baseline without observing entry interiors.
     /// </summary>
@@ -141,6 +143,20 @@ internal sealed class StructuralHonestyIndentationWalker
     ///         U
     ///     &gt;() { }
     /// </code>
+    /// </example>
+    /// <example>
+    /// Here the creation type starts at level 2; its attached list and closer use level 2,
+    /// and the separated argument uses level 3 despite the type's closing line:
+    /// <code><![CDATA[
+    /// class C
+    /// {
+    ///     object value = new
+    ///         System.Tuple<
+    /// int>(
+    /// 1
+    /// );
+    /// }
+    /// ]]></code>
     /// </example>
     private (SyntaxNodeOrToken Source, uint Offset, bool Continuation) GetIndentationRelation(
         SyntaxNodeOrToken part,
@@ -190,8 +206,24 @@ internal sealed class StructuralHonestyIndentationWalker
                 when part.IsNode && part.AsNode() is StatementSyntax
                 => (parent, 1, false),
 
-            (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList, _) when !isFirstCodeOnLine
+            (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList or SyntaxKind.ArgumentList, _)
+                when !isFirstCodeOnLine
                 => (GetPrecedingDirectComponent(parent, part), 0, false),
+
+            (
+                SyntaxKind.BaseConstructorInitializer or SyntaxKind.ThisConstructorInitializer,
+                ConstructorDeclarationSyntax
+            )
+                => isFirstCodeOnLine ? (parent, 1u, false) : (GetPrecedingDirectComponent(parent, part), 0u, false),
+
+            (_, ConstructorInitializerSyntax initializer)
+                => isFirstCodeOnLine && initializer.Parent is ConstructorDeclarationSyntax constructor
+                    ? (constructor, 1u, false)
+                    : (GetPrecedingDirectComponent(parent, part), 0u, false),
+
+            (SyntaxKind.CloseParenToken, ArgumentListSyntax) => (parent, 0, false),
+
+            (SyntaxKind.CommaToken, ArgumentListSyntax) => (parent, 1, false),
 
             (SyntaxKind.CloseParenToken, ParameterListSyntax) => (parent, 0, false),
 
@@ -204,7 +236,7 @@ internal sealed class StructuralHonestyIndentationWalker
 
             (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, BlockSyntax) => (parent, 0, false),
 
-            (SyntaxKind.SemicolonToken, MethodDeclarationSyntax) => (parent, 0, false),
+            (SyntaxKind.SemicolonToken, MethodDeclarationSyntax or ConstructorDeclarationSyntax) => (parent, 0, false),
 
             (
                 SyntaxKind.Block

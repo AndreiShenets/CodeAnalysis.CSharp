@@ -60,13 +60,13 @@ Apply the [global test contract](../test-contract.md). All conditional categorie
 - Authored and required leading arrows joined to a separated expression across whitespace-only boundaries, with and without constraints or constructor initializers. Cover comment/directive/disabled-text/other-trivia barriers, structural gaps, and multiline expressions whose interiors remain unchanged. Joining precedes shape and width calculations and is reapplied after required child moves.
 - Arrow-attached single-line and multiline comments, standalone comments, and directive barriers when a trailing arrow becomes leading after section expansion. Preserve clause comments, expression interiors, and semicolon ownership.
 - Arrow alone, with zero/one/multiple blank lines and whitespace-only lines; join the expression to a leading arrow with one space when only whitespace and line endings remain between them. Otherwise retain separation and indent the expression one level below the leading arrow. Trailing arrows retain separation. Preserve authored inline spacing.
-- Multiline parameter/return-type children affect header classification but their interiors stay byte-for-byte unchanged.
-- Multiline invocation/lambda expressions: expression start moves, descendant indentation does not; literal/comment interiors remain unchanged.
+- Multiline parameter/return-type children affect header classification; the arrow-clause operation preserves their interiors, while independently supported kinds format them in composed results.
+- Multiline invocation/lambda expressions: expression start moves without shifting descendant lines as a unit; independently supported descendants apply their own rules. Literal/comment interiors remain unchanged.
 - Every comment-table row, adjacent comment sequences, trailing semicolon comments excluded from multiline triggers but included in relevant full-line width, and excluded exterior comments.
 - Same-line comment before leading arrow, correct indentation and second-pass stability.
 - Multiline comments attached to leading arrows remain after them, with exact interiors preserved and the expression below the comment. Cover accepted layouts, an expression initially on the comment's final line, and mixed adjacent comments. Standalone boundary comments follow the shared indentation rule.
 - Explicit LF/CRLF/CR, tab and custom-space indentation, equal-length wrong-style indentation, and full-line width boundaries.
-- Unsupported hosts (property, operator, local function, etc.) receive no arrow-clause diagnostic from this slice.
+- Preserve parent-owned boundaries outside the named declaration contexts; independently supported descendants retain their own contracts.
 
 ## Examples
 
@@ -256,7 +256,7 @@ class C
 }
 ```
 
-The apparently unfinished invocation indentation is intentional evidence of ownership. The invocation and list kinds, not the method or arrow clause, own those interior boundaries.
+This kind-only result demonstrates ownership. In a composed result, the independently supported [argument list](argument-list.md) corrects its entries and closer using the moved expression's baseline; the method and arrow clause do not shift those descendant lines themselves.
 
 ### Header and trailing-arrow multiline comments
 

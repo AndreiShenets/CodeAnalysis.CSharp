@@ -128,6 +128,403 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
+    /// Settles constructor placement and ordered width steps, then reconciles actual child expansion in one application.
+    /// Child operations retain their own boundaries, including leading-arrow expression joining.
+    /// </summary>
+    /// <example>With default options:
+    /// <code>
+    /// // Before:
+    /// class C
+    /// {
+    ///     public
+    /// C(int value) : base() { }
+    /// }
+    /// // After:
+    /// class C
+    /// {
+    ///     public
+    ///         C(int value)
+    ///         : base()
+    ///     { }
+    /// }
+    /// </code></example>
+    public override SyntaxNode? VisitConstructorDeclaration(ConstructorDeclarationSyntax node)
+    {
+        (SyntaxTriviaList leading, bool leadingChanged) =
+            node.ReformatLeadingTrivia(
+                _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken);
+
+        node = ApplyConstructorResult(node, (node.WithLeadingTrivia(leading), leadingChanged));
+        node = ReformatConstructorStructure(node);
+
+        // Measure only lines a remaining operation can shorten, in body/initializer/arguments/parameters/name order.
+        // An unavoidable overlong child interior must not cause unrelated header wrapping.
+        if (node.Initializer is { } initializer
+            && !node.HasSeparatedInitializer(_cancellationToken)
+            && node.IsMaxLineLengthExceeded(_formattingOptions, initializer.ColonToken, _cancellationToken)
+        )
+        {
+            node =
+                ApplyConstructorResult(
+                    node,
+                    node.ReformatInitializerPlacement(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(node),
+                        true,
+                        _newLine,
+                        _cancellationToken
+                    )
+                );
+
+            node = ReformatConstructorStructure(node);
+        }
+
+        if (node.Initializer is { ArgumentList.Arguments.Count: > 0 } currentInitializer
+            && node.IsMaxLineLengthExceeded(
+                _formattingOptions,
+                currentInitializer.ArgumentList.OpenParenToken,
+                _cancellationToken
+            )
+        )
+        {
+            node = ReformatConstructorArguments(node, true);
+            node = ReformatConstructorStructure(node);
+        }
+
+        if (node.ParameterList.Parameters.Count > 0
+            && node.IsMaxLineLengthExceeded(_formattingOptions, node.ParameterList.OpenParenToken, _cancellationToken)
+        )
+        {
+            node = ReformatConstructorParameters(node, true);
+            node = ReformatConstructorStructure(node);
+        }
+
+        if (node.Modifiers.Count > 0
+            && node.Identifier.GetPreviousToken()
+                .Span.ConnectsOnTheSameLineWith(
+                    node.Identifier.Span,
+                    node.SyntaxTree,
+                    _cancellationToken
+                )
+            && node.IsMaxLineLengthExceeded(_formattingOptions, node.Identifier, _cancellationToken)
+        )
+        {
+            node =
+                ApplyConstructorResult(
+                    node,
+                    node.ReformatNamePlacement(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(node),
+                        _newLine,
+                        _cancellationToken
+                    )
+                );
+
+            node = ReformatConstructorStructure(node);
+            node = ReformatConstructorParameters(node, false);
+        }
+
+        ConstructorDeclarationSyntax visited = (ConstructorDeclarationSyntax)base.VisitConstructorDeclaration(node)!;
+        _indentationWalker.UpdateKey(node, visited);
+        ConstructorDeclarationSyntax result = ReformatConstructorStructure(visited);
+        result = ReformatConstructorParameters(result, false);
+        if (result.Initializer is not null)
+        {
+            result = ReformatConstructorArguments(result, false);
+            result = ReformatConstructorStructure(result);
+        }
+
+        // Actual descendant expansion can change the header and list baselines. Revisit only after
+        // applying those owned placements; this never previews or bulk-shifts child interiors.
+        return ReferenceEquals(result, visited) ? visited : base.VisitConstructorDeclaration(result);
+    }
+
+    /// <summary>Requests the parameter list's own normalization after constructor placement.</summary>
+    /// <example>After the constructor has placed its name at level 2, with four-space indentation:
+    /// <code>
+    /// // Before:
+    ///     public
+    ///         C(
+    /// int value
+    /// ) { }
+    /// // After (parameter operation only):
+    ///     public
+    ///         C(
+    ///             int value
+    ///         ) { }
+    /// </code></example>
+    private ConstructorDeclarationSyntax ReformatConstructorParameters(ConstructorDeclarationSyntax node, bool expandForWidth)
+    {
+        (ParameterListSyntax parameters, bool changed) =
+            node.ParameterList.Reformat(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node.ParameterList),
+                expandForWidth,
+                _newLine, _cancellationToken
+            );
+
+        return ApplyConstructorResult(node, (node.WithParameterList(parameters), changed));
+    }
+
+    /// <summary>Requests list-owned argument normalization in the current placed initializer.</summary>
+    /// <example>At initializer level 2, with four spaces and expandForWidth = true:
+    /// <code>
+    /// // Before:
+    ///     C()
+    ///         : base(value)
+    ///     { }
+    /// // After (argument operation only):
+    ///     C()
+    ///         : base(
+    ///             value
+    ///         )
+    ///     { }
+    /// </code>
+    /// The caller must establish that level through actual constructor placement before this operation.</example>
+    private ConstructorDeclarationSyntax ReformatConstructorArguments(ConstructorDeclarationSyntax node, bool expandForWidth)
+    {
+        ConstructorInitializerSyntax initializer = node.Initializer!;
+
+        (ArgumentListSyntax arguments, bool changed) =
+            initializer.ArgumentList.Reformat(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(initializer.ArgumentList),
+                expandForWidth,
+                _newLine,
+                _cancellationToken
+            );
+
+        return ApplyConstructorResult(node, (node.WithInitializer(initializer.WithArgumentList(arguments)), changed));
+    }
+
+    /// <summary>Reconciles actual header/initializer shape with constructor-owned body and attribute placement.</summary>
+    /// <example>At declaration level 1 with default options:
+    /// <code>
+    /// // Before:
+    ///     [System.Obsolete] C()
+    ///         : base() { }
+    /// // After:
+    ///     [System.Obsolete]
+    ///     C()
+    ///         : base()
+    ///     { }
+    /// </code></example>
+    private ConstructorDeclarationSyntax ReformatConstructorStructure(ConstructorDeclarationSyntax node)
+    {
+        node =
+            ApplyConstructorResult(
+                node,
+                node.ReformatAttributePlacement(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node),
+                    _newLine,
+                    _cancellationToken
+                )
+            );
+
+        node =
+            ApplyConstructorResult(
+                node,
+                node.ReformatHeader(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node),
+                    _newLine,
+                    _cancellationToken
+                )
+            );
+
+        node =
+            ApplyConstructorResult(
+                node,
+                node.ReformatInitializerPlacement(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node),
+                    false,
+                    _newLine,
+                    _cancellationToken
+                )
+            );
+
+        if (node.Initializer is { } initializer)
+        {
+            (ConstructorInitializerSyntax normalized, bool changed) =
+                initializer.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node) + 1,
+                    _newLine,
+                    _cancellationToken
+                );
+
+            node = ApplyConstructorResult(node, (node.WithInitializer(normalized), changed));
+        }
+
+        if (node.Body is not null)
+        {
+            bool required =
+                node.HasMultilineHeaderOrBody(_cancellationToken)
+                || node.Body.HasChildrenOrComments(_cancellationToken)
+                || node.IsMaxLineLengthExceeded(_formattingOptions, node.Body.OpenBraceToken, _cancellationToken);
+
+            node =
+                ApplyConstructorResult(
+                    node,
+                    node.ReformatBodyPlacement(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(node),
+                        required,
+                        _newLine,
+                        _cancellationToken
+                    )
+                );
+
+            (BlockSyntax body, bool changed) =
+                node.Body!.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node),
+                    required,
+                    _newLine,
+                    _cancellationToken
+                );
+
+            node = ApplyConstructorResult(node, (node.WithBody(body), changed));
+        }
+        else
+        {
+            if (node.ExpressionBody is not null)
+            {
+                node = ReformatConstructorExpression(node);
+            }
+
+            node =
+                ApplyConstructorResult(
+                    node,
+                    node.ReformatSemicolonBoundary(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(node),
+                        _newLine,
+                        _cancellationToken
+                    )
+                );
+        }
+
+        node =
+            ApplyConstructorResult(
+                node,
+                node.ReformatAttributePlacement(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node),
+                    _newLine,
+                    _cancellationToken
+                )
+            );
+
+        if (node.ExpressionBody is { } expression
+            && !expression.ArrowToken.IsLeading(_cancellationToken)
+            && node.IsMaxLineLengthExceeded(
+                _formattingOptions,
+                expression.Expression.GetFirstToken(),
+                _cancellationToken
+            )
+        )
+        {
+            node = ReformatConstructorExpression(node, expandForWidth: true);
+            node =
+                ApplyConstructorResult(
+                    node,
+                    node.ReformatAttributePlacement(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(node),
+                        _newLine,
+                        _cancellationToken
+                    )
+                );
+        }
+
+        return node;
+    }
+
+    /// <summary>Composes constructor clause placement and arrow-owned expression boundaries, including leading-arrow joining.</summary>
+    /// <example>At declaration level 1 with default options:
+    /// <code>
+    /// // Before:
+    ///     C()
+    ///         : base() =&gt; // body
+    ///     System.GC.KeepAlive(this);
+    /// // After:
+    ///     C()
+    ///         : base()
+    ///         =&gt; // body
+    ///             System.GC.KeepAlive(this);
+    /// </code></example>
+    private ConstructorDeclarationSyntax ReformatConstructorExpression(ConstructorDeclarationSyntax node, bool expandForWidth = false)
+    {
+        ArrowExpressionClauseSyntax clause = node.ExpressionBody!;
+        SyntaxNode header = node.GetLastHeaderSyntaxNode();
+        bool leading =
+            clause.ArrowToken.IsLeading(_cancellationToken)
+            || node.HasSeparatedInitializer(_cancellationToken)
+            || (clause.ArrowToken.HasLeadingTrivia
+                && clause.ArrowToken.LeadingTrivia.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
+            )
+            || (header.HasTrailingTrivia
+                && header.GetTrailingTrivia().Span.IsMultiline(node.SyntaxTree, _cancellationToken)
+            );
+
+        bool expressionBreak = !leading && (expandForWidth || node.HasMultilineHeaderOrBody(_cancellationToken));
+        uint indent = _indentationWalker.GetIndentCount(node);
+
+        node =
+            ApplyConstructorResult(
+                node,
+                node.ReformatExpressionBodyPlacement(
+                    _formattingOptions,
+                    indent,
+                    leading,
+                    _newLine,
+                    _cancellationToken
+                )
+            );
+
+        (ArrowExpressionClauseSyntax placed, bool placementChanged) =
+            node.ExpressionBody!.ReformatPlacement(
+                _formattingOptions,
+                indent + 1,
+                leading,
+                _newLine,
+                _cancellationToken
+            );
+
+        node = ApplyConstructorResult(node, (node.WithExpressionBody(placed), placementChanged));
+
+        (ArrowExpressionClauseSyntax normalized, bool changed) =
+            node.ExpressionBody!.Reformat(
+                _formattingOptions,
+                indent + 1,
+                leading,
+                expressionBreak,
+                _newLine,
+                _cancellationToken
+            );
+
+        return ApplyConstructorResult(node, (node.WithExpressionBody(normalized), changed));
+    }
+
+    private ConstructorDeclarationSyntax ApplyConstructorResult(
+        ConstructorDeclarationSyntax node,
+        (ConstructorDeclarationSyntax Node, bool Changed) result
+    )
+    {
+        if (!result.Changed)
+        {
+            return node;
+        }
+
+        _indentationWalker.UpdateKey(node, result.Node);
+        ChangesApplied = true;
+        return result.Node;
+    }
+
+    /// <summary>
     /// Normalizes list-owned boundaries after parent placement, preserving entry interiors.
     /// Method traversal completes its earlier width steps before visiting this child.
     /// </summary>
@@ -153,9 +550,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             node.Reformat(_formattingOptions, indentCount, false, _newLine, _cancellationToken);
 
         ChangesApplied |= changed;
-        if (normalized.LessThanToken.Span.ConnectsOnTheSameLineWith(
-                normalized.GreaterThanToken.Span, normalized.SyntaxTree, _cancellationToken
-            )
+        if (normalized.LessThanToken
+                .Span
+                .ConnectsOnTheSameLineWith(
+                    normalized.GreaterThanToken.Span,
+                    normalized.SyntaxTree,
+                    _cancellationToken
+                )
             && normalized.LessThanToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
         )
         {
@@ -169,6 +570,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return base.VisitTypeParameterList(normalized);
     }
 
+    /// <summary>
+    /// Normalizes list-owned boundaries in the established opener context. Method/constructor width uses that
+    /// declaration's current full lines, including its prefixes and suffixes but excluding neighboring declarations.
+    /// Other hosts retain independent full-line measurement; no host placement is previewed here.
+    /// </summary>
+    /// <example>At max_line_length 30, this remains unchanged because M's own line fits:
+    /// <code>
+    /// class C
+    /// {
+    ///     void M(int value) { } int extraordinarilyLongField;
+    /// }
+    /// </code>
+    /// An overlong attached comment on a bodyless declaration still contributes to list width.</example>
     public override SyntaxNode? VisitParameterList(ParameterListSyntax node)
     {
         uint indentCount = _indentationWalker.GetIndentCount(node);
@@ -189,9 +603,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 normalized.SyntaxTree,
                 _cancellationToken
             )
-            && normalized.OpenParenToken.IsMaxLineLengthExceeded(
-                _formattingOptions,
-                _cancellationToken
+            && (
+                normalized.Parent is MethodDeclarationSyntax or ConstructorDeclarationSyntax
+                    ? normalized.Parent.IsMaxLineLengthExceeded(
+                        _formattingOptions, normalized.OpenParenToken, _cancellationToken)
+                    : normalized.OpenParenToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
             )
         )
         {
@@ -212,8 +628,104 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return base.VisitParameterList(normalized);
     }
 
+    /// <summary>Normalizes initializer-owned boundaries while preserving its constructor's flat continuation baseline.</summary>
+    /// <example>At declaration level 1 with default options:
+    /// <code>
+    /// // Before:
+    ///     C() :
+    /// base() { }
+    /// // After (initializer operation only):
+    ///     C() :
+    ///         base() { }
+    /// </code></example>
+    public override SyntaxNode? VisitConstructorInitializer(ConstructorInitializerSyntax node)
+    {
+        if (node.Parent is not ConstructorDeclarationSyntax constructor)
+        {
+            return base.VisitConstructorInitializer(node);
+        }
+
+        (ConstructorInitializerSyntax normalized, bool changed) =
+            node.Reformat(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(constructor) + 1,
+                _newLine,
+                _cancellationToken
+            );
+
+        ChangesApplied |= changed;
+        _indentationWalker.UpdateKey(node, normalized);
+        _indentationWalker.UpdateKey(node.ThisOrBaseKeyword, normalized.ThisOrBaseKeyword);
+        _indentationWalker.UpdateKey(node.ArgumentList, normalized.ArgumentList);
+        return base.VisitConstructorInitializer(normalized);
+    }
+
     /// <summary>
-    /// Formats method-owned placement before children, then reconciles attribute separation if their actual
+    /// Formats list-owned boundaries in every host while preserving parent-owned placement and traversing children.
+    /// Uses the actual constructor's bounded full-line context when available, matching constructor-requested width.
+    /// Reconciles list expansion after actual descendant edits, then revisits children at their new baselines.
+    /// </summary>
+    /// <example>After constructor placement at level 1, with default options:
+    /// <code>
+    /// // Before:
+    ///     C()
+    ///         : base(
+    /// a, b)
+    ///     { }
+    /// // After:
+    ///     C()
+    ///         : base(
+    ///             a,
+    ///             b
+    ///         )
+    ///     { }
+    /// </code>
+    /// The same list boundaries normalize in invocations and creation expressions; parent placement stays unchanged.</example>
+    public override SyntaxNode? VisitArgumentList(ArgumentListSyntax node)
+    {
+        uint indent = _indentationWalker.GetIndentCount(node);
+        (ArgumentListSyntax normalized, bool changed) =
+            node.Reformat(_formattingOptions, indent, false, _newLine, _cancellationToken);
+
+        ChangesApplied |= changed;
+        if (normalized.Arguments.Count > 0
+            && normalized.OpenParenToken.Span.ConnectsOnTheSameLineWith(
+                normalized.CloseParenToken.Span,
+                normalized.SyntaxTree,
+                _cancellationToken
+            )
+            && (
+                normalized.Parent?.Parent is ConstructorDeclarationSyntax constructor
+                    ? constructor.IsMaxLineLengthExceeded(
+                        _formattingOptions,
+                        normalized.OpenParenToken,
+                        _cancellationToken
+                    )
+                    : normalized.OpenParenToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+            ))
+        {
+            (normalized, changed) =
+                normalized.Reformat(_formattingOptions, indent, true, _newLine, _cancellationToken);
+
+            ChangesApplied |= changed;
+        }
+
+        _indentationWalker.UpdateKey(node, normalized);
+        ArgumentListSyntax visited = (ArgumentListSyntax)base.VisitArgumentList(normalized)!;
+        _indentationWalker.UpdateKey(normalized, visited);
+
+        // A nested list or block can introduce the list's first line break. Normalize this owner's
+        // boundaries only after that edit, then let children resolve their resulting structural levels.
+        (ArgumentListSyntax result, bool resultChanged) =
+            visited.Reformat(_formattingOptions, indent, false, _newLine, _cancellationToken);
+
+        ChangesApplied |= resultChanged;
+        _indentationWalker.UpdateKey(visited, result);
+        return resultChanged ? base.VisitArgumentList(result) : visited;
+    }
+
+    /// <summary>
+    /// Formats method-owned placement before children, then reconciles attributes and body placement if their actual
     /// edits make the declaration multiline. Resulting body moves precede child indentation reconciliation.
     /// </summary>
     /// <example>
@@ -240,12 +752,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         MethodDeclarationSyntax normalized = ReformatMethod(node);
         MethodDeclarationSyntax visited = (MethodDeclarationSyntax)base.VisitMethodDeclaration(normalized)!;
 
-        // Reconcile only this owner's attribute boundary after actual child formatting, never a preview.
+        // Reconcile this owner's boundaries after actual child formatting, never a preview.
         _indentationWalker.UpdateKey(normalized, visited);
 
-        // A child can make an initially single-line declaration multiline. Attribute separation is
-        // decided after that first child visit; it does not itself need a second traversal. However,
-        // the resulting method-body placement can change child indentation, requiring the revisit below.
+        // A child can make an initially single-line declaration multiline, with or without attributes.
+        // The resulting method-body placement can change child indentation, requiring the revisit below.
         // For example, with default options:
         // Before:
         // class C
@@ -270,15 +781,14 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         // }
         // Settle this within one code-fix application: the IDE reruns analysis after a fix,
         // but does not automatically apply another fix to finish the formatting.
-        MethodDeclarationSyntax result = ReformatMethodAttributes(visited);
+        MethodDeclarationSyntax result = ReformatMethodStructure(visited);
         if (ReferenceEquals(result, visited))
         {
             return visited;
         }
 
-        // The child made this attributed declaration multiline. Settle the method's resulting
-        // body placement, then let children resolve their indentation in that actual target layout.
-        return base.VisitMethodDeclaration(ReformatMethodStructure(result));
+        // Let children resolve their indentation after the method's actual boundary changes.
+        return base.VisitMethodDeclaration(result);
     }
 
     /// <summary>

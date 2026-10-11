@@ -13,7 +13,7 @@ internal static class ArrowExpressionClauseSyntaxExtensions
     {
         /// <summary>
         /// Joins a line-leading expression to its arrow with one space when only whitespace separates them.
-        /// Leaves inline spacing and comment/directive barriers unchanged; the caller decides whether joining is allowed.
+        /// Leaves inline spacing and comment/directive barriers unchanged; the caller supplies a leading-arrow clause.
         /// </summary>
         /// <example>
         /// Replacing only the clause:
@@ -113,7 +113,7 @@ internal static class ArrowExpressionClauseSyntaxExtensions
 
         /// <summary>
         /// Normalizes the arrow/expression boundary while preserving the expression's interior.
-        /// A leading arrow permits whitespace-only joining; a required break after a trailing arrow uses the continuation level.
+        /// A leading arrow joins across whitespace only; a required break after a trailing arrow uses the continuation level.
         /// </summary>
         /// <example>
         /// Four-space indentation, <c>continuationIndentCount = 2</c>,

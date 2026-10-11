@@ -6,7 +6,7 @@
 
 | Component | Constructor-owned placement / delegated interior |
 | --- | --- |
-| Attribute lists | Contents and exterior placement unchanged |
+| Final attribute list / first header token | Constructor owns separation and header-start indentation under [attribute placement](#attribute-placement); attribute contents, order, and inter-list placement remain unchanged |
 | Modifiers | Authored continuation placement; inline spacing preserved |
 | Constructor name | Authored and width-introduced continuation placement |
 | Parameter list | Opener placement and eligible name/opener joining; entries, separators, closer, and chopping belong to [parameter list](parameter-list.md) |
@@ -15,7 +15,7 @@
 | Expression body | Clause start placement; arrow/expression boundary belongs to [arrow clause](arrow-expression-clause.md) |
 | Terminating semicolon | Inline or standalone placement and boundary trivia, for expression-bodied and semicolon-only constructors |
 
-Primary-constructor type headers and primary-base argument placement belong to type declarations. Destructor declarations have their own syntax kind. Independently supported children keep their own contracts. A constructor does not acquire a return type, type parameters, or constraint clauses.
+Primary-constructor type headers and primary-base opener placement belong to their containing kinds; primary-base argument-list interiors follow the [argument-list contract](argument-list.md). Destructor declarations have their own syntax kind. Independently supported children keep their own contracts. A constructor does not acquire a return type, type parameters, or constraint clauses.
 
 ## Terms And Shared Rules
 
@@ -28,6 +28,12 @@ The containing declaration supplies the first header token's structural baseline
 Block starts and standalone semicolons align with the first header token. A leading arrow is one level deeper; a separately placed expression after that leading arrow is two levels deeper. An expression below a trailing arrow is one level deeper. Initializer or closing-delimiter indentation does not replace the body baseline.
 
 ## Accepted Layouts And Canonical Boundaries
+
+### Attribute placement
+
+Apply the [method attribute-placement rule](method-declaration.md#attribute-placement) to the constructor's final declaration attribute-list / first-header-token boundary. Determine declaration multiline shape from the first modifier, or constructor identifier without modifiers, through its terminating `}` or `;`, excluding attributes and exterior trivia. A multiline constructor's header starts below the final attribute list at the declaration's structural baseline, without an extra continuation level. Preserve authored separation; a constructor that remains single-line requires no separation under this rule.
+
+Preserve attribute interiors, order, and inter-list placement under the referenced rule. Re-evaluate separation after actual owned or delegated formatting changes declaration shape, including parameter-list, initializer/argument-list, block, or arrow formatting; settle required separation and the header baseline before further width decisions. This operation changes only the final attribute-list / header boundary and does not shift descendant interiors.
 
 ### Joining before classification
 
@@ -75,7 +81,7 @@ Recheck complete affected lines and required composed placement after each step;
 
 Apply the [method trivia perimeter](method-declaration.md#trivia-and-trigger-perimeter) to equivalent constructor boundaries. Standalone comments accompany the following component at its structural baseline; same-line trailing comments stay with the preceding component and preserve exact interiors. Multiline comments trailing a header component place following code below their final line. A leading comment sharing its final line with the first header token places that token below the comment without independently forcing body movement.
 
-Comments/directives block joining but do not automatically protect adjacent structural gaps. Preserve directives exactly, including terminating EOLs against conflicting configuration, and preserve disabled text. Attribute contents/placement, XML documentation, and exterior declaration grouping stay unchanged. Observe delegated child multiline shape only for the stated triggers; rewrite interiors solely through their owning kinds.
+Comments/directives block joining but do not automatically protect adjacent structural gaps. Preserve directives exactly, including terminating EOLs against conflicting configuration, and preserve disabled text. Attribute interiors, order, and inter-list placement, XML documentation, and exterior declaration grouping stay unchanged; the final attribute-list / header boundary follows [attribute placement](#attribute-placement). Observe delegated child multiline shape only for the stated triggers; rewrite interiors solely through their owning kinds.
 
 ## Test Contract
 
@@ -89,10 +95,37 @@ Apply the [global test contract](../test-contract.md). All conditional categorie
 - Compact empty, multiline empty, nonempty, and comment-only blocks; statement-start black boxes and stable comment-only width behavior through the block contract.
 - Inline/leading/trailing expression-body layouts; protected separated expressions, arrow comments, standalone semicolons and their guarding comments, and bodyless semicolons.
 - Right-to-left width at every stopping point and combinations requiring further leftward steps; empty/static/bodyless inapplicable steps; preserved width-affecting whitespace; exhausted overlength and no additional name/opener split.
+- Attribute/header separation with and without modifiers: authored header-only or body-only multiline constructors and multiline shape introduced by parameter, initializer/argument, block, or arrow formatting. Cover block/expression/bodyless forms, structural header baselines, reconciliation before further width decisions, and unchanged descendant interiors.
+- Accepted single-line attributed constructors, authored attribute/header separation, preserved attribute interiors/order/inter-list placement, and comments/directives at the final attribute/header boundary; compose separation with constructor and child formatting in one application.
 - Attribute/documentation and terminator-trivia trigger exclusions, boundary comment sequences, exact directive/EOL/disabled-text preservation, symbol-dependent active branches, and delegated literal/expression/parameter interiors.
 - Tabs/custom sizes, LF/CRLF/CR, inference/configuration fallback, full-line prefixes/suffixes, UTF-16 width and limit minus one/equality/plus one. Independently initiated and parent-requested children must resolve the same structural relationships.
 
 ## Examples
+
+### Attribute separation for a body-only multiline constructor
+
+Constructor-owned separation only: body placement and the compact body are already accepted.
+
+Before:
+
+```csharp
+class C
+{
+    [System.Obsolete] C()
+    { }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    [System.Obsolete]
+    C()
+    { }
+}
+```
 
 ### Continued constructor name and composed parameter list
 

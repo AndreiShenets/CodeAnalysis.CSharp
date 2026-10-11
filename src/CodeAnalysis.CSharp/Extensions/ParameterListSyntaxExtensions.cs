@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -48,64 +47,16 @@ internal static class ParameterListSyntaxExtensions
                 !node.OpenParenToken.Span.ConnectsOnTheSameLineWith(node.CloseParenToken.Span, node.SyntaxTree, cancellationToken)
                 || (expandForWidth && node.Parameters.Count > 0);
 
-            // Collect edits against one source snapshot: adjacent boundaries can share a token,
-            // but neither boundary may inspect replacement spans as though they were source spans.
-            Dictionary<SyntaxToken, SyntaxToken> replacements = [];
-            SyntaxToken previous = node.OpenParenToken;
-
-            foreach (SyntaxNodeOrToken child in node.Parameters.GetWithSeparators())
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                bool parameter = child.IsNode;
-                NormalizeBoundary(previous, child, indentCount + 1, expanded && parameter);
-                previous = child.IsNode ? child.AsNode()!.GetLastToken() : child.AsToken();
-            }
-
-            NormalizeBoundary(previous, node.CloseParenToken, indentCount, expanded);
-
-            return replacements.Count == 0
-                ? (node, false)
-                : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
-
-            // Collects trailing/leading trivia edits around a parameter, comma, or closing parenthesis.
-            // indentation is the following part's level; required forces its break without changing its interior.
-            // Merges into captured replacements so shared tokens retain edits from both adjacent boundaries.
-            // With required = true, indentation = 2, and four-space indentation, for the comma / second parameter only:
-            // Before:
-            // class C
-            // {
-            //     void M(int first, int second) { }
-            // }
-            // After applying the collected replacements (other boundaries are handled by separate calls):
-            // class C
-            // {
-            //     void M(int first,
-            //         int second) { }
-            // }
-            void NormalizeBoundary(SyntaxToken preceding, SyntaxNodeOrToken following, uint indentation, bool required)
-            {
-                (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-                    preceding.ReformatBoundaryTrivia(
-                        following,
-                        BoundaryLayout.Attached(indentCount: indentation, breakRequired: required),
-                        options,
-                        newLine,
-                        cancellationToken
-                    );
-
-                if (trailingChanged)
-                {
-                    SyntaxToken current = replacements.TryGetValue(preceding, out SyntaxToken replacement) ? replacement : preceding;
-                    replacements[preceding] = current.WithTrailingTrivia(trailing);
-                }
-
-                if (leadingChanged)
-                {
-                    SyntaxToken first = following.IsNode ? following.AsNode()!.GetFirstToken() : following.AsToken();
-                    SyntaxToken current = replacements.TryGetValue(first, out SyntaxToken replacement) ? replacement : first;
-                    replacements[first] = current.WithLeadingTrivia(leading);
-                }
-            }
+            return node.ReformatSeparatedListBoundaries(
+                node.OpenParenToken,
+                node.Parameters.GetWithSeparators(),
+                node.CloseParenToken,
+                options,
+                indentCount,
+                expanded,
+                newLine,
+                cancellationToken
+            );
         }
     }
 }

@@ -13,6 +13,10 @@ internal static class StructuralHonesty
         [
             // Do not remove, required for future
             SyntaxKind.MethodDeclaration,
+            SyntaxKind.ConstructorDeclaration,
+            SyntaxKind.BaseConstructorInitializer,
+            SyntaxKind.ThisConstructorInitializer,
+            SyntaxKind.ArgumentList,
             SyntaxKind.LocalFunctionStatement,
             SyntaxKind.ParameterList,
             SyntaxKind.TypeParameterList,
@@ -36,7 +40,6 @@ internal static class StructuralHonesty
             // SyntaxKind.UnsignedRightShiftAssignmentExpression,
             // SyntaxKind.AwaitExpression,
             // SyntaxKind.InvocationExpression,
-            // SyntaxKind.ArgumentList,
             // SyntaxKind.Argument,
             // SyntaxKind.ClassDeclaration,
             // SyntaxKind.ParenthesizedExpression,

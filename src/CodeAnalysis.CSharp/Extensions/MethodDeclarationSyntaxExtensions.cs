@@ -63,12 +63,10 @@ internal static class MethodDeclarationSyntaxExtensions
                     node.GetFirstHeaderToken().Span, node.SyntaxTree, cancellationToken
                 )
                 ? (node, false)
-                : ReformatHeaderBoundaries(
-                    node,
+                : node.ReformatBoundaries(
                     [node.AttributeLists.Last(), node.GetFirstHeaderToken()],
+                    BoundaryLayout.Structural(indentCount: indentCount, breakRequired: true),
                     options,
-                    indentCount,
-                    newLineRequired: true,
                     newLine,
                     cancellationToken
                 );
@@ -198,12 +196,10 @@ internal static class MethodDeclarationSyntaxExtensions
             components.Add(node.ParameterList);
 
             (MethodDeclarationSyntax newNode, bool changed) =
-                ReformatHeaderBoundaries(
-                    node,
+                node.ReformatBoundaries(
                     components,
+                    BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: false),
                     options,
-                    indentCount + 1,
-                    newLineRequired: false,
                     newLine,
                     cancellationToken
                 );
@@ -232,12 +228,10 @@ internal static class MethodDeclarationSyntaxExtensions
             components = [node.ParameterList, .. node.ConstraintClauses];
 
             (newNode, bool constraintsChanged) =
-                ReformatHeaderBoundaries(
-                    node,
+                node.ReformatBoundaries(
                     components,
+                    BoundaryLayout.Structural(indentCount: indentCount + (continuedName ? 2u : 1u), breakRequired: expandConstraints),
                     options,
-                    indentCount + (continuedName ? 2u : 1u),
-                    expandConstraints,
                     newLine,
                     cancellationToken
                 );
@@ -271,12 +265,10 @@ internal static class MethodDeclarationSyntaxExtensions
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
-            ReformatHeaderBoundaries(
-                node,
+            node.ReformatBoundaries(
                 [node.ReturnType, node.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? node.Identifier],
+                BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true),
                 options,
-                indentCount + 1,
-                newLineRequired: true,
                 newLine,
                 cancellationToken
             );
@@ -309,12 +301,10 @@ internal static class MethodDeclarationSyntaxExtensions
         ) =>
             node.Modifiers.Count == 0
                 ? (node, false)
-                : ReformatHeaderBoundaries(
-                    node,
+                : node.ReformatBoundaries(
                     [node.Modifiers.Last(), node.ReturnType],
+                    BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true),
                     options,
-                    indentCount + 1,
-                    newLineRequired: true,
                     newLine,
                     cancellationToken
                 );
@@ -507,89 +497,5 @@ internal static class MethodDeclarationSyntaxExtensions
 
             return node.ParameterList;
         }
-    }
-
-    /// <summary>
-    /// Normalizes method-owned header boundaries and applies both trivia results,
-    /// leaving component interiors unchanged.
-    /// </summary>
-    /// <remarks>
-    /// Components must be adjacent, in source order, and belong to the same node snapshot.
-    /// Each boundary delegates to <c>ReformatBoundaryTrivia</c> with the same indentation
-    /// and line-placement requirement. Unlike that single-boundary operation, this helper
-    /// collects and applies both sides, merging edits to tokens shared by two boundaries.
-    /// </remarks>
-    /// <example>
-    /// With components [public, static, void], four-space indentation, indentCount 2,
-    /// and newLineRequired false, authored breaks remain while gaps and indentation normalize:
-    /// <code>
-    /// // Before:
-    /// class C
-    /// {
-    ///     public
-    ///
-    /// static
-    ///
-    /// void M() { }
-    /// }
-    /// // After (Changed = true; both sides of static receive edits):
-    /// class C
-    /// {
-    ///     public
-    ///         static
-    ///         void M() { }
-    /// }
-    /// </code>
-    /// </example>
-    private static (MethodDeclarationSyntax Node, bool Changed) ReformatHeaderBoundaries(
-        MethodDeclarationSyntax node,
-        IReadOnlyList<SyntaxNodeOrToken> components,
-        FormattingOptions options,
-        uint indentCount,
-        bool newLineRequired,
-        SyntaxTrivia newLine,
-        CancellationToken cancellationToken
-    )
-    {
-        Dictionary<SyntaxToken, SyntaxToken> replacements = [];
-
-        for (int index = 1; index < components.Count; index++)
-        {
-            SyntaxNodeOrToken previous = components[index - 1];
-            SyntaxNodeOrToken following = components[index];
-            SyntaxToken previousToken = previous.IsToken ? previous.AsToken() : previous.AsNode()!.GetLastToken();
-            SyntaxToken followingToken = following.IsToken ? following.AsToken() : following.AsNode()!.GetFirstToken();
-
-            (SyntaxTriviaList trailingTrivia, bool trailingChanged, SyntaxTriviaList leadingTrivia, bool leadingChanged) =
-                previousToken.ReformatBoundaryTrivia(
-                    following,
-                    BoundaryLayout.Structural(indentCount: indentCount, breakRequired: newLineRequired),
-                    options,
-                    newLine,
-                    cancellationToken
-                );
-
-            // All scans use original source positions; merge both edits when a modifier/name token
-            // participates in two boundaries. Only child-edge tokens are replaced, never interiors.
-            if (trailingChanged)
-            {
-                SyntaxToken replacement =
-                    replacements.TryGetValue(previousToken, out SyntaxToken existing) ? existing : previousToken;
-
-                replacements[previousToken] = replacement.WithTrailingTrivia(trailingTrivia);
-            }
-
-            if (leadingChanged)
-            {
-                SyntaxToken replacement =
-                    replacements.TryGetValue(followingToken, out SyntaxToken existing) ? existing : followingToken;
-
-                replacements[followingToken] = replacement.WithLeadingTrivia(leadingTrivia);
-            }
-        }
-
-        return replacements.Count > 0
-            ? (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true)
-            : (node, false);
     }
 }

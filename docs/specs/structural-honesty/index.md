@@ -46,7 +46,7 @@ Specify agreed behavior per Roslyn syntax kind. Each contract identifies its hos
 | `TypeParameterConstraintClause` across all hosts | [syntax/type-parameter-constraint-clause.md](syntax/type-parameter-constraint-clause.md) |
 | `ExplicitInterfaceSpecifier` across all hosts, with host-owned following-token cooperation | [syntax/explicit-interface-specifier.md](syntax/explicit-interface-specifier.md) |
 | `RefType` across all hosts | [syntax/ref-type.md](syntax/ref-type.md) |
-| `ArgumentList` in constructor initializers | [syntax/argument-list.md](syntax/argument-list.md) |
+| `ArgumentList` across all hosts | [syntax/argument-list.md](syntax/argument-list.md) |
 | `ArrowExpressionClause` in methods and constructors | [syntax/arrow-expression-clause.md](syntax/arrow-expression-clause.md) |
 | `Block` across all hosts | [syntax/block.md](syntax/block.md) |
 
