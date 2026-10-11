@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -48,8 +47,7 @@ internal static class ConstructorDeclarationSyntaxExtensions
         ) =>
             node.AttributeLists.Count == 0 || !node.HasMultilineHeaderOrBody(cancellationToken)
                 ? (node, false)
-                : ReformatBoundaries(
-                    node,
+                : node.ReformatBoundaries(
                     [node.AttributeLists[node.AttributeLists.Count - 1], node.GetFirstHeaderToken()],
                     BoundaryLayout.Structural(indentCount, true),
                     options,
@@ -90,8 +88,7 @@ internal static class ConstructorDeclarationSyntaxExtensions
             }
 
             (ConstructorDeclarationSyntax result, bool boundariesChanged) =
-                ReformatBoundaries(
-                    node,
+                node.ReformatBoundaries(
                     [.. node.Modifiers, node.Identifier, node.ParameterList],
                     BoundaryLayout.Structural(indentCount + 1, false),
                     options,
@@ -149,8 +146,7 @@ internal static class ConstructorDeclarationSyntaxExtensions
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
-            ReformatBoundaries(
-                node,
+            node.ReformatBoundaries(
                 [node.ExpressionBody ?? node.GetLastHeaderSyntaxNode(), node.SemicolonToken],
                 BoundaryLayout.Attached(indentCount, false),
                 options,
@@ -211,8 +207,7 @@ internal static class ConstructorDeclarationSyntaxExtensions
                     || initializer.Span.IsMultiline(node.SyntaxTree, cancellationToken)
                 );
 
-            return ReformatBoundaries(
-                node,
+            return node.ReformatBoundaries(
                 [node.ParameterList, initializer],
                 BoundaryLayout.Structural(indentCount + 1, required),
                 options,
@@ -256,8 +251,7 @@ internal static class ConstructorDeclarationSyntaxExtensions
         ) =>
             node.Modifiers.Count == 0
                 ? (node, false)
-                : ReformatBoundaries(
-                    node,
+                : node.ReformatBoundaries(
                     [node.Modifiers[node.Modifiers.Count - 1], node.Identifier],
                     BoundaryLayout.Structural(indentCount + 1, true),
                     options,
@@ -297,56 +291,5 @@ internal static class ConstructorDeclarationSyntaxExtensions
                 ? (node.ReplaceToken(header, header.WithTrailingTrivia(trailing)), true)
                 : (node, false);
         }
-    }
-
-    /// <summary>Applies both sides of constructor-owned adjacent boundaries against one syntax snapshot.</summary>
-    /// <remarks>Only direct component edges are replaced. Shared tokens retain edits to both trivia sides.</remarks>
-    /// <example>With continuation level 2 and four spaces, components [public, C], and no required break:
-    /// <code>
-    /// // Before:
-    ///     public
-    ///
-    /// C() { }
-    /// // After:
-    ///     public
-    ///         C() { }
-    /// </code>
-    /// Inline <c>public C()</c> is unchanged. Comments retain order through shared boundary normalization.</example>
-    private static (ConstructorDeclarationSyntax Node, bool Changed) ReformatBoundaries(
-        ConstructorDeclarationSyntax node,
-        IReadOnlyList<SyntaxNodeOrToken> components,
-        BoundaryLayout layout,
-        FormattingOptions options,
-        SyntaxTrivia newLine,
-        CancellationToken cancellationToken
-    )
-    {
-        Dictionary<SyntaxToken, SyntaxToken> replacements = [];
-
-        for (int index = 1; index < components.Count; index++)
-        {
-            SyntaxNodeOrToken previous = components[index - 1];
-            SyntaxNodeOrToken following = components[index];
-            SyntaxToken last = previous.IsToken ? previous.AsToken() : previous.AsNode()!.GetLastToken();
-            SyntaxToken first = following.IsToken ? following.AsToken() : following.AsNode()!.GetFirstToken();
-            (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-                last.ReformatBoundaryTrivia(following, layout, options, newLine, cancellationToken);
-
-            if (trailingChanged)
-            {
-                SyntaxToken current = replacements.TryGetValue(last, out SyntaxToken replacement) ? replacement : last;
-                replacements[last] = current.WithTrailingTrivia(trailing);
-            }
-
-            if (leadingChanged)
-            {
-                SyntaxToken current = replacements.TryGetValue(first, out SyntaxToken replacement) ? replacement : first;
-                replacements[first] = current.WithLeadingTrivia(leading);
-            }
-        }
-
-        return replacements.Count == 0
-            ? (node, false)
-            : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
     }
 }

@@ -97,6 +97,82 @@ internal static class SyntaxTriviaExtensions
     extension<TNode>(TNode node) where TNode : SyntaxNode
     {
         /// <summary>
+        /// Normalizes caller-owned adjacent component boundaries and applies both trivia sides,
+        /// leaving component interiors and exterior trivia unchanged.
+        /// </summary>
+        /// <remarks>
+        /// Components must be adjacent, in source order, and belong to the supplied node snapshot.
+        /// The caller selects owned boundaries and their layout; this helper performs no joining or traversal.
+        /// All scans use the original snapshot, merging edits to tokens shared by two boundaries.
+        /// Shared boundary normalization preserves comment order, directive formatting/EOLs and disabled text.
+        /// </remarks>
+        /// <example>
+        /// With components [public, static, void], four-space indentation and
+        /// <c>BoundaryLayout.Structural(indentCount: 2, breakRequired: false)</c>:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     public
+        ///
+        /// static
+        ///
+        /// void M() { }
+        /// }
+        /// // After (Changed = true; both sides of static receive edits):
+        /// class C
+        /// {
+        ///     public
+        ///         static
+        ///         void M() { }
+        /// }
+        /// </code>
+        /// Inline <c>public static void M() { }</c> is unchanged (<c>Changed = false</c>).
+        /// </example>
+        internal (TNode Node, bool Changed) ReformatBoundaries(
+            IReadOnlyList<SyntaxNodeOrToken> components,
+            BoundaryLayout layout,
+            FormattingOptions options,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            Dictionary<SyntaxToken, SyntaxToken> replacements = [];
+
+            for (int index = 1; index < components.Count; index++)
+            {
+                SyntaxNodeOrToken previous = components[index - 1];
+                SyntaxNodeOrToken following = components[index];
+                SyntaxToken previousToken = previous.IsToken ? previous.AsToken() : previous.AsNode()!.GetLastToken();
+                SyntaxToken followingToken = following.IsToken ? following.AsToken() : following.AsNode()!.GetFirstToken();
+
+                (SyntaxTriviaList trailingTrivia, bool trailingChanged, SyntaxTriviaList leadingTrivia, bool leadingChanged) =
+                    previousToken.ReformatBoundaryTrivia(following, layout, options, newLine, cancellationToken);
+
+                // A single-token component can receive leading and trailing edits from different boundaries.
+                if (trailingChanged)
+                {
+                    SyntaxToken replacement =
+                        replacements.TryGetValue(previousToken, out SyntaxToken existing) ? existing : previousToken;
+
+                    replacements[previousToken] = replacement.WithTrailingTrivia(trailingTrivia);
+                }
+
+                if (leadingChanged)
+                {
+                    SyntaxToken replacement =
+                        replacements.TryGetValue(followingToken, out SyntaxToken existing) ? existing : followingToken;
+
+                    replacements[followingToken] = replacement.WithLeadingTrivia(leadingTrivia);
+                }
+            }
+
+            return replacements.Count == 0
+                ? (node, false)
+                : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
+        }
+
+        /// <summary>
         /// Normalizes the internal boundaries of a caller-selected separated list using its opener's structural baseline.
         /// Collects both trivia sides against one snapshot, merging edits to tokens shared by adjacent boundaries.
         /// </summary>
