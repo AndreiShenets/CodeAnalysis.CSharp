@@ -682,6 +682,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode? VisitTypeParameterConstraintClause(TypeParameterConstraintClauseSyntax node)
     {
         uint indentCount = _indentationWalker.GetIndentCount(node);
+
         (TypeParameterConstraintClauseSyntax normalized, bool changed) =
             node.Reformat(
                 _formattingOptions,
@@ -692,10 +693,12 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             );
 
         ChangesApplied |= changed;
+
         // A still-single-line unchanged clause retains its attached full-line context. Normalization
         // cannot join away the name/colon break, so changed clauses are multiline and need no width-only expansion.
         if (!normalized.Span.IsMultiline(normalized.SyntaxTree, _cancellationToken)
-            && normalized.WhereKeyword.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken))
+            && normalized.WhereKeyword.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+        )
         {
             (normalized, changed) = normalized.Reformat(_formattingOptions, indentCount, true, _newLine, _cancellationToken);
             ChangesApplied |= changed;
@@ -792,7 +795,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// }
     /// </code>
     /// </example>
-    public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node)
+    public override SyntaxNode VisitMethodDeclaration(MethodDeclarationSyntax node)
     {
         MethodDeclarationSyntax normalized = ReformatMethod(node);
         MethodDeclarationSyntax visited = VisitMethodChildren(normalized);
