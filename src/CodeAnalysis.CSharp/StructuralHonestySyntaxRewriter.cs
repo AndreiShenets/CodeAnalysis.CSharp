@@ -1067,28 +1067,22 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         bool expandConstraintsForWidth = false
     )
     {
-        MethodDeclarationSyntax previous;
-        do
-        {
-            previous = node;
-            node = ReformatMethodConstraintJoins(node);
-            node =
-                ApplyMethodResult(
-                    node,
-                    node.ReformatHeader(
-                        _formattingOptions,
-                        _indentationWalker.GetIndentCount(node),
-                        _newLine,
-                        _cancellationToken,
-                        expandConstraintsForWidth
-                    )
-                );
+        node = ReformatMethodConstraintJoins(node);
+        node =
+            ApplyMethodResult(
+                node,
+                node.ReformatHeader(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node),
+                    _newLine,
+                    _cancellationToken,
+                    expandConstraintsForWidth
+                )
+            );
 
-            // A boundary comment can introduce the first internal break; that actual child change
-            // requires section placement and a fresh clause baseline before any width decision.
-            node = ReformatMethodConstraints(node, expandForWidth: false);
-        }
-        while (!ReferenceEquals(previous, node));
+        // Section classification already observes breaks inside clauses and their comments.
+        // Normalize clause boundaries at the established baseline; clause formatting reapplies eligible joins.
+        node = ReformatMethodConstraints(node, expandForWidth: false);
 
         node = ReformatMethodAttributes(node);
 
@@ -1358,7 +1352,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             TypeParameterConstraintClauseSyntax clause = node.ConstraintClauses[index];
             if (expandForWidth
                 && (clause.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
-                    || !node.IsMaxLineLengthExceeded(_formattingOptions, clause.WhereKeyword, _cancellationToken)))
+                    || !node.IsMaxLineLengthExceeded(_formattingOptions, clause.WhereKeyword, _cancellationToken)
+                )
+            )
             {
                 continue;
             }
@@ -1418,12 +1414,15 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     {
         bool changed = false;
         MethodDeclarationSyntax normalized =
-            node.ReplaceNodes(node.ConstraintClauses, (clause, _) =>
-            {
-                (TypeParameterConstraintClauseSyntax joined, bool clauseChanged) = clause.JoinFirstConstraint(_cancellationToken);
-                changed |= clauseChanged;
-                return joined;
-            });
+            node.ReplaceNodes(
+                node.ConstraintClauses,
+                (clause, _) =>
+                {
+                    (TypeParameterConstraintClauseSyntax joined, bool clauseChanged) = clause.JoinFirstConstraint(_cancellationToken);
+                    changed |= clauseChanged;
+                    return joined;
+                }
+            );
 
         return ApplyMethodResult(node, (normalized, changed));
     }
