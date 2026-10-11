@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -42,47 +41,16 @@ internal static class ArgumentListSyntaxExtensions
                     node.CloseParenToken.Span, node.SyntaxTree, cancellationToken)
                 || (expandForWidth && node.Arguments.Count > 0);
 
-            Dictionary<SyntaxToken, SyntaxToken> replacements = [];
-            SyntaxToken previous = node.OpenParenToken;
-
-            foreach (SyntaxNodeOrToken child in node.Arguments.GetWithSeparators())
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                NormalizeBoundary(previous, child, indentCount + 1, expanded && child.IsNode);
-                previous = child.IsNode ? child.AsNode()!.GetLastToken() : child.AsToken();
-            }
-
-            NormalizeBoundary(previous, node.CloseParenToken, indentCount, expanded);
-            return replacements.Count == 0
-                ? (node, false)
-                : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
-
-            // Collect against one snapshot: an argument or comma can receive independent edits on both sides.
-            // For an expanded list at level 2, a comma/argument edge becomes EOL plus twelve spaces.
-            void NormalizeBoundary(SyntaxToken preceding, SyntaxNodeOrToken following, uint indentation, bool required)
-            {
-                (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-                    preceding.ReformatBoundaryTrivia(
-                        following,
-                        BoundaryLayout.Attached(indentation, required),
-                        options,
-                        newLine,
-                        cancellationToken
-                    );
-
-                if (trailingChanged)
-                {
-                    SyntaxToken current = replacements.TryGetValue(preceding, out SyntaxToken replacement) ? replacement : preceding;
-                    replacements[preceding] = current.WithTrailingTrivia(trailing);
-                }
-
-                if (leadingChanged)
-                {
-                    SyntaxToken first = following.IsNode ? following.AsNode()!.GetFirstToken() : following.AsToken();
-                    SyntaxToken current = replacements.TryGetValue(first, out SyntaxToken replacement) ? replacement : first;
-                    replacements[first] = current.WithLeadingTrivia(leading);
-                }
-            }
+            return node.ReformatSeparatedListBoundaries(
+                node.OpenParenToken,
+                node.Arguments.GetWithSeparators(),
+                node.CloseParenToken,
+                options,
+                indentCount,
+                expanded,
+                newLine,
+                cancellationToken
+            );
         }
     }
 }
