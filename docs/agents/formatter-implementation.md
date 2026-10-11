@@ -39,6 +39,10 @@ Use the [specs](../specs/structural-honesty/index.md) to determine behavior and 
 - Keep direct assertions for query and helper contracts distinct from formatter behavior. Specs define expected behavior and ownership, not internal-call test seams or assertion styles.
 - Test shared configuration binding once at its existing seam, with representative syntax-specific integration cases.
 
+### Reviewing test-driven architectural changes
+
+Before treating a failing helper test as evidence for an architectural change, verify that the test satisfies the helper's contract and caller responsibilities. Distinguish observable formatting defects from internal-query failures. Assess whether the existing mechanism can satisfy the requirement before endorsing additional state or special-case replacement handling.
+
 ## Shared mechanisms
 
 - Width checks use the [current full line](../specs/structural-honesty/foundation.md#trigger-model) after parent-owned placement and required joining. Keep measurement distinct from edit ownership. Missing parent formatting is parent work, not a reason to walk ancestors to select measurement boundaries or preview their formatting.
