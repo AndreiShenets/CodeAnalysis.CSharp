@@ -183,15 +183,30 @@ internal static class ConstructorDeclarationSyntaxExtensions
             }
 
             bool trailingColon =
-                node.ParameterList.GetLastToken().Span.ConnectsOnTheSameLineWith(
-                    initializer.ColonToken.Span, node.SyntaxTree, cancellationToken)
-                && !initializer.ColonToken.Span.ConnectsOnTheSameLineWith(
-                    initializer.ThisOrBaseKeyword.Span, node.SyntaxTree, cancellationToken);
+                node.ParameterList
+                    .GetLastToken()
+                    .Span
+                    .ConnectsOnTheSameLineWith(
+                        initializer.ColonToken.Span,
+                        node.SyntaxTree,
+                        cancellationToken
+                    )
+                && !initializer.ColonToken
+                    .Span
+                    .ConnectsOnTheSameLineWith(
+                        initializer.ThisOrBaseKeyword.Span,
+                        node.SyntaxTree,
+                        cancellationToken
+                    );
 
             bool required =
                 !trailingColon && (
                     expandForWidth
-                    || TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.ParameterList.Span.End)
+                    || TextSpan
+                        .FromBounds(
+                            node.GetFirstHeaderToken().SpanStart,
+                            node.ParameterList.Span.End
+                        )
                         .IsMultiline(node.SyntaxTree, cancellationToken)
                     || initializer.Span.IsMultiline(node.SyntaxTree, cancellationToken)
                 );
@@ -213,8 +228,15 @@ internal static class ConstructorDeclarationSyntaxExtensions
         ///     base() { } // true; a leading colon also yields true.
         /// </code></example>
         internal bool HasSeparatedInitializer(CancellationToken cancellationToken) =>
-            node.Initializer is { } initializer && !node.ParameterList.GetLastToken().Span.ConnectsOnTheSameLineWith(
-                initializer.ThisOrBaseKeyword.Span, node.SyntaxTree, cancellationToken);
+            node.Initializer is { } initializer
+            && !node.ParameterList
+                .GetLastToken()
+                .Span
+                .ConnectsOnTheSameLineWith(
+                    initializer.ThisOrBaseKeyword.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                );
 
         /// <summary>Moves the name below its modifiers without detaching the parameter opener or shifting list interiors.</summary>
         /// <example>At level 1 with four spaces, applying name placement only:
@@ -271,7 +293,9 @@ internal static class ConstructorDeclarationSyntaxExtensions
                     cancellationToken
                 );
 
-            return changed ? (node.ReplaceToken(header, header.WithTrailingTrivia(trailing)), true) : (node, false);
+            return changed
+                ? (node.ReplaceToken(header, header.WithTrailingTrivia(trailing)), true)
+                : (node, false);
         }
     }
 
