@@ -852,9 +852,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             node.Reformat(_formattingOptions, indentCount, false, _newLine, _cancellationToken);
 
         ChangesApplied |= changed;
-        if ((!_deferConstraintClauses
+        if (
+            (!_deferConstraintClauses
                 || node.Parent is null
-                || !node.Parent.ChildNodes().Any(static child => child is TypeParameterConstraintClauseSyntax))
+                || !node.Parent.ChildNodes().Any(static child => child is TypeParameterConstraintClauseSyntax)
+            )
             && normalized.LessThanToken
                 .Span
                 .ConnectsOnTheSameLineWith(
@@ -902,9 +904,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             );
 
         ChangesApplied |= changed;
-        if ((!_deferConstraintClauses
+        if (
+            (!_deferConstraintClauses
                 || node.Parent is null
-                || !node.Parent.ChildNodes().Any(static child => child is TypeParameterConstraintClauseSyntax))
+                || !node.Parent.ChildNodes().Any(static child => child is TypeParameterConstraintClauseSyntax)
+            )
             && normalized.Parameters.Count > 0
             && normalized.OpenParenToken.Span.ConnectsOnTheSameLineWith(
                 normalized.CloseParenToken.Span,
@@ -1307,7 +1311,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             TypeParameterConstraintClauseSyntax clause = node.ConstraintClauses[index];
             if (expandForWidth
                 && (clause.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
-                    || !node.IsMaxLineLengthExceeded(_formattingOptions, clause.WhereKeyword, _cancellationToken))
+                    || !node.IsMaxLineLengthExceeded(_formattingOptions, clause.WhereKeyword, _cancellationToken)
+                )
             )
             {
                 continue;
@@ -1315,10 +1320,21 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
             (TypeParameterConstraintClauseSyntax normalized, bool changed) =
                 clause.Reformat(
-                    _formattingOptions, _indentationWalker.GetIndentCount(clause), expandForWidth, _newLine, _cancellationToken
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(clause),
+                    expandForWidth,
+                    _newLine,
+                    _cancellationToken
                 );
 
-            node = ApplyMethodResult(node, (node.WithConstraintClauses(node.ConstraintClauses.Replace(clause, normalized)), changed));
+            node =
+                ApplyMethodResult(
+                    node,
+                    (
+                        Node: node.WithConstraintClauses(node.ConstraintClauses.Replace(clause, normalized)),
+                        Changed: changed
+                    )
+                );
             if (changed && expandForWidth)
             {
                 node = ReformatMethodStructure(node);

@@ -94,15 +94,22 @@ internal static class DeclarationSyntaxExtensions
             }
 
             SyntaxToken previous = clauses[0].WhereKeyword.GetPreviousToken();
+
             bool expanded =
                 expandForWidth
                 || clauses.Length > 2
                 || TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, previous.Span.End)
                     .IsMultiline(node.SyntaxTree, cancellationToken)
-                || clauses.Any(clause => clause.Span.IsMultiline(node.SyntaxTree, cancellationToken)
-                    || !clause.WhereKeyword.GetPreviousToken().Span.ConnectsOnTheSameLineWith(
-                        clause.WhereKeyword.Span, node.SyntaxTree, cancellationToken
-                    ));
+                || clauses.Any(
+                    clause =>
+                        clause.Span.IsMultiline(node.SyntaxTree, cancellationToken)
+                        || !clause.WhereKeyword.GetPreviousToken()
+                            .Span.ConnectsOnTheSameLineWith(
+                                clause.WhereKeyword.Span,
+                                node.SyntaxTree,
+                                cancellationToken
+                            )
+                );
 
             return node.ReformatBoundaries(
                 [previous, .. clauses],
