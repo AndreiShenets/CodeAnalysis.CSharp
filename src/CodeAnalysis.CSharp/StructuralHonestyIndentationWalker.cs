@@ -189,9 +189,9 @@ internal sealed class StructuralHonestyIndentationWalker
                     ? (constructor, 1u, false)
                     : (GetPrecedingDirectComponent(parent, part), 0u, false),
 
-            (SyntaxKind.CloseParenToken, ArgumentListSyntax) => (parent, 0, false),
+            (SyntaxKind.CloseParenToken, ArgumentListSyntax { Parent: ConstructorInitializerSyntax }) => (parent, 0, false),
 
-            (SyntaxKind.CommaToken, ArgumentListSyntax) => (parent, 1, false),
+            (SyntaxKind.CommaToken, ArgumentListSyntax { Parent: ConstructorInitializerSyntax }) => (parent, 1, false),
 
             (SyntaxKind.CloseParenToken, ParameterListSyntax) => (parent, 0, false),
 

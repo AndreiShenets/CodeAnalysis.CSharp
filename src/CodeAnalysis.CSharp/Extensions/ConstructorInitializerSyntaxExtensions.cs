@@ -23,16 +23,29 @@ internal static class ConstructorInitializerSyntaxExtensions
         ///         () { }
         /// </code></example>
         internal (ConstructorInitializerSyntax Node, bool Changed) Reformat(
-            FormattingOptions options, uint continuationIndentCount, SyntaxTrivia newLine,
+            FormattingOptions options,
+            uint continuationIndentCount,
+            SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
             (SyntaxTriviaList colonTrailing, bool colonChanged, SyntaxTriviaList keywordLeading, bool keywordLeadingChanged) =
-                node.ColonToken.ReformatBoundaryTrivia(node.ThisOrBaseKeyword,
-                    BoundaryLayout.Structural(continuationIndentCount, false), options, newLine, cancellationToken);
+                node.ColonToken.ReformatBoundaryTrivia(
+                    node.ThisOrBaseKeyword,
+                    BoundaryLayout.Structural(continuationIndentCount, false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
             (SyntaxTriviaList keywordTrailing, bool keywordTrailingChanged, SyntaxTriviaList openerLeading, bool openerChanged) =
-                node.ThisOrBaseKeyword.ReformatBoundaryTrivia(node.ArgumentList,
-                    BoundaryLayout.Structural(continuationIndentCount, false), options, newLine, cancellationToken);
+                node.ThisOrBaseKeyword.ReformatBoundaryTrivia(
+                    node.ArgumentList,
+                    BoundaryLayout.Structural(continuationIndentCount, false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
 
             if (colonChanged)
             {

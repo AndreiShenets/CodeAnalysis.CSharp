@@ -25,7 +25,10 @@ internal static class ArgumentListSyntaxExtensions
         ///         )
         /// </code></example>
         internal (ArgumentListSyntax Node, bool Changed) Reformat(
-            FormattingOptions options, uint indentCount, bool expandForWidth, SyntaxTrivia newLine,
+            FormattingOptions options,
+            uint indentCount,
+            bool expandForWidth,
+            SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
@@ -34,9 +37,11 @@ internal static class ArgumentListSyntaxExtensions
                 return (node, false);
             }
 
-            bool expanded = !node.OpenParenToken.Span.ConnectsOnTheSameLineWith(
-                node.CloseParenToken.Span, node.SyntaxTree, cancellationToken)
+            bool expanded =
+                !node.OpenParenToken.Span.ConnectsOnTheSameLineWith(
+                    node.CloseParenToken.Span, node.SyntaxTree, cancellationToken)
                 || (expandForWidth && node.Arguments.Count > 0);
+
             Dictionary<SyntaxToken, SyntaxToken> replacements = [];
             SyntaxToken previous = node.OpenParenToken;
 
@@ -57,8 +62,13 @@ internal static class ArgumentListSyntaxExtensions
             void NormalizeBoundary(SyntaxToken preceding, SyntaxNodeOrToken following, uint indentation, bool required)
             {
                 (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
-                    preceding.ReformatBoundaryTrivia(following, BoundaryLayout.Attached(indentation, required),
-                        options, newLine, cancellationToken);
+                    preceding.ReformatBoundaryTrivia(
+                        following,
+                        BoundaryLayout.Attached(indentation, required),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
 
                 if (trailingChanged)
                 {

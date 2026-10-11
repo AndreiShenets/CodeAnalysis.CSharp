@@ -72,7 +72,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_expression_width_introduces_attribute_separation_without_shifting_invocation_interior() =>
+    public Task Fix_multiline_expression_separates_attributes_without_shifting_invocation_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
