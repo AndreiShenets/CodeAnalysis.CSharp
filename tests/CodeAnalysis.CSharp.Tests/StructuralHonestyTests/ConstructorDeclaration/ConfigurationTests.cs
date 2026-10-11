@@ -51,23 +51,23 @@ public class ConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations().WithIndentStyle("tab").WithIndentSize(3).WithMaxLineLength(21).VerifyAsync(
                 """
-                class C : System.Exception
-                {
-                	↓C()
-                		: base("123456")
-                	{ }↑
-                }
-                """,
+class C : System.Exception
+{
+	↓C()
+		: base("123456")
+	{ }↑
+}
+""",
                 """
-                class C : System.Exception
-                {
-                	C()
-                		: base(
-                			"123456"
-                		)
-                	{ }
-                }
-                """
+class C : System.Exception
+{
+	C()
+		: base(
+			"123456"
+		)
+	{ }
+}
+"""
             );
 
     [Test]
