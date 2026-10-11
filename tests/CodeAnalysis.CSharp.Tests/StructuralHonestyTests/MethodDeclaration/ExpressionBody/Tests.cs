@@ -4327,14 +4327,24 @@ public class Tests
             );
 
     [Test]
-    public Task No_diagnostic_for_inline_constraint_with_multiline_interior_and_trailing_arrow() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
+    public Task Fix_multiline_constraint_expands_section_and_requires_leading_arrow() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().VerifyAsync(
             """
             class C
             {
-                string M<T>() where T : System.Collections.Generic.IEnumerable<
+                ↓string M<T>() where T : System.Collections.Generic.IEnumerable<
                     int> =>
-                    string.Empty;
+                    string.Empty;↑
+            }
+            """,
+            """
+            class C
+            {
+                string M<T>()
+                    where T
+                        : System.Collections.Generic.IEnumerable<
+                    int>
+                    => string.Empty;
             }
             """
         );

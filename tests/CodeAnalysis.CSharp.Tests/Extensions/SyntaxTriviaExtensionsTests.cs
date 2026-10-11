@@ -12,6 +12,102 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions;
 public sealed class SyntaxTriviaExtensionsTests
 {
     [Test]
+    public async Task JoinWhitespaceOnlyBoundary_uses_requested_separator_across_blank_lines()
+    {
+        ArrowExpressionClauseSyntax clause =
+            CSharpSyntaxTree.ParseFirst<ArrowExpressionClauseSyntax>(
+                """
+                class C
+                {
+                    int M()
+                        =>
+
+                 	
+                            0;
+                }
+                """
+            );
+
+        (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool changed) =
+            clause.ArrowToken.JoinWhitespaceOnlyBoundary(
+                clause.Expression, SyntaxFactory.TriviaList(SyntaxFactory.Space), CancellationToken.None
+            );
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(trailing.ToFullString()).IsEqualTo(" ");
+        await Assert.That(leading.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task JoinWhitespaceOnlyBoundary_preserves_already_inline_trivia()
+    {
+        ArrowExpressionClauseSyntax clause =
+            CSharpSyntaxTree.ParseFirst<ArrowExpressionClauseSyntax>(
+                """
+                class C
+                {
+                    int M() =>  	0;
+                }
+                """
+            );
+
+        (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool changed) =
+            clause.ArrowToken.JoinWhitespaceOnlyBoundary(clause.Expression, default, CancellationToken.None);
+
+        await Assert.That(changed).IsFalse();
+        await Assert.That(trailing.ToFullString()).IsEqualTo("  	");
+        await Assert.That(leading.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task JoinWhitespaceOnlyBoundary_preserves_nonwhitespace_barriers()
+    {
+        ArrowExpressionClauseSyntax clause =
+            CSharpSyntaxTree.ParseFirst<ArrowExpressionClauseSyntax>(
+                """
+                class C
+                {
+                    int M()
+                        => // guard
+                            0;
+                }
+                """
+            );
+
+        (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool changed) =
+            clause.ArrowToken.JoinWhitespaceOnlyBoundary(clause.Expression, default, CancellationToken.None);
+
+        await Assert.That(changed).IsFalse();
+        await Assert.That(trailing).IsEqualTo(clause.ArrowToken.TrailingTrivia);
+        await Assert.That(leading).IsEqualTo(clause.Expression.GetLeadingTrivia());
+    }
+
+    [Test]
+    public async Task JoinWhitespaceOnlyBoundary_rejects_other_trivia_categories_without_inspecting_contents()
+    {
+        ArrowExpressionClauseSyntax clause =
+            CSharpSyntaxTree.ParseFirst<ArrowExpressionClauseSyntax>(
+                """
+                class C
+                {
+                    int M()
+                        =>
+                            0;
+                }
+                """
+            );
+
+        // This helper accepts arbitrary trivia-bearing syntax; formatter safety separately rejects parser recovery.
+        clause = clause.WithArrowToken(clause.ArrowToken.WithTrailingTrivia(SyntaxFactory.DisabledText(" \n")));
+        (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool changed) =
+            clause.ArrowToken.JoinWhitespaceOnlyBoundary(clause.Expression, default, CancellationToken.None);
+
+        await Assert.That(changed).IsFalse();
+        await Assert.That(trailing).IsEqualTo(clause.ArrowToken.TrailingTrivia);
+        await Assert.That(leading).IsEqualTo(clause.Expression.GetLeadingTrivia());
+    }
+
+    [Test]
     public async Task ReformatBoundaryTrivia_preserves_grouping_whitespace_while_normalizing_owned_eols()
     {
         BlockSyntax body =

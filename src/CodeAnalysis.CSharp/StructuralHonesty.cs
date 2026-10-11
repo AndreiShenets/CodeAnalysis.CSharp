@@ -3,6 +3,7 @@ using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace AndreiShenets.CodeAnalysis.CSharp;
@@ -16,6 +17,7 @@ internal static class StructuralHonesty
             SyntaxKind.LocalFunctionStatement,
             SyntaxKind.ParameterList,
             SyntaxKind.TypeParameterList,
+            SyntaxKind.TypeParameterConstraintClause,
             SyntaxKind.Block,
             SyntaxKind.RefType,
             // SyntaxKind.SimpleLambdaExpression,
@@ -63,6 +65,7 @@ internal static class StructuralHonesty
     /// <summary>
     /// Returns whether normalization would change this node or a supported descendant, without applying changes.
     /// Stops after the first required change; malformed syntax follows the rewriter's safety boundary.
+    /// An attached method constraint requests its method owner so earlier sufficient width steps run first.
     /// </summary>
     /// <example>
     /// Analyzing each root with default formatting options:
@@ -88,6 +91,12 @@ internal static class StructuralHonesty
         CancellationToken cancellationToken
     )
     {
+        // Independent requests use the actual cooperating owner, never an isolated child width preview.
+        if (node is TypeParameterConstraintClauseSyntax { Parent: MethodDeclarationSyntax method })
+        {
+            node = method;
+        }
+
         StructuralHonestySyntaxRewriter rewriter = node.CreateRewriter(options, cancellationToken);
 
         rewriter.DoAnalysisOnly = true;

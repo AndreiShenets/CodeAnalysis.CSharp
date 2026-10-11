@@ -137,7 +137,7 @@ internal static class MethodDeclarationSyntaxExtensions
         /// </summary>
         /// <remarks>
         /// Ordinary continuations use <paramref name="indentCount"/> plus one. Constraint expansion follows
-        /// authored breaks, preceding header shape, clause count, or <paramref name="expandForWidth"/>.
+        /// authored breaks, preceding header shape, multiline clauses, clause count, or <paramref name="expandForWidth"/>.
         /// </remarks>
         /// <example>
         /// Four-space indentation and <c>indentCount = 1</c>:
@@ -225,6 +225,7 @@ internal static class MethodDeclarationSyntaxExtensions
             bool expandConstraints =
                 expandForWidth
                 || node.ConstraintClauses.Count > 2
+                || node.ConstraintClauses.Any(clause => clause.Span.IsMultiline(node.SyntaxTree, cancellationToken))
                 || TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.ParameterList.Span.End)
                     .IsMultiline(node.SyntaxTree, cancellationToken)
                 || node.HasExpandedConstraintSection(cancellationToken);

@@ -121,6 +121,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// other constructs establish their continuation one level beyond their own current start.
     /// Type-parameter entries and commas use one level beyond the list start even when inline;
     /// the closing angle bracket returns to the list baseline without observing entry interiors.
+    /// Constraint-clause direct continuations likewise use one flat level beyond where;
+    /// an inline clause's baseline comes from its containing header line.
     /// </summary>
     /// <example>
     /// In this level-2 statement, scoped, ref, readonly, and int all resolve to level 3:
@@ -202,6 +204,9 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.TypeParameter or SyntaxKind.CommaToken, TypeParameterListSyntax)
                 => (parent, 1, false),
 
+            // Clause continuations are flat, even when prefix tokens or commas are separately placed.
+            (_, TypeParameterConstraintClauseSyntax) => (parent, 1, false),
+
             (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, BlockSyntax) => (parent, 0, false),
 
             (SyntaxKind.SemicolonToken, MethodDeclarationSyntax) => (parent, 0, false),
@@ -219,7 +224,7 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.TypeParameterConstraintClause, _)
                 => isFirstCodeOnLine
                     ? (GetDeclarationNameComponent(parent), 1u, false)
-                    : (parent, 0u, false),
+                    : (GetInlineClauseIndentationSource(parent, part), 0u, false),
 
             (
                 not SyntaxKind.ArrowExpressionClause,
@@ -280,6 +285,33 @@ internal sealed class StructuralHonestyIndentationWalker
         }
 
         return preceding;
+    }
+
+    /// <summary>
+    /// Resolves the expected containing line for an inline clause, not its authored column.
+    /// An inline sibling on the preceding where line shares that clause's baseline;
+    /// after a continuation it inherits the preceding token's structural level instead.
+    /// </summary>
+    /// <example>
+    /// <code><![CDATA[
+    /// class C<T, U>
+    ///     where T : class where U : class
+    /// { }
+    /// // Second clause source: the first clause (level 1).
+    /// class C<T, U>
+    ///     where T
+    ///         : class, new() where U : class
+    /// { }
+    /// // Second clause source: the preceding constraint's last token (level 2).
+    /// ]]></code>
+    /// </example>
+    private SyntaxNodeOrToken GetInlineClauseIndentationSource(SyntaxNode parent, SyntaxNodeOrToken part)
+    {
+        SyntaxNodeOrToken preceding = GetPrecedingDirectComponent(parent, part);
+        return preceding.AsNode() is TypeParameterConstraintClauseSyntax clause
+            && clause.WhereKeyword.Span.ConnectsOnTheSameLineWith(GetFirstToken(part).Span, parent.SyntaxTree, _cancellationToken)
+                ? preceding
+                : GetFirstToken(part).GetPreviousToken();
     }
 
     private static SyntaxNodeOrToken GetDeclarationNameComponent(SyntaxNode declaration)

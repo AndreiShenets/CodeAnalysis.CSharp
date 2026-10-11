@@ -1,10 +1,12 @@
 using System;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp;
 
@@ -14,6 +16,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private readonly FormattingOptions _formattingOptions;
     private readonly CancellationToken _cancellationToken;
     private readonly StructuralHonestyIndentationWalker _indentationWalker;
+    private bool _deferConstraintClauses;
 
     internal bool DoAnalysisOnly { get; set; }
     internal bool ChangesApplied { get; set; }
@@ -45,7 +48,140 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        return base.Visit(node);
+        // Unsupported hosts still retain all syntax while earlier children normalize. Clause width
+        // then sees their actual completed edits and sibling replacements, not the original snapshot.
+        return node is not MethodDeclarationSyntax and not LocalFunctionStatementSyntax
+            && node.ChildNodes().Any(static child => child is TypeParameterConstraintClauseSyntax)
+                ? VisitConstraintHost(node, () => base.Visit(node))
+                : base.Visit(node);
+    }
+
+    /// <summary>
+    /// Visits a host's supported children with clause formatting deferred, then settles direct clauses
+    /// in the resulting snapshot. Does not apply header/section placement to unsupported hosts.
+    /// </summary>
+    /// <example>
+    /// With max_line_length = 40:
+    /// <code><![CDATA[
+    /// // Before:
+    /// class C<T, U>
+    ///     where T : class, new() where U : class, new()
+    /// { }
+    /// // After:
+    /// class C<T, U>
+    ///     where T : class, new() where U
+    ///         : class,
+    ///         new()
+    /// { }
+    /// ]]></code>
+    /// </example>
+    private SyntaxNode VisitConstraintHost(SyntaxNode node, Func<SyntaxNode?> visitChildren)
+    {
+        bool previouslyDeferred = _deferConstraintClauses;
+        SyntaxNode visited;
+        _deferConstraintClauses = true;
+        try
+        {
+            visited = visitChildren()!;
+        }
+        finally
+        {
+            _deferConstraintClauses = previouslyDeferred;
+        }
+
+        visited = ApplyHostReplacement(node, visited);
+        visited = ReformatHostConstraints(visited, expandForWidth: false);
+        return ReformatHostConstraints(visited, expandForWidth: true);
+    }
+
+    /// <summary>
+    /// Applies direct clause operations right to left in an actual host snapshot, retaining all other host layout.
+    /// Required normalization precedes width; changed sibling placement is visible to each subsequent decision.
+    /// </summary>
+    /// <example>
+    /// With default options and parent-established placement, only the clause's interior changes:
+    /// <code><![CDATA[
+    /// // Before:
+    /// class C<T>
+    ///     where T : class,
+    /// new()
+    /// { }
+    /// // After:
+    /// class C<T>
+    ///     where T
+    ///         : class,
+    ///         new()
+    /// { }
+    /// ]]></code>
+    /// </example>
+    private SyntaxNode ReformatHostConstraints(SyntaxNode node, bool expandForWidth)
+    {
+        TypeParameterConstraintClauseSyntax[] clauses = node.ChildNodes().OfType<TypeParameterConstraintClauseSyntax>().ToArray();
+        for (int index = clauses.Length - 1; index >= 0; index--)
+        {
+            // Replacement creates new red siblings; resolve their levels and measure in this snapshot.
+            TypeParameterConstraintClauseSyntax clause = clauses[index];
+            if (expandForWidth
+                && (clause.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
+                    || !clause.WhereKeyword.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken))
+            )
+            {
+                continue;
+            }
+
+            (TypeParameterConstraintClauseSyntax normalized, bool changed) =
+                clause.Reformat(_formattingOptions, _indentationWalker.GetIndentCount(clause), expandForWidth, _newLine, _cancellationToken);
+
+            if (changed)
+            {
+                SyntaxNode replacement = node.ReplaceNode(clause, normalized);
+                node = ApplyHostReplacement(node, replacement);
+                ChangesApplied = true;
+                if (expandForWidth)
+                {
+                    // Expansion may move a later inline sibling onto a constraint continuation line.
+                    node = ReformatHostConstraints(node, expandForWidth: false);
+                }
+
+                clauses = node.ChildNodes().OfType<TypeParameterConstraintClauseSyntax>().ToArray();
+            }
+        }
+
+        return node;
+    }
+
+    /// <summary>
+    /// Applies a completed host replacement in its existing enclosing measurement context and preserves its baseline.
+    /// Surrounding syntax remains exact; attaching the actual result keeps exterior prefixes/suffixes visible to width checks.
+    /// </summary>
+    /// <example>
+    /// After the list child expands, the resulting host remains attached to the unchanged following declaration:
+    /// <code><![CDATA[
+    /// // Before:
+    /// class C<T> where T : class { } class D { }
+    /// // After applying that completed child result:
+    /// class C<
+    ///     T
+    /// > where T : class { } class D { }
+    /// ]]></code>
+    /// A subsequent clause measurement includes the entire greater-than/where/D line, not just C's declaration.
+    /// </example>
+    private SyntaxNode ApplyHostReplacement(SyntaxNode node, SyntaxNode replacement)
+    {
+        if (ReferenceEquals(node, replacement))
+        {
+            return node;
+        }
+
+        // Reconnect only actual changed hosts. This costs a root replacement but avoids serializing
+        // or predicting exterior text; neither the adjacent declaration nor its layout is rewritten.
+        SyntaxNode root = node.SyntaxTree.GetRoot(_cancellationToken);
+        TextSpan replacementSpan =
+            new(node.FullSpan.Start + replacement.SpanStart - replacement.FullSpan.Start, replacement.Span.Length);
+
+        SyntaxNode attached = root.ReplaceNode(node, replacement).FindNode(replacementSpan, getInnermostNodeForTie: true);
+        _indentationWalker.UpdateKey(node, attached);
+        return attached;
     }
 
     // Regardless of DoAnalysisOnly && ChangesApplied we don't go into trivia 
@@ -213,6 +349,50 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
+    /// Normalizes clause-owned boundaries in every host without traversing opaque individual constraints.
+    /// Parent placement supplies the where baseline; only the clause's direct edges are edited.
+    /// </summary>
+    /// <example>
+    /// With default options and parent placement already established:
+    /// <code><![CDATA[
+    /// // Before:
+    /// class C<T>
+    ///     where T : class,
+    /// new()
+    /// { }
+    /// // After:
+    /// class C<T>
+    ///     where T
+    ///         : class,
+    ///         new()
+    /// { }
+    /// ]]></code>
+    /// </example>
+    public override SyntaxNode? VisitTypeParameterConstraintClause(TypeParameterConstraintClauseSyntax node)
+    {
+        if (_deferConstraintClauses)
+        {
+            return node;
+        }
+
+        uint indentCount = _indentationWalker.GetIndentCount(node);
+        (TypeParameterConstraintClauseSyntax normalized, bool changed) =
+            node.Reformat(_formattingOptions, indentCount, false, _newLine, _cancellationToken);
+
+        ChangesApplied |= changed;
+        if (!normalized.Span.IsMultiline(normalized.SyntaxTree, _cancellationToken)
+            && normalized.WhereKeyword.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+        )
+        {
+            (normalized, changed) = normalized.Reformat(_formattingOptions, indentCount, true, _newLine, _cancellationToken);
+            ChangesApplied |= changed;
+        }
+
+        _indentationWalker.UpdateKey(node, normalized);
+        return normalized;
+    }
+
+    /// <summary>
     /// Formats method-owned placement before children, then reconciles attribute separation if their actual
     /// edits make the declaration multiline. Resulting body moves precede child indentation reconciliation.
     /// </summary>
@@ -292,8 +472,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             node.ReformatAttributePlacement(_formattingOptions, indentCount, _newLine, _cancellationToken);
 
         ChangesApplied |= changed;
-        _indentationWalker.UpdateKey(node, normalized);
-        LocalFunctionStatementSyntax visited = (LocalFunctionStatementSyntax)base.VisitLocalFunctionStatement(normalized)!;
+        normalized = (LocalFunctionStatementSyntax)ApplyHostReplacement(node, normalized);
+        LocalFunctionStatementSyntax visited =
+            (LocalFunctionStatementSyntax)VisitConstraintHost(normalized, () => base.VisitLocalFunctionStatement(normalized));
         _indentationWalker.UpdateKey(normalized, visited);
 
         (LocalFunctionStatementSyntax result, bool attributesChanged) =
@@ -319,7 +500,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
 
     /// <summary>
-    /// Establishes method-owned placement, normalizes both lists and the ref-type child, then reconciles
+    /// Establishes method-owned placement, normalizes lists, constraints and the ref-type child, then reconciles
     /// method structure before right-to-left width processing. Width sees actual child edits, not previews.
     /// </summary>
     /// <example>
@@ -366,8 +547,65 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         node = ReformatMethodTypeParameters(node, expandForWidth: false);
         node = ReformatMethodParameters(node, expandForWidth: false);
         node = ReformatMethodRefType(node);
+        node = ReformatMethodConstraints(node, expandForWidth: false);
         node = ReformatMethodStructure(node);
+        node = ReformatMethodConstraints(node, expandForWidth: false);
         return ReformatMethodWidth(node);
+    }
+
+    /// <summary>
+    /// Requests clause-owned normalization after actual method placement, without enabling constraint interiors.
+    /// A width request visits clauses right to left; each replacement and resulting section/body move settles before remeasurement.
+    /// </summary>
+    /// <example>
+    /// With default options and method placement already established, applying only clause normalization:
+    /// <code><![CDATA[
+    /// // Before:
+    /// class C
+    /// {
+    ///     void M<T>()
+    ///         where T : class,
+    /// new()
+    ///     { }
+    /// }
+    /// // After:
+    /// class C
+    /// {
+    ///     void M<T>()
+    ///         where T
+    ///             : class,
+    ///             new()
+    ///     { }
+    /// }
+    /// ]]></code>
+    /// </example>
+    private MethodDeclarationSyntax ReformatMethodConstraints(MethodDeclarationSyntax node, bool expandForWidth)
+    {
+        for (int index = node.ConstraintClauses.Count - 1; index >= 0; index--)
+        {
+            TypeParameterConstraintClauseSyntax clause = node.ConstraintClauses[index];
+            if (expandForWidth
+                && (clause.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
+                    || !node.IsMaxLineLengthExceeded(_formattingOptions, clause.WhereKeyword, _cancellationToken))
+            )
+            {
+                continue;
+            }
+
+            (TypeParameterConstraintClauseSyntax normalized, bool changed) =
+                clause.Reformat(
+                    _formattingOptions, _indentationWalker.GetIndentCount(clause), expandForWidth, _newLine, _cancellationToken
+                );
+
+            node = ApplyMethodResult(node, (node.WithConstraintClauses(node.ConstraintClauses.Replace(clause, normalized)), changed));
+            if (changed && expandForWidth)
+            {
+                node = ReformatMethodStructure(node);
+                node = ReformatMethodConstraints(node, expandForWidth: false);
+            }
+        }
+
+        return node;
     }
 
     /// <summary>
@@ -567,7 +805,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Applies remaining width steps after body placement: constraints, parameters, name, return type,
+    /// Applies remaining width steps after body placement: section, clause interiors, parameters, name, return type,
     /// then type parameters. Each step observes the current layout and retains earlier breaks.
     /// Child operations own list interiors; method structure and changed baselines settle between steps.
     /// </summary>
@@ -603,6 +841,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             node = ReformatMethodStructure(node, expandConstraintsForWidth: true);
         }
 
+        node = ReformatMethodConstraints(node, expandForWidth: true);
+
         // The list owns chopping. Settle its newly multiline header/body before testing
         // any boundary to its left, so name movement cannot bypass a sufficient chop.
         if (node.ParameterList.Parameters.Count > 0
@@ -634,6 +874,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             node = ReformatMethodStructure(node);
             node = ReformatMethodTypeParameters(node, expandForWidth: false);
             node = ReformatMethodParameters(node, expandForWidth: false);
+            node = ReformatMethodConstraints(node, expandForWidth: false);
         }
 
         if (node.Modifiers.Count > 0 && CanWrap(node, node.ReturnType.GetFirstToken()))
@@ -651,6 +892,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             node = ReformatMethodStructure(node);
             node = ReformatMethodTypeParameters(node, expandForWidth: false);
             node = ReformatMethodParameters(node, expandForWidth: false);
+            node = ReformatMethodConstraints(node, expandForWidth: false);
         }
 
         if (node.TypeParameterList is { } typeParameters
