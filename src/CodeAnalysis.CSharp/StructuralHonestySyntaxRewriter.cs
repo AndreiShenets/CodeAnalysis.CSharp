@@ -742,7 +742,10 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             && (
                 normalized.Parent is MethodDeclarationSyntax or ConstructorDeclarationSyntax
                     ? normalized.Parent.IsMaxLineLengthExceeded(
-                        _formattingOptions, normalized.OpenParenToken, _cancellationToken)
+                        _formattingOptions,
+                        normalized.OpenParenToken,
+                        _cancellationToken
+                    )
                     : normalized.OpenParenToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
             )
         )
@@ -883,7 +886,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                         _cancellationToken
                     )
                     : normalized.OpenParenToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
-            ))
+            )
+        )
         {
             (normalized, changed) =
                 normalized.Reformat(_formattingOptions, indent, true, _newLine, _cancellationToken);
