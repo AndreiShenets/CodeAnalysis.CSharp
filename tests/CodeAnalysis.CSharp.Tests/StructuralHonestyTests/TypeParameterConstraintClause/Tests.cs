@@ -1,0 +1,73 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypeParameterConstraintClause;
+
+public class Tests
+{
+    [Test]
+    public Task Fix_independent_inline_clause_measures_full_line_prefix_and_suffix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(45)
+            .VerifyAsync(
+                """
+                class C<
+                    T
+                > ↓where T : class, System.IDisposable, new()↑ { } // suffix
+                """,
+                """
+                class C<
+                    T
+                > where T
+                    : class,
+                    System.IDisposable,
+                    new() { } // suffix
+                """
+            );
+
+    [Test]
+    public Task Fix_joins_leading_colon_across_blank_lines() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C<T>
+                    ↓where T
+                        :
+
+
+                class, new()↑
+                { }
+                """,
+                """
+                class C<T>
+                    where T
+                        : class,
+                        new()
+                { }
+                """
+            );
+
+    [Test]
+    public Task Fix_independently_normalizes_multiline_class_clause() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C<T>
+                    ↓where T : class,
+                System.IDisposable, new()↑
+                { }
+                """,
+                """
+                class C<T>
+                    where T
+                        : class,
+                        System.IDisposable,
+                        new()
+                { }
+                """
+            );
+}

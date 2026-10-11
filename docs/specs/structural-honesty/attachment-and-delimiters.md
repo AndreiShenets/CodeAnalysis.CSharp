@@ -8,6 +8,8 @@ Use the [glossary's host, attached block, and leading part](../../../GLOSSARY.md
 
 Hosts own outer placement. Examples include assignments, member headers, lambdas, anonymous methods, and statement headers (`if`, `for`, `catch`, `switch`). The owning syntax contract defines the placed construct's indentation.
 
+Declaration hosts place constraint-clause starts under [constraint sections](constraint-sections.md), independently of their other header/body formatting. Internal boundaries belong to the [constraint clause](syntax/type-parameter-constraint-clause.md).
+
 ### Attached blocks
 
 Delimited regions `(...)`, `[...]`, `{...}`, and `<...>` remain attached to their identifier or expression even across lines. Apply the [attached-block rules](#attached-block-rules).

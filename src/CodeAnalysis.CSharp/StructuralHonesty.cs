@@ -20,6 +20,7 @@ internal static class StructuralHonesty
             SyntaxKind.LocalFunctionStatement,
             SyntaxKind.ParameterList,
             SyntaxKind.TypeParameterList,
+            SyntaxKind.TypeParameterConstraintClause,
             SyntaxKind.Block,
             SyntaxKind.RefType,
             // SyntaxKind.SimpleLambdaExpression,

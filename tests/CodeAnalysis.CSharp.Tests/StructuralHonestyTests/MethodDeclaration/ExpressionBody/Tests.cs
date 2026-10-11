@@ -4343,17 +4343,29 @@ public class Tests
             );
 
     [Test]
-    public Task No_diagnostic_for_inline_constraint_with_multiline_interior_and_trailing_arrow() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                string M<T>() where T : System.Collections.Generic.IEnumerable<
-                    int> =>
-                    string.Empty;
-            }
-            """
-        );
+    public Task Fix_inline_clause_with_multiline_constraint_interior_and_trailing_arrow() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓string M<T>() where T : System.Collections.Generic.IEnumerable<
+                        int> =>
+                        string.Empty;↑
+                }
+                """,
+                """
+                class C
+                {
+                    string M<T>()
+                        where T
+                            : System.Collections.Generic.IEnumerable<
+                        int>
+                        => string.Empty;
+                }
+                """
+            );
 
     [Test]
     public Task Fix_replaces_equal_length_wrong_style_leading_arrow_indentation() =>
