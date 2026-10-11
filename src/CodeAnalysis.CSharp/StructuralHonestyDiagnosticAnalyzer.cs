@@ -57,7 +57,8 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
         {
             if (member is ConstructorDeclarationSyntax { Body: null, ExpressionBody: null } constructor
                 && constructor.Modifiers.Any(SyntaxKind.PartialKeyword)
-                && !constructor.Modifiers.Any(SyntaxKind.ExternKeyword))
+                && !constructor.Modifiers.Any(SyntaxKind.ExternKeyword)
+            )
             {
                 AnalyzeNode(context, constructor);
             }

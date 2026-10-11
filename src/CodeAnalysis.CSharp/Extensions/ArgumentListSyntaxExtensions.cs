@@ -38,7 +38,10 @@ internal static class ArgumentListSyntaxExtensions
 
             bool expanded =
                 !node.OpenParenToken.Span.ConnectsOnTheSameLineWith(
-                    node.CloseParenToken.Span, node.SyntaxTree, cancellationToken)
+                    node.CloseParenToken.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                )
                 || (expandForWidth && node.Arguments.Count > 0);
 
             return node.ReformatSeparatedListBoundaries(

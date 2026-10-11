@@ -206,10 +206,14 @@ internal sealed class StructuralHonestyIndentationWalker
                 when part.IsNode && part.AsNode() is StatementSyntax
                 => (parent, 1, false),
 
-            (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList or SyntaxKind.ArgumentList, _) when !isFirstCodeOnLine
+            (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList or SyntaxKind.ArgumentList, _)
+                when !isFirstCodeOnLine
                 => (GetPrecedingDirectComponent(parent, part), 0, false),
 
-            (SyntaxKind.BaseConstructorInitializer or SyntaxKind.ThisConstructorInitializer, ConstructorDeclarationSyntax)
+            (
+                SyntaxKind.BaseConstructorInitializer or SyntaxKind.ThisConstructorInitializer,
+                ConstructorDeclarationSyntax
+            )
                 => isFirstCodeOnLine ? (parent, 1u, false) : (GetPrecedingDirectComponent(parent, part), 0u, false),
 
             (_, ConstructorInitializerSyntax initializer)
