@@ -15,6 +15,12 @@
 - Each construct decides whether its own trigger is met before child-specific fallback rules are applied.
 - Child constructs may force parent multiline normalization when the parent family explicitly depends on multiline children.
 
+### All-host default
+
+Kind-owned formatting applies in every valid host by default, using the same shared algorithms. A host restriction requires an explicitly agreed behavioral exception in the owning contract; missing parent formatting or implementation scheduling alone is not an exception. Independently supported descendants remain reachable through parents without their own formatter.
+
+Host-specific placement, joining, width sequences, and contextual observation still require the owning contracts' authorization. Applying a child's rules in another host does not introduce unrelated parent transformations.
+
 ### Rewrite ownership and contextual observation
 
 - Each syntax-kind formatter handles its node's own tokens/trivia and the boundaries of direct children exposed by its syntax properties. Syntax-list entries are direct children; a list wrapper is not an intervening node. Child interiors belong to their own syntax-kind formatters.
@@ -152,7 +158,7 @@ Normalize existing as well as introduced line endings at owned boundaries when c
 - Work only on finished, compiling code.
 - Malformed syntax or parser recovery artifacts are unsupported.
 - Generated code is skipped by standard Roslyn generated-code handling.
-- Unsupported constructs' own layout emits no diagnostic and remains unchanged. Independently supported children, such as parameter lists, follow their own syntax specs.
+- Constructs without their own formatter retain their own layout and emit no diagnostic for those unimplemented boundaries. Independently supported children follow their own syntax specs under the [all-host default](#all-host-default).
 
 ## Test Expectations
 

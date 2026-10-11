@@ -5,6 +5,7 @@ Use the [specs](../specs/structural-honesty/index.md) to determine behavior and 
 ## Requirements and autonomy
 
 - Ground formatting behavior in agreed requirements; choose implementation details autonomously when they preserve that behavior.
+- Apply the [all-host default](../specs/structural-honesty/foundation.md#all-host-default) when selecting registrations, traversal gates, and test hosts.
 - During spec discussions, inherit binding shared trivia, configuration, and safety rules by reference. Ask only about unresolved behavior, kind-specific applicability differences, or proposed exceptions; settled shared rules need no fresh confirmation.
 - Before implementing behavior for an unspecified syntax kind or an unspecified interaction (including between specified kinds), check existing contracts. If an observable decision remains unresolved, present the smallest concrete example and obtain agreement before implementing it.
 - Tests and architectural workarounds are not sources of new requirements. Resolve missing behavior with the user rather than choosing output to accommodate the current implementation.

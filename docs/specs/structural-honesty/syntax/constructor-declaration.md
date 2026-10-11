@@ -15,7 +15,7 @@
 | Expression body | Clause start placement; arrow/expression boundary belongs to [arrow clause](arrow-expression-clause.md) |
 | Terminating semicolon | Inline or standalone placement and boundary trivia, for expression-bodied and semicolon-only constructors |
 
-Primary-constructor type headers and primary-base argument placement belong to type declarations. Destructor declarations have their own syntax kind. Independently supported children keep their own contracts. A constructor does not acquire a return type, type parameters, or constraint clauses.
+Primary-constructor type headers and primary-base opener placement belong to their containing kinds; primary-base argument-list interiors follow the [argument-list contract](argument-list.md). Destructor declarations have their own syntax kind. Independently supported children keep their own contracts. A constructor does not acquire a return type, type parameters, or constraint clauses.
 
 ## Terms And Shared Rules
 
