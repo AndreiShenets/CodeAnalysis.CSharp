@@ -200,7 +200,9 @@ public class AllHostsTests
                     {
                         { /* 12345678901234567890 */
                         }
-                        System.Console.WriteLine(1);
+                        System.Console.WriteLine(
+                            1
+                        );
                     }
                 }
                 """
@@ -497,7 +499,7 @@ public class AllHostsTests
         );
 
     [Test]
-    public Task Fix_nested_comment_boundaries_use_custom_indentation_preserving_statement_interiors() =>
+    public Task Fix_nested_comment_and_argument_boundaries_use_custom_indentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithIndentSize(2)
@@ -527,7 +529,8 @@ public class AllHostsTests
                       /* leading
                        shifted */
                       System.Console.WriteLine(
-                 "literal"); // attached
+                        "literal"
+                      ); // attached
                       // end
                     }
                   }

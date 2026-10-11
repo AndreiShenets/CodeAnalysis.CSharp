@@ -73,7 +73,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_statement_starts_preserve_grouping_and_statement_interiors() =>
+    public Task Fix_statement_starts_preserve_grouping_and_compose_argument_normalization() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations().VerifyAsync(
                 """
@@ -93,7 +93,8 @@ public class Tests
                     static C()
                     {
                         System.Console.WriteLine(
-                 "opaque");
+                            "opaque"
+                        );
 
 
                         // group

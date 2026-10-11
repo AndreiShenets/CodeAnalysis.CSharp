@@ -9,8 +9,8 @@ internal static class ArgumentListSyntaxExtensions
 {
     extension(ArgumentListSyntax node)
     {
-        /// <summary>Normalizes argument, comma and closer boundaries using the initializer-established opener baseline.</summary>
-        /// <remarks>The caller gates initializer hosts. Preserves opener placement, argument interiors and standalone commas.
+        /// <summary>Normalizes argument, comma and closer boundaries using the host-established opener baseline.</summary>
+        /// <remarks>Applies in every host. Preserves opener placement, argument interiors and standalone commas.
         /// Empty lists retain their authored shape; nonempty lists expand for multiline shape or requested width.</remarks>
         /// <example>At opener level 2 with four spaces:
         /// <code>

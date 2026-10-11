@@ -368,21 +368,45 @@ public class Tests
             );
 
     [Test]
-    public Task No_diagnostic_for_noninitializer_argument_hosts() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
+    public Task Fix_primary_base_creation_and_invocation_hosts_route_to_their_supported_owner() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations().VerifyAsync(
+            """
+            class B
+            {
+                protected B(int first, int second) { }
+            }
+            class C() : B↓(
+            1, 2)↑
+            {
+                object field = new BProxy↓(
+                1, 2)↑;
+                ↓static object Make() =>
+                    F(
+                1, 2);↑
+                static object F(int first, int second) => null;
+            }
+            class BProxy(int first, int second) { }
+            """,
             """
             class B
             {
                 protected B(int first, int second) { }
             }
             class C() : B(
-            1, 2)
+                1,
+                2
+            )
             {
                 object field = new BProxy(
-                1, 2);
+                    1,
+                    2
+                );
                 static object Make() =>
                     F(
-                1, 2);
+                        1,
+                        2
+                    );
                 static object F(int first, int second) => null;
             }
             class BProxy(int first, int second) { }

@@ -608,13 +608,13 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_owned_eols_preserves_comment_and_statement_internal_mixed_endings() =>
+    public Task Fix_block_and_argument_eols_preserves_comment_and_literal_internal_mixed_endings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithEndOfLine("cr")
             .VerifyAsync(
                 "class C\n{\n    ↓void M()\n    {\n/* first\r\n text\r \t\n last */\nSystem.Console.WriteLine(\r\n  @\"literal\nexact\");\n}↑\n}",
-                "class C\n{\n    void M()\r    {\r        /* first\r\n         text\r \t\n         last */\r        System.Console.WriteLine(\r\n  @\"literal\nexact\");\r    }\n}"
+                "class C\n{\n    void M()\r    {\r        /* first\r\n         text\r \t\n         last */\r        System.Console.WriteLine(\r            @\"literal\nexact\"\r        );\r    }\n}"
             );
 
     [Test]

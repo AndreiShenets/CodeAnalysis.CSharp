@@ -1147,7 +1147,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_type_parameter_list_preserves_delegated_other_list_kinds() =>
+    public Task Fix_type_parameter_and_argument_lists_preserves_delegated_other_list_kinds() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             delegate void D↓<T,
@@ -1158,8 +1158,8 @@ public class Tests
             int second] => 0;
                 int[] values = new[] { 1,
             2 };
-                int result = System.Math.Max(1,
-            2);
+                int result = System.Math.Max↓(1,
+            2)↑;
             }
             """,
             """
@@ -1173,8 +1173,10 @@ public class Tests
             int second] => 0;
                 int[] values = new[] { 1,
             2 };
-                int result = System.Math.Max(1,
-            2);
+                int result = System.Math.Max(
+                    1,
+                    2
+                );
             }
             """
         );

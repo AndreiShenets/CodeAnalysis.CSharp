@@ -3,7 +3,6 @@ using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace AndreiShenets.CodeAnalysis.CSharp;
@@ -145,11 +144,7 @@ internal static class StructuralHonesty
 
     internal static bool IsSupportedKind(this SyntaxKind kind) => SupportedKinds.Contains(kind);
 
-    /// <summary>Applies contextual host gates to registered kinds before diagnostic routing or absorption.</summary>
-    /// <example>The argument list in <c>C() : base(1)</c> is supported; the list in <c>F(1)</c> is not.</example>
-    internal static bool IsSupportedNode(this SyntaxNode node) =>
-        node.Kind().IsSupportedKind()
-        && (node is not ArgumentListSyntax || node.Parent is ConstructorInitializerSyntax);
+    internal static bool IsSupportedNode(this SyntaxNode node) => node.Kind().IsSupportedKind();
 
     internal static bool HasSupportedAncestor(this SyntaxNode node)
     {

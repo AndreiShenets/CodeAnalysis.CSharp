@@ -532,8 +532,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Formats initializer-hosted arguments; other hosts retain their boundaries and still traverse children.
+    /// Formats list-owned boundaries in every host while preserving parent-owned placement and traversing children.
     /// Uses the actual constructor's bounded full-line context when available, matching constructor-requested width.
+    /// Reconciles list expansion after actual descendant edits, then revisits children at their new baselines.
     /// </summary>
     /// <example>After constructor placement at level 1, with default options:
     /// <code>
@@ -550,14 +551,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         )
     ///     { }
     /// </code>
-    /// An invocation argument list retains its own authored layout; independently supported descendants still visit.</example>
+    /// The same list boundaries normalize in invocations and creation expressions; parent placement stays unchanged.</example>
     public override SyntaxNode? VisitArgumentList(ArgumentListSyntax node)
     {
-        if (node.Parent is not ConstructorInitializerSyntax)
-        {
-            return base.VisitArgumentList(node);
-        }
-
         uint indent = _indentationWalker.GetIndentCount(node);
         (ArgumentListSyntax normalized, bool changed) =
             node.Reformat(_formattingOptions, indent, false, _newLine, _cancellationToken);
@@ -579,11 +575,21 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         }
 
         _indentationWalker.UpdateKey(node, normalized);
-        return base.VisitArgumentList(normalized);
+        ArgumentListSyntax visited = (ArgumentListSyntax)base.VisitArgumentList(normalized)!;
+        _indentationWalker.UpdateKey(normalized, visited);
+
+        // A nested list or block can introduce the list's first line break. Normalize this owner's
+        // boundaries only after that edit, then let children resolve their resulting structural levels.
+        (ArgumentListSyntax result, bool resultChanged) =
+            visited.Reformat(_formattingOptions, indent, false, _newLine, _cancellationToken);
+
+        ChangesApplied |= resultChanged;
+        _indentationWalker.UpdateKey(visited, result);
+        return resultChanged ? base.VisitArgumentList(result) : visited;
     }
 
     /// <summary>
-    /// Formats method-owned placement before children, then reconciles attribute separation if their actual
+    /// Formats method-owned placement before children, then reconciles attributes and body placement if their actual
     /// edits make the declaration multiline. Resulting body moves precede child indentation reconciliation.
     /// </summary>
     /// <example>
@@ -610,12 +616,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         MethodDeclarationSyntax normalized = ReformatMethod(node);
         MethodDeclarationSyntax visited = (MethodDeclarationSyntax)base.VisitMethodDeclaration(normalized)!;
 
-        // Reconcile only this owner's attribute boundary after actual child formatting, never a preview.
+        // Reconcile this owner's boundaries after actual child formatting, never a preview.
         _indentationWalker.UpdateKey(normalized, visited);
 
-        // A child can make an initially single-line declaration multiline. Attribute separation is
-        // decided after that first child visit; it does not itself need a second traversal. However,
-        // the resulting method-body placement can change child indentation, requiring the revisit below.
+        // A child can make an initially single-line declaration multiline, with or without attributes.
+        // The resulting method-body placement can change child indentation, requiring the revisit below.
         // For example, with default options:
         // Before:
         // class C
@@ -640,15 +645,14 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         // }
         // Settle this within one code-fix application: the IDE reruns analysis after a fix,
         // but does not automatically apply another fix to finish the formatting.
-        MethodDeclarationSyntax result = ReformatMethodAttributes(visited);
+        MethodDeclarationSyntax result = ReformatMethodStructure(visited);
         if (ReferenceEquals(result, visited))
         {
             return visited;
         }
 
-        // The child made this attributed declaration multiline. Settle the method's resulting
-        // body placement, then let children resolve their indentation in that actual target layout.
-        return base.VisitMethodDeclaration(ReformatMethodStructure(result));
+        // Let children resolve their indentation after the method's actual boundary changes.
+        return base.VisitMethodDeclaration(result);
     }
 
     /// <summary>

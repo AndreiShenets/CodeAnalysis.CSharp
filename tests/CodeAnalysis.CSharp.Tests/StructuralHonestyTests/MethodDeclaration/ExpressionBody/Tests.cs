@@ -7,7 +7,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodD
 public class Tests
 {
     [Test]
-    public Task Fix_moves_multiline_expression_below_trailing_arrow_without_reindenting_its_interior() =>
+    public Task Fix_moves_multiline_expression_below_trailing_arrow_and_normalizes_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -24,8 +24,8 @@ public class Tests
                 {
                     string M() =>	/* keep */
                         string.Concat(
-                  "first"
-                )  ; // end
+                            "first"
+                        )  ; // end
                 }
                 """
             );
@@ -544,9 +544,9 @@ public class Tests
                     => /* attached
              keep */ // arrow
                         string.Concat(
-              "first",
-             "last"
-            ) /* expression */
+                            "first",
+                            "last"
+                        ) /* expression */
                 // terminator
                 ;
 
@@ -647,7 +647,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_moves_trailing_lone_arrow_without_shifting_expression_interior() =>
+    public Task Fix_moves_trailing_lone_arrow_and_normalizes_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -666,9 +666,9 @@ public class Tests
                 string M<T>()
                     where T : class
                     => string.Concat(
-              "first",
-             "second"
-            );
+                        "first",
+                        "second"
+                    );
             }
             """
         );
@@ -810,9 +810,9 @@ public class Tests
                                     where T : class
                                     where U : class
                                 => string.Concat(
-                "first",
-                "second"
-            );
+                                    "first",
+                                    "second"
+                                );
                         }
                     }
                 }
@@ -1531,6 +1531,7 @@ public class Tests
     [Test]
     public Task Fix_when_expression_body_multiline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .VerifyAsync(
                 """
                 class C
@@ -1549,10 +1550,10 @@ public class Tests
                 {
                     private static string MethodUnderTest()	 =>
                         GetValue(
-                        1,
-                        2,
-                        3
-                    );
+                            1,
+                            2,
+                            3
+                        );
 
                     static string GetValue(params int[] values) => string.Join(',', values);
                 }
@@ -1562,6 +1563,7 @@ public class Tests
     [Test]
     public Task Fix_when_expression_body_multiline_with_single_type_parameter_constraint_on_same_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .VerifyAsync(
                 """
                 class C
@@ -1580,10 +1582,10 @@ public class Tests
                 {
                     private static string MethodUnderTest<T>() where T : class =>
                         GetValue(
-                        1,
-                        2,
-                        3
-                    );
+                            1,
+                            2,
+                            3
+                        );
 
                     static string GetValue(params int[] values) => string.Join(',', values);
                 }
@@ -1593,6 +1595,7 @@ public class Tests
     [Test]
     public Task Fix_when_expression_body_multiline_with_single_type_parameter_constraint_on_new_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .VerifyAsync(
                 """
                 class C
@@ -1613,10 +1616,10 @@ public class Tests
                     private static string MethodUnderTest<T>()
                         where T : class
                         => GetValue(
-                        1,
-                        2,
-                        3
-                    );
+                            1,
+                            2,
+                            3
+                        );
 
                     static string GetValue(params int[] values) => string.Join(',', values);
                 }
@@ -2757,20 +2760,32 @@ public class Tests
         );
 
     [Test]
-    public Task No_diagnostic_for_unformatted_expression_interior_at_accepted_start() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                string M() =>
-                    string.Concat(
-             "first",
+    public Task Fix_arguments_at_accepted_expression_start() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓string M() =>
+                        string.Concat(
+                 "first",
 
-                       "last"
+                           "last"
+                );↑
+                }
+                """,
+                """
+                class C
+                {
+                    string M() =>
+                        string.Concat(
+                            "first",
+                            "last"
+                        );
+                }
+                """
             );
-            }
-            """
-        );
 
     [Test]
     public Task No_diagnostic_for_exterior_multiline_comment_after_expression_body() =>
@@ -3070,7 +3085,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_removes_semicolon_gap_without_changing_multiline_expression_interior() =>
+    public Task Fix_removes_semicolon_gap_and_normalizes_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -3088,8 +3103,9 @@ public class Tests
             {
                 string M() =>
                     string.Concat(
-              "first", "last"
-            )
+                        "first",
+                        "last"
+                    )
                 ;
             }
             """
@@ -3301,6 +3317,7 @@ public class Tests
     [Test]
     public Task Fix_uses_nested_two_space_header_baseline_for_semicolon_after_multiline_expression() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithIndentSize(2)
             .VerifyAsync(
                 """
@@ -3332,10 +3349,9 @@ public class Tests
                         where T : class
                       => // expression
                         string.Concat(
-                 "first",
-
-                   "last"
-                )
+                          "first",
+                          "last"
+                        )
                     ;
                   }
                 }

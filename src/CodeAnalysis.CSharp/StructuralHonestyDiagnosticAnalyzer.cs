@@ -66,7 +66,7 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
     /// The callback supplies options, cancellation and reporting; it does not extend the normalization scope.
     /// </summary>
     /// <remarks>
-    /// Rejects unsupported hosts and syntax trees containing parser diagnostics, then uses the shared analysis core.
+    /// Rejects unsupported kinds and syntax trees containing parser diagnostics, then uses the shared analysis core.
     /// Reports only when normalization would change this node or an independently supported descendant.
     /// A supported ancestor absorbs descendant diagnostics; an existing containing ASCA0001 tree diagnostic also
     /// suppresses reporting. Ancestor inspection selects diagnostic ownership only, not formatting context or edits.

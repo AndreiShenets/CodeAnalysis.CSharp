@@ -428,7 +428,9 @@ public class Tests
                     )
                         : base()
                         => // body
-                            System.GC.KeepAlive(this);
+                            System.GC.KeepAlive(
+                                this
+                            );
                 }
                 """
             );

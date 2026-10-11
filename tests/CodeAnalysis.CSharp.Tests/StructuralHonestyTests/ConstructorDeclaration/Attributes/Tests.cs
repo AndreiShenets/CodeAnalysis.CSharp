@@ -72,7 +72,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_multiline_expression_separates_attributes_without_shifting_invocation_interior() =>
+    public Task Fix_multiline_expression_composes_attribute_separation_and_argument_normalization() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -90,8 +90,8 @@ public class Tests
                     [System.Obsolete]
                     C() =>
                         System.GC.KeepAlive(
-                 1
-                  );
+                            1
+                        );
                 }
                 """
             );
@@ -251,7 +251,9 @@ public class Tests
                     [System.Obsolete]
                     public C(int x)
                     {
-                        System.GC.KeepAlive(x);
+                        System.GC.KeepAlive(
+                            x
+                        );
                     }
                 }
                 """

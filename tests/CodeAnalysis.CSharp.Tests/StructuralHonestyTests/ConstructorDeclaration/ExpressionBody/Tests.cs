@@ -87,13 +87,15 @@ public class Tests
                 {
                     public C(int value)
                         : base()
-                        => System.GC.KeepAlive(value);
+                        => System.GC.KeepAlive(
+                            value
+                        );
                 }
                 """
             );
 
     [Test]
-    public Task Fix_leading_arrow_join_preserves_multiline_expression_interior() =>
+    public Task Fix_leading_arrow_join_composes_multiline_argument_normalization() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations().VerifyAsync(
                 """
@@ -111,8 +113,8 @@ public class Tests
                 {
                     C()
                         => System.GC.KeepAlive(
-                  this
-                 );
+                            this
+                        );
                 }
                 """
             );
@@ -330,13 +332,23 @@ public class Tests
             );
 
     [Test]
-    public Task No_diagnostic_for_unavoidable_expression_width_after_body_separation() =>
-        StructuralHonestyAnalyzer.CreateTest().WithMaxLineLength(20).VerifyAsync(
+    public Task Fix_expression_arguments_expand_after_body_separation_with_unavoidable_prefix_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations().WithMaxLineLength(20).VerifyAsync(
+            """
+            class C
+            {
+                ↓C(int value) =>
+                    System.GC.KeepAlive(value);↑
+            }
+            """,
             """
             class C
             {
                 C(int value) =>
-                    System.GC.KeepAlive(value);
+                    System.GC.KeepAlive(
+                        value
+                    );
             }
             """
         );
