@@ -125,14 +125,14 @@ public class Tests
                 }
                 """,
                 """
-class C
-{
-	public
-		C()
-		: base()
-	{ }
-}
-"""
+                class C
+                {
+                	public
+                		C()
+                		: base()
+                	{ }
+                }
+                """
             );
 
     [Test]

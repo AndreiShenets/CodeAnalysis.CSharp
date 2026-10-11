@@ -8,14 +8,16 @@ public class Tests
 {
     [Test]
     public Task No_diagnostic_when_neighboring_member_exceeds_width_but_method_parameters_fit() =>
-        StructuralHonestyAnalyzer.CreateTest().WithMaxLineLength(30).VerifyAsync(
-            """
-            class C
-            {
-                void M(int value) { } int extraordinarilyLongField;
-            }
-            """
-        );
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M(int value) { } int extraordinarilyLongField;
+                }
+                """
+            );
 
     [Test]
     public Task Fix_name_width_movement_preserves_multiline_ref_parameter_interior() =>

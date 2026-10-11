@@ -24,7 +24,9 @@ public class Tests
     [Test]
     public Task Fix_comment_only_width_breaks_closer_without_unrelated_header_wrapping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations().WithMaxLineLength(32).VerifyAsync(
+            .WithFixIterations()
+            .WithMaxLineLength(32)
+            .VerifyAsync(
                 """
                 class C
                 {
@@ -44,7 +46,8 @@ public class Tests
     [Test]
     public Task Fix_empty_multiline_body_and_guarding_comments_keep_brace_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations().VerifyAsync(
+            .WithFixIterations()
+            .VerifyAsync(
                 """
                 class C
                 {
@@ -75,7 +78,8 @@ public class Tests
     [Test]
     public Task Fix_statement_starts_preserve_grouping_and_compose_argument_normalization() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations().VerifyAsync(
+            .WithFixIterations()
+            .VerifyAsync(
                 """
                 class C
                 {
@@ -110,7 +114,8 @@ public class Tests
     [Test]
     public Task Fix_leading_exterior_comment_does_not_independently_move_compact_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations().VerifyAsync(
+            .WithFixIterations()
+            .VerifyAsync(
                 """
                 class C
                 {

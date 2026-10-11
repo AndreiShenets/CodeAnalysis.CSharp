@@ -108,7 +108,8 @@ public class AdditionalHostTests
     public Task Fix_collection_with_arguments_preserves_collection_exterior()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations();
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+                .WithFixIterations();
 
         test.ReferenceAssemblies = ReferenceAssemblies.Net.Net80;
         test.SolutionTransforms.Add(
@@ -206,7 +207,8 @@ public class AdditionalHostTests
     public Task Fix_function_pointer_invocation()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations();
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+                .WithFixIterations();
 
         test.SolutionTransforms.Add(
             (solution, projectId) =>

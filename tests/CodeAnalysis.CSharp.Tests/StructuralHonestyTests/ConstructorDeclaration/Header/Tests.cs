@@ -11,7 +11,9 @@ public class Tests
     [Test]
     public Task Fix_parameter_width_includes_bodyless_semicolon_comment_suffix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations().WithMaxLineLength(32).VerifyAsync(
+            .WithFixIterations()
+            .WithMaxLineLength(32)
+            .VerifyAsync(
                 """
                 class C
                 {
@@ -30,19 +32,23 @@ public class Tests
 
     [Test]
     public Task No_diagnostic_when_neighboring_member_exceeds_width_but_constructor_parameters_fit() =>
-        StructuralHonestyAnalyzer.CreateTest().WithMaxLineLength(25).VerifyAsync(
-            """
-            class C
-            {
-                C(int value) { } int extraordinarilyLongField;
-            }
-            """
-        );
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    C(int value) { } int extraordinarilyLongField;
+                }
+                """
+            );
 
     [Test]
     public Task Fix_static_constructor_width_skips_initializer_and_empty_lists() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations().WithMaxLineLength(12).VerifyAsync(
+            .WithFixIterations()
+            .WithMaxLineLength(12)
+            .VerifyAsync(
                 """
                 class C
                 {
@@ -62,7 +68,8 @@ public class Tests
     [Test]
     public Task Fix_multiple_modifier_continuations_share_one_level_and_preserve_inline_spacing() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations().VerifyAsync(
+            .WithFixIterations()
+            .VerifyAsync(
                 """
                 class C
                 {
@@ -131,7 +138,8 @@ public class Tests
     [Test]
     public Task Fix_partial_defining_constructor_when_implementation_already_fits() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations().VerifyAsync(
+            .WithFixIterations()
+            .VerifyAsync(
                 """
                 partial class C
                 {
