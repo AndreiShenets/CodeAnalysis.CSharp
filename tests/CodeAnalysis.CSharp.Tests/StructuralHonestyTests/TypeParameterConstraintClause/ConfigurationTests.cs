@@ -37,8 +37,8 @@ public class ConfigurationTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C<T>
-                    : System.IDisposable ↓where T : class, new()↑
+                ↓class C<T>
+                    : System.IDisposable where T : class, new()↑
                 {
                     public void Dispose() { }
                 }
@@ -60,8 +60,8 @@ public class ConfigurationTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where T : class↑ /* suffix */
+                ↓class C<T>
+                    where T : class↑ /* suffix */
                 { }
                 """,
                 """
@@ -79,8 +79,8 @@ public class ConfigurationTests
             .WithIndentSize(2)
             .VerifyAsync(
                 """
-                class C<T>
-                  ↓where
+                ↓class C<T>
+                  where
                 T
                 : class
                 , new()↑
@@ -105,8 +105,8 @@ public class ConfigurationTests
             .WithIndentSize(3)
             .VerifyAsync(
                 """
-                class C<T>
-                	↓where
+                ↓class C<T>
+                	where
                       T
                       : class
                       ,
@@ -130,8 +130,8 @@ public class ConfigurationTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where T
+                ↓class C<T>
+                    where T
                 		: class,
                 		new()↑
                 { }
@@ -167,8 +167,8 @@ public class ConfigurationTests
             .WithMaxLineLength(26)
             .VerifyAsync(
                 """
-                class C<T>
-                	↓where T : class,	new()↑
+                ↓class C<T>
+                	where T : class,	new()↑
                 { }
                 """,
                 """
@@ -199,8 +199,8 @@ public class ConfigurationTests
             .WithMaxLineLength(34)
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where T : class, new()↑ /* 😀 */
+                ↓class C<T>
+                    where T : class, new()↑ /* 😀 */
                 { }
                 """,
                 """
@@ -218,7 +218,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C<T>\r\n    ↓where T : class,\r\nnew\r(\r\n)↑\r\n{ }",
+                "↓class C<T>\r\n    where T : class,\r\nnew\r(\r\n)↑\r\n{ }",
                 "class C<T>\n    where T\n        : class,\n        new\r(\r\n)\r\n{ }"
             );
 
@@ -228,7 +228,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "class C<T>\n    ↓where T\n        : class,\n        new()↑\n{ }",
+                "↓class C<T>\n    where T\n        : class,\n        new()↑\n{ }",
                 "class C<T>\r\n    where T\r\n        : class,\r\n        new()\n{ }"
             );
 
@@ -238,7 +238,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "class C<T>\n    ↓where T : class,\r\nnew()↑\n{ }",
+                "↓class C<T>\n    where T : class,\r\nnew()↑\n{ }",
                 "class C<T>\r    where T\r        : class,\r        new()\n{ }"
             );
 
@@ -247,7 +247,7 @@ public class ConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "class C<T>\r\n    ↓where T : class,\r\nnew()↑\r\n{ }",
+                "↓class C<T>\r\n    where T : class,\r\nnew()↑\r\n{ }",
                 "class C<T>\r\n    where T\r\n        : class,\r\n        new()\r\n{ }"
             );
 
@@ -257,7 +257,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("invalid")
             .VerifyAsync(
-                "class C<T>\r    ↓where T : class,\rnew()↑\r{ }",
+                "↓class C<T>\r    where T : class,\rnew()↑\r{ }",
                 "class C<T>\r    where T\r        : class,\r        new()\r{ }"
             );
 
@@ -269,8 +269,8 @@ public class ConfigurationTests
             .WithIndentSize(3)
             .VerifyAsync(
                 """
-                class C<T>
-                	↓where T
+                ↓class C<T>
+                	where T
                 		:
                  /* first
                 	 text	content
@@ -297,8 +297,8 @@ public class ConfigurationTests
             .WithIndentSize(3)
             .VerifyAsync(
                 """
-                class C<T>
-                	↓where T
+                ↓class C<T>
+                	where T
                 		:
                       /* guard
                   irregular
@@ -334,14 +334,14 @@ public class ConfigurationTests
             );
 
     [Test]
-    public Task Fix_independent_inline_clause_one_above_width_limit() =>
+    public Task Fix_host_clause_one_above_width_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where T : class, new()↑
+                ↓class C<T>
+                    where T : class, new()↑
                 { }
                 """,
                 """

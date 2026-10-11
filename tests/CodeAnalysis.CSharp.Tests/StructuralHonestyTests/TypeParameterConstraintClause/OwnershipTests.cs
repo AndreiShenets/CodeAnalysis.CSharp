@@ -14,8 +14,8 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T, U>
-                    ↓where T : class↑ ↓where U : class,
+                ↓class C<T, U>
+                    where T : class where U : class,
                 new()↑
                 { }
                 """,
@@ -35,8 +35,8 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                struct S<T>
-                    ↓where T : System.Collections.Generic.IEnumerable<
+                ↓struct S<T>
+                    where T : System.Collections.Generic.IEnumerable<
 
                   int /* interior
                  unchanged */
@@ -61,8 +61,8 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where T : class, new
+                ↓class C<T>
+                    where T : class, new
                   (
 
                    )↑
@@ -90,8 +90,8 @@ public class OwnershipTests
         return test.VerifyAsync(
                 """
                 #nullable enable
-                class C<T>
-                    ↓where T : System.IDisposable
+                ↓class C<T>
+                    where T : System.IDisposable
                  ?, allows
                  ref
 
@@ -134,12 +134,12 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T, U>
+                ↓class C<T, U>
 
-                   ↓where T : class,
-                new()↑ // parent-owned
+                   where T : class,
+                new() // parent-owned
 
-                 ↓where U : class↑
+                 where U : class↑
 
                   { }
                 """,
@@ -160,8 +160,8 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                public class
-                  C<T> ↓where T : class,
+                ↓public class
+                  C<T> where T : class,
                 new()↑ { }
                 """,
                 """

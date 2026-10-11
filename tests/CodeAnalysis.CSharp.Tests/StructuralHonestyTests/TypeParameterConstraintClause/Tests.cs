@@ -43,11 +43,11 @@ public class Tests
         );
 
     [Test]
-    public Task Diagnostic_for_independently_discovered_clause() =>
+    public Task Diagnostic_for_host_discovered_clause_interior() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            class C<T>
-                ↓where T : class,
+            ↓class C<T>
+                where T : class,
             new()↑
             { }
             """
@@ -72,8 +72,8 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where
+                ↓class C<T>
+                    where
                 T
                 :
                 class
@@ -101,8 +101,8 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where T
+                ↓class C<T>
+                    where T
                         :
 
 
@@ -123,8 +123,8 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where T :
+                ↓class C<T>
+                    where T :
 
                 class↑
                 { }
@@ -138,13 +138,13 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_independently_normalizes_multiline_class_clause() =>
+    public Task Fix_host_normalizes_multiline_class_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where T : class,
+                ↓class C<T>
+                    where T : class,
                 System.IDisposable, new()↑
                 { }
                 """,

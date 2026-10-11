@@ -12,8 +12,8 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                struct S<T>
-                  ↓where T : class,
+                ↓struct S<T>
+                  where T : class,
                 new()↑  { }
                 """,
                 """
@@ -30,8 +30,8 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I<T>
-                    ↓where T : class,
+                ↓interface I<T>
+                    where T : class,
                 new()↑
                 { }
                 """,
@@ -50,8 +50,8 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record class R<T>
-                    ↓where T : class,
+                ↓record class R<T>
+                    where T : class,
                 new()↑;
                 """,
                 """
@@ -68,8 +68,8 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record struct R<T>
-                    ↓where T : class,
+                ↓record struct R<T>
+                    where T : class,
                 new()↑;
                 """,
                 """
@@ -88,8 +88,8 @@ public class HostTests
                 """
                 namespace N
                 {
-                    record R<T>
-                        ↓where T : class,
+                    ↓record R<T>
+                        where T : class,
                 new()↑;
                 }
                 """,
@@ -110,8 +110,8 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate void D<T>()
-                    ↓where T : class,
+                ↓delegate void D<T>()
+                    where T : class,
                 new()↑
 
                   ;
@@ -134,8 +134,8 @@ public class HostTests
                 """
                 static class Extensions
                 {
-                    extension<T>(T value)
-                        ↓where T : class,
+                    ↓extension<T>(T value)
+                        where T : class,
                 System.IDisposable↑
                     {
                         public void DisposeNow() => value.Dispose();

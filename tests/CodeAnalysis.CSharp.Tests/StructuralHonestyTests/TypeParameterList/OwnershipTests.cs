@@ -138,10 +138,10 @@ public class OwnershipTests
                 """
                 /// <summary>Preserved documentation.</summary>
                 [System.Obsolete]
-                class C /* name */  ↓<T,
-                U>↑  /* exterior */
+                ↓class C /* name */  <T,
+                U>  /* exterior */
 
-                    ↓where T : class↑
+                    where T : class↑
                 { }
 
 

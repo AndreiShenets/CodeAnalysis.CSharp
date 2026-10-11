@@ -13,8 +13,8 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C↓<T,
-                U>↑ ↓where T : class, new()↑ { } class LongFollowingName { }
+                ↓class C<T,
+                U> where T : class, new()↑ { } class LongFollowingName { }
                 """,
                 """
                 class C<
@@ -36,8 +36,8 @@ public class CompositionTests
                 """
                 class Outer
                 {
-                    class C↓<T,
-                U>↑ ↓where T : class, new()↑ { } class LongFollowingName { }
+                    ↓class C<T,
+                U> where T : class, new()↑ { } class LongFollowingName { }
                 }
                 """,
                 """
@@ -61,8 +61,8 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C<T, U>
-                    ↓where T : class, new()↑ ↓where U : class, new()↑
+                ↓class C<T, U>
+                    where T : class, new() where U : class, new()↑
                 { }
                 """,
                 """
@@ -80,7 +80,7 @@ public class CompositionTests
             .WithMaxLineLength(44)
             .VerifyAsync(
                 """
-                class C↓<TFirstParameterName, TSecondParameterName>↑ ↓where TFirstParameterName : class↑ { }
+                ↓class C<TFirstParameterName, TSecondParameterName> where TFirstParameterName : class↑ { }
                 """,
                 """
                 class C<

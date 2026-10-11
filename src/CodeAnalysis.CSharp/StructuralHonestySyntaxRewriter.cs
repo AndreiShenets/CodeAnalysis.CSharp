@@ -100,6 +100,43 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
+    /// Analyzes host-owned section placement and composed header children without visiting declaration members or bodies.
+    /// Keeps the complete host snapshot so width measurements still include exterior code.
+    /// </summary>
+    /// <example>
+    /// M's layout is discovered independently of its containing declaration's header:
+    /// <code><![CDATA[
+    /// class C<T, U>
+    ///     where T : class
+    ///     where U : class
+    /// {
+    ///     void M() { return; }
+    /// }
+    /// ]]></code>
+    /// This canonical header returns false despite M requiring a rewrite.
+    /// Returns true when section placement is missing, without asking a clause to format its parent:
+    /// <code><![CDATA[
+    /// class C<T, U> where T : class
+    ///     where U : class
+    /// { }
+    /// ]]></code>
+    /// </example>
+    internal bool AnalyzeConstraintHeader(SyntaxNode node)
+    {
+        DoAnalysisOnly = true;
+        _ =
+            VisitConstraintHost(
+                node,
+                current => current.ReplaceNodes(
+                    current.ChildNodes().Where(static child => child is not MemberDeclarationSyntax and not BlockSyntax),
+                    (original, _) => Visit(original)!
+                )
+            );
+
+        return ChangesApplied;
+    }
+
+    /// <summary>
     /// Applies direct declaration-list width fallbacks after the shared section and clauses have settled.
     /// Reconciles actual list expansion with parent section placement before continuing; other host layout stays unchanged.
     /// </summary>
@@ -954,7 +991,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Normalizes clause-owned boundaries in every host without traversing opaque individual constraints.
-    /// Independent callbacks request only parent-owned section placement before resolving the clause baseline.
+    /// Parent traversal establishes section placement before resolving the clause baseline.
     /// </summary>
     /// <example>
     /// With default options and parent placement already established:
@@ -977,16 +1014,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         if (_deferConstraintClauses)
         {
             return node;
-        }
-
-        if (node.Parent is { } host && !host.IsSupportedNode())
-        {
-            // Independent clause callbacks can discover section-start corrections without making
-            // their declaration a full formatting root. Request only the owning boundary operation.
-            int index = host.ChildNodes().OfType<TypeParameterConstraintClauseSyntax>().ToList().IndexOf(node);
-            host = ReformatHostConstraintJoins(host);
-            host = ReformatHostConstraintSection(host);
-            node = host.ChildNodes().OfType<TypeParameterConstraintClauseSyntax>().ElementAt(index);
         }
 
         uint indentCount = _indentationWalker.GetIndentCount(node);

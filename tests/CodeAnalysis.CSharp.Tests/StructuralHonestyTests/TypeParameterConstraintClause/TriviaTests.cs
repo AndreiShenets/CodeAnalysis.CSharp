@@ -12,8 +12,8 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where
+                ↓class C<T>
+                    where
 
                 T
 
@@ -49,8 +49,8 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where
+                ↓class C<T>
+                    where
 
 
                 T
@@ -93,8 +93,8 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where
+                ↓class C<T>
+                    where
                  	
                 T
                  	
@@ -140,8 +140,8 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where // keyword
+                ↓class C<T>
+                    where // keyword
                 T // name
                 : // colon
                 class // constraint
@@ -167,8 +167,8 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where /* keyword
+                ↓class C<T>
+                    where /* keyword
                  exact */ T /* name
                   exact */ : /* colon
                 exact */ class /* constraint
@@ -199,8 +199,8 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where
+                ↓class C<T>
+                    where
 
                 /* name */ T
                 /* colon */ :
@@ -233,8 +233,8 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where T
+                ↓class C<T>
+                    where T
                         : /* first
                  unchanged */ /* next */ // last
 
@@ -258,8 +258,8 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where T
+                ↓class C<T>
+                    where T
                         : /* first
                 exact */ /* second */ class↑
                 { }
@@ -291,8 +291,8 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where T
+                ↓class C<T>
+                    where T
                         : /* guard */
 
                 class↑
@@ -313,8 +313,8 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where T
+                ↓class C<T>
+                    where T
                         :
                 /* first */ /* second
                   text
@@ -343,8 +343,8 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where T
+                ↓class C<T>
+                    where T
                         :
                             /* first
                   shallow
@@ -385,8 +385,8 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where
+                ↓class C<T>
+                    where
 
                  #pragma warning disable CS0618
 
@@ -429,8 +429,8 @@ public class TriviaTests
             .WithPreprocessorSymbols("REFERENCE")
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where T
+                ↓class C<T>
+                    where T
                         :
                 #if REFERENCE
 
@@ -466,8 +466,8 @@ public class TriviaTests
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where T
+                ↓class C<T>
+                    where T
                         :
                 #if FIRST
 
@@ -503,7 +503,7 @@ public class TriviaTests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C<T>\r\n    ↓where T\r\n        :\r\n\r\n #pragma warning disable CS0618  \r\n\r\n/* guard\r  text\n end */ class,\r\nnew()↑\r\n{ }",
+                "↓class C<T>\r\n    where T\r\n        :\r\n\r\n #pragma warning disable CS0618  \r\n\r\n/* guard\r  text\n end */ class,\r\nnew()↑\r\n{ }",
                 "class C<T>\n    where T\n        :\n #pragma warning disable CS0618  \r\n        /* guard\r          text\n         end */\n        class,\n        new()\r\n{ }"
             );
 }

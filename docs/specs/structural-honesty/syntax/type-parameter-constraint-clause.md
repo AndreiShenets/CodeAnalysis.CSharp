@@ -72,7 +72,7 @@ Preserve token/comment order and protected code-line separation. Apply shared [d
 
 Measure every **current full source line intersecting `where` through the last constraint token**, after required normalization, parent placement, and each permitted width step. Apply the [shared width convention](../foundation.md#trigger-model), including indentation, prefixes, suffixes, preserved inline spacing, comments, tabs, and UTF-16 measurement. Equality fits. Overlength confined to unrelated lines after a parent move does not expand the clause.
 
-Contextual observation is limited to this current full-line measurement, structural baseline resolution, and the stated parent/clause cooperation. Independent discovery may request the parent's shared constraint-section operation, including eligible child joining, before clause formatting. Other parent layout remains untouched unless its own contract requires a change. Do not preview or compensate for missing parent formatting; observe constraint multiline shape only through the clause's first/last-token physical span.
+Contextual observation is limited to this current full-line measurement, structural baseline resolution, and the stated parent/clause cooperation. Hosts establish section placement and request clause formatting; independently analyzed clauses do not invoke parent operations. Host-owned violations must be discovered through host analysis. Other parent layout remains untouched unless its own contract requires a change. Do not preview or compensate for missing parent formatting; observe constraint multiline shape only through the clause's first/last-token physical span.
 
 ## Test Contract
 

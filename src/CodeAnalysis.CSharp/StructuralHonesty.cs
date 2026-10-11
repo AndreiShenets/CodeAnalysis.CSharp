@@ -1,14 +1,27 @@
 using System.Collections.Immutable;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace AndreiShenets.CodeAnalysis.CSharp;
 
 internal static class StructuralHonesty
 {
+    internal static ImmutableArray<SyntaxKind> ConstraintHeaderHostKinds { get; } =
+        [
+            SyntaxKind.ClassDeclaration,
+            SyntaxKind.StructDeclaration,
+            SyntaxKind.InterfaceDeclaration,
+            SyntaxKind.RecordDeclaration,
+            SyntaxKind.RecordStructDeclaration,
+            SyntaxKind.DelegateDeclaration,
+            SyntaxKind.ExtensionBlockDeclaration
+        ];
+
     internal static ImmutableArray<SyntaxKind> SupportedKinds { get; } =
         [
             // Do not remove, required for future
@@ -147,6 +160,17 @@ internal static class StructuralHonesty
 
     internal static bool IsSupportedNode(this SyntaxNode node) => node.Kind().IsSupportedKind();
 
+    /// <summary>
+    /// Identifies declarations whose constraint headers are analyzed separately from their members and bodies.
+    /// </summary>
+    /// <example>
+    /// True for <c>class C&lt;T&gt; where T : class { }</c>; false for <c>class C&lt;T&gt; { }</c>.
+    /// False for a constrained method, whose supported declaration already owns the whole formatting scope.
+    /// </example>
+    internal static bool HasConstraintHeader(this SyntaxNode node) =>
+        ConstraintHeaderHostKinds.Contains(node.Kind())
+        && node.ChildNodes().Any(static child => child is TypeParameterConstraintClauseSyntax);
+
     internal static bool HasSupportedAncestor(this SyntaxNode node)
     {
         for (SyntaxNode? parent = node.Parent; parent is not null; parent = parent.Parent)
@@ -160,11 +184,20 @@ internal static class StructuralHonesty
         return false;
     }
 
-    internal static SyntaxNode? FindNearestSupportedAncestor(this SyntaxNode? node)
+    /// <summary>
+    /// Finds a diagnostic's formatting owner, including header-only hosts, for document-root fix registration.
+    /// Does not make header-only declarations full formatting roots.
+    /// </summary>
+    /// <example>
+    /// Starting at the class keyword in <c>class C&lt;T&gt; where T : class { }</c> returns that class.
+    /// Starting inside a supported method returns the method before its containing class.
+    /// An unconstrained class keyword with no supported ancestor returns null.
+    /// </example>
+    internal static SyntaxNode? FindNearestFormattingOwner(this SyntaxNode? node)
     {
         for (SyntaxNode? current = node; current is not null; current = current.Parent)
         {
-            if (current.IsSupportedNode())
+            if (current.IsSupportedNode() || current.HasConstraintHeader())
             {
                 return current;
             }

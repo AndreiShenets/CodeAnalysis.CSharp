@@ -36,7 +36,9 @@ Every expanded clause starts one indentation level beyond the declaration-name c
 5. Expand still-overlong eligible clauses right to left through their owning contract. Reconcile any resulting section placement before formatting sibling interiors or applying a further width fallback.
 6. Apply remaining declaration-list width fallbacks only after section and clause placement has settled. Reconcile resulting multiline headers and child baselines without undoing previous breaks. Other header/body transformations require their own host contracts.
 
-Use the [shared full-line width convention](foundation.md#trigger-model), including current prefixes, suffixes, comments, indentation, and preserved whitespace. Keep unavoidable overlength when no remaining permitted transformation can help. Independent clause discovery and parent-requested formatting must reach the same composed result in one fix; discovering section corrections does not enable unrelated declaration formatting.
+Use the [shared full-line width convention](foundation.md#trigger-model), including current prefixes, suffixes, comments, indentation, and preserved whitespace. Keep unavoidable overlength when no remaining permitted transformation can help. Hosts must discover section corrections and establish placement before requesting clause interiors; independently analyzed clauses must not invoke host formatting. Composed formatting must be stable in one fix.
+
+For hosts without full-declaration formatting, scope analysis to the header and its supported children. Report one diagnostic from the first non-attribute header token through the last constraint token; absorb header-child diagnostics, but not member or body diagnostics. Keep other declaration layout unchanged.
 
 ## Test Contract
 
@@ -48,6 +50,7 @@ Apply the [global test contract](test-contract.md), including its boundary matri
 - Structural name baselines in nested and continued declarations, tabs/custom indentation, and configured/inferred EOLs.
 - Comments and directives at the header/section and sibling boundaries; exact disabled text under active-symbol variants. Preserve final-clause exterior trivia and other host layout.
 - Width stopping after whole-section placement, subsequent rightmost-clause expansion, and declaration-list fallback only when still needed. Verify one-fix stability and compilation.
+- Parent-only placement violations, including a single clause, must have a host-owned diagnostic. Canonical headers must not report member violations as header changes; nested headers and members retain independent diagnostic ownership.
 
 ## Example
 

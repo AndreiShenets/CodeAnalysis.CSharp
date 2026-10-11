@@ -10,10 +10,10 @@ public class SectionTests
     public Task Diagnostic_for_section_placement_without_clause_interior_changes() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            class C<T, U>
-                ↓where T
+            ↓class C<T, U>
+                where T
                     : class,
-                    new()↑ ↓where U : class↑
+                    new() where U : class↑
             { }
             """
         );
@@ -24,10 +24,10 @@ public class SectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T, U>
-                    ↓where T
+                ↓class C<T, U>
+                    where T
                         : class,
-                        new()↑ ↓where U : class,
+                        new() where U : class,
                 new()↑
                 { }
                 """,
@@ -49,8 +49,8 @@ public class SectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                struct S<T, U> ↓where T : class,
-                new()↑ ↓where U : class↑ { }
+                ↓struct S<T, U> where T : class,
+                new() where U : class↑ { }
                 """,
                 """
                 struct S<T, U>
@@ -67,8 +67,8 @@ public class SectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I<T, U> ↓where T : class,
-                new()↑ ↓where U : class↑ { }
+                ↓interface I<T, U> where T : class,
+                new() where U : class↑ { }
                 """,
                 """
                 interface I<T, U>
@@ -85,8 +85,8 @@ public class SectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record class R<T, U> ↓where T : class,
-                new()↑ ↓where U : class↑;
+                ↓record class R<T, U> where T : class,
+                new() where U : class↑;
                 """,
                 """
                 record class R<T, U>
@@ -103,8 +103,8 @@ public class SectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record struct R<T, U> ↓where T : class,
-                new()↑ ↓where U : class↑;
+                ↓record struct R<T, U> where T : class,
+                new() where U : class↑;
                 """,
                 """
                 record struct R<T, U>
@@ -121,8 +121,8 @@ public class SectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate void D<T, U>() ↓where T : class,
-                new()↑ ↓where U : class↑
+                ↓delegate void D<T, U>() where T : class,
+                new() where U : class↑
                   ;
                 """,
                 """
@@ -143,8 +143,8 @@ public class SectionTests
                 """
                 static class Extensions
                 {
-                    extension<T, U>(T value) ↓where T : class,
-                new()↑ ↓where U : class↑
+                    ↓extension<T, U>(T value) where T : class,
+                new() where U : class↑
                     { }
                 }
                 """,
@@ -255,8 +255,8 @@ public class SectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T, U> ↓where T : class↑
-                    ↓where U : class↑ { }
+                ↓class C<T, U> where T : class
+                    where U : class↑ { }
                 """,
                 """
                 class C<T, U>
@@ -271,7 +271,7 @@ public class SectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate void D<T, U, V>() ↓where T : class↑ ↓where U : class↑ ↓where V : class↑;
+                ↓delegate void D<T, U, V>() where T : class where U : class where V : class↑;
                 """,
                 """
                 delegate void D<T, U, V>()
@@ -287,10 +287,10 @@ public class SectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<
+                ↓class C<
                     T,
                     U
-                > ↓where T : class↑ ↓where U : class↑ { }
+                > where T : class where U : class↑ { }
                 """,
                 """
                 class C<
@@ -309,7 +309,7 @@ public class SectionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C↓<T, U>↑ ↓where T : class, new()↑ ↓where U : class, new()↑ { }
+                ↓class C<T, U> where T : class, new() where U : class, new()↑ { }
                 """,
                 """
                 class C<T, U>
@@ -325,7 +325,7 @@ public class SectionTests
             .WithMaxLineLength(29)
             .VerifyAsync(
                 """
-                class C↓<T, U>↑ ↓where T : class, new()↑ ↓where U : class, System.IDisposable, new()↑
+                ↓class C<T, U> where T : class, new() where U : class, System.IDisposable, new()↑
                 { }
                 """,
                 """
@@ -345,14 +345,14 @@ public class SectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T, U> // header
+                ↓class C<T, U> // header
 
 
                 // first clause
-                ↓where T : class↑ // T
+                where T : class // T
 
                 // second clause
-                ↓where U : class↑
+                where U : class↑
 
                   { }
                 """,
@@ -374,10 +374,10 @@ public class SectionTests
             .WithPreprocessorSymbols("REFERENCE")
             .VerifyAsync(
                 """
-                class C<T, U> ↓where T : class↑
+                ↓class C<T, U> where T : class
                  #if REFERENCE
 
-                ↓where U : class↑
+                where U : class↑
                  #else
                   where U : struct /* disabled */
 
@@ -404,13 +404,13 @@ public class SectionTests
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """
-                class C<T, U> ↓where T : class↑
+                ↓class C<T, U> where T : class
                  #if REFERENCE
                   where U : class /* disabled */
 
                  #else
 
-                ↓where U : struct↑
+                where U : struct↑
                  #endif
                 { }
                 """,
@@ -435,10 +435,10 @@ public class SectionTests
             .WithIndentSize(3)
             .VerifyAsync(
                 """
-                class C<T, U>
-                    ↓where T
+                ↓class C<T, U>
+                    where T
                         : class,
-                        new()↑ ↓where U : class,
+                        new() where U : class,
                 new()↑
                 { }
                 """,
@@ -460,9 +460,9 @@ public class SectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T, U> ↓where T : System.Collections.Generic.IEnumerable<
+                ↓class C<T, U> where T : System.Collections.Generic.IEnumerable<
                   U
-                  >↑ ↓where U : class↑
+                  > where U : class↑
                 { }
                 """,
                 """
@@ -483,7 +483,7 @@ public class SectionTests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                delegate void D↓<T>↑↓(int first, int second)↑ ↓where T : class↑;
+                ↓delegate void D<T>(int first, int second) where T : class↑;
                 """,
                 """
                 delegate void D<T>(int first, int second)
