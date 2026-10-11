@@ -16,7 +16,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private readonly FormattingOptions _formattingOptions;
     private readonly CancellationToken _cancellationToken;
     private readonly StructuralHonestyIndentationWalker _indentationWalker;
-    private bool _deferConstraintClauses;
 
     internal bool DoAnalysisOnly { get; set; }
     internal bool ChangesApplied { get; set; }
@@ -70,7 +69,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         VisitConstraintHost(node, current => base.VisitExtensionBlockDeclaration((ExtensionBlockDeclarationSyntax)current));
 
     /// <summary>
-    /// Establishes shared section placement before visiting supported children with clause interiors deferred.
+    /// Establishes shared section placement, visits the declaration's other direct children, then formats its clauses.
     /// Reconciles actual child edits and section movement before each clause-width decision; other host layout stays unchanged.
     /// </summary>
     /// <example>
@@ -96,17 +95,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         node = ReformatHostConstraintJoins(node);
         node = ReformatHostConstraintSection(node);
-        bool previouslyDeferred = _deferConstraintClauses;
-        SyntaxNode visited;
-        _deferConstraintClauses = true;
-        try
-        {
-            visited = visitChildren(node)!;
-        }
-        finally
-        {
-            _deferConstraintClauses = previouslyDeferred;
-        }
+        SyntaxNode visited = VisitDeclarationChildren(node);
 
         visited = ApplyHostReplacement(node, visited);
         visited = ReformatHostConstraintJoins(visited);
@@ -115,6 +104,102 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         visited = ReformatHostConstraintSection(visited, expandForWidth: true);
         visited = ReformatHostConstraints(visited, expandForWidth: true);
         return ReformatHostListWidth(visited);
+    }
+
+    /// <summary>
+    /// Visits a declaration's direct children except its separately coordinated constraint clauses.
+    /// Lists receive required normalization and child traversal here; the caller owns their later width steps.
+    /// Nested declarations use their ordinary visitors without inheriting the caller's processing phase.
+    /// </summary>
+    /// <example>
+    /// At max_line_length = 40, with clause placement and formatting handled by the caller:
+    /// <code><![CDATA[
+    /// // Before:
+    /// class C<T> where T : class
+    /// {
+    ///     void M() { return; }
+    /// }
+    /// // After visiting children:
+    /// class C<T> where T : class
+    /// {
+    ///     void M()
+    ///     {
+    ///         return;
+    ///     }
+    /// }
+    /// ]]></code>
+    /// </example>
+    private TNode VisitDeclarationChildren<TNode>(TNode node) where TNode : SyntaxNode =>
+        node.ReplaceNodes(
+            node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
+            (child, _) => VisitDeclarationChild(child)
+        );
+
+    /// <summary>
+    /// Performs the declaration's required-child phase for one direct child, leaving list-width choices to its owner.
+    /// Delegates all other children to ordinary traversal; list entries retain their enclosing indentation context.
+    /// </summary>
+    /// <example>
+    /// With default indentation and parent placement established, a multiline list takes its required shape:
+    /// <code><![CDATA[
+    /// // Before:
+    /// class C<T,
+    /// U>
+    ///     where T : class
+    /// { }
+    /// // After the list visit:
+    /// class C<
+    ///     T,
+    ///     U
+    /// >
+    ///     where T : class
+    /// { }
+    /// ]]></code>
+    /// A single-line list retains its shape at this phase even if overlong; the host first tries section movement.
+    /// Nested declarations are visited normally, including their own width sequences.
+    /// </example>
+    private SyntaxNode VisitDeclarationChild(SyntaxNode node)
+    {
+        if (DoAnalysisOnly && ChangesApplied)
+        {
+            return node;
+        }
+
+        switch (node)
+        {
+            case TypeParameterListSyntax typeParameters:
+            {
+                (TypeParameterListSyntax normalized, bool changed) =
+                    typeParameters.Reformat(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(typeParameters),
+                        false,
+                        _newLine,
+                        _cancellationToken
+                    );
+
+                ChangesApplied |= changed;
+                _indentationWalker.UpdateKey(typeParameters, normalized);
+                return base.VisitTypeParameterList(normalized)!;
+            }
+            case ParameterListSyntax parameters:
+            {
+                (ParameterListSyntax normalized, bool changed) =
+                    parameters.Reformat(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(parameters),
+                        false,
+                        _newLine,
+                        _cancellationToken
+                    );
+
+                ChangesApplied |= changed;
+                _indentationWalker.UpdateKey(parameters, normalized);
+                return base.VisitParameterList(normalized)!;
+            }
+            default:
+                return Visit(node)!;
+        }
     }
 
     /// <summary>
@@ -852,12 +937,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             node.Reformat(_formattingOptions, indentCount, false, _newLine, _cancellationToken);
 
         ChangesApplied |= changed;
-        if (
-            (!_deferConstraintClauses
-                || node.Parent is null
-                || !node.Parent.ChildNodes().Any(static child => child is TypeParameterConstraintClauseSyntax)
-            )
-            && normalized.LessThanToken
+        if (normalized.LessThanToken
                 .Span
                 .ConnectsOnTheSameLineWith(
                     normalized.GreaterThanToken.Span,
@@ -904,12 +984,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             );
 
         ChangesApplied |= changed;
-        if (
-            (!_deferConstraintClauses
-                || node.Parent is null
-                || !node.Parent.ChildNodes().Any(static child => child is TypeParameterConstraintClauseSyntax)
-            )
-            && normalized.Parameters.Count > 0
+        if (normalized.Parameters.Count > 0
             && normalized.OpenParenToken.Span.ConnectsOnTheSameLineWith(
                 normalized.CloseParenToken.Span,
                 normalized.SyntaxTree,
@@ -997,11 +1072,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// </example>
     public override SyntaxNode? VisitTypeParameterConstraintClause(TypeParameterConstraintClauseSyntax node)
     {
-        if (_deferConstraintClauses)
-        {
-            return node;
-        }
-
         uint indentCount = _indentationWalker.GetIndentCount(node);
         (TypeParameterConstraintClauseSyntax normalized, bool changed) =
             node.Reformat(_formattingOptions, indentCount, false, _newLine, _cancellationToken);
@@ -1113,7 +1183,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         MethodDeclarationSyntax normalized = ReformatMethodConstraints(ReformatMethod(node), expandForWidth: false);
         // Later name/list placement can increase clause indentation after its first width pass.
         normalized = ReformatMethodConstraints(normalized, expandForWidth: true);
-        MethodDeclarationSyntax visited = VisitMethodChildren(normalized);
+        MethodDeclarationSyntax visited = VisitDeclarationChildren(normalized);
 
         // Reconcile this owner's boundaries after actual child formatting, never a preview.
         _indentationWalker.UpdateKey(normalized, visited);
@@ -1152,35 +1222,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         }
 
         // Let children resolve their indentation after the method's actual boundary changes.
-        return VisitMethodChildren(result);
-    }
-
-    /// <summary>
-    /// Visits method children while leaving clause processing with the method's existing coordinator.
-    /// Required clause normalization is requested by the caller after placement; width must not be repeated with exterior members included.
-    /// </summary>
-    /// <example>
-    /// At max_line_length = 40 the clause fits within M; visiting children leaves this accepted layout unchanged:
-    /// <code><![CDATA[
-    /// interface I
-    /// {
-    ///     void M<T>()
-    ///         where T : class; void N(); void O();
-    /// }
-    /// ]]></code>
-    /// </example>
-    private MethodDeclarationSyntax VisitMethodChildren(MethodDeclarationSyntax node)
-    {
-        bool previouslyDeferred = _deferConstraintClauses;
-        _deferConstraintClauses = true;
-        try
-        {
-            return (MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!;
-        }
-        finally
-        {
-            _deferConstraintClauses = previouslyDeferred;
-        }
+        return VisitDeclarationChildren(result);
     }
 
     /// <summary>
