@@ -12,17 +12,17 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public static
+                    public static
                 void
                 M
                 <T,
                 U>(
                 int first,
                 int second
-                ) where T : class { }↑
-                }
+                ) where T : class { }
+                }↑
                 """,
                 """
                 class C
@@ -50,10 +50,10 @@ public class CompositionTests
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void MethodWithAnUnavoidableLongName<T>() { }↑
-                }
+                    void MethodWithAnUnavoidableLongName<T>() { }
+                }↑
                 """,
                 """
                 class C
@@ -91,10 +91,10 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M<T, U>() => 0;↑ // This explanation exceeds the configured line length.
-                }
+                    int M<T, U>() => 0; // This explanation exceeds the configured line length.
+                }↑
                 """,
                 """
                 class C
@@ -112,10 +112,10 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M<T, U>() { }↑ // This explanation exceeds the configured line length.
-                }
+                    void M<T, U>() { } // This explanation exceeds the configured line length.
+                }↑
                 """,
                 """
                 class C
@@ -133,10 +133,10 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M<T, U>() where T : class where U : class { }↑
-                }
+                    void M<T, U>() where T : class where U : class { }
+                }↑
                 """,
                 """
                 class C
@@ -156,10 +156,10 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M<T, U>(T firstParameter, U secondParameter) { }↑
-                }
+                    void M<T, U>(T firstParameter, U secondParameter) { }
+                }↑
                 """,
                 """
                 class C
@@ -180,10 +180,10 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public static void CreateValue<T, U>() { }↑
-                }
+                    public static void CreateValue<T, U>() { }
+                }↑
                 """,
                 """
                 class C
@@ -202,10 +202,10 @@ public class CompositionTests
             .WithMaxLineLength(28)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public static System.Int32 M<T, U>() => 0;↑
-                }
+                    public static System.Int32 M<T, U>() => 0;
+                }↑
                 """,
                 """
                 class C
@@ -225,11 +225,11 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓[System.Obsolete] void M<T, U,
-                V>() where T : class => System.Console.WriteLine(0);↑
-                }
+                    [System.Obsolete] void M<T, U,
+                V>() where T : class => System.Console.WriteLine(0);
+                }↑
                 """,
                 """
                 class C
@@ -253,10 +253,10 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓[System.Obsolete] public static void M<TFirstParameterName, TSecondParameterName>(int first, int second) { }↑
-                }
+                    [System.Obsolete] public static void M<TFirstParameterName, TSecondParameterName>(int first, int second) { }
+                }↑
                 """,
                 """
                 class C
@@ -282,10 +282,10 @@ public class CompositionTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                abstract class C
+                ↓abstract class C
                 {
-                    ↓public abstract System.Int32 M<TFirstParameterName, TSecondParameterName>();↑
-                }
+                    public abstract System.Int32 M<TFirstParameterName, TSecondParameterName>();
+                }↑
                 """,
                 """
                 abstract class C
@@ -307,10 +307,10 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M<TFirstParameterName, TSecondParameterName>() { }↑
-                }
+                    void M<TFirstParameterName, TSecondParameterName>() { }
+                }↑
                 """,
                 """
                 class C

@@ -47,12 +47,12 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓[System.Obsolete] static
+                    [System.Obsolete] static
                         void M()
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 class C
@@ -71,13 +71,13 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓[System.Obsolete] void M()
+                    [System.Obsolete] void M()
                     {
                         return;
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -97,10 +97,10 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓[System.Obsolete] void M() { return; }↑
-                }
+                    [System.Obsolete] void M() { return; }
+                }↑
                 """,
                 """
                 class C
@@ -121,10 +121,10 @@ public class Tests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓[System.Obsolete] void M(int value) { }↑
-                }
+                    [System.Obsolete] void M(int value) { }
+                }↑
                 """,
                 """
                 class C
@@ -142,11 +142,11 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓[System.Obsolete] static int M() =>
-                        0;↑
-                }
+                    [System.Obsolete] static int M() =>
+                        0;
+                }↑
                 """,
                 """
                 class C
@@ -164,14 +164,14 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓[System.Obsolete(/* attribute
+                    [System.Obsolete(/* attribute
                  preserve this interior */ "old")]
 
                     [System.Diagnostics.DebuggerStepThrough] /* attached */ void M()
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 class C
@@ -194,13 +194,13 @@ public class Tests
             .WithEndOfLine("lf")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                	↓[System.Obsolete] static void M()
+                	[System.Obsolete] static void M()
                 	{
                 		return;
-                	}↑
-                }
+                	}
+                }↑
                 """,
                 """
                 class C
@@ -235,10 +235,10 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓[System.Obsolete] System.Action M() => () => { return; };↑
-                }
+                    [System.Obsolete] System.Action M() => () => { return; };
+                }↑
                 """,
                 """
                 class C

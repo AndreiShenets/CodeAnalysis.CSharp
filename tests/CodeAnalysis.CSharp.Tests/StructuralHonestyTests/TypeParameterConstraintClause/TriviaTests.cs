@@ -27,8 +27,8 @@ public class TriviaTests
 
                 ,
 
-                new()↑
-                { }
+                new()
+                { }↑
                 """,
                 """
                 class C<T>
@@ -71,8 +71,8 @@ public class TriviaTests
                 ,
 
 
-                new()↑
-                { }
+                new()
+                { }↑
                 """,
                 """
                 class C<T>
@@ -108,8 +108,8 @@ public class TriviaTests
                  	
                 ,
                  	
-                new()↑
-                { }
+                new()
+                { }↑
                 """,
                 """
                 class C<T>
@@ -146,8 +146,8 @@ public class TriviaTests
                 : // colon
                 class // constraint
                 , // comma
-                new()↑
-                { }
+                new()
+                { }↑
                 """,
                 """
                 class C<T>
@@ -173,8 +173,8 @@ public class TriviaTests
                   exact */ : /* colon
                 exact */ class /* constraint
                  exact */ , /* comma
-                exact */ new()↑
-                { }
+                exact */ new()
+                { }↑
                 """,
                 """
                 class C<T>
@@ -208,8 +208,8 @@ public class TriviaTests
                 /* first */ class
                 /* comma */ , /* next */
 
-                new()↑
-                { }
+                new()
+                { }↑
                 """,
                 """
                 class C<T>
@@ -238,8 +238,8 @@ public class TriviaTests
                         : /* first
                  unchanged */ /* next */ // last
 
-                class, new()↑
-                { }
+                class, new()
+                { }↑
                 """,
                 """
                 class C<T>
@@ -261,8 +261,8 @@ public class TriviaTests
                 ↓class C<T>
                     where T
                         : /* first
-                exact */ /* second */ class↑
-                { }
+                exact */ /* second */ class
+                { }↑
                 """,
                 """
                 class C<T>
@@ -295,8 +295,8 @@ public class TriviaTests
                     where T
                         : /* guard */
 
-                class↑
-                { }
+                class
+                { }↑
                 """,
                 """
                 class C<T>
@@ -320,8 +320,8 @@ public class TriviaTests
                   text
 
                 end */ /* next
-                 deeper */ class↑
-                { }
+                 deeper */ class
+                { }↑
                 """,
                 """
                 class C<T>
@@ -349,8 +349,8 @@ public class TriviaTests
                             /* first
                   shallow
                              deep */
-                            class↑
-                { }
+                            class
+                { }↑
                 """,
                 """
                 class C<T>
@@ -402,8 +402,8 @@ public class TriviaTests
                 ,
                 #pragma warning restore CS0618
 
-                new()↑
-                { }
+                new()
+                { }↑
                 """,
                 """
                 class C<T>
@@ -440,8 +440,8 @@ public class TriviaTests
                  struct  /* disabled */
 
                 #endif
-                , new()↑
-                { }
+                , new()
+                { }↑
                 """,
                 """
                 class C<T>
@@ -477,8 +477,8 @@ public class TriviaTests
                 System.IComparable
 
                 #endif
-                , new()↑
-                { }
+                , new()
+                { }↑
                 """,
                 """
                 class C<T>
@@ -503,7 +503,7 @@ public class TriviaTests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "↓class C<T>\r\n    where T\r\n        :\r\n\r\n #pragma warning disable CS0618  \r\n\r\n/* guard\r  text\n end */ class,\r\nnew()↑\r\n{ }",
+                "↓class C<T>\r\n    where T\r\n        :\r\n\r\n #pragma warning disable CS0618  \r\n\r\n/* guard\r  text\n end */ class,\r\nnew()\r\n{ }↑",
                 "class C<T>\n    where T\n        :\n #pragma warning disable CS0618  \r\n        /* guard\r          text\n         end */\n        class,\n        new()\r\n{ }"
             );
 }

@@ -43,9 +43,9 @@ public class Tests
     public Task Diagnostic_for_independently_discovered_list() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            class C↓<T,
-            U>↑
-            { }
+            ↓class C<T,
+            U>
+            { }↑
             """
         );
 
@@ -53,11 +53,11 @@ public class Tests
     public Task Diagnostic_absorbs_list_under_method() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓void M<T,
-            U>() { }↑
-            }
+                void M<T,
+            U>() { }
+            }↑
             """
         );
 
@@ -67,9 +67,9 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓<T
-                >↑
-                { }
+                ↓class C<T
+                >
+                { }↑
                 """,
                 """
                 class C<
@@ -85,9 +85,9 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓<T,
-                U>↑
-                { }
+                ↓class C<T,
+                U>
+                { }↑
                 """,
                 """
                 class C<

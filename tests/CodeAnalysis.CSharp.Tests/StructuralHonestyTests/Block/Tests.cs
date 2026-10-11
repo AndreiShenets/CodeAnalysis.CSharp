@@ -15,10 +15,10 @@ public class Tests
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M() { /* short */ }↑
-                }
+                    void M() { /* short */ }
+                }↑
                 """,
                 """
                 class C
@@ -36,11 +36,11 @@ public class Tests
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                            ↓void M()
-                            { /* short */ }↑
-                }
+                            void M()
+                            { /* short */ }
+                }↑
                 """,
                 """
                 class C
@@ -58,13 +58,13 @@ public class Tests
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     class Nested
                     {
-                ↓void M() { /* short */ }↑
+                void M() { /* short */ }
                     }
-                }
+                }↑
                 """,
                 """
                 class C
@@ -86,10 +86,10 @@ public class Tests
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M() { /* short */ }↑ int LongFieldName;
-                }
+                    void M() { /* short */ } int LongFieldName;
+                }↑
                 """,
                 """
                 class C
@@ -106,9 +106,9 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                 System.Console.WriteLine(1);
 
@@ -122,8 +122,8 @@ public class Tests
                 #endregion
 
                 return;
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -153,7 +153,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\n{\n    ↓void M()\n    {\n\t\t    /* first\r\n\t nested\r\n \t\r\n zero\r\n\t\tlast */\n    }↑\n}",
+                "↓class C\n{\n    void M()\n    {\n\t\t    /* first\r\n\t nested\r\n \t\r\n zero\r\n\t\tlast */\n    }\n}↑",
                 "class C\n{\n    void M()\n    {\n        /* first\r\n nested\r\n \t\r\nzero\r\n    last */\n    }\n}"
             );
 
@@ -194,7 +194,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "class C\n{\n    ↓void M() { {\r System.Console.WriteLine(1); /* inner\nexact */\r\n  } }↑\n}",
+                "↓class C\n{\n    void M() { {\r System.Console.WriteLine(1); /* inner\nexact */\r\n  } }\n}↑",
                 "class C\n{\n    void M()\r\n    {\r\n        {\r\n            System.Console.WriteLine(1); /* inner\nexact */\r\n        }\r\n    }\n}"
             );
 
@@ -205,7 +205,7 @@ public class Tests
             .WithIndentStyle("invalid")
             .WithEndOfLine("invalid")
             .VerifyAsync(
-                "class C\r\n{\r\n    ↓void M() { return; }↑\r\n}",
+                "↓class C\r\n{\r\n    void M() { return; }\r\n}↑",
                 "class C\r\n{\r\n    void M()\r\n    {\r\n        return;\r\n    }\r\n}"
             );
 
@@ -221,15 +221,15 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M() { // opener
+                    void M() { // opener
 
                 // closer
 
-                }↑ /* exterior
+                } /* exterior
                  unchanged */
-                }
+                }↑
                 """,
                 """
                 class C
@@ -295,11 +295,11 @@ public class Tests
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
-                    {	/*	x */ }↑
-                }
+                    void M()
+                    {	/*	x */ }
+                }↑
                 """,
                 """
                 class C
@@ -315,13 +315,13 @@ public class Tests
     public Task Diagnostic_for_independent_statement_and_closing_brace_indentation() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓void M()
+                void M()
                 {
             return;
-             }↑
-            }
+             }
+            }↑
             """
         );
 
@@ -356,13 +356,13 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M() { goto label; label: System.Console.WriteLine(1); ; { System.Console.WriteLine(2); }
+                    void M() { goto label; label: System.Console.WriteLine(1); ; { System.Console.WriteLine(2); }
                 [System.Obsolete] void Local() { System.Console.WriteLine(3); }
                 if (false)
-                  System.Console.WriteLine(4); }↑
-                }
+                  System.Console.WriteLine(4); }
+                }↑
                 """,
                 """
                 class C
@@ -392,10 +392,10 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M() { ; }↑
-                }
+                    void M() { ; }
+                }↑
                 """,
                 """
                 class C
@@ -414,9 +414,9 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M() {  /* opener
+                    void M() {  /* opener
                  exact */ // attached
 
                 /* leading
@@ -431,8 +431,8 @@ public class Tests
                 /* end
                   shift */ // adjacent
 
-                    }↑ // exterior
-                }
+                    } // exterior
+                }↑
                 """,
                 """
                 class C
@@ -463,14 +463,14 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                             /* first
                  zero
-                              aligned */ }↑
-                }
+                              aligned */ }
+                }↑
                 """,
                 """
                 class C
@@ -492,14 +492,14 @@ public class Tests
             .WithEndOfLine("lf")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                  	
                 	 
-                 }↑
-                }
+                 }
+                }↑
                 """,
                 """
                 class C
@@ -518,9 +518,9 @@ public class Tests
             .WithEndOfLine("crlf")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                 System.Console.WriteLine(1);
                  	
@@ -528,8 +528,8 @@ public class Tests
                 // group
                   
                 return;
-                }↑
                 }
+                }↑
                 """,
                 "class C\n{\n    void M()\r\n    {\r\n        System.Console.WriteLine(1);\r\n \t\r\n\t \r\n        // group\r\n  \r\n        return;\r\n    }\n}"
             );
@@ -542,14 +542,14 @@ public class Tests
             .WithIndentSize(3)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                  /* first
                    text	inside */ return;
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -572,15 +572,15 @@ public class Tests
             .WithIndentSize(1)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                 ↓void M()
+                 void M()
                  {
                   /* same
                    exact */
                   return;
-                 }↑
-                }
+                 }
+                }↑
                 """,
                 """
                 class C
@@ -601,7 +601,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "class C\n{\n    ↓void M()\n    {\n/* first\r\n text\r \t\n last */\nSystem.Console.WriteLine(\r\n  @\"literal\nexact\");\n}↑\n}",
+                "↓class C\n{\n    void M()\n    {\n/* first\r\n text\r \t\n last */\nSystem.Console.WriteLine(\r\n  @\"literal\nexact\");\n}\n}↑",
                 "class C\n{\n    void M()\r    {\r        /* first\r\n         text\r \t\n         last */\r        System.Console.WriteLine(\r            @\"literal\nexact\"\r        );\r    }\n}"
             );
 
@@ -611,7 +611,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\n{\n    ↓void M()\r\n    {\r\n\r\n \t#region Work  \r\n\r\n  #pragma warning disable CS0162 \r\n #nullable enable  \rreturn;\r\n\r\n \t#endregion \r\n\r\n }↑\n}",
+                "↓class C\n{\n    void M()\r\n    {\r\n\r\n \t#region Work  \r\n\r\n  #pragma warning disable CS0162 \r\n #nullable enable  \rreturn;\r\n\r\n \t#endregion \r\n\r\n }\n}↑",
                 "class C\n{\n    void M()\n    {\n \t#region Work  \r\n\n  #pragma warning disable CS0162 \r\n #nullable enable  \r        return;\n\n \t#endregion \r\n    }\n}"
             );
 
@@ -621,9 +621,9 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
 
                 #region Empty
@@ -632,8 +632,8 @@ public class Tests
 
                 #endregion
 
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -656,19 +656,19 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓C() { System.Console.WriteLine(0); }↑
-                    int P { get ↓{ return 0; }↑ }
-                    ↓void M()
+                    C() { System.Console.WriteLine(0); }
+                    int P { get { return 0; } }
+                    void M()
                     {
                         { System.Console.WriteLine(1); }
                         if (true) { System.Console.WriteLine(2); }
                         void Local() { System.Console.WriteLine(3); }
                         System.Action action = () => { System.Console.WriteLine(4); };
                         System.Action other = delegate { System.Console.WriteLine(5); };
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -708,12 +708,12 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M() { { void Local(
+                    void M() { { void Local(
                 int value
-                ) { System.Console.WriteLine(value); } Local(1); } }↑
-                }
+                ) { System.Console.WriteLine(value); } Local(1); } }
+                }↑
                 """,
                 """
                 class C
@@ -768,11 +768,11 @@ public class Tests
             .WithMaxLineLength(33)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
-                    { /* 12345678901234567890 */ }↑
-                }
+                    void M()
+                    { /* 12345678901234567890 */ }
+                }↑
                 """,
                 """
                 class C
@@ -791,10 +791,10 @@ public class Tests
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M() {  /* 123456789012345678901234567890 */  /* second */ }↑ // suffix
-                }
+                    void M() {  /* 123456789012345678901234567890 */  /* second */ } // suffix
+                }↑
                 """,
                 """
                 class C
@@ -813,11 +813,11 @@ public class Tests
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
-                    { /* short */ }↑ // suffix
-                }
+                    void M()
+                    { /* short */ } // suffix
+                }↑
                 """,
                 """
                 class C
@@ -836,11 +836,11 @@ public class Tests
             .WithMaxLineLength(17)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
-                    {  /* 😀 */  }↑
-                }
+                    void M()
+                    {  /* 😀 */  }
+                }↑
                 """,
                 """
                 class C
@@ -861,11 +861,11 @@ public class Tests
             .WithMaxLineLength(17)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                	↓void M()
-                	{	/*	x */ }↑
-                }
+                	void M()
+                	{	/*	x */ }
+                }↑
                 """,
                 """
                 class C
@@ -884,11 +884,11 @@ public class Tests
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
-                                { /* short */ }↑
-                }
+                    void M()
+                                { /* short */ }
+                }↑
                 """,
                 """
                 class C
@@ -906,11 +906,11 @@ public class Tests
             .WithMaxLineLength(16)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
-                { /* short */ }↑
-                }
+                    void M()
+                { /* short */ }
+                }↑
                 """,
                 """
                 class C
@@ -929,10 +929,10 @@ public class Tests
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M() { /* 12345678901234567890 */ }↑
-                }
+                    void M() { /* 12345678901234567890 */ }
+                }↑
                 """,
                 """
                 class C
@@ -950,9 +950,9 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
 
                 #region Work
@@ -961,8 +961,8 @@ public class Tests
 
                 #endregion
 
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -985,9 +985,9 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
 
                 // first
@@ -1001,8 +1001,8 @@ public class Tests
 
                 // end
 
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -1028,12 +1028,12 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     { return; // explanation
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C

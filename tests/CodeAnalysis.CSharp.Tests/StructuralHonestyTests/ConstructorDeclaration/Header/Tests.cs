@@ -13,10 +13,10 @@ public class Tests
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public extern C(int value);↑ // This attached comment remains overlong.
-                }
+                    public extern C(int value); // This attached comment remains overlong.
+                }↑
                 """,
                 """
                 class C
@@ -48,10 +48,10 @@ public class Tests
             .WithMaxLineLength(12)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓static C() { }↑
-                }
+                    static C() { }
+                }↑
                 """,
                 """
                 class C
@@ -69,14 +69,14 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓protected
+                    protected
 
                 internal   extern
                 C(int value)
-                ;↑
-                }
+                ;
+                }↑
                 """,
                 """
                 class C
@@ -109,13 +109,13 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                partial class C
+                ↓partial class C
                 {
-                    ↓public partial C(int value)
+                    public partial C(int value)
 
-                         ;↑
+                         ;
                     public partial C(int value) { }
-                }
+                }↑
                 """,
                 """
                 partial class C
@@ -133,14 +133,14 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                partial class C
+                ↓partial class C
                 {
-                    ↓public
+                    public
                 partial C(int value)
-                        ;↑
-                    ↓public partial
-                C(int value) { }↑
-                }
+                        ;
+                    public partial
+                C(int value) { }
+                }↑
                 """,
                 """
                 partial class C
@@ -161,14 +161,14 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                partial class C
+                ↓partial class C
                 {
-                    ↓public partial C()
-                        ;↑
-                    ↓public extern
+                    public partial C()
+                        ;
+                    public extern
                 partial C()
-                        ;↑
-                }
+                        ;
+                }↑
                 """,
                 """
                 partial class C
@@ -188,18 +188,18 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                struct S
+                ↓struct S
                 {
-                    ↓public
-                S() { }↑
-                    ↓static
-                S() { }↑
-                }
-                interface I
+                    public
+                S() { }
+                    static
+                S() { }
+                }↑
+                ↓interface I
                 {
-                    ↓static
-                I() { }↑
-                }
+                    static
+                I() { }
+                }↑
                 """,
                 """
                 struct S
@@ -226,23 +226,23 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record R(int Value)
+                ↓record R(int Value)
                 {
-                    ↓protected
-                R(R other) { Value = other.Value; }↑
-                    ↓public
-                R() : this(0) { }↑
-                }
-                class C(int value)
+                    protected
+                R(R other) { Value = other.Value; }
+                    public
+                R() : this(0) { }
+                }↑
+                ↓class C(int value)
                 {
-                    ↓public
-                C() : this(0) { }↑
-                }
-                record struct S(int Value)
+                    public
+                C() : this(0) { }
+                }↑
+                ↓record struct S(int Value)
                 {
-                    ↓public
-                S() : this(0) { }↑
-                }
+                    public
+                S() : this(0) { }
+                }↑
                 """,
                 """
                 record R(int Value)
@@ -280,16 +280,16 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public /* access */
+                    public /* access */
 
                 /* name
                   detail */ C // parameters
 
                 (int x,
-                int y) { }↑
-                }
+                int y) { }
+                }↑
                 """,
                 """
                 class C
@@ -314,10 +314,10 @@ public class Tests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                class LongConstructorName
+                ↓class LongConstructorName
                 {
-                    ↓public extern LongConstructorName();↑
-                }
+                    public extern LongConstructorName();
+                }↑
                 """,
                 """
                 class LongConstructorName
@@ -349,10 +349,10 @@ public class Tests
             .WithMaxLineLength(24)
             .VerifyAsync(
                 """
-                class LongConstructorName
+                ↓class LongConstructorName
                 {
-                    ↓public LongConstructorName(int first, int second) : base() { }↑
-                }
+                    public LongConstructorName(int first, int second) : base() { }
+                }↑
                 """,
                 """
                 class LongConstructorName
@@ -375,11 +375,11 @@ public class Tests
             .WithMaxLineLength(36)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public C(int first, int second, int third) : base() => // body
-                        System.GC.KeepAlive(this);↑
-                }
+                    public C(int first, int second, int third) : base() => // body
+                        System.GC.KeepAlive(this);
+                }↑
                 """,
                 """
                 class C
@@ -404,15 +404,15 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                 ↓public
+                 public
 
                 extern
                 C()
 
-                         /* terminator */ ;↑
-                }
+                         /* terminator */ ;
+                }↑
                 """,
                 """
                 class C
@@ -432,13 +432,13 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public
+                    public
                  C(
                 int value
-                ) { }↑
-                }
+                ) { }
+                }↑
                 """,
                 """
                 class C

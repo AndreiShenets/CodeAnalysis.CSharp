@@ -56,17 +56,17 @@ public class AttributesTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         [System.Obsolete] [System.Diagnostics.DebuggerStepThrough] void Local(
                             int value
                         ) {
                             System.Console.WriteLine(value);
                         }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -90,13 +90,13 @@ public class AttributesTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         [System.Obsolete] /* attached */ void Local() { return; }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -118,14 +118,14 @@ public class AttributesTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         [System.Obsolete] static int Local() =>
                 0;
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -146,13 +146,13 @@ public class AttributesTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓C() {
+                    C() {
                         [System.Obsolete] void
                             Local() { return; }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -175,17 +175,17 @@ public class AttributesTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         [System.Obsolete]
                 #pragma warning disable CS0618
                             void Local()
                         { }
                 #pragma warning restore CS0618
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -228,13 +228,13 @@ public class AttributesTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         [System.Obsolete] void Local(int firstParameter, int secondParameter) { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C

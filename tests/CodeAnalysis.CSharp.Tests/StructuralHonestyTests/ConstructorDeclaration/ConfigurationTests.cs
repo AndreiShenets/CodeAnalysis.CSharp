@@ -13,7 +13,7 @@ public class ConfigurationTests
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols("ACTIVE")
             .VerifyAsync(
-                "class C\r\n{\r\n    ↓C() :\r\n#if ACTIVE\r\n\r\nbase(\r\n\r\n)\r\n#else\r\n  base (  )\r\n#endif\r\n { }↑\r\n}",
+                "↓class C\r\n{\r\n    C() :\r\n#if ACTIVE\r\n\r\nbase(\r\n\r\n)\r\n#else\r\n  base (  )\r\n#endif\r\n { }\r\n}↑",
                 "class C\r\n{\r\n    C() :\n#if ACTIVE\r\n        base(\n        )\n#else\r\n  base (  )\r\n#endif\r\n    { }\r\n}"
             );
 
@@ -23,7 +23,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "class C\n{\n    ↓public\nC(int x) : base() => // body\nSystem.GC.KeepAlive(x)\n ;↑\n}",
+                "↓class C\n{\n    public\nC(int x) : base() => // body\nSystem.GC.KeepAlive(x)\n ;\n}↑",
                 "class C\n{\n    public\r\n        C(int x)\r\n        : base()\r\n        => // body\r\n            System.GC.KeepAlive(x)\r\n    ;\n}"
             );
 
@@ -33,7 +33,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "class C\n{\n    ↓C() : /* attached\r\n exact */\nbase() { }↑\n}",
+                "↓class C\n{\n    C() : /* attached\r\n exact */\nbase() { }\n}↑",
                 "class C\n{\n    C() : /* attached\r\n exact */\r        base()\r    { }\n}"
             );
 
@@ -42,7 +42,7 @@ public class ConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "class C\r\n{\r\n    ↓public\r\nC() : base() { }↑\r\n}",
+                "↓class C\r\n{\r\n    public\r\nC() : base() { }\r\n}↑",
                 "class C\r\n{\r\n    public\r\n        C()\r\n        : base()\r\n    { }\r\n}"
             );
 
@@ -53,7 +53,7 @@ public class ConfigurationTests
             .WithIndentStyle("invalid")
             .WithEndOfLine("unset")
             .VerifyAsync(
-                "class C\r{\r ↓public\rC() : base() { }↑\r}",
+                "↓class C\r{\r public\rC() : base() { }\r}↑",
                 "class C\r{\r    public\r        C()\r        : base()\r    { }\r}"
             );
 
@@ -66,12 +66,12 @@ public class ConfigurationTests
             .WithMaxLineLength(21)
             .VerifyAsync(
                 """
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                	↓C()
+                	C()
                 		: base("123456")
-                	{ }↑
-                }
+                	{ }
+                }↑
                 """,
                 """
                 class C : System.Exception
@@ -92,9 +92,9 @@ public class ConfigurationTests
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                    ↓C(string value) :
+                    C(string value) :
                 #if FIRST
                 base(
 
@@ -102,8 +102,8 @@ public class ConfigurationTests
                 #else
                    base ( "disabled" )
                 #endif
-                { }↑
-                }
+                { }
+                }↑
                 """,
                 """
                 class C : System.Exception
@@ -127,9 +127,9 @@ public class ConfigurationTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                    ↓C(string value) :
+                    C(string value) :
                 #if FIRST
                 base(
 
@@ -137,8 +137,8 @@ public class ConfigurationTests
                 #else
                    base ( "disabled" )
                 #endif
-                { }↑
-                }
+                { }
+                }↑
                 """,
                 """
                 class C : System.Exception

@@ -16,8 +16,8 @@ public class OwnershipTests
                 """
                 ↓class C<T, U>
                     where T : class where U : class,
-                new()↑
-                { }
+                new()
+                { }↑
                 """,
                 """
                 class C<T, U>
@@ -40,8 +40,8 @@ public class OwnershipTests
 
                   int /* interior
                  unchanged */
-                  >↑
-                { }
+                  >
+                { }↑
                 """,
                 """
                 struct S<T>
@@ -65,8 +65,8 @@ public class OwnershipTests
                     where T : class, new
                   (
 
-                   )↑
-                { }
+                   )
+                { }↑
                 """,
                 """
                 class C<T>
@@ -95,8 +95,8 @@ public class OwnershipTests
                  ?, allows
                  ref
 
-                  struct↑
-                { }
+                  struct
+                { }↑
                 """,
                 """
                 #nullable enable
@@ -139,9 +139,9 @@ public class OwnershipTests
                    where T : class,
                 new() // parent-owned
 
-                 where U : class↑
+                 where U : class
 
-                  { }
+                  { }↑
                 """,
                 """
                 class C<T, U>
@@ -162,7 +162,7 @@ public class OwnershipTests
                 """
                 ↓public class
                   C<T> where T : class,
-                new()↑ { }
+                new() { }↑
                 """,
                 """
                 public class

@@ -28,10 +28,10 @@ public class Tests
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public C(int value) { /* 123456789012345678901234567890 */ }↑
-                }
+                    public C(int value) { /* 123456789012345678901234567890 */ }
+                }↑
                 """,
                 """
                 class C
@@ -49,9 +49,9 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public
+                    public
                 C()
 
                 // body
@@ -59,8 +59,8 @@ public class Tests
 
                 // reserved
 
-                         }↑
-                }
+                         }
+                }↑
                 """,
                 """
                 class C
@@ -81,15 +81,15 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓static C() { System.Console.WriteLine(
+                    static C() { System.Console.WriteLine(
                  "opaque");
 
 
                 // group
-                ; { return; } }↑
-                }
+                ; { return; } }
+                }↑
                 """,
                 """
                 class C
@@ -117,11 +117,11 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     /* exterior
-                       exact */ ↓public C() { }↑
-                }
+                       exact */ public C() { }
+                }↑
                 """,
                 """
                 class C
@@ -140,10 +140,10 @@ public class Tests
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓C(int value) : base() { /* body */ }↑
-                }
+                    C(int value) : base() { /* body */ }
+                }↑
                 """,
                 """
                 class C

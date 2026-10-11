@@ -13,10 +13,10 @@ public class AllHostsTests
             .WithMaxLineLength(31)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓System.Action M() => () => { { { /* short */ }  } };↑
-                }
+                    System.Action M() => () => { { { /* short */ }  } };
+                }↑
                 """,
                 """
                 class C
@@ -38,10 +38,10 @@ public class AllHostsTests
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓System.Action M() => () => { { /* short */ } };↑
-                }
+                    System.Action M() => () => { { /* short */ } };
+                }↑
                 """,
                 """
                 class C
@@ -63,10 +63,10 @@ public class AllHostsTests
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M() { /* a */ }↑ System.Action B = () => ↓{ /* b */ }↑;
-                }
+                    void M() { /* a */ } System.Action B = () => { /* b */ };
+                }↑
                 """,
                 """
                 class C
@@ -86,13 +86,13 @@ public class AllHostsTests
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         if (true) { /* a */ } else { /* b */ }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -114,10 +114,10 @@ public class AllHostsTests
             .WithMaxLineLength(55)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    System.Action A = () => ↓{ /* a */ }↑; System.Action B = () => ↓{ /* b */ }↑;
-                }
+                    System.Action A = () => { /* a */ }; System.Action B = () => { /* b */ };
+                }↑
                 """,
                 """
                 class C
@@ -167,10 +167,10 @@ public class AllHostsTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    System.Action A = () => ↓{ /* a */ }↑, B = () => ↓{ /* b */ }↑;
-                }
+                    System.Action A = () => { /* a */ }, B = () => { /* b */ };
+                }↑
                 """,
                 """
                 class C
@@ -188,10 +188,10 @@ public class AllHostsTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M() {  { /* 12345678901234567890 */ }   System.Console.WriteLine(1); }↑
-                }
+                    void M() {  { /* 12345678901234567890 */ }   System.Console.WriteLine(1); }
+                }↑
                 """,
                 """
                 class C
@@ -216,10 +216,10 @@ public class AllHostsTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓System.Action M() => () => { /* 1234567890 */ };↑
-                }
+                    System.Action M() => () => { /* 1234567890 */ };
+                }↑
                 """,
                 """
                 class C
@@ -237,13 +237,13 @@ public class AllHostsTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓static C() { System.Console.WriteLine(0); }↑
-                    ~C() ↓{ System.Console.WriteLine(1); }↑
-                    public static C operator +(C left, C right) ↓{ return left; }↑
-                    public static implicit operator int(C value) ↓{ return 0; }↑
-                }
+                    static C() { System.Console.WriteLine(0); }
+                    ~C() { System.Console.WriteLine(1); }
+                    public static C operator +(C left, C right) { return left; }
+                    public static implicit operator int(C value) { return 0; }
+                }↑
                 """,
                 """
                 class C
@@ -271,20 +271,20 @@ public class AllHostsTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     int P
                     {
-                        get ↓{ return 0; }↑
-                        set ↓{ System.Console.WriteLine(value); }↑
+                        get { return 0; }
+                        set { System.Console.WriteLine(value); }
                     }
-                    int this[int index] { get ↓{ return index; }↑ }
+                    int this[int index] { get { return index; } }
                     event System.Action E
                     {
-                        add ↓{ System.Console.WriteLine(value); }↑
-                        remove ↓{ System.Console.WriteLine(value); }↑
+                        add { System.Console.WriteLine(value); }
+                        remove { System.Console.WriteLine(value); }
                     }
-                }
+                }↑
                 """,
                 """
                 class C
@@ -320,9 +320,9 @@ public class AllHostsTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓C() {
+                    C() {
                         if (true) { ; } else { ; }
                         while (false) { break; }
                         do { ; } while (false);
@@ -334,8 +334,8 @@ public class AllHostsTests
                         unchecked { ; }
                         try { ; } catch (System.Exception) { ; } finally { ; }
                         switch (0) { case 0: { break; } }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -392,9 +392,9 @@ public class AllHostsTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓C()
+                    C()
                     {
                         if (true)
                         {
@@ -405,8 +405,8 @@ public class AllHostsTests
                 int value
                 ) => { };
                         }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -454,12 +454,12 @@ public class AllHostsTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    System.Action<int> first = value => ↓{ System.Console.WriteLine(value); }↑;
-                    System.Action second = delegate ↓{ System.Console.WriteLine(2); }↑;
-                    System.Action third = () => ↓{ System.Console.WriteLine(3); }↑;
-                }
+                    System.Action<int> first = value => { System.Console.WriteLine(value); };
+                    System.Action second = delegate { System.Console.WriteLine(2); };
+                    System.Action third = () => { System.Console.WriteLine(3); };
+                }↑
                 """,
                 """
                 class C
@@ -505,9 +505,9 @@ public class AllHostsTests
             .WithIndentSize(2)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                  ↓C() {
+                  C() {
                 if (true) {
 
                 /* leading
@@ -517,8 +517,8 @@ public class AllHostsTests
                 // end
 
                 }
-                  }↑
-                }
+                  }
+                }↑
                 """,
                 """
                 class C
@@ -546,10 +546,10 @@ public class AllHostsTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M() { if (true) { /* short */ } }↑
-                }
+                    void M() { if (true) { /* short */ } }
+                }↑
                 """,
                 """
                 class C
@@ -570,10 +570,10 @@ public class AllHostsTests
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M() { { /* short */ } }↑
-                }
+                    void M() { { /* short */ } }
+                }↑
                 """,
                 """
                 class C
@@ -593,11 +593,11 @@ public class AllHostsTests
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓C(int first,
-                int second) { /* short */ }↑
-                }
+                    C(int first,
+                int second) { /* short */ }
+                }↑
                 """,
                 """
                 class C
@@ -618,10 +618,10 @@ public class AllHostsTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓System.Func<int> M() => () => { return 1; };↑
-                }
+                    System.Func<int> M() => () => { return 1; };
+                }↑
                 """,
                 """
                 class C
@@ -653,11 +653,11 @@ public class AllHostsTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public
-                  C() : base() { System.Console.WriteLine(1); return; }↑
-                }
+                    public
+                  C() : base() { System.Console.WriteLine(1); return; }
+                }↑
                 """,
                 """
                 class C

@@ -31,7 +31,7 @@ internal sealed class StructuralHonestyFixProvider : CodeFixProvider
             return;
         }
 
-        SyntaxNode? node = root.FindToken(context.Span.Start).Parent.FindNearestFormattingOwner();
+        SyntaxNode? node = root.FindToken(context.Span.Start).Parent.FindNearestSupportedAncestor();
 
         if (node is null)
         {

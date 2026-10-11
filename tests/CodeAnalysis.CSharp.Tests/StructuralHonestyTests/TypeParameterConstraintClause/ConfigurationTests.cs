@@ -38,10 +38,10 @@ public class ConfigurationTests
             .VerifyAsync(
                 """
                 ↓class C<T>
-                    : System.IDisposable where T : class, new()↑
+                    : System.IDisposable where T : class, new()
                 {
                     public void Dispose() { }
-                }
+                }↑
                 """,
                 """
                 class C<T>
@@ -61,8 +61,8 @@ public class ConfigurationTests
             .VerifyAsync(
                 """
                 ↓class C<T>
-                    where T : class↑ /* suffix */
-                { }
+                    where T : class /* suffix */
+                { }↑
                 """,
                 """
                 class C<T>
@@ -83,8 +83,8 @@ public class ConfigurationTests
                   where
                 T
                 : class
-                , new()↑
-                { }
+                , new()
+                { }↑
                 """,
                 """
                 class C<T>
@@ -110,8 +110,8 @@ public class ConfigurationTests
                       T
                       : class
                       ,
-                      new()↑
-                { }
+                      new()
+                { }↑
                 """,
                 """
                 class C<T>
@@ -133,8 +133,8 @@ public class ConfigurationTests
                 ↓class C<T>
                     where T
                 		: class,
-                		new()↑
-                { }
+                		new()
+                { }↑
                 """,
                 """
                 class C<T>
@@ -168,8 +168,8 @@ public class ConfigurationTests
             .VerifyAsync(
                 """
                 ↓class C<T>
-                	where T : class,	new()↑
-                { }
+                	where T : class,	new()
+                { }↑
                 """,
                 """
                 class C<T>
@@ -200,8 +200,8 @@ public class ConfigurationTests
             .VerifyAsync(
                 """
                 ↓class C<T>
-                    where T : class, new()↑ /* 😀 */
-                { }
+                    where T : class, new() /* 😀 */
+                { }↑
                 """,
                 """
                 class C<T>
@@ -218,7 +218,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "↓class C<T>\r\n    where T : class,\r\nnew\r(\r\n)↑\r\n{ }",
+                "↓class C<T>\r\n    where T : class,\r\nnew\r(\r\n)\r\n{ }↑",
                 "class C<T>\n    where T\n        : class,\n        new\r(\r\n)\r\n{ }"
             );
 
@@ -228,7 +228,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "↓class C<T>\n    where T\n        : class,\n        new()↑\n{ }",
+                "↓class C<T>\n    where T\n        : class,\n        new()\n{ }↑",
                 "class C<T>\r\n    where T\r\n        : class,\r\n        new()\n{ }"
             );
 
@@ -238,7 +238,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "↓class C<T>\n    where T : class,\r\nnew()↑\n{ }",
+                "↓class C<T>\n    where T : class,\r\nnew()\n{ }↑",
                 "class C<T>\r    where T\r        : class,\r        new()\n{ }"
             );
 
@@ -247,7 +247,7 @@ public class ConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "↓class C<T>\r\n    where T : class,\r\nnew()↑\r\n{ }",
+                "↓class C<T>\r\n    where T : class,\r\nnew()\r\n{ }↑",
                 "class C<T>\r\n    where T\r\n        : class,\r\n        new()\r\n{ }"
             );
 
@@ -257,7 +257,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("invalid")
             .VerifyAsync(
-                "↓class C<T>\r    where T : class,\rnew()↑\r{ }",
+                "↓class C<T>\r    where T : class,\rnew()\r{ }↑",
                 "class C<T>\r    where T\r        : class,\r        new()\r{ }"
             );
 
@@ -274,8 +274,8 @@ public class ConfigurationTests
                 		:
                  /* first
                 	 text	content
-                  end */ class↑
-                { }
+                  end */ class
+                { }↑
                 """,
                 """
                 class C<T>
@@ -303,8 +303,8 @@ public class ConfigurationTests
                       /* guard
                   irregular
                 	 bytes */
-                		class↑
-                { }
+                		class
+                { }↑
                 """,
                 """
                 class C<T>
@@ -341,8 +341,8 @@ public class ConfigurationTests
             .VerifyAsync(
                 """
                 ↓class C<T>
-                    where T : class, new()↑
-                { }
+                    where T : class, new()
+                { }↑
                 """,
                 """
                 class C<T>

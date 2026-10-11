@@ -2,11 +2,18 @@
 
 # Literal formatter fixtures intentionally contain mixed indentation and whitespace-only lines.
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/ArgumentList/AllHostConfigurationTests.cs whitespace=-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/Block/Tests.cs whitespace=-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/ConstructorDeclaration/ConfigurationTests.cs whitespace=-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/ConstructorInitializer/Tests.cs whitespace=-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/MethodDeclaration/Attributes/Tests.cs whitespace=-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/MethodDeclaration/Body/Tests.cs whitespace=-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/MethodDeclaration/ExpressionBody/Tests.cs whitespace=-blank-at-eol,-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/MethodDeclaration/Header/Tests.cs whitespace=-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/MethodDeclaration/SemicolonOnly/Tests.cs whitespace=-blank-at-eol,-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/ParameterList/Tests.cs whitespace=-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/RefType/ConfigurationTests.cs whitespace=-blank-at-eol,-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/RefType/TriviaTests.cs whitespace=-blank-at-eol,-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/SharedTriviaRegressionTests.cs whitespace=-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/TypeParameterList/ConfigurationTests.cs whitespace=-blank-at-eol,-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/TypeParameterList/TriviaTests.cs whitespace=-blank-at-eol,-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/TypeParameterConstraintClause/ConfigurationTests.cs whitespace=-blank-at-eol,-space-before-tab

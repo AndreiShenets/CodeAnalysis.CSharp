@@ -12,9 +12,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓<
-                T>↑
-                { }
+                ↓class C<
+                T>
+                { }↑
                 """,
                 """
                 class C<
@@ -30,9 +30,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                struct S↓<T,
-                U>↑
-                { }
+                ↓struct S<T,
+                U>
+                { }↑
                 """,
                 """
                 struct S<
@@ -49,9 +49,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I↓<in  T,
-                out U>↑
-                { }
+                ↓interface I<in  T,
+                out U>
+                { }↑
                 """,
                 """
                 interface I<
@@ -68,8 +68,8 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record class R↓<T,
-                U>↑;
+                ↓record class R<T,
+                U>;↑
                 """,
                 """
                 record class R<
@@ -85,8 +85,8 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record struct R↓<T,
-                U>↑;
+                ↓record struct R<T,
+                U>;↑
                 """,
                 """
                 record struct R<
@@ -102,8 +102,8 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate void D↓<in T,
-                out U>↑();
+                ↓delegate void D<in T,
+                out U>();↑
                 """,
                 """
                 delegate void D<
@@ -119,12 +119,12 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M<T,
+                    void M<T,
                 U>()
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 class C
@@ -144,11 +144,11 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I
+                ↓interface I
                 {
-                    ↓void M<T,
-                U>();↑
-                }
+                    void M<T,
+                U>();
+                }↑
                 """,
                 """
                 interface I
@@ -167,15 +167,15 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T,
                 U>()
                         { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -198,12 +198,12 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    extension↓<T,
-                U>↑(System.Collections.Generic.KeyValuePair<T, U> value)
+                    extension<T,
+                U>(System.Collections.Generic.KeyValuePair<T, U> value)
                     { }
-                }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -223,10 +223,10 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
-                    ↓<T,
-                U>↑
-                { }
+                ↓class C
+                    <T,
+                U>
+                { }↑
                 """,
                 """
                 class C
@@ -244,10 +244,10 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class
-                    C↓<T,
-                U>↑
-                { }
+                ↓class
+                    C<T,
+                U>
+                { }↑
                 """,
                 """
                 class
@@ -265,12 +265,12 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                public
+                ↓public
                     delegate
                     void
                     D
-                    ↓<T,
-                U>↑();
+                    <T,
+                U>();↑
                 """,
                 """
                 public
@@ -292,13 +292,13 @@ public class HostTests
                 """
                 namespace N
                 {
-                    class Outer
+                    ↓class Outer
                     {
                         class Inner
-                            ↓<T,
-                U>↑
+                            <T,
+                U>
                         { }
-                    }
+                    }↑
                 }
                 """,
                 """
@@ -323,8 +323,8 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record R↓<T,
-                U>↑;
+                ↓record R<T,
+                U>;↑
                 """,
                 """
                 record R<
@@ -340,13 +340,13 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public static void
+                    public static void
                         M<T,
                 U>()
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 class C
@@ -367,14 +367,14 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public static void
+                    public static void
                         M
                         <T,
                 U>()
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 class C
@@ -398,9 +398,9 @@ public class HostTests
                 """
                 namespace N;
 
-                class C↓<T,
-                U>↑
-                { }
+                ↓class C<T,
+                U>
+                { }↑
                 """,
                 """
                 namespace N;

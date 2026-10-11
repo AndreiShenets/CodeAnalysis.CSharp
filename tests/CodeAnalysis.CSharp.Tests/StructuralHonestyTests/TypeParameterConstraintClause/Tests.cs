@@ -48,8 +48,8 @@ public class Tests
             """
             ↓class C<T>
                 where T : class,
-            new()↑
-            { }
+            new()
+            { }↑
             """
         );
 
@@ -57,12 +57,12 @@ public class Tests
     public Task Diagnostic_absorbs_clause_under_method() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            interface I
+            ↓interface I
             {
-                ↓void M<T>()
+                void M<T>()
                     where T : class,
-            new();↑
-            }
+            new();
+            }↑
             """
         );
 
@@ -79,8 +79,8 @@ public class Tests
                 class
                 ,
                 System.IDisposable
-                , new()↑
-                { }
+                , new()
+                { }↑
                 """,
                 """
                 class C<T>
@@ -106,8 +106,8 @@ public class Tests
                         :
 
 
-                class↑
-                { }
+                class
+                { }↑
                 """,
                 """
                 class C<T>
@@ -126,8 +126,8 @@ public class Tests
                 ↓class C<T>
                     where T :
 
-                class↑
-                { }
+                class
+                { }↑
                 """,
                 """
                 class C<T>
@@ -145,8 +145,8 @@ public class Tests
                 """
                 ↓class C<T>
                     where T : class,
-                System.IDisposable, new()↑
-                { }
+                System.IDisposable, new()
+                { }↑
                 """,
                 """
                 class C<T>

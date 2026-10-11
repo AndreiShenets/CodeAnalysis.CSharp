@@ -13,8 +13,8 @@ public class SectionTests
             ↓class C<T, U>
                 where T
                     : class,
-                    new() where U : class↑
-            { }
+                    new() where U : class
+            { }↑
             """
         );
 
@@ -28,8 +28,8 @@ public class SectionTests
                     where T
                         : class,
                         new() where U : class,
-                new()↑
-                { }
+                new()
+                { }↑
                 """,
                 """
                 class C<T, U>
@@ -50,7 +50,7 @@ public class SectionTests
             .VerifyAsync(
                 """
                 ↓struct S<T, U> where T : class,
-                new() where U : class↑ { }
+                new() where U : class { }↑
                 """,
                 """
                 struct S<T, U>
@@ -68,7 +68,7 @@ public class SectionTests
             .VerifyAsync(
                 """
                 ↓interface I<T, U> where T : class,
-                new() where U : class↑ { }
+                new() where U : class { }↑
                 """,
                 """
                 interface I<T, U>
@@ -86,7 +86,7 @@ public class SectionTests
             .VerifyAsync(
                 """
                 ↓record class R<T, U> where T : class,
-                new() where U : class↑;
+                new() where U : class;↑
                 """,
                 """
                 record class R<T, U>
@@ -104,7 +104,7 @@ public class SectionTests
             .VerifyAsync(
                 """
                 ↓record struct R<T, U> where T : class,
-                new() where U : class↑;
+                new() where U : class;↑
                 """,
                 """
                 record struct R<T, U>
@@ -122,8 +122,8 @@ public class SectionTests
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U>() where T : class,
-                new() where U : class↑
-                  ;
+                new() where U : class
+                  ;↑
                 """,
                 """
                 delegate void D<T, U>()
@@ -141,12 +141,12 @@ public class SectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T, U>(T value) where T : class,
-                new() where U : class↑
+                    extension<T, U>(T value) where T : class,
+                new() where U : class
                     { }
-                }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -167,14 +167,14 @@ public class SectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T, U>() where T : class,
                 new() where U : class { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -256,7 +256,7 @@ public class SectionTests
             .VerifyAsync(
                 """
                 ↓class C<T, U> where T : class
-                    where U : class↑ { }
+                    where U : class { }↑
                 """,
                 """
                 class C<T, U>
@@ -271,7 +271,7 @@ public class SectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓delegate void D<T, U, V>() where T : class where U : class where V : class↑;
+                ↓delegate void D<T, U, V>() where T : class where U : class where V : class;↑
                 """,
                 """
                 delegate void D<T, U, V>()
@@ -290,7 +290,7 @@ public class SectionTests
                 ↓class C<
                     T,
                     U
-                > where T : class where U : class↑ { }
+                > where T : class where U : class { }↑
                 """,
                 """
                 class C<
@@ -309,7 +309,7 @@ public class SectionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓class C<T, U> where T : class, new() where U : class, new()↑ { }
+                ↓class C<T, U> where T : class, new() where U : class, new() { }↑
                 """,
                 """
                 class C<T, U>
@@ -325,8 +325,8 @@ public class SectionTests
             .WithMaxLineLength(29)
             .VerifyAsync(
                 """
-                ↓class C<T, U> where T : class, new() where U : class, System.IDisposable, new()↑
-                { }
+                ↓class C<T, U> where T : class, new() where U : class, System.IDisposable, new()
+                { }↑
                 """,
                 """
                 class C<T, U>
@@ -352,9 +352,9 @@ public class SectionTests
                 where T : class // T
 
                 // second clause
-                where U : class↑
+                where U : class
 
-                  { }
+                  { }↑
                 """,
                 """
                 class C<T, U> // header
@@ -377,12 +377,12 @@ public class SectionTests
                 ↓class C<T, U> where T : class
                  #if REFERENCE
 
-                where U : class↑
+                where U : class
                  #else
                   where U : struct /* disabled */
 
                  #endif
-                { }
+                { }↑
                 """,
                 """
                 class C<T, U>
@@ -410,9 +410,9 @@ public class SectionTests
 
                  #else
 
-                where U : struct↑
+                where U : struct
                  #endif
-                { }
+                { }↑
                 """,
                 """
                 class C<T, U>
@@ -439,8 +439,8 @@ public class SectionTests
                     where T
                         : class,
                         new() where U : class,
-                new()↑
-                { }
+                new()
+                { }↑
                 """,
                 """
                 class C<T, U>
@@ -462,8 +462,8 @@ public class SectionTests
                 """
                 ↓class C<T, U> where T : System.Collections.Generic.IEnumerable<
                   U
-                  > where U : class↑
-                { }
+                  > where U : class
+                { }↑
                 """,
                 """
                 class C<T, U>
@@ -483,7 +483,7 @@ public class SectionTests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                ↓delegate void D<T>(int first, int second) where T : class↑;
+                ↓delegate void D<T>(int first, int second) where T : class;↑
                 """,
                 """
                 delegate void D<T>(int first, int second)

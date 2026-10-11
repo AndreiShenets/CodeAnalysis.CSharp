@@ -12,7 +12,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C : System.Exception\r\n{\r\n    ↓C()\r\n        : base(\r\n\r\n  #if FIRST  \r\n\r\n \"first\"\r\n\r\n  #else  \r\r\n    \"second\" /* untouched */\r\n\r\n  #endif\n\r\n  #pragma warning disable CS0618  \r\n\r\n ,\r\n\r\n null\r\n\r\n  #pragma warning restore CS0618  \r\r\n )\r\n    { }↑\r\n}",
+                "↓class C : System.Exception\r\n{\r\n    C()\r\n        : base(\r\n\r\n  #if FIRST  \r\n\r\n \"first\"\r\n\r\n  #else  \r\r\n    \"second\" /* untouched */\r\n\r\n  #endif\n\r\n  #pragma warning disable CS0618  \r\n\r\n ,\r\n\r\n null\r\n\r\n  #pragma warning restore CS0618  \r\r\n )\r\n    { }\r\n}↑",
                 "class C : System.Exception\r\n{\r\n    C()\n        : base(\n  #if FIRST  \r\n\r\n \"first\"\r\n\r\n  #else  \r            \"second\" /* untouched */\n  #endif\n  #pragma warning disable CS0618  \r\n            ,\n            null\n  #pragma warning restore CS0618  \r        )\n    { }\r\n}"
             );
 
@@ -23,7 +23,7 @@ public class Tests
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
-                "class C : System.Exception\r\n{\r\n    ↓C()\r\n        : base(\r\n\r\n  #if FIRST  \r\n\r\n \"first\"\r\n\r\n  #else  \r\r\n    \"second\" /* untouched */\r\n\r\n  #endif\n\r\n  #pragma warning disable CS0618  \r\n\r\n ,\r\n\r\n null\r\n\r\n  #pragma warning restore CS0618  \r\r\n )\r\n    { }↑\r\n}",
+                "↓class C : System.Exception\r\n{\r\n    C()\r\n        : base(\r\n\r\n  #if FIRST  \r\n\r\n \"first\"\r\n\r\n  #else  \r\r\n    \"second\" /* untouched */\r\n\r\n  #endif\n\r\n  #pragma warning disable CS0618  \r\n\r\n ,\r\n\r\n null\r\n\r\n  #pragma warning restore CS0618  \r\r\n )\r\n    { }\r\n}↑",
                 "class C : System.Exception\r\n{\r\n    C()\n        : base(\n  #if FIRST  \r\n            \"first\"\n  #else  \r\r\n    \"second\" /* untouched */\r\n\r\n  #endif\n  #pragma warning disable CS0618  \r\n            ,\n            null\n  #pragma warning restore CS0618  \r        )\n    { }\r\n}"
             );
 
@@ -33,9 +33,9 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                    ↓C()
+                    C()
                         : base(
 
                 #if FIRST
@@ -49,8 +49,8 @@ public class Tests
                 #endif
 
                  )
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 class C : System.Exception
@@ -77,9 +77,9 @@ public class Tests
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                    ↓C()
+                    C()
                         : base(
 
                 #if FIRST
@@ -93,8 +93,8 @@ public class Tests
                 #endif
 
                  )
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 class C : System.Exception
@@ -133,14 +133,14 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """"
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                    ↓C() : base("""
+                    C() : base("""
                   first
 
                   last
-                  """) { }↑
-                }
+                  """) { }
+                }↑
                 """",
                 """"
                 class C : System.Exception
@@ -166,12 +166,12 @@ public class Tests
             .WithMaxLineLength(16)
             .VerifyAsync(
                 """
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                  ↓C()
+                  C()
                     : base("a	b")
-                  { }↑
-                }
+                  { }
+                }↑
                 """,
                 """
                 class C : System.Exception
@@ -191,15 +191,15 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                    ↓public
+                    public
                 C(string value)
                         : base // arguments
                 (
                 value
-                ) { }↑
-                }
+                ) { }
+                }↑
                 """,
                 """
                 class C : System.Exception
@@ -222,10 +222,10 @@ public class Tests
             .WithMaxLineLength(33)
             .VerifyAsync(
                 """
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                    ↓public C(string message, System.Exception exception) : base(message, exception) { }↑
-                }
+                    public C(string message, System.Exception exception) : base(message, exception) { }
+                }↑
                 """,
                 """
                 class C : System.Exception
@@ -266,9 +266,9 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                    ↓C(string message, System.Exception inner)
+                    C(string message, System.Exception inner)
                         : base(/* opener */ message
 
                 /* comma */ , // separator
@@ -278,8 +278,8 @@ public class Tests
 
                 // close
                 )
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 class C : System.Exception
@@ -304,14 +304,14 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓C() : base(
+                    C() : base(
 
                 // reserved
 
-                 ) { }↑
-                }
+                 ) { }
+                }↑
                 """,
                 """
                 class C
@@ -335,11 +335,11 @@ public class Tests
                 {
                     protected B(ref int first, in int second, out int third) => third = 0;
                 }
-                class C : B
+                ↓class C : B
                 {
-                    ↓C(ref int value) : base(
-                first: ref   value, second: in value, third: out int ignored) { }↑
-                }
+                    C(ref int value) : base(
+                first: ref   value, second: in value, third: out int ignored) { }
+                }↑
                 """,
                 """
                 class B
@@ -365,12 +365,12 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                    ↓C() : base(@"first
+                    C() : base(@"first
 
-                 exact last") { }↑
-                }
+                 exact last") { }
+                }↑
                 """,
                 """
                 class C : System.Exception
@@ -396,16 +396,16 @@ public class Tests
                 {
                     protected B(int first, int second) { }
                 }
-                class C() : B↓(
-                1, 2)↑
+                ↓class C() : B(
+                1, 2)
                 {
-                    object field = new BProxy↓(
-                    1, 2)↑;
-                    ↓static object Make() =>
+                    object field = new BProxy(
+                    1, 2);
+                    static object Make() =>
                         F(
-                    1, 2);↑
+                    1, 2);
                     static object F(int first, int second) => null;
-                }
+                }↑
                 class BProxy(int first, int second) { }
                 """,
                 """
@@ -470,12 +470,12 @@ public class Tests
             .WithMaxLineLength(23)
             .VerifyAsync(
                 """
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                    ↓C()
+                    C()
                         : base("123456")
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 class C : System.Exception
@@ -496,12 +496,12 @@ public class Tests
             .WithMaxLineLength(19)
             .VerifyAsync(
                 """
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                    ↓C()
+                    C()
                         : base("😀")
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 class C : System.Exception
@@ -522,12 +522,12 @@ public class Tests
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                    ↓C()
+                    C()
                         : base("value") // This comment exceeds the available line length.
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 class C : System.Exception
@@ -548,10 +548,10 @@ public class Tests
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                    ↓C(string value) : base(value, new System.Exception()) { }↑
-                }
+                    C(string value) : base(value, new System.Exception()) { }
+                }↑
                 """,
                 """
                 class C : System.Exception
@@ -572,11 +572,11 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                    ↓public C(string message, System.Exception inner) : base(
-                message, inner) { }↑
-                }
+                    public C(string message, System.Exception inner) : base(
+                message, inner) { }
+                }↑
                 """,
                 """
                 class C : System.Exception

@@ -14,7 +14,7 @@ public class HostTests
                 """
                 ↓struct S<T>
                   where T : class,
-                new()↑  { }
+                new()  { }↑
                 """,
                 """
                 struct S<T>
@@ -32,8 +32,8 @@ public class HostTests
                 """
                 ↓interface I<T>
                     where T : class,
-                new()↑
-                { }
+                new()
+                { }↑
                 """,
                 """
                 interface I<T>
@@ -52,7 +52,7 @@ public class HostTests
                 """
                 ↓record class R<T>
                     where T : class,
-                new()↑;
+                new();↑
                 """,
                 """
                 record class R<T>
@@ -70,7 +70,7 @@ public class HostTests
                 """
                 ↓record struct R<T>
                     where T : class,
-                new()↑;
+                new();↑
                 """,
                 """
                 record struct R<T>
@@ -90,7 +90,7 @@ public class HostTests
                 {
                     ↓record R<T>
                         where T : class,
-                new()↑;
+                new();↑
                 }
                 """,
                 """
@@ -112,9 +112,9 @@ public class HostTests
                 """
                 ↓delegate void D<T>()
                     where T : class,
-                new()↑
+                new()
 
-                  ;
+                  ;↑
                 """,
                 """
                 delegate void D<T>()
@@ -132,15 +132,15 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T>(T value)
+                    extension<T>(T value)
                         where T : class,
-                System.IDisposable↑
+                System.IDisposable
                     {
                         public void DisposeNow() => value.Dispose();
                     }
-                }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -162,14 +162,14 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T>() where T : class,
                 new() { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -191,12 +191,12 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                abstract class C
+                ↓abstract class C
                 {
-                    ↓public abstract void M<T>() where T : class,
+                    public abstract void M<T>() where T : class,
                 new()
-                        ;↑
-                }
+                        ;
+                }↑
                 """,
                 """
                 abstract class C
@@ -216,11 +216,11 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                partial class C
+                ↓partial class C
                 {
-                    ↓partial void M<T>() where T : class,
-                new();↑
-                }
+                    partial void M<T>() where T : class,
+                new();
+                }↑
                 """,
                 """
                 partial class C
@@ -239,11 +239,11 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public static extern void M<T>() where T : class,
-                new();↑
-                }
+                    public static extern void M<T>() where T : class,
+                new();
+                }↑
                 """,
                 """
                 class C
