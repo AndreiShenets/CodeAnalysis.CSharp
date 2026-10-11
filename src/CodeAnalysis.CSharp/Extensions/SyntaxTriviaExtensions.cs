@@ -251,27 +251,27 @@ internal static class SyntaxTriviaExtensions
                 ? (node, false)
                 : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
 
-            /// <summary>
-            /// Collects edits to the preceding token's trailing trivia and following part's leading trivia.
-            /// Merges both sides into captured replacements without changing the snapshot used by later scans
-            /// or rewriting entry interiors. Shared normalization preserves comments, directives and disabled text.
-            /// </summary>
-            /// <example>
-            /// For the comma / second parameter only, with required = true, indentation = 2 and four-space indentation:
-            /// <code>
-            /// // Before:
-            /// class C
-            /// {
-            ///     void M(int first, int second) { }
-            /// }
-            /// // After applying collected replacements:
-            /// class C
-            /// {
-            ///     void M(int first,
-            ///         int second) { }
-            /// }
-            /// </code>
-            /// </example>
+            // <summary>
+            // Collects edits to the preceding token's trailing trivia and following part's leading trivia.
+            // Merges both sides into captured replacements without changing the snapshot used by later scans
+            // or rewriting entry interiors. Shared normalization preserves comments, directives and disabled text.
+            // </summary>
+            // <example>
+            // For the comma / second parameter only, with required = true, indentation = 2 and four-space indentation:
+            // <code>
+            // // Before:
+            // class C
+            // {
+            //     void M(int first, int second) { }
+            // }
+            // // After applying collected replacements:
+            // class C
+            // {
+            //     void M(int first,
+            //         int second) { }
+            // }
+            // </code>
+            // </example>
             void NormalizeBoundary(SyntaxToken preceding, SyntaxNodeOrToken following, uint indentation, bool required)
             {
                 (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
@@ -396,16 +396,25 @@ internal static class SyntaxTriviaExtensions
             CancellationToken cancellationToken
         )
         {
-            SyntaxToken first = following.IsNode ? following.AsNode()!.GetFirstToken() : following.AsToken();
+            SyntaxToken first =
+                following.IsNode
+                    ? following.AsNode()!.GetFirstToken()
+                    : following.AsToken();
+
             if (token.Span.ConnectsOnTheSameLineWith(first.Span, token.SyntaxTree!, cancellationToken)
                 || !token.TrailingTrivia.Concat(first.LeadingTrivia)
-                    .All(static trivia => trivia.Kind() is SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia)
+                    .All(
+                        static trivia =>
+                            trivia.Kind()
+                                is SyntaxKind.WhitespaceTrivia
+                                or SyntaxKind.EndOfLineTrivia
+                    )
             )
             {
                 return (token.TrailingTrivia, first.LeadingTrivia, false);
             }
 
-            return (separator, default, true);
+            return (separator, default(SyntaxTriviaList), true);
         }
 
         /// <summary>
