@@ -7,6 +7,106 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Argumen
 public class Tests
 {
     [Test]
+    public Task Fix_argument_directive_eols_and_comma_closer_gaps_with_second_branch_active() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations().WithEndOfLine("lf").VerifyAsync(
+                "class C : System.Exception\r\n{\r\n    ↓C()\r\n        : base(\r\n\r\n  #if FIRST  \r\n\r\n \"first\"\r\n\r\n  #else  \r\r\n    \"second\" /* untouched */\r\n\r\n  #endif\n\r\n  #pragma warning disable CS0618  \r\n\r\n ,\r\n\r\n null\r\n\r\n  #pragma warning restore CS0618  \r\r\n )\r\n    { }↑\r\n}",
+                "class C : System.Exception\r\n{\r\n    C()\n        : base(\n  #if FIRST  \r\n\r\n \"first\"\r\n\r\n  #else  \r            \"second\" /* untouched */\n  #endif\n  #pragma warning disable CS0618  \r\n            ,\n            null\n  #pragma warning restore CS0618  \r        )\n    { }\r\n}"
+            );
+
+    [Test]
+    public Task Fix_argument_directive_eols_and_comma_closer_gaps_with_first_branch_active() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations().WithEndOfLine("lf").WithPreprocessorSymbols("FIRST").VerifyAsync(
+                "class C : System.Exception\r\n{\r\n    ↓C()\r\n        : base(\r\n\r\n  #if FIRST  \r\n\r\n \"first\"\r\n\r\n  #else  \r\r\n    \"second\" /* untouched */\r\n\r\n  #endif\n\r\n  #pragma warning disable CS0618  \r\n\r\n ,\r\n\r\n null\r\n\r\n  #pragma warning restore CS0618  \r\r\n )\r\n    { }↑\r\n}",
+                "class C : System.Exception\r\n{\r\n    C()\n        : base(\n  #if FIRST  \r\n            \"first\"\n  #else  \r\r\n    \"second\" /* untouched */\r\n\r\n  #endif\n  #pragma warning disable CS0618  \r\n            ,\n            null\n  #pragma warning restore CS0618  \r        )\n    { }\r\n}"
+            );
+
+    [Test]
+    public Task Fix_conditional_argument_second_branch_preserves_disabled_first_branch() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations().VerifyAsync(
+                """
+                class C : System.Exception
+                {
+                    ↓C()
+                        : base(
+
+                #if FIRST
+
+                  "first"
+
+                #else
+
+                   "second" /* disabled spacing */
+
+                #endif
+
+                 )
+                    { }↑
+                }
+                """,
+                """
+                class C : System.Exception
+                {
+                    C()
+                        : base(
+                #if FIRST
+
+                  "first"
+
+                #else
+                            "second" /* disabled spacing */
+                #endif
+                        )
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_conditional_argument_first_branch_preserves_disabled_second_branch() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations().WithPreprocessorSymbols("FIRST").VerifyAsync(
+                """
+                class C : System.Exception
+                {
+                    ↓C()
+                        : base(
+
+                #if FIRST
+
+                  "first"
+
+                #else
+
+                   "second" /* disabled spacing */
+
+                #endif
+
+                 )
+                    { }↑
+                }
+                """,
+                """
+                class C : System.Exception
+                {
+                    C()
+                        : base(
+                #if FIRST
+                            "first"
+                #else
+
+                   "second" /* disabled spacing */
+
+                #endif
+                        )
+                    { }
+                }
+                """
+            );
+
+    [Test]
     public Task No_diagnostic_when_neighboring_member_exceeds_width_but_initializer_arguments_fit() =>
         StructuralHonestyAnalyzer.CreateTest().WithMaxLineLength(30).VerifyAsync(
             """

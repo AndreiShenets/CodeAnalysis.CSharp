@@ -61,6 +61,30 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeNode(SyntaxNodeAnalysisContext context) => AnalyzeNode(context, context.Node);
 
+    /// <summary>
+    /// Analyzes the supplied supported node and reports at its location, which may differ from the callback's node.
+    /// The callback supplies options, cancellation and reporting; it does not extend the normalization scope.
+    /// </summary>
+    /// <remarks>
+    /// Rejects unsupported hosts and syntax trees containing parser diagnostics, then uses the shared analysis core.
+    /// Reports only when normalization would change this node or an independently supported descendant.
+    /// A supported ancestor absorbs descendant diagnostics; an existing containing ASCA0001 tree diagnostic also
+    /// suppresses reporting. Ancestor inspection selects diagnostic ownership only, not formatting context or edits.
+    /// </remarks>
+    /// <example>
+    /// For this class, the containing-type callback supplies context.Node = class C and node = its partial defining constructor.
+    /// Reports ASCA0001 on that constructor's span, from public through its semicolon, rather than on the class:
+    /// <code>
+    /// partial class C
+    /// {
+    ///     public partial C()
+    ///         ;
+    ///     public partial C() { }
+    /// }
+    /// </code>
+    /// With the standalone semicolon at declaration indentation, that definition requires no diagnostic.
+    /// A parameter-list node inside the constructor is absorbed by the supported constructor ancestor.
+    /// </example>
     private static void AnalyzeNode(SyntaxNodeAnalysisContext context, SyntaxNode node)
     {
         CancellationToken cancellationToken = context.CancellationToken;
