@@ -129,7 +129,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Settles constructor placement and ordered width steps, then reconciles actual child expansion in one application.
-    /// Child operations retain their own boundaries; constructor joining is deferred.
+    /// Child operations retain their own boundaries, including leading-arrow expression joining.
     /// </summary>
     /// <example>With default options:
     /// <code>
@@ -344,7 +344,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return node;
     }
 
-    /// <summary>Composes constructor clause placement and arrow-owned expression boundaries without enabling constructor joins.</summary>
+    /// <summary>Composes constructor clause placement and arrow-owned expression boundaries, including leading-arrow joining.</summary>
     /// <example>At declaration level 1 with default options:
     /// <code>
     /// // Before:
@@ -384,7 +384,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         (ArrowExpressionClauseSyntax normalized, bool changed) =
             node.ExpressionBody!.Reformat(
-                _formattingOptions, indent + 1, leading, expressionBreak, _newLine, _cancellationToken, allowJoining: false);
+                _formattingOptions, indent + 1, leading, expressionBreak, _newLine, _cancellationToken);
 
         return ApplyConstructorResult(node, (node.WithExpressionBody(normalized), changed));
     }
