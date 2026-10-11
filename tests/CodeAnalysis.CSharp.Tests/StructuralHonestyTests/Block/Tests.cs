@@ -670,7 +670,7 @@ public class Tests
                 """
                 class C
                 {
-                    C() ↓{ System.Console.WriteLine(0); }↑
+                    ↓C() { System.Console.WriteLine(0); }↑
                     int P { get ↓{ return 0; }↑ }
                     ↓void M()
                     {
@@ -685,7 +685,8 @@ public class Tests
                 """
                 class C
                 {
-                    C() {
+                    C()
+                    {
                         System.Console.WriteLine(0);
                     }
                     int P { get {

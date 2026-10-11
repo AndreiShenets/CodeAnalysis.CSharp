@@ -34,7 +34,7 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
 
         // The fixer rewrites the document root and excludes unfinished documents. Match that
         // safety perimeter even when this registered node has no recovery tokens of its own.
-        if (node.SyntaxTree.GetRoot(cancellationToken).ContainsDiagnostics)
+        if (!node.IsSupportedNode() || node.SyntaxTree.GetRoot(cancellationToken).ContainsDiagnostics)
         {
             return;
         }

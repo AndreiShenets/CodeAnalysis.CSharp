@@ -237,7 +237,7 @@ public class AllHostsTests
                 """
                 class C
                 {
-                    static C() ↓{ System.Console.WriteLine(0); }↑
+                    ↓static C() { System.Console.WriteLine(0); }↑
                     ~C() ↓{ System.Console.WriteLine(1); }↑
                     public static C operator +(C left, C right) ↓{ return left; }↑
                     public static implicit operator int(C value) ↓{ return 0; }↑
@@ -246,7 +246,8 @@ public class AllHostsTests
                 """
                 class C
                 {
-                    static C() {
+                    static C()
+                    {
                         System.Console.WriteLine(0);
                     }
                     ~C() {
@@ -319,7 +320,7 @@ public class AllHostsTests
                 """
                 class C
                 {
-                    C() ↓{
+                    ↓C() {
                         if (true) { ; } else { ; }
                         while (false) { break; }
                         do { ; } while (false);
@@ -337,7 +338,8 @@ public class AllHostsTests
                 """
                 class C
                 {
-                    C() {
+                    C()
+                    {
                         if (true) {
                             ;
                         } else {
@@ -383,15 +385,15 @@ public class AllHostsTests
             );
 
     [Test]
-    public Task Fix_supported_lists_through_unsupported_intermediaries_are_absorbed_by_outer_block() =>
+    public Task Fix_supported_lists_through_unsupported_intermediaries_are_absorbed_by_constructor() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
                 class C
                 {
-                    C()
-                    ↓{
+                    ↓C()
+                    {
                         if (true)
                         {
                             void Local(
@@ -503,7 +505,7 @@ public class AllHostsTests
                 """
                 class C
                 {
-                  C() ↓{
+                  ↓C() {
                 if (true) {
 
                 /* leading
@@ -519,7 +521,8 @@ public class AllHostsTests
                 """
                 class C
                 {
-                  C() {
+                  C()
+                  {
                     if (true) {
                       /* leading
                        shifted */
@@ -589,8 +592,8 @@ public class AllHostsTests
                 """
                 class C
                 {
-                    C↓(int first,
-                int second)↑ { /* short */ }
+                    ↓C(int first,
+                int second) { /* short */ }↑
                 }
                 """,
                 """
@@ -599,7 +602,8 @@ public class AllHostsTests
                     C(
                         int first,
                         int second
-                    ) { /* short */ }
+                    )
+                    { /* short */ }
                 }
                 """
             );
@@ -641,22 +645,24 @@ public class AllHostsTests
             );
 
     [Test]
-    public Task Fix_constructor_block_internals_preserves_host_placement() =>
+    public Task Fix_constructor_block_internals_composes_host_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
                 class C
                 {
-                    public
-                  C() : base() ↓{ System.Console.WriteLine(1); return; }↑
+                    ↓public
+                  C() : base() { System.Console.WriteLine(1); return; }↑
                 }
                 """,
                 """
                 class C
                 {
                     public
-                  C() : base() {
+                        C()
+                        : base()
+                    {
                         System.Console.WriteLine(1);
                         return;
                     }

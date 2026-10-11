@@ -1,0 +1,174 @@
+using System.Collections.Generic;
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class ConstructorDeclarationSyntaxExtensions
+{
+    extension(ConstructorDeclarationSyntax node)
+    {
+        /// <summary>Returns the header start, excluding attributes and exterior trivia.</summary>
+        /// <example><code>[System.Obsolete] public C() { } // Result: public; C() { } returns C.</code></example>
+        internal SyntaxToken GetFirstHeaderToken() => node.Modifiers.Count > 0 ? node.Modifiers[0] : node.Identifier;
+
+        /// <summary>Observes declaration shape from the header start through its terminator, excluding exterior trivia.</summary>
+        /// <example><code>
+        /// C() { } // false
+        /// C()
+        /// { } // true
+        /// </code></example>
+        internal bool HasMultilineHeaderOrBody(CancellationToken cancellationToken) =>
+            TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.Span.End)
+                .IsMultiline(node.SyntaxTree, cancellationToken);
+
+        /// <summary>Returns the direct child ending the header; its exterior borders the body or terminator.</summary>
+        /// <example><code>C() : base() { } // initializer; C() { } // parameter list.</code></example>
+        internal SyntaxNode GetLastHeaderSyntaxNode() => (SyntaxNode?)node.Initializer ?? node.ParameterList;
+
+        /// <summary>Separates a multiline declaration from its final attribute list without shifting descendants.</summary>
+        /// <example>At level 1, the header receives four spaces:
+        /// <code>
+        /// // Before:
+        ///     [System.Obsolete] C()
+        ///     { }
+        /// // After:
+        ///     [System.Obsolete]
+        ///     C()
+        ///     { }
+        /// </code></example>
+        internal (ConstructorDeclarationSyntax Node, bool Changed) ReformatAttributePlacement(
+            FormattingOptions options, uint indentCount, SyntaxTrivia newLine, CancellationToken cancellationToken
+        ) => node.AttributeLists.Count == 0 || !node.HasMultilineHeaderOrBody(cancellationToken)
+            ? (node, false)
+            : ReformatBoundaries(node, [node.AttributeLists[node.AttributeLists.Count - 1], node.GetFirstHeaderToken()],
+                BoundaryLayout.Structural(indentCount, true), options, newLine, cancellationToken);
+
+        /// <summary>Normalizes modifier/name/opener boundaries without changing child interiors or joining code.</summary>
+        /// <example>At declaration level 1 with four spaces:
+        /// <code>
+        /// // Before:
+        /// public
+        /// C() { }
+        /// // After (header only):
+        /// public
+        ///         C() { }
+        /// </code></example>
+        internal (ConstructorDeclarationSyntax Node, bool Changed) ReformatHeader(
+            FormattingOptions options, uint indentCount, SyntaxTrivia newLine, CancellationToken cancellationToken
+        ) => ReformatBoundaries(node, [.. node.Modifiers, node.Identifier, node.ParameterList],
+            BoundaryLayout.Structural(indentCount + 1, false), options, newLine, cancellationToken);
+
+        /// <summary>Applies the header side of block placement; the block applies its own leading trivia separately.</summary>
+        /// <example>At level 1 with four spaces:
+        /// <code>
+        /// // Before:
+        ///     C() { }
+        /// // After (breakRequired = true):
+        ///     C()
+        /// { }
+        /// </code></example>
+        internal (ConstructorDeclarationSyntax Node, bool Changed) ReformatBodyPlacement(
+            FormattingOptions options, uint indentCount, bool breakRequired, SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxNode header = node.GetLastHeaderSyntaxNode();
+            (SyntaxTriviaList trailing, bool changed, _, _) =
+                header.GetLastToken().ReformatBoundaryTrivia(node.Body,
+                    BoundaryLayout.Structural(indentCount, breakRequired), options, newLine, cancellationToken);
+
+            return changed ? (node.ReplaceNode(header, header.WithTrailingTrivia(trailing)), true) : (node, false);
+        }
+
+        /// <summary>Preserves inline or standalone semicolons, correcting standalone punctuation and guarding comments at declaration level.</summary>
+        /// <example>At level 1:
+        /// <code>
+        /// // Before:
+        ///     extern C()
+        ///         ;
+        /// // After:
+        ///     extern C()
+        ///     ;
+        /// </code></example>
+        internal (ConstructorDeclarationSyntax Node, bool Changed) ReformatSemicolonBoundary(
+            FormattingOptions options, uint indentCount, SyntaxTrivia newLine, CancellationToken cancellationToken
+        ) => ReformatBoundaries(node, [node.ExpressionBody ?? node.GetLastHeaderSyntaxNode(), node.SemicolonToken],
+            BoundaryLayout.Attached(indentCount, false), options, newLine, cancellationToken);
+
+        /// <summary>Separates an initializer after a multiline signature or initializer, preserving an authored trailing colon.</summary>
+        /// <example>At declaration level 1:
+        /// <code>
+        /// // Before:
+        ///     public
+        ///         C() : base() { }
+        /// // After (initializer placement only):
+        ///     public
+        ///         C()
+        ///         : base() { }
+        /// </code></example>
+        internal (ConstructorDeclarationSyntax Node, bool Changed) ReformatInitializerPlacement(
+            FormattingOptions options, uint indentCount, bool expandForWidth, SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            if (node.Initializer is not { } initializer)
+            {
+                return (node, false);
+            }
+
+            bool trailingColon = node.ParameterList.GetLastToken().Span.ConnectsOnTheSameLineWith(
+                initializer.ColonToken.Span, node.SyntaxTree, cancellationToken)
+                && !initializer.ColonToken.Span.ConnectsOnTheSameLineWith(
+                    initializer.ThisOrBaseKeyword.Span, node.SyntaxTree, cancellationToken);
+            bool required = !trailingColon && (expandForWidth
+                || TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.ParameterList.Span.End)
+                    .IsMultiline(node.SyntaxTree, cancellationToken)
+                || initializer.Span.IsMultiline(node.SyntaxTree, cancellationToken));
+
+            return ReformatBoundaries(node, [node.ParameterList, initializer],
+                BoundaryLayout.Structural(indentCount + 1, required), options, newLine, cancellationToken);
+        }
+    }
+
+    /// <summary>Applies both sides of constructor-owned adjacent boundaries against one syntax snapshot.</summary>
+    /// <remarks>Only direct component edges are replaced. Shared tokens retain edits to both trivia sides.</remarks>
+    /// <example>With continuation level 2, a blank line between public and C is removed and C receives eight spaces;
+    /// inline <c>public C()</c> is unchanged. Comments retain order through shared boundary normalization.</example>
+    private static (ConstructorDeclarationSyntax Node, bool Changed) ReformatBoundaries(
+        ConstructorDeclarationSyntax node, IReadOnlyList<SyntaxNodeOrToken> components, BoundaryLayout layout,
+        FormattingOptions options, SyntaxTrivia newLine, CancellationToken cancellationToken
+    )
+    {
+        Dictionary<SyntaxToken, SyntaxToken> replacements = [];
+
+        for (int index = 1; index < components.Count; index++)
+        {
+            SyntaxNodeOrToken previous = components[index - 1];
+            SyntaxNodeOrToken following = components[index];
+            SyntaxToken last = previous.IsToken ? previous.AsToken() : previous.AsNode()!.GetLastToken();
+            SyntaxToken first = following.IsToken ? following.AsToken() : following.AsNode()!.GetFirstToken();
+            (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
+                last.ReformatBoundaryTrivia(following, layout, options, newLine, cancellationToken);
+
+            if (trailingChanged)
+            {
+                SyntaxToken current = replacements.TryGetValue(last, out SyntaxToken replacement) ? replacement : last;
+                replacements[last] = current.WithTrailingTrivia(trailing);
+            }
+
+            if (leadingChanged)
+            {
+                SyntaxToken current = replacements.TryGetValue(first, out SyntaxToken replacement) ? replacement : first;
+                replacements[first] = current.WithLeadingTrivia(leading);
+            }
+        }
+
+        return replacements.Count == 0
+            ? (node, false)
+            : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
+    }
+}

@@ -127,6 +127,53 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return base.VisitBlock(normalized);
     }
 
+    /// <summary>Settles constructor placement before delegated list and block traversal.</summary>
+    /// <example>A continued name receives declaration +1, its parameters +2, and its block declaration +0.</example>
+    public override SyntaxNode? VisitConstructorDeclaration(ConstructorDeclarationSyntax node)
+    {
+        (SyntaxTriviaList leading, bool leadingChanged) = node.ReformatLeadingTrivia(
+            _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken);
+        node = ApplyConstructorResult(node, (node.WithLeadingTrivia(leading), leadingChanged));
+        node = ApplyConstructorResult(node, node.ReformatAttributePlacement(
+            _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
+        node = ApplyConstructorResult(node, node.ReformatHeader(
+            _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
+        node = ApplyConstructorResult(node, node.ReformatInitializerPlacement(
+            _formattingOptions, _indentationWalker.GetIndentCount(node), false, _newLine, _cancellationToken));
+
+        if (node.Body is not null)
+        {
+            bool required = node.HasMultilineHeaderOrBody(_cancellationToken) || node.Body.HasChildrenOrComments(_cancellationToken);
+            node = ApplyConstructorResult(node, node.ReformatBodyPlacement(
+                _formattingOptions, _indentationWalker.GetIndentCount(node), required,
+                _newLine, _cancellationToken));
+            (BlockSyntax body, bool changed) = node.Body!.Reformat(
+                _formattingOptions, _indentationWalker.GetIndentCount(node), required, _newLine, _cancellationToken);
+            node = ApplyConstructorResult(node, (node.WithBody(body), changed));
+        }
+        else
+        {
+            node = ApplyConstructorResult(node, node.ReformatSemicolonBoundary(
+                _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
+        }
+
+        return base.VisitConstructorDeclaration(node);
+    }
+
+    private ConstructorDeclarationSyntax ApplyConstructorResult(
+        ConstructorDeclarationSyntax node, (ConstructorDeclarationSyntax Node, bool Changed) result
+    )
+    {
+        if (!result.Changed)
+        {
+            return node;
+        }
+
+        _indentationWalker.UpdateKey(node, result.Node);
+        ChangesApplied = true;
+        return result.Node;
+    }
+
     public override SyntaxNode? VisitParameterList(ParameterListSyntax node)
     {
         uint indentCount = _indentationWalker.GetIndentCount(node);
@@ -168,6 +215,41 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         _indentationWalker.UpdateKey(node, normalized);
 
         return base.VisitParameterList(normalized);
+    }
+
+    /// <summary>Normalizes initializer-owned boundaries while preserving its constructor's flat continuation baseline.</summary>
+    /// <example>A keyword below a trailing colon uses constructor +1, even when the name already uses +1.</example>
+    public override SyntaxNode? VisitConstructorInitializer(ConstructorInitializerSyntax node)
+    {
+        if (node.Parent is not ConstructorDeclarationSyntax constructor)
+        {
+            return base.VisitConstructorInitializer(node);
+        }
+
+        (ConstructorInitializerSyntax normalized, bool changed) = node.Reformat(
+            _formattingOptions, _indentationWalker.GetIndentCount(constructor) + 1, _newLine, _cancellationToken);
+        ChangesApplied |= changed;
+        _indentationWalker.UpdateKey(node, normalized);
+        _indentationWalker.UpdateKey(node.ThisOrBaseKeyword, normalized.ThisOrBaseKeyword);
+        _indentationWalker.UpdateKey(node.ArgumentList, normalized.ArgumentList);
+        return base.VisitConstructorInitializer(normalized);
+    }
+
+    /// <summary>Formats initializer-hosted arguments; other hosts retain their boundaries and still traverse children.</summary>
+    /// <example>Multiline base(a, b) arguments expand one per line; invocation F(a, b) remains outside this contract.</example>
+    public override SyntaxNode? VisitArgumentList(ArgumentListSyntax node)
+    {
+        if (node.Parent is not ConstructorInitializerSyntax)
+        {
+            return base.VisitArgumentList(node);
+        }
+
+        uint indent = _indentationWalker.GetIndentCount(node);
+        (ArgumentListSyntax normalized, bool changed) = node.Reformat(
+            _formattingOptions, indent, false, _newLine, _cancellationToken);
+        ChangesApplied |= changed;
+        _indentationWalker.UpdateKey(node, normalized);
+        return base.VisitArgumentList(normalized);
     }
 
     /// <summary>

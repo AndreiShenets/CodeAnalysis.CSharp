@@ -181,13 +181,25 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList, _) when !isFirstCodeOnLine
                 => (GetPrecedingDirectComponent(parent, part), 0, false),
 
+            (SyntaxKind.BaseConstructorInitializer or SyntaxKind.ThisConstructorInitializer, ConstructorDeclarationSyntax)
+                => isFirstCodeOnLine ? (parent, 1u, false) : (GetPrecedingDirectComponent(parent, part), 0u, false),
+
+            (_, ConstructorInitializerSyntax initializer)
+                => isFirstCodeOnLine && initializer.Parent is ConstructorDeclarationSyntax constructor
+                    ? (constructor, 1u, false)
+                    : (GetPrecedingDirectComponent(parent, part), 0u, false),
+
+            (SyntaxKind.CloseParenToken, ArgumentListSyntax) => (parent, 0, false),
+
+            (SyntaxKind.CommaToken, ArgumentListSyntax) => (parent, 1, false),
+
             (SyntaxKind.CloseParenToken, ParameterListSyntax) => (parent, 0, false),
 
             (SyntaxKind.CommaToken, ParameterListSyntax) => (parent, 1, false),
 
             (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, BlockSyntax) => (parent, 0, false),
 
-            (SyntaxKind.SemicolonToken, MethodDeclarationSyntax) => (parent, 0, false),
+            (SyntaxKind.SemicolonToken, MethodDeclarationSyntax or ConstructorDeclarationSyntax) => (parent, 0, false),
 
             (
                 SyntaxKind.Block

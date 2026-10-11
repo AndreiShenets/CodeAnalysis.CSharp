@@ -3,6 +3,7 @@ using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace AndreiShenets.CodeAnalysis.CSharp;
@@ -13,6 +14,10 @@ internal static class StructuralHonesty
         [
             // Do not remove, required for future
             SyntaxKind.MethodDeclaration,
+            SyntaxKind.ConstructorDeclaration,
+            SyntaxKind.BaseConstructorInitializer,
+            SyntaxKind.ThisConstructorInitializer,
+            SyntaxKind.ArgumentList,
             SyntaxKind.LocalFunctionStatement,
             SyntaxKind.ParameterList,
             SyntaxKind.Block,
@@ -140,7 +145,8 @@ internal static class StructuralHonesty
 
     internal static bool IsSupportedKind(this SyntaxKind kind) => SupportedKinds.Contains(kind);
 
-    internal static bool IsSupportedNode(this SyntaxNode node) => node.Kind().IsSupportedKind();
+    internal static bool IsSupportedNode(this SyntaxNode node) => node.Kind().IsSupportedKind()
+        && (node is not ArgumentListSyntax || node.Parent is ConstructorInitializerSyntax);
 
     internal static bool HasSupportedAncestor(this SyntaxNode node)
     {

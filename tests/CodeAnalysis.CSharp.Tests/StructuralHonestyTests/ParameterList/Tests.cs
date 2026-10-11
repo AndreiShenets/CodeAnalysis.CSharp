@@ -243,26 +243,27 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_constructor_list_shares_continued_identifier_level_without_parent_changes() =>
+    public Task Fix_constructor_list_composes_continued_identifier_and_body_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
                 class C
                 {
-                    public
-                 C↓(
+                    ↓public
+                 C(
                 int value
-                )↑ { }
+                ) { }↑
                 }
                 """,
                 """
                 class C
                 {
                     public
-                 C(
+                        C(
                             int value
-                        ) { }
+                        )
+                    { }
                 }
                 """
             );
@@ -1186,8 +1187,8 @@ public class Tests
                 """
                 abstract class C
                 {
-                    C↓(int first,
-                int second)↑ { }
+                    ↓C(int first,
+                int second) { }↑
                     ~C↓(
 
                         )↑ { }
@@ -1205,7 +1206,8 @@ public class Tests
                     C(
                         int first,
                         int second
-                    ) { }
+                    )
+                    { }
                     ~C(
                     ) { }
                     public abstract void M(
