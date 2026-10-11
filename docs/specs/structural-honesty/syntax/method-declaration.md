@@ -13,14 +13,14 @@ The method handles its own tokens/trivia and places direct children exposed by i
 | Return type | Direct child node | Start placement; internal type syntax delegated, including `ref` / `readonly` boundaries governed by [ref type](ref-type.md) |
 | Explicit-interface specifier | Direct child node | Start placement; qualifying name and terminal dot inside it delegated |
 | Method name | Direct identifier token | Authored and width-introduced continuation placement; inline spacing and existing specifier/name separation preserved |
-| Type-parameter list | Direct child node | Start placement; `<`, entries, separators, `>` delegated |
+| Type-parameter list | Direct child node | Start placement; entries, separators, `>` and final width-driven splitting belong to [type-parameter list](type-parameter-list.md) |
 | Parameter list | Direct child node | Start placement, including whitespace-only opener joining; entries, separators, `)` and chopping belong to [parameter list](parameter-list.md); inline spacing preserved |
 | Constraint clauses | Each is a direct child node | Constraint-section and clause start placement; `where`/name/constraints inside each clause delegated |
 | Block body | Direct `BlockSyntax` child | Start placement only; braces, statement starts, and interior gaps belong to [block](block.md) |
 | Expression body | Direct `ArrowExpressionClauseSyntax` child | Clause start placement; arrow/expression boundary belongs to [arrow clause](arrow-expression-clause.md) |
 | Terminating semicolon | Direct token of an expression-bodied or semicolon-only method | Boundary comments and authored standalone placement; standalone indentation aligns with the first header token; inline spacing preserved |
 
-Header indentation, gaps, attributes, constraints, and width processing apply to both body-bearing and semicolon-only abstract/interface/partial/extern methods. Body placement applies only when a body exists. Sibling method-like kinds are not enabled by this spec; constructors have their [own contract](constructor-declaration.md). [Parameter lists](parameter-list.md) and [ref types](ref-type.md) follow their own contracts after method-owned placement.
+Header indentation, gaps, attributes, constraints, and width processing apply to both body-bearing and semicolon-only abstract/interface/partial/extern methods. Body placement applies only when a body exists. Sibling method-like kinds are not enabled by this spec; constructors have their [own contract](constructor-declaration.md). [Type-parameter lists](type-parameter-list.md), [parameter lists](parameter-list.md), and [ref types](ref-type.md) follow their own contracts after method-owned placement.
 
 ## Terms And Shared Rules
 
@@ -104,6 +104,9 @@ Apply required joining, owned indentation, and required structural placement, pr
 3. Chop a nonempty, not-yet-chopped parameter list through its [owning contract](parameter-list.md#canonical-boundaries) before moving the method name or return type. Preserve the method-established opener placement and use its [resolved structural baseline](parameter-list.md#terms-and-shared-rules).
 4. Move the method-name component to a header continuation line, keeping an initially same-line explicit-interface specifier with the name. Preserve authored specifier/name separation, detached type-parameter lists, and parameter-list detachment protected by trivia. Do not introduce a split after the specifier's dot merely to satisfy width; preserve unavoidable overlength after the permitted fallbacks. Recalculate newlined constraint-section indentation relative to the method-name component's first-token line.
 5. Move the whole return-type child to a header continuation line, preserving its interior regardless of syntax kind. Do not add a blank first line when the return type is already the header's first component.
+6. As the final fallback, expand a still-inline type-parameter list through its [owning contract](type-parameter-list.md#parent-cooperation-and-width-processing) if its relevant lines remain overlong. Preserve the method-established opener placement and recalculate list-relative indentation after name movement. Earlier header breaks remain; do not undo them after splitting the list.
+
+Normalize already-multiline type-parameter lists before this width sequence. Width-only generic splitting must not preempt an earlier sufficient step, whether analysis starts at the method or the list. After list normalization or expansion, reconcile attribute/header separation, constraint-section expansion, body/arrow placement, parameter-opener joining, and affected list baselines before another width decision. An attached parameter list inherits the type-parameter component's start baseline, not the physical line of `>` inside it. Overlength confined to a body or trailing comment moved away from the list does not trigger generic splitting.
 
 Semicolon-only methods skip body placement and apply the remaining header steps. Their semicolon does not introduce an additional width fallback.
 
@@ -135,7 +138,7 @@ Directives retain their text, order, and meaning. They do not automatically prot
 
 ## Delegated And Excluded Behavior
 
-- Parameter-list interiors and width-driven chopping follow their [owning contract](parameter-list.md). Type-parameter chopping and other list-interior formatting remain delegated.
+- Parameter-list interiors and width-driven chopping follow their [owning contract](parameter-list.md). Type-parameter-list interiors and final width-driven splitting follow their [owning contract](type-parameter-list.md); individual type-parameter interiors remain delegated.
 - Return-type, explicit-interface-name, and constraint-clause interiors. Method formatting changes only their owned exterior boundaries; [ref-type](ref-type.md) internal normalization follows its own contract.
 - Block internals; their contract is [block.md](block.md).
 - Invocation, argument, lambda, and other expression interiors. No subtree-wide indentation shift.
@@ -164,7 +167,8 @@ Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to eve
 - Compact empty, multiline empty, comment-only, and non-empty body attachment, separately from block-internal requirements.
 - Inline semicolon spacing preserved; standalone semicolons retain a code-line boundary and align with the first header token, with and without modifiers, comments/directives, wrapped headers, and leading arrows with separated expressions. Cover configured tabs and custom-space indentation, including standalone boundary-comment alignment.
 - Required leading arrow after an expanded constraint section, correcting authored trailing arrows; cover authored, count-triggered, preceding-multiline-header, and width-triggered section expansion. Inline sections retain both placements. Keep first-header-token body indentation and existing comment/directive barriers.
-- Right-to-left fallback at each stopping point: body, constraint section, parameters, name, then return type. Cover chopping that avoids name movement and chopping followed by name/return-type movement when still necessary; parameter and closing-parenthesis indentation follows the resulting opener's expected structural level, including newly attached and protected detached lists. Stop as soon as affected lines fit and the expanded parts have their canonical shape; empty lists retain their authored shape; unavoidable width yields no repeated fix. Width includes preserved inline whitespace.
+- Right-to-left fallback at each stopping point: body, constraint section, parameters, name, return type, then type parameters. Cover chopping that avoids name movement and chopping followed by name/return-type movement when still necessary; parameter and closing-parenthesis indentation follows the resulting opener's expected structural level, including newly attached and protected detached lists. Stop as soon as affected lines fit and the expanded parts have their canonical shape; empty parameter lists retain their authored shape; unavoidable width yields no repeated fix. Width includes preserved inline whitespace.
+- Type-parameter normalization before width and generic splitting only at the final fallback, including earlier body/constraint/parameter/name/return-type steps that avoid it. Cover preservation of earlier name movement when the final split is still needed, attached/detached opener baselines, following parameter-list start-baseline inheritance, excluded body/comment overlength after relocation, and parent-requested versus independently initiated list analysis. Reconcile attributes, constraints, block/expression bodies, and eligible joins in one fix while preserving individual entry interiors.
 - Apply the global width/configuration matrix, including full-line suffixes and normalized indentation.
 - Semicolon-only abstract/interface/partial/extern declarations follow the header and semicolon rules, including parent/child composition, constraints before the terminator, and width processing without a body. Sibling kinds retain their own scope. Syntax must compile, even when formatting is irregular.
 

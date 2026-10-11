@@ -49,7 +49,7 @@ For a supported construct:
 1. Apply opted-in [whitespace-only boundary joins](#whitespace-only-boundary-joining), then classify the resulting shape.
 2. Apply the construct's normal canonical multiline shape.
 3. Apply already-triggered child formatting rules. Reconcile required joins, baselines, and parent placement after child moves before further decisions.
-4. Apply accepted fallback mechanics, such as generic `<...>` splitting, last.
+4. Apply accepted fallback mechanics, such as [type-parameter-list splitting](syntax/type-parameter-list.md#parent-cooperation-and-width-processing), last.
 5. If the line is still too long after all accepted mechanics, keep the code as-is.
 
 ### Right-to-left width processing

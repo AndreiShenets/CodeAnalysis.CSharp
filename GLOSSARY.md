@@ -59,14 +59,14 @@ A layout block whose beginning and ending are on different source lines. Line br
 A delimited region `(...)`, `[...]`, `{...}`, or `<...>` that belongs to the identifier or expression immediately before it and moves with it, even when split across lines. An argument list is attached to its invoked name; a base list or initializer is attached to its declaration or creation.
 
 **Block entry**:
-One item of an attached block's contents, such as an argument, parameter, initializer element, type argument, or switch arm. In canonical shape each entry occupies its own continuation line.
+One item of an attached block's contents, such as an argument, parameter, type parameter, initializer element, type argument, or switch arm. In canonical shape each entry occupies its own continuation line.
 _Avoid_: Item, element (ambiguous with element access)
 
 **Continuation line**:
 A source line of a multiline layout block after its first line that carries part of the block's contents. Continuations at the same structural level align; additional indentation represents nesting or an explicitly specified section, not the number of preceding line breaks.
 
 **Closing delimiter**:
-The token that ends a multiline attached block. It stands alone on its own line at the indentation of the block's beginning, so both boundaries of the block can be read vertically.
+The token that ends a multiline attached block. It starts its own line at the indentation baseline of the block's beginning, so both boundaries of the block can be read vertically.
 
 **Host**:
 The construct that owns where a layout block begins: a declaration or assignment, an expression-bodied member header, a statement header such as `if` or `catch`, or a lambda.
