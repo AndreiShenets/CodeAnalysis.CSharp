@@ -28,6 +28,10 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
             StructuralHonesty.SupportedKinds
         );
 
+        // Roslyn 5.9 omits partial constructor definitions from ConstructorDeclaration callbacks.
+        // Route them through their containing types without making types supported formatting roots.
+        // TODO: Recheck on Roslyn upgrades; remove this workaround when ordinary callbacks cover
+        // both definitions and implementations, otherwise the same definition could be reported twice.
         context.RegisterSyntaxNodeAction(
             static context => AnalyzePartialConstructorDefinitions(context),
             SyntaxKind.ClassDeclaration, SyntaxKind.StructDeclaration, SyntaxKind.RecordDeclaration,
@@ -48,6 +52,7 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
     /// </code></example>
     private static void AnalyzePartialConstructorDefinitions(SyntaxNodeAnalysisContext context)
     {
+        // Initialize registers this callback only for kinds whose nodes derive from TypeDeclarationSyntax.
         foreach (MemberDeclarationSyntax member in ((TypeDeclarationSyntax)context.Node).Members)
         {
             if (member is ConstructorDeclarationSyntax { Body: null, ExpressionBody: null } constructor
