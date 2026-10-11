@@ -141,7 +141,7 @@ public class OwnershipTests
                 class C /* name */  ↓<T,
                 U>↑  /* exterior */
 
-                    where T : class
+                    ↓where T : class↑
                 { }
 
 
@@ -154,7 +154,6 @@ public class OwnershipTests
                     T,
                     U
                 >  /* exterior */
-
                     where T : class
                 { }
 

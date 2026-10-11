@@ -218,23 +218,13 @@ internal static class MethodDeclarationSyntaxExtensions
             bool continuedName =
                 !node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(name.Span, node.SyntaxTree, cancellationToken);
 
-            bool expandConstraints =
-                expandForWidth
-                || node.ConstraintClauses.Count > 2
-                || node.ConstraintClauses.Any(clause => clause.Span.IsMultiline(node.SyntaxTree, cancellationToken))
-                || TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.ParameterList.Span.End)
-                    .IsMultiline(node.SyntaxTree, cancellationToken)
-                || node.HasExpandedConstraintSection(cancellationToken);
-
-            components = [node.ParameterList, .. node.ConstraintClauses];
-
             (newNode, bool constraintsChanged) =
-                node.ReformatBoundaries(
-                    components,
-                    BoundaryLayout.Structural(indentCount: indentCount + (continuedName ? 2u : 1u), breakRequired: expandConstraints),
+                node.ReformatConstraintSection(
                     options,
+                    indentCount + (continuedName ? 2u : 1u),
                     newLine,
-                    cancellationToken
+                    cancellationToken,
+                    expandForWidth
                 );
 
             return (newNode, changed || constraintsChanged);

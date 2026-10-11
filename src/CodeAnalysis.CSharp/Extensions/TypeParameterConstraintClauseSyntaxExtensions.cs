@@ -125,7 +125,7 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
         /// { }
         /// ]]></code>
         /// </example>
-        private (TypeParameterConstraintClauseSyntax Node, bool Changed) JoinFirstConstraint(CancellationToken cancellationToken)
+        internal (TypeParameterConstraintClauseSyntax Node, bool Changed) JoinFirstConstraint(CancellationToken cancellationToken)
         {
             if (node.Constraints.Count == 0
                 || node.Name.GetLastToken().Span.ConnectsOnTheSameLineWith(node.ColonToken.Span, node.SyntaxTree, cancellationToken)

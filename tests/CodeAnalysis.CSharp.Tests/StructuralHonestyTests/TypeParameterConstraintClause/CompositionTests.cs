@@ -13,14 +13,17 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C↓<T>↑ ↓where T : class, new()↑ { } class LongFollowingName { }
+                class C↓<T,
+                U>↑ ↓where T : class, new()↑ { } class LongFollowingName { }
                 """,
                 """
                 class C<
-                    T
-                > where T
-                    : class,
-                    new() { } class LongFollowingName { }
+                    T,
+                    U
+                >
+                    where T
+                        : class,
+                        new() { } class LongFollowingName { }
                 """
             );
 
@@ -33,23 +36,26 @@ public class CompositionTests
                 """
                 class Outer
                 {
-                    class C↓<T>↑ ↓where T : class, new()↑ { } class LongFollowingName { }
+                    class C↓<T,
+                U>↑ ↓where T : class, new()↑ { } class LongFollowingName { }
                 }
                 """,
                 """
                 class Outer
                 {
                     class C<
-                        T
-                    > where T
-                        : class,
-                        new() { } class LongFollowingName { }
+                        T,
+                        U
+                    >
+                        where T
+                            : class,
+                            new() { } class LongFollowingName { }
                 }
                 """
             );
 
     [Test]
-    public Task Fix_non_method_host_expands_rightmost_clause_and_stops_when_line_fits() =>
+    public Task Fix_non_method_section_placement_avoids_clause_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(40)
@@ -61,18 +67,17 @@ public class CompositionTests
                 """,
                 """
                 class C<T, U>
-                    where T : class, new() where U
-                        : class,
-                        new()
+                    where T : class, new()
+                    where U : class, new()
                 { }
                 """
             );
 
     [Test]
-    public Task Fix_completed_generic_list_expansion_removes_clause_width_pressure() =>
+    public Task Fix_completed_generic_list_expansion_reconciles_section_before_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(40)
+            .WithMaxLineLength(44)
             .VerifyAsync(
                 """
                 class C↓<TFirstParameterName, TSecondParameterName>↑ ↓where TFirstParameterName : class↑ { }
@@ -81,7 +86,8 @@ public class CompositionTests
                 class C<
                     TFirstParameterName,
                     TSecondParameterName
-                > where TFirstParameterName : class { }
+                >
+                    where TFirstParameterName : class { }
                 """
             );
 

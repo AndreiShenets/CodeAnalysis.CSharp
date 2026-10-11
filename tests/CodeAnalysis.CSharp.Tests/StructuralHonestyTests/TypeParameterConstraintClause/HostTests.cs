@@ -7,7 +7,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypePar
 public class HostTests
 {
     [Test]
-    public Task Fix_struct_clause_without_parent_reformatting() =>
+    public Task Fix_struct_section_indentation_preserves_body_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -18,7 +18,7 @@ public class HostTests
                 """,
                 """
                 struct S<T>
-                  where T
+                    where T
                         : class,
                         new()  { }
                 """
@@ -157,7 +157,7 @@ public class HostTests
             );
 
     [Test]
-    public Task Fix_local_function_clause_without_method_section_policy() =>
+    public Task Fix_local_function_section_preserves_body_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -176,9 +176,10 @@ public class HostTests
                 {
                     void M()
                     {
-                        void Local<T>() where T
-                            : class,
-                            new() { }
+                        void Local<T>()
+                            where T
+                                : class,
+                                new() { }
                     }
                 }
                 """

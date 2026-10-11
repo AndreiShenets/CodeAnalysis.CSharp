@@ -31,7 +31,7 @@ public class ConfigurationTests
             );
 
     [Test]
-    public Task Fix_full_line_prefix_pressure_preserves_unsupported_parent_placement() =>
+    public Task Fix_section_movement_preserves_base_list_and_avoids_clause_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(40)
@@ -45,9 +45,8 @@ public class ConfigurationTests
                 """,
                 """
                 class C<T>
-                    : System.IDisposable where T
-                        : class,
-                        new()
+                    : System.IDisposable
+                    where T : class, new()
                 {
                     public void Dispose() { }
                 }
@@ -220,7 +219,7 @@ public class ConfigurationTests
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "class C<T>\r\n    ↓where T : class,\r\nnew\r(\r\n)↑\r\n{ }",
-                "class C<T>\r\n    where T\n        : class,\n        new\r(\r\n)\r\n{ }"
+                "class C<T>\n    where T\n        : class,\n        new\r(\r\n)\r\n{ }"
             );
 
     [Test]
@@ -230,7 +229,7 @@ public class ConfigurationTests
             .WithEndOfLine("crlf")
             .VerifyAsync(
                 "class C<T>\n    ↓where T\n        : class,\n        new()↑\n{ }",
-                "class C<T>\n    where T\r\n        : class,\r\n        new()\n{ }"
+                "class C<T>\r\n    where T\r\n        : class,\r\n        new()\n{ }"
             );
 
     [Test]
@@ -240,7 +239,7 @@ public class ConfigurationTests
             .WithEndOfLine("cr")
             .VerifyAsync(
                 "class C<T>\n    ↓where T : class,\r\nnew()↑\n{ }",
-                "class C<T>\n    where T\r        : class,\r        new()\n{ }"
+                "class C<T>\r    where T\r        : class,\r        new()\n{ }"
             );
 
     [Test]

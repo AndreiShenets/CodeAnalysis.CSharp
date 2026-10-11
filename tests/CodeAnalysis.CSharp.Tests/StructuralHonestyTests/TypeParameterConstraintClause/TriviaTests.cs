@@ -504,6 +504,6 @@ public class TriviaTests
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "class C<T>\r\n    ↓where T\r\n        :\r\n\r\n #pragma warning disable CS0618  \r\n\r\n/* guard\r  text\n end */ class,\r\nnew()↑\r\n{ }",
-                "class C<T>\r\n    where T\n        :\n #pragma warning disable CS0618  \r\n        /* guard\r          text\n         end */\n        class,\n        new()\r\n{ }"
+                "class C<T>\n    where T\n        :\n #pragma warning disable CS0618  \r\n        /* guard\r          text\n         end */\n        class,\n        new()\r\n{ }"
             );
 }

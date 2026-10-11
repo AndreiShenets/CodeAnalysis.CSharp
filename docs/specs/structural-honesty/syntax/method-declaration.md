@@ -60,15 +60,7 @@ Preserve horizontal whitespace at all boundaries remaining on the same line: mod
 
 ### Constraint section
 
-Treat all type-parameter constraint clauses as one section. Place the entire section below the preceding header, with each clause starting on its own line, when any of these conditions applies:
-
-- The preceding header, from its first modifier or return type through the parameter list, spans multiple physical lines.
-- The section contains more than two clauses.
-- Any clause starts on a separate line from the preceding parameter list or clause.
-- Any clause is multiline under its [owning contract](type-parameter-constraint-clause.md#accepted-layouts-and-triggers), after eligible joining.
-- Right-to-left width processing reaches the constraint section and requires its expansion.
-
-Otherwise, one or two clauses may remain inline. Count whole `where` clauses, regardless of how many constraints each clause contains. Preserve clause order and interiors during method-owned movement; internal normalization belongs to each clause. An expanded section does not itself require expanding single-line clause interiors. Apply the section indentation relative to the method-name line; the body retains its first-header-token baseline.
+Apply the shared [all-host constraint-section contract](../constraint-sections.md). The preceding header ends at the parameter list; section indentation is relative to the method-name component's line. The body retains its first-header-token baseline, and an expanded section requires the leading arrow specified below. Internal clause formatting remains delegated to each clause.
 
 ### Block-body start
 

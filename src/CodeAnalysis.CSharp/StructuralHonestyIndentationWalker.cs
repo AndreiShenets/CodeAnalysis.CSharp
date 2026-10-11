@@ -124,7 +124,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Type-parameter entries and commas use one level beyond the list start even when inline;
     /// the closing angle bracket returns to the list baseline without observing entry interiors.
     /// Constraint-clause direct continuations likewise use one flat level beyond where;
-    /// an inline clause's baseline comes from its containing header line.
+    /// after parent section placement, an inline clause inherits its preceding direct component's start.
     /// </summary>
     /// <example>
     /// In this level-2 statement, scoped, ref, readonly, and int all resolve to level 3:
@@ -183,7 +183,7 @@ internal sealed class StructuralHonestyIndentationWalker
         }
 
         // Resolve a shared beginning through the parent, never back through its own first token.
-        if (GetFirstToken(part) == GetFirstHeaderToken(parent))
+        if (GetFirstToken(part) == parent.GetFirstHeaderToken())
         {
             return (parent, 0, false);
         }
@@ -255,8 +255,8 @@ internal sealed class StructuralHonestyIndentationWalker
 
             (SyntaxKind.TypeParameterConstraintClause, _)
                 => isFirstCodeOnLine
-                    ? (GetDeclarationNameComponent(parent), 1u, false)
-                    : (GetInlineClauseIndentationSource(parent, part), 0u, false),
+                    ? (parent.GetDeclarationNameComponent(), 1u, false)
+                    : (GetPrecedingDirectComponent(parent, part), 0u, false),
 
             (
                 not SyntaxKind.ArrowExpressionClause,
@@ -272,7 +272,7 @@ internal sealed class StructuralHonestyIndentationWalker
                 => (
                     Source: parent,
                     Offset:
-                        GetFirstHeaderToken(parent)
+                        parent.GetFirstHeaderToken()
                             .Span
                             .ConnectsOnTheSameLineWith(
                                 GetFirstToken(part).Span,
@@ -317,61 +317,6 @@ internal sealed class StructuralHonestyIndentationWalker
         }
 
         return preceding;
-    }
-
-    /// <summary>
-    /// Resolves the expected containing line for an inline clause, not its authored column.
-    /// An inline sibling on the preceding where line shares that clause's baseline;
-    /// after a continuation it inherits the preceding token's structural level instead.
-    /// </summary>
-    /// <example>
-    /// <code><![CDATA[
-    /// class C<T, U>
-    ///     where T : class where U : class
-    /// { }
-    /// // Second clause source: the first clause (level 1).
-    /// class C<T, U>
-    ///     where T
-    ///         : class, new() where U : class
-    /// { }
-    /// // Second clause source: the preceding constraint's last token (level 2).
-    /// ]]></code>
-    /// </example>
-    private SyntaxNodeOrToken GetInlineClauseIndentationSource(SyntaxNode parent, SyntaxNodeOrToken part)
-    {
-        SyntaxNodeOrToken preceding = GetPrecedingDirectComponent(parent, part);
-        return preceding.AsNode() is TypeParameterConstraintClauseSyntax clause
-            && clause.WhereKeyword.Span.ConnectsOnTheSameLineWith(GetFirstToken(part).Span, parent.SyntaxTree, _cancellationToken)
-                ? preceding
-                : GetFirstToken(part).GetPreviousToken();
-    }
-
-    private static SyntaxNodeOrToken GetDeclarationNameComponent(SyntaxNode declaration)
-        => declaration switch
-        {
-            // Constraints use the combined name's start; a parameter list uses its actual sibling.
-            MethodDeclarationSyntax method =>
-                method.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? method.Identifier,
-            LocalFunctionStatementSyntax function => function.Identifier,
-            TypeDeclarationSyntax type when type.Identifier.RawKind != 0 => type.Identifier,
-            DelegateDeclarationSyntax @delegate => @delegate.Identifier,
-            _ => declaration
-        };
-
-    private static SyntaxToken GetFirstHeaderToken(SyntaxNode node)
-    {
-        SyntaxList<AttributeListSyntax> attributes =
-            node switch
-            {
-                MemberDeclarationSyntax member => member.AttributeLists,
-                LocalFunctionStatementSyntax function => function.AttributeLists,
-                AccessorDeclarationSyntax accessor => accessor.AttributeLists,
-                _ => default
-            };
-
-        return attributes.Count == 0
-            ? node.GetFirstToken()
-            : attributes[attributes.Count - 1].GetLastToken().GetNextToken();
     }
 
     private static SyntaxToken GetFirstToken(SyntaxNodeOrToken part)

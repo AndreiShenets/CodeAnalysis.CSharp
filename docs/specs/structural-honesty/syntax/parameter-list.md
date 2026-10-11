@@ -97,7 +97,7 @@ Recalculate the list baseline after parent-owned joining or movement. The [metho
 
 Recheck affected lines after each permitted transformation. Preserve unavoidable overlength when a parameter interior or other unbreakable content still exceeds the limit. An already-normalized list must not produce another ineffective change or diagnostic.
 
-Independent width processing chops a nonempty list when full-line width exceeds the limit because of a shared prefix or suffix, even under an unsupported parent and even when that exterior text remains overlong afterward. Preserve parent-owned text; once the list is normalized, remaining exterior overlength produces no further list diagnostic.
+Independent width processing chops a nonempty list when full-line width exceeds the limit because of a shared prefix or suffix, after available parent-owned steps including [constraint-section placement](../constraint-sections.md). This also applies under a parent without other formatting and when exterior text remains overlong afterward. Preserve parent-owned text; once the list is normalized, remaining exterior overlength produces no further list diagnostic.
 
 ## Delegated And Excluded Behavior
 

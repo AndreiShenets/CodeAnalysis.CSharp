@@ -11,6 +11,23 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWa
 public class Tests
 {
     [Test]
+    public async Task GetIndentCount_for_fitting_inline_siblings_inherits_preceding_component_start()
+    {
+        ClassDeclarationSyntax root =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                """
+                class C<T, U> where T : class, new() where U : class { }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+        await Assert.That(walker.GetIndentCount(root.ConstraintClauses[0].Constraints[1])).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(root.ConstraintClauses[0])).IsEqualTo(0u);
+        await Assert.That(walker.GetIndentCount(root.ConstraintClauses[1])).IsEqualTo(0u);
+        await Assert.That(walker.GetIndentCount(root.ConstraintClauses[1].ColonToken)).IsEqualTo(1u);
+    }
+
+    [Test]
     public async Task GetIndentCount_for_clause_direct_parts_is_flat_beyond_where()
     {
         TypeParameterConstraintClauseSyntax clause =
@@ -176,7 +193,7 @@ public class Tests
     }
 
     [Test]
-    public async Task GetIndentCount_for_inline_sibling_after_constraint_continuation_uses_that_header_line()
+    public async Task GetIndentCount_for_placed_siblings_shares_name_continuation_baseline()
     {
         ClassDeclarationSyntax root =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
@@ -184,14 +201,16 @@ public class Tests
                 class C<T, U>
                     where T
                         : class,
-                        new() where U : class
+                        new()
+                    where U
+                        : class
                 { }
                 """
             );
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
         await Assert.That(walker.GetIndentCount(root.ConstraintClauses[0])).IsEqualTo(1u);
-        await Assert.That(walker.GetIndentCount(root.ConstraintClauses[1])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(root.ConstraintClauses[1].ColonToken)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(root.ConstraintClauses[1])).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(root.ConstraintClauses[1].ColonToken)).IsEqualTo(2u);
     }
 }

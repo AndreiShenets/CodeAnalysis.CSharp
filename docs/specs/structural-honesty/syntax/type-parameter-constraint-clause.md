@@ -6,7 +6,7 @@
 
 | Component / boundary | Ownership |
 | --- | --- |
-| Clause start (`where`), sibling-clause order, and constraint-section placement | Parent-owned |
+| Clause start (`where`), sibling-clause order, and constraint-section placement | Parent-owned under [constraint sections](../constraint-sections.md) across all hosts |
 | `where` / constrained name | Clause-owned boundary; name interior delegated |
 | Constrained name / `:` | Clause-owned boundary and colon placement |
 | `:` / first constraint | Clause-owned boundary, including eligible leading-colon joining |
@@ -20,7 +20,7 @@ Individual constraint interiors remain opaque, including type syntax, `new()`, n
 
 Use the [glossary](../../../../GLOSSARY.md). Binding shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md).
 
-The indentation baseline **B** is the parent-established expected structural level of `where`, expressed in whole indentation levels. A line-leading clause uses its existing parent structural level; an inline clause inherits the expected structural level of its containing header line. Resolve this context even when the parent's formatting is unspecified; do not derive B from authored whitespace or the horizontal column of `where`. This contract establishes no new host placement policy.
+The indentation baseline **B** is the parent-established expected structural level of `where`, expressed in whole indentation levels. Apply [constraint-section placement](../constraint-sections.md#placement) before resolving internal offsets. Expanded sibling clauses share the declaration-name continuation baseline; a fitting inline clause inherits its preceding direct header component's start baseline. Do not derive B from authored whitespace, the horizontal column of `where`, or a preceding clause's internal continuation.
 
 Every line-leading direct part inside the clause uses **B + 1**: a separated constrained name, colon, constraint start, or standalone comma. Successive breaks do not accumulate indentation. Recalculate these offsets after parent placement changes; correction of the clause start itself remains parent-owned.
 
@@ -65,14 +65,14 @@ Preserve token/comment order and protected code-line separation. Apply shared [d
 ## Parent Cooperation And Width Processing
 
 1. Apply eligible joins, available required parent placement, and required multiline clause normalization before width-driven decisions.
-2. Reconcile parent/child boundaries, joins, and baselines after required moves. In a method, a multiline clause requires the whole constraint section to expand, with the required leading arrow below it for an expression body; these placements belong to the [method contract](method-declaration.md#constraint-section). Other hosts acquire internal clause support, not method section or body placement.
-3. Apply earlier eligible parent width steps first. In methods, body movement and whole-section start placement precede width-only clause expansion under the [method width sequence](method-declaration.md#triggers-and-right-to-left-width-processing). Do not split a fitting clause merely because its earlier full line was overlong before those moves.
+2. Reconcile parent/child boundaries, joins, and baselines after required moves. A multiline clause requires the whole [constraint section](../constraint-sections.md) to expand in every host. Required method body/arrow placement belongs to the [method contract](method-declaration.md#constraint-section); other hosts do not acquire method body placement.
+3. Apply earlier eligible parent width steps first. Whole-section placement precedes width-only clause expansion in every host. Methods first apply body movement under the [method width sequence](method-declaration.md#triggers-and-right-to-left-width-processing). Do not split a fitting clause merely because its earlier full line was overlong before those moves.
 4. If relevant current lines still exceed the limit, expand the rightmost eligible single-line clause using its whole canonical shape. Reconcile resulting parent placement, joins, and baselines, then remeasure; proceed left only while needed. Clause-internal expansion precedes method parameter chopping and the later method fallbacks. It does not permit arbitrary splits inside constraints.
 5. Stop width-driven breaks when the relevant lines fit. Preserve unavoidable overlength when no remaining permitted transformation can help, without an ineffective fix or repeated diagnostic. Independent and parent-requested clause formatting must agree and composed formatting must be stable in one fix.
 
 Measure every **current full source line intersecting `where` through the last constraint token**, after required normalization, parent placement, and each permitted width step. Apply the [shared width convention](../foundation.md#trigger-model), including indentation, prefixes, suffixes, preserved inline spacing, comments, tabs, and UTF-16 measurement. Equality fits. Overlength confined to unrelated lines after a parent move does not expand the clause.
 
-Contextual observation is limited to this current full-line measurement, structural baseline resolution, and the stated parent/clause cooperation. When a host has no applicable parent formatting contract, retain its current placement and evaluate clause internals there. Do not preview, rewrite, or compensate for missing parent formatting; observe constraint multiline shape only through the clause's first/last-token physical span.
+Contextual observation is limited to this current full-line measurement, structural baseline resolution, and the stated parent/clause cooperation. Independent discovery may request the parent's shared constraint-section operation, including eligible child joining, before clause formatting. Other parent layout remains untouched unless its own contract requires a change. Do not preview or compensate for missing parent formatting; observe constraint multiline shape only through the clause's first/last-token physical span.
 
 ## Test Contract
 
@@ -83,13 +83,13 @@ Apply the [global test contract](../test-contract.md), including its boundary ma
 - Every valid host, including method block/expression bodies and semicolon-only abstract/interface/partial/extern forms, local functions, classes, structs, interfaces, record classes and structs, delegates, and extension blocks. Parent support must not gate identical internal behavior.
 - One and multiple constraints; short inline, authored multiline, partially separated, and already canonical clauses. Cover span-based triggers inside opaque constraint syntax and boundary comments, plus multiline exterior trivia that does not trigger expansion. No constraint-count trigger.
 - Parent-established line-leading and inline contexts, moved clauses, and method-name/header continuation contexts. Use expected structural B rather than authored indentation or token columns; every internal line-leading part stays at flat B + 1, including separated names and guarded first/later constraints.
-- Every owned boundary and parent-owned exterior boundary; structural gaps, preserved `where` / name breaks, standalone commas and guarded punctuation, comment-table positions, and mixed comment/directive sequences. No closing-delimiter treatment after the final constraint.
+- Every owned boundary and parent-owned exterior boundary; shared section placement, structural gaps, preserved `where` / name breaks, standalone commas and guarded punctuation, comment-table positions, and mixed comment/directive sequences. No closing-delimiter treatment after the final constraint.
 - Leading-colon joins before classification and width, blank-line joins, already-inline spacing exercised incidentally, and absent eligibility when name and colon share a line. Cover classification and width after removed boundary breaks, colon movement newly enabling a join, all protective-trivia categories, guarded first constraints, and no joining of other boundaries.
 - Exact delegated interiors for type, constructor, nullable, keyword, and anti-constraints, including `new()` and `allows ref struct`; irregular but compiling multiline type syntax, comments, and internal gaps remain untouched. No descendant reindentation or inspection-based special trigger.
-- Method composition: any multiline clause expands the whole section and requires a leading arrow below it; sibling clauses can remain internally single-line. Cover one/two clauses without count expansion, larger sections, authored and width-created multiline clauses, changed section baselines, and all method body/terminator forms.
+- All-host section composition: any multiline clause expands the whole section; sibling clauses can remain internally single-line. Cover one/two clauses without count expansion, larger sections, authored and width-created multiline clauses, and changed section baselines. Method composition additionally requires the leading arrow below an expanded section and covers all method body/terminator forms.
 - Width stopping after earlier body movement or whole-section placement, clause expansion before parameters/name/return type/type parameters, and rightmost-clause-first choices when several clauses are eligible. Cover full-line prefix/suffix pressure, at-limit acceptance, preserved spacing affecting width, and unrelated overlong body/comment lines after movement.
 - Required multiline normalization and parent/child boundary/baseline reconciliation before width; independent and parent-requested results agree. Preserve prior permitted breaks and delegated/exterior contents; exhausted fallback yields no ineffective diagnostic and one-fix stability.
-- Shared width/configuration permutations, exact directives and disabled text under relevant symbol configurations, unsupported parent placement preserved, and clause-kind-only versus composed results with parent placement established where required.
+- Shared width/configuration permutations, exact directives and disabled text under relevant symbol configurations, other parent layout preserved, and clause-kind-only versus composed results with section placement established where required.
 
 ## Examples
 
@@ -169,7 +169,7 @@ struct S<T>
 
 ### All-host internal contract (clause-kind-only; parent-established placement)
 
-These non-method hosts retain their existing clause starts and exterior boundaries. B is 1 for the delegate clause and 2 for the extension clause; no method layout policy applies.
+The parent-established section starts already satisfy the shared contract. B is 1 for the delegate clause and 2 for the extension clause; final exterior boundaries remain unchanged.
 
 Before:
 

@@ -9,19 +9,20 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypePar
 public class OwnershipTests
 {
     [Test]
-    public Task Fix_inline_sibling_after_single_line_clause_inherits_shared_header_line() =>
+    public Task Fix_inline_sibling_after_single_line_clause_gets_parent_section_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
                 class C<T, U>
-                    where T : class ↓where U : class,
+                    ↓where T : class↑ ↓where U : class,
                 new()↑
                 { }
                 """,
                 """
                 class C<T, U>
-                    where T : class where U
+                    where T : class
+                    where U
                         : class,
                         new()
                 { }
@@ -119,8 +120,7 @@ public class OwnershipTests
             /* exterior
              * documentation */
             class C<T>
-
-               // parent-owned start
+                // section-owned start
                 where T : class /* exterior
              unchanged */
 
@@ -129,7 +129,7 @@ public class OwnershipTests
         );
 
     [Test]
-    public Task Fix_clause_does_not_normalize_parent_owned_boundaries_or_sibling_start() =>
+    public Task Fix_section_normalizes_clause_starts_but_preserves_final_exterior_boundary() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -139,25 +139,23 @@ public class OwnershipTests
                    ↓where T : class,
                 new()↑ // parent-owned
 
-                 where U : class
+                 ↓where U : class↑
 
                   { }
                 """,
                 """
                 class C<T, U>
-
-                   where T
+                    where T
                         : class,
                         new() // parent-owned
-
-                 where U : class
+                    where U : class
 
                   { }
                 """
             );
 
     [Test]
-    public Task Fix_inline_clause_after_continued_type_name_uses_header_line_baseline() =>
+    public Task Fix_section_after_continued_type_name_preserves_name_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -168,9 +166,10 @@ public class OwnershipTests
                 """,
                 """
                 public class
-                  C<T> where T
-                        : class,
-                        new() { }
+                  C<T>
+                        where T
+                            : class,
+                            new() { }
                 """
             );
 }
