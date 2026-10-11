@@ -51,6 +51,53 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     // Regardless of DoAnalysisOnly && ChangesApplied we don't go into trivia 
     public override SyntaxToken VisitToken(SyntaxToken token) => token;
 
+    /// <summary>
+    /// Normalizes ref-type-owned boundaries using the internal parts' current structural indentation, then visits the type.
+    /// Does not move the ref type itself or enable formatting of other ref-bearing syntax.
+    /// </summary>
+    /// <example>
+    /// With default options, an unformatted property host keeps its exterior layout:
+    /// <code>
+    /// // Before:
+    /// class C
+    /// {
+    ///     int value;
+    ///     ref
+    /// int P =&gt; ref value;
+    /// }
+    /// // After:
+    /// class C
+    /// {
+    ///     int value;
+    ///     ref
+    ///         int P =&gt; ref value;
+    /// }
+    /// </code>
+    /// </example>
+    public override SyntaxNode? VisitRefType(RefTypeSyntax node)
+    {
+        (RefTypeSyntax normalized, bool changed) =
+            node.Reformat(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node.Type),
+                _newLine,
+                _cancellationToken
+            );
+
+        ChangesApplied |= changed;
+        _indentationWalker.UpdateKey(node, normalized);
+
+        // Ref normalization preserves these parts' structural levels: even comment-required moves
+        // already follow an earlier code line. Transfer their context before visiting the detached result.
+        _indentationWalker.UpdateKey(node.Type, normalized.Type);
+        if (node.ReadOnlyKeyword.RawKind != 0)
+        {
+            _indentationWalker.UpdateKey(node.ReadOnlyKeyword, normalized.ReadOnlyKeyword);
+        }
+
+        return base.VisitRefType(normalized);
+    }
+
     public override SyntaxNode? VisitBlock(BlockSyntax node)
     {
         (BlockSyntax normalized, bool changed) =
@@ -60,10 +107,17 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         _indentationWalker.UpdateKey(node, normalized);
 
         if (normalized.IsCompactCommentOnly(_cancellationToken)
-            && normalized.IsMaxLineLengthExceeded(_formattingOptions, normalized.OpenBraceToken, _cancellationToken))
+            && normalized.IsMaxLineLengthExceeded(_formattingOptions, normalized.OpenBraceToken, _cancellationToken)
+        )
         {
             (BlockSyntax expanded, bool expandedChanged) =
-                normalized.ReformatInterior(_formattingOptions, _indentationWalker, _newLine, _cancellationToken, expandForWidth: true);
+                normalized.ReformatInterior(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken,
+                    expandForWidth: true
+                );
 
             ChangesApplied |= expandedChanged;
             _indentationWalker.UpdateKey(normalized, expanded);
@@ -141,11 +195,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// </example>
     public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node)
     {
-        if (node.Body is null && node.ExpressionBody is null)
-        {
-            return base.VisitMethodDeclaration(node);
-        }
-
         MethodDeclarationSyntax normalized = ReformatMethod(node);
         MethodDeclarationSyntax visited = (MethodDeclarationSyntax)base.VisitMethodDeclaration(normalized)!;
 
@@ -227,6 +276,31 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             )
         );
 
+    /// <summary>
+    /// Establishes method-owned placement, normalizes the parameter and ref-type children, then reconciles
+    /// method structure before right-to-left width processing. Width sees actual child edits, not previews.
+    /// </summary>
+    /// <example>
+    /// With max_line_length = 35, ref-comment normalization shortens the name's line before width fallbacks:
+    /// <code>
+    /// // Before:
+    /// class C
+    /// {
+    ///     int value;
+    ///     public ref /* result
+    ///     comment has a long final line */ readonly int M() =&gt; ref value;
+    /// }
+    /// // After:
+    /// class C
+    /// {
+    ///     int value;
+    ///     public ref /* result
+    ///     comment has a long final line */
+    ///         readonly int M() =&gt;
+    ///         ref value;
+    /// }
+    /// </code>
+    /// </example>
     private MethodDeclarationSyntax ReformatMethod(MethodDeclarationSyntax node)
     {
         (SyntaxTriviaList leadingTrivia, bool leadingTriviaChanged) =
@@ -248,8 +322,50 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         node = ReformatMethodStructure(node);
         node = ReformatMethodParameters(node, expandForWidth: false);
+        node = ReformatMethodRefType(node);
         node = ReformatMethodStructure(node);
         return ReformatMethodWidth(node);
+    }
+
+    /// <summary>
+    /// Applies the return child's own ref-type normalization after method placement and before width fallbacks.
+    /// The method operation still owns only the child's exterior; underlying type interiors remain delegated.
+    /// </summary>
+    /// <example>
+    /// A trailing multiline ref comment places readonly below its final line before method-name width is measured.
+    /// With default indentation, the resulting readonly/int/name line may fit without moving the name:
+    /// <code>
+    /// // Before:
+    /// class C
+    /// {
+    ///     ref /* result
+    ///             explanation */ readonly int M() { throw new System.Exception(); }
+    /// }
+    /// // After this child operation alone:
+    /// class C
+    /// {
+    ///     ref /* result
+    ///             explanation */
+    ///         readonly int M() { throw new System.Exception(); }
+    /// }
+    /// </code>
+    /// </example>
+    private MethodDeclarationSyntax ReformatMethodRefType(MethodDeclarationSyntax node)
+    {
+        if (node.ReturnType is not RefTypeSyntax refType)
+        {
+            return node;
+        }
+
+        (RefTypeSyntax normalized, bool changed) =
+            refType.Reformat(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(refType.Type),
+                _newLine,
+                _cancellationToken
+            );
+
+        return ApplyMethodResult(node, (node.WithReturnType(normalized), changed));
     }
 
     private MethodDeclarationSyntax ReformatMethodStructure(
@@ -389,6 +505,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             {
                 node = ReformatExpression(node, leadingArrowToken: false, newLineRequired: true);
             }
+        }
+        else
+        {
+            node =
+                ApplyMethodResult(
+                    node,
+                    node.ReformatSemicolonBoundary(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(node),
+                        _newLine,
+                        _cancellationToken
+                    )
+                );
         }
 
         return ReformatMethodAttributes(node);

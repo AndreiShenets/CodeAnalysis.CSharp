@@ -79,9 +79,9 @@ Apply the [global test contract](../test-contract.md), including its boundary ma
 - Every authored internal break combination, including partial separation, with no joining or mandatory full expansion. Cover structural gaps and shared comment/directive permutations at both owned boundaries.
 - Declaration-leading `ref`, inline prefixes before `ref`, and an already-continued whole ref type. Cover the method, local, and `foreach` baselines above, multiple preceding host continuations without accumulated indentation, and representative nested, tab, and custom-size contexts.
 - Same-line trailing multiline comments after each keyword, required following-part placement, fitting single-line block comments, leading comments sharing their final line with an internal part, and mixed comment sequences.
-- Delegated generic, tuple, qualified, array, and nullable type interiors, including multiline children that do not introduce a break before the type. Preserve exact interior bytes in ref-type-only assertions.
-- No internal width-driven expansion at the global width edges or after indentation normalization. Parent whole-child width movement remains independently covered; unavoidable overlength creates no ineffective ref-type diagnostic.
-- Parent-owned exterior boundaries remain unchanged by ref-type-only formatting, including unsupported parent layouts. Keep method-only interior-preservation assertions separate from composed expectations.
+- Delegated generic, tuple, qualified, array, and nullable type interiors, including multiline children that do not introduce a break before the type. Normalizing the ref-type boundaries preserves the exact delegated interior bytes.
+- Line length alone never introduces an internal break, including after indentation normalization. Parent whole-child width movement follows its own contract; unavoidable overlength creates no ineffective ref-type diagnostic.
+- Ref-type normalization preserves parent-owned exterior boundaries, including unsupported parent layouts.
 - Composed parent/child normalization after authored or comment-required internal breaks, including method attributes, constraints, block/expression bodies, and parent width movement. Verify a stable result in one fix and on the second pass.
 
 ## Examples

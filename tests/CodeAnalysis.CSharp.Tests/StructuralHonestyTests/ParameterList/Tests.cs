@@ -66,7 +66,7 @@ public class Tests
             );
 
     [Test]
-    public Task Diagnostic_for_independent_list_below_continued_semicolon_only_method_name() =>
+    public Task Diagnostic_for_list_below_continued_semicolon_only_method_name() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             abstract class C
@@ -80,7 +80,7 @@ public class Tests
         );
 
     [Test]
-    public Task No_diagnostic_for_independent_list_below_continued_semicolon_only_method_name() =>
+    public Task No_diagnostic_for_list_below_continued_semicolon_only_method_name() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             abstract class C
@@ -405,7 +405,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_independent_list_under_continued_semicolon_only_method_uses_parent_context() =>
+    public Task Fix_list_under_continued_semicolon_only_method_uses_parent_context() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -1179,7 +1179,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_lists_under_unsupported_declaration_hosts_preserves_parent_layout() =>
+    public Task Fix_lists_under_supported_and_unsupported_declaration_hosts_preserves_unsupported_parent_layout() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(

@@ -411,8 +411,8 @@ internal static class MethodDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Normalizes both sides of the expression/semicolon boundary, keeping a standalone semicolon at the method baseline.
-        /// Preserves inline placement, expression interiors, and trivia after the semicolon.
+        /// Normalizes the boundary from an expression body or a bodyless method's final header part to its semicolon.
+        /// Keeps a standalone semicolon at the method baseline; preserves inline placement, child interiors, and trailing trivia.
         /// </summary>
         /// <example>
         /// Four-space indentation and <c>indentCount = 1</c>:
@@ -431,6 +431,22 @@ internal static class MethodDeclarationSyntaxExtensions
         ///     ;
         /// }
         /// </code>
+        /// The same baseline applies after a bodyless method's final header part:
+        /// <code>
+        /// // Before:
+        /// abstract class C
+        /// {
+        ///     public abstract int M()
+        ///
+        ///         ;
+        /// }
+        /// // After (Changed = true):
+        /// abstract class C
+        /// {
+        ///     public abstract int M()
+        ///     ;
+        /// }
+        /// </code>
         /// </example>
         internal (MethodDeclarationSyntax Node, bool Changed) ReformatSemicolonBoundary(
             FormattingOptions options,
@@ -439,11 +455,11 @@ internal static class MethodDeclarationSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new InvalidOperationException();
-            SyntaxToken expressionToken = body.GetLastToken();
+            SyntaxToken precedingToken =
+                node.ExpressionBody?.GetLastToken() ?? node.GetLastHeaderSyntaxNode().GetLastToken();
 
             (SyntaxTriviaList trailingTrivia, bool trailingChanged, SyntaxTriviaList leadingTrivia, bool leadingChanged) =
-                expressionToken.ReformatBoundaryTrivia(
+                precedingToken.ReformatBoundaryTrivia(
                     node.SemicolonToken,
                     // A standalone terminator closes the method at its header baseline.
                     BoundaryLayout.Attached(indentCount: indentCount, breakRequired: false),
@@ -452,11 +468,11 @@ internal static class MethodDeclarationSyntaxExtensions
                     cancellationToken
                 );
 
-            // Both edges belong to the method. Only the expression's exterior trivia is replaced;
+            // Both edges belong to the method. Only the preceding child's exterior trivia is replaced;
             // its interior and the semicolon's trailing comments keep their authored layout.
             if (trailingChanged)
             {
-                node = node.ReplaceToken(expressionToken, expressionToken.WithTrailingTrivia(trailingTrivia));
+                node = node.ReplaceToken(precedingToken, precedingToken.WithTrailingTrivia(trailingTrivia));
             }
 
             if (leadingChanged)
@@ -469,7 +485,7 @@ internal static class MethodDeclarationSyntaxExtensions
 
         /// <summary>
         /// Returns the final individual type-parameter constraint, or the parameter list when no constraint exists.
-        /// Its last token supplies the method's header/body boundary; it is not the entire constraint clause.
+        /// Its last token supplies the boundary before the method body or bodyless terminator; it is not the entire constraint clause.
         /// </summary>
         /// <example>
         /// <code><![CDATA[

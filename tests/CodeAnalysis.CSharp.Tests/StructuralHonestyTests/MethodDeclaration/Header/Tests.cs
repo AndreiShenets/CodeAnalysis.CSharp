@@ -1287,7 +1287,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_preserves_ref_return_type_interior() =>
+    public Task Fix_composed_ref_return_type_preserves_inline_boundary() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -1309,7 +1309,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_preserves_ref_readonly_return_type_interior() =>
+    public Task Fix_composed_ref_readonly_return_type_normalizes_internal_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -1326,14 +1326,14 @@ public class Tests
                 int value;
                 public
                     ref
-             readonly  int M() =>
+                    readonly  int M() =>
                     ref value;
             }
             """
         );
 
     [Test]
-    public Task Fix_preserves_ref_type_interior_breaks_blank_lines_indentation_and_comments() =>
+    public Task Fix_composed_ref_type_normalizes_breaks_gaps_and_indentation_preserving_comments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -1355,11 +1355,9 @@ public class Tests
                 {
                     public
                         ref // retained
-
-                 readonly /* interior
+                        readonly /* interior
                   unchanged */
-
-                   int M()
+                        int M()
                     {
                         throw new System.Exception();
                     }
@@ -1368,7 +1366,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_block_preserves_malformed_formatting_only_inside_ref_type() =>
+    public Task Fix_composed_block_and_malformed_ref_type_formatting() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -1390,11 +1388,9 @@ public class Tests
                 {
                     public
                         ref // retained
-
-                 readonly /* interior
+                        readonly /* interior
                   unchanged */
-
-                   int M()
+                        int M()
                     {
                         throw new System.Exception();
                     }
@@ -1403,7 +1399,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_block_preserves_authored_ref_readonly_underlying_type_break() =>
+    public Task Fix_composed_block_preserves_authored_ref_readonly_underlying_type_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -1873,29 +1869,49 @@ public class Tests
         );
 
     [Test]
-    public Task No_diagnostic_for_semicolon_only_methods() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            abstract partial class C
-            {
-                public   abstract
+    public Task Fix_headers_of_semicolon_only_methods() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                abstract partial class C
+                {
+                    ↓public   abstract
 
-            void M ( ) ;
+                void M ( ) ;↑
 
-                partial   void N <T> (T value) ;
+                    partial   void N <T> (T value) ;
 
-                [System.Runtime.InteropServices.DllImport("native")]
-                public   static   extern void P ( ) ;
-            }
+                    [System.Runtime.InteropServices.DllImport("native")]
+                    public   static   extern void P ( ) ;
+                }
 
-            interface I
-            {
-                void   M <T> ( )
+                interface I
+                {
+                    ↓void   M <T> ( )
 
-            where T:class ;
-            }
-            """
-        );
+                where T:class ;↑
+                }
+                """,
+                """
+                abstract partial class C
+                {
+                    public   abstract
+                        void M ( ) ;
+
+                    partial   void N <T> (T value) ;
+
+                    [System.Runtime.InteropServices.DllImport("native")]
+                    public   static   extern void P ( ) ;
+                }
+
+                interface I
+                {
+                    void   M <T> ( )
+                        where T:class ;
+                }
+                """
+            );
 
     [Test]
     public Task No_diagnostic_for_sibling_method_like_kinds() =>
@@ -2318,7 +2334,7 @@ public class Tests
                     static int value;
                     public static
                         ref readonly
-                      int
+                        int
                         GetCurrentValue()
                     {
                         return ref value;
@@ -3344,7 +3360,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_infers_lf_without_changing_ref_type_interior() =>
+    public Task Fix_composed_ref_type_infers_lf() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -3362,7 +3378,7 @@ public class Tests
                 {
                     public
                         ref
-                 readonly int M()
+                        readonly int M()
                     {
                         throw new System.Exception();
                     }
@@ -3371,30 +3387,30 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_infers_crlf_without_changing_ref_type_interior() =>
+    public Task Fix_composed_ref_type_infers_crlf() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 "class C\r\n{\r\n    ↓public\r\n\r\nref\r\n readonly int M() { throw new System.Exception(); }↑\r\n}",
-                "class C\r\n{\r\n    public\r\n        ref\r\n readonly int M()\r\n    {\r\n        throw new System.Exception();\r\n    }\r\n}"
+                "class C\r\n{\r\n    public\r\n        ref\r\n        readonly int M()\r\n    {\r\n        throw new System.Exception();\r\n    }\r\n}"
             );
 
     [Test]
-    public Task Fix_infers_cr_without_changing_ref_type_interior() =>
+    public Task Fix_composed_ref_type_infers_cr() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 "class C\r{\r    ↓public\r\rref\r readonly int M() { throw new System.Exception(); }↑\r}",
-                "class C\r{\r    public\r        ref\r readonly int M()\r    {\r        throw new System.Exception();\r    }\r}"
+                "class C\r{\r    public\r        ref\r        readonly int M()\r    {\r        throw new System.Exception();\r    }\r}"
             );
 
     [Test]
-    public Task Fix_normalizes_owned_line_endings_without_changing_mixed_ref_type_interior() =>
+    public Task Fix_composed_ref_type_normalizes_owned_line_endings_preserving_comment_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "class C\n{\n    ↓public\r\n\r\nref // retained\r\n\r\n readonly /* interior\runchanged */\r int M() { throw new System.Exception(); }↑\n}",
-                "class C\n{\n    public\n        ref // retained\r\n\r\n readonly /* interior\runchanged */\r int M()\n    {\n        throw new System.Exception();\n    }\n}"
+                "class C\n{\n    public\n        ref // retained\n        readonly /* interior\runchanged */\n        int M()\n    {\n        throw new System.Exception();\n    }\n}"
             );
 }

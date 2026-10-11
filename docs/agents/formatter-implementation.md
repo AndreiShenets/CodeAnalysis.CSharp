@@ -23,7 +23,7 @@ Use the [specs](../specs/structural-honesty/index.md) to determine behavior and 
 - At host/child boundaries, keep each side's edits in its kind-specific operation and compose them in the rewriter; shared trivia helpers may observe both sides.
 - Observing a descendant does not authorize rewriting its interior or enabling additional child formatting.
 - Return `(Node, Changed)` or the equivalent trivia result. Extensions do not mutate rewriter state.
-- Preserve cached indentation context before resolving indentation in a replacement subtree that retains the same baseline.
+- Preserve current-layout indentation through the existing cache and syntax-kind-neutral `UpdateKey`. The rewriter transfers an unchanged direct part separately when its indentation source would be lost on detachment, before visiting the replacement. Recalculate changed baselines in the updated parent context; keep cache storage and replacement handling shared across syntax kinds.
 
 ## Method documentation
 
@@ -31,6 +31,13 @@ Use the [specs](../specs/structural-honesty/index.md) to determine behavior and 
 - Include concrete `Before` / `After` examples for transformations, both `true` and `false` cases for predicates, or input/result examples for syntax queries. Show the method's own effect, stating any required context, indentation, or options.
 - When comments, directives, or other barriers prevent a transformation, include a representative unchanged `Before` / `After` example alongside the transforming case, identifying the barrier and the unchanged result (such as `Changed = false`).
 - Keep examples aligned with actual method behavior and update them when that behavior changes.
+
+## Formatter tests
+
+- Verify formatting behavior through the existing analyzer and code-fix before/after helpers. Use the standard `No_diagnostic_`, `Diagnostic_`, and `Fix_` cases; direct extension calls, `Changed` assertions, and node-identity assertions do not replace the framework-backed formatting scenario.
+- Successful framework execution supplies post-fix compilation and fixed-state diagnostic checks. Use the existing fix-iteration configuration for one-fix requirements; add separate compilation checks only for cases that the normal pipeline cannot verify.
+- Keep direct assertions for query and helper contracts distinct from formatter behavior. Specs define expected behavior and ownership, not internal-call test seams or assertion styles.
+- Test shared configuration binding once at its existing seam, with representative syntax-specific integration cases.
 
 ## Shared mechanisms
 

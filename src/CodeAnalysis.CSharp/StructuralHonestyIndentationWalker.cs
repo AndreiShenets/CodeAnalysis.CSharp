@@ -35,7 +35,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <remarks>
     /// Call after a rewrite that preserves the part's indentation baseline and before querying the
     /// replacement or its descendants. This preserves context when the replacement has no parent.
-    /// The original cache entry is retained; descendant cache entries are not copied.
+    /// The original cache entry is retained; descendant cache entries are not copied. The caller must
+    /// transfer a child's context separately when its source lies outside the replacement subtree.
     /// Do not use this to carry indentation across a move to a different structural baseline.
     /// </remarks>
     internal void UpdateKey(SyntaxNodeOrToken oldPart, SyntaxNodeOrToken newPart)
@@ -64,27 +65,35 @@ internal sealed class StructuralHonestyIndentationWalker
             return indent;
         }
 
-        Stack<(SyntaxNodeOrToken Part, uint Offset)> unresolvedPath = new();
+        Stack<(SyntaxNodeOrToken Part, uint Offset, bool Continuation)> unresolvedPath = new();
         SyntaxNodeOrToken current = part;
+        bool continuation = false;
 
-        while (current.RawKind != 0 && !_stateCache.TryGetValue(current, out indent))
+        while (current.RawKind != 0 && (continuation || !_stateCache.TryGetValue(current, out indent)))
         {
             _cancellationToken.ThrowIfCancellationRequested();
 
-            (SyntaxNodeOrToken source, uint offset) = GetIndentationRelation(current);
+            (SyntaxNodeOrToken source, uint offset, bool sourceContinuation) =
+                GetIndentationRelation(current, continuation);
 
-            unresolvedPath.Push((current, offset));
+            unresolvedPath.Push((current, offset, continuation));
             current = source;
+            continuation = sourceContinuation;
         }
 
         while (unresolvedPath.Count > 0)
         {
             _cancellationToken.ThrowIfCancellationRequested();
 
-            (SyntaxNodeOrToken resolved, uint offset) = unresolvedPath.Pop();
+            (SyntaxNodeOrToken resolved, uint offset, bool resolvedContinuation) = unresolvedPath.Pop();
 
             indent += offset;
-            _stateCache[resolved] = indent;
+            // Continuation is a relation to resolve, not the part's current indentation.
+            // Only resolved part starts may populate the scalar cache.
+            if (!resolvedContinuation)
+            {
+                _stateCache[resolved] = indent;
+            }
         }
 
         return indent;
@@ -108,43 +117,77 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <summary>
     /// Identifies the node or token whose expected level supplies this part's baseline and the
     /// whole-level offset to add. A default source denotes the root's zero baseline.
+    /// Continuation relations pass through placement containers to the immediate parent;
+    /// other constructs establish their continuation one level beyond their own current start.
     /// </summary>
-    private (SyntaxNodeOrToken Source, uint Offset) GetIndentationRelation(SyntaxNodeOrToken part)
+    /// <example>
+    /// In this level-2 statement, scoped, ref, readonly, and int all resolve to level 3:
+    /// <code>
+    /// for (
+    ///     scoped
+    ///     ref
+    ///     readonly
+    ///     int alias = ref value; false;) { }
+    /// </code>
+    /// </example>
+    private (SyntaxNodeOrToken Source, uint Offset, bool Continuation) GetIndentationRelation(
+        SyntaxNodeOrToken part,
+        bool continuation
+    )
     {
         SyntaxNode? parent = part.Parent;
 
+        if (continuation)
+        {
+            return (part.Kind(), parent) switch
+            {
+                (SyntaxKind.RefType or SyntaxKind.ScopedType or SyntaxKind.VariableDeclaration, not null)
+                    => (parent, 0, true),
+                _ => (part, 1, false)
+            };
+        }
+
         if (parent is null)
         {
-            return (default(SyntaxNodeOrToken), 0);
+            return (default(SyntaxNodeOrToken), 0, false);
         }
 
         // Resolve a shared beginning through the parent, never back through its own first token.
         if (GetFirstToken(part) == GetFirstHeaderToken(parent))
         {
-            return (parent, 0);
+            return (parent, 0, false);
         }
 
         bool isFirstCodeOnLine = IsFirstCodeOnLine(part);
 
         return (part.Kind(), parent) switch
         {
+            // Scoped does not stack another continuation onto an already-continued statement header.
+            (SyntaxKind.RefType, ScopedTypeSyntax) when isFirstCodeOnLine
+                => (parent, 0, true),
+
+            (_, RefTypeSyntax)
+                => isFirstCodeOnLine
+                    ? (parent, 0u, true)
+                    : (GetPrecedingDirectComponent(parent, part), 0u, false),
+
             // Direct statement starts have a structural level even before the block moves them.
             // In particular a nested block is a statement here, not a host's body at offset zero.
             // A cached replacement body is parentless but retains this relationship.
             (_, BlockSyntax)
                 when part.IsNode && part.AsNode() is StatementSyntax
-                => (parent, 1),
+                => (parent, 1, false),
 
             (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList, _) when !isFirstCodeOnLine
-                => (GetPrecedingDirectComponent(parent, part), 0),
+                => (GetPrecedingDirectComponent(parent, part), 0, false),
 
-            (SyntaxKind.CloseParenToken, ParameterListSyntax) => (parent, 0),
+            (SyntaxKind.CloseParenToken, ParameterListSyntax) => (parent, 0, false),
 
-            (SyntaxKind.CommaToken, ParameterListSyntax) => (parent, 1),
+            (SyntaxKind.CommaToken, ParameterListSyntax) => (parent, 1, false),
 
-            (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, BlockSyntax) => (parent, 0),
+            (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, BlockSyntax) => (parent, 0, false),
 
-            (SyntaxKind.SemicolonToken, MethodDeclarationSyntax) => (parent, 0),
+            (SyntaxKind.SemicolonToken, MethodDeclarationSyntax) => (parent, 0, false),
 
             (
                 SyntaxKind.Block
@@ -154,12 +197,12 @@ internal sealed class StructuralHonestyIndentationWalker
                 or SyntaxKind.GlobalStatement,
                 _
             )
-                => (parent, 0),
+                => (parent, 0, false),
 
             (SyntaxKind.TypeParameterConstraintClause, _)
                 => isFirstCodeOnLine
-                    ? (GetDeclarationNameComponent(parent), 1u)
-                    : (parent, 0u),
+                    ? (GetDeclarationNameComponent(parent), 1u, false)
+                    : (parent, 0u, false),
 
             (
                 not SyntaxKind.ArrowExpressionClause,
@@ -183,11 +226,12 @@ internal sealed class StructuralHonestyIndentationWalker
                                 _cancellationToken
                             )
                                 ? 0u
-                                : 1u
+                                : 1u,
+                    Continuation: false
                 ),
 
             _ when !isFirstCodeOnLine
-                => (parent, 0),
+                => (parent, 0, false),
 
             (
                 _,
@@ -195,9 +239,9 @@ internal sealed class StructuralHonestyIndentationWalker
                 or FileScopedNamespaceDeclarationSyntax
                 or GlobalStatementSyntax
             )
-                => (parent, 0),
+                => (parent, 0, false),
 
-            _ => (parent, 1)
+            _ => (parent, 1, false)
         };
     }
 

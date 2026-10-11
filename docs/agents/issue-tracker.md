@@ -14,6 +14,11 @@ Implementation work lives in GitHub Issues. Binding specs live in `docs/specs/`;
 
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
 
+## Coverage mapping
+
+- Keep file-level test mappings in the coverage audit or implementation ticket, separate from behavioral specs.
+- Add test-method-level mappings selectively for large families when useful.
+
 ## Pull requests as a triage surface
 
 **PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag.)_
