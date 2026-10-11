@@ -159,37 +159,66 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         // Measure only lines a remaining operation can shorten, in body/initializer/arguments/parameters/name order.
         // An unavoidable overlong child interior must not cause unrelated header wrapping.
-        if (node.Initializer is { } initializer && !node.HasSeparatedInitializer(_cancellationToken)
-            && node.IsMaxLineLengthExceeded(_formattingOptions, initializer.ColonToken, _cancellationToken))
+        if (node.Initializer is { } initializer
+            && !node.HasSeparatedInitializer(_cancellationToken)
+            && node.IsMaxLineLengthExceeded(_formattingOptions, initializer.ColonToken, _cancellationToken)
+        )
         {
             node =
-                ApplyConstructorResult(node, node.ReformatInitializerPlacement(
-                    _formattingOptions, _indentationWalker.GetIndentCount(node), true, _newLine, _cancellationToken));
+                ApplyConstructorResult(
+                    node,
+                    node.ReformatInitializerPlacement(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(node),
+                        true,
+                        _newLine,
+                        _cancellationToken
+                    )
+                );
 
             node = ReformatConstructorStructure(node);
         }
 
         if (node.Initializer is { ArgumentList.Arguments.Count: > 0 } currentInitializer
-            && node.IsMaxLineLengthExceeded(_formattingOptions, currentInitializer.ArgumentList.OpenParenToken, _cancellationToken))
+            && node.IsMaxLineLengthExceeded(
+                _formattingOptions,
+                currentInitializer.ArgumentList.OpenParenToken,
+                _cancellationToken
+            )
+        )
         {
             node = ReformatConstructorArguments(node, true);
             node = ReformatConstructorStructure(node);
         }
 
         if (node.ParameterList.Parameters.Count > 0
-            && node.IsMaxLineLengthExceeded(_formattingOptions, node.ParameterList.OpenParenToken, _cancellationToken))
+            && node.IsMaxLineLengthExceeded(_formattingOptions, node.ParameterList.OpenParenToken, _cancellationToken)
+        )
         {
             node = ReformatConstructorParameters(node, true);
             node = ReformatConstructorStructure(node);
         }
 
-        if (node.Modifiers.Count > 0 && node.Identifier.GetPreviousToken().Span.ConnectsOnTheSameLineWith(
-                node.Identifier.Span, node.SyntaxTree, _cancellationToken)
-            && node.IsMaxLineLengthExceeded(_formattingOptions, node.Identifier, _cancellationToken))
+        if (node.Modifiers.Count > 0
+            && node.Identifier.GetPreviousToken()
+                .Span.ConnectsOnTheSameLineWith(
+                    node.Identifier.Span,
+                    node.SyntaxTree,
+                    _cancellationToken
+                )
+            && node.IsMaxLineLengthExceeded(_formattingOptions, node.Identifier, _cancellationToken)
+        )
         {
             node =
-                ApplyConstructorResult(node, node.ReformatNamePlacement(
-                    _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
+                ApplyConstructorResult(
+                    node,
+                    node.ReformatNamePlacement(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(node),
+                        _newLine,
+                        _cancellationToken
+                    )
+                );
 
             node = ReformatConstructorStructure(node);
             node = ReformatConstructorParameters(node, false);
@@ -228,8 +257,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     {
         (ParameterListSyntax parameters, bool changed) =
             node.ParameterList.Reformat(
-                _formattingOptions, _indentationWalker.GetIndentCount(node.ParameterList), expandForWidth,
-                _newLine, _cancellationToken);
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node.ParameterList),
+                expandForWidth,
+                _newLine, _cancellationToken
+            );
 
         return ApplyConstructorResult(node, (node.WithParameterList(parameters), changed));
     }
@@ -255,8 +287,12 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         (ArgumentListSyntax arguments, bool changed) =
             initializer.ArgumentList.Reformat(
-                _formattingOptions, _indentationWalker.GetIndentCount(initializer.ArgumentList), expandForWidth,
-                _newLine, _cancellationToken);
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(initializer.ArgumentList),
+                expandForWidth,
+                _newLine,
+                _cancellationToken
+            );
 
         return ApplyConstructorResult(node, (node.WithInitializer(initializer.WithArgumentList(arguments)), changed));
     }
@@ -276,22 +312,48 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private ConstructorDeclarationSyntax ReformatConstructorStructure(ConstructorDeclarationSyntax node)
     {
         node =
-            ApplyConstructorResult(node, node.ReformatAttributePlacement(
-                _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
+            ApplyConstructorResult(
+                node,
+                node.ReformatAttributePlacement(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node),
+                    _newLine,
+                    _cancellationToken
+                )
+            );
 
         node =
-            ApplyConstructorResult(node, node.ReformatHeader(
-                _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
+            ApplyConstructorResult(
+                node,
+                node.ReformatHeader(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node),
+                    _newLine,
+                    _cancellationToken
+                )
+            );
 
         node =
-            ApplyConstructorResult(node, node.ReformatInitializerPlacement(
-                _formattingOptions, _indentationWalker.GetIndentCount(node), false, _newLine, _cancellationToken));
+            ApplyConstructorResult(
+                node,
+                node.ReformatInitializerPlacement(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node),
+                    false,
+                    _newLine,
+                    _cancellationToken
+                )
+            );
 
         if (node.Initializer is { } initializer)
         {
             (ConstructorInitializerSyntax normalized, bool changed) =
                 initializer.Reformat(
-                    _formattingOptions, _indentationWalker.GetIndentCount(node) + 1, _newLine, _cancellationToken);
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node) + 1,
+                    _newLine,
+                    _cancellationToken
+                );
 
             node = ApplyConstructorResult(node, (node.WithInitializer(normalized), changed));
         }
@@ -304,13 +366,25 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 || node.IsMaxLineLengthExceeded(_formattingOptions, node.Body.OpenBraceToken, _cancellationToken);
 
             node =
-                ApplyConstructorResult(node, node.ReformatBodyPlacement(
-                    _formattingOptions, _indentationWalker.GetIndentCount(node), required,
-                    _newLine, _cancellationToken));
+                ApplyConstructorResult(
+                    node,
+                    node.ReformatBodyPlacement(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(node),
+                        required,
+                        _newLine,
+                        _cancellationToken
+                    )
+                );
 
             (BlockSyntax body, bool changed) =
                 node.Body!.Reformat(
-                    _formattingOptions, _indentationWalker.GetIndentCount(node), required, _newLine, _cancellationToken);
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node),
+                    required,
+                    _newLine,
+                    _cancellationToken
+                );
 
             node = ApplyConstructorResult(node, (node.WithBody(body), changed));
         }
@@ -322,23 +396,48 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             }
 
             node =
-                ApplyConstructorResult(node, node.ReformatSemicolonBoundary(
-                    _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
-
+                ApplyConstructorResult(
+                    node,
+                    node.ReformatSemicolonBoundary(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(node),
+                        _newLine,
+                        _cancellationToken
+                    )
+                );
         }
 
         node =
-            ApplyConstructorResult(node, node.ReformatAttributePlacement(
-                _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
+            ApplyConstructorResult(
+                node,
+                node.ReformatAttributePlacement(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node),
+                    _newLine,
+                    _cancellationToken
+                )
+            );
 
-        if (node.ExpressionBody is { } expression && !expression.ArrowToken.IsLeading(_cancellationToken)
-            && node.IsMaxLineLengthExceeded(_formattingOptions, expression.Expression.GetFirstToken(), _cancellationToken))
+        if (node.ExpressionBody is { } expression
+            && !expression.ArrowToken.IsLeading(_cancellationToken)
+            && node.IsMaxLineLengthExceeded(
+                _formattingOptions,
+                expression.Expression.GetFirstToken(),
+                _cancellationToken
+            )
+        )
         {
             node = ReformatConstructorExpression(node, expandForWidth: true);
             node =
-                ApplyConstructorResult(node, node.ReformatAttributePlacement(
-                    _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
-
+                ApplyConstructorResult(
+                    node,
+                    node.ReformatAttributePlacement(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(node),
+                        _newLine,
+                        _cancellationToken
+                    )
+                );
         }
 
         return node;
@@ -365,32 +464,54 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             clause.ArrowToken.IsLeading(_cancellationToken)
             || node.HasSeparatedInitializer(_cancellationToken)
             || (clause.ArrowToken.HasLeadingTrivia
-                && clause.ArrowToken.LeadingTrivia.Span.IsMultiline(node.SyntaxTree, _cancellationToken))
+                && clause.ArrowToken.LeadingTrivia.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
+            )
             || (header.HasTrailingTrivia
-                && header.GetTrailingTrivia().Span.IsMultiline(node.SyntaxTree, _cancellationToken));
+                && header.GetTrailingTrivia().Span.IsMultiline(node.SyntaxTree, _cancellationToken)
+            );
 
         bool expressionBreak = !leading && (expandForWidth || node.HasMultilineHeaderOrBody(_cancellationToken));
         uint indent = _indentationWalker.GetIndentCount(node);
 
         node =
-            ApplyConstructorResult(node, node.ReformatExpressionBodyPlacement(
-                _formattingOptions, indent, leading, _newLine, _cancellationToken));
+            ApplyConstructorResult(
+                node,
+                node.ReformatExpressionBodyPlacement(
+                    _formattingOptions,
+                    indent,
+                    leading,
+                    _newLine,
+                    _cancellationToken
+                )
+            );
 
         (ArrowExpressionClauseSyntax placed, bool placementChanged) =
             node.ExpressionBody!.ReformatPlacement(
-                _formattingOptions, indent + 1, leading, _newLine, _cancellationToken);
+                _formattingOptions,
+                indent + 1,
+                leading,
+                _newLine,
+                _cancellationToken
+            );
 
         node = ApplyConstructorResult(node, (node.WithExpressionBody(placed), placementChanged));
 
         (ArrowExpressionClauseSyntax normalized, bool changed) =
             node.ExpressionBody!.Reformat(
-                _formattingOptions, indent + 1, leading, expressionBreak, _newLine, _cancellationToken);
+                _formattingOptions,
+                indent + 1,
+                leading,
+                expressionBreak,
+                _newLine,
+                _cancellationToken
+            );
 
         return ApplyConstructorResult(node, (node.WithExpressionBody(normalized), changed));
     }
 
     private ConstructorDeclarationSyntax ApplyConstructorResult(
-        ConstructorDeclarationSyntax node, (ConstructorDeclarationSyntax Node, bool Changed) result
+        ConstructorDeclarationSyntax node,
+        (ConstructorDeclarationSyntax Node, bool Changed) result
     )
     {
         if (!result.Changed)
@@ -429,9 +550,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             node.Reformat(_formattingOptions, indentCount, false, _newLine, _cancellationToken);
 
         ChangesApplied |= changed;
-        if (normalized.LessThanToken.Span.ConnectsOnTheSameLineWith(
-                normalized.GreaterThanToken.Span, normalized.SyntaxTree, _cancellationToken
-            )
+        if (normalized.LessThanToken
+                .Span
+                .ConnectsOnTheSameLineWith(
+                    normalized.GreaterThanToken.Span,
+                    normalized.SyntaxTree,
+                    _cancellationToken
+                )
             && normalized.LessThanToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
         )
         {
@@ -522,7 +647,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         (ConstructorInitializerSyntax normalized, bool changed) =
             node.Reformat(
-                _formattingOptions, _indentationWalker.GetIndentCount(constructor) + 1, _newLine, _cancellationToken);
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(constructor) + 1,
+                _newLine,
+                _cancellationToken
+            );
 
         ChangesApplied |= changed;
         _indentationWalker.UpdateKey(node, normalized);
@@ -561,10 +690,17 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         ChangesApplied |= changed;
         if (normalized.Arguments.Count > 0
             && normalized.OpenParenToken.Span.ConnectsOnTheSameLineWith(
-                normalized.CloseParenToken.Span, normalized.SyntaxTree, _cancellationToken)
+                normalized.CloseParenToken.Span,
+                normalized.SyntaxTree,
+                _cancellationToken
+            )
             && (
                 normalized.Parent?.Parent is ConstructorDeclarationSyntax constructor
-                    ? constructor.IsMaxLineLengthExceeded(_formattingOptions, normalized.OpenParenToken, _cancellationToken)
+                    ? constructor.IsMaxLineLengthExceeded(
+                        _formattingOptions,
+                        normalized.OpenParenToken,
+                        _cancellationToken
+                    )
                     : normalized.OpenParenToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
             ))
         {
