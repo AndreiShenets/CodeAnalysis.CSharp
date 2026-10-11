@@ -53,12 +53,21 @@ internal static class ArrowExpressionClauseSyntaxExtensions
         {
             (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool changed) =
                 clause.ArrowToken.JoinWhitespaceOnlyBoundary(
-                    clause.Expression, SyntaxFactory.TriviaList(SyntaxFactory.Space), cancellationToken
+                    clause.Expression,
+                    SyntaxFactory.TriviaList(SyntaxFactory.Space),
+                    cancellationToken
                 );
 
             return changed
-                ? (clause.Update(clause.ArrowToken.WithTrailingTrivia(trailing), clause.Expression.WithLeadingTrivia(leading)), true)
-                : (clause, false);
+                ? (
+                    Node:
+                        clause.Update(
+                            clause.ArrowToken.WithTrailingTrivia(trailing),
+                            clause.Expression.WithLeadingTrivia(leading)
+                        ),
+                    Changed: true
+                )
+                : (Node: clause, Changed: false);
         }
 
         /// <summary>
@@ -91,13 +100,14 @@ internal static class ArrowExpressionClauseSyntaxExtensions
         )
         {
             (_, _, SyntaxTriviaList leadingTrivia, bool changed) =
-                clause.ArrowToken.GetPreviousToken().ReformatBoundaryTrivia(
-                    clause,
-                    BoundaryLayout.Structural(indentCount: continuationIndentCount, breakRequired: newLineRequired),
-                    options,
-                    newLine,
-                    cancellationToken
-                );
+                clause.ArrowToken.GetPreviousToken()
+                    .ReformatBoundaryTrivia(
+                        clause,
+                        BoundaryLayout.Structural(indentCount: continuationIndentCount, breakRequired: newLineRequired),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
 
             return changed ? (clause.WithLeadingTrivia(leadingTrivia), true) : (clause, false);
         }
