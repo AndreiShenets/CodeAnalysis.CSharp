@@ -1,0 +1,209 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.ConstructorDeclaration.ExpressionBody;
+
+public class Tests
+{
+    [Test]
+    public Task No_diagnostic_for_inline_leading_and_trailing_arrow_choices_without_initializer() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                C() => System.GC.KeepAlive(this);
+                C(int x) =>
+                    System.GC.KeepAlive(x);
+                C(string x)
+                    => System.GC.KeepAlive(x);
+                static C() => System.GC.KeepAlive(0);
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_trailing_colon_initializer_requires_leading_attached_arrow_pair() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations().VerifyAsync(
+                """
+                class C
+                {
+                    ↓public C() :
+                base() => System.GC.KeepAlive(this);↑
+                }
+                """,
+                """
+                class C
+                {
+                    public C() :
+                        base()
+                        => System.GC.KeepAlive(this);
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_static_constructor_continued_header_and_standalone_semicolon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations().VerifyAsync(
+                """
+                class C
+                {
+                    ↓static
+                C() => System.GC.KeepAlive(0)
+
+                        /* end */ ;↑
+                }
+                """,
+                """
+                class C
+                {
+                    static
+                        C() =>
+                        System.GC.KeepAlive(0)
+                    /* end */
+                    ;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_partial_expression_implementation_with_attributes() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations().VerifyAsync(
+                """
+                partial class C
+                {
+                    public partial C();
+                    ↓[System.Obsolete] public partial
+                C() => System.GC.KeepAlive(this);↑
+                }
+                """,
+                """
+                partial class C
+                {
+                    public partial C();
+                    [System.Obsolete]
+                    public partial
+                        C() =>
+                        System.GC.KeepAlive(this);
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_header_and_arrow_multiline_comments_preserve_attached_interiors() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations().VerifyAsync(
+                """
+                class C
+                {
+                    ↓C() /* header
+                 exact */ => System.GC.KeepAlive(this);↑
+                    ↓C(int x)
+                        => /* arrow
+                 exact */ /* adjacent */ System.GC.KeepAlive(x);↑
+                }
+                """,
+                """
+                class C
+                {
+                    C() /* header
+                 exact */
+                        => System.GC.KeepAlive(this);
+                    C(int x)
+                        => /* arrow
+                 exact */ /* adjacent */
+                            System.GC.KeepAlive(x);
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_leading_arrow_comment_and_expression_guard_use_separate_baselines() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations().WithIndentSize(2).VerifyAsync(
+                """
+                class C
+                {
+                  ↓C()
+                /* arrow */ =>
+
+                /* expression
+                 detail */ System.GC.KeepAlive(this);↑
+                }
+                """,
+                """
+                class C
+                {
+                  C()
+                    /* arrow */
+                    =>
+                      /* expression
+                       detail */
+                      System.GC.KeepAlive(this);
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_unavoidable_expression_width_after_body_separation() =>
+        StructuralHonestyAnalyzer.CreateTest().WithMaxLineLength(20).VerifyAsync(
+            """
+            class C
+            {
+                C(int value) =>
+                    System.GC.KeepAlive(value);
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_expression_width_uses_trailing_arrow_before_parameter_chopping() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(36)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public C(int value) => System.GC.KeepAlive(value);↑
+                }
+                """,
+                """
+                class C
+                {
+                    public C(int value) =>
+                        System.GC.KeepAlive(value);
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_separated_initializer_requires_leading_arrow_and_nested_protected_expression() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public C()
+                        : base() => // body
+
+                 System.GC.KeepAlive(this)
+                         ;↑
+                }
+                """,
+                """
+                class C
+                {
+                    public C()
+                        : base()
+                        => // body
+                            System.GC.KeepAlive(this)
+                    ;
+                }
+                """
+            );
+}

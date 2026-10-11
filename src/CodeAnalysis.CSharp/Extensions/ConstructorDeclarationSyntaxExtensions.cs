@@ -59,8 +59,26 @@ internal static class ConstructorDeclarationSyntaxExtensions
         /// </code></example>
         internal (ConstructorDeclarationSyntax Node, bool Changed) ReformatHeader(
             FormattingOptions options, uint indentCount, SyntaxTrivia newLine, CancellationToken cancellationToken
-        ) => ReformatBoundaries(node, [.. node.Modifiers, node.Identifier, node.ParameterList],
-            BoundaryLayout.Structural(indentCount + 1, false), options, newLine, cancellationToken);
+        )
+        {
+            bool headerChanged = false;
+            SyntaxToken first = node.GetFirstHeaderToken();
+            if (node.AttributeLists.Count > 0 && first.IsLeading(cancellationToken))
+            {
+                (SyntaxTriviaList leading, bool changed) = first.ReformatLeadingTrivia(
+                    options, indentCount, newLine, cancellationToken);
+                if (changed)
+                {
+                    node = node.ReplaceToken(first, first.WithLeadingTrivia(leading));
+                    headerChanged = true;
+                }
+            }
+
+            (ConstructorDeclarationSyntax result, bool boundariesChanged) = ReformatBoundaries(
+                node, [.. node.Modifiers, node.Identifier, node.ParameterList],
+                BoundaryLayout.Structural(indentCount + 1, false), options, newLine, cancellationToken);
+            return (result, headerChanged || boundariesChanged);
+        }
 
         /// <summary>Applies the header side of block placement; the block applies its own leading trivia separately.</summary>
         /// <example>At level 1 with four spaces:
@@ -131,6 +149,40 @@ internal static class ConstructorDeclarationSyntaxExtensions
 
             return ReformatBoundaries(node, [node.ParameterList, initializer],
                 BoundaryLayout.Structural(indentCount + 1, required), options, newLine, cancellationToken);
+        }
+
+        /// <summary>Identifies either colon placement whose keyword is below the signature.</summary>
+        /// <example><code>
+        /// C() : base() { } // false
+        /// C() :
+        ///     base() { } // true; a leading colon also yields true.
+        /// </code></example>
+        internal bool HasSeparatedInitializer(CancellationToken cancellationToken) =>
+            node.Initializer is { } initializer && !node.ParameterList.GetLastToken().Span.ConnectsOnTheSameLineWith(
+                initializer.ThisOrBaseKeyword.Span, node.SyntaxTree, cancellationToken);
+
+        /// <summary>Moves the name below its modifiers without detaching the parameter opener or shifting list interiors.</summary>
+        /// <example>At level 1, <c>public C()</c> becomes public then a newline and eight spaces before C();
+        /// without modifiers the first header token is never moved.</example>
+        internal (ConstructorDeclarationSyntax Node, bool Changed) ReformatNamePlacement(
+            FormattingOptions options, uint indentCount, SyntaxTrivia newLine, CancellationToken cancellationToken
+        ) => node.Modifiers.Count == 0 ? (node, false)
+            : ReformatBoundaries(node, [node.Modifiers[node.Modifiers.Count - 1], node.Identifier],
+                BoundaryLayout.Structural(indentCount + 1, true), options, newLine, cancellationToken);
+
+        /// <summary>Applies the constructor's header side of clause placement; the arrow owns its leading trivia.</summary>
+        /// <example>With a required break, <c>C() =&gt; F();</c> becomes C() followed by a newline before the clause;
+        /// clause indentation and expression placement are applied separately.</example>
+        internal (ConstructorDeclarationSyntax Node, bool Changed) ReformatExpressionBodyPlacement(
+            FormattingOptions options, uint indentCount, bool breakRequired, SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxToken header = node.GetLastHeaderSyntaxNode().GetLastToken();
+            (SyntaxTriviaList trailing, bool changed, _, _) = header.ReformatBoundaryTrivia(node.ExpressionBody,
+                BoundaryLayout.Structural(indentCount + 1, breakRequired), options, newLine, cancellationToken);
+
+            return changed ? (node.ReplaceToken(header, header.WithTrailingTrivia(trailing)), true) : (node, false);
         }
     }
 

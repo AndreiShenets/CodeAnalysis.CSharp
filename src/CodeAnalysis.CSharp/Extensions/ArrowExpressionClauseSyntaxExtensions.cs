@@ -113,7 +113,7 @@ internal static class ArrowExpressionClauseSyntaxExtensions
 
         /// <summary>
         /// Normalizes the arrow/expression boundary while preserving the expression's interior.
-        /// A leading arrow permits whitespace-only joining; a required break after a trailing arrow uses the continuation level.
+        /// A leading arrow permits whitespace-only joining when enabled by the caller; a required break after a trailing arrow uses the continuation level.
         /// </summary>
         /// <example>
         /// Four-space indentation, <c>continuationIndentCount = 2</c>,
@@ -138,12 +138,13 @@ internal static class ArrowExpressionClauseSyntaxExtensions
             bool leadingArrowToken,
             bool newLineRequired,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            bool allowJoining = true
         )
         {
             bool expressionJoined = false;
 
-            if (leadingArrowToken)
+            if (leadingArrowToken && allowJoining)
             {
                 (clause, expressionJoined) = clause.JoinExpression(cancellationToken);
             }

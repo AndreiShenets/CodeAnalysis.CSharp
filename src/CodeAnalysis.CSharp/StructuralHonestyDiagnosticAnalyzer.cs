@@ -3,6 +3,8 @@ using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Rules;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
@@ -25,12 +27,43 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
             static f => AnalyzeNode(f),
             StructuralHonesty.SupportedKinds
         );
+
+        context.RegisterSyntaxNodeAction(
+            static context => AnalyzePartialConstructorDefinitions(context),
+            SyntaxKind.ClassDeclaration, SyntaxKind.StructDeclaration, SyntaxKind.RecordDeclaration,
+            SyntaxKind.RecordStructDeclaration, SyntaxKind.InterfaceDeclaration
+        );
     }
 
-    private static void AnalyzeNode(SyntaxNodeAnalysisContext context)
+    /// <summary>
+    /// Routes partial constructor definitions omitted by Roslyn's member syntax callbacks into the same analysis core.
+    /// Observes direct member identity only; containing-type and sibling layout are not formatter inputs.
+    /// </summary>
+    /// <example><code>
+    /// partial class C
+    /// {
+    ///     public partial C(); // Routed here; Roslyn visits the implementation through the ordinary callback.
+    ///     public partial C() { }
+    /// }
+    /// </code></example>
+    private static void AnalyzePartialConstructorDefinitions(SyntaxNodeAnalysisContext context)
+    {
+        foreach (MemberDeclarationSyntax member in ((TypeDeclarationSyntax)context.Node).Members)
+        {
+            if (member is ConstructorDeclarationSyntax { Body: null, ExpressionBody: null } constructor
+                && constructor.Modifiers.Any(SyntaxKind.PartialKeyword)
+                && !constructor.Modifiers.Any(SyntaxKind.ExternKeyword))
+            {
+                AnalyzeNode(context, constructor);
+            }
+        }
+    }
+
+    private static void AnalyzeNode(SyntaxNodeAnalysisContext context) => AnalyzeNode(context, context.Node);
+
+    private static void AnalyzeNode(SyntaxNodeAnalysisContext context, SyntaxNode node)
     {
         CancellationToken cancellationToken = context.CancellationToken;
-        SyntaxNode node = context.Node;
 
         // The fixer rewrites the document root and excludes unfinished documents. Match that
         // safety perimeter even when this registered node has no recovery tokens of its own.

@@ -7,6 +7,277 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Argumen
 public class Tests
 {
     [Test]
+    public Task Fix_argument_comments_standalone_comma_and_closer_use_list_baselines() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C : System.Exception
+                {
+                    ↓C(string message, System.Exception inner)
+                        : base(/* opener */ message
+
+                /* comma */ , // separator
+
+                // next
+                inner
+
+                // close
+                )
+                    { }↑
+                }
+                """,
+                """
+                class C : System.Exception
+                {
+                    C(string message, System.Exception inner)
+                        : base(/* opener */
+                            message
+                            /* comma */
+                            , // separator
+                            // next
+                            inner
+                        // close
+                        )
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_multiline_empty_list_removes_gaps_without_collapsing_shape() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓C() : base(
+
+                // reserved
+
+                 ) { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    C()
+                        : base(
+                        // reserved
+                        )
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_named_ref_in_and_out_arguments_preserve_argument_interiors() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class B
+                {
+                    protected B(ref int first, in int second, out int third) => third = 0;
+                }
+                class C : B
+                {
+                    ↓C(ref int value) : base(
+                first: ref   value, second: in value, third: out int ignored) { }↑
+                }
+                """,
+                """
+                class B
+                {
+                    protected B(ref int first, in int second, out int third) => third = 0;
+                }
+                class C : B
+                {
+                    C(ref int value)
+                        : base(
+                            first: ref   value,
+                            second: in value,
+                            third: out int ignored
+                        )
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_multiline_verbatim_literal_is_opaque_after_argument_start() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C : System.Exception
+                {
+                    ↓C() : base(@"first
+
+                 exact last") { }↑
+                }
+                """,
+                """
+                class C : System.Exception
+                {
+                    C()
+                        : base(
+                            @"first
+
+                 exact last"
+                        )
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_noninitializer_argument_hosts() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class B
+            {
+                protected B(int first, int second) { }
+            }
+            class C() : B(
+            1, 2)
+            {
+                object field = new BProxy(
+                1, 2);
+                static object Make() =>
+                    F(
+                1, 2);
+                static object F(int first, int second) => null;
+            }
+            class BProxy(int first, int second) { }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_at_initializer_argument_width_limit() =>
+        StructuralHonestyAnalyzer.CreateTest().WithMaxLineLength(24).VerifyAsync(
+            """
+            class C : System.Exception
+            {
+                C()
+                    : base("123456")
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_one_below_initializer_argument_width_limit() =>
+        StructuralHonestyAnalyzer.CreateTest().WithMaxLineLength(25).VerifyAsync(
+            """
+            class C : System.Exception
+            {
+                C()
+                    : base("123456")
+                { }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_one_above_initializer_argument_width_limit() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations().WithMaxLineLength(23).VerifyAsync(
+                """
+                class C : System.Exception
+                {
+                    ↓C()
+                        : base("123456")
+                    { }↑
+                }
+                """,
+                """
+                class C : System.Exception
+                {
+                    C()
+                        : base(
+                            "123456"
+                        )
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_utf16_surrogate_pair_contributes_two_columns() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations().WithMaxLineLength(19).VerifyAsync(
+                """
+                class C : System.Exception
+                {
+                    ↓C()
+                        : base("😀")
+                    { }↑
+                }
+                """,
+                """
+                class C : System.Exception
+                {
+                    C()
+                        : base(
+                            "😀"
+                        )
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_full_line_comment_suffix_chops_once_despite_unavoidable_overlength() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations().WithMaxLineLength(32).VerifyAsync(
+                """
+                class C : System.Exception
+                {
+                    ↓C()
+                        : base("value") // This comment exceeds the available line length.
+                    { }↑
+                }
+                """,
+                """
+                class C : System.Exception
+                {
+                    C()
+                        : base(
+                            "value"
+                        ) // This comment exceeds the available line length.
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_width_chops_initializer_arguments_before_short_parameters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(32)
+            .VerifyAsync(
+                """
+                class C : System.Exception
+                {
+                    ↓C(string value) : base(value, new System.Exception()) { }↑
+                }
+                """,
+                """
+                class C : System.Exception
+                {
+                    C(string value)
+                        : base(
+                            value,
+                            new System.Exception()
+                        )
+                    { }
+                }
+                """
+            );
+
+    [Test]
     public Task Fix_initializer_argument_boundaries_after_parent_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
