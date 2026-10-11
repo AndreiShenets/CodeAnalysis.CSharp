@@ -52,7 +52,7 @@ Used by `/to-tickets`, `/implement-spec`, and `/wayfinder`.
 Used by `/wayfinder`. The **map** is a single issue with **child** issues as tickets.
 
 - **Map**: a single issue labelled `wayfinder:map`, holding the Notes / Decisions-so-far / Fog body. `gh issue create --label wayfinder:map`.
-- **Child ticket**: an issue linked to the map using **Parent / sub-issue** above. Labels: `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). Once claimed, the ticket is assigned to the driving dev.
+- **Child ticket**: an issue linked to the map using **Parent / sub-issue** above. Type labels: `wayfinder:research`, `wayfinder:prototype`, `grilling`, or `wayfinder:task`. Apply [activity and readiness labels](triage-labels.md) independently of map membership. Once claimed, the ticket is assigned to the driving dev.
 - **Frontier query**: use **Ready frontier** above, drop assigned tickets; first in map order wins.
 - **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write.
 - **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then append a context pointer (gist + link) to the map's Decisions-so-far.
