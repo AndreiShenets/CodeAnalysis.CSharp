@@ -32,4 +32,4 @@ The following remain in scope even when they look declaration-like:
 - `where` clauses
 - attached argument, element, and initializer blocks
 
-Declaration prefixes are not generally supported by themselves. The binding [method declaration spec](syntax/method-declaration.md) explicitly owns its modifier/header boundaries; this does not enable prefix formatting for other declaration kinds such as records or classes.
+Declaration-prefix formatting belongs to each declaration's contract, including [methods](syntax/method-declaration.md) and [constructors](syntax/constructor-declaration.md). Missing contracts for other declaration kinds do not exclude their independently supported children; apply the [all-host default](foundation.md#all-host-default).

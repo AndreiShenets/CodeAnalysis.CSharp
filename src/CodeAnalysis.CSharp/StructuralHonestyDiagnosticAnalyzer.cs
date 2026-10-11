@@ -3,6 +3,8 @@ using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Rules;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
@@ -25,16 +27,77 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
             static f => AnalyzeNode(f),
             StructuralHonesty.SupportedKinds
         );
+
+        // Roslyn 5.9 omits partial constructor definitions from ConstructorDeclaration callbacks.
+        // Route them through their containing types without making types supported formatting roots.
+        // TODO: Recheck on Roslyn upgrades; remove this workaround when ordinary callbacks cover
+        // both definitions and implementations, otherwise the same definition could be reported twice.
+        context.RegisterSyntaxNodeAction(
+            static context => AnalyzePartialConstructorDefinitions(context),
+            SyntaxKind.ClassDeclaration, SyntaxKind.StructDeclaration, SyntaxKind.RecordDeclaration,
+            SyntaxKind.RecordStructDeclaration, SyntaxKind.InterfaceDeclaration
+        );
     }
 
-    private static void AnalyzeNode(SyntaxNodeAnalysisContext context)
+    /// <summary>
+    /// Routes partial constructor definitions omitted by Roslyn's member syntax callbacks into the same analysis core.
+    /// Observes direct member identity only; containing-type and sibling layout are not formatter inputs.
+    /// </summary>
+    /// <example><code>
+    /// partial class C
+    /// {
+    ///     public partial C(); // Routed here; Roslyn visits the implementation through the ordinary callback.
+    ///     public partial C() { }
+    /// }
+    /// </code></example>
+    private static void AnalyzePartialConstructorDefinitions(SyntaxNodeAnalysisContext context)
+    {
+        // Initialize registers this callback only for kinds whose nodes derive from TypeDeclarationSyntax.
+        foreach (MemberDeclarationSyntax member in ((TypeDeclarationSyntax)context.Node).Members)
+        {
+            if (member is ConstructorDeclarationSyntax { Body: null, ExpressionBody: null } constructor
+                && constructor.Modifiers.Any(SyntaxKind.PartialKeyword)
+                && !constructor.Modifiers.Any(SyntaxKind.ExternKeyword)
+            )
+            {
+                AnalyzeNode(context, constructor);
+            }
+        }
+    }
+
+    private static void AnalyzeNode(SyntaxNodeAnalysisContext context) => AnalyzeNode(context, context.Node);
+
+    /// <summary>
+    /// Analyzes the supplied supported node and reports at its location, which may differ from the callback's node.
+    /// The callback supplies options, cancellation and reporting; it does not extend the normalization scope.
+    /// </summary>
+    /// <remarks>
+    /// Rejects unsupported kinds and syntax trees containing parser diagnostics, then uses the shared analysis core.
+    /// Reports only when normalization would change this node or an independently supported descendant.
+    /// A supported ancestor absorbs descendant diagnostics; an existing containing ASCA0001 tree diagnostic also
+    /// suppresses reporting. Ancestor inspection selects diagnostic ownership only, not formatting context or edits.
+    /// </remarks>
+    /// <example>
+    /// For this class, the containing-type callback supplies context.Node = class C and node = its partial defining constructor.
+    /// Reports ASCA0001 on that constructor's span, from public through its semicolon, rather than on the class:
+    /// <code>
+    /// partial class C
+    /// {
+    ///     public partial C()
+    ///         ;
+    ///     public partial C() { }
+    /// }
+    /// </code>
+    /// With the standalone semicolon at declaration indentation, that definition requires no diagnostic.
+    /// A parameter-list node inside the constructor is absorbed by the supported constructor ancestor.
+    /// </example>
+    private static void AnalyzeNode(SyntaxNodeAnalysisContext context, SyntaxNode node)
     {
         CancellationToken cancellationToken = context.CancellationToken;
-        SyntaxNode node = context.Node;
 
         // The fixer rewrites the document root and excludes unfinished documents. Match that
         // safety perimeter even when this registered node has no recovery tokens of its own.
-        if (node.SyntaxTree.GetRoot(cancellationToken).ContainsDiagnostics)
+        if (!node.IsSupportedNode() || node.SyntaxTree.GetRoot(cancellationToken).ContainsDiagnostics)
         {
             return;
         }

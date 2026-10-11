@@ -58,7 +58,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_parameter_chopping_and_block_normalization_complete_in_one_application() =>
+    public Task Fix_parameter_chopping_block_and_argument_normalization_complete_in_one_application() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(34)
@@ -77,7 +77,9 @@ public class Tests
                         int second
                     )
                     {
-                        System.Console.WriteLine(first + second);
+                        System.Console.WriteLine(
+                            first + second
+                        );
                     }
                 }
                 """
@@ -161,7 +163,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_preserves_comments_directives_and_statement_interiors_with_custom_indentation() =>
+    public Task Fix_block_and_arguments_preserves_comments_directives_and_literal_with_custom_indentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithIndentSize(2)
@@ -196,8 +198,10 @@ public class Tests
                   /* body
                      keep exactly */
                   {
-                    System.Console.WriteLine(@"literal
-                  unchanged");
+                    System.Console.WriteLine(
+                      @"literal
+                  unchanged"
+                    );
 
 
                     return;
@@ -230,7 +234,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_uses_nested_declaration_baseline_without_shifting_statement_interior() =>
+    public Task Fix_uses_nested_declaration_baseline_for_block_and_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -270,8 +274,8 @@ public class Tests
                                         where T : class
                                 {
                                     System.Console.WriteLine(
-                        "unchanged"
-                    );
+                                        "unchanged"
+                                    );
                                 }
                             }
                         }

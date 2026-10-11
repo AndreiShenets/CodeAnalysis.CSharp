@@ -141,14 +141,14 @@ public class AttributesTests
             );
 
     [Test]
-    public Task Fix_constructor_block_composes_local_attributes_preserving_host_and_other_header_boundaries() =>
+    public Task Fix_constructor_block_composes_local_attributes_and_host_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
                 class C
                 {
-                    C() ↓{
+                    ↓C() {
                         [System.Obsolete] void
                             Local() { return; }
                     }↑
@@ -157,7 +157,8 @@ public class AttributesTests
                 """
                 class C
                 {
-                    C() {
+                    C()
+                    {
                         [System.Obsolete]
                         void
                             Local() {

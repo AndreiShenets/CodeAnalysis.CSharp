@@ -1,59 +1,159 @@
-# ArgumentListSyntax In Constructor Initializers
+# ArgumentListSyntax
 
 ## Syntax Kind And Owned Layout
 
-`SyntaxKind.ArgumentList` (`ArgumentListSyntax`) with a [constructor initializer](constructor-initializer.md) parent. This contract specifies initializer-hosted lists; placement and cooperation in other hosts require their own contracts.
+`SyntaxKind.ArgumentList` (`ArgumentListSyntax`): the same internal rules apply in every valid host under the [all-host default](../foundation.md#all-host-default).
+
+Hosts include invocation expressions (ordinary, member/conditional-access, delegate, function-pointer, and other invoked-expression forms), explicit and implicit object creation, `base`/`this` constructor initializers, and primary-constructor base types. Attribute argument lists and bracketed argument lists are different syntax kinds. An omitted object-creation argument list must not acquire one.
 
 | Boundary | Ownership |
 | --- | --- |
-| Keyword / `(` | Initializer-owned placement and eligible joining |
+| Preceding component / `(` | Parent-owned placement and any explicitly required joining |
 | After `(` / first argument | List-owned start placement, breaks, and trivia |
 | Each argument | List-owned start; complete argument interior delegated |
 | Argument / comma / following argument | List-owned separator placement and boundary trivia |
 | Last entry / `)` | List-owned closing placement and boundary trivia |
-| Following body or terminating punctuation | Constructor-owned |
+| Following code and exterior trivia after `)` | Parent-owned |
 
-Shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md). Inherit the parameter list's [triggers and empty-list rules](parameter-list.md#accepted-layouts-and-triggers), [internal boundaries](parameter-list.md#canonical-boundaries), and [comment table](parameter-list.md#comments-and-directives), substituting arguments for parameters. Parent-specific placement and cooperation follow this contract.
+Shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md). Inherit the parameter list's [triggers and empty-list rules](parameter-list.md#accepted-layouts-and-triggers), [internal boundaries](parameter-list.md#canonical-boundaries), and [comment table](parameter-list.md#comments-and-directives), substituting arguments for parameters and using the opener baseline below.
 
 Named-argument prefixes, `ref`/`in`/`out` syntax, declarations inside arguments, expression syntax, and descendant literal/comment contents are argument interiors. Moving an argument changes its start boundary, not its descendant indentation. Independently supported descendants retain their own formatting contracts.
 
 ## Accepted Layouts And Triggers
 
-Apply the inherited list triggers. A multiline preceding constructor signature alone does not expand a short initializer argument list.
+Apply the inherited list triggers. Multiline content outside the opening-through-closing-parenthesis span alone does not expand a short list.
 
-Measure complete source lines intersecting the opening-through-closing-parenthesis span, including prefixes, suffixes, and comments after parent joining and normalized indentation. Equality fits; tabs and UTF-16 width follow the foundation. Incorrect owned indentation, EOLs, structural gaps, and comment placement independently require correction.
+Measure complete current source lines intersecting that span, including prefixes, suffixes, and comments after available parent placement, required joining, and indentation normalization. Equality fits; tabs and UTF-16 width follow the foundation. Incorrect owned indentation, EOLs, structural gaps, and comment placement independently require correction.
 
 ## Canonical Boundaries
 
-The initializer establishes the opener's expected structural level. Never measure its horizontal column or incorrect authored indentation. An attached opener shares its keyword's structural start level; a protected detached opener uses the initializer continuation level. The constructor/initializer contract establishes whether that keyword is inline or separated before list normalization.
+The baseline **B** is the opener's expected structural indentation level. An attached opener inherits the start level of the preceding direct component: the invoked expression, object-creation type or `new` keyword, initializer keyword, primary-base type, or `with` keyword. Use that component's start, not a closing-token line inside its delegated interior, the opener's horizontal column, or authored whitespace.
 
-Apply the inherited internal boundaries using that baseline and preserving initializer-owned opener placement. Argument interiors remain delegated.
+A preserved detached opener uses its host's ordinary structural continuation level, one level beyond the host's start unless the owning contract specifies a shared section baseline. Apply the [shared continuation rules](../foundation.md#indentation-and-whitespace): successive breaks at the same structural level do not accumulate indentation. Constructor-initializer context follows the specific clause below.
+
+Apply the inherited internal boundaries at **B**: argument starts and standalone commas use **B + 1**; the closer uses **B**. Opener start corrections, attachment, and suffix placement remain parent-owned. The list introduces no opener joining or detachment. Recalculate list-relative offsets after parent movement or joining; independently initiated and parent-requested formatting resolve the same structural context. Argument interiors remain delegated to independently supported descendants.
 
 ## Comments And Directives
 
 Apply every row of the inherited [list comment table](parameter-list.md#comments-and-directives), including opener attachment and standalone-comma/closer baselines, plus the [shared directive rules](../foundation.md#comments-and-directives).
 
-## Constructor Cooperation And Width
+## Parent Cooperation And Width
 
-Parent-requested and independent formatting use the same internal rules and resolved baseline. Follow the [constructor's width order](constructor-declaration.md#triggers-and-right-to-left-width-processing). Recalculate the argument baseline after initializer movement or opener joining; settle resulting header/body requirements before earlier width steps.
+Parent-requested and independent formatting use the same internal rules and resolved baseline. Apply available parent-owned placement before list width checks. An unspecified or unimplemented parent does not disable list normalization or authorize new parent joins, movement, or width sequences.
 
 Independent list width includes shared prefixes and suffixes even if their text remains overlong after nonempty-list expansion. Once owned normalization is exhausted, remaining overlength must not produce repeated diagnostics. Preserve unavoidable argument-interior overlength without inventing additional descendant splits or shifting whole expressions.
 
+### Constructor-initializer context
+
+Follow the [initializer's flat component baselines](constructor-initializer.md#canonical-shape-and-context), including attached keyword and protected detached-opener placement, and the [constructor's width order](constructor-declaration.md#triggers-and-right-to-left-width-processing). Recalculate the argument baseline after initializer movement or opener joining; settle resulting header/body requirements before earlier width steps. A multiline preceding signature alone does not expand a short initializer argument list.
+
 ## Test Contract
 
-Apply the [global test contract](../test-contract.md). All conditional categories apply; additionally require one-application composition.
+Apply the [global test contract](../test-contract.md), including its boundary matrix. All conditional categories apply; additionally require one-application composition.
 
-- Empty/nonempty and single/multiple arguments; authored/width-required multiline shape; already-expanded and protected detached openers; short arguments after multiline constructor signatures.
-- Every boundary with inline placement, ordinary breaks, zero/one/multiple blank/whitespace-only lines, and correct/incorrect structural indentation. Standalone commas and their guarding comments retain separation.
-- Opener-attached comments, all inherited comment-table rows, adjacent comment sequences, multiline comment indentation and exact interiors, directive partitions/EOLs/disabled text, and active branches under relevant symbols.
-- Ordinary/named/ref/in/out arguments and representative nested expressions/literals as opaque interiors; argument-internal multiline triggers without a subtree indentation shift.
+- Representative compiling cases for every host above, including conditional invocation, delegate and function-pointer calls, explicit/implicit creation, both initializer keywords, and primary-base calls. Parents without their own formatter retain their boundaries while their lists normalize.
+- Empty/nonempty and single/multiple arguments; authored/width-required multiline shape; no count-only or outside-multiline trigger; omitted creation lists stay absent.
+- Attached and preserved detached openers; attached baselines follow the preceding component's start even when its closing token is on another line. Cover flat continuations, nested structural levels, and parent/list baseline changes without list-owned opener movement.
+- Every inherited internal boundary and comment-table row, including standalone commas and guarding comments, opener-attached comments, and directive partitions under relevant symbols. Apply shared trivia/configuration permutations at owned boundaries.
+- Ordinary/named/ref/in/out arguments, declarations, nested expressions, and literals. List-only cases preserve delegated interiors; composed cases include nested lists, blocks, and other independently supported descendants, without a subtree indentation shift.
 - Constructor/initializer/list baseline changes after joining and width steps, continued names, both colon placements, leading-arrow/body consequences, and independent-versus-parent consistency.
-- Width limits minus one/equal/plus one; normalized indentation, tabs/custom sizes, UTF-16, shared prefixes/suffixes and comments, empty-list non-expansion, unavoidable overlength and exhausted stable fixes.
-- LF/CRLF/CR, configured/inferred/invalid-setting behavior, malformed/generated-code boundaries, and preservation in other argument-list hosts while independently supported descendants retain their rules.
+- Full-line prefix/suffix and comment pressure under every host category, empty-list non-expansion, unavoidable overlength, and stable exhausted fixes; earlier contracted parent width steps can satisfy width before list expansion.
+- Exterior parent boundaries and distinct attribute/bracketed argument-list boundaries remain delegated; independently supported descendants still format through traversal.
 
 ## Examples
 
+### Nested invocation lists without parent-expression movement
+
+Composed argument-list result: the invocation and statement starts are already placed; each list owns only its internal boundaries.
+
+Before:
+
+```csharp
+class C
+{
+    void M()
+    {
+        System.Console.WriteLine(System.Math.Max(1,
+2));
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M()
+    {
+        System.Console.WriteLine(
+            System.Math.Max(
+                1,
+                2
+            )
+        );
+    }
+}
+```
+
+### Preserved detached opener
+
+List-only result: the opener already occupies the invocation's continuation level. The list does not join it to the invoked expression.
+
+Before:
+
+```csharp
+class C
+{
+    void M()
+    {
+        System.Console.WriteLine
+            (
+1);
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M()
+    {
+        System.Console.WriteLine
+            (
+                1
+            );
+    }
+}
+```
+
+### Primary-base arguments with parent placement retained
+
+List-only result: type-header and body placement remain as authored.
+
+Before:
+
+```csharp
+class B(int first, int second) { }
+class C(int value) : B(
+value, value) { }
+```
+
+After:
+
+```csharp
+class B(int first, int second) { }
+class C(int value) : B(
+    value,
+    value
+) { }
+```
+
 ### Initializer-owned placement and list-owned expansion
+
+Composed constructor, initializer, and argument-list result.
 
 Before:
 
