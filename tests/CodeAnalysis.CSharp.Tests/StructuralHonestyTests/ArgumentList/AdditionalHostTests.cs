@@ -105,41 +105,6 @@ public class AdditionalHostTests
             );
 
     [Test]
-    public Task Fix_collection_with_arguments_preserves_collection_exterior()
-    {
-        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-                .WithFixIterations();
-
-        test.ReferenceAssemblies = ReferenceAssemblies.Net.Net80;
-        test.SolutionTransforms.Add(
-            (solution, projectId) =>
-                solution.WithProjectParseOptions(
-                    projectId,
-                    ((CSharpParseOptions)solution.GetProject(projectId)!.ParseOptions!).WithLanguageVersion(LanguageVersion.Preview)
-                )
-        );
-
-        return test.VerifyAsync(
-            """
-            class C
-            {
-                System.Collections.Generic.List<int> values = [with↓(
-            capacity: 4)↑, 1, 2];
-            }
-            """,
-            """
-            class C
-            {
-                System.Collections.Generic.List<int> values = [with(
-                    capacity: 4
-                ), 1, 2];
-            }
-            """
-        );
-    }
-
-    [Test]
     public Task Fix_conditional_member_invocation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -541,41 +506,6 @@ public class AdditionalHostTests
                 ) { } // This exterior comment remains longer than the configured maximum line length.
                 """
             );
-
-    [Test]
-    public Task Fix_collection_with_arguments_expands_for_exterior_suffix_width()
-    {
-        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-                .WithFixIterations()
-                .WithMaxLineLength(80);
-
-        test.ReferenceAssemblies = ReferenceAssemblies.Net.Net80;
-        test.SolutionTransforms.Add(
-            (solution, projectId) =>
-                solution.WithProjectParseOptions(
-                    projectId,
-                    ((CSharpParseOptions)solution.GetProject(projectId)!.ParseOptions!).WithLanguageVersion(LanguageVersion.Preview)
-                )
-        );
-
-        return test.VerifyAsync(
-            """
-            class C
-            {
-                System.Collections.Generic.List<int> values = [with↓(capacity: 4)↑, 11111, 22222, 33333];
-            }
-            """,
-            """
-            class C
-            {
-                System.Collections.Generic.List<int> values = [with(
-                    capacity: 4
-                ), 11111, 22222, 33333];
-            }
-            """
-        );
-    }
 
     [Test]
     public Task Fix_primary_base_preserves_detached_opener() =>

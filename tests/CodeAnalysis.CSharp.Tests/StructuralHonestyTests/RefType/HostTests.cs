@@ -249,36 +249,31 @@ public class HostTests
             );
 
     [Test]
-    public Task Fix_ref_fields_in_both_forms()
-    {
-        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations();
-
-        test.ReferenceAssemblies = ReferenceAssemblies.Net.Net80;
-
-        return test.VerifyAsync(
-            """
-            ref struct C
-            {
-                public ↓ref
-            int↑ first;
-                public ↓ref
-            readonly
-            int↑ second;
-            }
-            """,
-            """
-            ref struct C
-            {
-                public ref
-                    int first;
-                public ref
-                    readonly
-                    int second;
-            }
-            """
-        );
-    }
+    public Task Fix_ref_fields_in_both_forms() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ref struct C
+                {
+                    public ↓ref
+                int↑ first;
+                    public ↓ref
+                readonly
+                int↑ second;
+                }
+                """,
+                """
+                ref struct C
+                {
+                    public ref
+                        int first;
+                    public ref
+                        readonly
+                        int second;
+                }
+                """
+            );
 
     [Test]
     public Task Fix_ref_locals_in_both_forms() =>

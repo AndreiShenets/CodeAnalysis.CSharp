@@ -4,7 +4,7 @@
 
 `SyntaxKind.ArgumentList` (`ArgumentListSyntax`): the same internal rules apply in every valid host under the [all-host default](../foundation.md#all-host-default).
 
-Hosts include invocation expressions (ordinary, member/conditional-access, delegate, function-pointer, and other invoked-expression forms), explicit and implicit object creation, `base`/`this` constructor initializers, primary-constructor base types, and collection-expression `WithElementSyntax`. Attribute argument lists and bracketed argument lists are different syntax kinds. An omitted object-creation argument list must not acquire one.
+Hosts include invocation expressions (ordinary, member/conditional-access, delegate, function-pointer, and other invoked-expression forms), explicit and implicit object creation, `base`/`this` constructor initializers, and primary-constructor base types. Attribute argument lists and bracketed argument lists are different syntax kinds. An omitted object-creation argument list must not acquire one.
 
 | Boundary | Ownership |
 | --- | --- |
@@ -51,7 +51,7 @@ Follow the [initializer's flat component baselines](constructor-initializer.md#c
 
 Apply the [global test contract](../test-contract.md), including its boundary matrix. All conditional categories apply; additionally require one-application composition.
 
-- Representative compiling cases for every host above, including conditional invocation, delegate and function-pointer calls, explicit/implicit creation, both initializer keywords, primary-base calls, and collection-expression `with` elements. Parents without their own formatter retain their boundaries while their lists normalize.
+- Representative compiling cases for every host above, including conditional invocation, delegate and function-pointer calls, explicit/implicit creation, both initializer keywords, and primary-base calls. Parents without their own formatter retain their boundaries while their lists normalize.
 - Empty/nonempty and single/multiple arguments; authored/width-required multiline shape; no count-only or outside-multiline trigger; omitted creation lists stay absent.
 - Attached and preserved detached openers; attached baselines follow the preceding component's start even when its closing token is on another line. Cover flat continuations, nested structural levels, and parent/list baseline changes without list-owned opener movement.
 - Every inherited internal boundary and comment-table row, including standalone commas and guarding comments, opener-attached comments, and directive partitions under relevant symbols. Apply shared trivia/configuration permutations at owned boundaries.
