@@ -1469,10 +1469,9 @@ public class Tests
             class C
             {
                 void M<
-            T,
-
-              U
-                        >()
+                    T,
+                    U
+                >()
                 { }
             }
             """
@@ -3132,7 +3131,7 @@ public class Tests
 
     // ToDo: fuck, that was an option?. Attribute for generic parameter rule
     [Test]
-    public Task Fix_preserves_type_parameter_attributes_and_interior_gaps() =>
+    public Task Fix_preserves_type_parameter_attributes_and_removes_list_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             [System.AttributeUsage(System.AttributeTargets.GenericParameter)]
@@ -3152,10 +3151,9 @@ public class Tests
             class C
             {
                 void M  <
-            [A] T,
-
-              U
-            >()
+                    [A] T,
+                    U
+                >()
                 { }
             }
             """
