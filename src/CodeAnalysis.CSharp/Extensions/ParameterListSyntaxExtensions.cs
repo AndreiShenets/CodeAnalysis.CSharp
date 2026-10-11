@@ -16,7 +16,7 @@ internal static class ParameterListSyntaxExtensions
         /// </summary>
         /// <remarks>
         /// Preserves opener placement, parameter interiors, inline spacing, and authored standalone commas.
-        /// Empty lists retain their compact or multiline shape; syntax containing diagnostics is returned unchanged.
+        /// Empty lists retain their compact or multiline shape.
         /// </remarks>
         /// <example>
         /// Four-space indentation, <c>indentCount = 1</c>, and <c>expandForWidth = true</c>:
@@ -44,11 +44,6 @@ internal static class ParameterListSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.ContainsDiagnostics)
-            {
-                return (node, false);
-            }
-
             bool expanded =
                 !node.OpenParenToken.Span.ConnectsOnTheSameLineWith(node.CloseParenToken.Span, node.SyntaxTree, cancellationToken)
                 || (expandForWidth && node.Parameters.Count > 0);

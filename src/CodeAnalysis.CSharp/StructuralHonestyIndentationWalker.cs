@@ -119,6 +119,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// whole-level offset to add. A default source denotes the root's zero baseline.
     /// Continuation relations pass through placement containers to the immediate parent;
     /// other constructs establish their continuation one level beyond their own current start.
+    /// Type-parameter entries and commas use one level beyond the list start even when inline;
+    /// the closing angle bracket returns to the list baseline without observing entry interiors.
     /// </summary>
     /// <example>
     /// In this level-2 statement, scoped, ref, readonly, and int all resolve to level 3:
@@ -128,6 +130,16 @@ internal sealed class StructuralHonestyIndentationWalker
     ///     ref
     ///     readonly
     ///     int alias = ref value; false;) { }
+    /// </code>
+    /// </example>
+    /// <example>
+    /// In this level-1 member, the attached list and angle brackets resolve to level 2;
+    /// T, U, and the comma resolve to level 3 regardless of their authored whitespace:
+    /// <code>
+    /// void
+    ///     M&lt;T,
+    ///         U
+    ///     &gt;() { }
     /// </code>
     /// </example>
     private (SyntaxNodeOrToken Source, uint Offset, bool Continuation) GetIndentationRelation(
@@ -184,6 +196,11 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.CloseParenToken, ParameterListSyntax) => (parent, 0, false),
 
             (SyntaxKind.CommaToken, ParameterListSyntax) => (parent, 1, false),
+
+            (SyntaxKind.GreaterThanToken, TypeParameterListSyntax) => (parent, 0, false),
+
+            (SyntaxKind.TypeParameter or SyntaxKind.CommaToken, TypeParameterListSyntax)
+                => (parent, 1, false),
 
             (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, BlockSyntax) => (parent, 0, false),
 
