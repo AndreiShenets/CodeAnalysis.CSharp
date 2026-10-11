@@ -21,6 +21,8 @@ Use the [glossary](../../../../GLOSSARY.md); type parameters are this list's blo
 
 The indentation baseline **B** is the expected structural level of `<`, expressed in whole indentation levels. An attached `<` inherits the start baseline of the preceding component, such as the declaration name or extension keyword. A detached `<` uses the declaration baseline plus one flat continuation level. Successive header breaks do not accumulate levels. Do not derive B from authored whitespace, the horizontal column of `<`, or a preceding child's closing-token line.
 
+For an explicit-interface method, an attached `<` inherits the identifier token's level under [the following-token contract](explicit-interface-specifier.md#host-owned-following-token), not the qualifying name's start level.
+
 Parent placement establishes the opener's expected level; correcting the opener's start belongs to the parent. Entries use **B + 1**, and `>` uses **B**. Recalculate these offsets after parent movement or attachment changes, using configured indentation. Parent-requested and independent list formatting must resolve the same structural context. Moving an entry changes only its start boundary; never shift its descendant lines as a unit.
 
 ## Accepted Layouts And Triggers
