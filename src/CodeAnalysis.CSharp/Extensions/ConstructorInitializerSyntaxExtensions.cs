@@ -27,47 +27,13 @@ internal static class ConstructorInitializerSyntaxExtensions
             uint continuationIndentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
-        )
-        {
-            (SyntaxTriviaList colonTrailing, bool colonChanged, SyntaxTriviaList keywordLeading, bool keywordLeadingChanged) =
-                node.ColonToken.ReformatBoundaryTrivia(
-                    node.ThisOrBaseKeyword,
-                    BoundaryLayout.Structural(continuationIndentCount, false),
-                    options,
-                    newLine,
-                    cancellationToken
-                );
-
-            (SyntaxTriviaList keywordTrailing, bool keywordTrailingChanged, SyntaxTriviaList openerLeading, bool openerChanged) =
-                node.ThisOrBaseKeyword.ReformatBoundaryTrivia(
-                    node.ArgumentList,
-                    BoundaryLayout.Structural(continuationIndentCount, false),
-                    options,
-                    newLine,
-                    cancellationToken
-                );
-
-            if (colonChanged)
-            {
-                node = node.WithColonToken(node.ColonToken.WithTrailingTrivia(colonTrailing));
-            }
-
-            if (keywordLeadingChanged)
-            {
-                node = node.WithThisOrBaseKeyword(node.ThisOrBaseKeyword.WithLeadingTrivia(keywordLeading));
-            }
-
-            if (keywordTrailingChanged)
-            {
-                node = node.WithThisOrBaseKeyword(node.ThisOrBaseKeyword.WithTrailingTrivia(keywordTrailing));
-            }
-
-            if (openerChanged)
-            {
-                node = node.WithArgumentList(node.ArgumentList.WithLeadingTrivia(openerLeading));
-            }
-
-            return (node, colonChanged || keywordLeadingChanged || keywordTrailingChanged || openerChanged);
-        }
+        ) =>
+            node.ReformatBoundaries(
+                [node.ColonToken, node.ThisOrBaseKeyword, node.ArgumentList],
+                BoundaryLayout.Structural(continuationIndentCount, false),
+                options,
+                newLine,
+                cancellationToken
+            );
     }
 }
