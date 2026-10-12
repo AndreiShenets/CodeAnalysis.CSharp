@@ -114,7 +114,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         where T : class
     ///     { }
     /// ]]></code></example>
-    public override SyntaxNode? VisitExtensionBlockDeclaration(ExtensionBlockDeclarationSyntax node)
+    public override SyntaxNode VisitExtensionBlockDeclaration(ExtensionBlockDeclarationSyntax node)
     {
         ExtensionBlockDeclarationSyntax normalized = ReformatExtensionStructure(node);
         ExtensionBlockDeclarationSyntax visited = VisitExtensionChildren(normalized);
@@ -184,7 +184,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 node.ConstraintClauses,
                 (clause, _) =>
                 {
-                    (TypeParameterConstraintClauseSyntax result, bool changed) = clause.JoinFirstConstraint(_cancellationToken);
+                    (TypeParameterConstraintClauseSyntax result, bool changed) =
+                        clause.JoinFirstConstraint(_cancellationToken);
                     joinsChanged |= changed;
                     return result;
                 }
@@ -205,7 +206,10 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>Applies extension-owned section placement and transfers the declaration's cached structural baseline.</summary>
-    private ExtensionBlockDeclarationSyntax ReformatExtensionSection(ExtensionBlockDeclarationSyntax node, bool expandForWidth) =>
+    private ExtensionBlockDeclarationSyntax ReformatExtensionSection(
+        ExtensionBlockDeclarationSyntax node,
+        bool expandForWidth
+    ) =>
         ApplyExtensionResult(
             node,
             node.ReformatConstraintSection(
@@ -234,10 +238,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private ExtensionBlockDeclarationSyntax ReformatExtensionWidth(ExtensionBlockDeclarationSyntax node)
     {
         if (node.ConstraintClauses.Count > 0
-            && node.ConstraintClauses[0].WhereKeyword.GetPreviousToken().Span.ConnectsOnTheSameLineWith(
-                node.ConstraintClauses[0].WhereKeyword.Span, node.SyntaxTree, _cancellationToken)
+            && node.ConstraintClauses[0]
+                .WhereKeyword.GetPreviousToken()
+                .Span.ConnectsOnTheSameLineWith(
+                    node.ConstraintClauses[0].WhereKeyword.Span,
+                    node.SyntaxTree,
+                    _cancellationToken
+                )
             && node.IsMaxLineLengthExceeded(
-                _formattingOptions, node.ConstraintClauses[0].WhereKeyword, _cancellationToken)
+                _formattingOptions,
+                node.ConstraintClauses[0].WhereKeyword,
+                _cancellationToken
+            )
         )
         {
             node = ReformatExtensionStructure(node, expandSectionForWidth: true);
@@ -263,8 +275,12 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         }
 
         if (node.TypeParameterList is { } typeParameters
-            && typeParameters.LessThanToken.Span.ConnectsOnTheSameLineWith(
-                typeParameters.GreaterThanToken.Span, node.SyntaxTree, _cancellationToken)
+            && typeParameters.LessThanToken.Span
+                .ConnectsOnTheSameLineWith(
+                    typeParameters.GreaterThanToken.Span,
+                    node.SyntaxTree,
+                    _cancellationToken
+                )
             && node.IsMaxLineLengthExceeded(_formattingOptions, typeParameters.LessThanToken, _cancellationToken)
         )
         {
@@ -309,7 +325,10 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             if (expandForWidth
                 && (clause.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
                     || !node.IsMaxLineLengthExceeded(
-                        _formattingOptions, clause.WhereKeyword, _cancellationToken)
+                        _formattingOptions,
+                        clause.WhereKeyword,
+                        _cancellationToken
+                    )
                 )
             )
             {
