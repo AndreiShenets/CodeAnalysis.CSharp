@@ -733,17 +733,17 @@ public sealed class TriviaTests
                 class C
                 {
                     /// <summary>Keep documentation.</summary>
-                    [System.Obsolete("old")]
+                    ↓[System.Obsolete("old")]
                 public delegate
 
                 /* parent
-                 irregular */ ↓ref
+                 irregular */ ref
 
                 readonly
-                int↑ /* after type
+                int /* after type
                   unshifted */
 
-                M(); // exterior
+                M();↑ // exterior
 
 
                     public delegate ref int N();

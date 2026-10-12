@@ -8,7 +8,7 @@ The method handles its own tokens/trivia and places direct children exposed by i
 
 | Component | Relationship | Method-owned placement / delegated interior |
 | --- | --- | --- |
-| Attribute lists | Direct child nodes | Separate the final attribute list from a multiline declaration's header under the attribute-placement rule below; list interiors remain delegated |
+| Attribute lists | Direct child nodes | Host-owned inter-list and final-list / header boundaries follow [attribute placement](#attribute-placement); the containing parent owns the first `[` start, and list interiors belong to [attribute list](attribute-list.md) |
 | Modifiers | Direct tokens | Authored continuation placement; inline spacing preserved |
 | Return type | Direct child node | Start placement; internal type syntax delegated, including `ref` / `readonly` boundaries governed by [ref type](ref-type.md) |
 | Explicit-interface specifier | Direct child node | Start placement; name / terminal-dot boundary belongs to [explicit-interface specifier](explicit-interface-specifier.md); qualifying-name interior remains delegated |
@@ -42,11 +42,11 @@ The declaration's structural context supplies the first header token's indentati
 
 ### Attribute placement
 
-When the declaration spans multiple physical lines from its first header token through its terminating `}` or `;`, place the first header token on a line below the final declaration attribute list. The header starts at the declaration's structural indentation baseline, aligned with its attributes, without adding a continuation level. This rule also applies to [local functions](local-function-statement.md).
+Apply [all-host exterior attribute placement](attribute-list.md#host-owned-exterior-placement), including its sequence-wide multiline and width triggers. The method additionally requires a break before the first header token when the declaration spans multiple physical lines from that token through its terminating `}` or `;`. This final-boundary requirement splits the entire attribute-list sequence under that contract. This additional trigger also applies to [constructors](constructor-declaration.md#attribute-placement) and [local functions](local-function-statement.md#attribute-placement).
 
-Attribute contents and trivia before the first header token do not themselves make the declaration multiline. Preserve attribute order, list interiors, and placement between attribute lists; this rule owns only the final attribute-list / header boundary. Preserve comments and directives under the shared trivia rules. A declaration that remains single-line does not require attribute separation under this rule; never join an authored separation.
+Attribute contents and trivia before the first header token do not themselves make the header, declaration, or body multiline; they still participate in the attribute sequence's own triggers. Attribute order and exterior blank-line grouping remain preserved. The method preserves list interiors; [attribute-list normalization](attribute-list.md#canonical-boundaries) owns their changes. A short entirely inline sequence and single-line declaration remain accepted; never join authored attribute separation.
 
-Re-evaluate this requirement when owned or delegated formatting makes the declaration multiline. Apply required separation and resolve the header baseline before the next width decision. Moving the header start does not shift child interiors.
+Follow [attribute parent cooperation](attribute-list.md#parent-cooperation-and-width-processing), re-evaluating separation when owned or delegated formatting changes shape. Resolve the header and list baselines before the next width decision. Moving owned starts does not shift child interiors.
 
 ### Header
 
@@ -54,7 +54,7 @@ Before header classification, multiline triggers, or width calculations, join a 
 
 At other direct header boundaries, preserve authored breaks and normalize indentation, including a break between an explicit-interface specifier and the method name. Apply [the specifier's host-owned following-token contract](explicit-interface-specifier.md#host-owned-following-token) to that identifier boundary. When width introduces a break before an initially same-line specifier/name component, move them together rather than introducing a break after the terminal dot. Already-separated specifier/name components retain their separation. Specifier-owned internal normalization follows its own contract; qualifying-name interiors remain delegated.
 
-Remove blank and whitespace-only lines at header boundaries, including around boundary comments. Do not remove blank lines inside a delegated child, attributes, documentation, or exterior declaration trivia.
+Remove blank and whitespace-only lines at header boundaries, including around boundary comments. The method does not remove blank lines inside delegated children, including attributes, or inside documentation or exterior declaration trivia; child-owned gaps follow their own contracts.
 
 Preserve horizontal whitespace at all boundaries remaining on the same line: modifiers, return type, specifier/name, attached lists, constraint clauses, body, comments, and semicolon. Inline spacing alone never triggers a method-owned diagnostic. A line the formatter breaks has no trailing whitespace; the introduced boundary uses the required EOL and indentation. Method-owned joining applies only at the opted-in parameter-opener boundary; delegated leading-arrow and constraint-colon joins follow their owning contracts.
 
@@ -64,7 +64,7 @@ Apply the shared [all-host constraint-section contract](../constraint-sections.m
 
 ### Block-body start
 
-A block starts below the header when the header is multiline, the block is multiline, it contains statements, relevant width is exceeded, or an included multiline comment triggers placement. The method may inspect these conditions and move the direct block child; it must not expand or reindent its interior.
+A block starts below the header when the header is multiline, the block is multiline, it contains statements, relevant width is exceeded after required exterior attribute splitting and remeasurement, or an included multiline comment triggers placement. Evaluate the width-only condition under [attribute parent cooperation](attribute-list.md#parent-cooperation-and-width-processing); the structural and multiline conditions remain independent of width. The method may inspect these conditions and move the direct block child; it must not expand or reindent its interior.
 
 Compact empty `{ }` and `{}` bodies remain compact, whether inline or already on their own line. Moving one below the header does not expand it. A block already containing separate brace lines is not collapsed. A multiline trailing comment after a compact body does not itself require moving the body; its text still contributes to relevant full-line width.
 
@@ -88,9 +88,9 @@ Standalone boundary comments attached to the semicolon use that same declaration
 
 ## Triggers And Right-To-Left Width Processing
 
-Triggers include required opener joining, multiline header/body shape, constraint-section expansion conditions, non-empty block-body attachment, relevant overlength, included multiline comments, and incorrect owned indentation, blank-line placement, EOLs, or comment placement. Evaluate shape and width after required joins; joining can remove a multiline header trigger and avoid unnecessary constraint expansion or body relocation. Inline spacing is preserved, not a trigger. Same-line `//` and single-line `/* */` are not triggers by their comment kind; their text can still contribute to full-line width.
+Triggers include required opener joining, attribute-sequence placement, multiline header/body shape, constraint-section expansion conditions, non-empty block-body attachment, relevant overlength, included multiline comments, and incorrect owned indentation, blank-line placement, EOLs, or comment placement. Evaluate shape and width after required joins; joining can remove a multiline header trigger and avoid unnecessary constraint expansion or body relocation. Inline spacing is preserved, not a trigger. Same-line `//` and single-line `/* */` are not triggers by their comment kind; their text can still contribute to full-line width.
 
-Apply required joining, owned indentation, and required structural placement, preserving inline spacing. After required child moves, reapply joins and recalculate affected child baselines and body placement before further decisions. The [common right-to-left width rule](../foundation.md#right-to-left-width-processing) applies to methods in this sequence, rechecking the affected full source lines after each step:
+Apply required joining, owned indentation, and required structural placement, preserving inline spacing. Normalize authored multiline children and reconcile parent shape and baselines before width-only attribute-interior expansion under [attribute parent cooperation](attribute-list.md#parent-cooperation-and-width-processing). Apply exterior attribute splitting before the ordinary header/body width sequence below and remeasure: sufficient attribute separation leaves a short accepted body inline. After required child moves, reapply joins and recalculate affected child baselines and body placement before further decisions. The [common right-to-left width rule](../foundation.md#right-to-left-width-processing) applies to the remaining method header/body in this sequence, rechecking the affected full source lines after each step:
 
 1. Move the body below the header (using method/arrow cooperation for expression bodies). Body internals normalize only through their own supported kind. A compact empty body remains compact.
 2. Apply the [whole-section width step](../constraint-sections.md#processing-and-width). For an expression body, require a leading arrow below the expanded section. Recheck width after section and required body placement.
@@ -118,7 +118,7 @@ For multiline detection, observe the method from the first header token through 
 
 | Region / boundary | Rule |
 | --- | --- |
-| Attributes, documentation, standalone comments before the first header token | Excluded from multiline-comment/body triggers; apply attribute/header separation, preserving attribute interiors, documentation, and exterior gaps |
+| Attributes, documentation, standalone comments before the first header token | Excluded from declaration/header/body multiline triggers; apply attribute-sequence placement, delegating attribute interiors to their owner and preserving documentation and exterior grouping |
 | Leading comment before the first header token | Apply the [shared leading-comment placement rule](../attachment-and-delimiters.md#comment-ownership) at the header start; this boundary correction does not independently relocate the body |
 | Exterior gaps before/after the declaration and before the next member | Preserve; containing construct owns them |
 | Inside header child syntax | Observe physical multiline shape; do not rewrite interiors |
@@ -158,7 +158,8 @@ Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to eve
 - Explicit-interface specifier/name separation preserved across authored breaks, blank lines, and whitespace-only lines, using [the following-token baseline](explicit-interface-specifier.md#host-owned-following-token). Cover inline and continued specifiers, inline/standalone terminal dots, dot/identifier alignment without accumulated levels, and multiline delegated names that do not reset the baseline. Initially same-line specifier/identifier continuation moves as a unit for width; separated dot/identifier offsets and attached-list baselines recalculate after whole-specifier movement. Preserve comment/directive barriers and stable unavoidable overlength without terminal-dot width splitting.
 - Composed method/list/type formatting reacts to multiline parameter lists and return types. Method operations preserve child interiors; independently supported child boundaries follow their owning contracts. Comments/literals do not authorize a bulk shift of child interiors.
 - [Ref-type normalization](ref-type.md): correct internal continuation indentation before and after whole-return-type movement and one-fix reconciliation of method placement after ref-type comment corrections.
-- Attribute/header separation for authored and formatting-introduced multiline declarations, including header-only and body-only breaks, block and expression bodies, and declarations with modifiers. Cover aligned header starts, preserved attribute-list interiors/order/grouping, already-separated attributes, and single-line declarations requiring no separation.
+- Inherit [attribute-list coverage](attribute-list.md#test-contract). Cover full-sequence separation for authored and formatting-introduced multiline declarations, including header-only and body-only breaks, block and expression bodies, and declarations with modifiers. Cover aligned list/header starts, method-owned preservation versus delegated normalization of attribute interiors, preserved order/exterior grouping, already-separated attributes, and short entirely inline sequences with single-line declarations.
+- Exterior attribute width splitting precedes body/header width steps: remeasurement can retain a compact empty or short expression body inline. Normalize authored multiline children and reconcile baselines before width-only attribute-interior expansion; cover multiline attribute contents triggering sequence separation without independently making the declaration/header/body multiline.
 - Attribute and XML-doc interiors, multiline comments inside attributes, leading/trailing exterior trivia, adjacent members, and trailing terminator comments excluded from multiline triggers but included in relevant full-line width. Leading block comments sharing their final line with the first header token require a header-start break, for both block and expression bodies.
 - Compact empty, multiline empty, comment-only, and non-empty body attachment, separately from block-internal requirements.
 - Inline semicolon spacing preserved; standalone semicolons retain a code-line boundary and align with the first header token, with and without modifiers, comments/directives, wrapped headers, and leading arrows with separated expressions. Cover configured tabs and custom-space indentation, including standalone boundary-comment alignment.
@@ -626,7 +627,7 @@ class C
 }
 ```
 
-After (unchanged, no diagnostic):
+After (method-owned boundaries only, unchanged; attribute-list normalization remains delegated):
 
 ```csharp
 class C

@@ -336,8 +336,8 @@ public sealed class ConfigurationTests
                 """
                 class C
                 {
-                    public delegate ↓ref
-                    readonly int↑ M();
+                    ↓public delegate ref
+                    readonly int M();↑
                 }
                 """,
                 """
