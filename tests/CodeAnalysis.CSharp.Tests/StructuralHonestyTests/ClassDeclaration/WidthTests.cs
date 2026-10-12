@@ -7,6 +7,23 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.ClassDe
 public class WidthTests
 {
     [Test]
+    public Task Fix_delegate_section_retains_exterior_width_after_class_rewrite() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(60)
+            .VerifyAsync(
+                """
+                ↓class Outer<T>
+                where T : class { delegate void D<U>() where U : class; }↑ class Following { }
+                """,
+                """
+                class Outer<T>
+                    where T : class { delegate void D<U>()
+                    where U : class; } class Following { }
+                """
+            );
+
+    [Test]
     public Task Fix_independent_argument_list_retains_exterior_width_after_class_rewrite() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -46,7 +63,7 @@ public class WidthTests
             );
 
     [Test]
-    public Task Fix_independent_type_parameter_list_retains_exterior_width_after_class_rewrite() =>
+    public Task Fix_delegate_type_parameter_list_retains_exterior_width_after_class_rewrite() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(60)
@@ -64,7 +81,7 @@ public class WidthTests
             );
 
     [Test]
-    public Task Fix_independent_parameter_list_retains_exterior_width_after_class_rewrite() =>
+    public Task Fix_delegate_parameter_list_retains_exterior_width_after_class_rewrite() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(60)

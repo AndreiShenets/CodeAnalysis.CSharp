@@ -110,11 +110,11 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate void D<T>()
-                    ↓where T : class,
-                new()↑
+                ↓delegate void D<T>()
+                    where T : class,
+                new()
 
-                  ;
+                  ;↑
                 """,
                 """
                 delegate void D<T>()

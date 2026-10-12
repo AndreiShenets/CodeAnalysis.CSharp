@@ -102,8 +102,8 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate void D↓<in T,
-                out U>↑();
+                ↓delegate void D<in T,
+                out U>();↑
                 """,
                 """
                 delegate void D<
@@ -265,12 +265,12 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                public
+                ↓public
                     delegate
                     void
                     D
-                    ↓<T,
-                U>↑();
+                    <T,
+                U>();↑
                 """,
                 """
                 public

@@ -7,6 +7,28 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests;
 public sealed class SharedTriviaRegressionTests
 {
     [Test]
+    public Task Fix_inline_method_body_in_nested_class_preserves_declaration_start() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class Outer
+                {
+                    class Inner { void M() { return; } }
+                }↑
+                """,
+                """
+                class Outer
+                {
+                    class Inner { void M()
+                    {
+                        return;
+                    } }
+                }
+                """
+            );
+
+    [Test]
     public Task Fix_preserves_directives_at_header_component_boundary_with_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()

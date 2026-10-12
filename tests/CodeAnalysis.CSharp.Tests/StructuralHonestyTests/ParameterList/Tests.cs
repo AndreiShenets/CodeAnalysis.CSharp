@@ -225,10 +225,10 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate void D
-                    <T>↓(
+                ↓delegate void D
+                    <T>(
                 int value
-                )↑;
+                );↑
                 record R
                     <T>↓(
                 int Value
@@ -551,10 +551,10 @@ public class Tests
             .WithIndentSize(2)
             .VerifyAsync(
                 """
-                delegate void D
-                   ↓(
+                ↓delegate void D
+                   (
                 int value
-                )↑;
+                );↑
                 """,
                 """
                 delegate void D
@@ -619,7 +619,7 @@ public class Tests
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
-                delegate void D↓(
+                ↓delegate void D(
 
                 #if FIRST
                 #pragma warning disable CS0618
@@ -627,7 +627,7 @@ public class Tests
                 #pragma warning disable CS0612
                 #endif
 
-                    )↑;
+                    );↑
                 """,
                 """
                 delegate void D(
@@ -647,7 +647,7 @@ public class Tests
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """
-                delegate void D↓(
+                ↓delegate void D(
 
                 #if FIRST
                 #pragma warning disable CS0618
@@ -655,7 +655,7 @@ public class Tests
                 #pragma warning disable CS0612
                 #endif
 
-                    )↑;
+                    );↑
                 """,
                 """
                 delegate void D(
@@ -723,7 +723,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "delegate void D↓(\n\n  #nullable enable  \r\n\n int first,\n \t#pragma warning disable CS0618  \r\n\n int second\n )↑;",
+                "↓delegate void D(\n\n  #nullable enable  \r\n\n int first,\n \t#pragma warning disable CS0618  \r\n\n int second\n );↑",
                 "delegate void D(\n  #nullable enable  \r\n    int first,\n \t#pragma warning disable CS0618  \r\n    int second\n);"
             );
 
@@ -733,10 +733,10 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate void D↓(
+                ↓delegate void D(
                     int first
                 /* separator */ , int second
-                )↑;
+                );↑
                 """,
                 """
                 delegate void D(
@@ -754,12 +754,12 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate void D↓(
+                ↓delegate void D(
                 /* first */ /* next
                   text	with tab
 
                  end */ int value
-                )↑;
+                );↑
                 """,
                 """
                 delegate void D(
@@ -778,12 +778,12 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate void D↓(
+                ↓delegate void D(
                             /* first
                   text
                     end */
                     int value
-                )↑;
+                );↑
                 """,
                 """
                 delegate void D(
@@ -801,7 +801,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "delegate void D↓(\n/* first\r\n  text\r end */ int value\n)↑;",
+                "↓delegate void D(\n/* first\r\n  text\r end */ int value\n);↑",
                 "delegate void D(\n    /* first\r\n      text\r     end */\n    int value\n);"
             );
 
@@ -824,7 +824,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "delegate void D↓(\r\n\n  \t\rint first\n\n\r\n,\r\n\n  \t\rint second,\n\n\r\nint third\n\n  \t\r)↑;",
+                "↓delegate void D(\r\n\n  \t\rint first\n\n\r\n,\r\n\n  \t\rint second,\n\n\r\nint third\n\n  \t\r);↑",
                 """
                 delegate void D(
                     int first
@@ -842,7 +842,7 @@ public class Tests
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
-                delegate void D↓(
+                ↓delegate void D(
 
                 #if FIRST
 
@@ -853,7 +853,7 @@ public class Tests
 
                 #endif
 
-                    )↑;
+                    );↑
                 """,
                 """
                 delegate void D(
@@ -874,7 +874,7 @@ public class Tests
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """
-                delegate void D↓(
+                ↓delegate void D(
 
                 #if FIRST
 
@@ -885,7 +885,7 @@ public class Tests
 
                 #endif
 
-                    )↑;
+                    );↑
                 """,
                 """
                 delegate void D(
@@ -973,7 +973,7 @@ public class Tests
             .WithMaxLineLength(22)
             .VerifyAsync(
                 """
-                delegate void D↓(int x)↑;
+                ↓delegate void D(int x);↑
                 """,
                 """
                 delegate void D(
@@ -990,7 +990,7 @@ public class Tests
             .WithIndentSize(8)
             .VerifyAsync(
                 """
-                delegate void D↓(int	value)↑;
+                ↓delegate void D(int	value);↑
                 """,
                 """
                 delegate void D(
@@ -1006,7 +1006,7 @@ public class Tests
             .WithMaxLineLength(38)
             .VerifyAsync(
                 """
-                delegate void D↓(string value = "😀😀")↑;
+                ↓delegate void D(string value = "😀😀");↑
                 """,
                 """
                 delegate void D(
@@ -1046,7 +1046,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "delegate void D↓(\r\n string value = @\"first\r\n last\"\r\n )↑;",
+                "↓delegate void D(\r\n string value = @\"first\r\n last\"\r\n );↑",
                 "delegate void D(\n    string value = @\"first\r\n last\"\n);"
             );
 
@@ -1057,9 +1057,9 @@ public class Tests
             .WithEndOfLine("crlf")
             .VerifyAsync(
                 """
-                delegate void D↓(
+                ↓delegate void D(
                  int first, int second
-                 )↑;
+                 );↑
                 """,
                 "delegate void D(\r\n    int first,\r\n    int second\r\n);"
             );
@@ -1071,9 +1071,9 @@ public class Tests
             .WithEndOfLine("cr")
             .VerifyAsync(
                 """
-                delegate void D↓(
+                ↓delegate void D(
                  int first, int second
-                 )↑;
+                 );↑
                 """,
                 "delegate void D(\r    int first,\r    int second\r);"
             );
@@ -1083,7 +1083,7 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "delegate void D↓(\r\n int first, int second)↑;",
+                "↓delegate void D(\r\n int first, int second);↑",
                 "delegate void D(\r\n    int first,\r\n    int second\r\n);"
             );
 
@@ -1094,7 +1094,7 @@ public class Tests
             .WithIndentStyle("invalid")
             .WithEndOfLine("invalid")
             .VerifyAsync(
-                "delegate void D↓(\r int first, int second)↑;",
+                "↓delegate void D(\r int first, int second);↑",
                 "delegate void D(\r    int first,\r    int second\r);"
             );
 
@@ -1114,8 +1114,8 @@ public class Tests
     public Task Fix_type_parameter_and_argument_lists_preserves_delegated_other_list_kinds() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            delegate void D↓<T,
-            U>↑(int value);
+            ↓delegate void D<T,
+            U>(int value);↑
             ↓class C
             {
                 int this[int first,
@@ -1322,11 +1322,11 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate void D
-                    ↓(
+                ↓delegate void D
+                    (
                 int first,
                 int second
-                )↑;
+                );↑
                 """,
                 """
                 delegate void D
@@ -1343,7 +1343,7 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate void D↓(/* opener */ int first // first
+                ↓delegate void D(/* opener */ int first // first
 
                 , int second,
 
@@ -1352,7 +1352,7 @@ public class Tests
                  unchanged */
 
                     // closer
-                    )↑;
+                    );↑
                 """,
                 """
                 delegate void D(/* opener */
@@ -1373,11 +1373,11 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate void D↓(
+                ↓delegate void D(
 
                     /* reserved */
 
-                    )↑;
+                    );↑
                 delegate void E(  /* inline */  );
                 delegate void F(  );
                 """,
@@ -1408,9 +1408,9 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate void D↓(string value = @"first
+                ↓delegate void D(string value = @"first
 
-                  interior", int second = 1)↑;
+                  interior", int second = 1);↑
                 """,
                 """
                 delegate void D(
@@ -1429,7 +1429,7 @@ public class Tests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                delegate void D↓(int first, int second)↑; // This explanation remains longer than the configured maximum.
+                ↓delegate void D(int first, int second);↑ // This explanation remains longer than the configured maximum.
                 """,
                 """
                 delegate void D(
@@ -1445,11 +1445,11 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate void D↓(
+                ↓delegate void D(
 
                 int first, int second
 
-                    )↑;
+                    );↑
                 """,
                 """
                 delegate void D(

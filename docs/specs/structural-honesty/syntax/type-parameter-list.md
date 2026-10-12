@@ -41,7 +41,7 @@ Apply the expanded shape when required by the triggers above:
 - Start every entry on its own line at B + 1. Place `>` at the start of its own code line at B; following exterior code remains parent-owned.
 - Preserve whether a comma shares a line with its preceding entry or starts on a later line. A standalone comma uses B + 1, including at whitespace-only boundaries. The following entry starts on a separate line.
 - Remove structural blank and whitespace-only lines after `<`, between entries, and before `>`, including around boundary comments and directives. Preserve the final separation between previously separated code parts.
-- Preserve delegated entry interiors exactly, including their line breaks, irregular indentation, attributes, comments, and internal blank lines. Comment contents and disabled text are not structural gaps.
+- The type-parameter-list operation preserves delegated entry interiors exactly, including their line breaks, irregular indentation, attributes, comments, and internal blank lines. Independently owned [attribute placement and normalization](attribute-list.md) still apply within entries. Comment contents and disabled text are not structural gaps.
 - Apply [shared inline-whitespace preservation](../foundation.md#indentation-and-whitespace) at all boundaries remaining inline. Replace horizontal whitespace with the required EOL and indentation when introducing a break.
 
 ## Comments And Directives
@@ -59,6 +59,8 @@ Apply the shared [comment-ownership rules](../attachment-and-delimiters.md#comme
 Apply shared [directive preservation](../foundation.md#comments-and-directives) and [configuration](../foundation.md#configuration): preserve directives exactly, including terminating EOLs, and preserve disabled text. Normalize owned existing and introduced EOLs without changing delegated contents. Directives add no indentation level; adjacent structural gaps remain removable.
 
 ## Parent Cooperation And Width Processing
+
+When [attribute exterior placement or interior normalization](attribute-list.md#parent-cooperation-and-width-processing) makes an entry multiline, apply this list's existing multiline expansion and reconcile entry baselines before width-only attribute-interior expansion. The list owns the entry start, including its first `[`, but not inter-attribute or final-list / following-entry-code boundaries. Those remain attribute-host-owned; attribute interiors remain attribute-list-owned. No descendant lines move as a unit.
 
 1. Apply required parent placement and normalize an authored multiline list before width-driven decisions. Its canonical shape is required independently of width.
 2. Reconcile parent-required constraints, body and attribute placement, joins, and child baselines after list expansion. Each change remains with its owner. Complete this reconciliation before the next width decision.
@@ -80,7 +82,7 @@ Apply the [global test contract](../test-contract.md), including its boundary ma
 - One and multiple entries; short inline, authored multiline, and partially chopped lists; delimiter-span triggers originating inside entry attributes and comments. No count-only or outside-multiline trigger.
 - Attached, detached, and moved opener contexts, including names on flat header continuations; expected structural baselines rather than authored whitespace or delimiter columns. Preserve opener starts and delegated interiors without subtree shifts.
 - All owned gaps, standalone commas, and comment-table positions, including opener trailing comments, comments guarding commas, closing comments, and mixed comment/directive sequences. Preserve comma separation while placing the next entry on its own line.
-- Exact entry-interior preservation, including variance, attributes, identifiers, comments, and irregular but compiling multiline formatting. Distinguish list-kind-only results from composed results; start kind-only cases in their required parent-established layout.
+- Exact entry-interior preservation by the type-parameter-list operation, including variance, attributes, identifiers, comments, and irregular but compiling multiline formatting. Distinguish list-kind-only results from composed results; start kind-only cases in their required parent-established layout. Compose attribute exterior and interior formatting with resulting list expansion and changed entry baselines, without transferring attribute-boundary ownership or shifting descendants.
 - Width stopping at each earlier eligible parent step and at final type-parameter expansion; parameter chopping and name/return-type movement precede generic splitting. Cover a body move that leaves the list inline despite an unrelated overlong body/comment line, full-line prefix/suffix pressure that remains, and exhausted fallbacks without ineffective diagnostics.
 - Canonical expansion before width; reconciliation of constraints, body, attributes, joins, and changed baselines before further width decisions. Independent and parent-requested results agree and are stable in one fix.
 - Shared width/configuration permutations, active branches under relevant preprocessor-symbol variants, exact directives and disabled text, and preservation of parent-owned exterior boundaries.
