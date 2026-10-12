@@ -29,12 +29,12 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     C(int x) { }
-                    ↓public C(
-                int x, int y) : this(x) { }↑
-                }
+                    public C(
+                int x, int y) : this(x) { }
+                }↑
                 """,
                 """
                 class C
@@ -56,9 +56,9 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public
+                    public
                 C()
 
                 // initializer
@@ -67,8 +67,8 @@ public class Tests
                  interior */
 
                 /* keyword
-                  detail */ base() { }↑
-                }
+                  detail */ base() { }
+                }↑
                 """,
                 """
                 class C
@@ -92,11 +92,11 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                    ↓C(string text) : base /* keyword
-                  exact */ (text) { }↑
-                }
+                    C(string text) : base /* keyword
+                  exact */ (text) { }
+                }↑
                 """,
                 """
                 class C : System.Exception
@@ -118,11 +118,11 @@ public class Tests
             .WithIndentSize(3)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public
-                C() : base() { }↑
-                }
+                    public
+                C() : base() { }
+                }↑
                 """,
                 """
                 class C
@@ -142,12 +142,12 @@ public class Tests
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                    ↓C(string value) :
+                    C(string value) :
                                                 base(value)
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 class C : System.Exception
@@ -166,10 +166,10 @@ public class Tests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public C(int value) : base() { }↑
-                }
+                    public C(int value) : base() { }
+                }↑
                 """,
                 """
                 class C
@@ -187,14 +187,14 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓C() :
+                    C() :
 
                 base // arguments
 
-                  () { }↑
-                }
+                  () { }
+                }↑
                 """,
                 """
                 class C
@@ -213,11 +213,11 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public
-                 C() : base() { }↑
-                }
+                    public
+                 C() : base() { }
+                }↑
                 """,
                 """
                 class C

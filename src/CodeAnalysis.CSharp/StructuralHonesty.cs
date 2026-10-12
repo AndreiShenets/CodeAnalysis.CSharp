@@ -14,6 +14,7 @@ internal static class StructuralHonesty
             // Do not remove, required for future
             SyntaxKind.MethodDeclaration,
             SyntaxKind.ConstructorDeclaration,
+            SyntaxKind.ClassDeclaration,
             SyntaxKind.BaseConstructorInitializer,
             SyntaxKind.ThisConstructorInitializer,
             SyntaxKind.ArgumentList,
@@ -42,7 +43,6 @@ internal static class StructuralHonesty
             // SyntaxKind.AwaitExpression,
             // SyntaxKind.InvocationExpression,
             // SyntaxKind.Argument,
-            // SyntaxKind.ClassDeclaration,
             // SyntaxKind.ParenthesizedExpression,
             // SyntaxKind.SimpleMemberAccessExpression,
             // SyntaxKind.ConditionalAccessExpression,

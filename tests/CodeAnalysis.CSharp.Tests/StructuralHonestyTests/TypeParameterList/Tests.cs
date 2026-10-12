@@ -40,24 +40,24 @@ public class Tests
         );
 
     [Test]
-    public Task Diagnostic_for_independently_discovered_list() =>
+    public Task Diagnostic_absorbs_type_parameter_list_under_class() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            class C↓<T,
-            U>↑
-            { }
+            ↓class C<T,
+            U>
+            { }↑
             """
         );
 
     [Test]
-    public Task Diagnostic_absorbs_list_under_method() =>
+    public Task Diagnostic_absorbs_list_under_method_and_class() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓void M<T,
-            U>() { }↑
-            }
+                void M<T,
+            U>() { }
+            }↑
             """
         );
 
@@ -67,9 +67,9 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓<T
-                >↑
-                { }
+                ↓class C<T
+                >
+                { }↑
                 """,
                 """
                 class C<
@@ -80,14 +80,14 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_independently_normalizes_partial_class_list() =>
+    public Task Fix_class_absorbs_partial_type_parameter_list_normalization() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓<T,
-                U>↑
-                { }
+                ↓class C<T,
+                U>
+                { }↑
                 """,
                 """
                 class C<

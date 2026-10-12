@@ -53,9 +53,9 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                partial class C
+                ↓partial class C
                 {
-                    ↓partial
+                    partial
 
                 void
                   	
@@ -63,8 +63,8 @@ public class Tests
 
                             ()
 
-                            ;↑
-                }
+                            ;
+                }↑
                 """,
                 """
                 partial class C
@@ -84,15 +84,15 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓[System.Runtime.InteropServices.DllImport("native")] public
+                    [System.Runtime.InteropServices.DllImport("native")] public
 
                 static
                 extern
                 int M()
-                            ;↑
-                }
+                            ;
+                }↑
                 """,
                 """
                 class C
@@ -169,13 +169,13 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                abstract class C
+                ↓abstract class C
                 {
-                    ↓public abstract int
+                    public abstract int
                         M<T, U>() where T : class where U : class
 
-                                ;↑
-                }
+                                ;
+                }↑
                 """,
                 """
                 abstract class C
@@ -244,18 +244,18 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                abstract class C
+                ↓abstract class C
                 {
-                    ↓public abstract
+                    public abstract
                 int M() // header
 
                 /* terminator
 
                   explanation */
 
-                            ;↑ /* trailing
+                            ; /* trailing
                  unchanged */
-                }
+                }↑
                 """,
                 """
                 abstract class C
@@ -313,18 +313,18 @@ public class Tests
             .WithIndentSize(2)
             .VerifyAsync(
                 """
-                class Outer
+                ↓class Outer
                 {
                 	interface I
                 	{
-                		↓int
+                		int
                 			M()
 
                 			/* terminator
                 			  explanation */
-                			;↑
+                			;
                 	}
-                }
+                }↑
                 """,
                 """
                 class Outer
@@ -348,10 +348,10 @@ public class Tests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                abstract class C
+                ↓abstract class C
                 {
-                    ↓public abstract void Method(int first, int second);↑
-                }
+                    public abstract void Method(int first, int second);
+                }↑
                 """,
                 """
                 abstract class C
@@ -371,10 +371,10 @@ public class Tests
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                abstract class C
+                ↓abstract class C
                 {
-                    ↓public abstract int MethodWithAVeryLongName();↑
-                }
+                    public abstract int MethodWithAVeryLongName();
+                }↑
                 """,
                 """
                 abstract class C

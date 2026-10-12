@@ -12,11 +12,11 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M() => F(() => { return 1; });↑
+                    int M() => F(() => { return 1; });
                     static int F(System.Func<int> value) => value();
-                }
+                }↑
                 """,
                 """
                 class C
@@ -57,13 +57,13 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     object value = new
                         System.Tuple<
-                int>↓(
-                1)↑;
-                }
+                int>(
+                1);
+                }↑
                 """,
                 """
                 class C
@@ -97,11 +97,11 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    System.Func<int> value = F↓(() => { return 1; })↑;
+                    System.Func<int> value = F(() => { return 1; });
                     static System.Func<int> F(System.Func<int> value) => value;
-                }
+                }↑
                 """,
                 """
                 class C
@@ -122,12 +122,12 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     System.Tuple<int> value = new
-                        System.Tuple<int>↓(
-                1)↑;
-                }
+                        System.Tuple<int>(
+                1);
+                }↑
                 """,
                 """
                 class C
@@ -146,11 +146,11 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    int value = System.Math.Max↓(
-                1, 2)↑;
-                }
+                    int value = System.Math.Max(
+                1, 2);
+                }↑
                 """,
                 """
                 class C

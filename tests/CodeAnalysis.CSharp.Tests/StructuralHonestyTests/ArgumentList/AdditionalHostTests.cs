@@ -15,15 +15,15 @@ public class AdditionalHostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    System.Tuple<int, int> value = new↓( // opener
+                    System.Tuple<int, int> value = new( // opener
                 1
                 /* separator */
                 , 2
                 // closer
-                 )↑ /* exterior */;
-                }
+                 ) /* exterior */;
+                }↑
                 """,
                 """
                 class C
@@ -45,12 +45,12 @@ public class AdditionalHostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     System.Tuple<int> value = new
-                        ↓(
-                1)↑;
-                }
+                        (
+                1);
+                }↑
                 """,
                 """
                 class C
@@ -70,9 +70,9 @@ public class AdditionalHostTests
             .VerifyAsync(
                 """
                 class B(int first, int second) { }
-                class C(int value) : B↓(
+                ↓class C(int value) : B(
                 value
-                , value)↑ /* exterior */ { }
+                , value) /* exterior */ { }↑
                 """,
                 """
                 class B(int first, int second) { }
@@ -91,9 +91,9 @@ public class AdditionalHostTests
             .VerifyAsync(
                 """
                 class B(int value) { }
-                class C(int value) :
-                    B↓(
-                value)↑ { }
+                ↓class C(int value) :
+                    B(
+                value) { }↑
                 """,
                 """
                 class B(int value) { }
@@ -110,14 +110,14 @@ public class AdditionalHostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M(string value)
+                    void M(string value)
                     {
                         value?.Substring(
                 startIndex: 0, length: 1);
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -139,16 +139,16 @@ public class AdditionalHostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M(System.Action<int, int> callback)
+                    void M(System.Action<int, int> callback)
                     {
                         callback(
                 1, 2);
                         callback?.Invoke(
                 3, 4);
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -185,15 +185,15 @@ public class AdditionalHostTests
 
         return test.VerifyAsync(
             """
-            unsafe class C
+            ↓unsafe class C
             {
-                ↓void M(delegate*<int, int, void> callback)
+                void M(delegate*<int, int, void> callback)
                 {
                     callback(
             1
             , 2);
-                }↑
-            }
+                }
+            }↑
             """,
             """
             unsafe class C
@@ -217,14 +217,14 @@ public class AdditionalHostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M(dynamic callback)
+                    void M(dynamic callback)
                     {
                         callback(
                 1, value: 2);
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -246,17 +246,17 @@ public class AdditionalHostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         F<
                 int
                             >(
                 1, 2);
-                    }↑
+                    }
                     void F<T>(T first, T second) { }
-                }
+                }↑
                 """,
                 """
                 class C
@@ -281,14 +281,14 @@ public class AdditionalHostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         System.Console.WriteLine(new System.Tuple<int, int>(System.Math.Max(1,
                 2), 3));
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -315,15 +315,15 @@ public class AdditionalHostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         F(new(1,
                 2));
-                    }↑
+                    }
                     void F(System.Tuple<int, int> value) { }
-                }
+                }↑
                 """,
                 """
                 class C
@@ -348,13 +348,13 @@ public class AdditionalHostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                [System.Obsolete(
+                ↓[System.Obsolete(
 
-                    nameof↓(
-                C)↑
+                    nameof(
+                C)
 
                   )]
-                class C { }
+                class C { }↑
                 """,
                 """
                 [System.Obsolete(
@@ -374,15 +374,15 @@ public class AdditionalHostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     int value = (new int[3])[
 
-                        System.Math.Max↓(
-                0, 1)↑
+                        System.Math.Max(
+                0, 1)
 
                       ];
-                }
+                }↑
                 """,
                 """
                 class C
@@ -405,12 +405,12 @@ public class AdditionalHostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     public int Value;
-                    C value = new C { Value = System.Math.Max↓(
-                1, 2)↑ };
-                }
+                    C value = new C { Value = System.Math.Max(
+                1, 2) };
+                }↑
                 """,
                 """
                 class C
@@ -447,14 +447,14 @@ public class AdditionalHostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    object value = new↓(
+                    object value = new(
 
                         // reserved
 
-                         )↑;
-                }
+                         );
+                }↑
                 """,
                 """
                 class C
@@ -473,10 +473,10 @@ public class AdditionalHostTests
             .WithMaxLineLength(48)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    System.Tuple<int, int> longFieldName = new↓(1, 2)↑;
-                }
+                    System.Tuple<int, int> longFieldName = new(1, 2);
+                }↑
                 """,
                 """
                 class C
@@ -497,7 +497,7 @@ public class AdditionalHostTests
             .VerifyAsync(
                 """
                 class B(int value) { }
-                class C() : B↓(1)↑ { } // This exterior comment remains longer than the configured maximum line length.
+                ↓class C() : B(1) { }↑ // This exterior comment remains longer than the configured maximum line length.
                 """,
                 """
                 class B(int value) { }
@@ -514,9 +514,9 @@ public class AdditionalHostTests
             .VerifyAsync(
                 """
                 class B(int value) { }
-                class C(int value) : B
-                    ↓(
-                value)↑ { }
+                ↓class C(int value) : B
+                    (
+                value) { }↑
                 """,
                 """
                 class B(int value) { }
@@ -533,16 +533,16 @@ public class AdditionalHostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M(System.Action<int, int> first, System.Action<int, int> second)
+                    void M(System.Action<int, int> first, System.Action<int, int> second)
                     {
                         (first ??
                 second
                             )(
                 1, 2);
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C

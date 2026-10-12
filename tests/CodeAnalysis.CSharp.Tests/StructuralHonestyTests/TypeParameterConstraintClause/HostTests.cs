@@ -132,15 +132,15 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
                     extension<T>(T value)
-                        ↓where T : class,
-                System.IDisposable↑
+                        where T : class,
+                System.IDisposable
                     {
                         public void DisposeNow() => value.Dispose();
                     }
-                }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -162,15 +162,15 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T>()
                             where T : class,
                 new() { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -192,12 +192,12 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                abstract class C
+                ↓abstract class C
                 {
-                    ↓public abstract void M<T>() where T : class,
+                    public abstract void M<T>() where T : class,
                 new()
-                        ;↑
-                }
+                        ;
+                }↑
                 """,
                 """
                 abstract class C
@@ -217,11 +217,11 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                partial class C
+                ↓partial class C
                 {
-                    ↓partial void M<T>() where T : class,
-                new();↑
-                }
+                    partial void M<T>() where T : class,
+                new();
+                }↑
                 """,
                 """
                 partial class C
@@ -240,11 +240,11 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public static extern void M<T>() where T : class,
-                new();↑
-                }
+                    public static extern void M<T>() where T : class,
+                new();
+                }↑
                 """,
                 """
                 class C

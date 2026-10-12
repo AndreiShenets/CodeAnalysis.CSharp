@@ -12,12 +12,12 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     int value;
-                    ↓public
-                ref  int M() => ref value;↑
-                }
+                    public
+                ref  int M() => ref value;
+                }↑
                 """,
                 """
                 class C
@@ -36,13 +36,13 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     int value;
-                    ↓public
+                    public
                 ref
-                 readonly  int M() => ref value;↑
-                }
+                 readonly  int M() => ref value;
+                }↑
                 """,
                 """
                 class C
@@ -62,17 +62,17 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public
+                    public
 
                 ref // retained
 
                  readonly /* interior
                   unchanged */
 
-                   int M() { throw new System.Exception(); }↑
-                }
+                   int M() { throw new System.Exception(); }
+                }↑
                 """,
                 """
                 class C
@@ -95,17 +95,17 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public
+                    public
                         ref // retained
 
                  readonly /* interior
                   unchanged */
 
                    int M()
-                    { throw new System.Exception(); }↑
-                }
+                    { throw new System.Exception(); }
+                }↑
                 """,
                 """
                 class C
@@ -145,12 +145,12 @@ public class CompositionTests
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public static ref // retained
+                    public static ref // retained
 
-                 int GetValue() { throw new System.Exception(); }↑
-                }
+                 int GetValue() { throw new System.Exception(); }
+                }↑
                 """,
                 """
                 class C
@@ -172,14 +172,14 @@ public class CompositionTests
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public static ref
+                    public static ref
 
                  readonly /* retained
                 interior */
-                  System . Int32 GetValue() { throw new System.Exception(); }↑
-                }
+                  System . Int32 GetValue() { throw new System.Exception(); }
+                }↑
                 """,
                 """
                 class C
@@ -203,14 +203,14 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     int value;
-                    ↓[System.Obsolete] public ref /* reference
+                    [System.Obsolete] public ref /* reference
                 retained */ readonly
 
-                int M<T, U>() where T : class where U : class => ref value;↑
-                }
+                int M<T, U>() where T : class where U : class => ref value;
+                }↑
                 """,
                 """
                 class C
@@ -234,12 +234,12 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓[System.Obsolete] ref
+                    [System.Obsolete] ref
                 readonly /* result
-                 retained */ int M() { throw new System.Exception(); }↑
-                }
+                 retained */ int M() { throw new System.Exception(); }
+                }↑
                 """,
                 """
                 class C
@@ -262,12 +262,12 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     int value;
-                    ↓ref
-                int M() => ref value;↑
-                }
+                    ref
+                int M() => ref value;
+                }↑
                 """,
                 """
                 class C
@@ -286,17 +286,17 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     int value;
-                    ↓public
+                    public
                         ref
                 readonly
                 int M()
                         =>
 
-                                ref value;↑
-                }
+                                ref value;
+                }↑
                 """,
                 """
                 class C
@@ -317,13 +317,13 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     int value;
-                    ↓public ref
+                    public ref
                 int M<T>() where T : class => // result
-                ref value;↑
-                }
+                ref value;
+                }↑
                 """,
                 """
                 class C
@@ -345,11 +345,11 @@ public class CompositionTests
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public ref
-                 int GetValue() { throw new System.Exception(); }↑
-                }
+                    public ref
+                 int GetValue() { throw new System.Exception(); }
+                }↑
                 """,
                 """
                 class C
@@ -371,11 +371,11 @@ public class CompositionTests
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public ref
-                                        int GetValue() { throw new System.Exception(); }↑
-                }
+                    public ref
+                                        int GetValue() { throw new System.Exception(); }
+                }↑
                 """,
                 """
                 class C
@@ -396,13 +396,13 @@ public class CompositionTests
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     static int value;
-                    ↓public static ref
+                    public static ref
                 readonly
-                int M() => ref value;↑
-                }
+                int M() => ref value;
+                }↑
                 """,
                 """
                 class C
@@ -424,12 +424,12 @@ public class CompositionTests
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     int value;
-                    ↓public ref
-                readonly int M<T>(int first, int second) where T : class => ref value;↑
-                }
+                    public ref
+                readonly int M<T>(int first, int second) where T : class => ref value;
+                }↑
                 """,
                 """
                 class C

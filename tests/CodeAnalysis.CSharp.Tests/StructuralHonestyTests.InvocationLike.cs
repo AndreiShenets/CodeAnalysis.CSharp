@@ -72,17 +72,17 @@ public partial class StructuralHonestyTests1
     public Task Reports_diagnostic_and_fixes_multiline_invocation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
                 public string M()
                 {
-                    return ↓GetValue(
+                    return GetValue(
                         1,
-                        2)↑;
+                        2);
                 }
 
                 private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
+            }↑
             """,
             """
             class C
@@ -104,16 +104,16 @@ public partial class StructuralHonestyTests1
     public Task Preserves_named_argument_layout_in_multiline_invocation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
                 public string M()
                 {
-                    return ↓GetValue(left: 1,
-                        right: 2)↑;
+                    return GetValue(left: 1,
+                        right: 2);
                 }
 
                 private static string GetValue(int left, int right) => $"{left}:{right}";
-            }
+            }↑
             """,
             """
             class C
@@ -137,17 +137,17 @@ public partial class StructuralHonestyTests1
             """
             using System.Threading.Tasks;
 
-            class C
+            ↓class C
             {
                 public async Task<string> GetAsync()
                 {
-                    return ↓await GetValueAsync(
+                    return await GetValueAsync(
                         1,
-                        2)↑;
+                        2);
                 }
 
                 private static Task<string> GetValueAsync(int a, int b) => Task.FromResult($"{a}:{b}");
-            }
+            }↑
             """,
             """
             using System.Threading.Tasks;
@@ -171,16 +171,16 @@ public partial class StructuralHonestyTests1
     public Task Preserves_comment_trivia_in_multiline_invocation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
                 public string M()
                 {
-                    return ↓GetValue(/* keep */ 1,
-                        2)↑;
+                    return GetValue(/* keep */ 1,
+                        2);
                 }
 
                 private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
+            }↑
             """,
             """
             class C
