@@ -54,7 +54,7 @@ A parameterless list containing a comment likewise preserves its single-line or 
 
 Apply the [shared inline-whitespace rule](../foundation.md#indentation-and-whitespace) after `(`, before `)`, and around commas and comments, including replacement with EOL/indentation when a boundary breaks.
 
-Parameter interiors remain unchanged, including spacing between a parameter's type and name.
+The parameter-list operation preserves parameter interiors, including spacing between a parameter's type and name. Independently owned [attribute placement and normalization](attribute-list.md) still apply within parameters.
 
 ### Expanded shape
 
@@ -63,7 +63,7 @@ Parameter interiors remain unchanged, including spacing between a parameter's ty
 - Place `)` on its own line at the opener's expected structural baseline, including any required header-continuation level.
 - Sibling parameters align without accumulating indentation. A parameter's descendant lines are not shifted as a unit.
 - Remove structural blank and whitespace-only lines after `(`, between parameters, and before `)`, including gaps around boundary comments and directives where their contents can be preserved.
-- Preserve line breaks and blank lines inside parameter interiors, comments, literals, and disabled text.
+- The parameter-list operation preserves line breaks and blank lines inside parameter interiors; independently supported children follow their own contracts. Preserve comment/literal contents and disabled text.
 
 ### Comma line placement and barriers
 
@@ -95,13 +95,15 @@ A parent can request parameter-list reformatting when its width processing reach
 
 Recalculate the list baseline after parent-owned joining or movement. The [method](method-declaration.md#triggers-and-right-to-left-width-processing) and [constructor](constructor-declaration.md#triggers-and-right-to-left-width-processing) contracts specify when to request chopping. Opener placement in every host remains parent-owned.
 
+When [attribute exterior placement or interior normalization](attribute-list.md#parent-cooperation-and-width-processing) makes a parameter multiline, apply this list's existing multiline expansion and reconcile entry baselines before width-only attribute-interior expansion. The list owns the parameter start, including its first `[`, but neither inter-attribute boundaries nor the final-list / following-parameter-code boundary. Attribute-host and attribute-list operations retain those boundaries; never shift parameter descendants as a unit.
+
 Recheck affected lines after each permitted transformation. Preserve unavoidable overlength when a parameter interior or other unbreakable content still exceeds the limit. An already-normalized list must not produce another ineffective change or diagnostic.
 
 Independent width processing chops a nonempty list when full-line width exceeds the limit because of a shared prefix or suffix, even under an unsupported parent and even when that exterior text remains overlong afterward. Preserve parent-owned text; once the list is normalized, remaining exterior overlength produces no further list diagnostic.
 
 ## Delegated And Excluded Behavior
 
-- Formatting inside an individual parameter: attributes, modifiers, type, name, default value, and descendant syntax.
+- Formatting inside an individual parameter: attributes, modifiers, type, name, default value, and descendant syntax. Delegation does not disable the independently owned [attribute contract](attribute-list.md).
 - Parent header, body, constraints, suffixes, and exterior declaration trivia.
 - Other list syntax kinds and adding or removing parameter-list syntax.
 - Malformed syntax, missing tokens, and parser recovery artifacts, as specified by the shared safety boundaries.
@@ -120,7 +122,7 @@ Apply the [global test contract](../test-contract.md). All conditional categorie
 - No inter-parameter grouping blank lines; structural gaps around comments removed, with standalone comments shifted by the shared indentation rule.
 - Standalone commas retain their line placement at whitespace-only and comment/directive boundaries; guarding standalone comments align with commas using shared comment indentation, with the next parameter on a separate line. Cover inline block-comment preservation, with surrounding inline spacing covered incidentally in structural fixtures.
 - Every comment-table position, mixed comment sequences, opener-attached comments, authored trailing-comment spacing, and closing-comment indentation.
-- Exact preservation of parameter interiors, including attributes, modifiers, types, defaults, multiline literals, comments, and their internal indentation and blank lines.
+- Exact preservation of parameter interiors by the parameter-list operation, including attributes, modifiers, types, defaults, multiline literals, comments, and their internal indentation and blank lines. Composed attribute formatting follows its own contract; cover attribute-induced multiline parameters, resulting list expansion, and baseline reconciliation without transferring interior ownership or shifting descendants.
 - Physical multiline triggers inside parameter interiors; comments alone and multiline parent content alone do not trigger list expansion.
 - Width below/equal/above the limit; full-line prefixes/suffixes, tabs, custom indentation, parent width requests, and unavoidable overlength with a stable second pass, including chopping under an unsupported parent when a shared trailing comment remains overlong.
 - Parent/list composition: earlier parent width steps can satisfy width; required list chopping precedes later parent steps; baseline changes recalculate list indentation.
