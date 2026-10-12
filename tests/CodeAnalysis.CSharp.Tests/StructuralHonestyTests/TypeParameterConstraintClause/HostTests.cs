@@ -110,11 +110,11 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate void D<T>()
-                    ↓where T : class,
-                new()↑
+                ↓delegate void D<T>()
+                    where T : class,
+                new()
 
-                  ;
+                  ;↑
                 """,
                 """
                 delegate void D<T>()
@@ -134,12 +134,12 @@ public class HostTests
                 """
                 static class Extensions
                 {
-                    extension<T>(T value)
-                        ↓where T : class,
-                System.IDisposable↑
+                    ↓extension<T>(T value)
+                        where T : class,
+                System.IDisposable
                     {
                         public void DisposeNow() => value.Dispose();
-                    }
+                    }↑
                 }
                 """,
                 """

@@ -6,7 +6,7 @@
 
 | Component | Constructor-owned placement / delegated interior |
 | --- | --- |
-| Final attribute list / first header token | Constructor owns separation and header-start indentation under [attribute placement](#attribute-placement); attribute contents, order, and inter-list placement remain unchanged |
+| Attribute-list sequence / first header token | Constructor owns inter-list and final-list / header boundaries under [attribute placement](#attribute-placement); the containing parent owns the first `[` start, and interiors belong to [attribute list](attribute-list.md) |
 | Modifiers | Authored continuation placement; inline spacing preserved |
 | Constructor name | Authored and width-introduced continuation placement |
 | Parameter list | Opener placement and eligible name/opener joining; entries, separators, closer, and chopping belong to [parameter list](parameter-list.md) |
@@ -31,9 +31,9 @@ Block starts and standalone semicolons align with the first header token. A lead
 
 ### Attribute placement
 
-Apply the [method attribute-placement rule](method-declaration.md#attribute-placement) to the constructor's final declaration attribute-list / first-header-token boundary. Determine declaration multiline shape from the first modifier, or constructor identifier without modifiers, through its terminating `}` or `;`, excluding attributes and exterior trivia. A multiline constructor's header starts below the final attribute list at the declaration's structural baseline, without an extra continuation level. Preserve authored separation; a constructor that remains single-line requires no separation under this rule.
+Apply [all-host exterior attribute placement](attribute-list.md#host-owned-exterior-placement) and the additional [method declaration-multiline trigger](method-declaration.md#attribute-placement). Determine declaration multiline shape from the first modifier, or constructor identifier without modifiers, through its terminating `}` or `;`, excluding attributes and exterior trivia. A required final-list / header break splits the entire attribute-list sequence; list and header starts use the declaration's structural baseline without an extra continuation level. A short entirely inline sequence and single-line constructor remain accepted.
 
-Preserve attribute interiors, order, and inter-list placement under the referenced rule. Re-evaluate separation after actual owned or delegated formatting changes declaration shape, including parameter-list, initializer/argument-list, block, or arrow formatting; settle required separation and the header baseline before further width decisions. This operation changes only the final attribute-list / header boundary and does not shift descendant interiors.
+Preserve order and exterior blank-line grouping; the constructor preserves list interiors while their [owning contract](attribute-list.md#canonical-boundaries) normalizes them. Follow [attribute parent cooperation](attribute-list.md#parent-cooperation-and-width-processing): re-evaluate sequence placement after actual owned or delegated formatting changes shape, including parameter-list, initializer/argument-list, block, or arrow formatting. Settle required separation and structural baselines before further width decisions without shifting descendant interiors.
 
 ### Joining before classification
 
@@ -67,7 +67,7 @@ Each partial declaration formats independently. Defining declarations do not gai
 
 Apply joining first, then required indentation, placement, and already-triggered child normalization. Incorrect owned indentation, EOLs, structural gaps, and comment placement are independent triggers. Inline spacing is preserved. Multiline detection excludes attributes, documentation, exterior trivia, and all trivia after the terminating brace or semicolon; complete relevant source-line width still includes prefixes and trailing comments.
 
-Apply the [common width rule](../foundation.md#right-to-left-width-processing) in this order:
+Normalize authored multiline children and reconcile parent shape and baselines before width-only attribute-interior expansion under [attribute parent cooperation](attribute-list.md#parent-cooperation-and-width-processing). Apply exterior attribute splitting before ordinary header/body width steps and remeasure; sufficient separation retains a short accepted body inline. Apply the [common width rule](../foundation.md#right-to-left-width-processing) to the remaining constructor header/body in this order:
 
 1. Move the body below the header through block/arrow cooperation. Preserve compact empty bodies. Normalize owned body boundaries before considering changes to earlier header parts.
 2. Separate the initializer from the preceding signature using the colon-placement rules above. A separated initializer requires a leading expression-body arrow; settle that placement and eligible joins before measuring again.
@@ -81,7 +81,7 @@ Recheck complete affected lines and required composed placement after each step;
 
 Apply the [method trivia perimeter](method-declaration.md#trivia-and-trigger-perimeter) to equivalent constructor boundaries. Standalone comments accompany the following component at its structural baseline; same-line trailing comments stay with the preceding component and preserve exact interiors. Multiline comments trailing a header component place following code below their final line. A leading comment sharing its final line with the first header token places that token below the comment without independently forcing body movement.
 
-Comments/directives block joining but do not automatically protect adjacent structural gaps. Preserve directives exactly, including terminating EOLs against conflicting configuration, and preserve disabled text. Attribute interiors, order, and inter-list placement, XML documentation, and exterior declaration grouping stay unchanged; the final attribute-list / header boundary follows [attribute placement](#attribute-placement). Observe delegated child multiline shape only for the stated triggers; rewrite interiors solely through their owning kinds.
+Comments/directives block joining but do not automatically protect adjacent structural gaps. Preserve directives exactly, including terminating EOLs against conflicting configuration, and preserve disabled text. Attribute order, XML documentation, and exterior declaration grouping stay unchanged; inter-list and final-list / header boundaries follow [attribute placement](#attribute-placement). Attribute interiors are preserved by the constructor and normalized solely through their owning kind. Observe delegated child multiline shape only for the stated triggers; rewrite interiors solely through their owning kinds.
 
 ## Test Contract
 
@@ -95,8 +95,9 @@ Apply the [global test contract](../test-contract.md). All conditional categorie
 - Compact empty, multiline empty, nonempty, and comment-only blocks; statement-start black boxes and stable comment-only width behavior through the block contract.
 - Inline/leading/trailing expression-body layouts; protected separated expressions, arrow comments, standalone semicolons and their guarding comments, and bodyless semicolons.
 - Right-to-left width at every stopping point and combinations requiring further leftward steps; empty/static/bodyless inapplicable steps; preserved width-affecting whitespace; exhausted overlength and no additional name/opener split.
-- Attribute/header separation with and without modifiers: authored header-only or body-only multiline constructors and multiline shape introduced by parameter, initializer/argument, block, or arrow formatting. Cover block/expression/bodyless forms, structural header baselines, reconciliation before further width decisions, and unchanged descendant interiors.
-- Accepted single-line attributed constructors, authored attribute/header separation, preserved attribute interiors/order/inter-list placement, and comments/directives at the final attribute/header boundary; compose separation with constructor and child formatting in one application.
+- Inherit [attribute-list coverage](attribute-list.md#test-contract). Cover full-sequence separation with and without modifiers: authored header-only or body-only multiline constructors and multiline shape introduced by parameter, initializer/argument, block, or arrow formatting. Cover block/expression/bodyless forms, structural list/header baselines, reconciliation before further width decisions, and constructor-owned preservation of descendant interiors.
+- Accepted short entirely inline attributed constructors, authored attribute/header separation, preserved attribute order/exterior grouping, delegated interior normalization, and comments/directives at inter-list and final attribute/header boundaries; compose separation with constructor and child formatting in one application.
+- Exterior attribute width splitting before body/header fallbacks, including a short body left inline after remeasurement; authored multiline child normalization and parent-baseline reconciliation before width-only attribute-interior expansion. Multiline attribute contents trigger sequence separation without independently changing header/declaration/body multiline classification.
 - Attribute/documentation and terminator-trivia trigger exclusions, boundary comment sequences, exact directive/EOL/disabled-text preservation, symbol-dependent active branches, and delegated literal/expression/parameter interiors.
 - Tabs/custom sizes, LF/CRLF/CR, inference/configuration fallback, full-line prefixes/suffixes, UTF-16 width and limit minus one/equality/plus one. Independently initiated and parent-requested children must resolve the same structural relationships.
 
