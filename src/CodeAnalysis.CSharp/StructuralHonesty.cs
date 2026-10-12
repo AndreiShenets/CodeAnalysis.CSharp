@@ -21,6 +21,7 @@ internal static class StructuralHonesty
             SyntaxKind.ParameterList,
             SyntaxKind.TypeParameterList,
             SyntaxKind.TypeParameterConstraintClause,
+            SyntaxKind.RecordStructDeclaration,
             SyntaxKind.Block,
             SyntaxKind.RefType,
             // SyntaxKind.SimpleLambdaExpression,

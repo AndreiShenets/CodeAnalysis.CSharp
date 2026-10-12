@@ -11,3 +11,6 @@ tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/TypeParameterList/Configu
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/TypeParameterList/TriviaTests.cs whitespace=-blank-at-eol,-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/TypeParameterConstraintClause/ConfigurationTests.cs whitespace=-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/TypeParameterConstraintClause/TriviaTests.cs whitespace=-blank-at-eol,-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/RecordStructDeclaration/ConfigurationTests.cs whitespace=-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/RecordStructDeclaration/TriviaTests.cs whitespace=-blank-at-eol,-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/RecordStructDeclaration/WidthTests.cs whitespace=-space-before-tab

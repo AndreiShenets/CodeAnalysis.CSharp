@@ -85,8 +85,8 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record struct R↓<T,
-                U>↑;
+                ↓record struct R<T,
+                U>;↑
                 """,
                 """
                 record struct R<

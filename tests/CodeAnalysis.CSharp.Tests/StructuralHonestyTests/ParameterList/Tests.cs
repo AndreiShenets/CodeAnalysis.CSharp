@@ -1265,8 +1265,8 @@ public class Tests
                 int second)↑ { }
                 record R↓(int First,
                 int Second)↑;
-                record struct RS↓(int First,
-                int Second)↑;
+                ↓record struct RS(int First,
+                int Second);↑
                 """,
                 """
                 class C(

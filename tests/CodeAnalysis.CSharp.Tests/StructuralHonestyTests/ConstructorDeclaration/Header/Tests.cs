@@ -238,11 +238,11 @@ public class Tests
                     ↓public
                 C() : this(0) { }↑
                 }
-                record struct S(int Value)
+                ↓record struct S(int Value)
                 {
-                    ↓public
-                S() : this(0) { }↑
-                }
+                    public
+                S() : this(0) { }
+                }↑
                 """,
                 """
                 record R(int Value)

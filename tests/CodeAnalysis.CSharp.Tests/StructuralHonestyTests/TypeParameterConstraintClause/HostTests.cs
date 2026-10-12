@@ -68,9 +68,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record struct R<T>
-                    ↓where T : class,
-                new()↑;
+                ↓record struct R<T>
+                    where T : class,
+                new();↑
                 """,
                 """
                 record struct R<T>

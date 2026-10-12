@@ -773,6 +773,238 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
+    /// Establishes record-struct section starts before children, then processes section, clause, parameter,
+    /// and type-parameter width in that order after actual child normalization.
+    /// Other record kinds retain ordinary traversal; unrelated record layout remains untouched.
+    /// </summary>
+    /// <example>With default options:
+    /// <code><![CDATA[
+    /// // Before:
+    /// record struct R<T>
+    /// where T : class;
+    /// // After:
+    /// record struct R<T>
+    ///     where T : class;
+    /// ]]></code></example>
+    public override SyntaxNode? VisitRecordDeclaration(RecordDeclarationSyntax node)
+    {
+        if (!node.IsKind(SyntaxKind.RecordStructDeclaration))
+        {
+            return base.VisitRecordDeclaration(node);
+        }
+
+        node = ReformatRecordStructure(node);
+
+        // Actual member edits can remove suffix pressure from a shared header line. Complete
+        // child traversal before measuring width rather than predicting those edits from the header.
+        RecordDeclarationSyntax visited =
+            node.ReplaceNodes(
+                node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
+                (child, _) => VisitDeclarationChild(child)
+            );
+
+        _indentationWalker.UpdateKey(node, visited);
+        node = ReformatRecordStructure(VisitRecordLists(visited));
+
+        if (node.ConstraintClauses.Count > 0
+            && node.ConstraintClauses[0].WhereKeyword.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+        )
+        {
+            node = ReformatRecordStructure(node, expandForWidth: true);
+        }
+
+        node = ReformatRecordConstraints(node, expandForWidth: true);
+        if (node.ParameterList is { Parameters.Count: > 0 } parameters
+            && parameters.OpenParenToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+        )
+        {
+            (ParameterListSyntax normalized, bool changed) =
+                parameters.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(parameters),
+                    true,
+                    _newLine,
+                    _cancellationToken
+                );
+
+            node = ApplyRecordResult(node, (node.WithParameterList(normalized), changed));
+            node = ReformatRecordStructure(node);
+        }
+
+        if (node.TypeParameterList is { } typeParameters
+            && !typeParameters.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
+            && typeParameters.LessThanToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+        )
+        {
+            (TypeParameterListSyntax normalized, bool changed) =
+                typeParameters.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(typeParameters),
+                    true,
+                    _newLine,
+                    _cancellationToken
+                );
+
+            node = ApplyRecordResult(node, (node.WithTypeParameterList(normalized), changed));
+            node = ReformatRecordStructure(node);
+        }
+
+        return ReformatRecordStructure(VisitRecordLists(node));
+    }
+
+    /// <summary>
+    /// Reconciles direct list boundaries after actual descendant edits or width expansion, then visits their entries.
+    /// Width remains coordinated by the record; members and opaque clauses are not revisited here.
+    /// </summary>
+    /// <example>With list baseline 0 after a default-value argument list expanded:
+    /// <code><![CDATA[
+    /// // Before:
+    /// record struct R<T>(string Value = nameof(
+    ///         T
+    ///     ));
+    /// // After:
+    /// record struct R<T>(
+    ///     string Value = nameof(
+    ///         T
+    ///     )
+    /// );
+    /// ]]></code></example>
+    private RecordDeclarationSyntax VisitRecordLists(RecordDeclarationSyntax node)
+    {
+        RecordDeclarationSyntax visited =
+            node.ReplaceNodes(
+                node.ChildNodes().Where(static child => child is TypeParameterListSyntax or ParameterListSyntax),
+                (child, _) => VisitDeclarationChild(child)
+            );
+
+        _indentationWalker.UpdateKey(node, visited);
+        return visited;
+    }
+
+    /// <summary>
+    /// Applies clause-owned joins before section placement, then normalizes interiors at the settled sibling baseline.
+    /// Neither this composition nor the section operation traverses opaque constraint interiors.
+    /// </summary>
+    /// <example>At the root with default options:
+    /// <code><![CDATA[
+    /// // Before:
+    /// record struct R<T, U> where T : class,
+    /// new() where U : class;
+    /// // After:
+    /// record struct R<T, U>
+    ///     where T
+    ///         : class,
+    ///         new()
+    ///     where U : class;
+    /// // Before (comment prevents the colon join):
+    /// record struct R<T>
+    ///     where T
+    ///         : // guard
+    ///         class;
+    /// // After (unchanged):
+    /// record struct R<T>
+    ///     where T
+    ///         : // guard
+    ///         class;
+    /// ]]></code></example>
+    private RecordDeclarationSyntax ReformatRecordStructure(RecordDeclarationSyntax node, bool expandForWidth = false)
+    {
+        bool joinsChanged = false;
+        RecordDeclarationSyntax joined =
+            node.ReplaceNodes(
+                node.ConstraintClauses,
+                (clause, _) =>
+                {
+                    (TypeParameterConstraintClauseSyntax result, bool changed) = clause.JoinFirstConstraint(_cancellationToken);
+                    joinsChanged |= changed;
+                    return result;
+                }
+            );
+
+        node = ApplyRecordResult(node, (joined, joinsChanged));
+        (RecordDeclarationSyntax normalized, bool changed) =
+            node.ReformatConstraintSection(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node.Identifier),
+                expandForWidth,
+                _newLine,
+                _cancellationToken
+            );
+
+        node = ApplyRecordResult(node, (normalized, changed));
+        return ReformatRecordConstraints(node, expandForWidth: false);
+    }
+
+    /// <summary>
+    /// Requests clause normalization using the record-established starts; width requests proceed right to left.
+    /// Reconciles section placement after expansion before another sibling's baseline or width is resolved.
+    /// </summary>
+    /// <example>With default options and section baseline 1:
+    /// <code><![CDATA[
+    /// // Before:
+    /// record struct R<T>
+    ///     where T : class,
+    /// new();
+    /// // After:
+    /// record struct R<T>
+    ///     where T
+    ///         : class,
+    ///         new();
+    /// ]]></code></example>
+    private RecordDeclarationSyntax ReformatRecordConstraints(RecordDeclarationSyntax node, bool expandForWidth)
+    {
+        for (int index = node.ConstraintClauses.Count - 1; index >= 0; index--)
+        {
+            TypeParameterConstraintClauseSyntax clause = node.ConstraintClauses[index];
+            if (expandForWidth
+                && (clause.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
+                    || !clause.WhereKeyword.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+                )
+            )
+            {
+                continue;
+            }
+
+            (TypeParameterConstraintClauseSyntax normalized, bool changed) =
+                clause.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(clause),
+                    expandForWidth,
+                    _newLine,
+                    _cancellationToken
+                );
+
+            node =
+                ApplyRecordResult(
+                    node,
+                    (node.WithConstraintClauses(node.ConstraintClauses.Replace(clause, normalized)), changed)
+                );
+
+            if (changed && expandForWidth)
+            {
+                node = ReformatRecordStructure(node);
+            }
+        }
+
+        return node;
+    }
+
+    private RecordDeclarationSyntax ApplyRecordResult(
+        RecordDeclarationSyntax node,
+        (RecordDeclarationSyntax Node, bool Changed) result
+    )
+    {
+        if (!result.Changed)
+        {
+            return node;
+        }
+
+        _indentationWalker.UpdateKey(node, result.Node);
+        ChangesApplied = true;
+        return result.Node;
+    }
+
+    /// <summary>
     /// Formats method-owned placement before children, then reconciles attributes and body placement if their actual
     /// edits make the declaration multiline. Resulting body moves precede child indentation reconciliation.
     /// </summary>
@@ -854,11 +1086,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private MethodDeclarationSyntax VisitMethodChildren(MethodDeclarationSyntax node) =>
         node.ReplaceNodes(
             node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
-            (child, _) => VisitMethodChild(child)
+            (child, _) => VisitDeclarationChild(child)
         );
 
     /// <summary>
-    /// Normalizes a method's direct list without width expansion, then visits its entries in their preserved context.
+    /// Normalizes a coordinated declaration's direct list without width expansion, then visits its entries in their preserved context.
     /// Other children use ordinary visitors, so descendant formatting is not globally deferred.
     /// </summary>
     /// <example>After method placement, at list baseline 1 with default options:
@@ -872,7 +1104,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         U
     ///     >() { }
     /// ]]></code></example>
-    private SyntaxNode VisitMethodChild(SyntaxNode node)
+    private SyntaxNode VisitDeclarationChild(SyntaxNode node)
     {
         if (DoAnalysisOnly && ChangesApplied)
         {
