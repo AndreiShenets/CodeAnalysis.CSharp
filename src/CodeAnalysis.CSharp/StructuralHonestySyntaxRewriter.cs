@@ -1133,7 +1133,48 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         U
     ///     >() { }
     /// ]]></code></example>
-    /// <example>At max_line_length = 40, an actual default-value edit requires parameter-list normalization:
+    private SyntaxNode VisitDeclarationChild(SyntaxNode node)
+    {
+        if (DoAnalysisOnly && ChangesApplied)
+        {
+            return node;
+        }
+
+        return node switch
+        {
+            TypeParameterListSyntax typeParameters =>
+                VisitDeclarationChild(
+                    typeParameters,
+                    current => current.Reformat(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(current),
+                        false,
+                        _newLine,
+                        _cancellationToken
+                    ),
+                    base.VisitTypeParameterList
+                ),
+            ParameterListSyntax parameters =>
+                VisitDeclarationChild(
+                    parameters,
+                    current => current.Reformat(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(current),
+                        false,
+                        _newLine,
+                        _cancellationToken
+                    ),
+                    base.VisitParameterList
+                ),
+            _ => Visit(node)!
+        };
+    }
+
+    /// <summary>
+    /// Composes a list's required normalization and child traversal without an independent list-width pass.
+    /// The supplied visitor preserves the list kind; actual descendant edits are reconciled before returning.
+    /// </summary>
+    /// <example>At max_line_length = 40, parameter normalization follows the default-value argument-list edit:
     /// <code><![CDATA[
     /// // Before:
     /// struct S(string value = nameof(System.String)) { public string Value = value; }
@@ -1143,80 +1184,27 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         System.String
     ///     )
     /// ) { public string Value = value; }
-    /// ]]></code>
-    /// The same reconciliation applies when an attribute descendant makes a type-parameter list multiline.</example>
-    private SyntaxNode VisitDeclarationChild(SyntaxNode node)
+    /// ]]></code></example>
+    private TNode VisitDeclarationChild<TNode>(
+        TNode node,
+        Func<TNode, (TNode Node, bool Changed)> normalize,
+        Func<TNode, SyntaxNode?> visitChildren
+    ) where TNode : SyntaxNode
     {
-        if (DoAnalysisOnly && ChangesApplied)
-        {
-            return node;
-        }
+        (TNode normalized, bool changed) = normalize(node);
 
-        switch (node)
-        {
-            case TypeParameterListSyntax typeParameters:
-            {
-                (TypeParameterListSyntax normalized, bool changed) =
-                    typeParameters.Reformat(
-                        _formattingOptions,
-                        _indentationWalker.GetIndentCount(typeParameters),
-                        false,
-                        _newLine,
-                        _cancellationToken
-                    );
+        ChangesApplied |= changed;
+        _indentationWalker.UpdateKey(node, normalized);
+        TNode visited = (TNode)visitChildren(normalized)!;
+        _indentationWalker.UpdateKey(normalized, visited);
 
-                ChangesApplied |= changed;
-                _indentationWalker.UpdateKey(typeParameters, normalized);
-                TypeParameterListSyntax visited = (TypeParameterListSyntax)base.VisitTypeParameterList(normalized)!;
-                _indentationWalker.UpdateKey(normalized, visited);
+        // A descendant can introduce the list's first break while shortening the opener line.
+        // Settle required list shape independently of the host's later width fallback.
+        (TNode result, bool resultChanged) = normalize(visited);
 
-                (TypeParameterListSyntax result, bool resultChanged) =
-                    visited.Reformat(
-                        _formattingOptions,
-                        _indentationWalker.GetIndentCount(visited),
-                        false,
-                        _newLine,
-                        _cancellationToken
-                    );
-
-                ChangesApplied |= resultChanged;
-                _indentationWalker.UpdateKey(visited, result);
-                return resultChanged ? base.VisitTypeParameterList(result)! : visited;
-            }
-            case ParameterListSyntax parameters:
-            {
-                (ParameterListSyntax normalized, bool changed) =
-                    parameters.Reformat(
-                        _formattingOptions,
-                        _indentationWalker.GetIndentCount(parameters),
-                        false,
-                        _newLine,
-                        _cancellationToken
-                    );
-
-                ChangesApplied |= changed;
-                _indentationWalker.UpdateKey(parameters, normalized);
-                ParameterListSyntax visited = (ParameterListSyntax)base.VisitParameterList(normalized)!;
-                _indentationWalker.UpdateKey(normalized, visited);
-
-                // A default-value child can introduce the list's first break while shortening the opener line.
-                // Settle required list shape independently of the host's later width fallback.
-                (ParameterListSyntax result, bool resultChanged) =
-                    visited.Reformat(
-                        _formattingOptions,
-                        _indentationWalker.GetIndentCount(visited),
-                        false,
-                        _newLine,
-                        _cancellationToken
-                    );
-
-                ChangesApplied |= resultChanged;
-                _indentationWalker.UpdateKey(visited, result);
-                return resultChanged ? base.VisitParameterList(result)! : visited;
-            }
-            default:
-                return Visit(node)!;
-        }
+        ChangesApplied |= resultChanged;
+        _indentationWalker.UpdateKey(visited, result);
+        return resultChanged ? (TNode)visitChildren(result)! : visited;
     }
 
     /// <summary>
