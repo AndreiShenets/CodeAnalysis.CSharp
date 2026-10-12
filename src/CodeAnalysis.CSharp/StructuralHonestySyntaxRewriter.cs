@@ -1190,26 +1190,25 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]]></code></example>
     public override SyntaxNode VisitDelegateDeclaration(DelegateDeclarationSyntax node)
     {
-        DelegateDeclarationSyntax exteriorContext = node;
         node = ReformatDelegateStructure(node);
         node = ReformatDelegateStructure(VisitDelegateChildren(node));
         DelegateDeclarationSyntax beforeWidth = node;
 
         if (node.ConstraintClauses.Count > 0
             && node.IsMaxLineLengthExceeded(
-                _formattingOptions, node.ConstraintClauses[0].WhereKeyword, exteriorContext, _cancellationToken
+                _formattingOptions, node.ConstraintClauses[0].WhereKeyword, _cancellationToken
             )
         )
         {
             node = ReformatDelegateStructure(node, expandForWidth: true);
         }
 
-        node = ReformatDelegateConstraints(node, expandForWidth: true, exteriorContext);
+        node = ReformatDelegateConstraints(node, expandForWidth: true);
 
         if (node.ParameterList.Parameters.Count > 0
             && !node.ParameterList.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
             && node.IsMaxLineLengthExceeded(
-                _formattingOptions, node.ParameterList.OpenParenToken, exteriorContext, _cancellationToken
+                _formattingOptions, node.ParameterList.OpenParenToken, _cancellationToken
             )
         )
         {
@@ -1229,7 +1228,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         if (node.TypeParameterList is { } typeParameters
             && !typeParameters.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
             && node.IsMaxLineLengthExceeded(
-                _formattingOptions, typeParameters.LessThanToken, exteriorContext, _cancellationToken
+                _formattingOptions, typeParameters.LessThanToken, _cancellationToken
             )
         )
         {
@@ -1395,7 +1394,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 )
             );
 
-        return ReformatDelegateConstraints(node, expandForWidth: false, node);
+        return ReformatDelegateConstraints(node, expandForWidth: false);
     }
 
     /// <summary>
@@ -1416,8 +1415,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]]></code></example>
     private DelegateDeclarationSyntax ReformatDelegateConstraints(
         DelegateDeclarationSyntax node,
-        bool expandForWidth,
-        DelegateDeclarationSyntax exteriorContext
+        bool expandForWidth
     )
     {
         for (int index = node.ConstraintClauses.Count - 1; index >= 0; index--)
@@ -1426,7 +1424,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             if (expandForWidth
                 && (clause.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
                     || !node.IsMaxLineLengthExceeded(
-                        _formattingOptions, clause.WhereKeyword, exteriorContext, _cancellationToken
+                        _formattingOptions, clause.WhereKeyword, _cancellationToken
                     )
                 )
             )
