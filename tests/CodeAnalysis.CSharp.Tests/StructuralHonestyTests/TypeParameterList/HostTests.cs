@@ -200,9 +200,9 @@ public class HostTests
                 """
                 static class Extensions
                 {
-                    extension↓<T,
-                U>↑(System.Collections.Generic.KeyValuePair<T, U> value)
-                    { }
+                    ↓extension<T,
+                U>(System.Collections.Generic.KeyValuePair<T, U> value)
+                    { }↑
                 }
                 """,
                 """

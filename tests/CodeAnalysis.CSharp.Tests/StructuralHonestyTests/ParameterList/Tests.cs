@@ -1296,11 +1296,11 @@ public class Tests
                 """
                 static class Extensions
                 {
-                    extension↓(
-                string value)↑
+                    ↓extension(
+                string value)
                     {
                         public int Length => value.Length;
-                    }
+                    }↑
                 }
                 """,
                 """
