@@ -854,11 +854,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private MethodDeclarationSyntax VisitMethodChildren(MethodDeclarationSyntax node) =>
         node.ReplaceNodes(
             node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
-            (child, _) => VisitMethodChild(child)
+            (child, _) => VisitCoordinatedChild(child)
         );
 
     /// <summary>
-    /// Normalizes a method's direct list without width expansion, then visits its entries in their preserved context.
+    /// Normalizes a coordinated declaration's direct list without width expansion, then visits entries in their preserved context.
     /// Other children use ordinary visitors, so descendant formatting is not globally deferred.
     /// </summary>
     /// <example>After method placement, at list baseline 1 with default options:
@@ -872,7 +872,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         U
     ///     >() { }
     /// ]]></code></example>
-    private SyntaxNode VisitMethodChild(SyntaxNode node)
+    private SyntaxNode VisitCoordinatedChild(SyntaxNode node)
     {
         if (DoAnalysisOnly && ChangesApplied)
         {
@@ -917,26 +917,327 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Applies local-function-owned attribute separation before children and reconciles it after their actual edits.
+    /// Applies local-function-owned section and attribute placement before children and reconciles actual child edits.
+    /// Normalizes direct lists after descendant edits and resolves resulting section/child baselines before width steps.
     /// Keeps the statement baseline across replacement snapshots; other local-function placement stays untouched.
     /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code><![CDATA[
+    /// // Before:
+    ///         void Local<T>()
+    /// where T : class { }
+    /// // After:
+    ///         void Local<T>()
+    ///             where T : class { }
+    /// ]]></code></example>
     public override SyntaxNode? VisitLocalFunctionStatement(LocalFunctionStatementSyntax node)
     {
-        uint indentCount = _indentationWalker.GetIndentCount(node);
-        (LocalFunctionStatementSyntax normalized, bool changed) =
-            node.ReformatAttributePlacement(_formattingOptions, indentCount, _newLine, _cancellationToken);
+        LocalFunctionStatementSyntax normalized = ReformatLocalFunctionStructure(node);
+        normalized = ReformatLocalFunctionTypeParameters(normalized, expandForWidth: false);
+        normalized = ReformatLocalFunctionParameters(normalized, expandForWidth: false);
+        normalized = ReformatLocalFunctionStructure(normalized);
 
-        ChangesApplied |= changed;
-        _indentationWalker.UpdateKey(node, normalized);
-        LocalFunctionStatementSyntax visited = (LocalFunctionStatementSyntax)base.VisitLocalFunctionStatement(normalized)!;
+        // Actual ref, attribute, default-value and body descendants can remove width pressure.
+        // Only the coordinated direct lists and clauses defer width; nested declarations retain their own phases.
+        LocalFunctionStatementSyntax visited = VisitLocalFunctionChildren(normalized);
         _indentationWalker.UpdateKey(normalized, visited);
 
-        (LocalFunctionStatementSyntax result, bool attributesChanged) =
-            visited.ReformatAttributePlacement(_formattingOptions, indentCount, _newLine, _cancellationToken);
+        // A descendant can introduce the first list break while shortening its opener line below the width limit.
+        // Required list shape and the resulting section/child baselines must settle independently of width.
+        LocalFunctionStatementSyntax reconciled = ReformatLocalFunctionTypeParameters(visited, expandForWidth: false);
+        reconciled = ReformatLocalFunctionParameters(reconciled, expandForWidth: false);
+        reconciled = ReformatLocalFunctionStructure(reconciled);
+        if (!ReferenceEquals(reconciled, visited))
+        {
+            LocalFunctionStatementSyntax revisited = VisitLocalFunctionChildren(reconciled);
+            _indentationWalker.UpdateKey(reconciled, revisited);
+            reconciled = revisited;
+        }
 
-        ChangesApplied |= attributesChanged;
-        _indentationWalker.UpdateKey(visited, result);
-        return result;
+        LocalFunctionStatementSyntax result = ReformatLocalFunctionWidth(reconciled, node);
+        return ReferenceEquals(result, reconciled) ? reconciled : VisitLocalFunctionChildren(result);
+    }
+
+    /// <summary>
+    /// Traverses local-function children while the host coordinates direct-list and clause width decisions.
+    /// Supported descendants still run their own visitors, including nested constrained and unconstrained functions.
+    /// </summary>
+    /// <example>At max_line_length = 38, this placed section fits and the lists stay inline:
+    /// <code><![CDATA[
+    ///         void Local<T>(int value)
+    ///             where T : class, new() { }
+    /// ]]></code></example>
+    private LocalFunctionStatementSyntax VisitLocalFunctionChildren(LocalFunctionStatementSyntax node) =>
+        node.ReplaceNodes(
+            node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
+            (child, _) => VisitCoordinatedChild(child)
+        );
+
+    /// <summary>
+    /// Tries section placement, right-to-left clause expansion, parameters, then type parameters on the actual declaration.
+    /// Retains the supplied original's exterior line context while measuring each actual replacement snapshot.
+    /// No method-only body movement, opener joining, or name/return-type splitting is enabled.
+    /// </summary>
+    /// <example>At max_line_length = 38, with default indentation and statement level 2:
+    /// <code><![CDATA[
+    /// // Before:
+    ///         void Local<T>(int value) where T : class, new() { }
+    /// // After:
+    ///         void Local<T>(int value)
+    ///             where T : class, new() { }
+    /// ]]></code></example>
+    private LocalFunctionStatementSyntax ReformatLocalFunctionWidth(
+        LocalFunctionStatementSyntax node,
+        LocalFunctionStatementSyntax originalContext
+    )
+    {
+        if (node.ConstraintClauses.Count > 0
+            && node.ConstraintClauses[0].WhereKeyword.GetPreviousToken()
+                .Span.ConnectsOnTheSameLineWith(
+                    node.ConstraintClauses[0].WhereKeyword.Span, node.SyntaxTree, _cancellationToken)
+            && node.IsMaxLineLengthExceeded(
+                _formattingOptions, node.ConstraintClauses[0].WhereKeyword, originalContext, _cancellationToken)
+        )
+        {
+            node = ReformatLocalFunctionStructure(node, expandConstraintsForWidth: true);
+        }
+
+        node = ReformatLocalFunctionConstraints(node, expandForWidth: true, originalContext);
+
+        if (node.ParameterList.Parameters.Count > 0
+            && node.IsMaxLineLengthExceeded(
+                _formattingOptions, node.ParameterList.OpenParenToken, originalContext, _cancellationToken)
+        )
+        {
+            node = ReformatLocalFunctionParameters(node, expandForWidth: true);
+            node = ReformatLocalFunctionStructure(node);
+        }
+
+        if (node.TypeParameterList is { } typeParameters
+            && typeParameters.LessThanToken.Span.ConnectsOnTheSameLineWith(
+                typeParameters.GreaterThanToken.Span, node.SyntaxTree, _cancellationToken)
+            && node.IsMaxLineLengthExceeded(
+                _formattingOptions, typeParameters.LessThanToken, originalContext, _cancellationToken)
+        )
+        {
+            node = ReformatLocalFunctionTypeParameters(node, expandForWidth: true);
+            node = ReformatLocalFunctionStructure(node);
+            node = ReformatLocalFunctionParameters(node, expandForWidth: false);
+        }
+
+        // List expansion can require a section move. Resolve the resulting clause context before final width checks.
+        node = ReformatLocalFunctionConstraints(node, expandForWidth: false);
+        return ReformatLocalFunctionConstraints(node, expandForWidth: true, originalContext);
+    }
+
+    /// <summary>
+    /// Requests type-list-owned normalization using the local name/opener's current structural context.
+    /// Width splitting is the final declaration-list fallback; existing opener separation remains untouched.
+    /// </summary>
+    /// <example>With default options at opener level 2, expandForWidth = true:
+    /// <code><![CDATA[
+    /// // Before:
+    ///         void Local<T, U>() { }
+    /// // After (list only):
+    ///         void Local<
+    ///             T,
+    ///             U
+    ///         >() { }
+    /// ]]></code></example>
+    private LocalFunctionStatementSyntax ReformatLocalFunctionTypeParameters(LocalFunctionStatementSyntax node, bool expandForWidth)
+    {
+        if (node.TypeParameterList is not { } typeParameters)
+        {
+            return node;
+        }
+
+        (TypeParameterListSyntax normalized, bool changed) =
+            typeParameters.Reformat(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(typeParameters),
+                expandForWidth,
+                _newLine,
+                _cancellationToken
+            );
+
+        return ApplyLocalFunctionResult(node, (node.WithTypeParameterList(normalized), changed));
+    }
+
+    /// <summary>
+    /// Requests list-owned parameter normalization at the current local-function opener baseline.
+    /// Chopping never changes opener attachment or any parameter interior.
+    /// </summary>
+    /// <example>With default options and opener level 2, expandForWidth = true:
+    /// <code>
+    /// // Before:
+    ///         void Local(int value) { }
+    /// // After (list only):
+    ///         void Local(
+    ///             int value
+    ///         ) { }
+    /// </code></example>
+    private LocalFunctionStatementSyntax ReformatLocalFunctionParameters(LocalFunctionStatementSyntax node, bool expandForWidth)
+    {
+        (ParameterListSyntax normalized, bool changed) =
+            node.ParameterList.Reformat(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node.ParameterList),
+                expandForWidth,
+                _newLine,
+                _cancellationToken
+            );
+
+        return ApplyLocalFunctionResult(node, (node.WithParameterList(normalized), changed));
+    }
+
+    /// <summary>
+    /// Applies shared clause joins, section starts, required clause normalization and attribute separation.
+    /// Other header/body boundaries and constraint interiors remain unchanged.
+    /// The section baseline comes from the declaration name's structural start, never a descendant closing line.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code><![CDATA[
+    /// // Before:
+    ///         [System.Obsolete] void Local<T>()
+    /// where T : class { }
+    /// // After:
+    ///         [System.Obsolete]
+    ///         void Local<T>()
+    ///             where T : class { }
+    ///
+    /// // Before:
+    ///         void Local<T>()
+    ///             where T
+    ///                 : // guard
+    ///                 class { }
+    /// // After (unchanged, Changed = false):
+    ///         void Local<T>()
+    ///             where T
+    ///                 : // guard
+    ///                 class { }
+    /// ]]></code>
+    /// A comment guards the colon/first-constraint join without adding an indentation level.</example>
+    private LocalFunctionStatementSyntax ReformatLocalFunctionStructure(
+        LocalFunctionStatementSyntax node,
+        bool expandConstraintsForWidth = false
+    )
+    {
+        bool joinsChanged = false;
+        LocalFunctionStatementSyntax joined =
+            node.ReplaceNodes(
+                node.ConstraintClauses,
+                (clause, _) =>
+                {
+                    (TypeParameterConstraintClauseSyntax result, bool changed) = clause.JoinFirstConstraint(_cancellationToken);
+                    joinsChanged |= changed;
+                    return result;
+                }
+            );
+
+        node = ApplyLocalFunctionResult(node, (joined, joinsChanged));
+        SyntaxToken firstHeader = node.Modifiers.Count > 0 ? node.Modifiers[0] : node.ReturnType.GetFirstToken();
+        node =
+            ApplyLocalFunctionResult(
+                node,
+                node.ReformatConstraintSection(
+                    node.ConstraintClauses,
+                    firstHeader,
+                    node.ParameterList,
+                    _indentationWalker.GetIndentCount(node.Identifier) + 1,
+                    expandConstraintsForWidth,
+                    _formattingOptions,
+                    _newLine,
+                    _cancellationToken
+                )
+            );
+
+        // Clause interiors use the settled sibling starts, not the preceding clause's continuation level.
+        node = ReformatLocalFunctionConstraints(node, expandForWidth: false);
+
+        return ApplyLocalFunctionResult(
+            node,
+            node.ReformatAttributePlacement(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node),
+                _newLine,
+                _cancellationToken
+            )
+        );
+    }
+
+    /// <summary>
+    /// Requests shared clause normalization at the local-function-established baseline, keeping constraint interiors opaque.
+    /// Width requests run right to left, reconciling section placement after each actual expansion before remeasurement.
+    /// A supplied original context retains surrounding line text across replacement snapshots.
+    /// </summary>
+    /// <example>With section level 3 and default options:
+    /// <code><![CDATA[
+    /// // Before:
+    ///         void Local<T>()
+    ///             where T : class,
+    /// new() { }
+    /// // After (clause boundaries only):
+    ///         void Local<T>()
+    ///             where T
+    ///                 : class,
+    ///                 new() { }
+    /// ]]></code></example>
+    private LocalFunctionStatementSyntax ReformatLocalFunctionConstraints(
+        LocalFunctionStatementSyntax node,
+        bool expandForWidth,
+        LocalFunctionStatementSyntax? originalContext = null
+    )
+    {
+        for (int index = node.ConstraintClauses.Count - 1; index >= 0; index--)
+        {
+            TypeParameterConstraintClauseSyntax clause = node.ConstraintClauses[index];
+            if (expandForWidth
+                && (clause.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
+                    || !node.IsMaxLineLengthExceeded(
+                        _formattingOptions, clause.WhereKeyword, originalContext ?? node, _cancellationToken)
+                )
+            )
+            {
+                continue;
+            }
+
+            (TypeParameterConstraintClauseSyntax normalized, bool changed) =
+                clause.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(clause),
+                    expandForWidth,
+                    _newLine,
+                    _cancellationToken
+                );
+
+            node =
+                ApplyLocalFunctionResult(
+                    node,
+                    (node.WithConstraintClauses(node.ConstraintClauses.Replace(clause, normalized)), changed)
+                );
+
+            if (changed && expandForWidth)
+            {
+                node = ReformatLocalFunctionStructure(node);
+            }
+        }
+
+        return node;
+    }
+
+    private LocalFunctionStatementSyntax ApplyLocalFunctionResult(
+        LocalFunctionStatementSyntax node,
+        (LocalFunctionStatementSyntax Node, bool Changed) result
+    )
+    {
+        if (!result.Changed)
+        {
+            return node;
+        }
+
+        _indentationWalker.UpdateKey(node, result.Node);
+        ChangesApplied = true;
+        return result.Node;
     }
 
     /// <summary>

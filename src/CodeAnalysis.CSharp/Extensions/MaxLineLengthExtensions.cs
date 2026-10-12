@@ -36,6 +36,39 @@ internal static class MaxLineLengthExtensions
     extension(SyntaxNode node)
     {
         /// <summary>
+        /// Measures the current replacement's full line, retaining exterior tokens from its contextual original.
+        /// The caller supplies the original after parent placement and before detachment; the target belongs to node.
+        /// Current leading/trailing trivia replaces the original edge trivia, rather than being counted twice.
+        /// </summary>
+        /// <remarks>
+        /// Continue into original exterior tokens only when the current scan reaches an edge without a line break.
+        /// Introduced breaks therefore remove exterior pressure from continuation lines. No ancestor layout is previewed.
+        /// </remarks>
+        /// <example>At max_line_length = 45, measuring the where token:
+        /// <code><![CDATA[
+        /// // Original context; unchanged detached local: true (the complete line exceeds 45).
+        /// System.Console.WriteLine(); void Local<T>() where T : class { }
+        /// // After actual section placement: false (the constraint continuation fits).
+        /// System.Console.WriteLine(); void Local<T>()
+        ///     where T : class { }
+        /// ]]></code></example>
+        internal bool IsMaxLineLengthExceeded(
+            FormattingOptions options,
+            SyntaxToken token,
+            SyntaxNode originalContext,
+            CancellationToken cancellationToken
+        ) =>
+            MeasureLineWidth(
+                token, backwards: true, node.GetFirstToken(includeZeroWidth: true), options.IndentSize,
+                cancellationToken, originalContext.GetFirstToken(includeZeroWidth: true)
+            )
+            + MeasureLineWidth(
+                token, backwards: false, node.GetLastToken(includeZeroWidth: true), options.IndentSize,
+                cancellationToken, originalContext.GetLastToken(includeZeroWidth: true)
+            )
+            > options.MaxLineLength;
+
+        /// <summary>
         /// Tests the line containing the target token's start within the supplied measurement context.
         /// Includes this node's first/last-token trivia; equality with the limit fits.
         /// </summary>
@@ -68,8 +101,8 @@ internal static class MaxLineLengthExtensions
     }
 
     /// <summary>
-    /// Measures one side of the target token's start, stopping at a physical line break, an optional
-    /// boundary token, or the available tree edge, whichever comes first.
+    /// Measures one side of the target token's start until a physical line break or tree edge.
+    /// An optional boundary ends the scan or resumes it outside a supplied original edge.
     /// </summary>
     /// <param name="token">The target token whose line is being measured.</param>
     /// <param name="backwards">
@@ -79,15 +112,19 @@ internal static class MaxLineLengthExtensions
     /// <param name="boundary">
     /// The inclusive terminal token: the scope node's first token for a backward scan, or its last token
     /// for a forward scan. It must be reachable in that direction within the same syntax snapshot.
-    /// Its text/trivia contributes up to any line break; navigation never proceeds beyond it.
+    /// Its text/trivia contributes up to any line break. Without an originalBoundary, navigation stops here.
     /// A default token leaves measurement bounded only by physical line breaks and tree edges.
     /// </param>
     /// <param name="indentSize">The fixed visual width of each tab.</param>
     /// <param name="cancellationToken">Cancels measurement between tokens and while scanning their text/trivia.</param>
+    /// <param name="originalBoundary">
+    /// Optional corresponding edge in the contextual original. When the current boundary is reached without a break,
+    /// continue outside this original edge, excluding its replaced text/trivia. A default token ends the scoped scan.
+    /// </param>
     /// <remarks>
     /// The target's text belongs only to the forward scan, even when the target is also the backward boundary.
-    /// Adding both results measures the line without counting any text twice. With an explicit boundary,
-    /// code beyond the boundary is excluded even when it shares the same physical line.
+    /// Adding both results measures the line without counting any text twice. With an explicit boundary and
+    /// no originalBoundary, exterior code is excluded even when it shares the same physical line.
     /// </remarks>
     /// <example>
     /// Scope: method M. Target: 0. Both scans reach their boundary without an intervening newline:
@@ -115,7 +152,8 @@ internal static class MaxLineLengthExtensions
         bool backwards,
         SyntaxToken boundary,
         uint indentSize,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        SyntaxToken originalBoundary = default
     )
     {
         long width = 0;
@@ -136,9 +174,23 @@ internal static class MaxLineLengthExtensions
                         || AddTextWidth(token.Text, false, indentSize, ref width, cancellationToken)
                         || AddTriviaWidth(token.TrailingTrivia, false, indentSize, ref width, cancellationToken);
 
-            if (lineEnded || token == boundary)
+            if (lineEnded)
             {
                 break;
+            }
+
+            if (token == boundary)
+            {
+                if (originalBoundary.RawKind == 0)
+                {
+                    break;
+                }
+
+                // The current edge's complete text/trivia has already contributed. Resume strictly outside
+                // its original counterpart so unchanged surrounding code survives replacement detachment.
+                token = originalBoundary;
+                boundary = default;
+                originalBoundary = default;
             }
 
             first = false;
