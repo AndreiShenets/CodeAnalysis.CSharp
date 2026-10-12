@@ -50,9 +50,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record class R<T>
-                    ↓where T : class,
-                new()↑;
+                ↓record class R<T>
+                    where T : class,
+                new();↑
                 """,
                 """
                 record class R<T>
@@ -88,9 +88,9 @@ public class HostTests
                 """
                 namespace N
                 {
-                    record R<T>
-                        ↓where T : class,
-                new()↑;
+                    ↓record R<T>
+                        where T : class,
+                new();↑
                 }
                 """,
                 """

@@ -226,13 +226,13 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record R(int Value)
+                ↓record R(int Value)
                 {
-                    ↓protected
-                R(R other) { Value = other.Value; }↑
-                    ↓public
-                R() : this(0) { }↑
-                }
+                    protected
+                R(R other) { Value = other.Value; }
+                    public
+                R() : this(0) { }
+                }↑
                 class C(int value)
                 {
                     ↓public
