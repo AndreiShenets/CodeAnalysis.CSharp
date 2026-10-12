@@ -195,11 +195,11 @@ public class Tests
                     ↓static
                 S() { }↑
                 }
-                interface I
+                ↓interface I
                 {
-                    ↓static
-                I() { }↑
-                }
+                    static
+                I() { }
+                }↑
                 """,
                 """
                 struct S

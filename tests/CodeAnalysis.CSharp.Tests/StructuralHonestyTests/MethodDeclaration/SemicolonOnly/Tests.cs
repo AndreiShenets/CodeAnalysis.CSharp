@@ -27,15 +27,15 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I
+                ↓interface I
                 {
-                 ↓int
+                 int
 
                             M()
 
 
-                        ;↑
-                }
+                        ;
+                }↑
                 """,
                 """
                 interface I
@@ -113,10 +113,10 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I
+                ↓interface I
                 {
-                    ↓[System.Obsolete] void M<T, U, V>() where T : class where U : class where V : class;↑
-                }
+                    [System.Obsolete] void M<T, U, V>() where T : class where U : class where V : class;
+                }↑
                 """,
                 """
                 interface I
@@ -195,12 +195,12 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I
+                ↓interface I
                 {
-                    ↓void M<T, U>() where T:class,new()
+                    void M<T, U>() where T:class,new()
 
-                where U : class  ;↑
-                }
+                where U : class  ;
+                }↑
                 """,
                 """
                 interface I
@@ -218,14 +218,14 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I
+                ↓interface I
                 {
-                    ↓void M // name
+                    void M // name
 
                 /* parameters */
                 ()
-                            ;↑
-                }
+                            ;
+                }↑
                 """,
                 """
                 interface I
@@ -277,13 +277,13 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I
+                ↓interface I
                 {
-                    ↓int M() /* header
+                    int M() /* header
                  unchanged */
 
-                            ;↑
-                }
+                            ;
+                }↑
                 """,
                 """
                 interface I
@@ -301,7 +301,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "interface I\n{\n    ↓int M()\r\n\r\n  #pragma warning disable CS0618  \r\n\r\n            ;↑\n}",
+                "↓interface I\n{\n    int M()\r\n\r\n  #pragma warning disable CS0618  \r\n\r\n            ;\n}↑",
                 "interface I\n{\n    int M()\n  #pragma warning disable CS0618  \r\n    ;\n}"
             );
 
@@ -315,15 +315,15 @@ public class Tests
                 """
                 class Outer
                 {
-                	interface I
+                	↓interface I
                 	{
-                		↓int
+                		int
                 			M()
 
                 			/* terminator
                 			  explanation */
-                			;↑
-                	}
+                			;
+                	}↑
                 }
                 """,
                 """

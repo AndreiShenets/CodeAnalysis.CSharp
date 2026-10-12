@@ -49,9 +49,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I↓<in  T,
-                out U>↑
-                { }
+                ↓interface I<in  T,
+                out U>
+                { }↑
                 """,
                 """
                 interface I<
@@ -144,11 +144,11 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I
+                ↓interface I
                 {
-                    ↓void M<T,
-                U>();↑
-                }
+                    void M<T,
+                U>();
+                }↑
                 """,
                 """
                 interface I

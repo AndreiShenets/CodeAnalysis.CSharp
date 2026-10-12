@@ -43,11 +43,11 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I↓<in /* delegated
+                ↓interface I<in /* delegated
                  exact
 
-                   interior */ T>↑
-                { }
+                   interior */ T>
+                { }↑
                 """,
                 """
                 interface I<

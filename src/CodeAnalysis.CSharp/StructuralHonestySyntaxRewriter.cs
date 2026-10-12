@@ -773,6 +773,208 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
+    /// Establishes interface-owned constraint starts before visiting supported children, then applies width
+    /// in section/clause/type-parameter order against actual child results. Other interface boundaries stay authored.
+    /// </summary>
+    /// <example>With default options:
+    /// <code><![CDATA[
+    /// // Before:
+    /// interface I<T>
+    /// where T : class { }
+    /// // After:
+    /// interface I<T>
+    ///     where T : class { }
+    /// ]]></code></example>
+    public override SyntaxNode VisitInterfaceDeclaration(InterfaceDeclarationSyntax node)
+    {
+        node = ReformatInterfaceSection(node);
+        // Complete actual member edits before measuring the section: a member sharing its line
+        // can remove width pressure. Coordinated lists defer width while ordinary descendants stay reachable.
+        InterfaceDeclarationSyntax visited = VisitInterfaceChildren(node);
+        _indentationWalker.UpdateKey(node, visited);
+        node = ReformatInterfaceSection(visited);
+
+        if (node.ConstraintClauses.Count > 0
+            && node.ConstraintClauses[0].WhereKeyword.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+        )
+        {
+            node = ReformatInterfaceSection(node, expandForWidth: true);
+        }
+
+        node = ReformatInterfaceConstraints(node, expandForWidth: true);
+
+        if (node.TypeParameterList is { } typeParameters
+            && !typeParameters.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
+            && typeParameters.LessThanToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+        )
+        {
+            (TypeParameterListSyntax normalized, bool changed) =
+                typeParameters.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(typeParameters),
+                    true,
+                    _newLine,
+                    _cancellationToken
+                );
+
+            node = ApplyInterfaceResult(node, (node.WithTypeParameterList(normalized), changed));
+            node = ReformatInterfaceSection(node);
+        }
+
+        return node;
+    }
+
+    /// <summary>
+    /// Visits supported interface descendants while keeping coordinated clause and list width in the host.
+    /// Clause interiors remain opaque; list-entry descendants and constrained or unconstrained members stay reachable.
+    /// </summary>
+    /// <example>With default options, the interface's opening brace stays attached:
+    /// <code>
+    /// // Before:
+    /// interface I {
+    ///     void M() { return; }
+    /// }
+    /// // After:
+    /// interface I {
+    ///     void M()
+    ///     {
+    ///         return;
+    ///     }
+    /// }
+    /// </code></example>
+    private InterfaceDeclarationSyntax VisitInterfaceChildren(InterfaceDeclarationSyntax node) =>
+        node.ReplaceNodes(
+            node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
+            (child, _) => VisitDeclarationChild(child)
+        );
+
+    /// <summary>
+    /// Applies eligible clause joins, section placement, then clause-owned normalization at the established baseline.
+    /// Retains the interface's enclosing structural context and final clause exterior.
+    /// </summary>
+    /// <example>At name level 0 with default options:
+    /// <code><![CDATA[
+    /// // Before:
+    /// interface I<T, U>
+    ///     where T
+    ///         :
+    ///         class where U : class { }
+    /// // After:
+    /// interface I<T, U>
+    ///     where T
+    ///         : class
+    ///     where U : class { }
+    /// // Before:
+    /// interface I<T>
+    ///     where T
+    ///         : // guard
+    ///         class { }
+    /// // After (unchanged):
+    /// interface I<T>
+    ///     where T
+    ///         : // guard
+    ///         class { }
+    /// ]]></code>
+    /// A protective comment preserves the colon/constraint separation.</example>
+    private InterfaceDeclarationSyntax ReformatInterfaceSection(InterfaceDeclarationSyntax node, bool expandForWidth = false)
+    {
+        bool changed = false;
+        InterfaceDeclarationSyntax joined =
+            node.ReplaceNodes(
+                node.ConstraintClauses,
+                (clause, _) =>
+                {
+                    (TypeParameterConstraintClauseSyntax normalized, bool clauseChanged) = clause.JoinFirstConstraint(_cancellationToken);
+                    changed |= clauseChanged;
+                    return normalized;
+                }
+            );
+
+        node = ApplyInterfaceResult(node, (joined, changed));
+        node =
+            ApplyInterfaceResult(
+                node,
+                node.ReformatConstraintSection(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node.Identifier),
+                    expandForWidth,
+                    _newLine,
+                    _cancellationToken
+                )
+            );
+
+        return ReformatInterfaceConstraints(node, expandForWidth: false);
+    }
+
+    /// <summary>
+    /// Requests clause-owned normalization at interface-established baselines, rightmost first for width.
+    /// Reconciles actual expansion before measuring a sibling; opaque constraints remain untouched.
+    /// </summary>
+    /// <example>With section level 1 and max_line_length 25:
+    /// <code><![CDATA[
+    /// // Before:
+    /// interface I<T>
+    ///     where T : class, new() { }
+    /// // After:
+    /// interface I<T>
+    ///     where T
+    ///         : class,
+    ///         new() { }
+    /// ]]></code></example>
+    private InterfaceDeclarationSyntax ReformatInterfaceConstraints(InterfaceDeclarationSyntax node, bool expandForWidth)
+    {
+        for (int index = node.ConstraintClauses.Count - 1; index >= 0; index--)
+        {
+            TypeParameterConstraintClauseSyntax clause = node.ConstraintClauses[index];
+            if (expandForWidth
+                && (clause.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
+                    || !clause.WhereKeyword.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+                )
+            )
+            {
+                continue;
+            }
+
+            (TypeParameterConstraintClauseSyntax normalized, bool changed) =
+                clause.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(clause),
+                    expandForWidth,
+                    _newLine,
+                    _cancellationToken
+                );
+
+            node =
+                ApplyInterfaceResult(
+                    node,
+                    (node.WithConstraintClauses(node.ConstraintClauses.Replace(clause, normalized)), changed)
+                );
+
+            if (changed && expandForWidth)
+            {
+                node = ReformatInterfaceSection(node);
+            }
+        }
+
+        return node;
+    }
+
+    private InterfaceDeclarationSyntax ApplyInterfaceResult(
+        InterfaceDeclarationSyntax node,
+        (InterfaceDeclarationSyntax Node, bool Changed) result
+    )
+    {
+        if (!result.Changed)
+        {
+            return node;
+        }
+
+        _indentationWalker.UpdateKey(node, result.Node);
+        ChangesApplied = true;
+        return result.Node;
+    }
+
+    /// <summary>
     /// Formats method-owned placement before children, then reconciles attributes and body placement if their actual
     /// edits make the declaration multiline. Resulting body moves precede child indentation reconciliation.
     /// </summary>
@@ -854,11 +1056,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private MethodDeclarationSyntax VisitMethodChildren(MethodDeclarationSyntax node) =>
         node.ReplaceNodes(
             node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
-            (child, _) => VisitMethodChild(child)
+            (child, _) => VisitDeclarationChild(child)
         );
 
     /// <summary>
-    /// Normalizes a method's direct list without width expansion, then visits its entries in their preserved context.
+    /// Normalizes a coordinated declaration's direct list without width expansion, then visits entries in their preserved context.
     /// Other children use ordinary visitors, so descendant formatting is not globally deferred.
     /// </summary>
     /// <example>After method placement, at list baseline 1 with default options:
@@ -872,7 +1074,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         U
     ///     >() { }
     /// ]]></code></example>
-    private SyntaxNode VisitMethodChild(SyntaxNode node)
+    private SyntaxNode VisitDeclarationChild(SyntaxNode node)
     {
         if (DoAnalysisOnly && ChangesApplied)
         {

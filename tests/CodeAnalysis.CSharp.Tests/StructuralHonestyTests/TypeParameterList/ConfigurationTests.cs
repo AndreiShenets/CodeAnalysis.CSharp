@@ -201,7 +201,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "interface I↓<in\r\n /* delegated\r bytes */ T,\r\nout U>↑\r\n{ }",
+                "↓interface I<in\r\n /* delegated\r bytes */ T,\r\nout U>\r\n{ }↑",
                 "interface I<\n    in\r\n /* delegated\r bytes */ T,\n    out U\n>\r\n{ }"
             );
 
