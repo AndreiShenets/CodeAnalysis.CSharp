@@ -14,6 +14,8 @@ internal static class StructuralHonesty
             // Do not remove, required for future
             SyntaxKind.MethodDeclaration,
             SyntaxKind.InterfaceDeclaration,
+            SyntaxKind.DelegateDeclaration,
+            SyntaxKind.ExtensionBlockDeclaration,
             SyntaxKind.ConstructorDeclaration,
             SyntaxKind.BaseConstructorInitializer,
             SyntaxKind.ThisConstructorInitializer,

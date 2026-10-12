@@ -181,7 +181,8 @@ internal static class MaxLineLengthExtensions
             // Inspect individual trivia text because comments, directives and disabled text can
             // contain tabs or embedded line breaks. Never serialize a node or consult source spans.
             if (trivia.IsKind(SyntaxKind.EndOfLineTrivia)
-                || AddTextWidth(trivia.ToFullString(), backwards, indentSize, ref width, cancellationToken))
+                || AddTextWidth(trivia.ToFullString(), backwards, indentSize, ref width, cancellationToken)
+            )
             {
                 return true;
             }

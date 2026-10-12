@@ -243,10 +243,10 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate System.Collections.Generic.Dictionary<
+                ↓delegate System.Collections.Generic.Dictionary<
                  int,
-                          string> D↓<T,
-                U>↑();
+                          string> D<T,
+                U>();↑
                 """,
                 """
                 delegate System.Collections.Generic.Dictionary<
