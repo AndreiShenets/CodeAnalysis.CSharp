@@ -1,0 +1,62 @@
+Roslyn: 5.9.0-1.26357.3+35d9211b841e7613c1d2f8f5af6d628ace696c4c
+Language: CSharp14; source kind: Regular; unsafe: true
+Compiling fixture: emit succeeded; 0 errors
+Concrete TypeSyntax classes: AliasQualifiedNameSyntax, ArrayTypeSyntax, FunctionPointerTypeSyntax, GenericNameSyntax, IdentifierNameSyntax, NullableTypeSyntax, OmittedTypeArgumentSyntax, PointerTypeSyntax, PredefinedTypeSyntax, QualifiedNameSyntax, RefTypeSyntax, ScopedTypeSyntax, TupleTypeSyntax
+
+Method | ReturnType.Kind | Direct children/tokens
+Identifier | IdentifierName | IdentifierToken
+Generic | GenericName | IdentifierToken, TypeArgumentList
+Qualified | QualifiedName | IdentifierName, DotToken, IdentifierName
+AliasQualified | AliasQualifiedName | IdentifierName, ColonColonToken, IdentifierName
+Predefined | PredefinedType | IntKeyword
+Void | PredefinedType | VoidKeyword
+Array | ArrayType | PredefinedType, ArrayRankSpecifier
+Pointer | PointerType | PredefinedType, AsteriskToken
+NullableValue | NullableType | PredefinedType, QuestionToken
+NullableReference | NullableType | PredefinedType, QuestionToken
+Tuple | TupleType | OpenParenToken, TupleElement, CommaToken, TupleElement, CloseParenToken
+FunctionPointer | FunctionPointerType | DelegateKeyword, AsteriskToken, FunctionPointerParameterList
+ManagedFunctionPointer | FunctionPointerType | DelegateKeyword, AsteriskToken, FunctionPointerCallingConvention, FunctionPointerParameterList
+UnmanagedFunctionPointer | FunctionPointerType | DelegateKeyword, AsteriskToken, FunctionPointerCallingConvention, FunctionPointerParameterList
+Dynamic | IdentifierName | IdentifierToken
+NativeInt | IdentifierName | IdentifierToken
+NativeUInt | IdentifierName | IdentifierToken
+AliasName | IdentifierName | IdentifierToken
+VarAlias | IdentifierName | IdentifierToken
+TupleAlias | IdentifierName | IdentifierToken
+PointerAliasName | IdentifierName | IdentifierToken
+AliasQualifiedGeneric | AliasQualifiedName | IdentifierName, ColonColonToken, GenericName
+GlobalQualified | QualifiedName | AliasQualifiedName, DotToken, IdentifierName
+NestedGenericName | QualifiedName | GenericName, DotToken, IdentifierName
+ArrayRanks | ArrayType | PredefinedType, ArrayRankSpecifier, ArrayRankSpecifier
+NullableTuple | NullableType | TupleType, QuestionToken
+ArrayOfNullable | ArrayType | NullableType, ArrayRankSpecifier
+ArrayOfFunctionPointers | ArrayType | FunctionPointerType, ArrayRankSpecifier
+Ref | RefType | RefKeyword, PredefinedType
+RefReadonly | RefType | RefKeyword, ReadOnlyKeyword, PredefinedType
+
+Non-compiling context probes (must not expand the valid inventory):
+class C { scoped ref int M() => throw null; }
+  method return kinds: RefType
+  parser errors: 0; compilation errors: CS0106
+class C { scoped int M() => throw null; }
+  method return kinds: PredefinedType
+  parser errors: 0; compilation errors: CS0106
+class C { var M() => throw null; }
+  method return kinds: IdentifierName
+  parser errors: 0; compilation errors: CS0825
+class G<T> { } class C { G<> M() => throw null; }
+  method return kinds: GenericName
+  parser errors: 0; compilation errors: CS7003
+class C { (int) M() => throw null; }
+  method return kinds: TupleType
+  parser errors: 1; compilation errors: CS8124
+class C { void? M() => throw null; }
+  method return kinds: (none)
+  parser errors: 2; compilation errors: CS1519, CS1520
+class C { int M( => 0; }
+  method return kinds: PredefinedType
+  parser errors: 2; compilation errors: CS1001, CS1026, CS0501
+
+Synthetic factory only: ScopedType, OmittedTypeArgument
+PASS: 30 compiling methods, 10 non-ref outer kinds, 7 rejected contexts.
