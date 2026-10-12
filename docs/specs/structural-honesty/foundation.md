@@ -10,7 +10,7 @@
 ## Processing Model
 
 - Formatting rules apply to code structure: each construct is evaluated within its own structural scope, including nested constructs. Counts of structural elements are not counts of matching characters in source text.
-- Process parents before children. Apply available parent-owned placement, including required header/body breaks, before child formatting and width checks. A parent with unspecified or unimplemented formatting retains its layout; traversal still reaches independently supported descendants.
+- Process parents before children. Apply available parent-owned placement, including required header/body breaks, before child formatting and width checks. A parent with otherwise unspecified or unimplemented formatting still applies independently authorized all-host placement below; its other boundaries retain their layout, and traversal reaches independently supported descendants.
 - Apply opted-in whitespace-only boundary joins before header classification, multiline triggers, or width calculations. Reapply those joins after required child moves, and resolve any changed child baseline before making further layout decisions.
 - Each construct decides whether its own trigger is met before child-specific fallback rules are applied.
 - Child constructs may force parent multiline normalization when the parent family explicitly depends on multiline children.
@@ -22,6 +22,8 @@ Kind-owned formatting applies in every valid host by default, using the same sha
 Host-specific placement, joining, width sequences, and contextual observation still require the owning contracts' authorization. Applying a child's rules in another host does not introduce unrelated parent transformations.
 
 The [all-host constraint-section contract](constraint-sections.md) authorizes parent-owned clause-start placement independently of broader host formatting. Clause interiors remain child-owned; other host boundaries require their own contracts.
+
+The [attribute-list contract](syntax/attribute-list.md) applies internally in every valid host and authorizes [host-owned exterior placement](syntax/attribute-list.md#host-owned-exterior-placement) even when the host's other formatting is unspecified or unimplemented. The containing parent owns the first list's start; the attribute host owns inter-list and final-list / following-code boundaries. This authorization does not extend to other host boundaries or attribute-entry interiors.
 
 ### Rewrite ownership and contextual observation
 
@@ -71,6 +73,8 @@ For every supported construct, when a line exceeds the configured limit, apply p
 - If no remaining permitted transformation can help, preserve the unavoidable overlong line without an ineffective fix or repeated diagnostic.
 
 This order governs width-reduction choices within a construct's structural scope. Parent-first traversal and required child normalization still follow the processing model above.
+
+[Attribute exterior placement and parent cooperation](syntax/attribute-list.md#parent-cooperation-and-width-processing) precede ordinary host header/body width fallbacks. Normalize authored multiline children and reconcile parent shape and structural baselines before width-only attribute-interior expansion; remeasure after exterior separation before applying remaining host width steps. Each owner changes only its own boundaries, without ancestor/child previews or subtree shifts.
 
 The [method](syntax/method-declaration.md#triggers-and-right-to-left-width-processing) and [constructor](syntax/constructor-declaration.md#triggers-and-right-to-left-width-processing) contracts enumerate their width steps.
 
@@ -160,7 +164,7 @@ Normalize existing as well as introduced line endings at owned boundaries when c
 - Work only on finished, compiling code.
 - Malformed syntax or parser recovery artifacts are unsupported.
 - Generated code is skipped by standard Roslyn generated-code handling.
-- Constructs without their own formatter retain their own layout and emit no diagnostic for those unimplemented boundaries. Independently supported children follow their own syntax specs under the [all-host default](#all-host-default).
+- Constructs without broader formatting retain their layout at unimplemented boundaries and emit no diagnostic for those boundaries. Independently authorized host placement and supported children follow their contracts under the [all-host default](#all-host-default).
 
 ## Test Expectations
 
