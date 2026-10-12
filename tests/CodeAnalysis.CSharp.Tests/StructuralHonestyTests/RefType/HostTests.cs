@@ -136,11 +136,11 @@ public class HostTests
                 """
                 class C
                 {
-                    delegate ↓ref
-                int↑ D();
-                    delegate ↓ref
+                    ↓delegate ref
+                int D();↑
+                    ↓delegate ref
                 readonly
-                int↑ E();
+                int E();↑
                 }
                 """,
                 """
@@ -599,18 +599,18 @@ public class HostTests
                 """
                 class C
                 {
-                  /* before */ public
+                  /* before */ ↓public
 
                  delegate
-                   ↓ref
+                   ref
 
                 readonly
 
-                int↑
+                int
 
                  D()
                   /* exterior
-                 unchanged */ ;
+                 unchanged */ ;↑
                 }
                 """,
                 """
