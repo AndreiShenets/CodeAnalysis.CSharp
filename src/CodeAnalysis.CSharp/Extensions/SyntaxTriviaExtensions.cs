@@ -944,7 +944,15 @@ internal static class SyntaxTriviaExtensions
         /// <remarks>
         /// Existing exterior line breaks and directive prefixes are preserved. <paramref name="newLine"/>
         /// supplies only required new breaks. The result does not change the node/token until the caller applies it.
+        /// Whitespace-only leading trivia on inline code remains horizontal spacing, not indentation.
         /// </remarks>
+        /// <example>With four-space indentation, an inline method start remains unchanged (Changed = false):
+        /// <code>
+        /// // Before:
+        /// class C { void M() { } }
+        /// // After:
+        /// class C { void M() { } }
+        /// </code></example>
         /// <example>
         /// For the method body's closing brace, use eight spaces for <c>expectedIndentation</c>
         /// and four for <c>expectedLastIndentation</c>:
@@ -977,6 +985,15 @@ internal static class SyntaxTriviaExtensions
         )
         {
             SyntaxTriviaList triviaList = nodeOrToken.GetLeadingTrivia();
+            // An absent inline prefix is not missing indentation. Keep this distinction shared
+            // so absorbing a declaration under a new formatting root cannot add inline spaces.
+            if (!nodeOrToken.IsLeading(cancellationToken)
+                && triviaList.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+            )
+            {
+                return (triviaList, false);
+            }
+
             if (triviaList.Count == 0)
             {
                 return expectedLastIndentation.Length == 0
