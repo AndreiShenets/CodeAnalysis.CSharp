@@ -134,12 +134,12 @@ public class HostTests
                 """
                 static class Extensions
                 {
-                    extension<T>(T value)
-                        ↓where T : class,
-                System.IDisposable↑
+                    ↓extension<T>(T value)
+                        where T : class,
+                System.IDisposable
                     {
                         public void DisposeNow() => value.Dispose();
-                    }
+                    }↑
                 }
                 """,
                 """
