@@ -254,14 +254,14 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ref struct C
+                ↓ref struct C
                 {
-                    public ↓ref
-                int↑ first;
-                    public ↓ref
+                    public ref
+                int first;
+                    public ref
                 readonly
-                int↑ second;
-                }
+                int second;
+                }↑
                 """,
                 """
                 ref struct C
