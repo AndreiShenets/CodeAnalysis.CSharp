@@ -31,8 +31,15 @@ internal static class StructDeclarationSyntaxExtensions
         ) =>
             node.ReformatConstraintSection(
                 node.ConstraintClauses,
-                node.Modifiers.Count > 0 ? node.Modifiers[0] : node.Keyword,
-                node.BaseList ?? (SyntaxNode?)node.ParameterList ?? node.TypeParameterList ?? (SyntaxNodeOrToken)node.Identifier,
+                firstHeaderToken:
+                    node.Modifiers.Count > 0
+                        ? node.Modifiers[0]
+                        : node.Keyword,
+                precedingHeader:
+                    node.BaseList
+                        ?? (SyntaxNode?)node.ParameterList
+                        ?? node.TypeParameterList
+                        ?? (SyntaxNodeOrToken)node.Identifier,
                 nameIndentCount + 1,
                 expandForWidth,
                 options,
