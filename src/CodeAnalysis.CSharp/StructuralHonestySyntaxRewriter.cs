@@ -1050,23 +1050,25 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     {
         RecordDeclarationSyntax normalized = ReformatRecordStructure(node);
         _indentationWalker.UpdateKey(node, normalized);
-        RecordDeclarationSyntax visited = VisitRecordChildren(RestoreContext(node, normalized));
+
+        RecordDeclarationSyntax visited = VisitRecordChildren(normalized);
         _indentationWalker.UpdateKey(normalized, visited);
 
         // Actual member edits can remove shared-line width pressure. Complete them before
         // selecting section/list fallbacks, then reconcile the actual header shape.
         RecordDeclarationSyntax result = ReformatRecordStructure(visited);
         if (result.ConstraintClauses.Count > 0
-            && result.IsMaxLineLengthExceeded(
-                _formattingOptions, result.ConstraintClauses[0].WhereKeyword, node, _cancellationToken)
+            && result.ConstraintClauses[0]
+                .WhereKeyword
+                .IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
         )
         {
             result = ReformatRecordStructure(result, expandForWidth: true);
         }
 
-        result = ReformatRecordConstraints(result, node, expandForWidth: true);
+        result = ReformatRecordConstraints(result, expandForWidth: true);
         if (result.ParameterList is { Parameters.Count: > 0 } parameters
-            && result.IsMaxLineLengthExceeded(_formattingOptions, parameters.OpenParenToken, node, _cancellationToken)
+            && parameters.OpenParenToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
         )
         {
             (ParameterListSyntax expanded, bool changed) =
@@ -1083,9 +1085,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         }
 
         if (result.TypeParameterList is { } typeParameters
-            && typeParameters.LessThanToken.Span.ConnectsOnTheSameLineWith(
-                typeParameters.GreaterThanToken.Span, result.SyntaxTree, _cancellationToken)
-            && result.IsMaxLineLengthExceeded(_formattingOptions, typeParameters.LessThanToken, node, _cancellationToken)
+            && typeParameters.LessThanToken.Span
+                .ConnectsOnTheSameLineWith(
+                    typeParameters.GreaterThanToken.Span,
+                    result.SyntaxTree,
+                    _cancellationToken
+                )
+            && typeParameters.LessThanToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
         )
         {
             (TypeParameterListSyntax expanded, bool changed) =
@@ -1101,12 +1107,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             result = ReformatRecordStructure(result);
         }
 
-        return ReferenceEquals(result, visited) ? visited : VisitRecordChildren(RestoreContext(node, result));
+        return ReferenceEquals(result, visited) ? visited : VisitRecordChildren(result);
     }
 
     /// <summary>
     /// Visits supported record children without repeating independent clause/list width decisions.
     /// Members and list-entry descendants still use ordinary traversal; unsupported interiors retain their layout.
+    /// Reattaches actual child edits before subsequent width decisions, preserving the record's exterior context.
     /// </summary>
     /// <example>With default options, the record absorbs the method's correction:
     /// <code>
@@ -1119,11 +1126,17 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// } }
     /// </code>
     /// Record brace and member-start placement remain unchanged.</example>
-    private RecordDeclarationSyntax VisitRecordChildren(RecordDeclarationSyntax node) =>
-        node.ReplaceNodes(
-            node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
-            (child, _) => VisitDeclarationChild(child)
-        );
+    private RecordDeclarationSyntax VisitRecordChildren(RecordDeclarationSyntax node)
+    {
+        RecordDeclarationSyntax visited =
+            node.ReplaceNodes(
+                node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
+                (child, _) => VisitDeclarationChild(child)
+            );
+
+        _indentationWalker.UpdateKey(node, visited);
+        return RestoreContext(node, visited);
+    }
 
     /// <summary>
     /// Applies clause-owned joins, record-owned section starts, then required clause normalization at settled baselines.
@@ -1181,13 +1194,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 )
             );
 
-        return ReformatRecordConstraints(node, node, expandForWidth: false);
+        return ReformatRecordConstraints(node, expandForWidth: false);
     }
 
     /// <summary>
     /// Requests clause-owned normalization in the record-established context.
     /// Width expands eligible single-line clauses right to left, reconciling section starts after each actual change.
-    /// Retains the original record's exterior line context across replacement snapshots for width measurement only.
+    /// Applied replacements retain their enclosing context, so each width check reads one current syntax snapshot.
     /// </summary>
     /// <example>With max_line_length 25 and section baseline 1:
     /// <code><![CDATA[
@@ -1202,7 +1215,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]]></code></example>
     private RecordDeclarationSyntax ReformatRecordConstraints(
         RecordDeclarationSyntax node,
-        RecordDeclarationSyntax originalContext,
         bool expandForWidth
     )
     {
@@ -1211,8 +1223,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             TypeParameterConstraintClauseSyntax clause = node.ConstraintClauses[index];
             if (expandForWidth
                 && (clause.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
-                    || !node.IsMaxLineLengthExceeded(
-                        _formattingOptions, clause.WhereKeyword, originalContext, _cancellationToken))
+                    || !clause.WhereKeyword.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken))
             )
             {
                 continue;
@@ -1254,11 +1265,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         _indentationWalker.UpdateKey(node, result.Node);
         ChangesApplied = true;
-        return result.Node;
+        return RestoreContext(node, result.Node);
     }
 
     /// <summary>
-    /// Reattaches an actual replacement at its original position before visiting children that measure full lines.
+    /// Reattaches an actual replacement at its original position before further formatting or full-line measurement.
     /// Preserves the replacement's cached indentation and current interiors; enclosing text is only retained as context.
     /// No ancestor formatter is invoked and no future formatting is predicted.
     /// </summary>
