@@ -12,9 +12,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                struct S<T>
-                    ↓where T : class,
-                new()↑  { }
+                ↓struct S<T>
+                    where T : class,
+                new()  { }↑
                 """,
                 """
                 struct S<T>
