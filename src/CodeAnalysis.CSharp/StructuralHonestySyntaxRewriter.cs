@@ -1046,7 +1046,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// record C<T>
     ///     where T : class;
     /// ]]></code></example>
-    public override SyntaxNode? VisitRecordDeclaration(RecordDeclarationSyntax node)
+    public override SyntaxNode VisitRecordDeclaration(RecordDeclarationSyntax node)
     {
         RecordDeclarationSyntax normalized = ReformatRecordStructure(node);
         _indentationWalker.UpdateKey(node, normalized);
@@ -1223,7 +1223,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             TypeParameterConstraintClauseSyntax clause = node.ConstraintClauses[index];
             if (expandForWidth
                 && (clause.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
-                    || !clause.WhereKeyword.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken))
+                    || !clause.WhereKeyword.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+                )
             )
             {
                 continue;
@@ -1293,7 +1294,10 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         // Position is stable outside the replacement. Account for any changed leading trivia
         // when locating its span in the temporary snapshot, without adding persistent annotations.
         TextSpan span =
-            new(original.FullSpan.Start + replacement.SpanStart - replacement.FullSpan.Start, replacement.Span.Length);
+            new(
+                original.FullSpan.Start + replacement.SpanStart - replacement.FullSpan.Start,
+                replacement.Span.Length
+            );
 
         SyntaxNode root = original.SyntaxTree.GetRoot(_cancellationToken).ReplaceNode(original, replacement);
         TNode attached = (TNode)root.FindNode(span, getInnermostNodeForTie: true);
