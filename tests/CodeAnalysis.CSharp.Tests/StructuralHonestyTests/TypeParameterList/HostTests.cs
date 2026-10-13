@@ -68,8 +68,8 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record class R↓<T,
-                U>↑;
+                ↓record class R<T,
+                U>;↑
                 """,
                 """
                 record class R<
@@ -323,8 +323,8 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record R↓<T,
-                U>↑;
+                ↓record R<T,
+                U>;↑
                 """,
                 """
                 record R<

@@ -7,6 +7,44 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.RecordS
 public class CompositionTests
 {
     [Test]
+    public Task Fix_record_struct_parent_preserves_exterior_width_for_nested_record_class() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(50)
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓record struct Outer<T>
+                where T : class { record Inner<U>
+                where U : class; }↑ class LongTrailingTypeName { }
+                """,
+                """
+                record struct Outer<T>
+                    where T : class { record Inner<U>
+                    where U
+                        : class; } class LongTrailingTypeName { }
+                """
+            );
+
+    [Test]
+    public Task Fix_record_class_parent_preserves_exterior_width_for_nested_record_struct() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(50)
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓record Outer<T>
+                where T : class { record struct Inner<U>
+                where U : class; }↑ class LongTrailingTypeName { }
+                """,
+                """
+                record Outer<T>
+                    where T : class { record struct Inner<U>
+                    where U
+                        : class; } class LongTrailingTypeName { }
+                """
+            );
+
+    [Test]
     public Task Fix_keeps_same_line_enclosing_prefix_in_width_after_section_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(40)

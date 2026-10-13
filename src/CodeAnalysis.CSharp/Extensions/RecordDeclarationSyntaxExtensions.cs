@@ -32,9 +32,15 @@ internal static class RecordDeclarationSyntaxExtensions
         ) =>
             node.ReformatConstraintSection(
                 node.ConstraintClauses,
-                node.Modifiers.Count > 0 ? node.Modifiers[0] : node.Keyword,
-                (SyntaxNode?)node.BaseList ?? (SyntaxNode?)node.ParameterList ?? (SyntaxNode?)node.TypeParameterList
-                    ?? (SyntaxNodeOrToken)node.Identifier,
+                firstHeaderToken:
+                    node.Modifiers.Count > 0
+                        ? node.Modifiers[0]
+                        : node.Keyword,
+                precedingHeader:
+                    (SyntaxNode?)node.BaseList
+                        ?? (SyntaxNode?)node.ParameterList
+                        ?? (SyntaxNode?)node.TypeParameterList
+                        ?? (SyntaxNodeOrToken)node.Identifier,
                 nameIndentCount + 1,
                 expandForWidth,
                 options,

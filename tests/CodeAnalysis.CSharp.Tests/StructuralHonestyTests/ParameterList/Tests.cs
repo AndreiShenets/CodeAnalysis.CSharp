@@ -229,10 +229,10 @@ public class Tests
                     <T>(
                 int value
                 );↑
-                record R
-                    <T>↓(
+                ↓record R
+                    <T>(
                 int Value
-                )↑;
+                );↑
                 """,
                 """
                 delegate void D
@@ -1263,8 +1263,8 @@ public class Tests
                 int second)↑ { }
                 struct S↓(int first,
                 int second)↑ { }
-                record R↓(int First,
-                int Second)↑;
+                ↓record R(int First,
+                int Second);↑
                 ↓record struct RS(int First,
                 int Second);↑
                 """,
