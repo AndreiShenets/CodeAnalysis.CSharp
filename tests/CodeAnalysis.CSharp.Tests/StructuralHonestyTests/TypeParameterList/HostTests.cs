@@ -30,9 +30,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                struct S↓<T,
-                U>↑
-                { }
+                ↓struct S<T,
+                U>
+                { }↑
                 """,
                 """
                 struct S<

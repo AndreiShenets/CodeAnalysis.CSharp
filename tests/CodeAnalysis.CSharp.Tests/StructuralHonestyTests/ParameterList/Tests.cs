@@ -1261,8 +1261,8 @@ public class Tests
                 """
                 class C↓(int first,
                 int second)↑ { }
-                struct S↓(int first,
-                int second)↑ { }
+                ↓struct S(int first,
+                int second) { }↑
                 record R↓(int First,
                 int Second)↑;
                 record struct RS↓(int First,
