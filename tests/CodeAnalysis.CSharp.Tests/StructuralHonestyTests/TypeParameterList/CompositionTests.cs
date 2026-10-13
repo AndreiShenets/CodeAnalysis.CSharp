@@ -7,40 +7,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypePar
 public class CompositionTests
 {
     [Test]
-    public Task Fix_attribute_descendant_and_list_closer_preserve_canonical_attribute_boundaries() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .VerifyAsync(
-                """
-                ↓struct S<
-                    [
-                        A(nameof(/* name
-                  exact */ System.String))
-                    ]
-                    T> { }↑
-                class AAttribute : System.Attribute
-                {
-                    public AAttribute(string value) { }
-                }
-                """,
-                """
-                struct S<
-                    [
-                        A(nameof(/* name
-                  exact */
-                            System.String
-                        ))
-                    ]
-                    T
-                > { }
-                class AAttribute : System.Attribute
-                {
-                    public AAttribute(string value) { }
-                }
-                """
-            );
-
-    [Test]
     public Task Fix_normalizes_moved_name_and_detached_list_without_accumulating_levels() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()

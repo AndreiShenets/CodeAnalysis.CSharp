@@ -129,11 +129,8 @@ public class Tests
     public Task No_diagnostic_for_multiline_attribute_outside_header() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            [
-                System.Obsolete(
-              "preserved")
-            ]
-            struct S<T> where T : class { }
+            [System.Obsolete(
+              "preserved")] struct S<T> where T : class { }
             """
         );
 

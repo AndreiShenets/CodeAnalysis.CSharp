@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
@@ -16,27 +15,27 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private readonly FormattingOptions _formattingOptions;
     private readonly CancellationToken _cancellationToken;
     private readonly StructuralHonestyIndentationWalker _indentationWalker;
-    private readonly Action<SyntaxNode>? _reportChange;
-    private SyntaxNode? _diagnosticOwner;
+
+    internal SyntaxNode? AnalysisRoot { get; set; }
+    private bool DoAnalysisOnly => AnalysisRoot is not null;
+    internal bool ChangesApplied { get; set; }
 
     internal StructuralHonestySyntaxRewriter(
         SyntaxNode root,
         FormattingOptions formattingOptions,
-        CancellationToken cancellationToken,
-        Action<SyntaxNode>? reportChange = null
+        CancellationToken cancellationToken
     )
     {
         _newLine = formattingOptions.CreateEndOfLineTrivia(root, cancellationToken);
         _formattingOptions = formattingOptions;
         _cancellationToken = cancellationToken;
-        _reportChange = reportChange;
 
         _indentationWalker = new StructuralHonestyIndentationWalker(cancellationToken);
     }
 
     /// <summary>
-    /// Traverses every syntax kind, grouping actual edits under the first supported owner in the current composition.
-    /// Unsupported nodes remain transparent; declaration visitors select independently visited children explicitly.
+    /// Traverses supported syntax, counting changes only within the analyzed declaration's diagnostic boundary.
+    /// Nested members still receive actual formatting so enclosing width decisions use their completed layout.
     /// </summary>
     /// <example>When analyzing S, the method is formatted for composition but does not itself diagnose S:
     /// <code>
@@ -45,7 +44,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// {
     ///     void M() { return; }
     /// }
-    /// // After (only M owns a diagnostic):
+    /// // After (composed syntax; S analysis reports no change):
     /// struct S
     /// {
     ///     void M()
@@ -54,7 +53,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///     }
     /// }
     /// </code>
-    /// The struct visitor composes M independently of its header operations.</example>
+    /// Independent analysis of M reports its own change.</example>
     public override SyntaxNode? Visit(SyntaxNode? node)
     {
         if (node is null || node.ContainsDiagnostics)
@@ -62,60 +61,37 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        SyntaxNode? previousOwner = _diagnosticOwner;
-        if (_diagnosticOwner is null && node.IsSupportedNode())
+        // Analysis only needs to know whether at least one rewrite is required.
+        // Once that is known we can stop traversing the rest of the tree.
+        if (DoAnalysisOnly && ChangesApplied)
         {
-            _diagnosticOwner = node;
+            return node;
         }
 
-        try
+        if (AnalysisRoot is { } analysisRoot
+            && !ReferenceEquals(node, analysisRoot)
+            && node is MemberDeclarationSyntax
+        )
         {
-            return base.Visit(node);
+            bool changesApplied = ChangesApplied;
+            AnalysisRoot = null;
+            try
+            {
+                // Member changes belong to their own diagnostics. Complete their formatting rather than
+                // short-circuiting, since those edits can remove width pressure from the enclosing header.
+                return base.Visit(node);
+            }
+            finally
+            {
+                AnalysisRoot = analysisRoot;
+                ChangesApplied = changesApplied;
+            }
         }
-        finally
-        {
-            _diagnosticOwner = previousOwner;
-        }
+
+        return base.Visit(node);
     }
 
-    /// <summary>
-    /// Composes a child without attributing its edits to the caller's diagnostic owner.
-    /// The child need not have a formatter: ordinary traversal discovers supported owners inside it.
-    /// </summary>
-    /// <example>For an unformatted nested class containing a method:
-    /// <code>
-    /// // Before:
-    /// struct S { class C { void M() { return; } } }
-    /// // After:
-    /// struct S { class C { void M()
-    /// {
-    ///     return;
-    /// } } }
-    /// </code>
-    /// Only M receives a diagnostic; neither C nor S owns the method's edits.</example>
-    private SyntaxNode VisitIndependentChild(SyntaxNode node)
-    {
-        SyntaxNode? previousOwner = _diagnosticOwner;
-        _diagnosticOwner = null;
-        try
-        {
-            return Visit(node)!;
-        }
-        finally
-        {
-            _diagnosticOwner = previousOwner;
-        }
-    }
-
-    private void RecordChange(bool changed)
-    {
-        if (changed && _diagnosticOwner is { } owner)
-        {
-            _reportChange?.Invoke(owner);
-        }
-    }
-
-    // Trivia belongs to the owning formatting operations, never generic token traversal.
+    // Regardless of DoAnalysisOnly && ChangesApplied we don't go into trivia 
     public override SyntaxToken VisitToken(SyntaxToken token) => token;
 
     /// <summary>
@@ -151,7 +127,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 _cancellationToken
             );
 
-        RecordChange(changed);
+        ChangesApplied |= changed;
         _indentationWalker.UpdateKey(node, normalized);
 
         // Ref normalization preserves these parts' structural levels: even comment-required moves
@@ -208,13 +184,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]]></code>
     /// The extension's section stays inline when the resulting header line fits.</example>
     private ExtensionBlockDeclarationSyntax VisitExtensionChildren(ExtensionBlockDeclarationSyntax node) =>
-        VisitChildrenInContext(
-            node,
+        node.ReplaceNodes(
             node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
-            child =>
-                node.Members.Any(member => ReferenceEquals(member, child))
-                    ? VisitIndependentChild(child)
-                    : VisitDeclarationChild(child)
+            (child, _) => VisitDeclarationChild(child)
         );
 
     /// <summary>
@@ -261,7 +233,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 }
             );
 
-        node = ApplyResultInContext(node, (joined, joinsChanged));
+        node = ApplyExtensionResult(node, (joined, joinsChanged));
         node = ReformatExtensionSection(node, expandSectionForWidth);
         ExtensionBlockDeclarationSyntax normalized = ReformatExtensionConstraints(node, expandForWidth: false);
         if (!ReferenceEquals(node, normalized))
@@ -280,7 +252,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         ExtensionBlockDeclarationSyntax node,
         bool expandForWidth
     ) =>
-        ApplyResultInContext(
+        ApplyExtensionResult(
             node,
             node.ReformatConstraintSection(
                 _formattingOptions,
@@ -315,7 +287,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     node.SyntaxTree,
                     _cancellationToken
                 )
-            && node.ConstraintClauses[0].WhereKeyword.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+            && node.IsMaxLineLengthExceeded(
+                _formattingOptions,
+                node.ConstraintClauses[0].WhereKeyword,
+                _cancellationToken
+            )
         )
         {
             node = ReformatExtensionStructure(node, expandSectionForWidth: true);
@@ -324,7 +300,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         node = ReformatExtensionConstraints(node, expandForWidth: true);
 
         if (node.ParameterList is { Parameters.Count: > 0 } receiver
-            && receiver.OpenParenToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+            && node.IsMaxLineLengthExceeded(_formattingOptions, receiver.OpenParenToken, _cancellationToken)
         )
         {
             (ParameterListSyntax parameters, bool changed) =
@@ -336,7 +312,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _cancellationToken
                 );
 
-            node = ApplyResultInContext(node, (node.WithParameterList(parameters), changed));
+            node = ApplyExtensionResult(node, (node.WithParameterList(parameters), changed));
             node = ReformatExtensionStructure(node);
         }
 
@@ -347,7 +323,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     node.SyntaxTree,
                     _cancellationToken
                 )
-            && typeParameters.LessThanToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+            && node.IsMaxLineLengthExceeded(_formattingOptions, typeParameters.LessThanToken, _cancellationToken)
         )
         {
             (TypeParameterListSyntax parameters, bool changed) =
@@ -359,7 +335,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _cancellationToken
                 );
 
-            node = ApplyResultInContext(node, (node.WithTypeParameterList(parameters), changed));
+            node = ApplyExtensionResult(node, (node.WithTypeParameterList(parameters), changed));
             node = ReformatExtensionStructure(node);
         }
 
@@ -390,7 +366,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             TypeParameterConstraintClauseSyntax clause = node.ConstraintClauses[index];
             if (expandForWidth
                 && (clause.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
-                    || !clause.WhereKeyword.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+                    || !node.IsMaxLineLengthExceeded(
+                        _formattingOptions,
+                        clause.WhereKeyword,
+                        _cancellationToken
+                    )
                 )
             )
             {
@@ -407,7 +387,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 );
 
             node =
-                ApplyResultInContext(
+                ApplyExtensionResult(
                     node,
                     (node.WithConstraintClauses(node.ConstraintClauses.Replace(clause, normalized)), changed)
                 );
@@ -421,12 +401,27 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return node;
     }
 
+    private ExtensionBlockDeclarationSyntax ApplyExtensionResult(
+        ExtensionBlockDeclarationSyntax node,
+        (ExtensionBlockDeclarationSyntax Node, bool Changed) result
+    )
+    {
+        if (!result.Changed)
+        {
+            return node;
+        }
+
+        _indentationWalker.UpdateKey(node, result.Node);
+        ChangesApplied = true;
+        return result.Node;
+    }
+
     public override SyntaxNode? VisitBlock(BlockSyntax node)
     {
         (BlockSyntax normalized, bool changed) =
             node.ReformatInterior(_formattingOptions, _indentationWalker, _newLine, _cancellationToken);
 
-        RecordChange(changed);
+        ChangesApplied |= changed;
         _indentationWalker.UpdateKey(node, normalized);
 
         if (normalized.IsCompactCommentOnly(_cancellationToken)
@@ -442,7 +437,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     expandForWidth: true
                 );
 
-            RecordChange(expandedChanged);
+            ChangesApplied |= expandedChanged;
             _indentationWalker.UpdateKey(normalized, expanded);
             normalized = expanded;
         }
@@ -857,7 +852,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         (TypeParameterListSyntax normalized, bool changed) =
             node.Reformat(_formattingOptions, indentCount, false, _newLine, _cancellationToken);
 
-        RecordChange(changed);
+        ChangesApplied |= changed;
         if (normalized.LessThanToken
                 .Span
                 .ConnectsOnTheSameLineWith(
@@ -871,7 +866,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             (normalized, changed) =
                 normalized.Reformat(_formattingOptions, indentCount, true, _newLine, _cancellationToken);
 
-            RecordChange(changed);
+            ChangesApplied |= changed;
         }
 
         _indentationWalker.UpdateKey(node, normalized);
@@ -904,7 +899,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 _cancellationToken
             );
 
-        RecordChange(changed);
+        ChangesApplied |= changed;
         if (normalized.Parameters.Count > 0
             && normalized.OpenParenToken.Span.ConnectsOnTheSameLineWith(
                 normalized.CloseParenToken.Span,
@@ -928,7 +923,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _cancellationToken
                 );
 
-            RecordChange(changed);
+            ChangesApplied |= changed;
         }
 
         _indentationWalker.UpdateKey(node, normalized);
@@ -961,7 +956,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 _cancellationToken
             );
 
-        RecordChange(changed);
+        ChangesApplied |= changed;
         _indentationWalker.UpdateKey(node, normalized);
         _indentationWalker.UpdateKey(node.ThisOrBaseKeyword, normalized.ThisOrBaseKeyword);
         _indentationWalker.UpdateKey(node.ArgumentList, normalized.ArgumentList);
@@ -999,7 +994,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 _cancellationToken
             );
 
-        RecordChange(changed);
+        ChangesApplied |= changed;
 
         // A still-single-line unchanged clause retains its attached full-line context. Normalization
         // cannot join away the name/colon break, so changed clauses are multiline and need no width-only expansion.
@@ -1008,7 +1003,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         )
         {
             (normalized, changed) = normalized.Reformat(_formattingOptions, indentCount, true, _newLine, _cancellationToken);
-            RecordChange(changed);
+            ChangesApplied |= changed;
         }
 
         _indentationWalker.UpdateKey(node, normalized);
@@ -1042,7 +1037,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         (ArgumentListSyntax normalized, bool changed) =
             node.Reformat(_formattingOptions, indent, false, _newLine, _cancellationToken);
 
-        RecordChange(changed);
+        ChangesApplied |= changed;
         if (normalized.Arguments.Count > 0
             && normalized.OpenParenToken.Span.ConnectsOnTheSameLineWith(
                 normalized.CloseParenToken.Span,
@@ -1062,7 +1057,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             (normalized, changed) =
                 normalized.Reformat(_formattingOptions, indent, true, _newLine, _cancellationToken);
 
-            RecordChange(changed);
+            ChangesApplied |= changed;
         }
 
         _indentationWalker.UpdateKey(node, normalized);
@@ -1074,7 +1069,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         (ArgumentListSyntax result, bool resultChanged) =
             visited.Reformat(_formattingOptions, indent, false, _newLine, _cancellationToken);
 
-        RecordChange(resultChanged);
+        ChangesApplied |= resultChanged;
         _indentationWalker.UpdateKey(visited, result);
         return resultChanged ? base.VisitArgumentList(result) : visited;
     }
@@ -1182,6 +1177,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]]></code></example>
     private SyntaxNode VisitDeclarationChild(SyntaxNode node)
     {
+        if (DoAnalysisOnly && ChangesApplied)
+        {
+            return node;
+        }
+
         return node switch
         {
             TypeParameterListSyntax typeParameters =>
@@ -1238,7 +1238,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     {
         (TNode normalized, bool changed) = normalize(node);
 
-        RecordChange(changed);
+        ChangesApplied |= changed;
         _indentationWalker.UpdateKey(node, normalized);
         TNode visited = (TNode)visitChildren(normalized)!;
         _indentationWalker.UpdateKey(normalized, visited);
@@ -1247,7 +1247,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         // Settle required list shape independently of the host's later width fallback.
         (TNode result, bool resultChanged) = normalize(visited);
 
-        RecordChange(resultChanged);
+        ChangesApplied |= resultChanged;
         _indentationWalker.UpdateKey(visited, result);
         return resultChanged ? (TNode)visitChildren(result)! : visited;
     }
@@ -1549,7 +1549,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         (LocalFunctionStatementSyntax normalized, bool changed) =
             node.ReformatAttributePlacement(_formattingOptions, indentCount, _newLine, _cancellationToken);
 
-        RecordChange(changed);
+        ChangesApplied |= changed;
         _indentationWalker.UpdateKey(node, normalized);
         LocalFunctionStatementSyntax visited = (LocalFunctionStatementSyntax)base.VisitLocalFunctionStatement(normalized)!;
         _indentationWalker.UpdateKey(normalized, visited);
@@ -1557,7 +1557,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         (LocalFunctionStatementSyntax result, bool attributesChanged) =
             visited.ReformatAttributePlacement(_formattingOptions, indentCount, _newLine, _cancellationToken);
 
-        RecordChange(attributesChanged);
+        ChangesApplied |= attributesChanged;
         _indentationWalker.UpdateKey(visited, result);
         return result;
     }
@@ -1611,45 +1611,15 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///     }
     /// }
     /// ]]></code></example>
-    private StructDeclarationSyntax VisitStructChildren(StructDeclarationSyntax node) =>
-        VisitChildrenInContext(
-            node,
-            node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
-            child =>
-                node.Members.Any(member => ReferenceEquals(member, child))
-                    ? VisitIndependentChild(child)
-                    : VisitDeclarationChild(child)
-        );
-
-    /// <summary>
-    /// Applies selected direct-child visits, preserving surrounding full-line context after actual edits.
-    /// The caller chooses traversal and diagnostic grouping; rebuilding a parent does not count as an owned correction.
-    /// </summary>
-    /// <example>For a struct whose method is visited independently:
-    /// <code>
-    /// // Before:
-    /// class C { struct S { void M() { return; } } }
-    /// // After:
-    /// class C { struct S { void M()
-    /// {
-    ///     return;
-    /// } } }
-    /// </code>
-    /// The returned struct remains attached to the current C prefix/suffix for its next width decision.</example>
-    private TNode VisitChildrenInContext<TNode>(
-        TNode node,
-        IEnumerable<SyntaxNode> children,
-        Func<SyntaxNode, SyntaxNode> visitChild
-    )
-        where TNode : SyntaxNode
+    private StructDeclarationSyntax VisitStructChildren(StructDeclarationSyntax node)
     {
         bool changed = false;
-        TNode visited =
+        StructDeclarationSyntax visited =
             node.ReplaceNodes(
-                children,
+                node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
                 (child, _) =>
                 {
-                    SyntaxNode result = visitChild(child);
+                    SyntaxNode result = VisitDeclarationChild(child);
                     changed |= !ReferenceEquals(child, result);
                     return result;
                 }
@@ -1661,7 +1631,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        TNode result = RestoreSurroundingContext(node, visited);
+        StructDeclarationSyntax result = RestoreSurroundingContext(node, visited);
         _indentationWalker.UpdateKey(node, result);
         return result;
     }
@@ -1722,7 +1692,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 }
             );
 
-        node = ApplyResultInContext(node, (joined, joinsChanged));
+        node = ApplyStructResult(node, (joined, joinsChanged));
         node = ReformatStructPlacement(node, expandForWidth);
         node = ReformatStructConstraints(node, false);
         node = ReformatStructPlacement(node, false);
@@ -1730,7 +1700,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     private StructDeclarationSyntax ReformatStructPlacement(StructDeclarationSyntax node, bool expandForWidth) =>
-        ApplyResultInContext(
+        ApplyStructResult(
             node,
             node.ReformatConstraintPlacement(
                 _formattingOptions,
@@ -1783,7 +1753,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 );
 
             node =
-                ApplyResultInContext(
+                ApplyStructResult(
                     node,
                     (node.WithConstraintClauses(node.ConstraintClauses.Replace(clause, normalized)), changed)
                 );
@@ -1839,7 +1809,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _cancellationToken
                 );
 
-            node = ApplyResultInContext(node, (node.WithParameterList(normalized), changed));
+            node = ApplyStructResult(node, (node.WithParameterList(normalized), changed));
             node = ReformatStructStructure(node);
         }
 
@@ -1857,40 +1827,25 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _cancellationToken
                 );
 
-            node = ApplyResultInContext(node, (node.WithTypeParameterList(normalized), changed));
+            node = ApplyStructResult(node, (node.WithTypeParameterList(normalized), changed));
             node = ReformatStructStructure(node);
         }
 
         return node;
     }
 
-    /// <summary>
-    /// Applies a changed operation result in its surrounding snapshot and preserves its structural baseline.
-    /// Only the explicit Changed result records a correction; an unchanged result retains the attached original.
-    /// </summary>
-    /// <example>Given a section operation's replacement, the surrounding class stays available:
-    /// <code><![CDATA[
-    /// // Before:
-    /// class C { struct S<T>
-    /// where T : class { } }
-    /// // After:
-    /// class C { struct S<T>
-    ///     where T : class { } }
-    /// ]]></code>
-    /// Changed = false returns the original struct without rebuilding its surrounding tree.</example>
-    private TNode ApplyResultInContext<TNode>(
-        TNode node,
-        (TNode Node, bool Changed) result
+    private StructDeclarationSyntax ApplyStructResult(
+        StructDeclarationSyntax node,
+        (StructDeclarationSyntax Node, bool Changed) result
     )
-        where TNode : SyntaxNode
     {
         if (!result.Changed)
         {
             return node;
         }
 
-        RecordChange(true);
-        TNode restored = RestoreSurroundingContext(node, result.Node);
+        ChangesApplied = true;
+        StructDeclarationSyntax restored = RestoreSurroundingContext(node, result.Node);
         _indentationWalker.UpdateKey(node, restored);
         return restored;
     }
@@ -1987,7 +1942,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
             _indentationWalker.UpdateKey(node, newNode);
             node = newNode;
-            RecordChange(true);
+            ChangesApplied = true;
         }
 
         node = ReformatMethodStructure(node);
@@ -2158,7 +2113,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 {
                     _indentationWalker.UpdateKey(node, newNode);
                     node = newNode;
-                    RecordChange(true);
+                    ChangesApplied = true;
                 }
             }
 
@@ -2177,7 +2132,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             {
                 _indentationWalker.UpdateKey(node, normalizedSemicolon);
                 node = normalizedSemicolon;
-                RecordChange(true);
+                ChangesApplied = true;
             }
 
             // Measure after owned boundaries settle, including the semicolon and full-line comments.
@@ -2492,7 +2447,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         }
 
         _indentationWalker.UpdateKey(node, result.Node);
-        RecordChange(true);
+        ChangesApplied = true;
         return result.Node;
     }
 
@@ -2511,7 +2466,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         {
             _indentationWalker.UpdateKey(node, newNode);
             node = newNode;
-            RecordChange(true);
+            ChangesApplied = true;
         }
 
         BlockSyntax body = node.Body ?? throw new InvalidOperationException();
@@ -2530,7 +2485,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             newNode = node.WithBody(newBody);
             _indentationWalker.UpdateKey(node, newNode);
             node = newNode;
-            RecordChange(true);
+            ChangesApplied = true;
         }
 
         return node;
@@ -2558,7 +2513,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
             _indentationWalker.UpdateKey(node, newNode);
             node = newNode;
-            RecordChange(true);
+            ChangesApplied = true;
         }
 
         return node;
@@ -2579,7 +2534,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         {
             _indentationWalker.UpdateKey(node, newNode);
             node = newNode;
-            RecordChange(true);
+            ChangesApplied = true;
         }
 
         ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new InvalidOperationException();
@@ -2598,7 +2553,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             newNode = node.WithExpressionBody(newBody);
             _indentationWalker.UpdateKey(node, newNode);
             node = newNode;
-            RecordChange(true);
+            ChangesApplied = true;
         }
 
         return node;

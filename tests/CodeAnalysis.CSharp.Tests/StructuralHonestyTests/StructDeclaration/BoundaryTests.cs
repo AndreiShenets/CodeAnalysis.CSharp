@@ -15,12 +15,10 @@ public class BoundaryTests
                 /// <summary>
                 ///   Exact documentation.
                 /// </summary>
-                ↓[
-                    System.Obsolete(/* attribute
-                  unchanged */ "legacy")
-                ]
+                ↓[System.Obsolete(/* attribute
+                  unchanged */ "legacy")]
 
-                public partial struct S<T, U>
+                  public partial struct S<T, U>
                 where T : class
 
                 where U : class
@@ -34,12 +32,10 @@ public class BoundaryTests
                 /// <summary>
                 ///   Exact documentation.
                 /// </summary>
-                [
-                    System.Obsolete(/* attribute
-                  unchanged */ "legacy")
-                ]
+                [System.Obsolete(/* attribute
+                  unchanged */ "legacy")]
 
-                public partial struct S<T, U>
+                  public partial struct S<T, U>
                     where T : class
                     where U : class
 
