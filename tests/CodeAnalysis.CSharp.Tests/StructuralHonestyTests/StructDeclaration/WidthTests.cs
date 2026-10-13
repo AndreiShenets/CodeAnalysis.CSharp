@@ -23,24 +23,6 @@ public class WidthTests
             );
 
     [Test]
-    public Task Fix_container_prefix_remeasured_after_primary_parameter_replacement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .WithMaxLineLength(32)
-            .VerifyAsync(
-                """
-                class LongContainer { ↓struct S<T>(int value) { public int Value = value; }↑ }
-                """,
-                """
-                class LongContainer { struct S<
-                    T
-                >(
-                    int value
-                ) { public int Value = value; } }
-                """
-            );
-
-    [Test]
     public Task Fix_same_line_container_prefix_contributes_to_section_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()

@@ -210,26 +210,32 @@ public class WidthTests
             );
 
     [Test]
-    public Task No_diagnostic_for_width_confined_to_containing_declaration_prefix() =>
-        StructuralHonestyAnalyzer.CreateTest()
+    public Task Fix_containing_declaration_prefix_contributes_to_section_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                static class Extensions { extension<T>(T value) where T : class { } }
+                static class Extensions { ↓extension<T>(T value) where T : class { }↑ }
+                """,
+                """
+                static class Extensions { extension<T>(T value)
+                    where T : class { } }
                 """
             );
 
     [Test]
-    public Task Fix_member_changes_do_not_include_containing_declaration_width() =>
+    public Task Fix_member_changes_remeasure_containing_declaration_prefix_before_section_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(70)
             .VerifyAsync(
                 """
-                static class Extensions { extension<T>(T value) where T : class { ↓public void M() { return; }↑ } }
+                static class Extensions { ↓ASCA0001↓extension<T>(T value) where T : class { ↓public void M() { return; }↑ }↑ }
                 """,
                 """
-                static class Extensions { extension<T>(T value) where T : class { public void M()
+                static class Extensions { extension<T>(T value)
+                    where T : class { public void M()
                 {
                     return;
                 } } }
@@ -237,14 +243,23 @@ public class WidthTests
             );
 
     [Test]
-    public Task No_diagnostic_for_width_confined_to_adjacent_declaration() =>
-        StructuralHonestyAnalyzer.CreateTest()
+    public Task Fix_adjacent_declaration_suffix_is_remeasured_after_section_placement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
                 static class Extensions
                 {
-                    extension<T>(T value) where T : class { } public static int exceptionallyLongFieldName;
+                    ↓extension<T>(T value) where T : class { }↑ public static int exceptionallyLongFieldName;
+                }
+                """,
+                """
+                static class Extensions
+                {
+                    extension<T>(T value)
+                        where T
+                            : class { } public static int exceptionallyLongFieldName;
                 }
                 """
             );

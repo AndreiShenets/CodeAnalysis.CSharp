@@ -9,12 +9,12 @@
 
 ### Diagnostic ownership
 
-- A supported ancestor absorbs descendant diagnostics only within the same member-declaration boundary (`MemberDeclarationSyntax`). A supported member owns its header and supported body descendants; nested members, including nested types, are independent diagnostic scopes.
-- Unsupported member declarations also stop absorption by a containing declaration. Their independently supported descendants remain discoverable; unsupported member layout does not itself acquire a diagnostic.
-- Changes confined to nested members do not diagnose the containing declaration. If both the containing declaration's own scope and a nested member need corrections, report both diagnostics on their respective supported nodes.
-- Diagnostic scope does not limit composed formatting. Complete actual nested-member formatting when an owning contract requires it before the containing declaration's width decisions; report the containing declaration only when its own scope still needs a correction. Fixes retain one-application stability and compilation safety.
+- Attribute diagnostics to actual formatting corrections, not to ancestor replacement caused solely by descendant edits. Report original source locations once per owner, including when earlier corrections move that owner in the composed result.
+- Group a supported declaration's coordinated header, lists, and clauses with that declaration. Methods and constructors also group their supported body descendants. Contained members of structs and extension blocks are composed independently of the containing declaration's header group.
+- Unimplemented syntax does not establish a diagnostic owner or prevent traversal. Supported descendants remain discoverable through any intervening unimplemented kinds; unimplemented layout does not itself acquire a diagnostic.
+- Changes confined to independently composed children do not diagnose their container. If both the container's group and a child need corrections, report both. Complete actual child formatting before parent width decisions wherever the owning contract requires it. Analysis and fixing must use that same composed result.
 
-Cover separate sibling-constructor diagnostics, nested type/member diagnostics, simultaneous header/member violations, supported children under unsupported members, and member changes that remove parent width pressure. Header lists and clauses remain absorbed by their supported declaration.
+Cover separate sibling constructors, nested declarations, simultaneous header/member violations, original locations after parent expansion, supported children behind unimplemented syntax, and member changes that remove parent width pressure. Preserve one-application stability and compilation safety.
 
 ## Processing Model
 

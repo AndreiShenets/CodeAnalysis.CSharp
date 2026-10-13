@@ -7,46 +7,27 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.StructD
 public class CompositionTests
 {
     [Test]
-    public Task Fix_type_parameter_list_becoming_multiline_after_attribute_descendant_formatting() =>
+    public Task Fix_descendant_induced_primary_constructor_expansion_reconciles_constraint_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓struct S<[A(nameof(System.String))] T> { }↑
-                class AAttribute : System.Attribute
+                ↓struct S<T>(string value = nameof(System.String)) where T : class
                 {
-                    public AAttribute(string value) { }
-                }
+                    public string Value = value;
+                }↑
                 """,
                 """
-                struct S<
-                    [A(nameof(
-                        System.String
-                    ))] T
-                > { }
-                class AAttribute : System.Attribute
-                {
-                    public AAttribute(string value) { }
-                }
-                """
-            );
-
-    [Test]
-    public Task Fix_primary_constructor_list_becoming_multiline_after_descendant_formatting() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .WithMaxLineLength(40)
-            .VerifyAsync(
-                """
-                ↓struct S(string value = nameof(System.String)) { public string Value = value; }↑
-                """,
-                """
-                struct S(
+                struct S<T>(
                     string value = nameof(
                         System.String
                     )
-                ) { public string Value = value; }
+                )
+                    where T : class
+                {
+                    public string Value = value;
+                }
                 """
             );
 
@@ -279,6 +260,41 @@ public class CompositionTests
                 """,
                 """
                 struct S
+                {
+                  public int Field
+                    ;
+                    public int P =>
+
+                F(
+                            1,
+                            2
+                        );
+                    static int F(int x, int y) => x + y;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_section_and_supported_list_through_unsupported_property_in_one_fix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓ASCA0001↓struct S<T>
+                where T : class
+                {
+                  public int Field
+                    ;
+                    public int P =>
+
+                F↓(1,
+                2)↑;
+                    static int F(int x, int y) => x + y;
+                }↑
+                """,
+                """
+                struct S<T>
+                    where T : class
                 {
                   public int Field
                     ;

@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -68,19 +71,19 @@ internal static class StructuralHonesty
         ];
 
     /// <summary>
-    /// Returns whether normalization would change this node or a supported descendant within its member boundary.
-    /// Nested member edits supply composed layout but belong to independent diagnostics. Stops after the first
-    /// owned change; malformed syntax follows the rewriter's safety boundary. The source tree remains unchanged.
+    /// Runs the same complete normalization as fixing and returns the original locations of changed diagnostic owners.
+    /// Stable annotations survive parent replacements and revisits; rewritten spans never become source diagnostics.
+    /// Malformed syntax follows the rewriter's safety boundary. The source tree remains unchanged.
     /// </summary>
     /// <example>
-    /// Analyzing each method with default formatting options:
+    /// Analyzing each document with default formatting options:
     /// <code>
-    /// // true:
+    /// // One location, on M:
     /// class C
     /// {
     ///     void M() { return; }
     /// }
-    /// // false:
+    /// // No locations:
     /// class C
     /// {
     ///     void M()
@@ -90,19 +93,38 @@ internal static class StructuralHonesty
     /// }
     /// </code>
     /// </example>
-    internal static bool Analyze(
+    internal static ImmutableArray<Location> Analyze(
         this SyntaxNode node,
         AnalyzerConfigOptions options,
         CancellationToken cancellationToken
     )
     {
-        StructuralHonestySyntaxRewriter rewriter = node.CreateRewriter(options, cancellationToken);
+        const string AnnotationKind = "StructuralHonestyDiagnosticOwner";
+        Dictionary<SyntaxNode, SyntaxAnnotation> annotations =
+            node.DescendantNodesAndSelf()
+                .Where(static candidate => candidate.IsSupportedNode())
+                .ToDictionary(static candidate => candidate, _ => new SyntaxAnnotation(AnnotationKind));
 
-        rewriter.AnalysisRoot = node;
+        Dictionary<SyntaxAnnotation, Location> locations =
+            annotations.ToDictionary(static pair => pair.Value, static pair => pair.Key.GetLocation());
 
-        _ = rewriter.Visit(node);
+        SyntaxNode annotated =
+            node.ReplaceNodes(
+                annotations.Keys,
+                (original, current) => current.WithAdditionalAnnotations(annotations[original])
+            );
 
-        return rewriter.ChangesApplied;
+        HashSet<SyntaxAnnotation> changedOwners = new();
+        StructuralHonestySyntaxRewriter rewriter =
+            annotated.CreateRewriter(
+                options,
+                cancellationToken,
+                owner => changedOwners.Add(owner.GetAnnotations(AnnotationKind).Single())
+            );
+
+        _ = rewriter.Visit(annotated);
+
+        return changedOwners.Select(owner => locations[owner]).ToImmutableArray();
     }
 
     /// <summary>
@@ -140,29 +162,17 @@ internal static class StructuralHonesty
     internal static StructuralHonestySyntaxRewriter CreateRewriter(
         this SyntaxNode node,
         AnalyzerConfigOptions options,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        Action<SyntaxNode>? reportChange = null
     )
     {
         FormattingOptions formattingOptions = options.ToFormattingOptions();
-        return new StructuralHonestySyntaxRewriter(node.SyntaxTree.GetRoot(), formattingOptions, cancellationToken);
+        return new StructuralHonestySyntaxRewriter(node.SyntaxTree.GetRoot(), formattingOptions, cancellationToken, reportChange);
     }
 
     internal static bool IsSupportedKind(this SyntaxKind kind) => SupportedKinds.Contains(kind);
 
     internal static bool IsSupportedNode(this SyntaxNode node) => node.Kind().IsSupportedKind();
-
-    internal static bool HasSupportedAncestor(this SyntaxNode node)
-    {
-        for (SyntaxNode? parent = node.Parent; parent is not null; parent = parent.Parent)
-        {
-            if (parent.IsSupportedNode())
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
 
     internal static SyntaxNode? FindNearestSupportedAncestor(this SyntaxNode? node)
     {
