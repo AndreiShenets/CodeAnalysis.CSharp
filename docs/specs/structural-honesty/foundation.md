@@ -7,15 +7,6 @@
 - Once a trigger is met, a supported construct takes its canonical shape by correcting indentation and adding required line breaks. Preserve previously separated code parts except where an owning syntax spec explicitly requires moving a part onto another code line.
 - Preserve authored code-line boundaries and horizontal whitespace between parts remaining on the same line. Do not normalize inline space counts. [Whitespace-only boundary joining](#whitespace-only-boundary-joining) defines the exceptions selected by owning syntax contracts.
 
-### Diagnostic ownership
-
-- A supported ancestor absorbs descendant diagnostics only within the same member-declaration boundary (`MemberDeclarationSyntax`). A supported member owns its header and supported body descendants; nested members, including nested types, are independent diagnostic scopes.
-- Unsupported member declarations also stop absorption by a containing declaration. Their independently supported descendants remain discoverable; unsupported member layout does not itself acquire a diagnostic.
-- Changes confined to nested members do not diagnose the containing declaration. If both the containing declaration's own scope and a nested member need corrections, report both diagnostics on their respective supported nodes.
-- Diagnostic scope does not limit composed formatting. Complete actual nested-member formatting when an owning contract requires it before the containing declaration's width decisions; report the containing declaration only when its own scope still needs a correction. Fixes retain one-application stability and compilation safety.
-
-Cover separate sibling-constructor diagnostics, nested type/member diagnostics, simultaneous header/member violations, supported children under unsupported members, and member changes that remove parent width pressure. Header lists and clauses remain absorbed by their supported declaration.
-
 ## Processing Model
 
 - Formatting rules apply to code structure: each construct is evaluated within its own structural scope, including nested constructs. Counts of structural elements are not counts of matching characters in source text.

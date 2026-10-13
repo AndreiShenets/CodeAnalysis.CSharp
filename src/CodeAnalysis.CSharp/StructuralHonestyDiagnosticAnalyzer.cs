@@ -73,8 +73,8 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
     /// </summary>
     /// <remarks>
     /// Rejects unsupported kinds and syntax trees containing parser diagnostics, then uses the shared analysis core.
-    /// Reports only when normalization would change this node or a supported descendant within its member boundary.
-    /// A supported ancestor in the same member absorbs descendant diagnostics; an existing containing ASCA0001 tree diagnostic also
+    /// Reports only when normalization would change this node or an independently supported descendant.
+    /// A supported ancestor absorbs descendant diagnostics; an existing containing ASCA0001 tree diagnostic also
     /// suppresses reporting. Ancestor inspection selects diagnostic ownership only, not formatting context or edits.
     /// </remarks>
     /// <example>
@@ -138,38 +138,15 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
         );
     }
 
-    /// <summary>
-    /// Finds supported diagnostic ownership without crossing a member declaration boundary.
-    /// Unsupported members also form boundaries, leaving their supported descendants independently discoverable.
-    /// </summary>
-    /// <example>For a constructor in a supported struct:
-    /// <code>
-    /// struct S
-    /// {
-    ///     public S(int value) { }
-    /// }
-    /// </code>
-    /// The parameter list returns true (owned by the constructor); the constructor returns false.
-    /// A ref type inside an unsupported field also returns false rather than inheriting the struct's diagnostic.</example>
     private static bool HasAbsorbingSupportedAncestor(
         SyntaxNode node
     )
     {
-        if (node is MemberDeclarationSyntax)
-        {
-            return false;
-        }
-
         for (SyntaxNode? ancestor = node.Parent; ancestor is not null; ancestor = ancestor.Parent)
         {
             if (ancestor.IsSupportedNode())
             {
                 return true;
-            }
-
-            if (ancestor is MemberDeclarationSyntax)
-            {
-                return false;
             }
         }
 

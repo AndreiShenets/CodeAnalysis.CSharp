@@ -195,7 +195,7 @@ public class WidthTests
                 """
                 static class Extensions
                 {
-                    extension<T>(T value) where T : class { ↓public void M() { return; }↑ }
+                    ↓extension<T>(T value) where T : class { public void M() { return; } }↑
                 }
                 """,
                 """
@@ -226,7 +226,7 @@ public class WidthTests
             .WithMaxLineLength(70)
             .VerifyAsync(
                 """
-                static class Extensions { extension<T>(T value) where T : class { ↓public void M() { return; }↑ } }
+                static class Extensions { ↓extension<T>(T value) where T : class { public void M() { return; } }↑ }
                 """,
                 """
                 static class Extensions { extension<T>(T value) where T : class { public void M()
