@@ -68,11 +68,12 @@ internal static class StructuralHonesty
         ];
 
     /// <summary>
-    /// Returns whether normalization would change this node or a supported descendant, without applying changes.
-    /// Stops after the first required change; malformed syntax follows the rewriter's safety boundary.
+    /// Returns whether normalization would change this node or a supported descendant within its member boundary.
+    /// Nested member edits supply composed layout but belong to independent diagnostics. Stops after the first
+    /// owned change; malformed syntax follows the rewriter's safety boundary. The source tree remains unchanged.
     /// </summary>
     /// <example>
-    /// Analyzing each root with default formatting options:
+    /// Analyzing each method with default formatting options:
     /// <code>
     /// // true:
     /// class C
@@ -97,7 +98,7 @@ internal static class StructuralHonesty
     {
         StructuralHonestySyntaxRewriter rewriter = node.CreateRewriter(options, cancellationToken);
 
-        rewriter.DoAnalysisOnly = true;
+        rewriter.AnalysisRoot = node;
 
         _ = rewriter.Visit(node);
 

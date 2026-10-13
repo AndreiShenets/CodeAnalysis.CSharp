@@ -15,14 +15,14 @@ public class TraversalTests
                 """
                 static class Extensions
                 {
-                    ↓extension<T>(T value) where T : class
+                    extension<T>(T value) where T : class
                     {
-                        public void M<U>() where U : class,
+                        ↓public void M<U>() where U : class,
                 new()
                         {
                             void Local<TFirstParameterName, TSecondParameterName>() { }
-                        }
-                    }↑
+                        }↑
+                    }
                 }
                 """,
                 """
@@ -46,22 +46,22 @@ public class TraversalTests
             );
 
     [Test]
-    public Task Fix_unconstrained_extension_absorbs_method_and_local_clause_diagnostics() =>
+    public Task Fix_method_in_unconstrained_extension_absorbs_local_clause_diagnostics() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
                 static class Extensions
                 {
-                    ↓extension(string value)
+                    extension(string value)
                     {
-                        public void M()
+                        ↓public void M()
                         {
                             void Local<U>()
                                 where U : class,
                 new() { }
-                        }
-                    }↑
+                        }↑
+                    }
                 }
                 """,
                 """
@@ -89,11 +89,11 @@ public class TraversalTests
                 """
                 static class Extensions
                 {
-                    ↓extension<T>(T value) where T : class
+                    extension<T>(T value) where T : class
                     {
                         public  int
-                P { get { return 1; } }
-                    }↑
+                P { get ↓{ return 1; }↑ }
+                    }
                 }
                 """,
                 """

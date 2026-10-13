@@ -125,7 +125,7 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class LongContainer { ↓struct S<T> where T : class { void M() { return; } }↑ }
+                class LongContainer { ↓ASCA0001↓struct S<T> where T : class { ↓void M() { return; }↑ }↑ }
                 """,
                 """
                 class LongContainer { struct S<T>
@@ -231,19 +231,19 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_nested_struct_and_method_are_absorbed_by_outer_struct() =>
+    public Task Fix_nested_struct_and_method_have_independent_diagnostics() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓struct Outer<T> where T : class
+                struct Outer<T> where T : class
                 {
-                    struct Inner<U>
+                    ↓ASCA0001↓struct Inner<U>
                 where U : class
                     {
-                        void M() { return; }
-                    }
-                }↑
+                        ↓void M() { return; }↑
+                    }↑
+                }
                 """,
                 """
                 struct Outer<T> where T : class
@@ -266,16 +266,16 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓struct S
+                struct S
                 {
                   public int Field
                     ;
                     public int P =>
 
-                F(1,
-                2);
+                F↓(1,
+                2)↑;
                     static int F(int x, int y) => x + y;
-                }↑
+                }
                 """,
                 """
                 struct S
@@ -300,7 +300,7 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓struct S<T> where T : class { void M() { return; } }↑
+                struct S<T> where T : class { ↓void M() { return; }↑ }
                 """,
                 """
                 struct S<T> where T : class { void M()

@@ -16,7 +16,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private readonly CancellationToken _cancellationToken;
     private readonly StructuralHonestyIndentationWalker _indentationWalker;
 
-    internal bool DoAnalysisOnly { get; set; }
+    internal SyntaxNode? AnalysisRoot { get; set; }
+    private bool DoAnalysisOnly => AnalysisRoot is not null;
     internal bool ChangesApplied { get; set; }
 
     internal StructuralHonestySyntaxRewriter(
@@ -32,6 +33,27 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         _indentationWalker = new StructuralHonestyIndentationWalker(cancellationToken);
     }
 
+    /// <summary>
+    /// Traverses supported syntax, counting changes only within the analyzed declaration's diagnostic boundary.
+    /// Nested members still receive actual formatting so enclosing width decisions use their completed layout.
+    /// </summary>
+    /// <example>When analyzing S, the method is formatted for composition but does not itself diagnose S:
+    /// <code>
+    /// // Before:
+    /// struct S
+    /// {
+    ///     void M() { return; }
+    /// }
+    /// // After (composed syntax; S analysis reports no change):
+    /// struct S
+    /// {
+    ///     void M()
+    ///     {
+    ///         return;
+    ///     }
+    /// }
+    /// </code>
+    /// Independent analysis of M reports its own change.</example>
     public override SyntaxNode? Visit(SyntaxNode? node)
     {
         if (node is null || node.ContainsDiagnostics)
@@ -44,6 +66,26 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         if (DoAnalysisOnly && ChangesApplied)
         {
             return node;
+        }
+
+        if (AnalysisRoot is { } analysisRoot
+            && !ReferenceEquals(node, analysisRoot)
+            && node is MemberDeclarationSyntax
+        )
+        {
+            bool changesApplied = ChangesApplied;
+            AnalysisRoot = null;
+            try
+            {
+                // Member changes belong to their own diagnostics. Complete their formatting rather than
+                // short-circuiting, since those edits can remove width pressure from the enclosing header.
+                return base.Visit(node);
+            }
+            finally
+            {
+                AnalysisRoot = analysisRoot;
+                ChangesApplied = changesApplied;
+            }
         }
 
         return base.Visit(node);

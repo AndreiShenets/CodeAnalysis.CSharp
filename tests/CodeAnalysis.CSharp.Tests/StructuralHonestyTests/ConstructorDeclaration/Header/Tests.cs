@@ -188,13 +188,13 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓struct S
+                struct S
                 {
-                    public
-                S() { }
-                    static
-                S() { }
-                }↑
+                    ↓public
+                S() { }↑
+                    ↓static
+                S() { }↑
+                }
                 interface I
                 {
                     ↓static
