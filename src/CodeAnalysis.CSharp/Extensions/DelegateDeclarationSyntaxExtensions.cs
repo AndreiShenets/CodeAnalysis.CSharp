@@ -25,7 +25,6 @@ internal static class DelegateDeclarationSyntaxExtensions
         internal (DelegateDeclarationSyntax Node, bool Changed) ReformatConstraintPlacement(
             FormattingOptions options,
             uint nameIndentCount,
-            bool expandForWidth,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
@@ -34,7 +33,6 @@ internal static class DelegateDeclarationSyntaxExtensions
                 node.Modifiers.Count > 0 ? node.Modifiers[0] : node.DelegateKeyword,
                 node.ParameterList,
                 nameIndentCount + 1,
-                expandForWidth,
                 options,
                 newLine,
                 cancellationToken

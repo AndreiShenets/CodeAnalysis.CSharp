@@ -5,9 +5,16 @@ tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/ArgumentList/AllHostConfi
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/ConstructorDeclaration/ConfigurationTests.cs whitespace=-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/ConstructorInitializer/Tests.cs whitespace=-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/MethodDeclaration/SemicolonOnly/Tests.cs whitespace=-blank-at-eol,-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/RecordDeclaration/BoundaryMatrixTests.cs whitespace=-blank-at-eol,-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/RecordDeclaration/ConfigurationTests.cs whitespace=-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/RecordDeclaration/TriviaTests.cs whitespace=-blank-at-eol
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/RecordDeclaration/WidthMeasurementTests.cs whitespace=-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/RefType/ConfigurationTests.cs whitespace=-blank-at-eol,-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/RefType/TriviaTests.cs whitespace=-blank-at-eol,-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/TypeParameterList/ConfigurationTests.cs whitespace=-blank-at-eol,-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/TypeParameterList/TriviaTests.cs whitespace=-blank-at-eol,-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/TypeParameterConstraintClause/ConfigurationTests.cs whitespace=-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/TypeParameterConstraintClause/TriviaTests.cs whitespace=-blank-at-eol,-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/RecordStructDeclaration/ConfigurationTests.cs whitespace=-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/RecordStructDeclaration/TriviaTests.cs whitespace=-blank-at-eol,-space-before-tab
+tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/RecordStructDeclaration/WidthTests.cs whitespace=-space-before-tab

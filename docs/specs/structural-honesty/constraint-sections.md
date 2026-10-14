@@ -36,7 +36,7 @@ Every expanded clause starts one indentation level beyond the declaration-name c
 5. Expand still-overlong eligible clauses right to left through their owning contract. Reconcile any resulting section placement before formatting sibling interiors or applying a further width fallback.
 6. Apply remaining declaration-list width fallbacks only after section and clause placement has settled: chop a nonempty parameter list before splitting the type-parameter list, remeasuring after each step and stopping when the lines fit. Host-specific steps between those list fallbacks follow their owning contracts. Reconcile resulting multiline headers and child baselines without undoing previous breaks. Other header/body transformations require their own host contracts.
 
-Use the [shared full-line width convention](foundation.md#trigger-model), including current prefixes, suffixes, comments, indentation, and preserved whitespace. Keep unavoidable overlength when no remaining permitted transformation can help. Hosts must discover section corrections and establish placement before requesting clause interiors; independently analyzed clauses must not invoke host formatting. Composed formatting must be stable in one fix.
+Use the [shared full-line width convention and declaration measurement bounds](foundation.md#trigger-model), including current prefixes, suffixes, comments, indentation, and preserved whitespace within that context. Keep unavoidable overlength when no remaining permitted transformation can help. Hosts must discover section corrections and establish placement before requesting clause interiors; independently analyzed clauses must not invoke host formatting. Composed formatting must be stable in one fix.
 
 ## Test Contract
 
