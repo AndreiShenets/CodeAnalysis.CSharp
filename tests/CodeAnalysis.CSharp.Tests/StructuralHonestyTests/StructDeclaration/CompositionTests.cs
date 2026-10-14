@@ -119,17 +119,16 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_same_line_prefix_width_after_member_normalization_in_one_fix() =>
+    public Task Fix_member_normalization_keeps_fitting_section_despite_exterior_prefix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class LongContainer { ↓ASCA0001↓struct S<T> where T : class { ↓ASCA0001↓void M() ↓{ return; }↑↑ }↑ }
+                class LongContainer { struct S<T> where T : class { ↓ASCA0001↓void M() ↓{ return; }↑↑ } }
                 """,
                 """
-                class LongContainer { struct S<T>
-                    where T : class { void M()
+                class LongContainer { struct S<T> where T : class { void M()
                 {
                     return;
                 } } }

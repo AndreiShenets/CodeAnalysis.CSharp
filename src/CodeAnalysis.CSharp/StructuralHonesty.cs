@@ -14,6 +14,7 @@ internal static class StructuralHonesty
         [
             // Do not remove, required for future
             SyntaxKind.MethodDeclaration,
+            SyntaxKind.RecordDeclaration,
             SyntaxKind.StructDeclaration,
             SyntaxKind.DelegateDeclaration,
             SyntaxKind.ExtensionBlockDeclaration,
@@ -25,6 +26,7 @@ internal static class StructuralHonesty
             SyntaxKind.ParameterList,
             SyntaxKind.TypeParameterList,
             SyntaxKind.TypeParameterConstraintClause,
+            SyntaxKind.RecordStructDeclaration,
             SyntaxKind.Block,
             SyntaxKind.RefType,
             // Arrow interiors are formatted by method/constructor composition but report their own violations.

@@ -1,0 +1,45 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.RecordDeclaration;
+
+public class DiscoveryTests
+{
+    [Test]
+    public Task Diagnostic_reports_clause_without_record_class_diagnostic() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            record class C<T>
+                ↓where T : class,
+            new()↑;
+            """
+        );
+
+    [Test]
+    public Task Diagnostic_reports_nested_record_without_outer_record_diagnostic() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            record Outer
+            {
+                ↓record Inner<T>
+            where T : class;↑
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_parent_only_single_clause_placement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓record C<T>
+                where T : class;↑
+                """,
+                """
+                record C<T>
+                    where T : class;
+                """
+            );
+}

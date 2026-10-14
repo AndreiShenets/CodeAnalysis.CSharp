@@ -7,66 +7,54 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.StructD
 public class WidthTests
 {
     [Test]
-    public Task Fix_sibling_suffix_is_remeasured_after_section_replacement() =>
+    public Task Fix_section_normalization_ignores_sibling_suffix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(39)
             .VerifyAsync(
                 """
-                ↓ASCA0001↓struct S<T> ↓where T : class↑ { }↑ struct Other { }
+                ↓struct S<T>
+                where T : class { }↑ struct Other { }
                 """,
                 """
                 struct S<T>
-                    where T
-                        : class { } struct Other { }
+                    where T : class { } struct Other { }
                 """
             );
 
     [Test]
-    public Task Fix_container_prefix_remeasured_after_primary_parameter_replacement() =>
+    public Task Fix_primary_parameters_without_splitting_type_parameters_for_container_prefix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
-                class LongContainer { struct S↓<T>↑↓(int value)↑ { public int Value = value; } }
+                class LongContainer { struct S<T>↓(int value)↑ { public int Value = value; } }
                 """,
                 """
-                class LongContainer { struct S<
-                    T
-                >(
+                class LongContainer { struct S<T>(
                     int value
                 ) { public int Value = value; } }
                 """
             );
 
     [Test]
-    public Task Fix_same_line_container_prefix_contributes_to_section_width() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
+    public Task No_diagnostic_for_fitting_section_with_same_line_container_prefix() =>
+        StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class Container { ↓struct S<T> where T : class { }↑ }
-                """,
-                """
-                class Container { struct S<T>
-                    where T : class { } }
+                class Container { struct S<T> where T : class { } }
                 """
             );
 
     [Test]
-    public Task Fix_same_line_sibling_suffix_contributes_to_section_width() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
+    public Task No_diagnostic_for_fitting_section_with_same_line_sibling_suffix() =>
+        StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓struct S<T> where T : class { }↑ struct Other { }
-                """,
-                """
-                struct S<T>
-                    where T : class { } struct Other { }
+                struct S<T> where T : class { } struct Other { }
                 """
             );
 

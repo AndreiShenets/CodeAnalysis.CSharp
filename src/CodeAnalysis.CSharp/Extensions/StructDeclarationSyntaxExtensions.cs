@@ -25,7 +25,6 @@ internal static class StructDeclarationSyntaxExtensions
         internal (StructDeclarationSyntax Node, bool Changed) ReformatConstraintPlacement(
             FormattingOptions options,
             uint nameIndentCount,
-            bool expandForWidth,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
@@ -41,7 +40,6 @@ internal static class StructDeclarationSyntaxExtensions
                         ?? node.TypeParameterList
                         ?? (SyntaxNodeOrToken)node.Identifier,
                 nameIndentCount + 1,
-                expandForWidth,
                 options,
                 newLine,
                 cancellationToken

@@ -9,6 +9,16 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Paramet
 public class Tests
 {
     [Test]
+    public Task No_diagnostic_for_declaration_list_with_unseparated_exterior_declarations() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(35)
+            .VerifyAsync(
+                """
+                class LongContainingDeclaration { delegate void D(int value); class LongFollowingDeclaration { } }
+                """
+            );
+
+    [Test]
     public Task Fix_lambda_list_and_block_compose_with_direct_statement_start() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
