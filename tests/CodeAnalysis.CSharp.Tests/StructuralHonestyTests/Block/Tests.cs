@@ -62,7 +62,7 @@ public class Tests
                 {
                     class Nested
                     {
-                ↓void M() { /* short */ }↑
+                ↓ASCA0001↓void M() ↓{ /* short */ }↑↑
                     }
                 }
                 """,
@@ -108,8 +108,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
-                    {
+                    void M()
+                    ↓{
                 System.Console.WriteLine(1);
 
                 #region Group
@@ -153,7 +153,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\n{\n    ↓void M()\n    {\n\t\t    /* first\r\n\t nested\r\n \t\r\n zero\r\n\t\tlast */\n    }↑\n}",
+                "class C\n{\n    void M()\n    ↓{\n\t\t    /* first\r\n\t nested\r\n \t\r\n zero\r\n\t\tlast */\n    }↑\n}",
                 "class C\n{\n    void M()\n    {\n        /* first\r\n nested\r\n \t\r\nzero\r\n    last */\n    }\n}"
             );
 
@@ -194,7 +194,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "class C\n{\n    ↓void M() { {\r System.Console.WriteLine(1); /* inner\nexact */\r\n  } }↑\n}",
+                "class C\n{\n    ↓ASCA0001↓void M() ↓ASCA0001↓{ ↓{\r System.Console.WriteLine(1); /* inner\nexact */\r\n  }↑ }↑↑\n}",
                 "class C\n{\n    void M()\r\n    {\r\n        {\r\n            System.Console.WriteLine(1); /* inner\nexact */\r\n        }\r\n    }\n}"
             );
 
@@ -205,7 +205,7 @@ public class Tests
             .WithIndentStyle("invalid")
             .WithEndOfLine("invalid")
             .VerifyAsync(
-                "class C\r\n{\r\n    ↓void M() { return; }↑\r\n}",
+                "class C\r\n{\r\n    ↓ASCA0001↓void M() ↓{ return; }↑↑\r\n}",
                 "class C\r\n{\r\n    void M()\r\n    {\r\n        return;\r\n    }\r\n}"
             );
 
@@ -223,11 +223,11 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M() { // opener
+                    ↓ASCA0001↓void M() ↓{ // opener
 
                 // closer
 
-                }↑ /* exterior
+                }↑↑ /* exterior
                  unchanged */
                 }
                 """,
@@ -297,8 +297,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
-                    {	/*	x */ }↑
+                    void M()
+                    ↓{	/*	x */ }↑
                 }
                 """,
                 """
@@ -317,8 +317,8 @@ public class Tests
             """
             class C
             {
-                ↓void M()
-                {
+                void M()
+                ↓{
             return;
              }↑
             }
@@ -358,10 +358,10 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M() { goto label; label: System.Console.WriteLine(1); ; { System.Console.WriteLine(2); }
-                [System.Obsolete] void Local() { System.Console.WriteLine(3); }
+                    ↓ASCA0001↓void M() ↓ASCA0001↓{ goto label; label: System.Console.WriteLine(1); ; ↓{ System.Console.WriteLine(2); }↑
+                ↓ASCA0001↓[System.Obsolete] void Local() ↓{ System.Console.WriteLine(3); }↑↑
                 if (false)
-                  System.Console.WriteLine(4); }↑
+                  System.Console.WriteLine(4); }↑↑
                 }
                 """,
                 """
@@ -394,7 +394,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M() { ; }↑
+                    ↓ASCA0001↓void M() ↓{ ; }↑↑
                 }
                 """,
                 """
@@ -416,7 +416,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M() {  /* opener
+                    ↓ASCA0001↓void M() ↓{  /* opener
                  exact */ // attached
 
                 /* leading
@@ -431,7 +431,7 @@ public class Tests
                 /* end
                   shift */ // adjacent
 
-                    }↑ // exterior
+                    }↑↑ // exterior
                 }
                 """,
                 """
@@ -465,8 +465,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
-                    {
+                    void M()
+                    ↓{
                             /* first
                  zero
                               aligned */ }↑
@@ -494,8 +494,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
-                    {
+                    void M()
+                    ↓{
                  	
                 	 
                  }↑
@@ -520,15 +520,15 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
-                    {
+                    ↓ASCA0001↓void M()
+                    ↓{
                 System.Console.WriteLine(1);
                  	
                 	 
                 // group
                   
                 return;
-                }↑
+                }↑↑
                 }
                 """,
                 "class C\n{\n    void M()\r\n    {\r\n        System.Console.WriteLine(1);\r\n \t\r\n\t \r\n        // group\r\n  \r\n        return;\r\n    }\n}"
@@ -544,11 +544,11 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
-                    {
+                    ↓ASCA0001↓void M()
+                    ↓{
                  /* first
                    text	inside */ return;
-                    }↑
+                    }↑↑
                 }
                 """,
                 """
@@ -574,12 +574,12 @@ public class Tests
                 """
                 class C
                 {
-                 ↓void M()
-                 {
+                 ↓ASCA0001↓void M()
+                 ↓{
                   /* same
                    exact */
                   return;
-                 }↑
+                 }↑↑
                 }
                 """,
                 """
@@ -601,7 +601,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "class C\n{\n    ↓void M()\n    {\n/* first\r\n text\r \t\n last */\nSystem.Console.WriteLine(\r\n  @\"literal\nexact\");\n}↑\n}",
+                "class C\n{\n    ↓ASCA0001↓void M()\n    ↓ASCA0001↓{\n/* first\r\n text\r \t\n last */\nSystem.Console.WriteLine↓(\r\n  @\"literal\nexact\")↑;\n}↑↑\n}",
                 "class C\n{\n    void M()\r    {\r        /* first\r\n         text\r \t\n         last */\r        System.Console.WriteLine(\r            @\"literal\nexact\"\r        );\r    }\n}"
             );
 
@@ -611,7 +611,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\n{\n    ↓void M()\r\n    {\r\n\r\n \t#region Work  \r\n\r\n  #pragma warning disable CS0162 \r\n #nullable enable  \rreturn;\r\n\r\n \t#endregion \r\n\r\n }↑\n}",
+                "class C\n{\n    ↓ASCA0001↓void M()\r\n    ↓{\r\n\r\n \t#region Work  \r\n\r\n  #pragma warning disable CS0162 \r\n #nullable enable  \rreturn;\r\n\r\n \t#endregion \r\n\r\n }↑↑\n}",
                 "class C\n{\n    void M()\n    {\n \t#region Work  \r\n\n  #pragma warning disable CS0162 \r\n #nullable enable  \r        return;\n\n \t#endregion \r\n    }\n}"
             );
 
@@ -623,8 +623,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
-                    {
+                    void M()
+                    ↓{
 
                 #region Empty
 
@@ -658,16 +658,16 @@ public class Tests
                 """
                 class C
                 {
-                    ↓C() { System.Console.WriteLine(0); }↑
+                    ↓ASCA0001↓C() ↓{ System.Console.WriteLine(0); }↑↑
                     int P { get ↓{ return 0; }↑ }
-                    ↓void M()
+                    void M()
                     {
-                        { System.Console.WriteLine(1); }
-                        if (true) { System.Console.WriteLine(2); }
-                        void Local() { System.Console.WriteLine(3); }
-                        System.Action action = () => { System.Console.WriteLine(4); };
-                        System.Action other = delegate { System.Console.WriteLine(5); };
-                    }↑
+                        ↓{ System.Console.WriteLine(1); }↑
+                        if (true) ↓{ System.Console.WriteLine(2); }↑
+                        void Local() ↓{ System.Console.WriteLine(3); }↑
+                        System.Action action = () => ↓{ System.Console.WriteLine(4); }↑;
+                        System.Action other = delegate ↓{ System.Console.WriteLine(5); }↑;
+                    }
                 }
                 """,
                 """
@@ -710,9 +710,9 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M() { { void Local(
+                    ↓ASCA0001↓void M() ↓ASCA0001↓{ ↓ASCA0001↓{ void Local↓(
                 int value
-                ) { System.Console.WriteLine(value); } Local(1); } }↑
+                )↑ ↓{ System.Console.WriteLine(value); }↑ Local(1); }↑ }↑↑
                 }
                 """,
                 """
@@ -770,8 +770,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
-                    { /* 12345678901234567890 */ }↑
+                    void M()
+                    ↓{ /* 12345678901234567890 */ }↑
                 }
                 """,
                 """
@@ -793,7 +793,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M() {  /* 123456789012345678901234567890 */  /* second */ }↑ // suffix
+                    ↓ASCA0001↓void M() ↓{  /* 123456789012345678901234567890 */  /* second */ }↑↑ // suffix
                 }
                 """,
                 """
@@ -815,8 +815,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
-                    { /* short */ }↑ // suffix
+                    void M()
+                    ↓{ /* short */ }↑ // suffix
                 }
                 """,
                 """
@@ -838,8 +838,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
-                    {  /* 😀 */  }↑
+                    void M()
+                    ↓{  /* 😀 */  }↑
                 }
                 """,
                 """
@@ -863,8 +863,8 @@ public class Tests
                 """
                 class C
                 {
-                	↓void M()
-                	{	/*	x */ }↑
+                	void M()
+                	↓{	/*	x */ }↑
                 }
                 """,
                 """
@@ -908,8 +908,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
-                { /* short */ }↑
+                    ↓ASCA0001↓void M()
+                ↓{ /* short */ }↑↑
                 }
                 """,
                 """
@@ -931,7 +931,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M() { /* 12345678901234567890 */ }↑
+                    ↓ASCA0001↓void M() ↓{ /* 12345678901234567890 */ }↑↑
                 }
                 """,
                 """
@@ -952,8 +952,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
-                    {
+                    void M()
+                    ↓{
 
                 #region Work
 
@@ -987,8 +987,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
-                    {
+                    void M()
+                    ↓{
 
                 // first
 
@@ -1030,8 +1030,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
-                    { return; // explanation
+                    void M()
+                    ↓{ return; // explanation
                     }↑
                 }
                 """,

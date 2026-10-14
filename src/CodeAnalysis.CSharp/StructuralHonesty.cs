@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -26,6 +27,8 @@ internal static class StructuralHonesty
             SyntaxKind.TypeParameterConstraintClause,
             SyntaxKind.Block,
             SyntaxKind.RefType,
+            // Arrow interiors are formatted by method/constructor composition but report their own violations.
+            SyntaxKind.ArrowExpressionClause,
             // SyntaxKind.SimpleLambdaExpression,
             // SyntaxKind.ParenthesizedLambdaExpression,
             // SyntaxKind.EqualsValueClause,
@@ -68,24 +71,17 @@ internal static class StructuralHonesty
         ];
 
     /// <summary>
-    /// Returns whether normalization would change this node or a supported descendant, without applying changes.
-    /// Stops after the first required change; malformed syntax follows the rewriter's safety boundary.
+    /// Returns whether normalization changes this node's owned boundaries, without applying changes to the document.
+    /// Runs the containing supported composition so child width decisions follow actual parent placement.
+    /// A private annotation follows the analyzed owner through replacement snapshots; descendant changes do not count.
     /// </summary>
     /// <example>
-    /// Analyzing each root with default formatting options:
+    /// Analyzing the constructor with default formatting options returns true; analyzing the struct returns false:
     /// <code>
-    /// // true:
-    /// class C
+    /// struct S
     /// {
-    ///     void M() { return; }
-    /// }
-    /// // false:
-    /// class C
-    /// {
-    ///     void M()
-    ///     {
-    ///         return;
-    ///     }
+    ///     public
+    /// S() { }
     /// }
     /// </code>
     /// </example>
@@ -95,11 +91,15 @@ internal static class StructuralHonesty
         CancellationToken cancellationToken
     )
     {
-        StructuralHonestySyntaxRewriter rewriter = node.CreateRewriter(options, cancellationToken);
+        SyntaxAnnotation owner = new();
+        SyntaxNode root = node.SyntaxTree.GetRoot(cancellationToken);
+        root = root.ReplaceNode(node, node.WithAdditionalAnnotations(owner));
+        SyntaxNode analyzedNode = root.GetAnnotatedNodes(owner).Single();
+        SyntaxNode analysisRoot = analyzedNode.AncestorsAndSelf().Last(static ancestor => ancestor.IsSupportedNode());
+        StructuralHonestySyntaxRewriter rewriter = analysisRoot.CreateRewriter(options, cancellationToken);
+        rewriter.AnalyzedOwner = owner;
 
-        rewriter.DoAnalysisOnly = true;
-
-        _ = rewriter.Visit(node);
+        _ = rewriter.Visit(analysisRoot);
 
         return rewriter.ChangesApplied;
     }
@@ -149,19 +149,6 @@ internal static class StructuralHonesty
     internal static bool IsSupportedKind(this SyntaxKind kind) => SupportedKinds.Contains(kind);
 
     internal static bool IsSupportedNode(this SyntaxNode node) => node.Kind().IsSupportedKind();
-
-    internal static bool HasSupportedAncestor(this SyntaxNode node)
-    {
-        for (SyntaxNode? parent = node.Parent; parent is not null; parent = parent.Parent)
-        {
-            if (parent.IsSupportedNode())
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
 
     internal static SyntaxNode? FindNearestSupportedAncestor(this SyntaxNode? node)
     {

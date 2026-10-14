@@ -14,19 +14,19 @@ public class OwnershipTests
                 """
                 class C
                 {
-                  /* before */ ↓delegate
+                  /* before */ delegate
 
-                 ref
+                 ↓ref
                 readonly
                 System.Collections.Generic.Dictionary<
                  string,
                         System.Collections.Generic.List<
                  int
                     >
-                 >
+                 >↑
 
                  D()
-                  /* after */ ;↑
+                  /* after */ ;
                 }
                 """,
                 """
@@ -57,12 +57,12 @@ public class OwnershipTests
                 """
                 class C
                 {
-                    ↓delegate ref
+                    delegate ↓ref
                 (
                  int first,
                          string /* tuple
                  interior */ second
-                 ) D();↑
+                 )↑ D();
                 }
                 """,
                 """
@@ -86,10 +86,10 @@ public class OwnershipTests
                 """
                 class C
                 {
-                    ↓delegate ref readonly
+                    delegate ↓ref readonly
                 System
                  . /* qualification
-                   interior */ Int32 D();↑
+                   interior */ Int32↑ D();
                 }
                 """,
                 """
@@ -111,13 +111,13 @@ public class OwnershipTests
                 """
                 class C
                 {
-                    ↓delegate ref
+                    delegate ↓ref
                 int
                  [
                       , /* rank */
                  ]
                  [
-                       ] D();↑
+                       ]↑ D();
                 }
                 """,
                 """
@@ -142,11 +142,11 @@ public class OwnershipTests
                 """
                 class C
                 {
-                    ↓delegate ref
+                    delegate ↓ref
                 readonly
                 int /* nullable
                  interior */
-                  ? D();↑
+                  ?↑ D();
                 }
                 """,
                 """
@@ -218,7 +218,7 @@ public class OwnershipTests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\r\n{\r\n    ↓delegate\r\n ref\r\nreadonly\r\nSystem.Collections.Generic.List<\r\n int\r\n >\r\n D();↑\r\n}",
+                "class C\r\n{\r\n    delegate\r\n ↓ref\r\nreadonly\r\nSystem.Collections.Generic.List<\r\n int\r\n >↑\r\n D();\r\n}",
                 "class C\r\n{\r\n    delegate\r\n ref\n        readonly\n        System.Collections.Generic.List<\r\n int\r\n >\r\n D();\r\n}"
             );
 
@@ -230,14 +230,14 @@ public class OwnershipTests
                 """
                 class C
                 {
-                    ↓delegate ref
+                    delegate ↓ref
                 readonly
                 System.Collections.Generic.Dictionary<
                  string,
 
                    /* argument
                  unchanged */ int
-                > D();↑
+                >↑ D();
                 }
                 """,
                 """
@@ -263,12 +263,12 @@ public class OwnershipTests
                 """
                 class C
                 {
-                    ↓delegate ref readonly
+                    delegate ↓ref readonly
                 (
                  int first,
 
                    int second
-                ) D();↑
+                )↑ D();
                 }
                 """,
                 """
@@ -292,10 +292,10 @@ public class OwnershipTests
                 """
                 class C
                 {
-                    ↓delegate ref
+                    delegate ↓ref
                 System
 
-                 . /* qualification */ String D();↑
+                 . /* qualification */ String↑ D();
                 }
                 """,
                 """
@@ -317,11 +317,11 @@ public class OwnershipTests
                 """
                 class C
                 {
-                    ↓delegate ref readonly
+                    delegate ↓ref readonly
                 int[
                  /* rank */ ,
 
-                ] D();↑
+                ]↑ D();
                 }
                 """,
                 """
@@ -344,11 +344,11 @@ public class OwnershipTests
                 """
                 class C
                 {
-                    ↓delegate ref
+                    delegate ↓ref
                 int
 
                   /* nullable
-                 unchanged */ ? D();↑
+                 unchanged */ ?↑ D();
                 }
                 """,
                 """
@@ -370,7 +370,7 @@ public class OwnershipTests
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
-                "class C\n{\n    ↓delegate ref\nSystem.Collections.Generic.Dictionary<\n \t#if FIRST  \r\n int,\n  #else \r disabled\n\n #endif \r\n string> D();↑\n}",
+                "class C\n{\n    delegate ↓ref\nSystem.Collections.Generic.Dictionary<\n \t#if FIRST  \r\n int,\n  #else \r disabled\n\n #endif \r\n string>↑ D();\n}",
                 "class C\n{\n    delegate ref\n        System.Collections.Generic.Dictionary<\n \t#if FIRST  \r\n int,\n  #else \r disabled\n\n #endif \r\n string> D();\n}"
             );
 
@@ -381,7 +381,7 @@ public class OwnershipTests
             .WithEndOfLine("crlf")
             .WithPreprocessorSymbols()
             .VerifyAsync(
-                "class C\n{\n    ↓delegate ref readonly\nSystem.Collections.Generic.Dictionary<\n \t#if FIRST  \r\n disabled\n\n  #else \r int,\n #endif \r\n string> D();↑\n}",
+                "class C\n{\n    delegate ↓ref readonly\nSystem.Collections.Generic.Dictionary<\n \t#if FIRST  \r\n disabled\n\n  #else \r int,\n #endif \r\n string>↑ D();\n}",
                 "class C\n{\n    delegate ref readonly\r\n        System.Collections.Generic.Dictionary<\n \t#if FIRST  \r\n disabled\n\n  #else \r int,\n #endif \r\n string> D();\n}"
             );
 }

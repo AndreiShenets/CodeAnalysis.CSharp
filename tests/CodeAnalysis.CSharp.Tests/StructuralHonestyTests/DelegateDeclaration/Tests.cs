@@ -52,14 +52,14 @@ public class Tests
         );
 
     [Test]
-    public Task Diagnostic_absorbs_lists_and_both_clause_interiors() =>
+    public Task Diagnostic_reports_delegate_lists_and_both_clause_interiors() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            ↓delegate void D<T,
-            U>(T first,
-            U second) where T : class,
-            new() where U : class,
-            new();↑
+            ↓ASCA0001↓delegate void D↓<T,
+            U>↑↓(T first,
+            U second)↑ ↓where T : class,
+            new()↑ ↓where U : class,
+            new()↑;↑
             """
         );
 
@@ -101,11 +101,11 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓delegate void D<T, U>()
+                ↓ASCA0001↓delegate void D<T, U>()
                     where T
                         : class,
-                        new() where U : class,
-                new();↑
+                        new() ↓where U : class,
+                new()↑;↑
                 """,
                 """
                 delegate void D<T, U>()
@@ -160,7 +160,7 @@ public class Tests
             .WithMaxLineLength(46)
             .VerifyAsync(
                 """
-                ↓delegate void D<T>() where T : class, System.IDisposable, new();↑
+                ↓ASCA0001↓delegate void D<T>() ↓where T : class, System.IDisposable, new()↑;↑
                 """,
                 """
                 delegate void D<T>()
@@ -193,7 +193,7 @@ public class Tests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓delegate void D<T, U>() where T : class, System.IDisposable, new() where U : class, System.IDisposable, new();↑
+                ↓ASCA0001↓delegate void D<T, U>() ↓where T : class, System.IDisposable, new()↑ ↓where U : class, System.IDisposable, new()↑;↑
                 """,
                 """
                 delegate void D<T, U>()
@@ -227,7 +227,7 @@ public class Tests
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
-                ↓delegate void D<TFirstName, TSecondName>() where TFirstName : class;↑
+                ↓ASCA0001↓delegate void D↓<TFirstName, TSecondName>↑() where TFirstName : class;↑
                 """,
                 """
                 delegate void D<
@@ -245,7 +245,7 @@ public class Tests
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
-                ↓delegate void D<TFirstName, TSecondName>(TFirstName first, TSecondName second) where TFirstName : class;↑
+                ↓ASCA0001↓delegate void D↓<TFirstName, TSecondName>↑↓(TFirstName first, TSecondName second)↑ where TFirstName : class;↑
                 """,
                 """
                 delegate void D<
@@ -266,7 +266,7 @@ public class Tests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                ↓delegate void D<T, U>(T first, U second) where T : class where U : class;↑
+                ↓ASCA0001↓delegate void D<T, U>↓(T first, U second)↑ where T : class where U : class;↑
                 """,
                 """
                 delegate void D<T, U>(
@@ -285,7 +285,7 @@ public class Tests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓delegate void D<T, U>(T first, U second) where T : class where U : class, System.IDisposable, new();↑
+                ↓ASCA0001↓delegate void D<T, U>(T first, U second) where T : class ↓where U : class, System.IDisposable, new()↑;↑
                 """,
                 """
                 delegate void D<T, U>(T first, U second)

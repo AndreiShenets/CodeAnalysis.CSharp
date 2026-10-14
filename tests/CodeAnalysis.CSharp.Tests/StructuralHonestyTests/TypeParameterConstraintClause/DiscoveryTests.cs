@@ -45,7 +45,7 @@ public class DiscoveryTests
             );
 
     [Test]
-    public Task Diagnostic_absorbs_local_function_clause_under_accessor_block() =>
+    public Task Diagnostic_reports_local_function_clause_without_accessor_block_diagnostic() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -53,14 +53,14 @@ public class DiscoveryTests
                 int P
                 {
                     get
-                    ↓{
+                    {
                         void Local<T>()
-                            where T : class,
-            new()
+                            ↓where T : class,
+            new()↑
                         { }
 
                         return 0;
-                    }↑
+                    }
                 }
             }
             """

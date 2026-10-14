@@ -112,11 +112,11 @@ public class AdditionalHostTests
                 """
                 class C
                 {
-                    ↓void M(string value)
+                    void M(string value)
                     {
-                        value?.Substring(
-                startIndex: 0, length: 1);
-                    }↑
+                        value?.Substring↓(
+                startIndex: 0, length: 1)↑;
+                    }
                 }
                 """,
                 """
@@ -141,13 +141,13 @@ public class AdditionalHostTests
                 """
                 class C
                 {
-                    ↓void M(System.Action<int, int> callback)
+                    void M(System.Action<int, int> callback)
                     {
-                        callback(
-                1, 2);
-                        callback?.Invoke(
-                3, 4);
-                    }↑
+                        callback↓(
+                1, 2)↑;
+                        callback?.Invoke↓(
+                3, 4)↑;
+                    }
                 }
                 """,
                 """
@@ -187,12 +187,12 @@ public class AdditionalHostTests
             """
             unsafe class C
             {
-                ↓void M(delegate*<int, int, void> callback)
+                void M(delegate*<int, int, void> callback)
                 {
-                    callback(
+                    callback↓(
             1
-            , 2);
-                }↑
+            , 2)↑;
+                }
             }
             """,
             """
@@ -219,11 +219,11 @@ public class AdditionalHostTests
                 """
                 class C
                 {
-                    ↓void M(dynamic callback)
+                    void M(dynamic callback)
                     {
-                        callback(
-                1, value: 2);
-                    }↑
+                        callback↓(
+                1, value: 2)↑;
+                    }
                 }
                 """,
                 """
@@ -248,13 +248,13 @@ public class AdditionalHostTests
                 """
                 class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         F<
                 int
-                            >(
-                1, 2);
-                    }↑
+                            >↓(
+                1, 2)↑;
+                    }
                     void F<T>(T first, T second) { }
                 }
                 """,
@@ -283,11 +283,11 @@ public class AdditionalHostTests
                 """
                 class C
                 {
-                    ↓void M()
+                    void M()
                     {
-                        System.Console.WriteLine(new System.Tuple<int, int>(System.Math.Max(1,
-                2), 3));
-                    }↑
+                        System.Console.WriteLine↓ASCA0001↓(new System.Tuple<int, int>↓ASCA0001↓(System.Math.Max↓(1,
+                2)↑, 3)↑)↑;
+                    }
                 }
                 """,
                 """
@@ -317,11 +317,11 @@ public class AdditionalHostTests
                 """
                 class C
                 {
-                    ↓void M()
+                    void M()
                     {
-                        F(new(1,
-                2));
-                    }↑
+                        F↓ASCA0001↓(new↓(1,
+                2)↑)↑;
+                    }
                     void F(System.Tuple<int, int> value) { }
                 }
                 """,
@@ -535,13 +535,13 @@ public class AdditionalHostTests
                 """
                 class C
                 {
-                    ↓void M(System.Action<int, int> first, System.Action<int, int> second)
+                    void M(System.Action<int, int> first, System.Action<int, int> second)
                     {
                         (first ??
                 second
-                            )(
-                1, 2);
-                    }↑
+                            )↓(
+                1, 2)↑;
+                    }
                 }
                 """,
                 """

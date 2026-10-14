@@ -67,9 +67,9 @@ public class ConfigurationTests
                 """
                 static class Extensions
                 {
-                  ↓extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)
-                where T : class,
-                new() where U : class
+                  ↓ASCA0001↓extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)
+                ↓where T : class,
+                new()↑ where U : class
                   { }↑
                 }
                 """,
@@ -96,10 +96,10 @@ public class ConfigurationTests
                 """
                 static class Extensions
                 {
-                	↓extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)
-                      where T
+                	↓ASCA0001↓extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)
+                      ↓where T
                          : class,
-                         new()
+                         new()↑
                       where U : class
                 	{ }↑
                 }

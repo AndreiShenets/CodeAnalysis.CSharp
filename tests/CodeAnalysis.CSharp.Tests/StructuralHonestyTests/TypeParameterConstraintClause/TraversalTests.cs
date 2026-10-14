@@ -15,10 +15,10 @@ public class TraversalTests
                 """
                 class C
                 {
-                    ↓void Outer<T>() where T : class
+                    void Outer<T>() where T : class
                     {
-                        void Local<TFirstParameterName, TSecondParameterName>() { }
-                    }↑
+                        void Local↓<TFirstParameterName, TSecondParameterName>↑() { }
+                    }
                 }
                 """,
                 """
@@ -43,8 +43,8 @@ public class TraversalTests
                 """
                 class C
                 {
-                    ↓void M<[A(nameof(
-                System.String))] T>() where T : class { }↑
+                    ↓ASCA0001↓void M↓ASCA0001↓<[A(nameof↓(
+                System.String)↑)] T>↑() where T : class { }↑
                 }
 
                 class AAttribute : System.Attribute
@@ -79,8 +79,8 @@ public class TraversalTests
                 """
                 class C
                 {
-                    ↓void M<T>([A(nameof(
-                System.String))] int value) where T : class { }↑
+                    ↓ASCA0001↓void M<T>↓ASCA0001↓([A(nameof↓(
+                System.String)↑)] int value)↑ where T : class { }↑
                 }
 
                 class AAttribute : System.Attribute

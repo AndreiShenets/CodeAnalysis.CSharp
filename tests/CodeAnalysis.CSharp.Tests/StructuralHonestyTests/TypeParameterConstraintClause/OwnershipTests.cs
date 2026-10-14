@@ -74,13 +74,13 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓struct S<T>
-                    where T : System.Collections.Generic.IEnumerable<
+                struct S<T>
+                    ↓where T : System.Collections.Generic.IEnumerable<
 
                   int /* interior
                  unchanged */
-                  >
-                { }↑
+                  >↑
+                { }
                 """,
                 """
                 struct S<T>
@@ -281,10 +281,10 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓struct S<T>
-                    where
-                T : unmanaged
-                { }↑
+                struct S<T>
+                    ↓where
+                T : unmanaged↑
+                { }
                 """,
                 """
                 struct S<T>
@@ -308,10 +308,10 @@ public class OwnershipTests
                 }
                 class Derived : Base
                 {
-                    ↓public override void M<T>(T? value)
-                        where
-                T : default
-                    { }↑
+                    public override void M<T>(T? value)
+                        ↓where
+                T : default↑
+                    { }
                 }
                 """,
                 """
@@ -337,8 +337,8 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓struct S<T> where T : class,
-                new() /* exterior */  { }↑
+                ↓ASCA0001↓struct S<T> ↓where T : class,
+                new()↑ /* exterior */  { }↑
                 """,
                 """
                 struct S<T>

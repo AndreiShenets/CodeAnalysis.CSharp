@@ -14,7 +14,7 @@ public class HostTests
                 """
                 class C
                 {
-                    ↓int M() => F(() => { return 1; });↑
+                    int M() ↓ASCA0001↓=> F↓ASCA0001↓(() => ↓{ return 1; }↑)↑↑;
                     static int F(System.Func<int> value) => value();
                 }
                 """,
@@ -92,14 +92,14 @@ public class HostTests
         );
 
     [Test]
-    public Task Fix_list_absorbs_nested_block_and_reconciles_expansion_in_one_fix() =>
+    public Task Fix_list_and_nested_block_report_independent_changes_and_reconcile_expansion_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
                 class C
                 {
-                    System.Func<int> value = F↓(() => { return 1; })↑;
+                    System.Func<int> value = F↓ASCA0001↓(() => ↓{ return 1; }↑)↑;
                     static System.Func<int> F(System.Func<int> value) => value;
                 }
                 """,

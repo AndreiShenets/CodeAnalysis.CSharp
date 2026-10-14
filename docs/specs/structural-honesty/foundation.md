@@ -34,6 +34,8 @@ The [attribute-list contract](syntax/attribute-list.md) applies internally in ev
 - Comments, directives, literal contents, and disabled text inside a delegated child are not incidental whitespace to normalize.
 - Specs distinguish the result of currently supported kinds from eventual composed results. Do not diagnose a delegated interior that the active formatter cannot fix.
 
+Each supported construct reports `ASCA0001` on its own span only when its owned formatting requires a change after required parent placement and contextual cooperation. Child-only changes do not produce ancestor diagnostics, and a parent diagnostic does not suppress a child's independently required diagnostic. When both owners require changes, report both on their original source spans. A code fix may compose parent and child formatting in one rewrite; that composition does not transfer diagnostic ownership. An earlier sufficient parent width step leaves an accepted child undiagnosed.
+
 ## Trigger Model
 
 The formatter evaluates supported constructs using the following trigger sources:

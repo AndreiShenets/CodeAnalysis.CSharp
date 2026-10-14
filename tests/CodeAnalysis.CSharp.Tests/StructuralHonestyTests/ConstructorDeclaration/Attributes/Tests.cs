@@ -79,9 +79,9 @@ public class Tests
                 """
                 class C
                 {
-                    ↓[System.Obsolete] C() => System.GC.KeepAlive(
+                    ↓ASCA0001↓[System.Obsolete] C() ↓ASCA0001↓=> System.GC.KeepAlive↓(
                  1
-                  );↑
+                  )↑↑;↑
                 }
                 """,
                 """
@@ -105,7 +105,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓[System.Obsolete] public extern C(int first, int second);↑
+                    ↓ASCA0001↓[System.Obsolete] public extern C↓(int first, int second)↑;↑
                 }
                 """,
                 """
@@ -159,9 +159,9 @@ public class Tests
                 """
                 class C : System.Exception
                 {
-                    ↓[System.Obsolete] C(string text) : base(
+                    ↓ASCA0001↓[System.Obsolete] C(string text) : base↓(
                 // message
-                text) { }↑
+                text)↑ { }↑
                 }
                 """,
                 """
@@ -190,7 +190,7 @@ public class Tests
                 }
                 class C : B
                 {
-                    ↓[System.Obsolete] C() : base(() => { return; }) { }↑
+                    ↓ASCA0001↓[System.Obsolete] C() : base↓ASCA0001↓(() => ↓{ return; }↑)↑ { }↑
                 }
                 """,
                 """
@@ -242,7 +242,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓[System.Obsolete] public C(int x) { System.GC.KeepAlive(x); }↑
+                    ↓ASCA0001↓[System.Obsolete] public C(int x) ↓ASCA0001↓{ System.GC.KeepAlive↓(x)↑; }↑↑
                 }
                 """,
                 """

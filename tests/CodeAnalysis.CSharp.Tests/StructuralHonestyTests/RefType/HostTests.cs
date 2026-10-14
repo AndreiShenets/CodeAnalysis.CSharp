@@ -18,17 +18,17 @@ public class HostTests
                 class C
                 {
                     ↓ref
-                int M()
+                int↑ M()
                     {
                         throw new System.Exception();
-                    }↑
+                    }
 
-                    ↓public ref
+                    public ↓ref
                 readonly
-                int N()
+                int↑ N()
                     {
                         throw new System.Exception();
-                    }↑
+                    }
                 }
                 """,
                 """
@@ -58,19 +58,19 @@ public class HostTests
                 """
                 abstract class C
                 {
-                  ↓public
+                  ↓ASCA0001↓public
 
-                 abstract ref
-                int
+                 abstract ↓ref
+                int↑
 
                  M()
                   ;↑
 
-                  ↓public abstract
+                  ↓ASCA0001↓public abstract
 
-                 ref
+                 ↓ref
                 readonly
-                int
+                int↑
 
                  N()
                   ;↑
@@ -103,14 +103,14 @@ public class HostTests
                 """
                 class C
                 {
-                    ↓void M()
+                    void M()
                     {
-                        ref
-                int Local() => throw new System.Exception();
-                        static ref
+                        ↓ref
+                int↑ Local() => throw new System.Exception();
+                        static ↓ref
                 readonly
-                int ReadOnly() => throw new System.Exception();
-                    }↑
+                int↑ ReadOnly() => throw new System.Exception();
+                    }
                 }
                 """,
                 """
@@ -136,11 +136,11 @@ public class HostTests
                 """
                 class C
                 {
-                    ↓delegate ref
-                int D();↑
-                    ↓delegate ref
+                    delegate ↓ref
+                int↑ D();
+                    delegate ↓ref
                 readonly
-                int E();↑
+                int↑ E();
                 }
                 """,
                 """
@@ -220,14 +220,14 @@ public class HostTests
                 class C
                 {
                     static int value;
-                    ↓void M()
+                    void M()
                     {
-                        D first = ref
-                int () => ref value;
-                        E second = ref
+                        D first = ↓ref
+                int↑ () => ref value;
+                        E second = ↓ref
                 readonly
-                int () => ref value;
-                    }↑
+                int↑ () => ref value;
+                    }
                 }
                 """,
                 """
@@ -254,14 +254,14 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓ref struct C
+                ref struct C
                 {
-                    public ref
-                int first;
-                    public ref
+                    public ↓ref
+                int↑ first;
+                    public ↓ref
                 readonly
-                int second;
-                }↑
+                int↑ second;
+                }
                 """,
                 """
                 ref struct C
@@ -283,15 +283,15 @@ public class HostTests
                 """
                 class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         int value = 0;
-                        ref
-                int first = ref value;
-                        ref
+                        ↓ref
+                int↑ first = ref value;
+                        ↓ref
                 readonly
-                int second = ref value;
-                    }↑
+                int↑ second = ref value;
+                    }
                 }
                 """,
                 """
@@ -318,15 +318,15 @@ public class HostTests
                 """
                 class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         int value = 0;
-                        for (ref
-                int first = ref value; false;) { }
-                        for (ref
+                        for (↓ref
+                int↑ first = ref value; false;) { }
+                        for (↓ref
                 readonly
-                int second = ref value; false;) { }
-                    }↑
+                int↑ second = ref value; false;) { }
+                    }
                 }
                 """,
                 """
@@ -353,14 +353,14 @@ public class HostTests
                 """
                 class C
                 {
-                    ↓void M(Values values)
+                    void M(Values values)
                     {
-                        foreach (ref
-                int first in values) { }
-                        foreach (ref
+                        foreach (↓ref
+                int↑ first in values) { }
+                        foreach (↓ref
                 readonly
-                int second in values) { }
-                    }↑
+                int↑ second in values) { }
+                    }
                 }
                 struct Values
                 {
@@ -404,16 +404,16 @@ public class HostTests
                 """
                 class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         int value = 0;
-                        scoped ref
-                int first = ref value;
+                        scoped ↓ref
+                int↑ first = ref value;
                         scoped
-                            ref
+                            ↓ref
                 readonly
-                int second = ref value;
-                    }↑
+                int↑ second = ref value;
+                    }
                 }
                 """,
                 """
@@ -466,11 +466,11 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓static ref
-                int Local() => throw new System.Exception();↑
-                ↓static ref
+                static ↓ref
+                int↑ Local() => throw new System.Exception();
+                static ↓ref
                 readonly
-                int ReadOnly() => throw new System.Exception();↑
+                int↑ ReadOnly() => throw new System.Exception();
                 """,
                 """
                 static ref
@@ -493,20 +493,20 @@ public class HostTests
                     {
                         class Inner
                         {
-                            ↓public
+                            public
                                 static
-                                ref
+                                ↓ref
                 readonly
-                int M()
+                int↑ M()
                             {
-                                ref
-                int Local() => throw new System.Exception();
+                                ↓ref
+                int↑ Local() => throw new System.Exception();
                                 static
-                                    ref
+                                    ↓ref
                 readonly
-                int ReadOnly() => throw new System.Exception();
+                int↑ ReadOnly() => throw new System.Exception();
                                 throw new System.Exception();
-                            }↑
+                            }
                         }
                     }
                 }
@@ -599,18 +599,18 @@ public class HostTests
                 """
                 class C
                 {
-                  /* before */ ↓public
+                  /* before */ public
 
                  delegate
-                   ref
+                   ↓ref
 
                 readonly
 
-                int
+                int↑
 
                  D()
                   /* exterior
-                 unchanged */ ;↑
+                 unchanged */ ;
                 }
                 """,
                 """

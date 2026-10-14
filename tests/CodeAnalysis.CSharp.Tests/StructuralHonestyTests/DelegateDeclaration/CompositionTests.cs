@@ -93,9 +93,9 @@ public class CompositionTests
                 {
                     class C
                     {
-                        ↓public delegate void
-                  D<T, U>() where T : class,
-                new() where U : class;↑
+                        ↓ASCA0001↓public delegate void
+                  D<T, U>() ↓where T : class,
+                new()↑ where U : class;↑
                     }
                 }
                 """,
@@ -139,10 +139,10 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓delegate void D<T, U>() where T : System.Collections.Generic.IEnumerable<
+                ↓ASCA0001↓delegate void D<T, U>() ↓where T : System.Collections.Generic.IEnumerable<
                   int
 
-                  > where U : class;↑
+                  >↑ where U : class;↑
                 """,
                 """
                 delegate void D<T, U>()
@@ -162,9 +162,9 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓delegate U D<in T,
-                out U>(T first,
-                T second) where T : class where U : class;↑
+                ↓ASCA0001↓delegate U D↓<in T,
+                out U>↑↓(T first,
+                T second)↑ where T : class where U : class;↑
                 """,
                 """
                 delegate U D<
@@ -185,11 +185,11 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓delegate void D
-                  <T,
-                U>
-                  (T first,
-                U second) where T : class;↑
+                ↓ASCA0001↓delegate void D
+                  ↓<T,
+                U>↑
+                  ↓(T first,
+                U second)↑ where T : class;↑
                 """,
                 """
                 delegate void D
@@ -243,10 +243,10 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓delegate void D<T>(T value) where T
+                ↓ASCA0001↓delegate void D<T>(T value) ↓where T
                     :
 
-                class;↑
+                class↑;↑
                 """,
                 """
                 delegate void D<T>(T value)
@@ -261,8 +261,8 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓delegate ref /* return
-                  exact */ readonly T D<T>() where T : class;↑
+                ↓ASCA0001↓delegate ↓ref /* return
+                  exact */ readonly T↑ D<T>() where T : class;↑
                 """,
                 """
                 delegate ref /* return
@@ -278,9 +278,9 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓delegate void D<[A(nameof(
-                System.String))] T>([A(nameof(
-                System.String))] string value);↑
+                delegate void D↓ASCA0001↓<[A(nameof↓(
+                System.String)↑)] T>↑↓ASCA0001↓([A(nameof↓(
+                System.String)↑)] string value)↑;
 
                 class AAttribute : System.Attribute
                 {
@@ -312,7 +312,7 @@ public class CompositionTests
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """
-                ↓delegate void D<T>(string value = nameof(System.String)) where T : class;↑
+                ↓ASCA0001↓delegate void D<T>↓ASCA0001↓(string value = nameof↓(System.String)↑)↑ where T : class;↑
                 """,
                 """
                 delegate void D<T>(

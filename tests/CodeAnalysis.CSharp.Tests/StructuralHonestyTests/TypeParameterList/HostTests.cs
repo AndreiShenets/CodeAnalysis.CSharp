@@ -30,9 +30,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓struct S<T,
-                U>
-                { }↑
+                struct S↓<T,
+                U>↑
+                { }
                 """,
                 """
                 struct S<
@@ -102,8 +102,8 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓delegate void D<in T,
-                out U>();↑
+                delegate void D↓<in T,
+                out U>↑();
                 """,
                 """
                 delegate void D<
@@ -121,9 +121,9 @@ public class HostTests
                 """
                 class C
                 {
-                    ↓void M<T,
-                U>()
-                    { }↑
+                    void M↓<T,
+                U>↑()
+                    { }
                 }
                 """,
                 """
@@ -146,8 +146,8 @@ public class HostTests
                 """
                 interface I
                 {
-                    ↓void M<T,
-                U>();↑
+                    void M↓<T,
+                U>↑();
                 }
                 """,
                 """
@@ -169,12 +169,12 @@ public class HostTests
                 """
                 class C
                 {
-                    ↓void M()
+                    void M()
                     {
-                        void Local<T,
-                U>()
+                        void Local↓<T,
+                U>↑()
                         { }
-                    }↑
+                    }
                 }
                 """,
                 """
@@ -200,9 +200,9 @@ public class HostTests
                 """
                 static class Extensions
                 {
-                    ↓extension<T,
-                U>(System.Collections.Generic.KeyValuePair<T, U> value)
-                    { }↑
+                    extension↓<T,
+                U>↑(System.Collections.Generic.KeyValuePair<T, U> value)
+                    { }
                 }
                 """,
                 """
@@ -265,12 +265,12 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓public
+                public
                     delegate
                     void
                     D
-                    <T,
-                U>();↑
+                    ↓<T,
+                U>↑();
                 """,
                 """
                 public
@@ -342,10 +342,10 @@ public class HostTests
                 """
                 class C
                 {
-                    ↓public static void
-                        M<T,
-                U>()
-                    { }↑
+                    public static void
+                        M↓<T,
+                U>↑()
+                    { }
                 }
                 """,
                 """
@@ -369,11 +369,11 @@ public class HostTests
                 """
                 class C
                 {
-                    ↓public static void
+                    public static void
                         M
-                        <T,
-                U>()
-                    { }↑
+                        ↓<T,
+                U>↑()
+                    { }
                 }
                 """,
                 """

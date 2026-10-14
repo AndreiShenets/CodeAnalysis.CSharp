@@ -12,9 +12,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓struct S<T>
-                    where T : class,
-                new()  { }↑
+                struct S<T>
+                    ↓where T : class,
+                new()↑  { }
                 """,
                 """
                 struct S<T>
@@ -110,11 +110,11 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓delegate void D<T>()
-                    where T : class,
-                new()
+                delegate void D<T>()
+                    ↓where T : class,
+                new()↑
 
-                  ;↑
+                  ;
                 """,
                 """
                 delegate void D<T>()
@@ -134,12 +134,12 @@ public class HostTests
                 """
                 static class Extensions
                 {
-                    ↓extension<T>(T value)
-                        where T : class,
-                System.IDisposable
+                    extension<T>(T value)
+                        ↓where T : class,
+                System.IDisposable↑
                     {
                         public void DisposeNow() => value.Dispose();
-                    }↑
+                    }
                 }
                 """,
                 """
@@ -164,12 +164,12 @@ public class HostTests
                 """
                 class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T>()
-                            where T : class,
-                new() { }
-                    }↑
+                            ↓where T : class,
+                new()↑ { }
+                    }
                 }
                 """,
                 """
@@ -194,8 +194,8 @@ public class HostTests
                 """
                 abstract class C
                 {
-                    ↓public abstract void M<T>() where T : class,
-                new()
+                    ↓ASCA0001↓public abstract void M<T>() ↓where T : class,
+                new()↑
                         ;↑
                 }
                 """,
@@ -219,8 +219,8 @@ public class HostTests
                 """
                 partial class C
                 {
-                    ↓partial void M<T>() where T : class,
-                new();↑
+                    ↓ASCA0001↓partial void M<T>() ↓where T : class,
+                new()↑;↑
                 }
                 """,
                 """
@@ -242,8 +242,8 @@ public class HostTests
                 """
                 class C
                 {
-                    ↓public static extern void M<T>() where T : class,
-                new();↑
+                    ↓ASCA0001↓public static extern void M<T>() ↓where T : class,
+                new()↑;↑
                 }
                 """,
                 """

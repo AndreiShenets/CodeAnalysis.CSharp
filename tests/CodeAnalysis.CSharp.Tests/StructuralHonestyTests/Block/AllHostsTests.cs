@@ -15,7 +15,7 @@ public class AllHostsTests
                 """
                 class C
                 {
-                    ↓System.Action M() => () => { { { /* short */ }  } };↑
+                    System.Action M() ↓ASCA0001↓=> () => ↓ASCA0001↓{ ↓{ { /* short */ }  }↑ }↑↑;
                 }
                 """,
                 """
@@ -40,7 +40,7 @@ public class AllHostsTests
                 """
                 class C
                 {
-                    ↓System.Action M() => () => { { /* short */ } };↑
+                    System.Action M() ↓ASCA0001↓=> () => ↓ASCA0001↓{ ↓{ /* short */ }↑ }↑↑;
                 }
                 """,
                 """
@@ -190,7 +190,7 @@ public class AllHostsTests
                 """
                 class C
                 {
-                    ↓void M() {  { /* 12345678901234567890 */ }   System.Console.WriteLine(1); }↑
+                    ↓ASCA0001↓void M() ↓ASCA0001↓{  ↓{ /* 12345678901234567890 */ }↑   System.Console.WriteLine↓(1)↑; }↑↑
                 }
                 """,
                 """
@@ -239,7 +239,7 @@ public class AllHostsTests
                 """
                 class C
                 {
-                    ↓static C() { System.Console.WriteLine(0); }↑
+                    ↓ASCA0001↓static C() ↓{ System.Console.WriteLine(0); }↑↑
                     ~C() ↓{ System.Console.WriteLine(1); }↑
                     public static C operator +(C left, C right) ↓{ return left; }↑
                     public static implicit operator int(C value) ↓{ return 0; }↑
@@ -322,18 +322,18 @@ public class AllHostsTests
                 """
                 class C
                 {
-                    ↓C() {
-                        if (true) { ; } else { ; }
-                        while (false) { break; }
-                        do { ; } while (false);
-                        for (int i = 0; i < 1; i++) { ; }
-                        foreach (int i in new[] { 1 }) { ; }
-                        lock (this) { ; }
-                        using (var stream = new System.IO.MemoryStream()) { ; }
-                        checked { ; }
-                        unchecked { ; }
-                        try { ; } catch (System.Exception) { ; } finally { ; }
-                        switch (0) { case 0: { break; } }
+                    ↓ASCA0001↓C() {
+                        if (true) ↓{ ; }↑ else ↓{ ; }↑
+                        while (false) ↓{ break; }↑
+                        do ↓{ ; }↑ while (false);
+                        for (int i = 0; i < 1; i++) ↓{ ; }↑
+                        foreach (int i in new[] { 1 }) ↓{ ; }↑
+                        lock (this) ↓{ ; }↑
+                        using (var stream = new System.IO.MemoryStream()) ↓{ ; }↑
+                        checked ↓{ ; }↑
+                        unchecked ↓{ ; }↑
+                        try ↓{ ; }↑ catch (System.Exception) ↓{ ; }↑ finally ↓{ ; }↑
+                        switch (0) { case 0: ↓{ break; }↑ }
                     }↑
                 }
                 """,
@@ -387,25 +387,25 @@ public class AllHostsTests
             );
 
     [Test]
-    public Task Fix_supported_lists_through_unsupported_intermediaries_are_absorbed_by_constructor() =>
+    public Task Fix_supported_lists_through_unsupported_intermediaries_report_independent_diagnostics() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
                 class C
                 {
-                    ↓C()
+                    C()
                     {
                         if (true)
                         {
-                            void Local(
+                            void Local↓(
                 int value
-                ) { }
-                            System.Action<int> action = (
+                )↑ { }
+                            System.Action<int> action = ↓(
                 int value
-                ) => { };
+                )↑ => { };
                         }
-                    }↑
+                    }
                 }
                 """,
                 """
@@ -434,7 +434,7 @@ public class AllHostsTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓{ { System.Console.WriteLine(1); } void Local() { return; } }↑
+                ↓ASCA0001↓{ ↓{ System.Console.WriteLine(1); }↑ void Local() ↓{ return; }↑ }↑
                 """,
                 """
                 {
@@ -507,17 +507,17 @@ public class AllHostsTests
                 """
                 class C
                 {
-                  ↓C() {
-                if (true) {
+                  ↓ASCA0001↓C() ↓ASCA0001↓{
+                if (true) ↓ASCA0001↓{
 
                 /* leading
-                 shifted */ System.Console.WriteLine(
-                 "literal"); // attached
+                 shifted */ System.Console.WriteLine↓(
+                 "literal")↑; // attached
 
                 // end
 
-                }
-                  }↑
+                }↑
+                  }↑↑
                 }
                 """,
                 """
@@ -572,7 +572,7 @@ public class AllHostsTests
                 """
                 class C
                 {
-                    ↓void M() { { /* short */ } }↑
+                    ↓ASCA0001↓void M() ↓{ { /* short */ } }↑↑
                 }
                 """,
                 """
@@ -595,8 +595,8 @@ public class AllHostsTests
                 """
                 class C
                 {
-                    ↓C(int first,
-                int second) { /* short */ }↑
+                    ↓ASCA0001↓C↓(int first,
+                int second)↑ { /* short */ }↑
                 }
                 """,
                 """
@@ -655,8 +655,8 @@ public class AllHostsTests
                 """
                 class C
                 {
-                    ↓public
-                  C() : base() { System.Console.WriteLine(1); return; }↑
+                    ↓ASCA0001↓public
+                  C() : base() ↓{ System.Console.WriteLine(1); return; }↑↑
                 }
                 """,
                 """

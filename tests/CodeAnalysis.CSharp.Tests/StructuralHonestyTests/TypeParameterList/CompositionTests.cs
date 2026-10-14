@@ -14,14 +14,14 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓public static
+                    ↓ASCA0001↓public static
                 void
                 M
-                <T,
-                U>(
+                ↓<T,
+                U>↑↓(
                 int first,
                 int second
-                ) where T : class { }↑
+                )↑ where T : class { }↑
                 }
                 """,
                 """
@@ -52,7 +52,7 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓void MethodWithAnUnavoidableLongName<T>() { }↑
+                    ↓ASCA0001↓void MethodWithAnUnavoidableLongName↓<T>↑() { }↑
                 }
                 """,
                 """
@@ -93,7 +93,7 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓int M<T, U>() => 0;↑ // This explanation exceeds the configured line length.
+                    int M<T, U>() ↓=> 0↑; // This explanation exceeds the configured line length.
                 }
                 """,
                 """
@@ -158,7 +158,7 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓void M<T, U>(T firstParameter, U secondParameter) { }↑
+                    ↓ASCA0001↓void M<T, U>↓(T firstParameter, U secondParameter)↑ { }↑
                 }
                 """,
                 """
@@ -204,7 +204,7 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓public static System.Int32 M<T, U>() => 0;↑
+                    ↓ASCA0001↓public static System.Int32 M<T, U>() ↓=> 0↑;↑
                 }
                 """,
                 """
@@ -227,8 +227,8 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓[System.Obsolete] void M<T, U,
-                V>() where T : class => System.Console.WriteLine(0);↑
+                    ↓ASCA0001↓[System.Obsolete] void M↓<T, U,
+                V>↑() where T : class => System.Console.WriteLine(0);↑
                 }
                 """,
                 """
@@ -255,7 +255,7 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓[System.Obsolete] public static void M<TFirstParameterName, TSecondParameterName>(int first, int second) { }↑
+                    ↓ASCA0001↓[System.Obsolete] public static void M↓<TFirstParameterName, TSecondParameterName>↑↓(int first, int second)↑ { }↑
                 }
                 """,
                 """
@@ -284,7 +284,7 @@ public class CompositionTests
                 """
                 abstract class C
                 {
-                    ↓public abstract System.Int32 M<TFirstParameterName, TSecondParameterName>();↑
+                    ↓ASCA0001↓public abstract System.Int32 M↓<TFirstParameterName, TSecondParameterName>↑();↑
                 }
                 """,
                 """
@@ -309,7 +309,7 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓void M<TFirstParameterName, TSecondParameterName>() { }↑
+                    ↓ASCA0001↓void M↓<TFirstParameterName, TSecondParameterName>↑() { }↑
                 }
                 """,
                 """

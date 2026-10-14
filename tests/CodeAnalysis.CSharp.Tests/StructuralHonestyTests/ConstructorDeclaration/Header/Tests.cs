@@ -15,7 +15,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public extern C(int value);↑ // This attached comment remains overlong.
+                    public extern C↓(int value)↑; // This attached comment remains overlong.
                 }
                 """,
                 """
@@ -188,13 +188,13 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓struct S
+                struct S
                 {
-                    public
-                S() { }
-                    static
-                S() { }
-                }↑
+                    ↓public
+                S() { }↑
+                    ↓static
+                S() { }↑
+                }
                 interface I
                 {
                     ↓static
@@ -228,8 +228,8 @@ public class Tests
                 """
                 record R(int Value)
                 {
-                    ↓protected
-                R(R other) { Value = other.Value; }↑
+                    ↓ASCA0001↓protected
+                R(R other) ↓{ Value = other.Value; }↑↑
                     ↓public
                 R() : this(0) { }↑
                 }
@@ -282,13 +282,13 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public /* access */
+                    ↓ASCA0001↓public /* access */
 
                 /* name
                   detail */ C // parameters
 
-                (int x,
-                int y) { }↑
+                ↓(int x,
+                int y)↑ { }↑
                 }
                 """,
                 """
@@ -351,7 +351,7 @@ public class Tests
                 """
                 class LongConstructorName
                 {
-                    ↓public LongConstructorName(int first, int second) : base() { }↑
+                    ↓ASCA0001↓public LongConstructorName↓(int first, int second)↑ : base() { }↑
                 }
                 """,
                 """
@@ -377,8 +377,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public C(int first, int second, int third) : base() => // body
-                        System.GC.KeepAlive(this);↑
+                    ↓ASCA0001↓public C↓(int first, int second, int third)↑ : base() ↓ASCA0001↓=> // body
+                        System.GC.KeepAlive↓(this)↑↑;↑
                 }
                 """,
                 """
@@ -434,10 +434,10 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public
-                 C(
+                    ↓ASCA0001↓public
+                 C↓(
                 int value
-                ) { }↑
+                )↑ { }↑
                 }
                 """,
                 """

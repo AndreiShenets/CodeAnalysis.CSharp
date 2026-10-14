@@ -14,9 +14,9 @@ public class Tests
                 """
                 class C
                 {
-                    ↓string M() =>	/* keep */ string.Concat(
+                    string M() ↓ASCA0001↓=>	/* keep */ string.Concat↓(
                   "first"
-                )  ;↑ // end
+                )↑↑  ; // end
                 }
                 """,
                 """
@@ -39,7 +39,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓T Method<T>(T first, T second, T third, T fourth) where T : class => first;↑
+                    ↓ASCA0001↓T Method<T>↓(T first, T second, T third, T fourth)↑ where T : class ↓=> first↑;↑
                 }
                 """,
                 """
@@ -66,7 +66,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓int Method(int value) => value + value;↑
+                    int Method(int value) ↓=> value + value↑;
                 }
                 """,
                 """
@@ -87,13 +87,13 @@ public class Tests
                 """
                 class C
                 {
-                	↓int M()
+                	↓ASCA0001↓int M()
                  /* before
-                   nested */ => /* trailing
+                   nested */ ↓=> /* trailing
                  untouched */
                  /* expression
                 	 nested */
-                 0
+                 0↑
                 		/* terminator
                 		 nested
                  clamp */
@@ -172,9 +172,9 @@ public class Tests
             """
             class C
             {
-                ↓int M()
-                    /* before */ => /* attached
-             keep */ 0;↑
+                ↓ASCA0001↓int M()
+                    /* before */ ↓=> /* attached
+             keep */ 0↑;↑
             }
             """,
             """
@@ -195,11 +195,11 @@ public class Tests
             """
             class C
             {
-                ↓int M()
-                    => /* attached
+                int M()
+                    ↓=> /* attached
              keep */	// arrow
 
-             0;↑
+             0↑;
             }
             """,
             """
@@ -219,9 +219,9 @@ public class Tests
             """
             class C
             {
-                ↓int M()
-                    => /* attached
-             keep */  /* arrow */ 0;↑
+                int M()
+                    ↓=> /* attached
+             keep */  /* arrow */ 0↑;
             }
             """,
             """
@@ -241,14 +241,14 @@ public class Tests
             """
             class C
             {
-                ↓int M()
-                    => /* first
+                int M()
+                    ↓=> /* first
              keep */ /* second
               keep too */
 
              /* expression */
 
-              0;↑
+              0↑;
             }
             """,
             """
@@ -299,11 +299,11 @@ public class Tests
             """
             class C
             {
-                ↓int M()
+                ↓ASCA0001↓int M()
 
-             /* before */ =>  // after
+             /* before */ ↓=>  // after
 
-             0;↑
+             0↑;↑
             }
             """,
             """
@@ -323,11 +323,11 @@ public class Tests
             """
             class C
             {
-                ↓int M()
-                    => /* attached
+                int M()
+                    ↓=> /* attached
              keep */
 
-              0;↑
+              0↑;
             }
             """,
             """
@@ -349,13 +349,13 @@ public class Tests
                 """
                 class C
                 {
-                    ↓int M()
-                        => /* attached
+                    ↓ASCA0001↓int M()
+                        ↓=> /* attached
                  keep */
 
                 #if FIRST
 
-                 1 /* first */
+                 1↑ /* first */
                 #else
 
                   2 /* alternate */
@@ -389,8 +389,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓int M()
-                        => /* attached
+                    ↓ASCA0001↓int M()
+                        ↓=> /* attached
                  keep */
 
                 #if FIRST
@@ -398,7 +398,7 @@ public class Tests
                  1 /* first */
                 #else
 
-                  2 /* alternate */
+                  2↑ /* alternate */
                 #endif
 
                  ;↑
@@ -429,12 +429,12 @@ public class Tests
                 """
                 class C
                 {
-                    ↓int M()
+                    ↓ASCA0001↓int M()
 
                 #if FIRST
 
-                  => /* first
-                 keep */ 1
+                  ↓=> /* first
+                 keep */ 1↑
                 #else
 
                  => // second
@@ -470,7 +470,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓int M()
+                    ↓ASCA0001↓int M()
 
                 #if FIRST
 
@@ -478,8 +478,8 @@ public class Tests
                  keep */ 1
                 #else
 
-                 => // second
-                   2
+                 ↓=> // second
+                   2↑
                 #endif
 
                  ;↑
@@ -508,20 +508,20 @@ public class Tests
             """
             class C
             {
-                ↓public/* access */
+                ↓ASCA0001↓public/* access */
 
             static // lifetime
 
             string
             M<T>
 
-            /* parameters */ () where T : class => /* attached
+            /* parameters */ () where T : class ↓ASCA0001↓=> /* attached
              keep */ // arrow
 
-             string.Concat(
+             string.Concat↓(
               "first",
              "last"
-            ) /* expression */
+            )↑↑ /* expression */
 
              // terminator
 
@@ -564,9 +564,9 @@ public class Tests
                 """
                 class C
                 {
-                  ↓int M()
-                    => // body
-                    0;↑
+                  int M()
+                    ↓=> // body
+                    0↑;
                 }
                 """,
                 """
@@ -587,9 +587,9 @@ public class Tests
                 """
                 class C
                 {
-                	↓int M()
-                		=> // body
-                		0;↑
+                	int M()
+                		↓=> // body
+                		0↑;
                 }
                 """,
                 """
@@ -610,9 +610,9 @@ public class Tests
                 """
                 class C
                 {
-                  ↓int M()
-                    =>
-                    0;↑
+                  int M()
+                    ↓=>
+                    0↑;
                 }
                 """,
                 """
@@ -630,10 +630,10 @@ public class Tests
             """
             class C
             {
-                ↓int M<T>()
+                int M<T>()
                     where T : class
-                    =>
-                        0;↑
+                    ↓=>
+                        0↑;
             }
             """,
             """
@@ -652,12 +652,12 @@ public class Tests
             """
             class C
             {
-                ↓string M<T>()
-                    where T : class =>
-                    string.Concat(
+                ↓ASCA0001↓string M<T>()
+                    where T : class ↓ASCA0001↓=>
+                    string.Concat↓(
               "first",
              "second"
-            );↑
+            )↑↑;↑
             }
             """,
             """
@@ -681,9 +681,9 @@ public class Tests
                 """
                 class C
                 {
-                	↓int M<T>()
-                		where T : class =>
-                		0;↑
+                	↓ASCA0001↓int M<T>()
+                		where T : class ↓=>
+                		0↑;↑
                 }
                 """,
                 """
@@ -702,9 +702,9 @@ public class Tests
             """
             class C
             {
-                ↓int M<T>()
-                    where T : class =>/* explanation */
-                    0;↑
+                ↓ASCA0001↓int M<T>()
+                    where T : class ↓=>/* explanation */
+                    0↑;↑
             }
             """,
             """
@@ -724,9 +724,9 @@ public class Tests
             """
             class C
             {
-                ↓int M() /* header
-             unchanged */ =>
-                    0;↑
+                ↓ASCA0001↓int M() /* header
+             unchanged */ ↓=>
+                    0↑;↑
             }
             """,
             """
@@ -782,15 +782,15 @@ public class Tests
                     {
                         class Nested
                         {
-                            ↓string
+                            ↓ASCA0001↓string
                                 M<T, U>()
                                     where T : class
                                     where U : class
-                    =>
-                    string.Concat(
+                    ↓ASCA0001↓=>
+                    string.Concat↓(
                 "first",
                 "second"
-            );↑
+            )↑↑;↑
                         }
                     }
                 }
@@ -831,9 +831,9 @@ public class Tests
                 {
                 	class Nested
                 	{
-                		↓int M()
-                			=>
-                					0;↑
+                		int M()
+                			↓=>
+                					0↑;
                 	}
                 }
                 """,
@@ -1060,9 +1060,9 @@ public class Tests
             """
             class C
             {
-                ↓private static string MethodUnderTest<T>()
-                    where T : class =>
-                    string.Empty;↑
+                ↓ASCA0001↓private static string MethodUnderTest<T>()
+                    where T : class ↓=>
+                    string.Empty↑;↑
             }
             """,
             """
@@ -1093,10 +1093,10 @@ public class Tests
             """
             class C
             {
-                ↓private static string MethodUnderTest<T, T1>()
+                ↓ASCA0001↓private static string MethodUnderTest<T, T1>()
                     where T : class
-                    where T1 : class =>
-                    string.Empty;↑
+                    where T1 : class ↓=>
+                    string.Empty↑;↑
             }
             """,
             """
@@ -1118,7 +1118,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static string MethodUnderTest() => string.Empty;↑
+                    private static string MethodUnderTest() ↓=> string.Empty↑;
                 }
                 """,
                 """
@@ -1138,7 +1138,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static string MethodUnderTest<T>() where T : class => string.Empty;↑
+                    ↓ASCA0001↓private static string MethodUnderTest<T>() where T : class ↓=> string.Empty↑;↑
                 }
                 """,
                 """
@@ -1159,7 +1159,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static string MethodUnderTest<T, T1>() where T : class where T1 : class => string.Empty;↑
+                    ↓ASCA0001↓private static string MethodUnderTest<T, T1>() where T : class where T1 : class ↓=> string.Empty↑;↑
                 }
                 """,
                 """
@@ -1181,7 +1181,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static string MethodUnderTest() => /* trailing */ string.Empty;↑
+                    ↓ASCA0001↓private static string MethodUnderTest() ↓=> /* trailing */ string.Empty↑;↑
                 }
                 """,
                 """
@@ -1202,7 +1202,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static string MethodUnderTest<T>() where T : class => /* trailing */ string.Empty;↑
+                    ↓ASCA0001↓private static string MethodUnderTest<T>() where T : class ↓=> /* trailing */ string.Empty↑;↑
                 }
                 """,
                 """
@@ -1246,7 +1246,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static string MethodUnderTest<T, T1>() where T : class where T1 : class => /* trailing */ string.Empty;↑
+                    ↓ASCA0001↓private static string MethodUnderTest<T, T1>() where T : class where T1 : class ↓=> /* trailing */ string.Empty↑;↑
                 }
                 """,
                 """
@@ -1293,8 +1293,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static string MethodUnderTest() => /* multiline
-                    comment */ string.Empty;↑
+                    ↓ASCA0001↓private static string MethodUnderTest() ↓=> /* multiline
+                    comment */ string.Empty↑;↑
                 }
                 """,
                 """
@@ -1316,8 +1316,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static string MethodUnderTest<T>() where T : class => /* multiline
-                    comment */ string.Empty;↑
+                    ↓ASCA0001↓private static string MethodUnderTest<T>() where T : class ↓=> /* multiline
+                    comment */ string.Empty↑;↑
                 }
                 """,
                 """
@@ -1340,9 +1340,9 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static string MethodUnderTest<T>()
-                        where T : class => /* multiline
-                    comment */ string.Empty;↑
+                    ↓ASCA0001↓private static string MethodUnderTest<T>()
+                        where T : class ↓=> /* multiline
+                    comment */ string.Empty↑;↑
                 }
                 """,
                 """
@@ -1365,8 +1365,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static string MethodUnderTest<T, T1>() where T : class where T1 : class => /* multiline
-                    comment */ string.Empty;↑
+                    ↓ASCA0001↓private static string MethodUnderTest<T, T1>() where T : class where T1 : class ↓=> /* multiline
+                    comment */ string.Empty↑;↑
                 }
                 """,
                 """
@@ -1390,10 +1390,10 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static string MethodUnderTest<T, T1>()
+                    ↓ASCA0001↓private static string MethodUnderTest<T, T1>()
                         where T : class
-                        where T1 : class => /* multiline
-                    comment */ string.Empty;↑
+                        where T1 : class ↓=> /* multiline
+                    comment */ string.Empty↑;↑
                 }
                 """,
                 """
@@ -1417,8 +1417,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static string MethodUnderTest() => string.Empty /* multiline
-                comment */;↑
+                    private static string MethodUnderTest() ↓=> string.Empty↑ /* multiline
+                comment */;
                 }
                 """,
                 """
@@ -1439,7 +1439,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static string MethodUnderTest<T>() where T : class => string.Empty /* multiline
+                    ↓ASCA0001↓private static string MethodUnderTest<T>() where T : class ↓=> string.Empty↑ /* multiline
                 comment */;↑
                 }
                 """,
@@ -1486,7 +1486,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static string MethodUnderTest<T, T1>() where T : class where T1 : class => string.Empty /* multiline
+                    ↓ASCA0001↓private static string MethodUnderTest<T, T1>() where T : class where T1 : class ↓=> string.Empty↑ /* multiline
                 comment */;↑
                 }
                 """,
@@ -1536,11 +1536,11 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static string MethodUnderTest()	 =>	GetValue(
+                    private static string MethodUnderTest()	 ↓ASCA0001↓=>	GetValue↓(
                         1,
                         2,
                         3
-                    );↑
+                    )↑↑;
 
                     static string GetValue(params int[] values) => string.Join(',', values);
                 }
@@ -1568,11 +1568,11 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static string MethodUnderTest<T>() where T : class => GetValue(
+                    private static string MethodUnderTest<T>() where T : class ↓ASCA0001↓=> GetValue↓(
                         1,
                         2,
                         3
-                    );↑
+                    )↑↑;
 
                     static string GetValue(params int[] values) => string.Join(',', values);
                 }
@@ -1600,12 +1600,12 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static string MethodUnderTest<T>()
-                        where T : class => GetValue(
+                    ↓ASCA0001↓private static string MethodUnderTest<T>()
+                        where T : class => GetValue↓(
                         1,
                         2,
                         3
-                    );↑
+                    )↑;↑
 
                     static string GetValue(params int[] values) => string.Join(',', values);
                 }
@@ -1632,8 +1632,8 @@ public class Tests
             """
             class C
             {
-                ↓private static string MethodUnderTest() =>
-            string.Empty;↑
+                private static string MethodUnderTest() ↓=>
+            string.Empty↑;
             }
             """,
             """
@@ -1651,8 +1651,8 @@ public class Tests
             """
             class C
             {
-                ↓private static string MethodUnderTest<T>() where T : class =>
-            string.Empty;↑
+                private static string MethodUnderTest<T>() where T : class ↓=>
+            string.Empty↑;
             }
             """,
             """
@@ -1670,9 +1670,9 @@ public class Tests
             """
             class C
             {
-                ↓private static string MethodUnderTest<T>()
-                    where T : class =>
-            string.Empty;↑
+                ↓ASCA0001↓private static string MethodUnderTest<T>()
+                    where T : class ↓=>
+            string.Empty↑;↑
             }
             """,
             """
@@ -1914,10 +1914,10 @@ public class Tests
             """
             class C
             {
-                ↓private static string MethodUnderTest()
+                private static string MethodUnderTest()
                     // Arrow leading comment
-                    => /* multi
-                line */ string.Empty;↑
+                    ↓=> /* multi
+                line */ string.Empty↑;
             }
             """,
             """
@@ -1938,10 +1938,10 @@ public class Tests
             """
             class C
             {
-                ↓private static string MethodUnderTest<T>() where T : class
+                private static string MethodUnderTest<T>() where T : class
                     // Arrow leading comment
-                    => /* multi
-                line */ string.Empty;↑
+                    ↓=> /* multi
+                line */ string.Empty↑;
             }
             """,
             """
@@ -1962,11 +1962,11 @@ public class Tests
             """
             class C
             {
-                ↓private static string MethodUnderTest<T>()
+                private static string MethodUnderTest<T>()
                     where T : class
                     // Arrow leading comment
-                    => /* multi
-                line */ string.Empty;↑
+                    ↓=> /* multi
+                line */ string.Empty↑;
             }
             """,
             """
@@ -1988,14 +1988,14 @@ public class Tests
             """
             class C
             {
-                ↓private static string MethodUnderTest()
+                private static string MethodUnderTest()
                     // Arrow leading comment
-                    => 
+                    ↓=> 
             
                     /* multi
                         line */ 
             
-                    string.Empty;↑
+                    string.Empty↑;
             }
             """,
             """
@@ -2017,14 +2017,14 @@ public class Tests
             """
             class C
             {
-                ↓private static string MethodUnderTest<T>() where T : class
+                private static string MethodUnderTest<T>() where T : class
                     // Arrow leading comment
-                    => 
+                    ↓=> 
             
                     /* multi
                         line */ 
             
-                    string.Empty;↑
+                    string.Empty↑;
             }
             """,
             """
@@ -2046,15 +2046,15 @@ public class Tests
             """
             class C
             {
-                ↓private static string MethodUnderTest<T>()
+                private static string MethodUnderTest<T>()
                     where T : class
                     // Arrow leading comment
-                    => 
+                    ↓=> 
             
                     /* multi
                         line */ 
             
-                    string.Empty;↑
+                    string.Empty↑;
             }
             """,
             """
@@ -2077,8 +2077,8 @@ public class Tests
             """
             class C
             {
-                ↓public
-                    static string M() => string.Empty;↑
+                public
+                    static string M() ↓=> string.Empty↑;
             }
             """,
             """
@@ -2121,9 +2121,9 @@ public class Tests
             """
             class C
             {
-                ↓string M
+                string M
                     <T>
-                    () => string.Empty;↑
+                    () ↓=> string.Empty↑;
             }
             """,
             """
@@ -2145,9 +2145,9 @@ public class Tests
                 """
                 class C
                 {
-                    ↓string M(
+                    string M↓(
                 int value
-                            ) => string.Empty;↑
+                            )↑ ↓=> string.Empty↑;
                 }
                 """,
                 """
@@ -2252,9 +2252,9 @@ public class Tests
             """
             class C
             {
-                ↓int M()
-                    =>
-                        0;↑
+                int M()
+                    ↓=>
+                        0↑;
             }
             """,
             """
@@ -2272,10 +2272,10 @@ public class Tests
             """
             class C
             {
-                ↓int M()
-                    =>
+                int M()
+                    ↓=>
 
-                    0;↑
+                    0↑;
             }
             """,
             """
@@ -2293,13 +2293,13 @@ public class Tests
             """
             class C
             {
-                ↓int M()
+                ↓ASCA0001↓int M()
 
 
-                    =>
+                    ↓=>
 
 
-                    0;↑
+                    0↑;↑
             }
             """,
             """
@@ -2317,11 +2317,11 @@ public class Tests
             """
             class C
             {
-                ↓int M()
+                ↓ASCA0001↓int M()
              	
-                    =>
+                    ↓=>
              	
-                    0;↑
+                    0↑;↑
             }
             """,
             """
@@ -2339,9 +2339,9 @@ public class Tests
             """
             class C
             {
-                ↓int M() =>
+                int M() ↓=>
 
-                    0;↑
+                    0↑;
             }
             """,
             """
@@ -2359,10 +2359,10 @@ public class Tests
             """
             class C
             {
-                ↓int M() =>
+                int M() ↓=>
 
 
-                    0;↑
+                    0↑;
             }
             """,
             """
@@ -2380,9 +2380,9 @@ public class Tests
             """
             class C
             {
-                ↓int M() =>
+                int M() ↓=>
              	
-                    0;↑
+                    0↑;
             }
             """,
             """
@@ -2423,9 +2423,9 @@ public class Tests
             """
             class C
             {
-                ↓string M() => // explanation
+                string M() ↓=> // explanation
 
-            string.Empty;↑
+            string.Empty↑;
             }
             """,
             """
@@ -2454,8 +2454,8 @@ public class Tests
             """
             class C
             {
-                ↓string M() => /* explanation
-             unchanged */ string.Empty;↑
+                string M() ↓=> /* explanation
+             unchanged */ string.Empty↑;
             }
             """,
             """
@@ -2474,10 +2474,10 @@ public class Tests
             """
             class C
             {
-                ↓string M()
-                    => // explanation
+                string M()
+                    ↓=> // explanation
 
-                        string.Empty;↑
+                        string.Empty↑;
             }
             """,
             """
@@ -2576,11 +2576,11 @@ public class Tests
             """
             class C
             {
-                ↓string M() =>
+                string M() ↓=>
 
             // explanation
 
-            string.Empty;↑
+            string.Empty↑;
             }
             """,
             """
@@ -2599,12 +2599,12 @@ public class Tests
             """
             class C
             {
-                ↓string M()
-                    =>
+                string M()
+                    ↓=>
 
             /* explanation */
 
-            string.Empty;↑
+            string.Empty↑;
             }
             """,
             """
@@ -2644,14 +2644,14 @@ public class Tests
             """
             class C
             {
-                ↓string M() => /* first */ // second
+                string M() ↓=> /* first */ // second
 
             /* third
 
              unchanged */
 
             // fourth
-            string.Empty;↑
+            string.Empty↑;
             }
             """,
             """
@@ -2673,9 +2673,9 @@ public class Tests
             """
             class C
             {
-                ↓System.Func<int> M() => () => {
+                System.Func<int> M() ↓ASCA0001↓=> () => ↓{
              return 1;
-            };↑
+            }↑↑;
             }
             """,
             """
@@ -2695,9 +2695,9 @@ public class Tests
             """
             class C
             {
-                ↓int M(bool value) => value
+                int M(bool value) ↓=> value
              ? 1
-                       : 2;↑
+                       : 2↑;
             }
             """,
             """
@@ -2717,9 +2717,9 @@ public class Tests
             """
             class C
             {
-                ↓string M() => @"first
+                string M() ↓=> @"first
 
-             last";↑
+             last"↑;
             }
             """,
             """
@@ -2739,11 +2739,11 @@ public class Tests
             """"
             class C
             {
-                ↓string M() => """
+                string M() ↓=> """
                   first
 
                   last
-                  """;↑
+                  """↑;
             }
             """",
             """"
@@ -2767,12 +2767,12 @@ public class Tests
                 """
                 class C
                 {
-                    ↓string M() =>
-                        string.Concat(
+                    string M() =>
+                        string.Concat↓(
                  "first",
 
                            "last"
-                );↑
+                )↑;
                 }
                 """,
                 """
@@ -2836,11 +2836,11 @@ public class Tests
             class C
             {
                 /// <summary>Returns a multiline string.</summary>
-                ↓[System.Obsolete]
+                [System.Obsolete]
 
-                public string M() =>@"first
+                public string M() ↓=>@"first
 
-             last";↑
+             last"↑;
 
 
                 /* exterior
@@ -2907,7 +2907,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓string M() =>string.Empty;↑ /* c
+                    string M() ↓=>string.Empty↑; /* c
                        comment */
                 }
                 """,
@@ -3090,10 +3090,10 @@ public class Tests
             """
             class C
             {
-                ↓string M() =>
-                    string.Concat(
+                ↓ASCA0001↓string M() =>
+                    string.Concat↓(
               "first", "last"
-            )
+            )↑
 
                 ;↑
             }
@@ -3172,8 +3172,8 @@ public class Tests
             """
             class C
             {
-                ↓string M() => string.Empty /* explanation
-             unchanged */;↑
+                string M() ↓=> string.Empty↑ /* explanation
+             unchanged */;
             }
             """,
             """
@@ -3325,15 +3325,15 @@ public class Tests
                 {
                   class Nested
                   {
-                    ↓string
+                    ↓ASCA0001↓string
                       M<T>()
                         where T : class
                       => // expression
-                        string.Concat(
+                        string.Concat↓(
                  "first",
 
                    "last"
-                )
+                )↑
 
                         ;↑
                   }
@@ -3432,12 +3432,12 @@ public class Tests
             """
             class C
             {
-                ↓int M()
-                    =>
+                int M()
+                    ↓=>
 
             #nullable enable
 
-            0;↑
+            0↑;
             }
             """,
             """
@@ -3457,15 +3457,15 @@ public class Tests
             """
             class C
             {
-                ↓int M()
-                    => // first
+                int M()
+                    ↓=> // first
 
             #pragma warning disable CS0618
 
             /* second
              unchanged */
 
-            0;↑
+            0↑;
             }
             """,
             """
@@ -3489,10 +3489,10 @@ public class Tests
                 """
                 class C
                 {
-                    ↓int M() =>
+                    ↓ASCA0001↓int M() ↓=>
                 #if FIRST
 
-                1
+                1↑
                 #else
                   2    /* disabled */
                 #endif
@@ -3522,12 +3522,12 @@ public class Tests
                 """
                 class C
                 {
-                    ↓int M() =>
+                    ↓ASCA0001↓int M() ↓=>
                 #if FIRST
 
                 1
                 #else
-                  2    /* disabled */
+                  2↑    /* disabled */
                 #endif
 
                 ;↑
@@ -3595,8 +3595,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓int M() => 12345
-                    ;↑
+                    int M() ↓=> 12345↑
+                    ;
                 }
                 """,
                 """
@@ -3643,7 +3643,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓int M() => 0;↑
+                    int M() ↓=> 0↑;
                 }
                 """,
                 """
@@ -3663,7 +3663,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓int M() => 0;↑ // explanation
+                    int M() ↓=> 0↑; // explanation
                 }
                 """,
                 """
@@ -3743,8 +3743,8 @@ public class Tests
                 """
                 class C
                 {
-                  ↓int M() =>
-                        0;↑
+                  int M() ↓=>
+                        0↑;
                 }
                 """,
                 """
@@ -3892,9 +3892,9 @@ public class Tests
             """
             class C
             {
-                ↓int M<T, U>() where T : class
-                    where U : class => /* first */ /* multiline
-             unchanged */ /* last */ 0;↑
+                ↓ASCA0001↓int M<T, U>() where T : class
+                    where U : class ↓=> /* first */ /* multiline
+             unchanged */ /* last */ 0↑;↑
             }
             """,
             """
@@ -3916,11 +3916,11 @@ public class Tests
             """
             class C
             {
-                ↓int M<T, U>() where T : class
-                    where U : class => /* multiline
+                ↓ASCA0001↓int M<T, U>() where T : class
+                    where U : class ↓=> /* multiline
              unchanged */ // arrow
 
-                    0;↑
+                    0↑;↑
             }
             """,
             """
@@ -3942,13 +3942,13 @@ public class Tests
             """
             class C
             {
-                ↓int M<T, U>() where T : class
-                    where U : class => /* first
+                ↓ASCA0001↓int M<T, U>() where T : class
+                    where U : class ↓=> /* first
              unchanged */
 
             #pragma warning disable CS0618
 
-                /* second */ 0;↑
+                /* second */ 0↑;↑
             }
             """,
             """
@@ -3972,10 +3972,10 @@ public class Tests
             """
             class C
             {
-                ↓private static int
-                    M<T, U>() where T : class where U : class =>
+                ↓ASCA0001↓private static int
+                    M<T, U>() where T : class where U : class ↓=>
 
-                        0
+                        0↑
                 ;↑
             }
             """,
@@ -4038,7 +4038,7 @@ public class Tests
             .WithIndentSize(3)
             .WithEndOfLine("LF")
             .VerifyAsync(
-                "class C\r\n{\r\n\t↓public\r  string\tM<T>() where T : class => /* attached\r unchanged */ @\"first\r\n last\"\r\n ;↑\r\n}",
+                "class C\r\n{\r\n\t↓ASCA0001↓public\r  string\tM<T>() where T : class ↓=> /* attached\r unchanged */ @\"first\r\n last\"↑\r\n ;↑\r\n}",
                 "class C\r\n{\r\n\tpublic\n\t\tstring\tM<T>()\n\t\t\twhere T : class\n\t\t=> /* attached\r unchanged */\n\t\t\t@\"first\r\n last\"\n\t;\r\n}"
             );
 
@@ -4072,10 +4072,10 @@ public class Tests
             """
             class C
             {
-                ↓string M<T>()
-                    where T : class => // explanation
+                ↓ASCA0001↓string M<T>()
+                    where T : class ↓=> // explanation
 
-                    string.Empty;↑
+                    string.Empty↑;↑
             }
             """,
             """
@@ -4129,12 +4129,12 @@ public class Tests
             """
             class C
             {
-                ↓int M<T>()
-                    where T : class =>
+                ↓ASCA0001↓int M<T>()
+                    where T : class ↓=>
 
                     // expression
 
-                    0;↑
+                    0↑;↑
             }
             """,
             """
@@ -4155,12 +4155,12 @@ public class Tests
             """
             class C
             {
-                ↓int M<T>()
-                    where T : class =>
+                ↓ASCA0001↓int M<T>()
+                    where T : class ↓=>
 
             #pragma warning disable CS0618
 
-                    0;↑
+                    0↑;↑
             }
             """,
             """
@@ -4248,11 +4248,11 @@ public class Tests
             """
             class C
             {
-                ↓int M<T>()
-                    where T : class =>
+                ↓ASCA0001↓int M<T>()
+                    where T : class ↓=>
 
 
-                    0;↑
+                    0↑;↑
             }
             """,
             """
@@ -4330,7 +4330,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓int M<T>() where T : class => 0;↑
+                    int M<T>() where T : class ↓=> 0↑;
                 }
                 """,
                 """
@@ -4350,9 +4350,9 @@ public class Tests
                 """
                 class C
                 {
-                    ↓string M<T>() where T : System.Collections.Generic.IEnumerable<
-                        int> =>
-                        string.Empty;↑
+                    ↓ASCA0001↓string M<T>() ↓where T : System.Collections.Generic.IEnumerable<
+                        int>↑ ↓=>
+                        string.Empty↑;↑
                 }
                 """,
                 """
@@ -4416,7 +4416,7 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "class C\r\n{\r\n    ↓int M()\n        => // arrow\n        0 // value\n        ;↑\r\n}",
+                "class C\r\n{\r\n    ↓ASCA0001↓int M()\n        ↓=> // arrow\n        0↑ // value\n        ;↑\r\n}",
                 "class C\r\n{\r\n    int M()\r\n        => // arrow\r\n            0 // value\r\n    ;\r\n}"
             );
 
@@ -4425,7 +4425,7 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "class C\r{\r    ↓int M()\n        => // arrow\n        0 // value\n        ;↑\r}",
+                "class C\r{\r    ↓ASCA0001↓int M()\n        ↓=> // arrow\n        0↑ // value\n        ;↑\r}",
                 "class C\r{\r    int M()\r        => // arrow\r            0 // value\r    ;\r}"
             );
 
@@ -4434,7 +4434,7 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\n{\n    ↓int M()\r\n        => // arrow\r\n        0 // value\r\n        ;↑\n}",
+                "class C\n{\n    ↓ASCA0001↓int M()\r\n        ↓=> // arrow\r\n        0↑ // value\r\n        ;↑\n}",
                 """
                 class C
                 {
@@ -4451,7 +4451,7 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\n{\n    ↓int M()\n        => /* explanation\r\n unchanged */ 0;↑\n}",
+                "class C\n{\n    int M()\n        ↓=> /* explanation\r\n unchanged */ 0↑;\n}",
                 "class C\n{\n    int M()\n        => /* explanation\r\n unchanged */\n            0;\n}"
             );
 
@@ -4460,7 +4460,7 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\n{\n    ↓string M() => @\"first\r\n last\";↑\n}",
+                "class C\n{\n    string M() ↓=> @\"first\r\n last\"↑;\n}",
                 "class C\n{\n    string M() =>\n        @\"first\r\n last\";\n}"
             );
 
@@ -4470,12 +4470,12 @@ public class Tests
             """
             class C
             {
-                ↓System.Func<int> M()
-                    =>
+                System.Func<int> M()
+                    ↓ASCA0001↓=>
 
-                () => {
+                () => ↓{
              return 1;
-            };↑
+            }↑↑;
             }
             """,
             """
@@ -4495,13 +4495,13 @@ public class Tests
             """"
             class C
             {
-                ↓string M()
-                    =>
+                string M()
+                    ↓=>
                 """
               first
 
               last
-              """;↑
+              """↑;
             }
             """",
             """"
@@ -4520,7 +4520,7 @@ public class Tests
     [Test]
     public Task Fix_infers_cr_endings_for_introduced_expression_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            "class C\r{\r    ↓string M() => @\"first\r\nlast\";↑\r}",
+            "class C\r{\r    string M() ↓=> @\"first\r\nlast\"↑;\r}",
             "class C\r{\r    string M() =>\r        @\"first\r\nlast\";\r}"
         );
 
@@ -4532,7 +4532,7 @@ public class Tests
                 """
                 class C
                 {
-                ↓int M() => 0;↑
+                ↓ASCA0001↓int M() ↓=> 0↑;↑
                 }
                 """,
                 """
@@ -4571,7 +4571,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓int M()	=> 0;↑
+                    int M()	↓=> 0↑;
                 }
                 """,
                 """
@@ -4606,7 +4606,7 @@ public class Tests
                 """
                 class C
                 {
-                	↓int M() => 0;↑ //	x
+                	int M() ↓=> 0↑; //	x
                 }
                 """,
                 """
@@ -4626,7 +4626,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓int M() => 0;↑ //😀
+                    int M() ↓=> 0↑; //😀
                 }
                 """,
                 """
@@ -4660,12 +4660,12 @@ public class Tests
                 """
                 class C
                 {
-                    ↓int M()
-                        =>
+                    ↓ASCA0001↓int M()
+                        ↓=>
 
                 #if FIRST
 
-                1
+                1↑
                 #else
                   2  /* disabled */
                 #endif
@@ -4695,14 +4695,14 @@ public class Tests
                 """
                 class C
                 {
-                    ↓int M()
-                        =>
+                    ↓ASCA0001↓int M()
+                        ↓=>
 
                 #if FIRST
 
                 1
                 #else
-                  2  /* active */
+                  2↑  /* active */
                 #endif
                         ;↑
                 }
@@ -4731,7 +4731,7 @@ public class Tests
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
-                "class C\r\n{\r\n\t↓int M()\r\n  =>\r\n#if FIRST\r\n\r\n  1\r#else\r\n\r\n  2\t/* branch */\r\n#endif\r\n ;↑\r\n}",
+                "class C\r\n{\r\n\t↓ASCA0001↓int M()\r\n  ↓=>\r\n#if FIRST\r\n\r\n  1↑\r#else\r\n\r\n  2\t/* branch */\r\n#endif\r\n ;↑\r\n}",
                 "class C\r\n{\r\n\tint M()\n\t\t=>\n#if FIRST\r\n\t\t\t1\n#else\r\n\r\n  2\t/* branch */\r\n#endif\r\n\t;\r\n}"
             );
 
@@ -4743,7 +4743,7 @@ public class Tests
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols()
             .VerifyAsync(
-                "class C\r\n{\r\n\t↓int M()\r\n  =>\r\n#if FIRST\r\n\r\n  1\r#else\r\n\r\n  2\t/* branch */\r\n#endif\r\n ;↑\r\n}",
+                "class C\r\n{\r\n\t↓ASCA0001↓int M()\r\n  ↓=>\r\n#if FIRST\r\n\r\n  1\r#else\r\n\r\n  2↑\t/* branch */\r\n#endif\r\n ;↑\r\n}",
                 "class C\r\n{\r\n\tint M()\n\t\t=>\n#if FIRST\r\n\r\n  1\r#else\r\n\t\t\t2\t/* branch */\n#endif\r\n\t;\r\n}"
             );
 }

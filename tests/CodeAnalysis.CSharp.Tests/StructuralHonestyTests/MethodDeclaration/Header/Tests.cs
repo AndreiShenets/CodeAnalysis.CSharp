@@ -28,10 +28,10 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public static void Method(
+                    ↓ASCA0001↓public static void Method↓(
                  ref
                   int value
-                 ) { }↑
+                 )↑ { }↑
                 }
                 """,
                 """
@@ -56,7 +56,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public static void Method(int first, int second) { }↑
+                    ↓ASCA0001↓public static void Method↓(int first, int second)↑ { }↑
                 }
                 """,
                 """
@@ -127,12 +127,12 @@ public class Tests
             {
                 class Inner
                 {
-                    ↓public
+                    ↓ASCA0001↓public
                 /* first */ /* result
                   nested
                 end */ /* next
                     deeper */
-                static int M() => 0;↑
+                static int M() ↓=> 0↑;↑
                 }
             }
             """,
@@ -689,11 +689,11 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M<T, U>(
+                    ↓ASCA0001↓void M<T, U>↓(
                  T first,
 
                   U second
-                ) where T : class where U : class
+                )↑ where T : class where U : class
                     { }↑
                 }
                 """,
@@ -887,10 +887,10 @@ public class Tests
             """
             class C
             {
-                ↓void M<T, U>()
-                    where T : System.Collections.Generic.IEnumerable<
+                ↓ASCA0001↓void M<T, U>()
+                    ↓where T : System.Collections.Generic.IEnumerable<
 
-             U> where U : class
+             U>↑ where U : class
                 { }↑
             }
             """,
@@ -1256,11 +1256,11 @@ public class Tests
             """
             class C
             {
-                ↓public
+                ↓ASCA0001↓public
             System.Collections.Generic.List<
 
               int
-            > M() => null;↑
+            > M() ↓=> null↑;↑
             }
             """,
             """
@@ -1283,9 +1283,9 @@ public class Tests
             """
             class C
             {
-                ↓public
+                ↓ASCA0001↓public
             (int First,
-             int Second) M() => (1, 2);↑
+             int Second) M() ↓=> (1, 2)↑;↑
             }
             """,
             """
@@ -1306,8 +1306,8 @@ public class Tests
             class C
             {
                 int value;
-                ↓public
-            ref  int M() => ref value;↑
+                ↓ASCA0001↓public
+            ref  int M() ↓=> ref value↑;↑
             }
             """,
             """
@@ -1328,9 +1328,9 @@ public class Tests
             class C
             {
                 int value;
-                ↓public
-            ref
-             readonly  int M() => ref value;↑
+                ↓ASCA0001↓public
+            ↓ref
+             readonly  int↑ M() ↓=> ref value↑;↑
             }
             """,
             """
@@ -1353,14 +1353,14 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public
+                    ↓ASCA0001↓public
 
-                ref // retained
+                ↓ref // retained
 
                  readonly /* interior
                   unchanged */
 
-                   int M() { throw new System.Exception(); }↑
+                   int↑ M() ↓{ throw new System.Exception(); }↑↑
                 }
                 """,
                 """
@@ -1386,14 +1386,14 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public
-                        ref // retained
+                    public
+                        ↓ref // retained
 
                  readonly /* interior
                   unchanged */
 
-                   int M()
-                    { throw new System.Exception(); }↑
+                   int↑ M()
+                    ↓{ throw new System.Exception(); }↑
                 }
                 """,
                 """
@@ -1419,10 +1419,10 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public
+                    public
                         ref readonly
                         int GetValue()
-                    { throw new System.Exception(); }↑
+                    ↓{ throw new System.Exception(); }↑
                 }
                 """,
                 """
@@ -1446,11 +1446,11 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M(
+                    ↓ASCA0001↓void M↓(
 
                 int first, /* first */
                   int second
-                            ) { }↑
+                            )↑ { }↑
                 }
                 """,
                 """
@@ -1471,11 +1471,11 @@ public class Tests
             """
             class C
             {
-                ↓void M<
+                ↓ASCA0001↓void M↓<
             T,
 
               U
-                        >() { }↑
+                        >↑() { }↑
             }
             """,
             """
@@ -1496,12 +1496,12 @@ public class Tests
             """
             class C
             {
-                ↓void
+                ↓ASCA0001↓void
                     M<T, U>()
-            where T:
+            ↓where T:
               class,
 
-            new()
+            new()↑
             where U : System.Collections.Generic.IEnumerable< T >
                 { }↑
             }
@@ -1528,9 +1528,9 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M(int value /* explanation
+                    ↓ASCA0001↓void M↓(int value /* explanation
 
-                 unchanged */) { }↑
+                 unchanged */)↑ { }↑
                 }
                 """,
                 """
@@ -1554,9 +1554,9 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M(string value = @"first
+                    ↓ASCA0001↓void M↓(string value = @"first
 
-                 last") { }↑
+                 last")↑ { }↑
                 }
                 """,
                 """
@@ -1580,13 +1580,13 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M(
+                    void M↓(
                 [System.Runtime.InteropServices.In] ref int first,
 
                   out int second,
                 params int [] remaining
-                            )
-                    { second = 0; }↑
+                            )↑
+                    ↓{ second = 0; }↑
                 }
                 """,
                 """
@@ -1730,10 +1730,10 @@ public class Tests
                 """
                 class C
                 {
-                    ↓[System.Obsolete]
-                    public string M(string value = @"first
+                    [System.Obsolete]
+                    public string M↓(string value = @"first
 
-                 last") =>value;↑
+                 last")↑ ↓=>value↑;
                 }
                 """,
                 """
@@ -1949,8 +1949,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓int M()
-                    { return Local(); int   Local ( ) =>0; }↑
+                    int M()
+                    ↓{ return Local(); int   Local ( ) =>0; }↑
                 }
                 """,
                 """
@@ -2114,7 +2114,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public static void Method(int first, int second) { }↑
+                    ↓ASCA0001↓public static void Method↓(int first, int second)↑ { }↑
                 }
                 """,
                 """
@@ -2139,7 +2139,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public static void Method(int a, /* p */ int b) { }↑
+                    ↓ASCA0001↓public static void Method↓(int a, /* p */ int b)↑ { }↑
                 }
                 """,
                 """
@@ -2163,10 +2163,10 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public static void Method(
+                    ↓ASCA0001↓public static void Method↓(
 
                  /* empty */
-                  ) { }↑
+                  )↑ { }↑
                 }
                 """,
                 """
@@ -2190,14 +2190,14 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public static void Method( // opening
+                    ↓ASCA0001↓public static void Method↓( // opening
                  int first // first
                 ,
 
                 #pragma warning disable CS0618
                   /* second
                  unchanged */ int second
-                 ) { }↑
+                 )↑ { }↑
                 }
                 """,
                 """
@@ -2226,11 +2226,11 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public static void MethodName
+                    ↓ASCA0001↓public static void MethodName
                         <T, U>
-                        (T first,
+                        ↓(T first,
                  U second
-                )
+                )↑
                         where T : class
                         where U : class
                     { }↑
@@ -2262,7 +2262,7 @@ public class Tests
                 class C
                 {
                     static int value;
-                    ↓public static ref readonly int M() => ref value;↑
+                    ↓ASCA0001↓public static ref readonly int M() ↓=> ref value↑;↑
                 }
                 """,
                 """
@@ -2285,7 +2285,7 @@ public class Tests
                 class C
                 {
                     static int value;
-                    ↓public static ref readonly int M() => ref value;↑
+                    ↓ASCA0001↓public static ref readonly int M() ↓=> ref value↑;↑
                 }
                 """,
                 """
@@ -2309,7 +2309,7 @@ public class Tests
                 class C
                 {
                     static int value;
-                    ↓public static ref int M() => ref value;↑
+                    ↓ASCA0001↓public static ref int M() ↓=> ref value↑;↑
                 }
                 """,
                 """
@@ -2334,9 +2334,9 @@ public class Tests
                 class C
                 {
                     static int value;
-                    ↓public static ref readonly
-                      int GetCurrentValue()
-                    { return ref value; }↑
+                    ↓ASCA0001↓public static ↓ref readonly
+                      int↑ GetCurrentValue()
+                    ↓{ return ref value; }↑↑
                 }
                 """,
                 """
@@ -2363,7 +2363,7 @@ public class Tests
                 class C
                 {
                     int value;
-                    ↓ref readonly System . Int32 M() => ref value;↑
+                    ↓ASCA0001↓ref readonly System . Int32 M() ↓=> ref value↑;↑
                 }
                 """,
                 """
@@ -2403,7 +2403,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public static void MethodWithAVeryLongName(int first, int second) { }↑
+                    ↓ASCA0001↓public static void MethodWithAVeryLongName↓(int first, int second)↑ { }↑
                 }
                 """,
                 """
@@ -2870,7 +2870,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\n{\n    ↓public\r\n        void M(\r\n int value)\n    { }↑\n}",
+                "class C\n{\n    ↓ASCA0001↓public\r\n        void M↓(\r\n int value)↑\n    { }↑\n}",
                 """
                 class C
                 {
@@ -2888,7 +2888,7 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "class C\r\n{\n    ↓public\rvoid\tM() { return; }↑\n}",
+                "class C\r\n{\n    ↓ASCA0001↓public\rvoid\tM() ↓{ return; }↑↑\n}",
                 "class C\r\n{\n    public\r        void\tM()\r\n    {\r\n        return;\r\n    }\n}"
             );
 
@@ -3150,11 +3150,11 @@ public class Tests
             class AAttribute : System.Attribute { }
             class C
             {
-                ↓void M  <
+                ↓ASCA0001↓void M  ↓<
             [A] T,
 
               U
-            >() { }↑
+            >↑() { }↑
             }
             """,
             """
@@ -3180,7 +3180,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M(
+                    ↓ASCA0001↓void M↓(
                 #if FIRST
 
                  int value
@@ -3188,7 +3188,7 @@ public class Tests
                 #else
                           string  value
                 #endif
-                ) { }↑
+                )↑ { }↑
                 }
                 """,
                 """
@@ -3215,7 +3215,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M(
+                    ↓ASCA0001↓void M↓(
                 #if FIRST
 
                  int value
@@ -3223,7 +3223,7 @@ public class Tests
                 #else
                           string  value
                 #endif
-                ) { }↑
+                )↑ { }↑
                 }
                 """,
                 """
@@ -3377,10 +3377,10 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public
+                    ↓ASCA0001↓public
 
-                ref
-                 readonly int M() { throw new System.Exception(); }↑
+                ↓ref
+                 readonly int↑ M() ↓{ throw new System.Exception(); }↑↑
                 }
                 """,
                 """
@@ -3401,7 +3401,7 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "class C\r\n{\r\n    ↓public\r\n\r\nref\r\n readonly int M() { throw new System.Exception(); }↑\r\n}",
+                "class C\r\n{\r\n    ↓ASCA0001↓public\r\n\r\n↓ref\r\n readonly int↑ M() ↓{ throw new System.Exception(); }↑↑\r\n}",
                 "class C\r\n{\r\n    public\r\n        ref\r\n        readonly int M()\r\n    {\r\n        throw new System.Exception();\r\n    }\r\n}"
             );
 
@@ -3410,7 +3410,7 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "class C\r{\r    ↓public\r\rref\r readonly int M() { throw new System.Exception(); }↑\r}",
+                "class C\r{\r    ↓ASCA0001↓public\r\r↓ref\r readonly int↑ M() ↓{ throw new System.Exception(); }↑↑\r}",
                 "class C\r{\r    public\r        ref\r        readonly int M()\r    {\r        throw new System.Exception();\r    }\r}"
             );
 
@@ -3420,7 +3420,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\n{\n    ↓public\r\n\r\nref // retained\r\n\r\n readonly /* interior\runchanged */\r int M() { throw new System.Exception(); }↑\n}",
+                "class C\n{\n    ↓ASCA0001↓public\r\n\r\n↓ref // retained\r\n\r\n readonly /* interior\runchanged */\r int↑ M() ↓{ throw new System.Exception(); }↑↑\n}",
                 "class C\n{\n    public\n        ref // retained\n        readonly /* interior\runchanged */\n        int M()\n    {\n        throw new System.Exception();\n    }\n}"
             );
 }

@@ -14,9 +14,9 @@ public class Tests
                 """
                 class C
                 {
-                    ↓C()
-                        =>
-                            System.GC.KeepAlive(this);↑
+                    C()
+                        ↓=>
+                            System.GC.KeepAlive(this)↑;
                 }
                 """,
                 """
@@ -36,11 +36,11 @@ public class Tests
                 """
                 class C
                 {
-                    ↓static C()
-                        =>
+                    static C()
+                        ↓=>
 
 
-                            System.GC.KeepAlive(0);↑
+                            System.GC.KeepAlive(0)↑;
                 }
                 """,
                 """
@@ -60,9 +60,9 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public C()
-                        : base() =>
-                            System.GC.KeepAlive(this);↑
+                    ↓ASCA0001↓public C()
+                        : base() ↓=>
+                            System.GC.KeepAlive(this)↑;↑
                 }
                 """,
                 """
@@ -84,7 +84,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public C(int value) : base() => System.GC.KeepAlive(value);↑
+                    ↓ASCA0001↓public C(int value) : base() ↓ASCA0001↓=> System.GC.KeepAlive↓(value)↑↑;↑
                 }
                 """,
                 """
@@ -107,11 +107,11 @@ public class Tests
                 """
                 class C
                 {
-                    ↓C()
-                        =>
-                            System.GC.KeepAlive(
+                    C()
+                        ↓ASCA0001↓=>
+                            System.GC.KeepAlive↓(
                   this
-                 );↑
+                 )↑↑;
                 }
                 """,
                 """
@@ -134,12 +134,12 @@ public class Tests
                 """
                 class C
                 {
-                    ↓C()
-                        : base() =>
+                    ↓ASCA0001↓C()
+                        : base() ↓=>
 
                 #if FIRST
 
-                 System.GC.KeepAlive(this)
+                 System.GC.KeepAlive(this)↑
                 #else
                   System.GC.KeepAlive( 0 )
                 #endif
@@ -170,14 +170,14 @@ public class Tests
                 """
                 class C
                 {
-                    ↓C()
-                        : base() =>
+                    ↓ASCA0001↓C()
+                        : base() ↓=>
 
                 #if FIRST
 
                  System.GC.KeepAlive(this)
                 #else
-                  System.GC.KeepAlive( 0 )
+                  System.GC.KeepAlive( 0 )↑
                 #endif
                     ;↑
                 }
@@ -223,8 +223,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public C() :
-                base() => System.GC.KeepAlive(this);↑
+                    ↓ASCA0001↓public C() ↓:
+                base()↑ => System.GC.KeepAlive(this);↑
                 }
                 """,
                 """
@@ -245,8 +245,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓static
-                C() => System.GC.KeepAlive(0)
+                    ↓ASCA0001↓static
+                C() ↓=> System.GC.KeepAlive(0)↑
 
                         /* end */ ;↑
                 }
@@ -272,8 +272,8 @@ public class Tests
                 partial class C
                 {
                     public partial C();
-                    ↓[System.Obsolete] public partial
-                C() => System.GC.KeepAlive(this);↑
+                    ↓ASCA0001↓[System.Obsolete] public partial
+                C() ↓=> System.GC.KeepAlive(this)↑;↑
                 }
                 """,
                 """
@@ -298,9 +298,9 @@ public class Tests
                 {
                     ↓C() /* header
                  exact */ => System.GC.KeepAlive(this);↑
-                    ↓C(int x)
-                        => /* arrow
-                 exact */ /* adjacent */ System.GC.KeepAlive(x);↑
+                    C(int x)
+                        ↓=> /* arrow
+                 exact */ /* adjacent */ System.GC.KeepAlive(x)↑;
                 }
                 """,
                 """
@@ -326,11 +326,11 @@ public class Tests
                 """
                 class C
                 {
-                  ↓C()
-                /* arrow */ =>
+                  ↓ASCA0001↓C()
+                /* arrow */ ↓=>
 
                 /* expression
-                 detail */ System.GC.KeepAlive(this);↑
+                 detail */ System.GC.KeepAlive(this)↑;↑
                 }
                 """,
                 """
@@ -355,8 +355,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓C(int value) =>
-                        System.GC.KeepAlive(value);↑
+                    C(int value) =>
+                        System.GC.KeepAlive↓(value)↑;
                 }
                 """,
                 """
@@ -379,7 +379,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public C(int value) => System.GC.KeepAlive(value);↑
+                    public C(int value) ↓=> System.GC.KeepAlive(value)↑;
                 }
                 """,
                 """
@@ -399,10 +399,10 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public C()
-                        : base() => // body
+                    ↓ASCA0001↓public C()
+                        : base() ↓=> // body
 
-                 System.GC.KeepAlive(this)
+                 System.GC.KeepAlive(this)↑
                          ;↑
                 }
                 """,

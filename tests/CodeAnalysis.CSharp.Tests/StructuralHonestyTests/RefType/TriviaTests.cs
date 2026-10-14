@@ -66,9 +66,9 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref
+                    public abstract ↓ref
                 readonly
-                              int M();↑
+                              int↑ M();
                 }
                 """,
                 """
@@ -89,11 +89,11 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref
+                    public abstract ↓ref
 
                         readonly
 
-                        int M();↑
+                        int↑ M();
                 }
                 """,
                 """
@@ -114,14 +114,14 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref
+                    public abstract ↓ref
 
 
                         readonly
 
 
 
-                        int M();↑
+                        int↑ M();
                 }
                 """,
                 """
@@ -142,11 +142,11 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref
+                    public abstract ↓ref
                  	  	
                         readonly
                   	 	
-                        int M();↑
+                        int↑ M();
                 }
                 """,
                 """
@@ -167,10 +167,10 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref
+                    public abstract ↓ref
 
                  	
-                int M();↑
+                int↑ M();
                 }
                 """,
                 """
@@ -190,11 +190,11 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref  // first
+                    public abstract ↓ref  // first
 
                 readonly 	// second
                  	
-                int M();↑
+                int↑ M();
                 }
                 """,
                 """
@@ -228,9 +228,9 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref /* first
+                    public abstract ↓ref /* first
                   irregular	interior */ readonly /* second
-                 	interior */ int M();↑
+                 	interior */ int↑ M();
                 }
                 """,
                 """
@@ -253,8 +253,8 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref /* first
-                   interior */ readonly  int M();↑
+                    public abstract ↓ref /* first
+                   interior */ readonly  int↑ M();
                 }
                 """,
                 """
@@ -275,8 +275,8 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref  readonly /* second
-                   interior */ int M();↑
+                    public abstract ↓ref  readonly /* second
+                   interior */ int↑ M();
                 }
                 """,
                 """
@@ -297,7 +297,7 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref
+                    public abstract ↓ref
 
                 // first
 
@@ -305,7 +305,7 @@ public sealed class TriviaTests
 
                 // second
                  	
-                int M();↑
+                int↑ M();
                 }
                 """,
                 """
@@ -328,9 +328,9 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref
+                    public abstract ↓ref
                 /* first */ readonly
-                /* second */ int M();↑
+                /* second */ int↑ M();
                 }
                 """,
                 """
@@ -353,13 +353,13 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref
+                    public abstract ↓ref
                   /* first
                     nested
                   end */ readonly
                  /* second
                     nested
-                 end */ int M();↑
+                 end */ int↑ M();
                 }
                 """,
                 """
@@ -386,14 +386,14 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref
+                    public abstract ↓ref
                             /* first
                   clamp
                               nested */ readonly
                             /* second
                 zero
                    clamp
-                             nested */ int M();↑
+                             nested */ int↑ M();
                 }
                 """,
                 """
@@ -421,11 +421,11 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref
+                    public abstract ↓ref
                 /* first
                   key	value */ readonly
                 /* second
-                 key	value */ int M();↑
+                 key	value */ int↑ M();
                 }
                 """,
                 """
@@ -450,13 +450,13 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref
+                    public abstract ↓ref
                   /* first */  /* adjacent
                     nested */ /* third
                      deeper */ readonly
                    /* independent
                     nested */ /* adjacent
-                      deeper */ int M();↑
+                      deeper */ int↑ M();
                 }
                 """,
                 """
@@ -483,7 +483,7 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref
+                    public abstract ↓ref
                   /* first
                     nested */
                             /* independent
@@ -491,7 +491,7 @@ public sealed class TriviaTests
                  /* second
                    nested */
                              /* independent
-                              nested */ int M();↑
+                              nested */ int↑ M();
                 }
                 """,
                 """
@@ -520,13 +520,13 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref /* attached */ // first
+                    public abstract ↓ref /* attached */ // first
 
                   /* standalone
                     nested */ /* adjacent */ readonly /* attached */ // second
 
                  /* standalone
-                   nested */ /* adjacent */ int M();↑
+                   nested */ /* adjacent */ int↑ M();
                 }
                 """,
                 """
@@ -551,11 +551,11 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref
+                    public abstract ↓ref
                 readonly 	/* attached
                   unshifted
 
-                 	text	inside */ int M();↑
+                 	text	inside */ int↑ M();
                 }
                 """,
                 """
@@ -597,7 +597,7 @@ public sealed class TriviaTests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "abstract class C\n{\n    ↓public abstract ref\r\n/* first\r\n  nested\r\n\r \t\n\tkey\tvalue */ readonly\r/* second\n  nested\r\n\r \t\n key\tvalue */ int M();↑\n}",
+                "abstract class C\n{\n    public abstract ↓ref\r\n/* first\r\n  nested\r\n\r \t\n\tkey\tvalue */ readonly\r/* second\n  nested\r\n\r \t\n key\tvalue */ int↑ M();\n}",
                 "abstract class C\n{\n    public abstract ref\n        /* first\r\n          nested\r\n\r \t\n            key\tvalue */\n        readonly\n        /* second\n          nested\r\n\r \t\n         key\tvalue */\n        int M();\n}"
             );
 
@@ -607,7 +607,7 @@ public sealed class TriviaTests
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "abstract class C\n{\n    ↓public abstract ref /* first\n  nested\r\n\r \t\n\tkey\tvalue */ readonly /* second\r\n\r \t\n key\tvalue */ int M();↑\n}",
+                "abstract class C\n{\n    public abstract ↓ref /* first\n  nested\r\n\r \t\n\tkey\tvalue */ readonly /* second\r\n\r \t\n key\tvalue */ int↑ M();\n}",
                 "abstract class C\n{\n    public abstract ref /* first\n  nested\r\n\r \t\n\tkey\tvalue */\r\n        readonly /* second\r\n\r \t\n key\tvalue */\r\n        int M();\n}"
             );
 
@@ -618,7 +618,7 @@ public sealed class TriviaTests
             .WithEndOfLine("crlf")
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
-                "abstract class C\n{\n    ↓public abstract ref\n\n \t#if FIRST  // choice\n\nreadonly\n\n  #else \r\n disabled\r\n\n #endif  \r\r\nint M();↑\n}",
+                "abstract class C\n{\n    public abstract ↓ref\n\n \t#if FIRST  // choice\n\nreadonly\n\n  #else \r\n disabled\r\n\n #endif  \r\r\nint↑ M();\n}",
                 "abstract class C\n{\n    public abstract ref\r\n \t#if FIRST  // choice\n        readonly\r\n  #else \r\n disabled\r\n\n #endif  \r        int M();\n}"
             );
 
@@ -629,7 +629,7 @@ public sealed class TriviaTests
             .WithEndOfLine("crlf")
             .WithPreprocessorSymbols()
             .VerifyAsync(
-                "abstract class C\n{\n    ↓public abstract ref\n\n \t#if FIRST  // choice\n disabled\n\n  #else \r\n\nreadonly\n\n #endif  \r\r\nint M();↑\n}",
+                "abstract class C\n{\n    public abstract ↓ref\n\n \t#if FIRST  // choice\n disabled\n\n  #else \r\n\nreadonly\n\n #endif  \r\r\nint↑ M();\n}",
                 "abstract class C\n{\n    public abstract ref\r\n \t#if FIRST  // choice\n disabled\n\n  #else \r\n        readonly\r\n #endif  \r        int M();\n}"
             );
 
@@ -640,7 +640,7 @@ public sealed class TriviaTests
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
-                "abstract class C\n{\n    ↓public abstract ref readonly\r\n\n \t#if FIRST  // choice\r\n\nint\r\n\n  #else \r disabled\r\n\n #endif  \n\nM();↑\n}",
+                "abstract class C\n{\n    ↓ASCA0001↓public abstract ↓ref readonly\r\n\n \t#if FIRST  // choice\r\n\nint↑\r\n\n  #else \r disabled\r\n\n #endif  \n\nM();↑\n}",
                 "abstract class C\n{\n    public abstract ref readonly\n \t#if FIRST  // choice\r\n        int\n  #else \r disabled\r\n\n #endif  \n        M();\n}"
             );
 
@@ -651,7 +651,7 @@ public sealed class TriviaTests
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols()
             .VerifyAsync(
-                "abstract class C\n{\n    ↓public abstract ref readonly\r\n\n \t#if FIRST  // choice\r\n disabled\r\n\n  #else \r\r\nint\r\n\n #endif  \n\nM();↑\n}",
+                "abstract class C\n{\n    ↓ASCA0001↓public abstract ↓ref readonly\r\n\n \t#if FIRST  // choice\r\n disabled\r\n\n  #else \r\r\nint↑\r\n\n #endif  \n\nM();↑\n}",
                 "abstract class C\n{\n    public abstract ref readonly\n \t#if FIRST  // choice\r\n disabled\r\n\n  #else \r        int\n #endif  \n        M();\n}"
             );
 
@@ -663,7 +663,7 @@ public sealed class TriviaTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref
+                    public abstract ↓ref
 
                  #pragma warning disable CS0618  // first
 
@@ -671,7 +671,7 @@ public sealed class TriviaTests
                  	
                   #pragma warning restore CS0618  // second
 
-                int M();↑
+                int↑ M();
                 }
                 """,
                 """
@@ -692,7 +692,7 @@ public sealed class TriviaTests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "abstract class C\n{\n    ↓public abstract ref\r\n\n \t#pragma warning disable CS0618  // LF\n\n  #pragma warning disable CS0612  // CRLF\r\n\r\n #pragma warning restore CS0618  // CR\r\r\nreadonly\r\n\n \t#pragma warning disable CS0618  // LF\n\n  #pragma warning disable CS0612  // CRLF\r\n\r\n #pragma warning restore CS0618  // CR\r\r\nint M();↑\n}",
+                "abstract class C\n{\n    public abstract ↓ref\r\n\n \t#pragma warning disable CS0618  // LF\n\n  #pragma warning disable CS0612  // CRLF\r\n\r\n #pragma warning restore CS0618  // CR\r\r\nreadonly\r\n\n \t#pragma warning disable CS0618  // LF\n\n  #pragma warning disable CS0612  // CRLF\r\n\r\n #pragma warning restore CS0618  // CR\r\r\nint↑ M();\n}",
                 "abstract class C\n{\n    public abstract ref\n \t#pragma warning disable CS0618  // LF\n  #pragma warning disable CS0612  // CRLF\r\n #pragma warning restore CS0618  // CR\r        readonly\n \t#pragma warning disable CS0618  // LF\n  #pragma warning disable CS0612  // CRLF\r\n #pragma warning restore CS0618  // CR\r        int M();\n}"
             );
 
@@ -702,7 +702,7 @@ public sealed class TriviaTests
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "abstract class C\n{\n    ↓public abstract ref\n\n \t#pragma warning disable CS0618  // LF\n\n  #pragma warning disable CS0612  // CRLF\r\n\r\n #pragma warning restore CS0618  // CR\r\r\nreadonly\n\n \t#pragma warning disable CS0618  // LF\n\n  #pragma warning disable CS0612  // CRLF\r\n\r\n #pragma warning restore CS0618  // CR\r\r\nint M();↑\n}",
+                "abstract class C\n{\n    public abstract ↓ref\n\n \t#pragma warning disable CS0618  // LF\n\n  #pragma warning disable CS0612  // CRLF\r\n\r\n #pragma warning restore CS0618  // CR\r\r\nreadonly\n\n \t#pragma warning disable CS0618  // LF\n\n  #pragma warning disable CS0612  // CRLF\r\n\r\n #pragma warning restore CS0618  // CR\r\r\nint↑ M();\n}",
                 "abstract class C\n{\n    public abstract ref\r\n \t#pragma warning disable CS0618  // LF\n  #pragma warning disable CS0612  // CRLF\r\n #pragma warning restore CS0618  // CR\r        readonly\r\n \t#pragma warning disable CS0618  // LF\n  #pragma warning disable CS0612  // CRLF\r\n #pragma warning restore CS0618  // CR\r        int M();\n}"
             );
 
@@ -733,17 +733,17 @@ public sealed class TriviaTests
                 class C
                 {
                     /// <summary>Keep documentation.</summary>
-                    ↓[System.Obsolete("old")]
+                    [System.Obsolete("old")]
                 public delegate
 
                 /* parent
-                 irregular */ ref
+                 irregular */ ↓ref
 
                 readonly
-                int /* after type
+                int↑ /* after type
                   unshifted */
 
-                M();↑ // exterior
+                M(); // exterior
 
 
                     public delegate ref int N();

@@ -350,7 +350,7 @@ public class Tests
                 """
                 abstract class C
                 {
-                    ↓public abstract void Method(int first, int second);↑
+                    public abstract void Method↓(int first, int second)↑;
                 }
                 """,
                 """

@@ -13,7 +13,7 @@ public class WidthTests
             .WithMaxLineLength(39)
             .VerifyAsync(
                 """
-                ↓struct S<T> where T : class { }↑ struct Other { }
+                ↓ASCA0001↓struct S<T> ↓where T : class↑ { }↑ struct Other { }
                 """,
                 """
                 struct S<T>
@@ -29,7 +29,7 @@ public class WidthTests
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
-                class LongContainer { ↓struct S<T>(int value) { public int Value = value; }↑ }
+                class LongContainer { struct S↓<T>↑↓(int value)↑ { public int Value = value; } }
                 """,
                 """
                 class LongContainer { struct S<
@@ -128,7 +128,7 @@ public class WidthTests
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
-                ↓struct S<T, U> where T : class where U : class, System.IDisposable, new() { }↑
+                ↓ASCA0001↓struct S<T, U> where T : class ↓where U : class, System.IDisposable, new()↑ { }↑
                 """,
                 """
                 struct S<T, U>
@@ -147,7 +147,7 @@ public class WidthTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓struct S<T, U> where T : class, System.IDisposable, new() where U : class, System.IDisposable, new() { }↑
+                ↓ASCA0001↓struct S<T, U> ↓where T : class, System.IDisposable, new()↑ ↓where U : class, System.IDisposable, new()↑ { }↑
                 """,
                 """
                 struct S<T, U>
@@ -169,7 +169,7 @@ public class WidthTests
             .WithMaxLineLength(49)
             .VerifyAsync(
                 """
-                ↓struct S<T> where T : class, System.IDisposable, new() { }↑
+                ↓ASCA0001↓struct S<T> ↓where T : class, System.IDisposable, new()↑ { }↑
                 """,
                 """
                 struct S<T>
@@ -187,7 +187,7 @@ public class WidthTests
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
-                ↓struct S<T, U>(int first, int second) where T : class where U : class
+                ↓ASCA0001↓struct S<T, U>↓(int first, int second)↑ where T : class where U : class
                 {
                     public int Value = first + second;
                 }↑
@@ -212,7 +212,7 @@ public class WidthTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                ↓struct S<TFirstLongName, TSecondLongName>(int value) where TFirstLongName : class
+                ↓ASCA0001↓struct S↓<TFirstLongName, TSecondLongName>↑↓(int value)↑ ↓where TFirstLongName : class↑
                 {
                     public int Value = value;
                 }↑
@@ -239,7 +239,7 @@ public class WidthTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                ↓struct S<TFirstLongName, TSecondLongName>() where TFirstLongName : class { }↑
+                ↓ASCA0001↓struct S↓<TFirstLongName, TSecondLongName>↑() ↓where TFirstLongName : class↑ { }↑
                 """,
                 """
                 struct S<
@@ -273,7 +273,7 @@ public class WidthTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓struct S<T> where T : class { }↑ // This final exterior comment remains unavoidably long.
+                ↓ASCA0001↓struct S<T> ↓where T : class↑ { }↑ // This final exterior comment remains unavoidably long.
                 """,
                 """
                 struct S<T>

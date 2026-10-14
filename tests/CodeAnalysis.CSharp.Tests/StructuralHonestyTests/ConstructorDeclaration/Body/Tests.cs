@@ -30,7 +30,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public C(int value) { /* 123456789012345678901234567890 */ }↑
+                    ↓ASCA0001↓public C(int value) ↓{ /* 123456789012345678901234567890 */ }↑↑
                 }
                 """,
                 """
@@ -51,15 +51,15 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public
+                    ↓ASCA0001↓public
                 C()
 
                 // body
-                  {
+                  ↓{
 
                 // reserved
 
-                         }↑
+                         }↑↑
                 }
                 """,
                 """
@@ -83,12 +83,12 @@ public class Tests
                 """
                 class C
                 {
-                    ↓static C() { System.Console.WriteLine(
-                 "opaque");
+                    ↓ASCA0001↓static C() ↓ASCA0001↓{ System.Console.WriteLine↓(
+                 "opaque")↑;
 
 
                 // group
-                ; { return; } }↑
+                ; ↓{ return; }↑ }↑↑
                 }
                 """,
                 """

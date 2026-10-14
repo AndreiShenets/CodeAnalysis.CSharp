@@ -15,8 +15,8 @@ public class CompositionTests
                 class C
                 {
                     int value;
-                    ↓public
-                ref  int M() => ref value;↑
+                    ↓ASCA0001↓public
+                ref  int M() ↓=> ref value↑;↑
                 }
                 """,
                 """
@@ -39,9 +39,9 @@ public class CompositionTests
                 class C
                 {
                     int value;
-                    ↓public
-                ref
-                 readonly  int M() => ref value;↑
+                    ↓ASCA0001↓public
+                ↓ref
+                 readonly  int↑ M() ↓=> ref value↑;↑
                 }
                 """,
                 """
@@ -64,14 +64,14 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓public
+                    ↓ASCA0001↓public
 
-                ref // retained
+                ↓ref // retained
 
                  readonly /* interior
                   unchanged */
 
-                   int M() { throw new System.Exception(); }↑
+                   int↑ M() ↓{ throw new System.Exception(); }↑↑
                 }
                 """,
                 """
@@ -97,14 +97,14 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓public
-                        ref // retained
+                    public
+                        ↓ref // retained
 
                  readonly /* interior
                   unchanged */
 
-                   int M()
-                    { throw new System.Exception(); }↑
+                   int↑ M()
+                    ↓{ throw new System.Exception(); }↑
                 }
                 """,
                 """
@@ -147,9 +147,9 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓public static ref // retained
+                    ↓ASCA0001↓public static ↓ref // retained
 
-                 int GetValue() { throw new System.Exception(); }↑
+                 int↑ GetValue() ↓{ throw new System.Exception(); }↑↑
                 }
                 """,
                 """
@@ -174,11 +174,11 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓public static ref
+                    ↓ASCA0001↓public static ↓ref
 
                  readonly /* retained
                 interior */
-                  System . Int32 GetValue() { throw new System.Exception(); }↑
+                  System . Int32↑ GetValue() ↓{ throw new System.Exception(); }↑↑
                 }
                 """,
                 """
@@ -206,10 +206,10 @@ public class CompositionTests
                 class C
                 {
                     int value;
-                    ↓[System.Obsolete] public ref /* reference
+                    ↓ASCA0001↓[System.Obsolete] public ↓ref /* reference
                 retained */ readonly
 
-                int M<T, U>() where T : class where U : class => ref value;↑
+                int↑ M<T, U>() where T : class where U : class => ref value;↑
                 }
                 """,
                 """
@@ -236,9 +236,9 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓[System.Obsolete] ref
+                    ↓ASCA0001↓[System.Obsolete] ↓ref
                 readonly /* result
-                 retained */ int M() { throw new System.Exception(); }↑
+                 retained */ int↑ M() ↓{ throw new System.Exception(); }↑↑
                 }
                 """,
                 """
@@ -266,7 +266,7 @@ public class CompositionTests
                 {
                     int value;
                     ↓ref
-                int M() => ref value;↑
+                int↑ M() ↓=> ref value↑;
                 }
                 """,
                 """
@@ -289,13 +289,13 @@ public class CompositionTests
                 class C
                 {
                     int value;
-                    ↓public
-                        ref
+                    public
+                        ↓ref
                 readonly
-                int M()
-                        =>
+                int↑ M()
+                        ↓=>
 
-                                ref value;↑
+                                ref value↑;
                 }
                 """,
                 """
@@ -320,9 +320,9 @@ public class CompositionTests
                 class C
                 {
                     int value;
-                    ↓public ref
-                int M<T>() where T : class => // result
-                ref value;↑
+                    ↓ASCA0001↓public ↓ref
+                int↑ M<T>() where T : class ↓=> // result
+                ref value↑;↑
                 }
                 """,
                 """
@@ -347,8 +347,8 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓public ref
-                 int GetValue() { throw new System.Exception(); }↑
+                    ↓ASCA0001↓public ↓ref
+                 int↑ GetValue() ↓{ throw new System.Exception(); }↑↑
                 }
                 """,
                 """
@@ -373,8 +373,8 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓public ref
-                                        int GetValue() { throw new System.Exception(); }↑
+                    ↓ASCA0001↓public ↓ref
+                                        int↑ GetValue() ↓{ throw new System.Exception(); }↑↑
                 }
                 """,
                 """
@@ -399,9 +399,9 @@ public class CompositionTests
                 class C
                 {
                     static int value;
-                    ↓public static ref
+                    ↓ASCA0001↓public static ↓ref
                 readonly
-                int M() => ref value;↑
+                int↑ M() ↓=> ref value↑;↑
                 }
                 """,
                 """
@@ -427,8 +427,8 @@ public class CompositionTests
                 class C
                 {
                     int value;
-                    ↓public ref
-                readonly int M<T>(int first, int second) where T : class => ref value;↑
+                    ↓ASCA0001↓public ↓ref
+                readonly int↑ M<T>↓(int first, int second)↑ where T : class => ref value;↑
                 }
                 """,
                 """

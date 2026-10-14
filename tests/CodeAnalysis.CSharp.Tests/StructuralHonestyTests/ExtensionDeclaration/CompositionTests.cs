@@ -14,8 +14,8 @@ public class CompositionTests
                 """
                 static class Extensions
                 {
-                    ↓extension<T>(
-                T value) where T : class  { }↑
+                    ↓ASCA0001↓extension<T>↓(
+                T value)↑ where T : class  { }↑
                 }
                 """,
                 """
@@ -81,11 +81,11 @@ public class CompositionTests
                 """
                 static class Extensions
                 {
-                    ↓extension<T, U>((T, U) value)
+                    ↓ASCA0001↓extension<T, U>((T, U) value)
                         where T
                             : class,
-                            new() where U : class,
-                new() { }↑
+                            new() ↓where U : class,
+                new()↑ { }↑
                 }
                 """,
                 """
@@ -110,11 +110,11 @@ public class CompositionTests
                 """
                 static class Extensions
                 {
-                    ↓extension
-                        <T,
-                U>(
-                (T, U) value) where T : class,
-                new()  { }↑
+                    ↓ASCA0001↓extension
+                        ↓<T,
+                U>↑↓(
+                (T, U) value)↑ ↓where T : class,
+                new()↑  { }↑
                 }
                 """,
                 """
@@ -144,9 +144,9 @@ public class CompositionTests
                 {
                     static class Extensions
                     {
-                        ↓extension<T>
-                            (
-                T value) where T : class { }↑
+                        ↓ASCA0001↓extension<T>
+                            ↓(
+                T value)↑ where T : class { }↑
                     }
                 }
                 """,
@@ -174,8 +174,8 @@ public class CompositionTests
                 namespace N;
                 static class Extensions
                 {
-                    ↓extension<T,
-                U>((T, U) value) where T : class where U : struct { }↑
+                    ↓ASCA0001↓extension↓<T,
+                U>↑((T, U) value) where T : class where U : struct { }↑
                 }
                 """,
                 """
@@ -200,12 +200,12 @@ public class CompositionTests
                 """
                 static class Extensions
                 {
-                    ↓extension<T, U>((T, U) value) where T
+                    ↓ASCA0001↓extension<T, U>((T, U) value) ↓where T
                 :
 
-                class, new() where U
+                class, new()↑ ↓where U
                 : // guard
-                class, new() { }↑
+                class, new()↑ { }↑
                 }
                 """,
                 """

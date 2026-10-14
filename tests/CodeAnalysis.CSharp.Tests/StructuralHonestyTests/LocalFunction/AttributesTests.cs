@@ -58,14 +58,14 @@ public class AttributesTests
                 """
                 class C
                 {
-                    ↓void M()
+                    void M()
                     {
-                        [System.Obsolete] [System.Diagnostics.DebuggerStepThrough] void Local(
+                        ↓[System.Obsolete] [System.Diagnostics.DebuggerStepThrough] void Local(
                             int value
                         ) {
                             System.Console.WriteLine(value);
-                        }
-                    }↑
+                        }↑
+                    }
                 }
                 """,
                 """
@@ -92,10 +92,10 @@ public class AttributesTests
                 """
                 class C
                 {
-                    ↓void M()
+                    void M()
                     {
-                        [System.Obsolete] /* attached */ void Local() { return; }
-                    }↑
+                        ↓ASCA0001↓[System.Obsolete] /* attached */ void Local() ↓{ return; }↑↑
+                    }
                 }
                 """,
                 """
@@ -120,11 +120,11 @@ public class AttributesTests
                 """
                 class C
                 {
-                    ↓void M()
+                    void M()
                     {
-                        [System.Obsolete] static int Local() =>
-                0;
-                    }↑
+                        ↓[System.Obsolete] static int Local() =>
+                0;↑
+                    }
                 }
                 """,
                 """
@@ -148,9 +148,9 @@ public class AttributesTests
                 """
                 class C
                 {
-                    ↓C() {
-                        [System.Obsolete] void
-                            Local() { return; }
+                    ↓ASCA0001↓C() {
+                        ↓ASCA0001↓[System.Obsolete] void
+                            Local() ↓{ return; }↑↑
                     }↑
                 }
                 """,
@@ -177,14 +177,14 @@ public class AttributesTests
                 """
                 class C
                 {
-                    ↓void M()
+                    void M()
                     {
-                        [System.Obsolete]
+                        ↓[System.Obsolete]
                 #pragma warning disable CS0618
                             void Local()
-                        { }
+                        { }↑
                 #pragma warning restore CS0618
-                    }↑
+                    }
                 }
                 """,
                 """
@@ -230,10 +230,10 @@ public class AttributesTests
                 """
                 class C
                 {
-                    ↓void M()
+                    void M()
                     {
-                        [System.Obsolete] void Local(int firstParameter, int secondParameter) { }
-                    }↑
+                        ↓ASCA0001↓[System.Obsolete] void Local↓(int firstParameter, int secondParameter)↑ { }↑
+                    }
                 }
                 """,
                 """

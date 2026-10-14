@@ -16,8 +16,8 @@ public class Tests
                 class C
                 {
                     int value;
-                    ↓public ref /* result
-                    comment has a long final line */ readonly int M() => ref value;↑
+                    public ↓ref /* result
+                    comment has a long final line */ readonly int↑ M() ↓=> ref value↑;
                 }
                 """,
                 """
@@ -40,12 +40,12 @@ public class Tests
                 """
                 abstract class C
                 {
-                    ↓public abstract
+                    ↓ASCA0001↓public abstract
 
-                ref
+                ↓ref
                 readonly
 
-                int M();↑
+                int↑ M();↑
                 }
                 """,
                 """

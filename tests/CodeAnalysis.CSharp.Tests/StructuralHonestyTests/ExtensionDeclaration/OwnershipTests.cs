@@ -14,14 +14,14 @@ public class OwnershipTests
                 """
                 static class Extensions
                 {
-                    ↓extension<T, U>((T, U) value) where T : System.Collections.Generic.IEnumerable<
+                    ↓ASCA0001↓extension<T, U>((T, U) value) ↓where T : System.Collections.Generic.IEnumerable<
 
                   int /* interior
                  unchanged */
-                  > where U : class, new
+                  >↑ ↓where U : class, new
                   (
 
-                   ) /* final exterior */  { }↑
+                   )↑ /* final exterior */  { }↑
                 }
                 """,
                 """

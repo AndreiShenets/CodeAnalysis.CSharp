@@ -32,8 +32,8 @@ public class Tests
                 class C
                 {
                     C(int x) { }
-                    ↓public C(
-                int x, int y) : this(x) { }↑
+                    ↓ASCA0001↓public C↓(
+                int x, int y)↑ : this(x) { }↑
                 }
                 """,
                 """
@@ -58,16 +58,16 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public
+                    ↓ASCA0001↓public
                 C()
 
                 // initializer
 
-                 : /* attached
+                 ↓: /* attached
                  interior */
 
                 /* keyword
-                  detail */ base() { }↑
+                  detail */ base()↑ { }↑
                 }
                 """,
                 """
@@ -94,8 +94,8 @@ public class Tests
                 """
                 class C : System.Exception
                 {
-                    ↓C(string text) : base /* keyword
-                  exact */ (text) { }↑
+                    ↓ASCA0001↓C(string text) ↓: base /* keyword
+                  exact */ (text)↑ { }↑
                 }
                 """,
                 """
@@ -144,9 +144,9 @@ public class Tests
                 """
                 class C : System.Exception
                 {
-                    ↓C(string value) :
-                                                base(value)
-                    { }↑
+                    C(string value) ↓:
+                                                base(value)↑
+                    { }
                 }
                 """,
                 """
@@ -189,11 +189,11 @@ public class Tests
                 """
                 class C
                 {
-                    ↓C() :
+                    ↓ASCA0001↓C() ↓:
 
                 base // arguments
 
-                  () { }↑
+                  ()↑ { }↑
                 }
                 """,
                 """

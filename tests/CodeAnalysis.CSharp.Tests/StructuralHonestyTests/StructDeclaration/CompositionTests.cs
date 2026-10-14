@@ -13,7 +13,7 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓struct S<[A(nameof(System.String))] T> { }↑
+                struct S↓ASCA0001↓<[A(nameof↓(System.String)↑)] T>↑ { }
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(string value) { }
@@ -39,7 +39,7 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓struct S(string value = nameof(System.String)) { public string Value = value; }↑
+                struct S↓ASCA0001↓(string value = nameof↓(System.String)↑)↑ { public string Value = value; }
                 """,
                 """
                 struct S(
@@ -57,7 +57,7 @@ public class CompositionTests
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
-                ↓struct S<TFirstLongName, TSecondLongName>
+                ↓ASCA0001↓struct S↓<TFirstLongName, TSecondLongName>↑
                     (int value) where TFirstLongName : class
                 {
                     public int Value = value;
@@ -83,10 +83,10 @@ public class CompositionTests
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
-                ↓struct S<T, U> where T
+                ↓ASCA0001↓struct S<T, U> ↓where T
                 :
 
-                class, new() where U : class { }↑
+                class, new()↑ where U : class { }↑
                 """,
                 """
                 struct S<T, U>
@@ -103,9 +103,9 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓struct S<T, U> where T
+                ↓ASCA0001↓struct S<T, U> ↓where T
                 : /* guard
-                  exact */ /* next */ class, new() where U : class { }↑
+                  exact */ /* next */ class, new()↑ where U : class { }↑
                 """,
                 """
                 struct S<T, U>
@@ -125,7 +125,7 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class LongContainer { ↓struct S<T> where T : class { void M() { return; } }↑ }
+                class LongContainer { ↓ASCA0001↓struct S<T> where T : class { ↓ASCA0001↓void M() ↓{ return; }↑↑ }↑ }
                 """,
                 """
                 class LongContainer { struct S<T>
@@ -142,11 +142,11 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓struct S<T, U>
+                ↓ASCA0001↓struct S<T, U>
                     where T
                         : class,
-                        new() where U : class,
-                new()
+                        new() ↓where U : class,
+                new()↑
                 { }↑
                 """,
                 """
@@ -167,10 +167,10 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓struct S<T, U> where T : System.Collections.Generic.IEnumerable<
+                ↓ASCA0001↓struct S<T, U> ↓where T : System.Collections.Generic.IEnumerable<
                   int
 
-                  > where U : class { }↑
+                  >↑ where U : class { }↑
                 """,
                 """
                 struct S<T, U>
@@ -190,8 +190,8 @@ public class CompositionTests
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
-                ↓struct S<T>(int first,
-                int second) where T : class
+                ↓ASCA0001↓struct S<T>↓(int first,
+                int second)↑ where T : class
                 {
                     public int Value = first + second;
                 }↑
@@ -215,8 +215,8 @@ public class CompositionTests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                ↓struct S<T,
-                U> where T : class, System.IDisposable, new() where U : class
+                ↓ASCA0001↓struct S↓<T,
+                U>↑ where T : class, System.IDisposable, new() where U : class
                 { }↑
                 """,
                 """
@@ -231,19 +231,19 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_nested_struct_and_method_are_absorbed_by_outer_struct() =>
+    public Task Fix_nested_struct_method_and_block_report_independent_changes() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓struct Outer<T> where T : class
+                struct Outer<T> where T : class
                 {
-                    struct Inner<U>
+                    ↓ASCA0001↓struct Inner<U>
                 where U : class
                     {
-                        void M() { return; }
-                    }
-                }↑
+                        ↓ASCA0001↓void M() ↓{ return; }↑↑
+                    }↑
+                }
                 """,
                 """
                 struct Outer<T> where T : class
@@ -266,16 +266,16 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓struct S
+                struct S
                 {
                   public int Field
                     ;
                     public int P =>
 
-                F(1,
-                2);
+                F↓(1,
+                2)↑;
                     static int F(int x, int y) => x + y;
-                }↑
+                }
                 """,
                 """
                 struct S
@@ -300,7 +300,7 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓struct S<T> where T : class { void M() { return; } }↑
+                struct S<T> where T : class { ↓ASCA0001↓void M() ↓{ return; }↑↑ }
                 """,
                 """
                 struct S<T> where T : class { void M()

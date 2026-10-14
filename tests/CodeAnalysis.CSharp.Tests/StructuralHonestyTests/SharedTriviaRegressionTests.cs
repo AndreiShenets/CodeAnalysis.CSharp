@@ -14,7 +14,7 @@ public sealed class SharedTriviaRegressionTests
                 """
                 class Outer
                 {
-                    class Inner { ↓void M() { return; }↑ }
+                    class Inner { ↓ASCA0001↓void M() ↓{ return; }↑↑ }
                 }
                 """,
                 """
@@ -57,7 +57,7 @@ public sealed class SharedTriviaRegressionTests
             .WithEndOfLine("crlf")
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
-                "class C\n{\n    ↓void M()\n    {\n\n \t#if FIRST  \r\n\nreturn;\n\n  #else \r disabled\r\n\n #endif \n\n}↑\n}",
+                "class C\n{\n    ↓ASCA0001↓void M()\n    ↓{\n\n \t#if FIRST  \r\n\nreturn;\n\n  #else \r disabled\r\n\n #endif \n\n}↑↑\n}",
                 "class C\n{\n    void M()\r\n    {\r\n \t#if FIRST  \r\n\r\n        return;\r\n\r\n  #else \r disabled\r\n\n #endif \n    }\n}"
             );
 
@@ -68,7 +68,7 @@ public sealed class SharedTriviaRegressionTests
             .WithEndOfLine("crlf")
             .WithPreprocessorSymbols()
             .VerifyAsync(
-                "class C\n{\n    ↓void M()\n    {\n\n \t#if FIRST  \r\n disabled\r\n\n  #else \r\nreturn;\n\n #endif \n\n}↑\n}",
+                "class C\n{\n    ↓ASCA0001↓void M()\n    ↓{\n\n \t#if FIRST  \r\n disabled\r\n\n  #else \r\nreturn;\n\n #endif \n\n}↑↑\n}",
                 "class C\n{\n    void M()\r\n    {\r\n \t#if FIRST  \r\n disabled\r\n\n  #else \r\n        return;\r\n\r\n #endif \n    }\n}"
             );
 
@@ -174,7 +174,7 @@ public sealed class SharedTriviaRegressionTests
             .WithEndOfLine("cr")
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
-                "class C\n{\n    ↓int M() =>\n\n  #if FIRST \n\n0\n\n \t#else  // other\r\n disabled\r\n\n #endif \r\n;↑\n}",
+                "class C\n{\n    ↓ASCA0001↓int M() ↓=>\n\n  #if FIRST \n\n0↑\n\n \t#else  // other\r\n disabled\r\n\n #endif \r\n;↑\n}",
                 "class C\n{\n    int M() =>\r  #if FIRST \n        0\r \t#else  // other\r\n disabled\r\n\n #endif \r\n    ;\n}"
             );
 
@@ -185,7 +185,7 @@ public sealed class SharedTriviaRegressionTests
             .WithEndOfLine("cr")
             .WithPreprocessorSymbols()
             .VerifyAsync(
-                "class C\n{\n    ↓int M() =>\n\n  #if FIRST \n disabled\n\n \t#else  // other\r\n\n0\n\n #endif \r\n;↑\n}",
+                "class C\n{\n    ↓ASCA0001↓int M() ↓=>\n\n  #if FIRST \n disabled\n\n \t#else  // other\r\n\n0↑\n\n #endif \r\n;↑\n}",
                 "class C\n{\n    int M() =>\r  #if FIRST \n disabled\n\n \t#else  // other\r\n        0\r #endif \r\n    ;\n}"
             );
 

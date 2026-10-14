@@ -85,7 +85,7 @@ public class WidthTests
                 """
                 static class Extensions
                 {
-                    ↓extension<T, U>((T, U) value) where T : class where U : class, System.IDisposable, new()
+                    ↓ASCA0001↓extension<T, U>((T, U) value) where T : class ↓where U : class, System.IDisposable, new()↑
                     { }↑
                 }
                 """,
@@ -112,7 +112,7 @@ public class WidthTests
                 """
                 static class Extensions
                 {
-                    ↓extension<T, U>((T, U) value) where T : class, System.IDisposable, new() where U : class, System.IDisposable, new()
+                    ↓ASCA0001↓extension<T, U>((T, U) value) ↓where T : class, System.IDisposable, new()↑ ↓where U : class, System.IDisposable, new()↑
                     { }↑
                 }
                 """,
@@ -142,7 +142,7 @@ public class WidthTests
                 """
                 static class Extensions
                 {
-                    ↓extension<T>(T longReceiverParameterName) where T : class
+                    ↓ASCA0001↓extension<T>↓(T longReceiverParameterName)↑ where T : class
                     { }↑
                 }
                 """,
@@ -167,7 +167,7 @@ public class WidthTests
                 """
                 static class Extensions
                 {
-                    ↓extension<TNameIsLongEnough>(TNameIsLongEnough value) where TNameIsLongEnough : class
+                    ↓ASCA0001↓extension↓<TNameIsLongEnough>↑↓(TNameIsLongEnough value)↑ ↓where TNameIsLongEnough : class↑
                     { }↑
                 }
                 """,
@@ -195,7 +195,7 @@ public class WidthTests
                 """
                 static class Extensions
                 {
-                    ↓extension<T>(T value) where T : class { public void M() { return; } }↑
+                    extension<T>(T value) where T : class { ↓ASCA0001↓public void M() ↓{ return; }↑↑ }
                 }
                 """,
                 """
@@ -226,7 +226,7 @@ public class WidthTests
             .WithMaxLineLength(70)
             .VerifyAsync(
                 """
-                static class Extensions { ↓extension<T>(T value) where T : class { public void M() { return; } }↑ }
+                static class Extensions { extension<T>(T value) where T : class { ↓ASCA0001↓public void M() ↓{ return; }↑↑ } }
                 """,
                 """
                 static class Extensions { extension<T>(T value) where T : class { public void M()

@@ -12,7 +12,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C : System.Exception\r\n{\r\n    ↓C()\r\n        : base(\r\n\r\n  #if FIRST  \r\n\r\n \"first\"\r\n\r\n  #else  \r\r\n    \"second\" /* untouched */\r\n\r\n  #endif\n\r\n  #pragma warning disable CS0618  \r\n\r\n ,\r\n\r\n null\r\n\r\n  #pragma warning restore CS0618  \r\r\n )\r\n    { }↑\r\n}",
+                "class C : System.Exception\r\n{\r\n    ↓ASCA0001↓C()\r\n        : base↓(\r\n\r\n  #if FIRST  \r\n\r\n \"first\"\r\n\r\n  #else  \r\r\n    \"second\" /* untouched */\r\n\r\n  #endif\n\r\n  #pragma warning disable CS0618  \r\n\r\n ,\r\n\r\n null\r\n\r\n  #pragma warning restore CS0618  \r\r\n )↑\r\n    { }↑\r\n}",
                 "class C : System.Exception\r\n{\r\n    C()\n        : base(\n  #if FIRST  \r\n\r\n \"first\"\r\n\r\n  #else  \r            \"second\" /* untouched */\n  #endif\n  #pragma warning disable CS0618  \r\n            ,\n            null\n  #pragma warning restore CS0618  \r        )\n    { }\r\n}"
             );
 
@@ -23,7 +23,7 @@ public class Tests
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
-                "class C : System.Exception\r\n{\r\n    ↓C()\r\n        : base(\r\n\r\n  #if FIRST  \r\n\r\n \"first\"\r\n\r\n  #else  \r\r\n    \"second\" /* untouched */\r\n\r\n  #endif\n\r\n  #pragma warning disable CS0618  \r\n\r\n ,\r\n\r\n null\r\n\r\n  #pragma warning restore CS0618  \r\r\n )\r\n    { }↑\r\n}",
+                "class C : System.Exception\r\n{\r\n    ↓ASCA0001↓C()\r\n        : base↓(\r\n\r\n  #if FIRST  \r\n\r\n \"first\"\r\n\r\n  #else  \r\r\n    \"second\" /* untouched */\r\n\r\n  #endif\n\r\n  #pragma warning disable CS0618  \r\n\r\n ,\r\n\r\n null\r\n\r\n  #pragma warning restore CS0618  \r\r\n )↑\r\n    { }↑\r\n}",
                 "class C : System.Exception\r\n{\r\n    C()\n        : base(\n  #if FIRST  \r\n            \"first\"\n  #else  \r\r\n    \"second\" /* untouched */\r\n\r\n  #endif\n  #pragma warning disable CS0618  \r\n            ,\n            null\n  #pragma warning restore CS0618  \r        )\n    { }\r\n}"
             );
 
@@ -35,8 +35,8 @@ public class Tests
                 """
                 class C : System.Exception
                 {
-                    ↓C()
-                        : base(
+                    C()
+                        : base↓(
 
                 #if FIRST
 
@@ -48,8 +48,8 @@ public class Tests
 
                 #endif
 
-                 )
-                    { }↑
+                 )↑
+                    { }
                 }
                 """,
                 """
@@ -79,8 +79,8 @@ public class Tests
                 """
                 class C : System.Exception
                 {
-                    ↓C()
-                        : base(
+                    C()
+                        : base↓(
 
                 #if FIRST
 
@@ -92,8 +92,8 @@ public class Tests
 
                 #endif
 
-                 )
-                    { }↑
+                 )↑
+                    { }
                 }
                 """,
                 """
@@ -135,11 +135,11 @@ public class Tests
                 """"
                 class C : System.Exception
                 {
-                    ↓C() : base("""
+                    ↓ASCA0001↓C() : base↓("""
                   first
 
                   last
-                  """) { }↑
+                  """)↑ { }↑
                 }
                 """",
                 """"
@@ -168,9 +168,9 @@ public class Tests
                 """
                 class C : System.Exception
                 {
-                  ↓C()
-                    : base("a	b")
-                  { }↑
+                  C()
+                    : base↓("a	b")↑
+                  { }
                 }
                 """,
                 """
@@ -193,12 +193,12 @@ public class Tests
                 """
                 class C : System.Exception
                 {
-                    ↓public
+                    ↓ASCA0001↓public
                 C(string value)
-                        : base // arguments
-                (
+                        ↓ASCA0001↓: base // arguments
+                ↓(
                 value
-                ) { }↑
+                )↑↑ { }↑
                 }
                 """,
                 """
@@ -224,7 +224,7 @@ public class Tests
                 """
                 class C : System.Exception
                 {
-                    ↓public C(string message, System.Exception exception) : base(message, exception) { }↑
+                    ↓ASCA0001↓public C↓(string message, System.Exception exception)↑ : base↓(message, exception)↑ { }↑
                 }
                 """,
                 """
@@ -268,8 +268,8 @@ public class Tests
                 """
                 class C : System.Exception
                 {
-                    ↓C(string message, System.Exception inner)
-                        : base(/* opener */ message
+                    C(string message, System.Exception inner)
+                        : base↓(/* opener */ message
 
                 /* comma */ , // separator
 
@@ -277,8 +277,8 @@ public class Tests
                 inner
 
                 // close
-                )
-                    { }↑
+                )↑
+                    { }
                 }
                 """,
                 """
@@ -306,11 +306,11 @@ public class Tests
                 """
                 class C
                 {
-                    ↓C() : base(
+                    ↓ASCA0001↓C() : base↓(
 
                 // reserved
 
-                 ) { }↑
+                 )↑ { }↑
                 }
                 """,
                 """
@@ -337,8 +337,8 @@ public class Tests
                 }
                 class C : B
                 {
-                    ↓C(ref int value) : base(
-                first: ref   value, second: in value, third: out int ignored) { }↑
+                    ↓ASCA0001↓C(ref int value) : base↓(
+                first: ref   value, second: in value, third: out int ignored)↑ { }↑
                 }
                 """,
                 """
@@ -367,9 +367,9 @@ public class Tests
                 """
                 class C : System.Exception
                 {
-                    ↓C() : base(@"first
+                    ↓ASCA0001↓C() : base↓(@"first
 
-                 exact last") { }↑
+                 exact last")↑ { }↑
                 }
                 """,
                 """
@@ -401,9 +401,9 @@ public class Tests
                 {
                     object field = new BProxy↓(
                     1, 2)↑;
-                    ↓static object Make() =>
-                        F(
-                    1, 2);↑
+                    static object Make() =>
+                        F↓(
+                    1, 2)↑;
                     static object F(int first, int second) => null;
                 }
                 class BProxy(int first, int second) { }
@@ -472,9 +472,9 @@ public class Tests
                 """
                 class C : System.Exception
                 {
-                    ↓C()
-                        : base("123456")
-                    { }↑
+                    C()
+                        : base↓("123456")↑
+                    { }
                 }
                 """,
                 """
@@ -498,9 +498,9 @@ public class Tests
                 """
                 class C : System.Exception
                 {
-                    ↓C()
-                        : base("😀")
-                    { }↑
+                    C()
+                        : base↓("😀")↑
+                    { }
                 }
                 """,
                 """
@@ -524,9 +524,9 @@ public class Tests
                 """
                 class C : System.Exception
                 {
-                    ↓C()
-                        : base("value") // This comment exceeds the available line length.
-                    { }↑
+                    C()
+                        : base↓("value")↑ // This comment exceeds the available line length.
+                    { }
                 }
                 """,
                 """
@@ -550,7 +550,7 @@ public class Tests
                 """
                 class C : System.Exception
                 {
-                    ↓C(string value) : base(value, new System.Exception()) { }↑
+                    ↓ASCA0001↓C(string value) : base↓(value, new System.Exception())↑ { }↑
                 }
                 """,
                 """
@@ -574,8 +574,8 @@ public class Tests
                 """
                 class C : System.Exception
                 {
-                    ↓public C(string message, System.Exception inner) : base(
-                message, inner) { }↑
+                    ↓ASCA0001↓public C(string message, System.Exception inner) : base↓(
+                message, inner)↑ { }↑
                 }
                 """,
                 """

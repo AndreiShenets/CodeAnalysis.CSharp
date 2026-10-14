@@ -11,7 +11,7 @@ public sealed class ConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "class C\r\n{\r\n    ↓public\r\n\r\nref\r readonly int M() { throw new System.Exception(); }↑\r\n}",
+                "class C\r\n{\r\n    ↓ASCA0001↓public\r\n\r\n↓ref\r readonly int↑ M() ↓{ throw new System.Exception(); }↑↑\r\n}",
                 "class C\r\n{\r\n    public\r\n        ref\r        readonly int M()\r\n    {\r\n        throw new System.Exception();\r\n    }\r\n}"
             );
 
@@ -20,7 +20,7 @@ public sealed class ConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "class C\r{\r    ↓public\r\rref\n readonly int M() { throw new System.Exception(); }↑\r}",
+                "class C\r{\r    ↓ASCA0001↓public\r\r↓ref\n readonly int↑ M() ↓{ throw new System.Exception(); }↑↑\r}",
                 "class C\r{\r    public\r        ref\n        readonly int M()\r    {\r        throw new System.Exception();\r    }\r}"
             );
 
@@ -30,7 +30,7 @@ public sealed class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\n{\n    ↓public\r\n\r\nref // retained\r\n\r\n readonly /* interior\runchanged */\r int M() { throw new System.Exception(); }↑\n}",
+                "class C\n{\n    ↓ASCA0001↓public\r\n\r\n↓ref // retained\r\n\r\n readonly /* interior\runchanged */\r int↑ M() ↓{ throw new System.Exception(); }↑↑\n}",
                 "class C\n{\n    public\n        ref // retained\n        readonly /* interior\runchanged */\n        int M()\n    {\n        throw new System.Exception();\n    }\n}"
             );
 
@@ -58,13 +58,13 @@ public sealed class ConfigurationTests
                 """
                 abstract class C
                 {
-                	↓public abstract ref
+                	public abstract ↓ref
                         /* first
                  	 irregular	interior */
                         readonly
                         /* second
                    irregular	interior */
-                        int M();↑
+                        int↑ M();
                 }
                 """,
                 """
@@ -89,13 +89,13 @@ public sealed class ConfigurationTests
                 """
                 abstract class C
                 {
-                    ↓public abstract ref
+                    public abstract ↓ref
                 		/* first
                 	 irregular	interior */
                 		readonly
                 		/* second
                   irregular	interior */
-                		int M();↑
+                		int↑ M();
                 }
                 """,
                 """
@@ -121,9 +121,9 @@ public sealed class ConfigurationTests
                 """
                 abstract class C
                 {
-                  ↓public abstract ref
+                  public abstract ↓ref
                         readonly
-                int M();↑
+                int↑ M();
                 }
                 """,
                 """
@@ -146,13 +146,13 @@ public sealed class ConfigurationTests
                 """
                 abstract class C
                 {
-                	↓public abstract ref
+                	public abstract ↓ref
                  /* first
                 	  nested
                   end */ readonly
                  /* second
                 	  nested
-                  end */ int M();↑
+                  end */ int↑ M();
                 }
                 """,
                 """
@@ -181,13 +181,13 @@ public sealed class ConfigurationTests
                 """
                 abstract class C
                 {
-                	↓public abstract ref
+                	public abstract ↓ref
                 			 /* first
                  clamp
                 			  nested */ readonly
                 			 /* second
                   clamp
-                			  nested */ int M();↑
+                			  nested */ int↑ M();
                 }
                 """,
                 """
@@ -212,7 +212,7 @@ public sealed class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "abstract class C\r\n{\r\n    ↓public abstract ref\r\n        readonly\r        int M();↑\r\n}",
+                "abstract class C\r\n{\r\n    public abstract ↓ref\r\n        readonly\r        int↑ M();\r\n}",
                 "abstract class C\r\n{\r\n    public abstract ref\n        readonly\n        int M();\r\n}"
             );
 
@@ -222,7 +222,7 @@ public sealed class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "abstract class C\n{\n    ↓public abstract ref\n        readonly\r        int M();↑\n}",
+                "abstract class C\n{\n    public abstract ↓ref\n        readonly\r        int↑ M();\n}",
                 "abstract class C\n{\n    public abstract ref\r\n        readonly\r\n        int M();\n}"
             );
 
@@ -232,7 +232,7 @@ public sealed class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "abstract class C\n{\n    ↓public abstract ref\n        readonly\r\n        int M();↑\n}",
+                "abstract class C\n{\n    public abstract ↓ref\n        readonly\r\n        int↑ M();\n}",
                 "abstract class C\n{\n    public abstract ref\r        readonly\r        int M();\n}"
             );
 
@@ -242,7 +242,7 @@ public sealed class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "abstract class C\r\n{\r\n    ↓public abstract ref /* first\rkeep */ readonly /* second\r\nkeep */ int M();↑\r\n}",
+                "abstract class C\r\n{\r\n    public abstract ↓ref /* first\rkeep */ readonly /* second\r\nkeep */ int↑ M();\r\n}",
                 "abstract class C\r\n{\r\n    public abstract ref /* first\rkeep */\n        readonly /* second\r\nkeep */\n        int M();\r\n}"
             );
 
@@ -252,7 +252,7 @@ public sealed class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "abstract class C\n{\n    ↓public abstract ref /* first\rkeep */ readonly /* second\nkeep */ int M();↑\n}",
+                "abstract class C\n{\n    public abstract ↓ref /* first\rkeep */ readonly /* second\nkeep */ int↑ M();\n}",
                 "abstract class C\n{\n    public abstract ref /* first\rkeep */\r\n        readonly /* second\nkeep */\r\n        int M();\n}"
             );
 
@@ -262,7 +262,7 @@ public sealed class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "abstract class C\n{\n    ↓public abstract ref /* first\r\nkeep */ readonly /* second\nkeep */ int M();↑\n}",
+                "abstract class C\n{\n    public abstract ↓ref /* first\r\nkeep */ readonly /* second\nkeep */ int↑ M();\n}",
                 "abstract class C\n{\n    public abstract ref /* first\r\nkeep */\r        readonly /* second\nkeep */\r        int M();\n}"
             );
 
@@ -271,7 +271,7 @@ public sealed class ConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "abstract class C\n{\r    ↓public abstract ref /* first\rkeep */ readonly\rint M();↑\r}",
+                "abstract class C\n{\r    public abstract ↓ref /* first\rkeep */ readonly\rint↑ M();\r}",
                 "abstract class C\n{\r    public abstract ref /* first\rkeep */\n        readonly\r        int M();\r}"
             );
 
@@ -280,7 +280,7 @@ public sealed class ConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "abstract class C\r\n{\n    ↓public abstract ref /* first\rkeep */ readonly\nint M();↑\n}",
+                "abstract class C\r\n{\n    public abstract ↓ref /* first\rkeep */ readonly\nint↑ M();\n}",
                 "abstract class C\r\n{\n    public abstract ref /* first\rkeep */\r\n        readonly\n        int M();\n}"
             );
 
@@ -289,7 +289,7 @@ public sealed class ConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "abstract class C\r{\n    ↓public abstract ref /* first\nkeep */ readonly\r\nint M();↑\n}",
+                "abstract class C\r{\n    public abstract ↓ref /* first\nkeep */ readonly\r\nint↑ M();\n}",
                 "abstract class C\r{\n    public abstract ref /* first\nkeep */\r        readonly\r\n        int M();\n}"
             );
 
@@ -298,7 +298,7 @@ public sealed class ConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "abstract class C\n{\r    ↓public abstract ref\rreadonly /* second\rkeep */ int M();↑\r}",
+                "abstract class C\n{\r    public abstract ↓ref\rreadonly /* second\rkeep */ int↑ M();\r}",
                 "abstract class C\n{\r    public abstract ref\r        readonly /* second\rkeep */\n        int M();\r}"
             );
 
@@ -307,7 +307,7 @@ public sealed class ConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "abstract class C\r\n{\n    ↓public abstract ref\nreadonly /* second\rkeep */ int M();↑\n}",
+                "abstract class C\r\n{\n    public abstract ↓ref\nreadonly /* second\rkeep */ int↑ M();\n}",
                 "abstract class C\r\n{\n    public abstract ref\n        readonly /* second\rkeep */\r\n        int M();\n}"
             );
 
@@ -316,7 +316,7 @@ public sealed class ConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "abstract class C\r{\n    ↓public abstract ref\r\nreadonly /* second\nkeep */ int M();↑\n}",
+                "abstract class C\r{\n    public abstract ↓ref\r\nreadonly /* second\nkeep */ int↑ M();\n}",
                 "abstract class C\r{\n    public abstract ref\r\n        readonly /* second\nkeep */\r        int M();\n}"
             );
 
@@ -336,8 +336,8 @@ public sealed class ConfigurationTests
                 """
                 class C
                 {
-                    ↓public delegate ref
-                    readonly int M();↑
+                    public delegate ↓ref
+                    readonly int↑ M();
                 }
                 """,
                 """

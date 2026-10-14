@@ -15,8 +15,8 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓[System.Obsolete] void M<T>(int value) where T : class,
-                new() { }↑
+                    ↓ASCA0001↓[System.Obsolete] void M<T>(int value) ↓where T : class,
+                new()↑ { }↑
                 }
                 """,
                 """
@@ -40,11 +40,11 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓T M<T>() where T : class,
-                new() /* header
-                 unchanged */ =>
+                    ↓ASCA0001↓T M<T>() ↓where T : class,
+                new()↑ /* header
+                 unchanged */ ↓=>
 
-                new T();↑
+                new T()↑;↑
                 }
                 """,
                 """
@@ -68,9 +68,9 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓T M<T>() where T : class,
-                new() => /* guard
-                 exact */ /* next */ new T();↑
+                    ↓ASCA0001↓T M<T>() ↓where T : class,
+                new()↑ ↓=> /* guard
+                 exact */ /* next */ new T()↑;↑
                 }
                 """,
                 """
@@ -95,11 +95,11 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓void M<T, U>()
+                    ↓ASCA0001↓void M<T, U>()
                         where T
                             : class,
-                            new() where U : class,
-                new()
+                            new() ↓where U : class,
+                new()↑
                     { }↑
                 }
                 """,
@@ -145,8 +145,8 @@ public class CompositionTests
                 """
                 abstract class C
                 {
-                    ↓public abstract void LongMethodName<T>() where T : class,
-                new()
+                    ↓ASCA0001↓public abstract void LongMethodName<T>() ↓where T : class,
+                new()↑
 
                         ;↑
                 }
@@ -173,7 +173,7 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓void M<T, U>(T first, U second) where T : class, System.IDisposable, new() where U : class, System.IDisposable, new() { }↑
+                    ↓ASCA0001↓void M<T, U>(T first, U second) ↓where T : class, System.IDisposable, new()↑ ↓where U : class, System.IDisposable, new()↑ { }↑
                 }
                 """,
                 """
@@ -245,7 +245,7 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓public static void LongMethodName<T>() where T : System.IDisposable { }↑
+                    ↓ASCA0001↓public static void LongMethodName<T>() ↓where T : System.IDisposable↑ { }↑
                 }
                 """,
                 """
@@ -269,8 +269,8 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓public static T LongMethodName<T>() where T : class,
-                new() => new T();↑
+                    ↓ASCA0001↓public static T LongMethodName<T>() ↓where T : class,
+                new()↑ => new T();↑
                 }
                 """,
                 """
@@ -295,7 +295,7 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓void M<T, U>(T first, U second) where T : class where U : class, System.IDisposable, new() { }↑
+                    ↓ASCA0001↓void M<T, U>(T first, U second) where T : class ↓where U : class, System.IDisposable, new()↑ { }↑
                 }
                 """,
                 """
@@ -320,9 +320,9 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓T M<T, U>() where T : class,
-                        new() where U : class,
-                new() => new T();↑
+                    ↓ASCA0001↓T M<T, U>() ↓where T : class,
+                        new()↑ ↓where U : class,
+                new()↑ => new T();↑
                 }
                 """,
                 """

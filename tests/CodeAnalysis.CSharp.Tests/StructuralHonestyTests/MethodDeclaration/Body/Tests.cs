@@ -35,11 +35,11 @@ public class Tests
                 """
                 class C
                 {
-                    ↓[System.Obsolete]
+                    ↓ASCA0001↓[System.Obsolete]
                 public
                 void M<T>
                 (T value)
-                where T : class { return; }↑
+                where T : class ↓{ return; }↑↑
                 }
                 """,
                 """
@@ -66,7 +66,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓public void M(int first, int second) { System.Console.WriteLine(first + second); }↑
+                    ↓ASCA0001↓public void M↓(int first, int second)↑ ↓ASCA0001↓{ System.Console.WriteLine↓(first + second)↑; }↑↑
                 }
                 """,
                 """
@@ -171,20 +171,20 @@ public class Tests
                 """
                 class C
                 {
-                  ↓void M()  // header
+                  ↓ASCA0001↓void M()  // header
 
                 #pragma warning disable CS0618
 
                 /* body
                    keep exactly */
 
-                      {
-                 System.Console.WriteLine(@"literal
-                  unchanged");
+                      ↓ASCA0001↓{
+                 System.Console.WriteLine↓(@"literal
+                  unchanged")↑;
 
 
                        return;
-                     }↑
+                     }↑↑
 
 
                   void N() { }
@@ -247,14 +247,14 @@ public class Tests
                         {
                             class Nested
                             {
-                                ↓void
+                                ↓ASCA0001↓void
                                     M<T>()
                                         where T : class
-                        {
-                    System.Console.WriteLine(
+                        ↓ASCA0001↓{
+                    System.Console.WriteLine↓(
                         "unchanged"
-                    );
-                                }↑
+                    )↑;
+                                }↑↑
                             }
                         }
                     }
@@ -435,7 +435,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static void M<T>(T param1, T param2) { Do(); }↑
+                    ↓ASCA0001↓private static void M<T>(T param1, T param2) ↓{ Do(); }↑↑
 
                     static void Do() { }
                 }
@@ -461,7 +461,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static void M<T>(T param1, T param2) where T : class { Do(); }↑
+                    ↓ASCA0001↓private static void M<T>(T param1, T param2) where T : class ↓{ Do(); }↑↑
 
                     static void Do() { }
                 }
@@ -487,8 +487,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static void M<T>(T param1, T param2)
-                        where T : class { Do(); }↑
+                    ↓ASCA0001↓private static void M<T>(T param1, T param2)
+                        where T : class ↓{ Do(); }↑↑
 
                     static void Do() { }
                 }
@@ -515,7 +515,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static void M<T, T1>(T param1, T param2) where T : class where T1 : class { Do(); }↑
+                    ↓ASCA0001↓private static void M<T, T1>(T param1, T param2) where T : class where T1 : class ↓{ Do(); }↑↑
 
                     static void Do() { }
                 }
@@ -541,9 +541,9 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static void M<T, T1>(T param1, T param2)
+                    ↓ASCA0001↓private static void M<T, T1>(T param1, T param2)
                         where T : class
-                        where T1 : class { Do(); }↑
+                        where T1 : class ↓{ Do(); }↑↑
 
                     static void Do() { }
                 }
@@ -697,8 +697,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static void M<T>(T param1, T param2) {/*multi
-                    line*/ }↑
+                    ↓ASCA0001↓private static void M<T>(T param1, T param2) ↓{/*multi
+                    line*/ }↑↑
 
                     static void Do() { }
                 }
@@ -724,8 +724,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static void M<T>(T param1, T param2) where T : class {/*multi
-                    line*/ }↑
+                    ↓ASCA0001↓private static void M<T>(T param1, T param2) where T : class ↓{/*multi
+                    line*/ }↑↑
 
                     static void Do() { }
                 }
@@ -751,9 +751,9 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static void M<T>(T param1, T param2)
-                        where T : class {/*multi
-                    line*/ }↑
+                    ↓ASCA0001↓private static void M<T>(T param1, T param2)
+                        where T : class ↓{/*multi
+                    line*/ }↑↑
 
                     static void Do() { }
                 }
@@ -780,8 +780,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static void M<T, T1>(T param1, T param2) where T : class where T1 : class {/*multi
-                    line*/ }↑
+                    ↓ASCA0001↓private static void M<T, T1>(T param1, T param2) where T : class where T1 : class ↓{/*multi
+                    line*/ }↑↑
 
                     static void Do() { }
                 }
@@ -807,10 +807,10 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static void M<T, T1>(T param1, T param2)
+                    ↓ASCA0001↓private static void M<T, T1>(T param1, T param2)
                         where T : class
-                        where T1 : class {/*multi
-                    line*/ }↑
+                        where T1 : class ↓{/*multi
+                    line*/ }↑↑
 
                     static void Do() { }
                 }
@@ -1065,7 +1065,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static void M<T, T1>(T param1, T param2) where T : class where T1 : class { }↑
+                    ↓ASCA0001↓private static void M<T, T1>↓(T param1, T param2)↑ where T : class where T1 : class { }↑
                 }
                 """,
                 """
@@ -1111,7 +1111,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓private static void M<T, T1>(T param1, T param2)
+                    ↓ASCA0001↓private static void M<T, T1>↓(T param1, T param2)↑
                         where T : class
                         where T1 : class { }↑
                 }
@@ -1395,9 +1395,9 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
-                {
-                  }↑
+                    ↓ASCA0001↓void M()
+                ↓{
+                  }↑↑
                 }
                 """,
                 """
@@ -1577,9 +1577,9 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M() { /* explanation
+                    ↓ASCA0001↓void M() ↓{ /* explanation
 
-                 unchanged */ }↑
+                 unchanged */ }↑↑
                 }
                 """,
                 """
@@ -1602,8 +1602,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
-                    {
+                    void M()
+                    ↓{
 
                 // explanation
 
@@ -1629,8 +1629,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
-                    {
+                    void M()
+                    ↓{
 
 
                  }↑
@@ -1654,8 +1654,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
-                    { return; // statement
+                    void M()
+                    ↓{ return; // statement
                   }↑
                 }
                 """,
@@ -1678,7 +1678,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M() { int value = 0; value++; }↑
+                    ↓ASCA0001↓void M() ↓{ int value = 0; value++; }↑↑
                 }
                 """,
                 """
@@ -1701,17 +1701,17 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M() {
+                    ↓ASCA0001↓void M() ↓ASCA0001↓{
 
                 string value = @"first
                   last";
 
 
-                  if (value.Length > 0) {
+                  if (value.Length > 0) ↓{
                  System.Console.WriteLine(value);
-                            }
+                            }↑
 
-                   }↑
+                   }↑↑
                 }
                 """,
                 """
@@ -1957,12 +1957,12 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M()
+                    ↓ASCA0001↓void M()
                 #if BODY
 
                 { }
                 #else
-                 {  return;  }↑
+                 ↓{  return;  }↑↑
                 #endif
                 }
                 """,
@@ -2012,7 +2012,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓void M() { return; }↑
+                    ↓ASCA0001↓void M() ↓{ return; }↑↑
                 }
                 """,
                 "class C\n{\n    void M()\r\n    {\r\n        return;\r\n    }\n}"
@@ -2030,7 +2030,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "class C\r\n{\r\n    ↓void M() { return; }↑\r\n}",
+                "class C\r\n{\r\n    ↓ASCA0001↓void M() ↓{ return; }↑↑\r\n}",
                 "class C\r\n{\r\n    void M()\r    {\r        return;\r    }\r\n}"
             );
 
@@ -2040,7 +2040,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\r{\r    ↓void M() { return; }↑\r}",
+                "class C\r{\r    ↓ASCA0001↓void M() ↓{ return; }↑↑\r}",
                 "class C\r{\r    void M()\n    {\n        return;\n    }\r}"
             );
 
@@ -2079,7 +2079,7 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "class C\r\n{\n    ↓void M() { return; }↑\n}",
+                "class C\r\n{\n    ↓ASCA0001↓void M() ↓{ return; }↑↑\n}",
                 "class C\r\n{\n    void M()\r\n    {\r\n        return;\r\n    }\n}"
             );
 
@@ -2089,7 +2089,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("invalid")
             .VerifyAsync(
-                "class C\r{\r    ↓void M() { return; }↑\r}",
+                "class C\r{\r    ↓ASCA0001↓void M() ↓{ return; }↑↑\r}",
                 "class C\r{\r    void M()\r    {\r        return;\r    }\r}"
             );
 
@@ -2099,7 +2099,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\n{\n    ↓void M()\r\n    {\r\n return;\r\n }↑\n}",
+                "class C\n{\n    ↓ASCA0001↓void M()\r\n    ↓{\r\n return;\r\n }↑↑\n}",
                 """
                 class C
                 {
@@ -2115,7 +2115,7 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "class C { ↓void M() { return; }↑ }",
+                "class C { ↓ASCA0001↓void M() ↓{ return; }↑↑ }",
                 """
                 class C { void M()
                 {
@@ -2130,7 +2130,7 @@ public class Tests
             .WithFixIterations()
             .WithEndOfLine("invalid")
             .VerifyAsync(
-                "class C { ↓void M() { return; }↑ }",
+                "class C { ↓ASCA0001↓void M() ↓{ return; }↑↑ }",
                 """
                 class C { void M()
                 {

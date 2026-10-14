@@ -50,13 +50,13 @@ public class Tests
         );
 
     [Test]
-    public Task Diagnostic_absorbs_list_under_method() =>
+    public Task Diagnostic_reports_method_and_list_independent_changes() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
-                ↓void M<T,
-            U>() { }↑
+                ↓ASCA0001↓void M↓<T,
+            U>↑() { }↑
             }
             """
         );

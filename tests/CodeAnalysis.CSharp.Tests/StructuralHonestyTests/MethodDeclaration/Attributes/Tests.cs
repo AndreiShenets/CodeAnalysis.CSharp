@@ -99,7 +99,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓[System.Obsolete] void M() { return; }↑
+                    ↓ASCA0001↓[System.Obsolete] void M() ↓{ return; }↑↑
                 }
                 """,
                 """
@@ -237,7 +237,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓[System.Obsolete] System.Action M() => () => { return; };↑
+                    ↓ASCA0001↓[System.Obsolete] System.Action M() ↓ASCA0001↓=> () => ↓{ return; }↑↑;↑
                 }
                 """,
                 """
