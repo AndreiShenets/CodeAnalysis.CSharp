@@ -20,25 +20,11 @@ Use the [specs](../specs/structural-honesty/index.md) to determine behavior and 
 - Treat access outside that scope as a design smell, including ancestor/sibling observation, inspection through a direct child into deeper structure, and previews of another owner's formatting. Before introducing an exception, present a compelling reason and concrete example, obtain explicit user approval, and record its exact scope in the owning contract. Convenience, current tests, and incomplete formatter coverage are insufficient reasons.
 - Apply only the contextual cooperation explicitly defined by the owning contracts: [methods](../specs/structural-honesty/syntax/method-declaration.md) and [constructors](../specs/structural-honesty/syntax/constructor-declaration.md) settle required child placement, joining, and normalization before the next width decision. An approved exception does not authorize similar exceptions elsewhere.
 
-### Expansion ownership
-
-Keep scheduling separate from expansion decisions:
-
-| Responsibility | Implementation owner |
-| --- | --- |
-| Establish context and structural baselines; schedule each contracted width step | Host orchestration |
-| Decide whether a syntax node needs internal expansion | That node's visitor, shared across hosts |
-| Decide whether a constraint section needs expansion and place its clause starts | Shared section processing, scheduled by the host |
-| Transform owned boundaries after an expansion decision | The owner's syntax-formatting operation |
-
-- Roslyn represents the constraint section as a collection of clause nodes, without a section node or visitor. Use shared section processing for its decisions; this representation does not justify duplicating section-width predicates in declaration visitors. Each clause visitor separately owns its internal expansion.
-- Expose required normalization separately from the ordered width step. Required normalization can expand authored multiline syntax and correct trivia; it must not initiate the deferred width fallback. After actual edits, reconcile host placement and affected baselines before measuring the next part in the current snapshot.
-- A low-level transformation may accept `expandForWidth` from its owning visitor. Host-specific wrappers that accept `expandForWidth: false` for normalization and `true` after a host-computed child/section-width check duplicate that owner's policy. Replace those wrappers and predicates with shared normalization and owner-controlled width processing, rather than renaming the flag or moving the same host decision behind another wrapper.
-- When adapting another host, reuse the shared section/list/clause processing at its contracted step. Verify fitting sections and clauses, required multiline normalization, width stopping after earlier moves, right-to-left sibling processing, changed baselines, and one-fix stability through the existing formatter tests. Apply the [shared measurement bounds](../specs/structural-honesty/foundation.md#trigger-model).
-
 ## Ownership and results
 
 - At host/child boundaries, keep each side's edits in its kind-specific operation and compose them in the rewriter; shared trivia helpers may observe both sides.
+- Hosts establish context and schedule processing; each layout owner's shared logic decides whether to expand, including layout units without their own syntax node.
+- Keep required normalization separate from width-driven expansion. Reconcile placement and baselines after edits before the next width decision.
 - Observing a descendant does not authorize rewriting its interior or enabling additional child formatting.
 - Return `(Node, Changed)` or the equivalent trivia result. Extensions do not mutate rewriter state.
 - Preserve current-layout indentation through the existing cache and syntax-kind-neutral `UpdateKey`. The rewriter transfers an unchanged direct part separately when its indentation source would be lost on detachment, before visiting the replacement. Recalculate changed baselines in the updated parent context; keep cache storage and replacement handling shared across syntax kinds.
