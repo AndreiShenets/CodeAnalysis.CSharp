@@ -6,7 +6,6 @@ using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp;
 
@@ -1036,6 +1035,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Places record-class and record-struct constraint sections without acquiring other record header/body rules.
     /// Completes supported children before width, then requests section, clause, positional-list, and generic-list steps.
+    /// Width is bounded by the record declaration; containing and neighboring declarations own their separation.
     /// </summary>
     /// <example>With default options:
     /// <code><![CDATA[
@@ -1058,9 +1058,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         // selecting section/list fallbacks, then reconcile the actual header shape.
         RecordDeclarationSyntax result = ReformatRecordStructure(visited);
         if (result.ConstraintClauses.Count > 0
-            && result.ConstraintClauses[0]
-                .WhereKeyword
-                .IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+            && result.IsMaxLineLengthExceeded(
+                _formattingOptions, result.ConstraintClauses[0].WhereKeyword, _cancellationToken)
         )
         {
             result = ReformatRecordStructure(result, expandForWidth: true);
@@ -1068,7 +1067,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         result = ReformatRecordConstraints(result, expandForWidth: true);
         if (result.ParameterList is { Parameters.Count: > 0 } parameters
-            && parameters.OpenParenToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+            && result.IsMaxLineLengthExceeded(_formattingOptions, parameters.OpenParenToken, _cancellationToken)
         )
         {
             (ParameterListSyntax expanded, bool changed) =
@@ -1091,7 +1090,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     result.SyntaxTree,
                     _cancellationToken
                 )
-            && typeParameters.LessThanToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+            && result.IsMaxLineLengthExceeded(_formattingOptions, typeParameters.LessThanToken, _cancellationToken)
         )
         {
             (TypeParameterListSyntax expanded, bool changed) =
@@ -1113,7 +1112,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Visits supported record children without repeating independent clause/list width decisions.
     /// Members and list-entry descendants still use ordinary traversal; unsupported interiors retain their layout.
-    /// Reattaches actual child edits before subsequent width decisions, preserving the record's exterior context.
     /// </summary>
     /// <example>With default options, the record absorbs the method's correction:
     /// <code>
@@ -1135,7 +1133,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             );
 
         _indentationWalker.UpdateKey(node, visited);
-        return RestoreContext(node, visited);
+        return visited;
     }
 
     /// <summary>
@@ -1200,7 +1198,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Requests clause-owned normalization in the record-established context.
     /// Width expands eligible single-line clauses right to left, reconciling section starts after each actual change.
-    /// Applied replacements retain their enclosing context, so each width check reads one current syntax snapshot.
+    /// Measures current lines within the record, including its header and body but excluding exterior declarations.
     /// </summary>
     /// <example>With max_line_length 25 and section baseline 1:
     /// <code><![CDATA[
@@ -1223,7 +1221,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             TypeParameterConstraintClauseSyntax clause = node.ConstraintClauses[index];
             if (expandForWidth
                 && (clause.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
-                    || !clause.WhereKeyword.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+                    || !node.IsMaxLineLengthExceeded(_formattingOptions, clause.WhereKeyword, _cancellationToken)
                 )
             )
             {
@@ -1266,43 +1264,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         _indentationWalker.UpdateKey(node, result.Node);
         ChangesApplied = true;
-        return RestoreContext(node, result.Node);
-    }
-
-    /// <summary>
-    /// Reattaches an actual replacement at its original position before further formatting or full-line measurement.
-    /// Preserves the replacement's cached indentation and current interiors; enclosing text is only retained as context.
-    /// No ancestor formatter is invoked and no future formatting is predicted.
-    /// </summary>
-    /// <example>Reattaching the normalized Outer replacement before visiting Inner:
-    /// <code><![CDATA[
-    /// // Before (detached replacement):
-    /// record Outer<T>
-    ///     where T : class { record Inner<U> where U : class; }
-    /// // After (same replacement in its original context):
-    /// class Container { record Outer<T>
-    ///     where T : class { record Inner<U> where U : class; } }
-    /// ]]></code>
-    /// Inner can now measure the actual containing suffix; only the returned replacement is subsequently applied.</example>
-    private TNode RestoreContext<TNode>(TNode original, TNode replacement) where TNode : SyntaxNode
-    {
-        if (ReferenceEquals(original, replacement) || original.Parent is null)
-        {
-            return replacement;
-        }
-
-        // Position is stable outside the replacement. Account for any changed leading trivia
-        // when locating its span in the temporary snapshot, without adding persistent annotations.
-        TextSpan span =
-            new(
-                original.FullSpan.Start + replacement.SpanStart - replacement.FullSpan.Start,
-                replacement.Span.Length
-            );
-
-        SyntaxNode root = original.SyntaxTree.GetRoot(_cancellationToken).ReplaceNode(original, replacement);
-        TNode attached = (TNode)root.FindNode(span, getInnermostNodeForTie: true);
-        _indentationWalker.UpdateKey(replacement, attached);
-        return attached;
+        return result.Node;
     }
 
     /// <summary>

@@ -7,7 +7,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.RecordS
 public class CompositionTests
 {
     [Test]
-    public Task Fix_record_struct_parent_preserves_exterior_width_for_nested_record_class() =>
+    public Task Fix_record_struct_parent_normalizes_nested_record_class_without_exterior_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(50)
             .WithFixIterations()
@@ -20,13 +20,12 @@ public class CompositionTests
                 """
                 record struct Outer<T>
                     where T : class { record Inner<U>
-                    where U
-                        : class; } class LongTrailingTypeName { }
+                    where U : class; } class LongTrailingTypeName { }
                 """
             );
 
     [Test]
-    public Task Fix_record_class_parent_preserves_exterior_width_for_nested_record_struct() =>
+    public Task Fix_record_class_parent_normalizes_nested_record_struct_without_exterior_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(50)
             .WithFixIterations()
@@ -39,13 +38,12 @@ public class CompositionTests
                 """
                 record Outer<T>
                     where T : class { record struct Inner<U>
-                    where U
-                        : class; } class LongTrailingTypeName { }
+                    where U : class; } class LongTrailingTypeName { }
                 """
             );
 
     [Test]
-    public Task Fix_keeps_same_line_enclosing_prefix_in_width_after_section_placement() =>
+    public Task Fix_section_placement_does_not_split_type_parameters_for_enclosing_prefix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(40)
             .WithFixIterations()
@@ -54,11 +52,18 @@ public class CompositionTests
                 class Outer { ↓record struct R<TFirst, TSecond> where TFirst : class;↑ }
                 """,
                 """
-                class Outer { record struct R<
-                    TFirst,
-                    TSecond
-                >
+                class Outer { record struct R<TFirst, TSecond>
                     where TFirst : class; }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_fitting_record_struct_with_overlong_exterior() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class LongContainingTypeName { record struct R<T> where T : class; } class LongFollowingTypeName { }
                 """
             );
 

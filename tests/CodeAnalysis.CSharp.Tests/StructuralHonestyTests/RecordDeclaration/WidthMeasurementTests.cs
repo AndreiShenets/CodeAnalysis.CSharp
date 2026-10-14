@@ -7,7 +7,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.RecordD
 public class WidthMeasurementTests
 {
     [Test]
-    public Task Fix_nested_sections_retain_exterior_width_after_outer_normalization() =>
+    public Task Fix_nested_sections_ignore_exterior_width_after_outer_normalization() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(50)
@@ -20,13 +20,12 @@ public class WidthMeasurementTests
                 """
                 record Outer<T>
                     where T : class { record Inner<U>
-                    where U
-                        : class; } class LongTrailingTypeName { }
+                    where U : class; } class LongTrailingTypeName { }
                 """
             );
 
     [Test]
-    public Task Fix_list_normalization_retains_same_line_prefix_for_final_fallback() =>
+    public Task Fix_list_normalization_does_not_split_type_parameters_for_enclosing_prefix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(28)
@@ -36,9 +35,7 @@ public class WidthMeasurementTests
                 int Value) where T : class;↑ }
                 """,
                 """
-                class Container { record R<
-                    T
-                >(
+                class Container { record R<T>(
                     int Value
                 )
                     where T : class; }
@@ -46,7 +43,7 @@ public class WidthMeasurementTests
             );
 
     [Test]
-    public Task Fix_section_normalization_retains_same_line_exterior_width() =>
+    public Task Fix_section_normalization_does_not_expand_clause_for_following_declaration() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(48)
@@ -57,8 +54,17 @@ public class WidthMeasurementTests
                 """,
                 """
                 record R<T>
-                    where T
-                        : class; class LongTrailingTypeName { }
+                    where T : class; class LongTrailingTypeName { }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_fitting_record_class_with_overlong_exterior() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class LongContainingTypeName { record class R<T> where T : class; } class LongFollowingTypeName { }
                 """
             );
 
