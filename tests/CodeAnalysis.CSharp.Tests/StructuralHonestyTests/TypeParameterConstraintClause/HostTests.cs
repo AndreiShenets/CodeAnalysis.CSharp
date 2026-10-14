@@ -30,10 +30,10 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I<T>
-                    ↓where T : class,
-                new()↑
-                { }
+                ↓interface I<T>
+                    where T : class,
+                new()
+                { }↑
                 """,
                 """
                 interface I<T>

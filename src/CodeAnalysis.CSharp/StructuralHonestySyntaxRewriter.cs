@@ -1000,6 +1000,127 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
+    /// Establishes interface-owned constraint starts before visiting supported children, then schedules shared
+    /// section/clause/type-parameter width processing. Other interface boundaries stay authored; width uses
+    /// the current declaration bounds without borrowing enclosing or neighboring declaration text.
+    /// </summary>
+    /// <example>With default options:
+    /// <code><![CDATA[
+    /// // Before:
+    /// interface I<T>
+    /// where T : class { }
+    /// // After:
+    /// interface I<T>
+    ///     where T : class { }
+    /// ]]></code></example>
+    public override SyntaxNode VisitInterfaceDeclaration(InterfaceDeclarationSyntax node)
+    {
+        node = ReformatInterfaceStructure(node);
+        // Actual member edits can remove shared-line width pressure. Complete them before
+        // scheduling section/list fallbacks, then reconcile the resulting header shape.
+        InterfaceDeclarationSyntax visited = VisitInterfaceChildren(node);
+        InterfaceDeclarationSyntax result = ReformatInterfaceStructure(visited);
+        result =
+            VisitConstraintSection(
+                result,
+                result.ConstraintClauses,
+                _indentationWalker.GetIndentCount(result.Identifier) + 1,
+                ReformatInterfaceStructure
+            );
+
+        result = VisitChild(result, result.TypeParameterList, Visit);
+        result = ReformatInterfaceStructure(result);
+        return ReferenceEquals(result, visited) ? visited : VisitInterfaceChildren(result);
+    }
+
+    /// <summary>
+    /// Visits supported interface descendants with coordinated clause/list width deferred to their scheduled steps.
+    /// Clause interiors remain opaque; list-entry descendants and constrained or unconstrained members stay reachable.
+    /// </summary>
+    /// <example>With default options, the interface's opening brace stays attached:
+    /// <code>
+    /// // Before:
+    /// interface I {
+    ///     void M() { return; }
+    /// }
+    /// // After:
+    /// interface I {
+    ///     void M()
+    ///     {
+    ///         return;
+    ///     }
+    /// }
+    /// </code></example>
+    private InterfaceDeclarationSyntax VisitInterfaceChildren(InterfaceDeclarationSyntax node)
+    {
+        InterfaceDeclarationSyntax visited =
+            node.ReplaceNodes(
+                node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
+                (child, _) => VisitDeclarationChild(child)
+            );
+
+        _indentationWalker.UpdateKey(node, visited);
+        return visited;
+    }
+
+    /// <summary>
+    /// Applies eligible clause joins, section placement, then required clause normalization at established baselines.
+    /// Retains the interface's enclosing structural context and final clause exterior without width decisions.
+    /// </summary>
+    /// <example>At name level 0 with default options:
+    /// <code><![CDATA[
+    /// // Before:
+    /// interface I<T, U>
+    ///     where T
+    ///         :
+    ///         class where U : class { }
+    /// // After:
+    /// interface I<T, U>
+    ///     where T
+    ///         : class
+    ///     where U : class { }
+    /// // Before:
+    /// interface I<T>
+    ///     where T
+    ///         : // guard
+    ///         class { }
+    /// // After (unchanged):
+    /// interface I<T>
+    ///     where T
+    ///         : // guard
+    ///         class { }
+    /// ]]></code>
+    /// A protective comment preserves the colon/constraint separation.</example>
+    private InterfaceDeclarationSyntax ReformatInterfaceStructure(InterfaceDeclarationSyntax node)
+    {
+        bool joinsChanged = false;
+        InterfaceDeclarationSyntax joined =
+            node.ReplaceNodes(
+                node.ConstraintClauses,
+                (clause, _) =>
+                {
+                    (TypeParameterConstraintClauseSyntax result, bool changed) = clause.JoinFirstConstraint(_cancellationToken);
+                    joinsChanged |= changed;
+                    return result;
+                }
+            );
+
+        node = ApplyResult(node, (joined, joinsChanged));
+        node =
+            ApplyResult(
+                node,
+                node.ReformatConstraintSection(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node.Identifier),
+                    _newLine,
+                    _cancellationToken
+                )
+            );
+
+        return NormalizeConstraintClauses(node);
+    }
+
+    /// <summary>
     /// Places record-class and record-struct constraint sections without acquiring other record header/body rules.
     /// Completes supported children before width, then requests section, clause, positional-list, and generic-list steps.
     /// Width is bounded by the record declaration; containing and neighboring declarations own their separation.
