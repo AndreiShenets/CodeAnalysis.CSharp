@@ -7,6 +7,16 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypePar
 public class ConfigurationTests
 {
     [Test]
+    public Task No_diagnostic_for_declaration_list_with_unseparated_exterior_declarations() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(35)
+            .VerifyAsync(
+                """
+                class LongContainingDeclaration { class C<T> { } class LongFollowingDeclaration { } }
+                """
+            );
+
+    [Test]
     public Task Fix_two_space_indentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()

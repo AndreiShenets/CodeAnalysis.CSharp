@@ -23,6 +23,8 @@ Use the [specs](../specs/structural-honesty/index.md) to determine behavior and 
 ## Ownership and results
 
 - At host/child boundaries, keep each side's edits in its kind-specific operation and compose them in the rewriter; shared trivia helpers may observe both sides.
+- Hosts establish context and schedule processing; each layout owner's shared logic decides whether to expand, including layout units without their own syntax node.
+- Keep required normalization separate from width-driven expansion. Reconcile placement and baselines after edits before the next width decision.
 - Observing a descendant does not authorize rewriting its interior or enabling additional child formatting.
 - Return `(Node, Changed)` or the equivalent trivia result. Extensions do not mutate rewriter state.
 - Preserve current-layout indentation through the existing cache and syntax-kind-neutral `UpdateKey`. The rewriter transfers an unchanged direct part separately when its indentation source would be lost on detachment, before visiting the replacement. Recalculate changed baselines in the updated parent context; keep cache storage and replacement handling shared across syntax kinds.
@@ -47,7 +49,7 @@ Before treating a failing helper test as evidence for an architectural change, v
 
 ## Shared mechanisms
 
-- Width checks use the [current full line](../specs/structural-honesty/foundation.md#trigger-model) after parent-owned placement and required joining. Keep measurement distinct from edit ownership. Missing parent formatting is parent work, not a reason to walk ancestors to select measurement boundaries or preview their formatting.
+- Before changing width context or adding an exterior-width regression, apply the [current full-line convention and declaration measurement bounds](../specs/structural-honesty/foundation.md#trigger-model). Use the existing node-bounded measurement helper for declaration-owned decisions after parent-owned placement and required joining. Keep missing parent placement with its owner; tests must distinguish current-kind output from future composed layout.
 - Resolve code indentation for the **current layout** through `StructuralHonestyIndentationWalker`, using structural levels rather than authored whitespace widths. Keep current-layout source-and-offset relationships in its existing switch.
 - When an owned transformation changes placement, the formatter may apply the contract's relative offset to establish indentation for the **target layout**. A current-layout query does not predict future placement; these adjustments need not move into the walker. Trace each baseline and adjustment to its structural source and owning rule.
 - Use shared trivia normalization and apply its changed result independently of expansion triggers. Correct common trivia rules in the shared helper rather than adding kind-specific checks.

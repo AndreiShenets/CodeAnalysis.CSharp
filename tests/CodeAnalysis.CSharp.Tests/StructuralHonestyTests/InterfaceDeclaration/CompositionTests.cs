@@ -7,6 +7,35 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Interfa
 public class CompositionTests
 {
     [Test]
+    public Task Fix_attribute_descendant_width_reconciles_type_parameters_before_section_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(55)
+            .VerifyAsync(
+                """
+                ↓interface I<[A(nameof(System.String))] T> where T : class { }↑
+
+                class AAttribute : System.Attribute
+                {
+                    public AAttribute(string value) { }
+                }
+                """,
+                """
+                interface I<
+                    [A(nameof(
+                        System.String
+                    ))] T
+                >
+                    where T : class { }
+
+                class AAttribute : System.Attribute
+                {
+                    public AAttribute(string value) { }
+                }
+                """
+            );
+
+    [Test]
     public Task Fix_detached_type_parameter_list_keeps_section_at_name_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()

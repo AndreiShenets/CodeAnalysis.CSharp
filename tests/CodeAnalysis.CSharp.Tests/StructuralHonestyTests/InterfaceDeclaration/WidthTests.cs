@@ -7,6 +7,32 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Interfa
 public class WidthTests
 {
     [Test]
+    public Task No_diagnostic_for_fitting_interface_with_overlong_exterior_declarations() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class LongContainingTypeName { interface I<T> where T : class { } } class LongFollowingTypeName { }
+                """
+            );
+
+    [Test]
+    public Task Fix_section_normalization_ignores_following_declaration_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(35)
+            .VerifyAsync(
+                """
+                ↓interface I<T>
+                where T : class { }↑ class LongFollowingTypeName { }
+                """,
+                """
+                interface I<T>
+                    where T : class { } class LongFollowingTypeName { }
+                """
+            );
+
+    [Test]
     public Task No_diagnostic_for_nested_tab_indented_header_at_custom_width_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithIndentStyle("tab")

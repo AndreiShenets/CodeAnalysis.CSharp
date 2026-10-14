@@ -342,7 +342,8 @@ class C
 {
     string M() =>
         string.Empty /* multi
-    line */;
+    line */
+    ;
 
     string N() => string.Empty; /* multi
     line */

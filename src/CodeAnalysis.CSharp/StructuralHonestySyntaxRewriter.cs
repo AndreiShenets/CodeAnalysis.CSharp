@@ -173,10 +173,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///             : // guard
     ///             class { }
     /// ]]></code></example>
-    private ExtensionBlockDeclarationSyntax ReformatExtensionStructure(
-        ExtensionBlockDeclarationSyntax node,
-        bool expandSectionForWidth = false
-    )
+    private ExtensionBlockDeclarationSyntax ReformatExtensionStructure(ExtensionBlockDeclarationSyntax node)
     {
         bool joinsChanged = false;
         ExtensionBlockDeclarationSyntax joined =
@@ -192,30 +189,26 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             );
 
         node = ApplyExtensionResult(node, (joined, joinsChanged));
-        node = ReformatExtensionSection(node, expandSectionForWidth);
-        ExtensionBlockDeclarationSyntax normalized = ReformatExtensionConstraints(node, expandForWidth: false);
+        node = ReformatExtensionSection(node);
+        ExtensionBlockDeclarationSyntax normalized = NormalizeConstraintClauses(node);
         if (!ReferenceEquals(node, normalized))
         {
             // Clause comment placement can introduce the first break. Settle the section before
             // resolving sibling interiors again; continuations never supply the section baseline.
-            normalized = ReformatExtensionSection(normalized, expandForWidth: false);
-            normalized = ReformatExtensionConstraints(normalized, expandForWidth: false);
+            normalized = ReformatExtensionSection(normalized);
+            normalized = NormalizeConstraintClauses(normalized);
         }
 
         return normalized;
     }
 
     /// <summary>Applies extension-owned section placement and transfers the declaration's cached structural baseline.</summary>
-    private ExtensionBlockDeclarationSyntax ReformatExtensionSection(
-        ExtensionBlockDeclarationSyntax node,
-        bool expandForWidth
-    ) =>
+    private ExtensionBlockDeclarationSyntax ReformatExtensionSection(ExtensionBlockDeclarationSyntax node) =>
         ApplyExtensionResult(
             node,
             node.ReformatConstraintSection(
                 _formattingOptions,
                 _indentationWalker.GetIndentCount(node),
-                expandForWidth,
                 _newLine,
                 _cancellationToken
             )
@@ -237,124 +230,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]]></code></example>
     private ExtensionBlockDeclarationSyntax ReformatExtensionWidth(ExtensionBlockDeclarationSyntax node)
     {
-        if (node.ConstraintClauses.Count > 0
-            && node.ConstraintClauses[0]
-                .WhereKeyword.GetPreviousToken()
-                .Span.ConnectsOnTheSameLineWith(
-                    node.ConstraintClauses[0].WhereKeyword.Span,
-                    node.SyntaxTree,
-                    _cancellationToken
-                )
-            && node.IsMaxLineLengthExceeded(
-                _formattingOptions,
-                node.ConstraintClauses[0].WhereKeyword,
-                _cancellationToken
-            )
-        )
-        {
-            node = ReformatExtensionStructure(node, expandSectionForWidth: true);
-        }
+        node =
+            VisitConstraintSection(
+                node,
+                node.ConstraintClauses,
+                _indentationWalker.GetIndentCount(node) + 1,
+                ReformatExtensionStructure
+            );
 
-        node = ReformatExtensionConstraints(node, expandForWidth: true);
-
-        if (node.ParameterList is { Parameters.Count: > 0 } receiver
-            && node.IsMaxLineLengthExceeded(_formattingOptions, receiver.OpenParenToken, _cancellationToken)
-        )
-        {
-            (ParameterListSyntax parameters, bool changed) =
-                receiver.Reformat(
-                    _formattingOptions,
-                    _indentationWalker.GetIndentCount(receiver),
-                    true,
-                    _newLine,
-                    _cancellationToken
-                );
-
-            node = ApplyExtensionResult(node, (node.WithParameterList(parameters), changed));
-            node = ReformatExtensionStructure(node);
-        }
-
-        if (node.TypeParameterList is { } typeParameters
-            && typeParameters.LessThanToken.Span
-                .ConnectsOnTheSameLineWith(
-                    typeParameters.GreaterThanToken.Span,
-                    node.SyntaxTree,
-                    _cancellationToken
-                )
-            && node.IsMaxLineLengthExceeded(_formattingOptions, typeParameters.LessThanToken, _cancellationToken)
-        )
-        {
-            (TypeParameterListSyntax parameters, bool changed) =
-                typeParameters.Reformat(
-                    _formattingOptions,
-                    _indentationWalker.GetIndentCount(typeParameters),
-                    true,
-                    _newLine,
-                    _cancellationToken
-                );
-
-            node = ApplyExtensionResult(node, (node.WithTypeParameterList(parameters), changed));
-            node = ReformatExtensionStructure(node);
-        }
-
-        return node;
-    }
-
-    /// <summary>
-    /// Requests clause-owned interiors at the extension-established baseline; width requests run right to left.
-    /// Actual expansion reconciles sibling starts before another clause's baseline or width is resolved.
-    /// </summary>
-    /// <example>With default options and clause baseline 2:
-    /// <code><![CDATA[
-    /// // Before:
-    ///         where T : class,
-    /// new()
-    /// // After (clause interior only):
-    ///         where T
-    ///             : class,
-    ///             new()
-    /// ]]></code></example>
-    private ExtensionBlockDeclarationSyntax ReformatExtensionConstraints(
-        ExtensionBlockDeclarationSyntax node,
-        bool expandForWidth
-    )
-    {
-        for (int index = node.ConstraintClauses.Count - 1; index >= 0; index--)
-        {
-            TypeParameterConstraintClauseSyntax clause = node.ConstraintClauses[index];
-            if (expandForWidth
-                && (clause.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
-                    || !node.IsMaxLineLengthExceeded(
-                        _formattingOptions,
-                        clause.WhereKeyword,
-                        _cancellationToken
-                    )
-                )
-            )
-            {
-                continue;
-            }
-
-            (TypeParameterConstraintClauseSyntax normalized, bool changed) =
-                clause.Reformat(
-                    _formattingOptions,
-                    _indentationWalker.GetIndentCount(clause),
-                    expandForWidth,
-                    _newLine,
-                    _cancellationToken
-                );
-
-            node =
-                ApplyExtensionResult(
-                    node,
-                    (node.WithConstraintClauses(node.ConstraintClauses.Replace(clause, normalized)), changed)
-                );
-
-            if (changed && expandForWidth)
-            {
-                node = ReformatExtensionStructure(node);
-            }
-        }
+        node = VisitChild(node, node.ParameterList, Visit);
+        node = ReformatExtensionStructure(node);
+        node = VisitChild(node, node.TypeParameterList, Visit);
+        node = ReformatExtensionStructure(node);
 
         return node;
     }
@@ -455,25 +342,10 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             node = ReformatConstructorStructure(node);
         }
 
-        if (node.Initializer is { ArgumentList.Arguments.Count: > 0 } currentInitializer
-            && node.IsMaxLineLengthExceeded(
-                _formattingOptions,
-                currentInitializer.ArgumentList.OpenParenToken,
-                _cancellationToken
-            )
-        )
-        {
-            node = ReformatConstructorArguments(node, true);
-            node = ReformatConstructorStructure(node);
-        }
-
-        if (node.ParameterList.Parameters.Count > 0
-            && node.IsMaxLineLengthExceeded(_formattingOptions, node.ParameterList.OpenParenToken, _cancellationToken)
-        )
-        {
-            node = ReformatConstructorParameters(node, true);
-            node = ReformatConstructorStructure(node);
-        }
+        node = VisitChild(node, node.Initializer?.ArgumentList, Visit);
+        node = ReformatConstructorStructure(node);
+        node = VisitChild(node, node.ParameterList, Visit);
+        node = ReformatConstructorStructure(node);
 
         if (node.Modifiers.Count > 0
             && node.Identifier.GetPreviousToken()
@@ -497,80 +369,22 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 );
 
             node = ReformatConstructorStructure(node);
-            node = ReformatConstructorParameters(node, false);
+            node = VisitChild(node, node.ParameterList, VisitDeclarationChild);
         }
 
         ConstructorDeclarationSyntax visited = (ConstructorDeclarationSyntax)base.VisitConstructorDeclaration(node)!;
         _indentationWalker.UpdateKey(node, visited);
         ConstructorDeclarationSyntax result = ReformatConstructorStructure(visited);
-        result = ReformatConstructorParameters(result, false);
+        result = VisitChild(result, result.ParameterList, VisitDeclarationChild);
         if (result.Initializer is not null)
         {
-            result = ReformatConstructorArguments(result, false);
+            result = VisitChild(result, result.Initializer.ArgumentList, VisitDeclarationChild);
             result = ReformatConstructorStructure(result);
         }
 
         // Actual descendant expansion can change the header and list baselines. Revisit only after
         // applying those owned placements; this never previews or bulk-shifts child interiors.
         return ReferenceEquals(result, visited) ? visited : base.VisitConstructorDeclaration(result);
-    }
-
-    /// <summary>Requests the parameter list's own normalization after constructor placement.</summary>
-    /// <example>After the constructor has placed its name at level 2, with four-space indentation:
-    /// <code>
-    /// // Before:
-    ///     public
-    ///         C(
-    /// int value
-    /// ) { }
-    /// // After (parameter operation only):
-    ///     public
-    ///         C(
-    ///             int value
-    ///         ) { }
-    /// </code></example>
-    private ConstructorDeclarationSyntax ReformatConstructorParameters(ConstructorDeclarationSyntax node, bool expandForWidth)
-    {
-        (ParameterListSyntax parameters, bool changed) =
-            node.ParameterList.Reformat(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(node.ParameterList),
-                expandForWidth,
-                _newLine, _cancellationToken
-            );
-
-        return ApplyResult(node, (node.WithParameterList(parameters), changed));
-    }
-
-    /// <summary>Requests list-owned argument normalization in the current placed initializer.</summary>
-    /// <example>At initializer level 2, with four spaces and expandForWidth = true:
-    /// <code>
-    /// // Before:
-    ///     C()
-    ///         : base(value)
-    ///     { }
-    /// // After (argument operation only):
-    ///     C()
-    ///         : base(
-    ///             value
-    ///         )
-    ///     { }
-    /// </code>
-    /// The caller must establish that level through actual constructor placement before this operation.</example>
-    private ConstructorDeclarationSyntax ReformatConstructorArguments(ConstructorDeclarationSyntax node, bool expandForWidth)
-    {
-        ConstructorInitializerSyntax initializer = node.Initializer!;
-
-        (ArgumentListSyntax arguments, bool changed) =
-            initializer.ArgumentList.Reformat(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(initializer.ArgumentList),
-                expandForWidth,
-                _newLine,
-                _cancellationToken
-            );
-
-        return ApplyResult(node, (node.WithInitializer(initializer.WithArgumentList(arguments)), changed));
     }
 
     /// <summary>Reconciles actual header/initializer shape with constructor-owned body and attribute placement.</summary>
@@ -787,7 +601,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Normalizes list-owned boundaries after parent placement, preserving entry interiors.
-    /// Method traversal completes its earlier width steps before visiting this child.
+    /// Hosts complete earlier width steps before visiting this child; width stays within the current declaration.
     /// </summary>
     /// <example>
     /// With default options and parent placement already established:
@@ -811,6 +625,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             node.Reformat(_formattingOptions, indentCount, false, _newLine, _cancellationToken);
 
         ChangesApplied |= changed;
+        // Required normalization preserves single-line lists, so their original token still identifies the current host line.
         if (normalized.LessThanToken
                 .Span
                 .ConnectsOnTheSameLineWith(
@@ -818,7 +633,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     normalized.SyntaxTree,
                     _cancellationToken
                 )
-            && normalized.LessThanToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+            && (node.Parent ?? node).IsMaxLineLengthExceeded(_formattingOptions, node.LessThanToken, _cancellationToken)
         )
         {
             (normalized, changed) =
@@ -832,9 +647,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Normalizes list-owned boundaries in the established opener context. Method/constructor width uses that
-    /// declaration's current full lines, including its prefixes and suffixes but excluding neighboring declarations.
-    /// Other hosts retain independent full-line measurement; no host placement is previewed here.
+    /// Normalizes list-owned boundaries in the established opener context. Direct declaration hosts supply bounded
+    /// current lines; other hosts retain independent full-line measurement. Hosts select when this width step runs.
     /// </summary>
     /// <example>At max_line_length 30, this remains unchanged because M's own line fits:
     /// <code>
@@ -865,9 +679,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 _cancellationToken
             )
             && (
-                normalized.Parent is MethodDeclarationSyntax or ConstructorDeclarationSyntax
-                    ? normalized.Parent.IsMaxLineLengthExceeded(
-                        _formattingOptions, normalized.OpenParenToken, _cancellationToken)
+                node.Parent is MemberDeclarationSyntax or LocalFunctionStatementSyntax
+                    ? node.Parent.IsMaxLineLengthExceeded(
+                        _formattingOptions, node.OpenParenToken, _cancellationToken)
                     : normalized.OpenParenToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
             )
         )
@@ -924,6 +738,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Normalizes clause-owned boundaries across all hosts without traversing opaque constraints.
     /// Parent-owned starts and exterior trivia remain unchanged.
+    /// The host settles section placement and earlier width steps before visiting its clauses.
+    /// Each clause checks its own current line within the direct host's measurement bounds.
     /// </summary>
     /// <example>With default options and parent-established baseline 1:
     /// <code><![CDATA[
@@ -941,26 +757,23 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]]></code></example>
     public override SyntaxNode? VisitTypeParameterConstraintClause(TypeParameterConstraintClauseSyntax node)
     {
-        uint indentCount = _indentationWalker.GetIndentCount(node);
+        TypeParameterConstraintClauseSyntax normalized = NormalizeConstraintClause(node);
 
-        (TypeParameterConstraintClauseSyntax normalized, bool changed) =
-            node.Reformat(
-                _formattingOptions,
-                indentCount,
-                false,
-                _newLine,
-                _cancellationToken
-            );
-
-        ChangesApplied |= changed;
-
-        // A still-single-line unchanged clause retains its attached full-line context. Normalization
-        // cannot join away the name/colon break, so changed clauses are multiline and need no width-only expansion.
+        // Required normalization cannot turn a multiline clause into a single-line clause.
+        // A remaining single-line clause therefore uses its unchanged token in the current host snapshot.
         if (!normalized.Span.IsMultiline(normalized.SyntaxTree, _cancellationToken)
-            && normalized.WhereKeyword.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
+            && (node.Parent ?? node).IsMaxLineLengthExceeded(_formattingOptions, node.WhereKeyword, _cancellationToken)
         )
         {
-            (normalized, changed) = normalized.Reformat(_formattingOptions, indentCount, true, _newLine, _cancellationToken);
+            (normalized, bool changed) =
+                normalized.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node),
+                    true,
+                    _newLine,
+                    _cancellationToken
+                );
+
             ChangesApplied |= changed;
         }
 
@@ -969,8 +782,162 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
+    /// Applies required clause layout before the host decides section/body placement, without a width fallback.
+    /// Preserves clause starts, exterior trivia, and opaque interiors; the ordinary visitor owns width decisions.
+    /// </summary>
+    /// <example>At clause baseline 1 with default options:
+    /// <code><![CDATA[
+    /// // Before:
+    /// record R<T>
+    ///     where T : class,
+    /// new();
+    /// // After:
+    /// record R<T>
+    ///     where T
+    ///         : class,
+    ///         new();
+    /// // Before (comment protects the colon join):
+    /// record R<T>
+    ///     where T
+    ///         : // guard
+    ///         class;
+    /// // After (unchanged):
+    /// record R<T>
+    ///     where T
+    ///         : // guard
+    ///         class;
+    /// ]]></code></example>
+    private TypeParameterConstraintClauseSyntax NormalizeConstraintClause(TypeParameterConstraintClauseSyntax node)
+    {
+        (TypeParameterConstraintClauseSyntax normalized, bool changed) =
+            node.Reformat(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node),
+                false,
+                _newLine,
+                _cancellationToken
+            );
+
+        ChangesApplied |= changed;
+        _indentationWalker.UpdateKey(node, normalized);
+        return changed ? normalized : node;
+    }
+
+    /// <summary>
+    /// Normalizes only the host's direct clauses at their established starts before host width processing.
+    /// Retains the host baseline and leaves other children to their ordinary traversal.
+    /// </summary>
+    /// <example>With default options and section baseline 1:
+    /// <code><![CDATA[
+    /// // Before:
+    /// record R<T, U>
+    ///     where T : class,
+    /// new()
+    ///     where U : class;
+    /// // After:
+    /// record R<T, U>
+    ///     where T
+    ///         : class,
+    ///         new()
+    ///     where U : class;
+    /// ]]></code></example>
+    private TNode NormalizeConstraintClauses<TNode>(TNode node) where TNode : SyntaxNode
+    {
+        bool changed = false;
+        TNode normalized =
+            node.ReplaceNodes(
+                node.ChildNodes().OfType<TypeParameterConstraintClauseSyntax>(),
+                (clause, _) =>
+                {
+                    TypeParameterConstraintClauseSyntax result = NormalizeConstraintClause(clause);
+                    changed |= !ReferenceEquals(clause, result);
+                    return result;
+                }
+            );
+
+        return ApplyResult(node, (normalized, changed));
+    }
+
+    /// <summary>
+    /// Runs shared section-width processing at the host's selected step, then visits clauses right to left.
+    /// Required normalization and earlier host width steps must be complete; the supplied baseline is for expanded clause starts.
+    /// Reconciles actual section edits before clause visitors measure their resulting declaration-bounded lines.
+    /// </summary>
+    /// <example>At max_line_length = 35 with section baseline 1 and default indentation:
+    /// <code><![CDATA[
+    /// // Before:
+    /// record R<T, U> where T : class where U : System.IDisposable, new();
+    /// // After:
+    /// record R<T, U>
+    ///     where T : class
+    ///     where U
+    ///         : System.IDisposable,
+    ///         new();
+    /// ]]></code></example>
+    private TNode VisitConstraintSection<TNode>(
+        TNode node,
+        SyntaxList<TypeParameterConstraintClauseSyntax> clauses,
+        uint sectionIndentCount,
+        Func<TNode, TNode> reconcile
+    ) where TNode : SyntaxNode
+    {
+        (TNode expanded, bool changed) =
+            node.ReformatConstraintSectionForWidth(
+                clauses,
+                sectionIndentCount,
+                _formattingOptions,
+                _newLine,
+                _cancellationToken
+            );
+
+        if (changed)
+        {
+            node = reconcile(ApplyResult(node, (expanded, changed)));
+        }
+
+        return VisitConstraintClauses(node, reconcile);
+    }
+
+    /// <summary>
+    /// Visits direct clauses right to left after host placement; each clause visitor decides its own expansion.
+    /// After an edit, the host callback settles actual section/body placement before visiting the next sibling.
+    /// Reconciliation preserves clause count/order and does not initiate another clause-width pass.
+    /// </summary>
+    /// <example>At max_line_length = 35, with section placement established:
+    /// <code><![CDATA[
+    /// // Before:
+    /// record R<T, U>
+    ///     where T : class
+    ///     where U : System.IDisposable, new();
+    /// // After:
+    /// record R<T, U>
+    ///     where T : class
+    ///     where U
+    ///         : System.IDisposable,
+    ///         new();
+    /// ]]></code></example>
+    private TNode VisitConstraintClauses<TNode>(TNode node, Func<TNode, TNode> reconcile) where TNode : SyntaxNode
+    {
+        for (int index = node.ChildNodes().OfType<TypeParameterConstraintClauseSyntax>().Count() - 1; index >= 0; index--)
+        {
+            // Fetch each sibling from the latest host snapshot, after any preceding reconciliation.
+            TypeParameterConstraintClauseSyntax clause =
+                node.ChildNodes().OfType<TypeParameterConstraintClauseSyntax>().ElementAt(index);
+
+            TypeParameterConstraintClauseSyntax visited = (TypeParameterConstraintClauseSyntax)Visit(clause)!;
+            if (!ReferenceEquals(clause, visited))
+            {
+                node = ApplyResult(node, (node.ReplaceNode(clause, visited), true));
+                node = reconcile(node);
+            }
+        }
+
+        return node;
+    }
+
+    /// <summary>
     /// Formats list-owned boundaries in every host while preserving parent-owned placement and traversing children.
-    /// Uses the actual constructor's bounded full-line context when available, matching constructor-requested width.
+    /// Uses the actual constructor's bounded full-line context when available; the host schedules this width step.
     /// Reconciles list expansion after actual descendant edits, then revisits children at their new baselines.
     /// </summary>
     /// <example>After constructor placement at level 1, with default options:
@@ -1033,8 +1000,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Establishes interface-owned constraint starts before visiting supported children, then applies width
-    /// in section/clause/type-parameter order against actual child results. Other interface boundaries stay authored.
+    /// Establishes interface-owned constraint starts before visiting supported children, then schedules shared
+    /// section/clause/type-parameter width processing. Other interface boundaries stay authored; width uses
+    /// the current declaration bounds without borrowing enclosing or neighboring declaration text.
     /// </summary>
     /// <example>With default options:
     /// <code><![CDATA[
@@ -1047,45 +1015,26 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]]></code></example>
     public override SyntaxNode VisitInterfaceDeclaration(InterfaceDeclarationSyntax node)
     {
-        node = ReformatInterfaceSection(node);
-        // Complete actual member edits before measuring the section: a member sharing its line
-        // can remove width pressure. Coordinated lists defer width while ordinary descendants stay reachable.
+        node = ReformatInterfaceStructure(node);
+        // Actual member edits can remove shared-line width pressure. Complete them before
+        // scheduling section/list fallbacks, then reconcile the resulting header shape.
         InterfaceDeclarationSyntax visited = VisitInterfaceChildren(node);
-        _indentationWalker.UpdateKey(node, visited);
-        node = ReformatInterfaceSection(visited);
+        InterfaceDeclarationSyntax result = ReformatInterfaceStructure(visited);
+        result =
+            VisitConstraintSection(
+                result,
+                result.ConstraintClauses,
+                _indentationWalker.GetIndentCount(result.Identifier) + 1,
+                ReformatInterfaceStructure
+            );
 
-        if (node.ConstraintClauses.Count > 0
-            && node.ConstraintClauses[0].WhereKeyword.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
-        )
-        {
-            node = ReformatInterfaceSection(node, expandForWidth: true);
-        }
-
-        node = ReformatInterfaceConstraints(node, expandForWidth: true);
-
-        if (node.TypeParameterList is { } typeParameters
-            && !typeParameters.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
-            && typeParameters.LessThanToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
-        )
-        {
-            (TypeParameterListSyntax normalized, bool changed) =
-                typeParameters.Reformat(
-                    _formattingOptions,
-                    _indentationWalker.GetIndentCount(typeParameters),
-                    true,
-                    _newLine,
-                    _cancellationToken
-                );
-
-            node = ApplyInterfaceResult(node, (node.WithTypeParameterList(normalized), changed));
-            node = ReformatInterfaceSection(node);
-        }
-
-        return node;
+        result = VisitChild(result, result.TypeParameterList, Visit);
+        result = ReformatInterfaceStructure(result);
+        return ReferenceEquals(result, visited) ? visited : VisitInterfaceChildren(result);
     }
 
     /// <summary>
-    /// Visits supported interface descendants while keeping coordinated clause and list width in the host.
+    /// Visits supported interface descendants with coordinated clause/list width deferred to their scheduled steps.
     /// Clause interiors remain opaque; list-entry descendants and constrained or unconstrained members stay reachable.
     /// </summary>
     /// <example>With default options, the interface's opening brace stays attached:
@@ -1102,15 +1051,21 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///     }
     /// }
     /// </code></example>
-    private InterfaceDeclarationSyntax VisitInterfaceChildren(InterfaceDeclarationSyntax node) =>
-        node.ReplaceNodes(
-            node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
-            (child, _) => VisitDeclarationChild(child)
-        );
+    private InterfaceDeclarationSyntax VisitInterfaceChildren(InterfaceDeclarationSyntax node)
+    {
+        InterfaceDeclarationSyntax visited =
+            node.ReplaceNodes(
+                node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
+                (child, _) => VisitDeclarationChild(child)
+            );
+
+        _indentationWalker.UpdateKey(node, visited);
+        return visited;
+    }
 
     /// <summary>
-    /// Applies eligible clause joins, section placement, then clause-owned normalization at the established baseline.
-    /// Retains the interface's enclosing structural context and final clause exterior.
+    /// Applies eligible clause joins, section placement, then required clause normalization at established baselines.
+    /// Retains the interface's enclosing structural context and final clause exterior without width decisions.
     /// </summary>
     /// <example>At name level 0 with default options:
     /// <code><![CDATA[
@@ -1136,92 +1091,164 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         class { }
     /// ]]></code>
     /// A protective comment preserves the colon/constraint separation.</example>
-    private InterfaceDeclarationSyntax ReformatInterfaceSection(InterfaceDeclarationSyntax node, bool expandForWidth = false)
+    private InterfaceDeclarationSyntax ReformatInterfaceStructure(InterfaceDeclarationSyntax node)
     {
-        bool changed = false;
+        bool joinsChanged = false;
         InterfaceDeclarationSyntax joined =
             node.ReplaceNodes(
                 node.ConstraintClauses,
                 (clause, _) =>
                 {
-                    (TypeParameterConstraintClauseSyntax normalized, bool clauseChanged) = clause.JoinFirstConstraint(_cancellationToken);
-                    changed |= clauseChanged;
-                    return normalized;
+                    (TypeParameterConstraintClauseSyntax result, bool changed) = clause.JoinFirstConstraint(_cancellationToken);
+                    joinsChanged |= changed;
+                    return result;
                 }
             );
 
-        node = ApplyInterfaceResult(node, (joined, changed));
+        node = ApplyResult(node, (joined, joinsChanged));
         node =
-            ApplyInterfaceResult(
+            ApplyResult(
                 node,
                 node.ReformatConstraintSection(
                     _formattingOptions,
                     _indentationWalker.GetIndentCount(node.Identifier),
-                    expandForWidth,
                     _newLine,
                     _cancellationToken
                 )
             );
 
-        return ReformatInterfaceConstraints(node, expandForWidth: false);
+        return NormalizeConstraintClauses(node);
     }
 
     /// <summary>
-    /// Requests clause-owned normalization at interface-established baselines, rightmost first for width.
-    /// Reconciles actual expansion before measuring a sibling; opaque constraints remain untouched.
+    /// Places record-class and record-struct constraint sections without acquiring other record header/body rules.
+    /// Completes supported children before width, then requests section, clause, positional-list, and generic-list steps.
+    /// Width is bounded by the record declaration; containing and neighboring declarations own their separation.
     /// </summary>
-    /// <example>With section level 1 and max_line_length 25:
+    /// <example>With default options:
     /// <code><![CDATA[
     /// // Before:
-    /// interface I<T>
-    ///     where T : class, new() { }
+    /// record C<T>
+    /// where T : class;
     /// // After:
-    /// interface I<T>
-    ///     where T
-    ///         : class,
-    ///         new() { }
+    /// record C<T>
+    ///     where T : class;
     /// ]]></code></example>
-    private InterfaceDeclarationSyntax ReformatInterfaceConstraints(InterfaceDeclarationSyntax node, bool expandForWidth)
+    public override SyntaxNode VisitRecordDeclaration(RecordDeclarationSyntax node)
     {
-        for (int index = node.ConstraintClauses.Count - 1; index >= 0; index--)
-        {
-            TypeParameterConstraintClauseSyntax clause = node.ConstraintClauses[index];
-            if (expandForWidth
-                && (clause.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
-                    || !clause.WhereKeyword.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
-                )
-            )
-            {
-                continue;
-            }
+        RecordDeclarationSyntax normalized = ReformatRecordStructure(node);
+        _indentationWalker.UpdateKey(node, normalized);
 
-            (TypeParameterConstraintClauseSyntax normalized, bool changed) =
-                clause.Reformat(
-                    _formattingOptions,
-                    _indentationWalker.GetIndentCount(clause),
-                    expandForWidth,
-                    _newLine,
-                    _cancellationToken
-                );
+        RecordDeclarationSyntax visited = VisitRecordChildren(normalized);
+        _indentationWalker.UpdateKey(normalized, visited);
 
-            node =
-                ApplyInterfaceResult(
-                    node,
-                    (node.WithConstraintClauses(node.ConstraintClauses.Replace(clause, normalized)), changed)
-                );
+        // Actual member edits can remove shared-line width pressure. Complete them before
+        // selecting section/list fallbacks, then reconcile the actual header shape.
+        RecordDeclarationSyntax result = ReformatRecordStructure(visited);
+        result =
+            VisitConstraintSection(
+                result,
+                result.ConstraintClauses,
+                _indentationWalker.GetIndentCount(result.Identifier) + 1,
+                ReformatRecordStructure
+            );
 
-            if (changed && expandForWidth)
-            {
-                node = ReformatInterfaceSection(node);
-            }
-        }
+        result = VisitChild(result, result.ParameterList, Visit);
+        result = ReformatRecordStructure(result);
+        result = VisitChild(result, result.TypeParameterList, Visit);
+        result = ReformatRecordStructure(result);
 
-        return node;
+        return ReferenceEquals(result, visited) ? visited : VisitRecordChildren(result);
     }
 
-    private InterfaceDeclarationSyntax ApplyInterfaceResult(
-        InterfaceDeclarationSyntax node,
-        (InterfaceDeclarationSyntax Node, bool Changed) result
+    /// <summary>
+    /// Visits supported record children without repeating independent clause/list width decisions.
+    /// Members and list-entry descendants still use ordinary traversal; unsupported interiors retain their layout.
+    /// </summary>
+    /// <example>With default options, the record absorbs the method's correction:
+    /// <code>
+    /// // Before:
+    /// record C { void M() { return; } }
+    /// // After:
+    /// record C { void M()
+    /// {
+    ///     return;
+    /// } }
+    /// </code>
+    /// Record brace and member-start placement remain unchanged.</example>
+    private RecordDeclarationSyntax VisitRecordChildren(RecordDeclarationSyntax node)
+    {
+        RecordDeclarationSyntax visited =
+            node.ReplaceNodes(
+                node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
+                (child, _) => VisitDeclarationChild(child)
+            );
+
+        _indentationWalker.UpdateKey(node, visited);
+        return visited;
+    }
+
+    /// <summary>
+    /// Applies clause-owned joins, record-owned section starts, then required clause normalization at settled baselines.
+    /// Only these owners' boundaries change; other record header/body layout stays untouched.
+    /// </summary>
+    /// <example>With default options:
+    /// <code><![CDATA[
+    /// // Before:
+    /// record C<T, U> where T : class,
+    /// new() where U : class;
+    /// // After:
+    /// record C<T, U>
+    ///     where T
+    ///         : class,
+    ///         new()
+    ///     where U : class;
+    /// ]]></code></example>
+    /// <example>A comment protects the colon/constraint separation; required layout is already satisfied:
+    /// <code><![CDATA[
+    /// // Before:
+    /// record C<T>
+    ///     where T
+    ///         : // constraint
+    ///         class;
+    /// // After (unchanged; the join reports Changed = false):
+    /// record C<T>
+    ///     where T
+    ///         : // constraint
+    ///         class;
+    /// ]]></code></example>
+    private RecordDeclarationSyntax ReformatRecordStructure(RecordDeclarationSyntax node)
+    {
+        bool joinsChanged = false;
+        RecordDeclarationSyntax joined =
+            node.ReplaceNodes(
+                node.ConstraintClauses,
+                (clause, _) =>
+                {
+                    (TypeParameterConstraintClauseSyntax result, bool changed) = clause.JoinFirstConstraint(_cancellationToken);
+                    joinsChanged |= changed;
+                    return result;
+                }
+            );
+
+        node = ApplyRecordResult(node, (joined, joinsChanged));
+        node =
+            ApplyRecordResult(
+                node,
+                node.ReformatConstraintSection(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node.Identifier),
+                    _newLine,
+                    _cancellationToken
+                )
+            );
+
+        return NormalizeConstraintClauses(node);
+    }
+
+    private RecordDeclarationSyntax ApplyRecordResult(
+        RecordDeclarationSyntax node,
+        (RecordDeclarationSyntax Node, bool Changed) result
     )
     {
         if (!result.Changed)
@@ -1320,7 +1347,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
 
     /// <summary>
-    /// Normalizes a coordinated declaration's direct list without width expansion, then visits its entries in context.
+    /// Normalizes a coordinated declaration's direct list without width expansion, then visits entries in preserved context.
+    /// Reconciles list shape after actual descendant edits and revisits entries at their resulting baselines.
     /// Other children use ordinary visitors, so descendant formatting is not globally deferred.
     /// </summary>
     /// <example>After method placement, at list baseline 1 with default options:
@@ -1341,41 +1369,126 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        switch (node)
+        return node switch
         {
-            case TypeParameterListSyntax typeParameters:
-            {
-                (TypeParameterListSyntax normalized, bool changed) =
-                    typeParameters.Reformat(
-                        _formattingOptions,
-                        _indentationWalker.GetIndentCount(typeParameters),
-                        false,
-                        _newLine,
-                        _cancellationToken
-                    );
+            TypeParameterListSyntax typeParameters =>
+                VisitDeclarationChild(
+                    typeParameters,
+                    current =>
+                        current.Reformat(
+                            _formattingOptions,
+                            _indentationWalker.GetIndentCount(current),
+                            false,
+                            _newLine,
+                            _cancellationToken
+                        ),
+                    base.VisitTypeParameterList
+                ),
+            ParameterListSyntax parameters =>
+                VisitDeclarationChild(
+                    parameters,
+                    current =>
+                        current.Reformat(
+                            _formattingOptions,
+                            _indentationWalker.GetIndentCount(current),
+                            false,
+                            _newLine,
+                            _cancellationToken
+                        ),
+                    base.VisitParameterList
+                ),
+            ArgumentListSyntax arguments =>
+                VisitDeclarationChild(
+                    arguments,
+                    current =>
+                        current.Reformat(
+                            _formattingOptions,
+                            _indentationWalker.GetIndentCount(current),
+                            false,
+                            _newLine,
+                            _cancellationToken
+                        ),
+                    base.VisitArgumentList
+                ),
+            _ => Visit(node)!
+        };
+    }
 
-                ChangesApplied |= changed;
-                _indentationWalker.UpdateKey(typeParameters, normalized);
-                return base.VisitTypeParameterList(normalized)!;
-            }
-            case ParameterListSyntax parameters:
-            {
-                (ParameterListSyntax normalized, bool changed) =
-                    parameters.Reformat(
-                        _formattingOptions,
-                        _indentationWalker.GetIndentCount(parameters),
-                        false,
-                        _newLine,
-                        _cancellationToken
-                    );
-
-                ChangesApplied |= changed;
-                _indentationWalker.UpdateKey(parameters, normalized);
-                return base.VisitParameterList(normalized)!;
-            }
-            default:
-                return Visit(node)!;
+    /// <summary>
+    /// Applies the selected child visitor to the current host snapshot, retaining the host's structural baseline.
+    /// Hosts select normalization-only traversal or the ordinary visitor at the child's ordered width step.
+    /// The supplied part is a direct child, or the constructor initializer's argument list under its cooperation contract.
+    /// </summary>
+    /// <example>With max_line_length = 30 after constructor body and initializer placement:
+    /// <code><![CDATA[
+    /// // Before (ordinary argument-list visitor selected):
+    /// class C
+    /// {
+    ///     C(int first, int second)
+    ///         : this(first, second, 0)
+    ///     { }
+    ///     C(int first, int second, int third) { }
+    /// }
+    /// // After (visited initializer list only):
+    /// class C
+    /// {
+    ///     C(int first, int second)
+    ///         : this(
+    ///             first,
+    ///             second,
+    ///             0
+    ///         )
+    ///     { }
+    ///     C(int first, int second, int third) { }
+    /// }
+    /// ]]></code></example>
+    private TNode VisitChild<TNode>(TNode node, SyntaxNode? child, Func<SyntaxNode, SyntaxNode?> visit) where TNode : SyntaxNode
+    {
+        if (child is null)
+        {
+            return node;
         }
+
+        SyntaxNode visited = visit(child)!;
+        return ReferenceEquals(child, visited) ? node : ApplyResult(node, (node.ReplaceNode(child, visited), true));
+    }
+
+    /// <summary>
+    /// Composes a list's required normalization and child traversal without an independent list-width pass.
+    /// The supplied visitor preserves the list kind; actual descendant edits are reconciled before returning.
+    /// </summary>
+    /// <example>At max_line_length = 40, parameter normalization follows the default-value argument-list edit:
+    /// <code><![CDATA[
+    /// // Before:
+    /// struct S(string value = nameof(System.String)) { public string Value = value; }
+    /// // After:
+    /// struct S(
+    ///     string value = nameof(
+    ///         System.String
+    ///     )
+    /// ) { public string Value = value; }
+    /// ]]></code></example>
+    private TNode VisitDeclarationChild<TNode>(
+        TNode node,
+        Func<TNode, (TNode Node, bool Changed)> normalize,
+        Func<TNode, SyntaxNode?> visitChildren
+    )
+        where TNode : SyntaxNode
+    {
+        (TNode normalized, bool changed) = normalize(node);
+
+        ChangesApplied |= changed;
+        _indentationWalker.UpdateKey(node, normalized);
+        TNode visited = (TNode)visitChildren(normalized)!;
+        _indentationWalker.UpdateKey(normalized, visited);
+
+        // A descendant can introduce the list's first break while shortening the opener line.
+        // Settle required list shape independently of the host's later width fallback.
+        (TNode result, bool resultChanged) = normalize(visited);
+
+        ChangesApplied |= resultChanged;
+        _indentationWalker.UpdateKey(visited, result);
+        return resultChanged ? (TNode)visitChildren(result)! : visited;
     }
 
     /// <summary>
@@ -1396,56 +1509,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         node = ReformatDelegateStructure(VisitDelegateChildren(node));
         DelegateDeclarationSyntax beforeWidth = node;
 
-        if (node.ConstraintClauses.Count > 0
-            && node.IsMaxLineLengthExceeded(
-                _formattingOptions, node.ConstraintClauses[0].WhereKeyword, _cancellationToken
-            )
-        )
-        {
-            node = ReformatDelegateStructure(node, expandForWidth: true);
-        }
+        node =
+            VisitConstraintSection(
+                node,
+                node.ConstraintClauses,
+                _indentationWalker.GetIndentCount(node.Identifier) + 1,
+                ReformatDelegateStructure
+            );
 
-        node = ReformatDelegateConstraints(node, expandForWidth: true);
-
-        if (node.ParameterList.Parameters.Count > 0
-            && !node.ParameterList.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
-            && node.IsMaxLineLengthExceeded(
-                _formattingOptions, node.ParameterList.OpenParenToken, _cancellationToken
-            )
-        )
-        {
-            (ParameterListSyntax parameters, bool changed) =
-                node.ParameterList.Reformat(
-                    _formattingOptions,
-                    _indentationWalker.GetIndentCount(node.ParameterList),
-                    true,
-                    _newLine,
-                    _cancellationToken
-                );
-
-            node = ApplyResult(node, (node.WithParameterList(parameters), changed));
-            node = ReformatDelegateStructure(node);
-        }
-
-        if (node.TypeParameterList is { } typeParameters
-            && !typeParameters.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
-            && node.IsMaxLineLengthExceeded(
-                _formattingOptions, typeParameters.LessThanToken, _cancellationToken
-            )
-        )
-        {
-            (TypeParameterListSyntax normalized, bool changed) =
-                typeParameters.Reformat(
-                    _formattingOptions,
-                    _indentationWalker.GetIndentCount(typeParameters),
-                    true,
-                    _newLine,
-                    _cancellationToken
-                );
-
-            node = ApplyResult(node, (node.WithTypeParameterList(normalized), changed));
-            node = ReformatDelegateStructure(node);
-        }
+        node = VisitChild(node, node.ParameterList, Visit);
+        node = ReformatDelegateStructure(node);
+        node = VisitChild(node, node.TypeParameterList, Visit);
+        node = ReformatDelegateStructure(node);
 
         return ReferenceEquals(node, beforeWidth)
             ? node
@@ -1569,7 +1644,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         : // category
     ///         class;
     /// ]]></code></example>
-    private DelegateDeclarationSyntax ReformatDelegateStructure(DelegateDeclarationSyntax node, bool expandForWidth = false)
+    private DelegateDeclarationSyntax ReformatDelegateStructure(DelegateDeclarationSyntax node)
     {
         bool joinsChanged = false;
         DelegateDeclarationSyntax joined =
@@ -1577,7 +1652,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 node.ConstraintClauses,
                 (clause, _) =>
                 {
-                    (TypeParameterConstraintClauseSyntax result, bool changed) = clause.JoinFirstConstraint(_cancellationToken);
+                    (TypeParameterConstraintClauseSyntax result, bool changed) =
+                        clause.JoinFirstConstraint(_cancellationToken);
                     joinsChanged |= changed;
                     return result;
                 }
@@ -1590,68 +1666,12 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 node.ReformatConstraintPlacement(
                     _formattingOptions,
                     _indentationWalker.GetIndentCount(node.Identifier),
-                    expandForWidth,
                     _newLine,
                     _cancellationToken
                 )
             );
 
-        return ReformatDelegateConstraints(node, expandForWidth: false);
-    }
-
-    /// <summary>
-    /// Requests clause-owned normalization right to left at delegate-established baselines.
-    /// Width expansion remeasures current full lines and reconciles section placement after each actual change.
-    /// </summary>
-    /// <example>At max_line_length = 40 with default indentation:
-    /// <code><![CDATA[
-    /// // Before:
-    /// delegate void D<T>()
-    ///     where T : class, System.IDisposable, new();
-    /// // After:
-    /// delegate void D<T>()
-    ///     where T
-    ///         : class,
-    ///         System.IDisposable,
-    ///         new();
-    /// ]]></code></example>
-    private DelegateDeclarationSyntax ReformatDelegateConstraints(
-        DelegateDeclarationSyntax node,
-        bool expandForWidth
-    )
-    {
-        for (int index = node.ConstraintClauses.Count - 1; index >= 0; index--)
-        {
-            TypeParameterConstraintClauseSyntax clause = node.ConstraintClauses[index];
-            if (expandForWidth
-                && (clause.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
-                    || !node.IsMaxLineLengthExceeded(
-                        _formattingOptions, clause.WhereKeyword, _cancellationToken
-                    )
-                )
-            )
-            {
-                continue;
-            }
-
-            (TypeParameterConstraintClauseSyntax normalized, bool changed) =
-                clause.Reformat(
-                    _formattingOptions,
-                    _indentationWalker.GetIndentCount(clause),
-                    expandForWidth,
-                    _newLine,
-                    _cancellationToken
-                );
-
-            node = ApplyResult(node, (node.WithConstraintClauses(node.ConstraintClauses.Replace(clause, normalized)), changed));
-
-            if (changed && expandForWidth)
-            {
-                node = ReformatDelegateStructure(node);
-            }
-        }
-
-        return node;
+        return NormalizeConstraintClauses(node);
     }
 
     /// <summary>
@@ -1675,6 +1695,199 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         ChangesApplied |= attributesChanged;
         _indentationWalker.UpdateKey(visited, result);
         return result;
+    }
+
+    /// <summary>
+    /// Establishes the struct's section placement before child traversal and ordered width processing.
+    /// Other struct boundaries remain unchanged; supported members and nested declarations retain their own visitors.
+    /// </summary>
+    /// <example>With default options:
+    /// <code><![CDATA[
+    /// // Before:
+    /// struct S<T>
+    /// where T : class { }
+    /// // After:
+    /// struct S<T>
+    ///     where T : class { }
+    /// ]]></code></example>
+    public override SyntaxNode VisitStructDeclaration(StructDeclarationSyntax node)
+    {
+        StructDeclarationSyntax normalized = ReformatStructStructure(node);
+        StructDeclarationSyntax visited = VisitStructChildren(normalized);
+        _indentationWalker.UpdateKey(normalized, visited);
+
+        // Member normalization may remove a shared-line suffix. Width must observe those actual edits,
+        // not expand a section based on pressure which the composed fix has already removed.
+        StructDeclarationSyntax result = ReformatStructWidth(ReformatStructStructure(visited));
+        return ReferenceEquals(result, visited) ? visited : VisitStructChildren(result);
+    }
+
+    /// <summary>
+    /// Traverses all non-clause direct children, deferring only the coordinated lists' independent width passes.
+    /// Members and nested declarations retain ordinary visitors, including in unconstrained structs.
+    /// </summary>
+    /// <example>With default options, composed member formatting leaves the field exact:
+    /// <code><![CDATA[
+    /// // Before:
+    /// struct S
+    /// {
+    ///   public int Field
+    ///     ;
+    ///     void M() { return; }
+    /// }
+    /// // After:
+    /// struct S
+    /// {
+    ///   public int Field
+    ///     ;
+    ///     void M()
+    ///     {
+    ///         return;
+    ///     }
+    /// }
+    /// ]]></code></example>
+    private StructDeclarationSyntax VisitStructChildren(StructDeclarationSyntax node)
+    {
+        bool changed = false;
+        StructDeclarationSyntax visited =
+            node.ReplaceNodes(
+                node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
+                (child, _) =>
+                {
+                    SyntaxNode result = VisitDeclarationChild(child);
+                    changed |= !ReferenceEquals(child, result);
+                    return result;
+                }
+            );
+
+        // ReplaceNodes can detach even unchanged syntax. Keep the attached snapshot until an actual edit.
+        if (!changed)
+        {
+            return node;
+        }
+
+        _indentationWalker.UpdateKey(node, visited);
+        return visited;
+    }
+
+    /// <summary>
+    /// Applies clause-owned joins, section placement, then required interiors at the established sibling baseline.
+    /// Reconciles actual clause changes before returning; other struct boundaries remain untouched.
+    /// </summary>
+    /// <example>At default indentation:
+    /// <code><![CDATA[
+    /// // Before:
+    /// struct S<T, U> where T : class,
+    /// new() where U : class { }
+    /// // After:
+    /// struct S<T, U>
+    ///     where T
+    ///         : class,
+    ///         new()
+    ///     where U : class { }
+    /// ]]></code></example>
+    /// <example>Clause-owned joining precedes section classification; already-established section placement stays unchanged:
+    /// <code><![CDATA[
+    /// // Before:
+    /// struct S<T>
+    ///     where T
+    ///         :
+    ///         class { }
+    /// // After:
+    /// struct S<T>
+    ///     where T
+    ///         : class { }
+    /// ]]></code></example>
+    /// <example>A trailing comment protects the colon/constraint break; joining and structure both remain unchanged:
+    /// <code><![CDATA[
+    /// // Before:
+    /// struct S<T>
+    ///     where T
+    ///         : // category
+    ///         class { }
+    /// // After (unchanged):
+    /// struct S<T>
+    ///     where T
+    ///         : // category
+    ///         class { }
+    /// ]]></code></example>
+    private StructDeclarationSyntax ReformatStructStructure(StructDeclarationSyntax node)
+    {
+        bool joinsChanged = false;
+        StructDeclarationSyntax joined =
+            node.ReplaceNodes(
+                node.ConstraintClauses,
+                (clause, _) =>
+                {
+                    (TypeParameterConstraintClauseSyntax result, bool changed) =
+                        clause.JoinFirstConstraint(_cancellationToken);
+                    joinsChanged |= changed;
+                    return result;
+                }
+            );
+
+        node = ApplyStructResult(node, (joined, joinsChanged));
+        node = ReformatStructPlacement(node);
+        node = NormalizeConstraintClauses(node);
+        node = ReformatStructPlacement(node);
+        return NormalizeConstraintClauses(node);
+    }
+
+    private StructDeclarationSyntax ReformatStructPlacement(StructDeclarationSyntax node) =>
+        ApplyStructResult(
+            node,
+            node.ReformatConstraintPlacement(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node.Identifier),
+                _newLine,
+                _cancellationToken
+            )
+        );
+
+    /// <summary>
+    /// Applies section placement, rightmost clauses, primary-constructor parameters, then type parameters.
+    /// Each fallback sees the current full line after required normalization and earlier steps; no other header/body breaks are introduced.
+    /// </summary>
+    /// <example>At max_line_length = 50:
+    /// <code><![CDATA[
+    /// // Before:
+    /// struct S<T> where T : class, System.IDisposable, new() { }
+    /// // After:
+    /// struct S<T>
+    ///     where T : class, System.IDisposable, new() { }
+    /// ]]></code>
+    /// Section placement suffices, leaving both clause interiors and the type-parameter list inline.</example>
+    private StructDeclarationSyntax ReformatStructWidth(StructDeclarationSyntax node)
+    {
+        node =
+            VisitConstraintSection(
+                node,
+                node.ConstraintClauses,
+                _indentationWalker.GetIndentCount(node.Identifier) + 1,
+                ReformatStructStructure
+            );
+
+        node = VisitChild(node, node.ParameterList, Visit);
+        node = ReformatStructStructure(node);
+        node = VisitChild(node, node.TypeParameterList, Visit);
+        node = ReformatStructStructure(node);
+
+        return node;
+    }
+
+    private StructDeclarationSyntax ApplyStructResult(
+        StructDeclarationSyntax node,
+        (StructDeclarationSyntax Node, bool Changed) result
+    )
+    {
+        if (!result.Changed)
+        {
+            return node;
+        }
+
+        ChangesApplied = true;
+        _indentationWalker.UpdateKey(node, result.Node);
+        return result.Node;
     }
 
     /// <summary>
@@ -1736,8 +1949,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         }
 
         node = ReformatMethodStructure(node);
-        node = ReformatMethodTypeParameters(node, expandForWidth: false);
-        node = ReformatMethodParameters(node, expandForWidth: false);
+        node = VisitChild(node, node.TypeParameterList, VisitDeclarationChild);
+        node = VisitChild(node, node.ParameterList, VisitDeclarationChild);
         node = ReformatMethodRefType(node);
         node = ReformatMethodStructure(node);
         return ReformatMethodWidth(node);
@@ -1800,10 +2013,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///             new()
     ///     { }
     /// ]]></code></example>
-    private MethodDeclarationSyntax ReformatMethodStructure(
-        MethodDeclarationSyntax node,
-        bool expandConstraintsForWidth = false
-    )
+    private MethodDeclarationSyntax ReformatMethodStructure(MethodDeclarationSyntax node)
     {
         node = ReformatMethodConstraintJoins(node);
         node =
@@ -1813,14 +2023,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _formattingOptions,
                     _indentationWalker.GetIndentCount(node),
                     _newLine,
-                    _cancellationToken,
-                    expandConstraintsForWidth
+                    _cancellationToken
                 )
             );
 
         // Section classification already observes breaks inside clauses and their comments.
         // Normalize clause boundaries at the established baseline; clause formatting reapplies eligible joins.
-        node = ReformatMethodConstraints(node, expandForWidth: false);
+        node = NormalizeConstraintClauses(node);
 
         node = ReformatMethodAttributes(node);
 
@@ -1986,28 +2195,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     {
         // Only measure lines a remaining boundary can affect. An overlong delegated interior
         // must not force unrelated parts on fitting lines to wrap.
-        if (node.ConstraintClauses.Count > 0
-            && CanWrap(node, node.ConstraintClauses[0].WhereKeyword)
-        )
-        {
-            node = ReformatMethodStructure(node, expandConstraintsForWidth: true);
-        }
-
-        node = ReformatMethodConstraints(node, expandForWidth: true);
+        node =
+            VisitConstraintSection(
+                node,
+                node.ConstraintClauses,
+                _indentationWalker.GetIndentCount(node.ExplicitInterfaceSpecifier?.GetFirstToken() ?? node.Identifier) + 1,
+                ReformatMethodStructure
+            );
 
         // The list owns chopping. Settle its newly multiline header/body before testing
         // any boundary to its left, so name movement cannot bypass a sufficient chop.
-        if (node.ParameterList.Parameters.Count > 0
-            && node.IsMaxLineLengthExceeded(
-                _formattingOptions,
-                node.ParameterList.OpenParenToken,
-                _cancellationToken
-            )
-        )
-        {
-            node = ReformatMethodParameters(node, expandForWidth: true);
-            node = ReformatMethodStructure(node);
-        }
+        node = VisitChild(node, node.ParameterList, Visit);
+        node = ReformatMethodStructure(node);
 
         SyntaxToken name = node.ExplicitInterfaceSpecifier?.GetFirstToken() ?? node.Identifier;
 
@@ -2024,8 +2223,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     )
                 );
             node = ReformatMethodStructure(node);
-            node = ReformatMethodTypeParameters(node, expandForWidth: false);
-            node = ReformatMethodParameters(node, expandForWidth: false);
+            node = VisitChild(node, node.TypeParameterList, VisitDeclarationChild);
+            node = VisitChild(node, node.ParameterList, VisitDeclarationChild);
         }
 
         if (node.Modifiers.Count > 0 && CanWrap(node, node.ReturnType.GetFirstToken()))
@@ -2041,84 +2240,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     )
                 );
             node = ReformatMethodStructure(node);
-            node = ReformatMethodTypeParameters(node, expandForWidth: false);
-            node = ReformatMethodParameters(node, expandForWidth: false);
+            node = VisitChild(node, node.TypeParameterList, VisitDeclarationChild);
+            node = VisitChild(node, node.ParameterList, VisitDeclarationChild);
         }
 
-        if (node.TypeParameterList is { } typeParameters
-            && typeParameters.LessThanToken.Span.ConnectsOnTheSameLineWith(
-                typeParameters.GreaterThanToken.Span, node.SyntaxTree, _cancellationToken
-            )
-            && node.IsMaxLineLengthExceeded(_formattingOptions, typeParameters.LessThanToken, _cancellationToken)
-        )
-        {
-            // Generic splitting is last: retain earlier header moves and reconcile the
-            // actual expanded child before visiting either list in its resulting context.
-            node = ReformatMethodTypeParameters(node, expandForWidth: true);
-            node = ReformatMethodStructure(node);
-            node = ReformatMethodParameters(node, expandForWidth: false);
-        }
+        // Generic splitting is last; reconcile the actual child result before settling other lists' baselines.
+        node = VisitChild(node, node.TypeParameterList, Visit);
+        node = ReformatMethodStructure(node);
+        node = VisitChild(node, node.ParameterList, VisitDeclarationChild);
 
         // Name/list movement can increase section indentation after the earlier clause-width pass.
-        node = ReformatMethodConstraints(node, expandForWidth: false);
-        return ReformatMethodConstraints(node, expandForWidth: true);
-    }
-
-    /// <summary>
-    /// Requests clause-owned normalization at the current method-established baseline.
-    /// Width requests run right to left and reconcile section/body placement before remeasurement.
-    /// Constraint interiors remain opaque.
-    /// </summary>
-    /// <example>With section baseline 2 and default options:
-    /// <code><![CDATA[
-    /// // Before:
-    ///     void M<T>()
-    ///         where T : class,
-    /// new()
-    ///     { }
-    /// // After (clause-owned boundaries only):
-    ///     void M<T>()
-    ///         where T
-    ///             : class,
-    ///             new()
-    ///     { }
-    /// ]]></code></example>
-    private MethodDeclarationSyntax ReformatMethodConstraints(MethodDeclarationSyntax node, bool expandForWidth)
-    {
-        for (int index = node.ConstraintClauses.Count - 1; index >= 0; index--)
-        {
-            TypeParameterConstraintClauseSyntax clause = node.ConstraintClauses[index];
-            if (expandForWidth
-                && (clause.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
-                    || !node.IsMaxLineLengthExceeded(_formattingOptions, clause.WhereKeyword, _cancellationToken)
-                )
-            )
-            {
-                continue;
-            }
-
-            (TypeParameterConstraintClauseSyntax normalized, bool changed) =
-                clause.Reformat(
-                    _formattingOptions,
-                    _indentationWalker.GetIndentCount(clause),
-                    expandForWidth,
-                    _newLine,
-                    _cancellationToken
-                );
-
-            node =
-                ApplyResult(
-                    node,
-                    (node.WithConstraintClauses(node.ConstraintClauses.Replace(clause, normalized)), changed)
-                );
-
-            if (changed && expandForWidth)
-            {
-                node = ReformatMethodStructure(node);
-            }
-        }
-
-        return node;
+        node = NormalizeConstraintClauses(node);
+        return VisitConstraintClauses(node, ReformatMethodStructure);
     }
 
     /// <summary>
@@ -2163,62 +2296,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             );
 
         return ApplyResult(node, (normalized, changed));
-    }
-
-    /// <summary>
-    /// Requests list-owned normalization in the current method context; the method never edits entries.
-    /// Width expansion is requested only after the method's earlier fallbacks have been exhausted.
-    /// </summary>
-    /// <example>
-    /// With baseline 1 and default options, normalizing the child alone:
-    /// <code><![CDATA[
-    /// // Before:
-    /// class C
-    /// {
-    ///     void M<T,
-    /// U>() { }
-    /// }
-    /// // After (method structure is reconciled by the caller):
-    /// class C
-    /// {
-    ///     void M<
-    ///         T,
-    ///         U
-    ///     >() { }
-    /// }
-    /// ]]></code>
-    /// </example>
-    private MethodDeclarationSyntax ReformatMethodTypeParameters(MethodDeclarationSyntax node, bool expandForWidth)
-    {
-        if (node.TypeParameterList is not { } typeParameters)
-        {
-            return node;
-        }
-
-        (TypeParameterListSyntax normalized, bool changed) =
-            typeParameters.Reformat(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(typeParameters),
-                expandForWidth,
-                _newLine,
-                _cancellationToken
-            );
-
-        return ApplyResult(node, (node.WithTypeParameterList(normalized), changed));
-    }
-
-    private MethodDeclarationSyntax ReformatMethodParameters(MethodDeclarationSyntax node, bool expandForWidth)
-    {
-        (ParameterListSyntax parameters, bool changed) =
-            node.ParameterList.Reformat(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(node.ParameterList),
-                expandForWidth,
-                _newLine,
-                _cancellationToken
-            );
-
-        return ApplyResult(node, (node.WithParameterList(parameters), changed));
     }
 
     private bool CanWrap(MethodDeclarationSyntax node, SyntaxToken token) =>

@@ -26,7 +26,6 @@ internal static class InterfaceDeclarationSyntaxExtensions
         internal (InterfaceDeclarationSyntax Node, bool Changed) ReformatConstraintSection(
             FormattingOptions options,
             uint nameIndentCount,
-            bool expandForWidth,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
@@ -37,7 +36,6 @@ internal static class InterfaceDeclarationSyntaxExtensions
                     ?? node.TypeParameterList?.AsSyntaxNodeOrToken()
                     ?? node.Identifier,
                 nameIndentCount + 1,
-                expandForWidth,
                 options,
                 newLine,
                 cancellationToken
