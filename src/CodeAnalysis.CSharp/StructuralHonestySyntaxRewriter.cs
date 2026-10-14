@@ -173,10 +173,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///             : // guard
     ///             class { }
     /// ]]></code></example>
-    private ExtensionBlockDeclarationSyntax ReformatExtensionStructure(
-        ExtensionBlockDeclarationSyntax node,
-        bool expandSectionForWidth = false
-    )
+    private ExtensionBlockDeclarationSyntax ReformatExtensionStructure(ExtensionBlockDeclarationSyntax node)
     {
         bool joinsChanged = false;
         ExtensionBlockDeclarationSyntax joined =
@@ -192,13 +189,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             );
 
         node = ApplyExtensionResult(node, (joined, joinsChanged));
-        node = ReformatExtensionSection(node, expandSectionForWidth);
+        node = ReformatExtensionSection(node);
         ExtensionBlockDeclarationSyntax normalized = NormalizeConstraintClauses(node);
         if (!ReferenceEquals(node, normalized))
         {
             // Clause comment placement can introduce the first break. Settle the section before
             // resolving sibling interiors again; continuations never supply the section baseline.
-            normalized = ReformatExtensionSection(normalized, expandForWidth: false);
+            normalized = ReformatExtensionSection(normalized);
             normalized = NormalizeConstraintClauses(normalized);
         }
 
@@ -206,16 +203,12 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>Applies extension-owned section placement and transfers the declaration's cached structural baseline.</summary>
-    private ExtensionBlockDeclarationSyntax ReformatExtensionSection(
-        ExtensionBlockDeclarationSyntax node,
-        bool expandForWidth
-    ) =>
+    private ExtensionBlockDeclarationSyntax ReformatExtensionSection(ExtensionBlockDeclarationSyntax node) =>
         ApplyExtensionResult(
             node,
             node.ReformatConstraintSection(
                 _formattingOptions,
                 _indentationWalker.GetIndentCount(node),
-                expandForWidth,
                 _newLine,
                 _cancellationToken
             )
@@ -237,25 +230,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]]></code></example>
     private ExtensionBlockDeclarationSyntax ReformatExtensionWidth(ExtensionBlockDeclarationSyntax node)
     {
-        if (node.ConstraintClauses.Count > 0
-            && node.ConstraintClauses[0]
-                .WhereKeyword.GetPreviousToken()
-                .Span.ConnectsOnTheSameLineWith(
-                    node.ConstraintClauses[0].WhereKeyword.Span,
-                    node.SyntaxTree,
-                    _cancellationToken
-                )
-            && node.IsMaxLineLengthExceeded(
-                _formattingOptions,
-                node.ConstraintClauses[0].WhereKeyword,
-                _cancellationToken
-            )
-        )
-        {
-            node = ReformatExtensionStructure(node, expandSectionForWidth: true);
-        }
-
-        node = VisitConstraintClauses(node, current => ReformatExtensionStructure(current));
+        node =
+            VisitConstraintSection(
+                node,
+                node.ConstraintClauses,
+                _indentationWalker.GetIndentCount(node) + 1,
+                ReformatExtensionStructure
+            );
 
         node = VisitChild(node, node.ParameterList, Visit);
         node = ReformatExtensionStructure(node);
@@ -878,6 +859,46 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
+    /// Runs shared section-width processing at the host's selected step, then visits clauses right to left.
+    /// Required normalization and earlier host width steps must be complete; the supplied baseline is for expanded clause starts.
+    /// Reconciles actual section edits before clause visitors measure their resulting declaration-bounded lines.
+    /// </summary>
+    /// <example>At max_line_length = 35 with section baseline 1 and default indentation:
+    /// <code><![CDATA[
+    /// // Before:
+    /// record R<T, U> where T : class where U : System.IDisposable, new();
+    /// // After:
+    /// record R<T, U>
+    ///     where T : class
+    ///     where U
+    ///         : System.IDisposable,
+    ///         new();
+    /// ]]></code></example>
+    private TNode VisitConstraintSection<TNode>(
+        TNode node,
+        SyntaxList<TypeParameterConstraintClauseSyntax> clauses,
+        uint sectionIndentCount,
+        Func<TNode, TNode> reconcile
+    ) where TNode : SyntaxNode
+    {
+        (TNode expanded, bool changed) =
+            node.ReformatConstraintSectionForWidth(
+                clauses,
+                sectionIndentCount,
+                _formattingOptions,
+                _newLine,
+                _cancellationToken
+            );
+
+        if (changed)
+        {
+            node = reconcile(ApplyResult(node, (expanded, changed)));
+        }
+
+        return VisitConstraintClauses(node, reconcile);
+    }
+
+    /// <summary>
     /// Visits direct clauses right to left after host placement; each clause visitor decides its own expansion.
     /// After an edit, the host callback settles actual section/body placement before visiting the next sibling.
     /// Reconciliation preserves clause count/order and does not initiate another clause-width pass.
@@ -1003,15 +1024,14 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         // Actual member edits can remove shared-line width pressure. Complete them before
         // selecting section/list fallbacks, then reconcile the actual header shape.
         RecordDeclarationSyntax result = ReformatRecordStructure(visited);
-        if (result.ConstraintClauses.Count > 0
-            && result.IsMaxLineLengthExceeded(
-                _formattingOptions, result.ConstraintClauses[0].WhereKeyword, _cancellationToken)
-        )
-        {
-            result = ReformatRecordStructure(result, expandForWidth: true);
-        }
+        result =
+            VisitConstraintSection(
+                result,
+                result.ConstraintClauses,
+                _indentationWalker.GetIndentCount(result.Identifier) + 1,
+                ReformatRecordStructure
+            );
 
-        result = VisitConstraintClauses(result, current => ReformatRecordStructure(current));
         result = VisitChild(result, result.ParameterList, Visit);
         result = ReformatRecordStructure(result);
         result = VisitChild(result, result.TypeParameterList, Visit);
@@ -1076,7 +1096,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         : // constraint
     ///         class;
     /// ]]></code></example>
-    private RecordDeclarationSyntax ReformatRecordStructure(RecordDeclarationSyntax node, bool expandForWidth = false)
+    private RecordDeclarationSyntax ReformatRecordStructure(RecordDeclarationSyntax node)
     {
         bool joinsChanged = false;
         RecordDeclarationSyntax joined =
@@ -1097,7 +1117,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 node.ReformatConstraintSection(
                     _formattingOptions,
                     _indentationWalker.GetIndentCount(node.Identifier),
-                    expandForWidth,
                     _newLine,
                     _cancellationToken
                 )
@@ -1369,16 +1388,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         node = ReformatDelegateStructure(VisitDelegateChildren(node));
         DelegateDeclarationSyntax beforeWidth = node;
 
-        if (node.ConstraintClauses.Count > 0
-            && node.IsMaxLineLengthExceeded(
-                _formattingOptions, node.ConstraintClauses[0].WhereKeyword, _cancellationToken
-            )
-        )
-        {
-            node = ReformatDelegateStructure(node, expandForWidth: true);
-        }
-
-        node = VisitConstraintClauses(node, current => ReformatDelegateStructure(current));
+        node =
+            VisitConstraintSection(
+                node,
+                node.ConstraintClauses,
+                _indentationWalker.GetIndentCount(node.Identifier) + 1,
+                ReformatDelegateStructure
+            );
 
         node = VisitChild(node, node.ParameterList, Visit);
         node = ReformatDelegateStructure(node);
@@ -1507,10 +1523,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         : // category
     ///         class;
     /// ]]></code></example>
-    private DelegateDeclarationSyntax ReformatDelegateStructure(
-        DelegateDeclarationSyntax node,
-        bool expandForWidth = false
-    )
+    private DelegateDeclarationSyntax ReformatDelegateStructure(DelegateDeclarationSyntax node)
     {
         bool joinsChanged = false;
         DelegateDeclarationSyntax joined =
@@ -1532,7 +1545,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 node.ReformatConstraintPlacement(
                     _formattingOptions,
                     _indentationWalker.GetIndentCount(node.Identifier),
-                    expandForWidth,
                     _newLine,
                     _cancellationToken
                 )
@@ -1678,7 +1690,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         : // category
     ///         class { }
     /// ]]></code></example>
-    private StructDeclarationSyntax ReformatStructStructure(StructDeclarationSyntax node, bool expandForWidth = false)
+    private StructDeclarationSyntax ReformatStructStructure(StructDeclarationSyntax node)
     {
         bool joinsChanged = false;
         StructDeclarationSyntax joined =
@@ -1694,19 +1706,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             );
 
         node = ApplyStructResult(node, (joined, joinsChanged));
-        node = ReformatStructPlacement(node, expandForWidth);
+        node = ReformatStructPlacement(node);
         node = NormalizeConstraintClauses(node);
-        node = ReformatStructPlacement(node, false);
+        node = ReformatStructPlacement(node);
         return NormalizeConstraintClauses(node);
     }
 
-    private StructDeclarationSyntax ReformatStructPlacement(StructDeclarationSyntax node, bool expandForWidth) =>
+    private StructDeclarationSyntax ReformatStructPlacement(StructDeclarationSyntax node) =>
         ApplyStructResult(
             node,
             node.ReformatConstraintPlacement(
                 _formattingOptions,
                 _indentationWalker.GetIndentCount(node.Identifier),
-                expandForWidth,
                 _newLine,
                 _cancellationToken
             )
@@ -1727,21 +1738,14 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// Section placement suffices, leaving both clause interiors and the type-parameter list inline.</example>
     private StructDeclarationSyntax ReformatStructWidth(StructDeclarationSyntax node)
     {
-        if (node.ConstraintClauses.Count > 0
-            && node.ConstraintClauses[0]
-                .WhereKeyword.GetPreviousToken()
-                .Span.ConnectsOnTheSameLineWith(
-                    node.ConstraintClauses[0].WhereKeyword.Span,
-                    node.SyntaxTree,
-                    _cancellationToken
-                )
-            && node.IsMaxLineLengthExceeded(_formattingOptions, node.ConstraintClauses[0].WhereKeyword, _cancellationToken)
-        )
-        {
-            node = ReformatStructStructure(node, true);
-        }
+        node =
+            VisitConstraintSection(
+                node,
+                node.ConstraintClauses,
+                _indentationWalker.GetIndentCount(node.Identifier) + 1,
+                ReformatStructStructure
+            );
 
-        node = VisitConstraintClauses(node, current => ReformatStructStructure(current));
         node = VisitChild(node, node.ParameterList, Visit);
         node = ReformatStructStructure(node);
         node = VisitChild(node, node.TypeParameterList, Visit);
@@ -1888,10 +1892,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///             new()
     ///     { }
     /// ]]></code></example>
-    private MethodDeclarationSyntax ReformatMethodStructure(
-        MethodDeclarationSyntax node,
-        bool expandConstraintsForWidth = false
-    )
+    private MethodDeclarationSyntax ReformatMethodStructure(MethodDeclarationSyntax node)
     {
         node = ReformatMethodConstraintJoins(node);
         node =
@@ -1901,8 +1902,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _formattingOptions,
                     _indentationWalker.GetIndentCount(node),
                     _newLine,
-                    _cancellationToken,
-                    expandConstraintsForWidth
+                    _cancellationToken
                 )
             );
 
@@ -2074,14 +2074,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     {
         // Only measure lines a remaining boundary can affect. An overlong delegated interior
         // must not force unrelated parts on fitting lines to wrap.
-        if (node.ConstraintClauses.Count > 0
-            && CanWrap(node, node.ConstraintClauses[0].WhereKeyword)
-        )
-        {
-            node = ReformatMethodStructure(node, expandConstraintsForWidth: true);
-        }
-
-        node = VisitConstraintClauses(node, current => ReformatMethodStructure(current));
+        node =
+            VisitConstraintSection(
+                node,
+                node.ConstraintClauses,
+                _indentationWalker.GetIndentCount(node.ExplicitInterfaceSpecifier?.GetFirstToken() ?? node.Identifier) + 1,
+                ReformatMethodStructure
+            );
 
         // The list owns chopping. Settle its newly multiline header/body before testing
         // any boundary to its left, so name movement cannot bypass a sufficient chop.
@@ -2131,7 +2130,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         // Name/list movement can increase section indentation after the earlier clause-width pass.
         node = NormalizeConstraintClauses(node);
-        return VisitConstraintClauses(node, current => ReformatMethodStructure(current));
+        return VisitConstraintClauses(node, ReformatMethodStructure);
     }
 
     /// <summary>

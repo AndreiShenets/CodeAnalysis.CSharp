@@ -26,7 +26,6 @@ internal static class RecordDeclarationSyntaxExtensions
         internal (RecordDeclarationSyntax Node, bool Changed) ReformatConstraintSection(
             FormattingOptions options,
             uint nameIndentCount,
-            bool expandForWidth,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
@@ -42,7 +41,6 @@ internal static class RecordDeclarationSyntaxExtensions
                         ?? (SyntaxNode?)node.TypeParameterList
                         ?? (SyntaxNodeOrToken)node.Identifier,
                 nameIndentCount + 1,
-                expandForWidth,
                 options,
                 newLine,
                 cancellationToken
