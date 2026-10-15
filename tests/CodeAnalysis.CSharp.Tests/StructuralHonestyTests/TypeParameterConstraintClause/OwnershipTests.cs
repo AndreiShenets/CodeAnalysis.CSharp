@@ -17,13 +17,13 @@ public class OwnershipTests
                 /// <summary>
                 ///   Exact documentation.
                 /// </summary>
-                [System.Obsolete(/* attribute
+                ↓[System.Obsolete(/* attribute
                   interior */ "legacy")]
                 class C<T>
-                    ↓where T : class,
-                new()↑
+                    where T : class,
+                new()
 
-                  { }
+                  { }↑
 
 
                 struct S { }
@@ -52,11 +52,11 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T, U>
+                ↓class C<T, U>
                     where T : class
-                    ↓where U : class,
-                new()↑
-                { }
+                    where U : class,
+                new()
+                { }↑
                 """,
                 """
                 class C<T, U>
@@ -100,12 +100,12 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T>
-                    ↓where T : class, new
+                ↓class C<T>
+                    where T : class, new
                   (
 
-                   )↑
-                { }
+                   )
+                { }↑
                 """,
                 """
                 class C<T>
@@ -129,13 +129,13 @@ public class OwnershipTests
         return test.VerifyAsync(
                 """
                 #nullable enable
-                class C<T>
-                    ↓where T : System.IDisposable
+                ↓class C<T>
+                    where T : System.IDisposable
                  ?, allows
                  ref
 
-                  struct↑
-                { }
+                  struct
+                { }↑
                 """,
                 """
                 #nullable enable
@@ -168,28 +168,26 @@ public class OwnershipTests
         );
 
     [Test]
-    public Task Fix_clause_preserves_irregular_starts_sibling_and_final_exterior_boundaries() =>
+    public Task Fix_class_normalizes_clause_starts_preserving_final_exterior_boundary() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C<T, U>
+                ↓class C<T, U>
 
-                   ↓where T : class,
-                new()↑ // parent-owned
+                   where T : class,
+                new() // parent-owned
 
                  where U : class
 
-                  { }
+                  { }↑
                 """,
                 """
                 class C<T, U>
-
-                   where T
+                    where T
                         : class,
                         new() // parent-owned
-
-                 where U : class
+                    where U : class
 
                   { }
                 """
@@ -201,10 +199,10 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                public class
+                ↓public class
                   C<T>
-                        ↓where T : class,
-                new()↑ { }
+                        where T : class,
+                new() { }↑
                 """,
                 """
                 public class
@@ -222,10 +220,10 @@ public class OwnershipTests
             .VerifyAsync(
                 """
                 #nullable enable
-                class C<T>
-                    ↓where T : class
-                 ?, new()↑
-                { }
+                ↓class C<T>
+                    where T : class
+                 ?, new()
+                { }↑
                 """,
                 """
                 #nullable enable
@@ -306,13 +304,13 @@ public class OwnershipTests
                 {
                     public abstract void M<T>(T? value);
                 }
-                class Derived : Base
+                ↓class Derived : Base
                 {
-                    ↓public override void M<T>(T? value)
+                    public override void M<T>(T? value)
                         where
                 T : default
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 #nullable enable

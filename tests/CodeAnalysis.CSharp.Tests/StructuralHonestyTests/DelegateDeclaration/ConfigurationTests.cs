@@ -13,12 +13,12 @@ public class ConfigurationTests
             .WithIndentSize(2)
             .VerifyAsync(
                 """
-                class Outer
+                ↓class Outer
                 {
-                  ↓delegate void D<T, U>()
+                  delegate void D<T, U>()
                 where T : class
-                        where U : class;↑
-                }
+                        where U : class;
+                }↑
                 """,
                 """
                 class Outer

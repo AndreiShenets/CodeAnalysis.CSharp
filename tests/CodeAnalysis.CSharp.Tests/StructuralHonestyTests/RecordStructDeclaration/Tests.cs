@@ -91,11 +91,11 @@ public class Tests
                 """
                 namespace N
                 {
-                    class Outer
+                    ↓class Outer
                     {
-                        ↓public record struct
-                R<T, U> where T : class where U : struct;↑
-                    }
+                        public record struct
+                R<T, U> where T : class where U : struct;
+                    }↑
                 }
                 """,
                 """

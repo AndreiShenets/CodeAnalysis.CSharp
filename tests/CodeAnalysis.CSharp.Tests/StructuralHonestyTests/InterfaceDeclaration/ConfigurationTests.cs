@@ -13,13 +13,13 @@ public class ConfigurationTests
             .WithIndentSize(2)
             .VerifyAsync(
                 """
-                class Outer
+                ↓class Outer
                 {
-                  ↓interface I<T, U>
+                  interface I<T, U>
                 where T : class
                       where U : class
-                  { }↑
-                }
+                  { }
+                }↑
                 """,
                 """
                 class Outer
@@ -40,13 +40,13 @@ public class ConfigurationTests
             .WithIndentSize(3)
             .VerifyAsync(
                 """
-                class Outer
+                ↓class Outer
                 {
-                	↓interface I<T, U>
+                	interface I<T, U>
                       where T : class
                       where U : class
-                	{ }↑
-                }
+                	{ }
+                }↑
                 """,
                 """
                 class Outer

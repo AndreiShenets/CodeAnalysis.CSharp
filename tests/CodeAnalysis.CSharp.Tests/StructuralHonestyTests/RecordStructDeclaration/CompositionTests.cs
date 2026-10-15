@@ -49,7 +49,7 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class Outer { ↓record struct R<TFirst, TSecond> where TFirst : class;↑ }
+                ↓class Outer { record struct R<TFirst, TSecond> where TFirst : class; }↑
                 """,
                 """
                 class Outer { record struct R<TFirst, TSecond>

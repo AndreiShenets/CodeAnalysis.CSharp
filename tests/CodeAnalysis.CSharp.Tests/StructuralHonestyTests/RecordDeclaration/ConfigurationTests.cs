@@ -14,12 +14,12 @@ public class ConfigurationTests
             .WithIndentSize(2)
             .VerifyAsync(
                 """
-                class Outer
+                ↓class Outer
                 {
-                    ↓record C<T, U>
+                    record C<T, U>
                     where T : class,
-                new() where U : class;↑
-                }
+                new() where U : class;
+                }↑
                 """,
                 """
                 class Outer

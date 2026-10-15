@@ -29,12 +29,13 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
         );
 
         // Roslyn 5.9 omits partial constructor definitions from ConstructorDeclaration callbacks.
-        // Route them through their containing types without making types supported formatting roots.
+        // Supported class roots already traverse both parts. Route definitions in the remaining
+        // types through their containing types without granting those types formatting ownership.
         // TODO: Recheck on Roslyn upgrades; remove this workaround when ordinary callbacks cover
         // both definitions and implementations, otherwise the same definition could be reported twice.
         context.RegisterSyntaxNodeAction(
             static context => AnalyzePartialConstructorDefinitions(context),
-            SyntaxKind.ClassDeclaration, SyntaxKind.StructDeclaration, SyntaxKind.RecordDeclaration,
+            SyntaxKind.StructDeclaration, SyntaxKind.RecordDeclaration,
             SyntaxKind.RecordStructDeclaration, SyntaxKind.InterfaceDeclaration
         );
     }
@@ -44,7 +45,7 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
     /// Observes direct member identity only; containing-type and sibling layout are not formatter inputs.
     /// </summary>
     /// <example><code>
-    /// partial class C
+    /// partial struct C
     /// {
     ///     public partial C(); // Routed here; Roslyn visits the implementation through the ordinary callback.
     ///     public partial C() { }
@@ -78,10 +79,10 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
     /// suppresses reporting. Ancestor inspection selects diagnostic ownership only, not formatting context or edits.
     /// </remarks>
     /// <example>
-    /// For this class, the containing-type callback supplies context.Node = class C and node = its partial defining constructor.
-    /// Reports ASCA0001 on that constructor's span, from public through its semicolon, rather than on the class:
+    /// For this struct, the containing-type callback supplies context.Node = struct C and node = its partial defining constructor.
+    /// Reports ASCA0001 on that constructor's span, from public through its semicolon, rather than on the struct:
     /// <code>
-    /// partial class C
+    /// partial struct C
     /// {
     ///     public partial C()
     ///         ;

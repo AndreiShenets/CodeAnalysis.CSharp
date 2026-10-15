@@ -12,9 +12,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓<
-                T>↑
-                { }
+                ↓class C<
+                T>
+                { }↑
                 """,
                 """
                 class C<
@@ -119,12 +119,12 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M<T,
+                    void M<T,
                 U>()
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 class C
@@ -167,15 +167,15 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T,
                 U>()
                         { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -198,12 +198,12 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T,
+                    extension<T,
                 U>(System.Collections.Generic.KeyValuePair<T, U> value)
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -223,10 +223,10 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
-                    ↓<T,
-                U>↑
-                { }
+                ↓class C
+                    <T,
+                U>
+                { }↑
                 """,
                 """
                 class C
@@ -244,10 +244,10 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class
-                    C↓<T,
-                U>↑
-                { }
+                ↓class
+                    C<T,
+                U>
+                { }↑
                 """,
                 """
                 class
@@ -292,13 +292,13 @@ public class HostTests
                 """
                 namespace N
                 {
-                    class Outer
+                    ↓class Outer
                     {
                         class Inner
-                            ↓<T,
-                U>↑
+                            <T,
+                U>
                         { }
-                    }
+                    }↑
                 }
                 """,
                 """
@@ -340,13 +340,13 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public static void
+                    public static void
                         M<T,
                 U>()
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 class C
@@ -367,14 +367,14 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public static void
+                    public static void
                         M
                         <T,
                 U>()
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 class C
@@ -398,9 +398,9 @@ public class HostTests
                 """
                 namespace N;
 
-                class C↓<T,
-                U>↑
-                { }
+                ↓class C<T,
+                U>
+                { }↑
                 """,
                 """
                 namespace N;

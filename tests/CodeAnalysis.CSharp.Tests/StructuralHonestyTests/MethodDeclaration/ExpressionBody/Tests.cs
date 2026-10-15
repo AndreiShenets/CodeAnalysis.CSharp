@@ -12,12 +12,12 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓string M() =>	/* keep */ string.Concat(
+                    string M() =>	/* keep */ string.Concat(
                   "first"
-                )  ;↑ // end
-                }
+                )  ; // end
+                }↑
                 """,
                 """
                 class C
@@ -37,10 +37,10 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓T Method<T>(T first, T second, T third, T fourth) where T : class => first;↑
-                }
+                    T Method<T>(T first, T second, T third, T fourth) where T : class => first;
+                }↑
                 """,
                 """
                 class C
@@ -64,10 +64,10 @@ public class Tests
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int Method(int value) => value + value;↑
-                }
+                    int Method(int value) => value + value;
+                }↑
                 """,
                 """
                 class C
@@ -85,9 +85,9 @@ public class Tests
             .WithIndentSize(3)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                	↓int M()
+                	int M()
                  /* before
                    nested */ => /* trailing
                  untouched */
@@ -97,8 +97,8 @@ public class Tests
                 		/* terminator
                 		 nested
                  clamp */
-                 ;↑
-                }
+                 ;
+                }↑
                 """,
                 """
                 class C
@@ -170,12 +170,12 @@ public class Tests
     public Task Fix_separates_comment_before_arrow_and_expression_after_attached_multiline_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M()
+                int M()
                     /* before */ => /* attached
-             keep */ 0;↑
-            }
+             keep */ 0;
+            }↑
             """,
             """
             class C
@@ -193,14 +193,14 @@ public class Tests
     public Task Fix_keeps_multiline_arrow_comment_before_attached_line_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M()
+                int M()
                     => /* attached
              keep */	// arrow
 
-             0;↑
-            }
+             0;
+            }↑
             """,
             """
             class C
@@ -217,12 +217,12 @@ public class Tests
     public Task Fix_separates_expression_after_multiline_and_inline_arrow_comments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M()
+                int M()
                     => /* attached
-             keep */  /* arrow */ 0;↑
-            }
+             keep */  /* arrow */ 0;
+            }↑
             """,
             """
             class C
@@ -239,17 +239,17 @@ public class Tests
     public Task Fix_keeps_consecutive_multiline_arrow_comments_before_standalone_barrier() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M()
+                int M()
                     => /* first
              keep */ /* second
               keep too */
 
              /* expression */
 
-              0;↑
-            }
+              0;
+            }↑
             """,
             """
             class C
@@ -297,14 +297,14 @@ public class Tests
     public Task Fix_separates_comment_before_arrow_and_keeps_attached_line_comment_after_it() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M()
+                int M()
 
              /* before */ =>  // after
 
-             0;↑
-            }
+             0;
+            }↑
             """,
             """
             class C
@@ -321,14 +321,14 @@ public class Tests
     public Task Fix_trims_gap_and_indents_expression_below_attached_multiline_arrow_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M()
+                int M()
                     => /* attached
              keep */
 
-              0;↑
-            }
+              0;
+            }↑
             """,
             """
             class C
@@ -347,9 +347,9 @@ public class Tests
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M()
+                    int M()
                         => /* attached
                  keep */
 
@@ -361,8 +361,8 @@ public class Tests
                   2 /* alternate */
                 #endif
 
-                 ;↑
-                }
+                 ;
+                }↑
                 """,
                 """
                 class C
@@ -387,9 +387,9 @@ public class Tests
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M()
+                    int M()
                         => /* attached
                  keep */
 
@@ -401,8 +401,8 @@ public class Tests
                   2 /* alternate */
                 #endif
 
-                 ;↑
-                }
+                 ;
+                }↑
                 """,
                 """
                 class C
@@ -427,9 +427,9 @@ public class Tests
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M()
+                    int M()
 
                 #if FIRST
 
@@ -441,8 +441,8 @@ public class Tests
                    2
                 #endif
 
-                 ;↑
-                }
+                 ;
+                }↑
                 """,
                 """
                 class C
@@ -468,9 +468,9 @@ public class Tests
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M()
+                    int M()
 
                 #if FIRST
 
@@ -482,8 +482,8 @@ public class Tests
                    2
                 #endif
 
-                 ;↑
-                }
+                 ;
+                }↑
                 """,
                 """
                 class C
@@ -506,9 +506,9 @@ public class Tests
     public Task Fix_preserves_ownership_across_header_constraints_arrow_expression_and_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓public/* access */
+                public/* access */
 
             static // lifetime
 
@@ -525,11 +525,11 @@ public class Tests
 
              // terminator
 
-               ;↑
+               ;
 
 
                 int N() => 0;
-            }
+            }↑
             """,
             """
             class C
@@ -562,12 +562,12 @@ public class Tests
             .WithIndentSize(2)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                  ↓int M()
+                  int M()
                     => // body
-                    0;↑
-                }
+                    0;
+                }↑
                 """,
                 """
                 class C
@@ -585,12 +585,12 @@ public class Tests
             .WithIndentStyle("tab")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                	↓int M()
+                	int M()
                 		=> // body
-                		0;↑
-                }
+                		0;
+                }↑
                 """,
                 """
                 class C
@@ -608,12 +608,12 @@ public class Tests
             .WithIndentSize(2)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                  ↓int M()
+                  int M()
                     =>
-                    0;↑
-                }
+                    0;
+                }↑
                 """,
                 """
                 class C
@@ -628,13 +628,13 @@ public class Tests
     public Task Fix_joins_expression_to_authored_leading_arrow_after_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M<T>()
+                int M<T>()
                     where T : class
                     =>
-                        0;↑
-            }
+                        0;
+            }↑
             """,
             """
             class C
@@ -650,15 +650,15 @@ public class Tests
     public Task Fix_moves_trailing_lone_arrow_and_normalizes_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M<T>()
+                string M<T>()
                     where T : class =>
                     string.Concat(
               "first",
              "second"
-            );↑
-            }
+            );
+            }↑
             """,
             """
             class C
@@ -679,12 +679,12 @@ public class Tests
             .WithIndentStyle("tab")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                	↓int M<T>()
+                	int M<T>()
                 		where T : class =>
-                		0;↑
-                }
+                		0;
+                }↑
                 """,
                 """
                 class C
@@ -700,12 +700,12 @@ public class Tests
     public Task Fix_keeps_separation_when_comment_follows_trailing_arrow_after_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M<T>()
+                int M<T>()
                     where T : class =>/* explanation */
-                    0;↑
-            }
+                    0;
+            }↑
             """,
             """
             class C
@@ -722,12 +722,12 @@ public class Tests
     public Task Fix_joins_expression_when_header_comment_requires_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M() /* header
+                int M() /* header
              unchanged */ =>
-                    0;↑
-            }
+                    0;
+            }↑
             """,
             """
             class C
@@ -743,11 +743,11 @@ public class Tests
     public Task Fix_indentation_preserves_inline_arrow_comment_and_semicolon_spacing() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M()
-            =>	/* value */  0  ;↑
-            }
+                int M()
+            =>	/* value */  0  ;
+            }↑
             """,
             """
             class C
@@ -778,11 +778,11 @@ public class Tests
             {
                 namespace Inner
                 {
-                    class C
+                    ↓class C
                     {
                         class Nested
                         {
-                            ↓string
+                            string
                                 M<T, U>()
                                     where T : class
                                     where U : class
@@ -790,9 +790,9 @@ public class Tests
                     string.Concat(
                 "first",
                 "second"
-            );↑
+            );
                         }
-                    }
+                    }↑
                 }
             }
             """,
@@ -827,15 +827,15 @@ public class Tests
             .VerifyAsync(
                 """
                 namespace N;
-                class C
+                ↓class C
                 {
                 	class Nested
                 	{
-                		↓int M()
+                		int M()
                 			=>
-                					0;↑
+                					0;
                 	}
-                }
+                }↑
                 """,
                 """
                 namespace N;
@@ -876,11 +876,11 @@ public class Tests
     public Task Fix_expression_body_with_single_type_parameter_constraint_on_new_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest<T>()
-                    where T : class => string.Empty;↑
-            }
+                private static string MethodUnderTest<T>()
+                    where T : class => string.Empty;
+            }↑
             """,
             """
             class C
@@ -907,12 +907,12 @@ public class Tests
     public Task Fix_expression_body_with_two_type_parameter_constraints_on_new_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest<T, T1>()
+                private static string MethodUnderTest<T, T1>()
                     where T : class
-                    where T1 : class => string.Empty;↑
-            }
+                    where T1 : class => string.Empty;
+            }↑
             """,
             """
             class C
@@ -951,11 +951,11 @@ public class Tests
     public Task Fix_expression_body_with_single_line_comment_with_single_type_parameter_constraint_on_new_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest<T>()
-                    where T : class => string.Empty;↑ // Comment
-            }
+                private static string MethodUnderTest<T>()
+                    where T : class => string.Empty; // Comment
+            }↑
             """,
             """
             class C
@@ -1058,12 +1058,12 @@ public class Tests
     public Task Fix_moves_authored_trailing_arrow_below_single_clause_constraint_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest<T>()
+                private static string MethodUnderTest<T>()
                     where T : class =>
-                    string.Empty;↑
-            }
+                    string.Empty;
+            }↑
             """,
             """
             class C
@@ -1091,13 +1091,13 @@ public class Tests
     public Task Fix_moves_authored_trailing_arrow_below_two_clause_constraint_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest<T, T1>()
+                private static string MethodUnderTest<T, T1>()
                     where T : class
                     where T1 : class =>
-                    string.Empty;↑
-            }
+                    string.Empty;
+            }↑
             """,
             """
             class C
@@ -1116,10 +1116,10 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest() => string.Empty;↑
-                }
+                    private static string MethodUnderTest() => string.Empty;
+                }↑
                 """,
                 """
                 class C
@@ -1136,10 +1136,10 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest<T>() where T : class => string.Empty;↑
-                }
+                    private static string MethodUnderTest<T>() where T : class => string.Empty;
+                }↑
                 """,
                 """
                 class C
@@ -1157,10 +1157,10 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest<T, T1>() where T : class where T1 : class => string.Empty;↑
-                }
+                    private static string MethodUnderTest<T, T1>() where T : class where T1 : class => string.Empty;
+                }↑
                 """,
                 """
                 class C
@@ -1179,10 +1179,10 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest() => /* trailing */ string.Empty;↑
-                }
+                    private static string MethodUnderTest() => /* trailing */ string.Empty;
+                }↑
                 """,
                 """
                 class C
@@ -1200,10 +1200,10 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest<T>() where T : class => /* trailing */ string.Empty;↑
-                }
+                    private static string MethodUnderTest<T>() where T : class => /* trailing */ string.Empty;
+                }↑
                 """,
                 """
                 class C
@@ -1222,11 +1222,11 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest<T>()
-                        where T : class => /* trailing */ string.Empty;↑
-                }
+                    private static string MethodUnderTest<T>()
+                        where T : class => /* trailing */ string.Empty;
+                }↑
                 """,
                 """
                 class C
@@ -1244,10 +1244,10 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest<T, T1>() where T : class where T1 : class => /* trailing */ string.Empty;↑
-                }
+                    private static string MethodUnderTest<T, T1>() where T : class where T1 : class => /* trailing */ string.Empty;
+                }↑
                 """,
                 """
                 class C
@@ -1267,12 +1267,12 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest<T, T1>()
+                    private static string MethodUnderTest<T, T1>()
                         where T : class
-                        where T1 : class => /* trailing */ string.Empty;↑
-                }
+                        where T1 : class => /* trailing */ string.Empty;
+                }↑
                 """,
                 """
                 class C
@@ -1291,11 +1291,11 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest() => /* multiline
-                    comment */ string.Empty;↑
-                }
+                    private static string MethodUnderTest() => /* multiline
+                    comment */ string.Empty;
+                }↑
                 """,
                 """
                 class C
@@ -1314,11 +1314,11 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest<T>() where T : class => /* multiline
-                    comment */ string.Empty;↑
-                }
+                    private static string MethodUnderTest<T>() where T : class => /* multiline
+                    comment */ string.Empty;
+                }↑
                 """,
                 """
                 class C
@@ -1338,12 +1338,12 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest<T>()
+                    private static string MethodUnderTest<T>()
                         where T : class => /* multiline
-                    comment */ string.Empty;↑
-                }
+                    comment */ string.Empty;
+                }↑
                 """,
                 """
                 class C
@@ -1363,11 +1363,11 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest<T, T1>() where T : class where T1 : class => /* multiline
-                    comment */ string.Empty;↑
-                }
+                    private static string MethodUnderTest<T, T1>() where T : class where T1 : class => /* multiline
+                    comment */ string.Empty;
+                }↑
                 """,
                 """
                 class C
@@ -1388,13 +1388,13 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest<T, T1>()
+                    private static string MethodUnderTest<T, T1>()
                         where T : class
                         where T1 : class => /* multiline
-                    comment */ string.Empty;↑
-                }
+                    comment */ string.Empty;
+                }↑
                 """,
                 """
                 class C
@@ -1415,11 +1415,11 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest() => string.Empty /* multiline
-                comment */;↑
-                }
+                    private static string MethodUnderTest() => string.Empty /* multiline
+                comment */;
+                }↑
                 """,
                 """
                 class C
@@ -1437,11 +1437,11 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest<T>() where T : class => string.Empty /* multiline
-                comment */;↑
-                }
+                    private static string MethodUnderTest<T>() where T : class => string.Empty /* multiline
+                comment */;
+                }↑
                 """,
                 """
                 class C
@@ -1460,12 +1460,12 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest<T>()
+                    private static string MethodUnderTest<T>()
                         where T : class => string.Empty /* multiline
-                comment */;↑
-                }
+                comment */;
+                }↑
                 """,
                 """
                 class C
@@ -1484,11 +1484,11 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest<T, T1>() where T : class where T1 : class => string.Empty /* multiline
-                comment */;↑
-                }
+                    private static string MethodUnderTest<T, T1>() where T : class where T1 : class => string.Empty /* multiline
+                comment */;
+                }↑
                 """,
                 """
                 class C
@@ -1508,13 +1508,13 @@ public class Tests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest<T, T1>()
+                    private static string MethodUnderTest<T, T1>()
                         where T : class
                         where T1 : class => string.Empty /* multiline
-                comment */;↑
-                }
+                comment */;
+                }↑
                 """,
                 """
                 class C
@@ -1534,16 +1534,16 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest()	 =>	GetValue(
+                    private static string MethodUnderTest()	 =>	GetValue(
                         1,
                         2,
                         3
-                    );↑
+                    );
 
                     static string GetValue(params int[] values) => string.Join(',', values);
-                }
+                }↑
                 """,
                 """
                 class C
@@ -1566,16 +1566,16 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest<T>() where T : class => GetValue(
+                    private static string MethodUnderTest<T>() where T : class => GetValue(
                         1,
                         2,
                         3
-                    );↑
+                    );
 
                     static string GetValue(params int[] values) => string.Join(',', values);
-                }
+                }↑
                 """,
                 """
                 class C
@@ -1598,17 +1598,17 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓private static string MethodUnderTest<T>()
+                    private static string MethodUnderTest<T>()
                         where T : class => GetValue(
                         1,
                         2,
                         3
-                    );↑
+                    );
 
                     static string GetValue(params int[] values) => string.Join(',', values);
-                }
+                }↑
                 """,
                 """
                 class C
@@ -1630,11 +1630,11 @@ public class Tests
     public Task Fix_when_expression_is_already_on_new_line_but_wrongly_indented() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest() =>
-            string.Empty;↑
-            }
+                private static string MethodUnderTest() =>
+            string.Empty;
+            }↑
             """,
             """
             class C
@@ -1649,11 +1649,11 @@ public class Tests
     public Task Fix_when_expression_is_already_on_new_line_but_wrongly_indented_with_single_type_parameter_constraint_on_same_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest<T>() where T : class =>
-            string.Empty;↑
-            }
+                private static string MethodUnderTest<T>() where T : class =>
+            string.Empty;
+            }↑
             """,
             """
             class C
@@ -1668,12 +1668,12 @@ public class Tests
     public Task Fix_when_expression_is_already_on_new_line_but_wrongly_indented_with_single_type_parameter_constraint_on_new_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest<T>()
+                private static string MethodUnderTest<T>()
                     where T : class =>
-            string.Empty;↑
-            }
+            string.Empty;
+            }↑
             """,
             """
             class C
@@ -1689,11 +1689,11 @@ public class Tests
     public Task Fix_when_leading_arrow_is_wrongly_indented() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest()
-            => string.Empty;↑
-            }
+                private static string MethodUnderTest()
+            => string.Empty;
+            }↑
             """,
             """
             class C
@@ -1708,11 +1708,11 @@ public class Tests
     public Task Fix_when_leading_arrow_is_wrongly_indented_with_single_type_parameter_constraint_on_same_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest<T>() where T : class
-            => string.Empty;↑
-            }
+                private static string MethodUnderTest<T>() where T : class
+            => string.Empty;
+            }↑
             """,
             """
             class C
@@ -1727,12 +1727,12 @@ public class Tests
     public Task Fix_when_leading_arrow_is_wrongly_indented_with_single_type_parameter_constraint_on_new_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest<T>()
+                private static string MethodUnderTest<T>()
                     where T : class
-            => string.Empty;↑
-            }
+            => string.Empty;
+            }↑
             """,
             """
             class C
@@ -1748,11 +1748,11 @@ public class Tests
     public Task Fix_when_header_has_trailing_multiline_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest() /* multi
-            line */=> string.Empty;↑
-            }
+                private static string MethodUnderTest() /* multi
+            line */=> string.Empty;
+            }↑
             """,
             """
             class C
@@ -1768,11 +1768,11 @@ public class Tests
     public Task Fix_when_header_has_trailing_multiline_comment_with_single_type_parameter_constraint_on_same_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest<T>() where T : class /* multi
-            line */=> string.Empty;↑
-            }
+                private static string MethodUnderTest<T>() where T : class /* multi
+            line */=> string.Empty;
+            }↑
             """,
             """
             class C
@@ -1788,12 +1788,12 @@ public class Tests
     public Task Fix_when_header_has_trailing_multiline_comment_with_single_type_parameter_constraint_on_new_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest<T>()
+                private static string MethodUnderTest<T>()
                     where T : class /* multi
-            line */=> string.Empty;↑
-            }
+            line */=> string.Empty;
+            }↑
             """,
             """
             class C
@@ -1810,11 +1810,11 @@ public class Tests
     public Task Fix_removes_trailing_header_whitespace_without_spacing_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest() 
-                    =>string.Empty;↑
-            }
+                private static string MethodUnderTest() 
+                    =>string.Empty;
+            }↑
             """,
             """
             class C
@@ -1829,11 +1829,11 @@ public class Tests
     public Task Fix_removes_trailing_inline_constraint_whitespace_without_spacing_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest<T>() where T : class 
-                    =>string.Empty;↑
-            }
+                private static string MethodUnderTest<T>() where T : class 
+                    =>string.Empty;
+            }↑
             """,
             """
             class C
@@ -1861,11 +1861,11 @@ public class Tests
     public Task Fix_removes_trailing_header_whitespace_preserving_inline_arrow_spacing() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest() 
-                    =>    string.Empty;↑
-            }
+                private static string MethodUnderTest() 
+                    =>    string.Empty;
+            }↑
             """,
             """
             class C
@@ -1880,11 +1880,11 @@ public class Tests
     public Task Fix_removes_trailing_inline_constraint_whitespace_preserving_arrow_spacing() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest<T>() where T : class 
-                    =>    string.Empty;↑
-            }
+                private static string MethodUnderTest<T>() where T : class 
+                    =>    string.Empty;
+            }↑
             """,
             """
             class C
@@ -1912,13 +1912,13 @@ public class Tests
     public Task Fix_separates_expression_below_multiline_comment_attached_to_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest()
+                private static string MethodUnderTest()
                     // Arrow leading comment
                     => /* multi
-                line */ string.Empty;↑
-            }
+                line */ string.Empty;
+            }↑
             """,
             """
             class C
@@ -1936,13 +1936,13 @@ public class Tests
     public Task Fix_separates_expression_below_multiline_arrow_comment_with_inline_constraint() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest<T>() where T : class
+                private static string MethodUnderTest<T>() where T : class
                     // Arrow leading comment
                     => /* multi
-                line */ string.Empty;↑
-            }
+                line */ string.Empty;
+            }↑
             """,
             """
             class C
@@ -1960,14 +1960,14 @@ public class Tests
     public Task Fix_separates_expression_below_multiline_arrow_comment_with_expanded_constraint() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest<T>()
+                private static string MethodUnderTest<T>()
                     where T : class
                     // Arrow leading comment
                     => /* multi
-                line */ string.Empty;↑
-            }
+                line */ string.Empty;
+            }↑
             """,
             """
             class C
@@ -1986,17 +1986,17 @@ public class Tests
     public Task Fix_when_leading_arrow_and_expression_with_leading_multiline_comment_with_new_lines_trimming() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest()
+                private static string MethodUnderTest()
                     // Arrow leading comment
                     => 
             
                     /* multi
                         line */ 
             
-                    string.Empty;↑
-            }
+                    string.Empty;
+            }↑
             """,
             """
             class C
@@ -2015,17 +2015,17 @@ public class Tests
     public Task Fix_when_leading_arrow_and_expression_with_leading_multiline_comment_with_new_lines_trimming_with_single_type_parameter_constraint_on_same_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest<T>() where T : class
+                private static string MethodUnderTest<T>() where T : class
                     // Arrow leading comment
                     => 
             
                     /* multi
                         line */ 
             
-                    string.Empty;↑
-            }
+                    string.Empty;
+            }↑
             """,
             """
             class C
@@ -2044,9 +2044,9 @@ public class Tests
     public Task Fix_when_leading_arrow_and_expression_with_leading_multiline_comment_with_new_lines_trimming_with_single_type_parameter_constraint_on_new_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static string MethodUnderTest<T>()
+                private static string MethodUnderTest<T>()
                     where T : class
                     // Arrow leading comment
                     => 
@@ -2054,8 +2054,8 @@ public class Tests
                     /* multi
                         line */ 
             
-                    string.Empty;↑
-            }
+                    string.Empty;
+            }↑
             """,
             """
             class C
@@ -2075,11 +2075,11 @@ public class Tests
     public Task Fix_when_split_modifiers_require_expression_below_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓public
-                    static string M() => string.Empty;↑
-            }
+                public
+                    static string M() => string.Empty;
+            }↑
             """,
             """
             class C
@@ -2095,13 +2095,13 @@ public class Tests
     public Task Fix_when_split_name_and_constraints_require_expression_below_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string
+                string
                     M<T, U>()
                         where T : class
-                        where U : class => string.Empty;↑
-            }
+                        where U : class => string.Empty;
+            }↑
             """,
             """
             class C
@@ -2119,12 +2119,12 @@ public class Tests
     public Task Fix_when_detached_lists_require_expression_below_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M
+                string M
                     <T>
-                    () => string.Empty;↑
-            }
+                    () => string.Empty;
+            }↑
             """,
             """
             class C
@@ -2143,12 +2143,12 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓string M(
+                    string M(
                 int value
-                            ) => string.Empty;↑
-                }
+                            ) => string.Empty;
+                }↑
                 """,
                 """
                 class C
@@ -2183,13 +2183,13 @@ public class Tests
     public Task Fix_when_leading_arrow_is_indented_relative_to_constraint_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string
+                string
                     M<T>()
                         where T : class
-                            => string.Empty;↑
-            }
+                            => string.Empty;
+            }↑
             """,
             """
             class C
@@ -2250,12 +2250,12 @@ public class Tests
     public Task Fix_joins_expression_below_isolated_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M()
+                int M()
                     =>
-                        0;↑
-            }
+                        0;
+            }↑
             """,
             """
             class C
@@ -2270,13 +2270,13 @@ public class Tests
     public Task Fix_when_one_blank_line_separates_leading_arrow_and_expression() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M()
+                int M()
                     =>
 
-                    0;↑
-            }
+                    0;
+            }↑
             """,
             """
             class C
@@ -2291,16 +2291,16 @@ public class Tests
     public Task Fix_when_multiple_blank_lines_surround_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M()
+                int M()
 
 
                     =>
 
 
-                    0;↑
-            }
+                    0;
+            }↑
             """,
             """
             class C
@@ -2315,14 +2315,14 @@ public class Tests
     public Task Fix_when_whitespace_only_lines_surround_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M()
+                int M()
              	
                     =>
              	
-                    0;↑
-            }
+                    0;
+            }↑
             """,
             """
             class C
@@ -2337,12 +2337,12 @@ public class Tests
     public Task Fix_when_one_blank_line_follows_trailing_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M() =>
+                int M() =>
 
-                    0;↑
-            }
+                    0;
+            }↑
             """,
             """
             class C
@@ -2357,13 +2357,13 @@ public class Tests
     public Task Fix_when_multiple_blank_lines_follow_trailing_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M() =>
+                int M() =>
 
 
-                    0;↑
-            }
+                    0;
+            }↑
             """,
             """
             class C
@@ -2378,12 +2378,12 @@ public class Tests
     public Task Fix_when_whitespace_only_line_follows_trailing_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M() =>
+                int M() =>
              	
-                    0;↑
-            }
+                    0;
+            }↑
             """,
             """
             class C
@@ -2421,12 +2421,12 @@ public class Tests
     public Task Fix_preserves_line_comment_after_trailing_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M() => // explanation
+                string M() => // explanation
 
-            string.Empty;↑
-            }
+            string.Empty;
+            }↑
             """,
             """
             class C
@@ -2452,11 +2452,11 @@ public class Tests
     public Task Fix_when_multiline_comment_after_trailing_arrow_requires_expression_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M() => /* explanation
-             unchanged */ string.Empty;↑
-            }
+                string M() => /* explanation
+             unchanged */ string.Empty;
+            }↑
             """,
             """
             class C
@@ -2472,13 +2472,13 @@ public class Tests
     public Task Fix_preserves_line_comment_after_leading_arrow_and_indents_expression() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M()
+                string M()
                     => // explanation
 
-                        string.Empty;↑
-            }
+                        string.Empty;
+            }↑
             """,
             """
             class C
@@ -2519,11 +2519,11 @@ public class Tests
     public Task Fix_when_same_line_comment_precedes_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M()
-                    /* explanation */ => string.Empty;↑
-            }
+                string M()
+                    /* explanation */ => string.Empty;
+            }↑
             """,
             """
             class C
@@ -2552,12 +2552,12 @@ public class Tests
     public Task Fix_when_multiline_comment_precedes_leading_arrow_on_its_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M()
+                string M()
                     /* explanation
-             unchanged */ => string.Empty;↑
-            }
+             unchanged */ => string.Empty;
+            }↑
             """,
             """
             class C
@@ -2574,14 +2574,14 @@ public class Tests
     public Task Fix_preserves_standalone_line_comment_between_arrow_and_expression() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M() =>
+                string M() =>
 
             // explanation
 
-            string.Empty;↑
-            }
+            string.Empty;
+            }↑
             """,
             """
             class C
@@ -2597,15 +2597,15 @@ public class Tests
     public Task Fix_preserves_standalone_block_comment_after_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M()
+                string M()
                     =>
 
             /* explanation */
 
-            string.Empty;↑
-            }
+            string.Empty;
+            }↑
             """,
             """
             class C
@@ -2622,11 +2622,11 @@ public class Tests
     public Task Fix_preserves_adjacent_comment_order_at_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M()
-                    /* first */ /* second */ => string.Empty;↑
-            }
+                string M()
+                    /* first */ /* second */ => string.Empty;
+            }↑
             """,
             """
             class C
@@ -2642,17 +2642,17 @@ public class Tests
     public Task Fix_preserves_mixed_trailing_and_standalone_comment_order() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M() => /* first */ // second
+                string M() => /* first */ // second
 
             /* third
 
              unchanged */
 
             // fourth
-            string.Empty;↑
-            }
+            string.Empty;
+            }↑
             """,
             """
             class C
@@ -2671,12 +2671,12 @@ public class Tests
     public Task Fix_moves_multiline_lambda_start_and_composes_block_internals() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓System.Func<int> M() => () => {
+                System.Func<int> M() => () => {
              return 1;
-            };↑
-            }
+            };
+            }↑
             """,
             """
             class C
@@ -2693,12 +2693,12 @@ public class Tests
     public Task Fix_moves_multiline_conditional_start_without_shifting_descendants() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M(bool value) => value
+                int M(bool value) => value
              ? 1
-                       : 2;↑
-            }
+                       : 2;
+            }↑
             """,
             """
             class C
@@ -2715,12 +2715,12 @@ public class Tests
     public Task Fix_moves_multiline_literal_without_changing_its_contents() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M() => @"first
+                string M() => @"first
 
-             last";↑
-            }
+             last";
+            }↑
             """,
             """
             class C
@@ -2737,14 +2737,14 @@ public class Tests
     public Task Fix_moves_raw_literal_without_changing_content_or_closing_delimiter() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """"
-            class C
+            ↓class C
             {
-                ↓string M() => """
+                string M() => """
                   first
 
                   last
-                  """;↑
-            }
+                  """;
+            }↑
             """",
             """"
             class C
@@ -2765,15 +2765,15 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓string M() =>
+                    string M() =>
                         string.Concat(
                  "first",
 
                            "last"
-                );↑
-                }
+                );
+                }↑
                 """,
                 """
                 class C
@@ -2833,14 +2833,14 @@ public class Tests
     public Task Fix_preserves_excluded_trivia_and_adjacent_members_when_moving_expression() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
                 /// <summary>Returns a multiline string.</summary>
-                ↓[System.Obsolete]
+                [System.Obsolete]
 
                 public string M() =>@"first
 
-             last";↑
+             last";
 
 
                 /* exterior
@@ -2848,7 +2848,7 @@ public class Tests
                 [System.Obsolete(/* attribute
                    comment */ "Old API")]
                 string N() => string.Empty;
-            }
+            }↑
             """,
             """
             class C
@@ -2905,11 +2905,11 @@ public class Tests
             .WithMaxLineLength(26)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓string M() =>string.Empty;↑ /* c
+                    string M() =>string.Empty; /* c
                        comment */
-                }
+                }↑
                 """,
                 """
                 class C
@@ -2976,12 +2976,12 @@ public class Tests
     public Task Fix_aligns_standalone_semicolon_with_int_return_type() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M() =>
+                int M() =>
                     0
-                    ;↑
-            }
+                    ;
+            }↑
             """,
             """
             class C
@@ -2997,13 +2997,13 @@ public class Tests
     public Task Fix_aligns_standalone_semicolon_with_public_modifier() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓public int M()
+                public int M()
                     => // expression
                         0
-                    ;↑
-            }
+                    ;
+            }↑
             """,
             """
             class C
@@ -3020,13 +3020,13 @@ public class Tests
     public Task Fix_when_one_blank_line_precedes_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M() =>
+                int M() =>
                     0
 
-                ;↑
-            }
+                ;
+            }↑
             """,
             """
             class C
@@ -3042,14 +3042,14 @@ public class Tests
     public Task Fix_when_multiple_blank_lines_precede_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M() =>
+                int M() =>
                     0
 
 
-                ;↑
-            }
+                ;
+            }↑
             """,
             """
             class C
@@ -3065,14 +3065,14 @@ public class Tests
     public Task Fix_when_whitespace_only_lines_precede_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M() =>
+                int M() =>
                     0
              	
             	
-                ;↑
-            }
+                ;
+            }↑
             """,
             """
             class C
@@ -3088,15 +3088,15 @@ public class Tests
     public Task Fix_removes_semicolon_gap_and_normalizes_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M() =>
+                string M() =>
                     string.Concat(
               "first", "last"
             )
 
-                ;↑
-            }
+                ;
+            }↑
             """,
             """
             class C
@@ -3115,13 +3115,13 @@ public class Tests
     public Task Fix_removes_standalone_semicolon_gap_and_preserves_trailing_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M()
+                int M()
                     => 0
 
-                ;↑ // explanation
-            }
+                ; // explanation
+            }↑
             """,
             """
             class C
@@ -3148,13 +3148,13 @@ public class Tests
     public Task Fix_preserves_same_line_comment_when_removing_standalone_semicolon_gap() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M() =>
+                string M() =>
                     string.Empty /* explanation */
 
-                ;↑
-            }
+                ;
+            }↑
             """,
             """
             class C
@@ -3170,11 +3170,11 @@ public class Tests
     public Task Fix_when_multiline_comment_before_semicolon_requires_expression_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M() => string.Empty /* explanation
-             unchanged */;↑
-            }
+                string M() => string.Empty /* explanation
+             unchanged */;
+            }↑
             """,
             """
             class C
@@ -3190,13 +3190,13 @@ public class Tests
     public Task Fix_preserves_line_comment_barrier_before_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M() =>
+                string M() =>
                     string.Empty // explanation
 
-            ;↑
-            }
+            ;
+            }↑
             """,
             """
             class C
@@ -3225,15 +3225,15 @@ public class Tests
     public Task Fix_preserves_standalone_comment_barrier_before_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M()
+                string M()
                     => string.Empty
 
             /* explanation */
 
-                        ;↑
-            }
+                        ;
+            }↑
             """,
             """
             class C
@@ -3250,17 +3250,17 @@ public class Tests
     public Task Fix_preserves_standalone_multiline_comment_before_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M() =>
+                string M() =>
                     string.Empty
 
             /* explanation
 
              unchanged */
 
-            ;↑
-            }
+            ;
+            }↑
             """,
             """
             class C
@@ -3279,14 +3279,14 @@ public class Tests
     public Task Fix_anchors_standalone_semicolon_to_first_header_token() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string
+                string
                     M<T>()
                         where T : class
                     => string.Empty // explanation
-                            ;↑
-            }
+                            ;
+            }↑
             """,
             """
             class C
@@ -3321,11 +3321,11 @@ public class Tests
             .WithIndentSize(2)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                   class Nested
                   {
-                    ↓string
+                    string
                       M<T>()
                         where T : class
                       => // expression
@@ -3335,9 +3335,9 @@ public class Tests
                    "last"
                 )
 
-                        ;↑
+                        ;
                   }
-                }
+                }↑
                 """,
                 """
                 class C
@@ -3362,9 +3362,9 @@ public class Tests
     public Task Fix_preserves_mixed_semicolon_comments_partitioned_by_directive() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M()
+                string M()
                     => // expression
                         string.Empty  /* attached */ // value
 
@@ -3376,12 +3376,12 @@ public class Tests
 
             // final
 
-                        ;↑  /* trailing
+                        ;  /* trailing
              unchanged */
 
 
                 int N() => 0;
-            }
+            }↑
             """,
             """
             class C
@@ -3407,14 +3407,14 @@ public class Tests
     public Task Fix_preserves_directives_between_header_and_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M()
+                int M()
 
             #pragma warning disable CS0618
 
-            => 0;↑
-            }
+            => 0;
+            }↑
             """,
             """
             class C
@@ -3430,15 +3430,15 @@ public class Tests
     public Task Fix_preserves_directive_barrier_between_leading_arrow_and_expression() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M()
+                int M()
                     =>
 
             #nullable enable
 
-            0;↑
-            }
+            0;
+            }↑
             """,
             """
             class C
@@ -3455,9 +3455,9 @@ public class Tests
     public Task Fix_preserves_comments_partitioned_by_directive_before_expression() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M()
+                int M()
                     => // first
 
             #pragma warning disable CS0618
@@ -3465,8 +3465,8 @@ public class Tests
             /* second
              unchanged */
 
-            0;↑
-            }
+            0;
+            }↑
             """,
             """
             class C
@@ -3487,9 +3487,9 @@ public class Tests
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M() =>
+                    int M() =>
                 #if FIRST
 
                 1
@@ -3497,8 +3497,8 @@ public class Tests
                   2    /* disabled */
                 #endif
 
-                ;↑
-                }
+                ;
+                }↑
                 """,
                 """
                 class C
@@ -3520,9 +3520,9 @@ public class Tests
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M() =>
+                    int M() =>
                 #if FIRST
 
                 1
@@ -3530,8 +3530,8 @@ public class Tests
                   2    /* disabled */
                 #endif
 
-                ;↑
-                }
+                ;
+                }↑
                 """,
                 """
                 class C
@@ -3552,15 +3552,15 @@ public class Tests
     public Task Fix_preserves_directive_barrier_before_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M() =>
+                int M() =>
                     0
 
             #pragma warning disable CS0618
 
-            ;↑
-            }
+            ;
+            }↑
             """,
             """
             class C
@@ -3593,11 +3593,11 @@ public class Tests
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M() => 12345
-                    ;↑
-                }
+                    int M() => 12345
+                    ;
+                }↑
                 """,
                 """
                 class C
@@ -3641,10 +3641,10 @@ public class Tests
             .WithMaxLineLength(16)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M() => 0;↑
-                }
+                    int M() => 0;
+                }↑
                 """,
                 """
                 class C
@@ -3661,10 +3661,10 @@ public class Tests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M() => 0;↑ // explanation
-                }
+                    int M() => 0; // explanation
+                }↑
                 """,
                 """
                 class C
@@ -3681,11 +3681,11 @@ public class Tests
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public static int Method()
-                        => 0;↑
-                }
+                    public static int Method()
+                        => 0;
+                }↑
                 """,
                 """
                 class C
@@ -3718,11 +3718,11 @@ public class Tests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M<T, U>() where T : class where U : class
-                        => 0;↑
-                }
+                    int M<T, U>() where T : class where U : class
+                        => 0;
+                }↑
                 """,
                 """
                 class C
@@ -3741,11 +3741,11 @@ public class Tests
             .WithIndentSize(2)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                  ↓int M() =>
-                        0;↑
-                }
+                  int M() =>
+                        0;
+                }↑
                 """,
                 """
                 class C
@@ -3760,11 +3760,11 @@ public class Tests
     public Task Fix_when_two_constraint_clauses_share_authored_continuation_line_with_trailing_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M<T, U>()
-                    where T : class where U : class => 0;↑
-            }
+                int M<T, U>()
+                    where T : class where U : class => 0;
+            }↑
             """,
             """
             class C
@@ -3781,10 +3781,10 @@ public class Tests
     public Task Fix_when_three_inline_constraint_clauses_require_expression_body_below_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M<T, U, V>() where T : class where U : class where V : class => 0;↑
-            }
+                int M<T, U, V>() where T : class where U : class where V : class => 0;
+            }↑
             """,
             """
             class C
@@ -3819,9 +3819,9 @@ public class Tests
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M<T, U, V>() where T : class
+                    int M<T, U, V>() where T : class
 
                 #if FIRST
 
@@ -3830,8 +3830,8 @@ public class Tests
                   where U:struct /* alternate */
                 #endif
 
-                where V : class => 0;↑
-                }
+                where V : class => 0;
+                }↑
                 """,
                 """
                 class C
@@ -3855,9 +3855,9 @@ public class Tests
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M<T, U, V>() where T : class
+                    int M<T, U, V>() where T : class
 
                 #if FIRST
 
@@ -3866,8 +3866,8 @@ public class Tests
                   where U:struct /* alternate */
                 #endif
 
-                where V : class => 0;↑
-                }
+                where V : class => 0;
+                }↑
                 """,
                 """
                 class C
@@ -3890,12 +3890,12 @@ public class Tests
     public Task Fix_keeps_multiline_arrow_comment_after_preceding_inline_comment_during_constraint_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M<T, U>() where T : class
+                int M<T, U>() where T : class
                     where U : class => /* first */ /* multiline
-             unchanged */ /* last */ 0;↑
-            }
+             unchanged */ /* last */ 0;
+            }↑
             """,
             """
             class C
@@ -3914,14 +3914,14 @@ public class Tests
     public Task Fix_keeps_mixed_arrow_comments_in_order_after_constraint_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M<T, U>() where T : class
+                int M<T, U>() where T : class
                     where U : class => /* multiline
              unchanged */ // arrow
 
-                    0;↑
-            }
+                    0;
+            }↑
             """,
             """
             class C
@@ -3940,16 +3940,16 @@ public class Tests
     public Task Fix_keeps_required_arrow_comment_without_crossing_directive() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M<T, U>() where T : class
+                int M<T, U>() where T : class
                     where U : class => /* first
              unchanged */
 
             #pragma warning disable CS0618
 
-                /* second */ 0;↑
-            }
+                /* second */ 0;
+            }↑
             """,
             """
             class C
@@ -3970,14 +3970,14 @@ public class Tests
     public Task Fix_joins_required_arrow_while_preserving_standalone_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private static int
+                private static int
                     M<T, U>() where T : class where U : class =>
 
                         0
-                ;↑
-            }
+                ;
+            }↑
             """,
             """
             class C
@@ -3997,7 +3997,7 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\r\n{\r\n    ↓int M<T, U, V>() where T : class where U : class where V : class => 0;↑\r\n}",
+                "↓class C\r\n{\r\n    int M<T, U, V>() where T : class where U : class where V : class => 0;\r\n}↑",
                 "class C\r\n{\r\n    int M<T, U, V>()\n        where T : class\n        where U : class\n        where V : class\n        => 0;\r\n}"
             );
 
@@ -4007,10 +4007,10 @@ public class Tests
             .WithEndOfLine("cr")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M<T, U, V>() where T : class where U : class where V : class => 0;↑
-                }
+                    int M<T, U, V>() where T : class where U : class where V : class => 0;
+                }↑
                 """,
                 "class C\n{\n    int M<T, U, V>()\r        where T : class\r        where U : class\r        where V : class\r        => 0;\n}"
             );
@@ -4020,14 +4020,14 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "class C\r{\r    ↓int M<T, U, V>() where T : class where U : class where V : class => 0;↑\r}",
+                "↓class C\r{\r    int M<T, U, V>() where T : class where U : class where V : class => 0;\r}↑",
                 "class C\r{\r    int M<T, U, V>()\r\n        where T : class\r\n        where U : class\r\n        where V : class\r\n        => 0;\r}"
             );
 
     [Test]
     public Task Fix_preserves_existing_header_ending_while_inferring_required_arrow_endings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            "class C\r\n{\n    ↓public\rint M<T>() where T : class =>\t0;↑\n}",
+            "↓class C\r\n{\n    public\rint M<T>() where T : class =>\t0;\n}↑",
             "class C\r\n{\n    public\r        int M<T>()\r\n            where T : class\r\n        =>\t0;\n}"
         );
 
@@ -4038,7 +4038,7 @@ public class Tests
             .WithIndentSize(3)
             .WithEndOfLine("LF")
             .VerifyAsync(
-                "class C\r\n{\r\n\t↓public\r  string\tM<T>() where T : class => /* attached\r unchanged */ @\"first\r\n last\"\r\n ;↑\r\n}",
+                "↓class C\r\n{\r\n\tpublic\r  string\tM<T>() where T : class => /* attached\r unchanged */ @\"first\r\n last\"\r\n ;\r\n}↑",
                 "class C\r\n{\r\n\tpublic\n\t\tstring\tM<T>()\n\t\t\twhere T : class\n\t\t=> /* attached\r unchanged */\n\t\t\t@\"first\r\n last\"\n\t;\r\n}"
             );
 
@@ -4046,12 +4046,12 @@ public class Tests
     public Task Fix_expands_constraint_section_after_multiline_return_type_without_changing_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓System.Collections.Generic.IEnumerable<
+                System.Collections.Generic.IEnumerable<
 
-                    T> M<T, U>() where T : class where U : class => null;↑
-            }
+                    T> M<T, U>() where T : class where U : class => null;
+            }↑
             """,
             """
             class C
@@ -4070,13 +4070,13 @@ public class Tests
     public Task Fix_preserves_arrow_line_comment_after_expanded_constraint_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓string M<T>()
+                string M<T>()
                     where T : class => // explanation
 
-                    string.Empty;↑
-            }
+                    string.Empty;
+            }↑
             """,
             """
             class C
@@ -4107,11 +4107,11 @@ public class Tests
     public Task Fix_keeps_constraint_and_arrow_comments_with_their_parts() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M<T>()
-                    where T : class /* constraint */ => /* body */ 0;↑
-            }
+                int M<T>()
+                    where T : class /* constraint */ => /* body */ 0;
+            }↑
             """,
             """
             class C
@@ -4127,15 +4127,15 @@ public class Tests
     public Task Fix_preserves_standalone_expression_comment_when_constraint_section_requires_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M<T>()
+                int M<T>()
                     where T : class =>
 
                     // expression
 
-                    0;↑
-            }
+                    0;
+            }↑
             """,
             """
             class C
@@ -4153,15 +4153,15 @@ public class Tests
     public Task Fix_preserves_expression_directive_when_constraint_section_requires_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M<T>()
+                int M<T>()
                     where T : class =>
 
             #pragma warning disable CS0618
 
-                    0;↑
-            }
+                    0;
+            }↑
             """,
             """
             class C
@@ -4179,15 +4179,15 @@ public class Tests
     public Task Fix_preserves_constraint_comment_and_directive_before_required_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M<T>()
+                int M<T>()
                     where T : class // constraint
 
             #pragma warning disable CS0618
 
-            => 0;↑
-            }
+            => 0;
+            }↑
             """,
             """
             class C
@@ -4204,11 +4204,11 @@ public class Tests
     public Task Fix_requires_leading_arrow_after_expanding_mixed_constraint_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M<T, U>() where T : class
-                    where U : class => 0;↑
-            }
+                int M<T, U>() where T : class
+                    where U : class => 0;
+            }↑
             """,
             """
             class C
@@ -4225,11 +4225,11 @@ public class Tests
     public Task Fix_requires_leading_arrow_after_constraint_expansion_due_to_split_modifiers() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓private
-                    static string M<T>() where T : class => string.Empty;↑
-            }
+                private
+                    static string M<T>() where T : class => string.Empty;
+            }↑
             """,
             """
             class C
@@ -4246,14 +4246,14 @@ public class Tests
     public Task Fix_moves_trailing_lone_arrow_onto_expression_line_across_constraint_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓int M<T>()
+                int M<T>()
                     where T : class =>
 
 
-                    0;↑
-            }
+                    0;
+            }↑
             """,
             """
             class C
@@ -4271,12 +4271,12 @@ public class Tests
             .WithIndentSize(2)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                  ↓private static int
+                  private static int
                     M<T>()
-                      where T : class => 0;↑
-                }
+                      where T : class => 0;
+                }↑
                 """,
                 """
                 class C
@@ -4295,12 +4295,12 @@ public class Tests
             .WithIndentStyle("tab")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                	↓private static int
+                	private static int
                 		M<T>()
-                			where T : class => 0;↑
-                }
+                			where T : class => 0;
+                }↑
                 """,
                 """
                 class C
@@ -4318,7 +4318,7 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "class C\r\n{\r\n    ↓int M<T>()\r\n        where T : class => 0;↑\r\n}",
+                "↓class C\r\n{\r\n    int M<T>()\r\n        where T : class => 0;\r\n}↑",
                 "class C\r\n{\r\n    int M<T>()\r\n        where T : class\r\n        => 0;\r\n}"
             );
 
@@ -4328,10 +4328,10 @@ public class Tests
             .WithMaxLineLength(33)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M<T>() where T : class => 0;↑
-                }
+                    int M<T>() where T : class => 0;
+                }↑
                 """,
                 """
                 class C
@@ -4348,12 +4348,12 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓string M<T>() where T : System.Collections.Generic.IEnumerable<
+                    string M<T>() where T : System.Collections.Generic.IEnumerable<
                         int> =>
-                        string.Empty;↑
-                }
+                        string.Empty;
+                }↑
                 """,
                 """
                 class C
@@ -4373,11 +4373,11 @@ public class Tests
             .WithIndentStyle("tab")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                	↓int M()
-                  => 0;↑
-                }
+                	int M()
+                  => 0;
+                }↑
                 """,
                 """
                 class C
@@ -4394,12 +4394,12 @@ public class Tests
             .WithIndentStyle("tab")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                	↓int M() =>
+                	int M() =>
                 		0 // explanation
-                 ;↑
-                }
+                 ;
+                }↑
                 """,
                 """
                 class C
@@ -4416,7 +4416,7 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "class C\r\n{\r\n    ↓int M()\n        => // arrow\n        0 // value\n        ;↑\r\n}",
+                "↓class C\r\n{\r\n    int M()\n        => // arrow\n        0 // value\n        ;\r\n}↑",
                 "class C\r\n{\r\n    int M()\r\n        => // arrow\r\n            0 // value\r\n    ;\r\n}"
             );
 
@@ -4425,7 +4425,7 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "class C\r{\r    ↓int M()\n        => // arrow\n        0 // value\n        ;↑\r}",
+                "↓class C\r{\r    int M()\n        => // arrow\n        0 // value\n        ;\r}↑",
                 "class C\r{\r    int M()\r        => // arrow\r            0 // value\r    ;\r}"
             );
 
@@ -4434,7 +4434,7 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\n{\n    ↓int M()\r\n        => // arrow\r\n        0 // value\r\n        ;↑\n}",
+                "↓class C\n{\n    int M()\r\n        => // arrow\r\n        0 // value\r\n        ;\n}↑",
                 """
                 class C
                 {
@@ -4451,7 +4451,7 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\n{\n    ↓int M()\n        => /* explanation\r\n unchanged */ 0;↑\n}",
+                "↓class C\n{\n    int M()\n        => /* explanation\r\n unchanged */ 0;\n}↑",
                 "class C\n{\n    int M()\n        => /* explanation\r\n unchanged */\n            0;\n}"
             );
 
@@ -4460,7 +4460,7 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\n{\n    ↓string M() => @\"first\r\n last\";↑\n}",
+                "↓class C\n{\n    string M() => @\"first\r\n last\";\n}↑",
                 "class C\n{\n    string M() =>\n        @\"first\r\n last\";\n}"
             );
 
@@ -4468,15 +4468,15 @@ public class Tests
     public Task Fix_joins_leading_arrow_and_composes_lambda_block_internals() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                ↓System.Func<int> M()
+                System.Func<int> M()
                     =>
 
                 () => {
              return 1;
-            };↑
-            }
+            };
+            }↑
             """,
             """
             class C
@@ -4493,16 +4493,16 @@ public class Tests
     public Task Fix_joins_leading_arrow_without_changing_raw_literal_contents() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """"
-            class C
+            ↓class C
             {
-                ↓string M()
+                string M()
                     =>
                 """
               first
 
               last
-              """;↑
-            }
+              """;
+            }↑
             """",
             """"
             class C
@@ -4520,7 +4520,7 @@ public class Tests
     [Test]
     public Task Fix_infers_cr_endings_for_introduced_expression_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            "class C\r{\r    ↓string M() => @\"first\r\nlast\";↑\r}",
+            "↓class C\r{\r    string M() => @\"first\r\nlast\";\r}↑",
             "class C\r{\r    string M() =>\r        @\"first\r\nlast\";\r}"
         );
 
@@ -4530,10 +4530,10 @@ public class Tests
             .WithMaxLineLength(16)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                ↓int M() => 0;↑
-                }
+                int M() => 0;
+                }↑
                 """,
                 """
                 class C
@@ -4550,10 +4550,10 @@ public class Tests
             .WithMaxLineLength(17)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                        ↓int M() => 0;↑
-                }
+                        int M() => 0;
+                }↑
                 """,
                 """
                 class C
@@ -4569,10 +4569,10 @@ public class Tests
             .WithMaxLineLength(19)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M()	=> 0;↑
-                }
+                    int M()	=> 0;
+                }↑
                 """,
                 """
                 class C
@@ -4604,10 +4604,10 @@ public class Tests
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                	↓int M() => 0;↑ //	x
-                }
+                	int M() => 0; //	x
+                }↑
                 """,
                 """
                 class C
@@ -4624,10 +4624,10 @@ public class Tests
             .WithMaxLineLength(21)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M() => 0;↑ //😀
-                }
+                    int M() => 0; //😀
+                }↑
                 """,
                 """
                 class C
@@ -4658,9 +4658,9 @@ public class Tests
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M()
+                    int M()
                         =>
 
                 #if FIRST
@@ -4669,8 +4669,8 @@ public class Tests
                 #else
                   2  /* disabled */
                 #endif
-                        ;↑
-                }
+                        ;
+                }↑
                 """,
                 """
                 class C
@@ -4693,9 +4693,9 @@ public class Tests
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓int M()
+                    int M()
                         =>
 
                 #if FIRST
@@ -4704,8 +4704,8 @@ public class Tests
                 #else
                   2  /* active */
                 #endif
-                        ;↑
-                }
+                        ;
+                }↑
                 """,
                 """
                 class C
@@ -4731,7 +4731,7 @@ public class Tests
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
-                "class C\r\n{\r\n\t↓int M()\r\n  =>\r\n#if FIRST\r\n\r\n  1\r#else\r\n\r\n  2\t/* branch */\r\n#endif\r\n ;↑\r\n}",
+                "↓class C\r\n{\r\n\tint M()\r\n  =>\r\n#if FIRST\r\n\r\n  1\r#else\r\n\r\n  2\t/* branch */\r\n#endif\r\n ;\r\n}↑",
                 "class C\r\n{\r\n\tint M()\n\t\t=>\n#if FIRST\r\n\t\t\t1\n#else\r\n\r\n  2\t/* branch */\r\n#endif\r\n\t;\r\n}"
             );
 
@@ -4743,7 +4743,7 @@ public class Tests
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols()
             .VerifyAsync(
-                "class C\r\n{\r\n\t↓int M()\r\n  =>\r\n#if FIRST\r\n\r\n  1\r#else\r\n\r\n  2\t/* branch */\r\n#endif\r\n ;↑\r\n}",
+                "↓class C\r\n{\r\n\tint M()\r\n  =>\r\n#if FIRST\r\n\r\n  1\r#else\r\n\r\n  2\t/* branch */\r\n#endif\r\n ;\r\n}↑",
                 "class C\r\n{\r\n\tint M()\n\t\t=>\n#if FIRST\r\n\r\n  1\r#else\r\n\t\t\t2\t/* branch */\n#endif\r\n\t;\r\n}"
             );
 }

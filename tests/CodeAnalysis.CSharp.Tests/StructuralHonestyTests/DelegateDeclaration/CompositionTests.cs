@@ -14,8 +14,8 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class Container { ↓delegate void D<TFirstName, TSecondName>(TFirstName first,
-                TSecondName second) where TFirstName : class;↑ }
+                ↓class Container { delegate void D<TFirstName, TSecondName>(TFirstName first,
+                TSecondName second) where TFirstName : class; }↑
                 """,
                 """
                 class Container { delegate void D<
@@ -72,8 +72,8 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class Container { ↓delegate void D<T>(T value)
-                where T : class;↑ }
+                ↓class Container { delegate void D<T>(T value)
+                where T : class; }↑
                 """,
                 """
                 class Container { delegate void D<T>(
@@ -91,12 +91,12 @@ public class CompositionTests
                 """
                 namespace N
                 {
-                    class C
+                    ↓class C
                     {
-                        ↓public delegate void
+                        public delegate void
                   D<T, U>() where T : class,
-                new() where U : class;↑
-                    }
+                new() where U : class;
+                    }↑
                 }
                 """,
                 """

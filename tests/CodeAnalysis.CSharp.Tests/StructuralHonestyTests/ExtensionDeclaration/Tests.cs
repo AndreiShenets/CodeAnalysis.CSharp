@@ -12,12 +12,12 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T>(T value)
+                    extension<T>(T value)
                 where T : class
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 static class Extensions

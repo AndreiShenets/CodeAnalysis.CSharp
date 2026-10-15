@@ -125,7 +125,7 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class LongContainer { ↓struct S<T> where T : class { void M() { return; } }↑ }
+                ↓class LongContainer { struct S<T> where T : class { void M() { return; } } }↑
                 """,
                 """
                 class LongContainer { struct S<T> where T : class { void M()

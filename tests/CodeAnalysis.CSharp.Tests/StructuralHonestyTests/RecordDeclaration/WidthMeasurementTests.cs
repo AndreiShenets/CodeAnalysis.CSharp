@@ -31,8 +31,8 @@ public class WidthMeasurementTests
             .WithMaxLineLength(28)
             .VerifyAsync(
                 """
-                class Container { ↓record R<T>(
-                int Value) where T : class;↑ }
+                ↓class Container { record R<T>(
+                int Value) where T : class; }↑
                 """,
                 """
                 class Container { record R<T>(
@@ -129,10 +129,10 @@ public class WidthMeasurementTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                	↓record R<T> where T : class;↑
-                }
+                	record R<T> where T : class;
+                }↑
                 """,
                 """
                 class C

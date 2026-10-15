@@ -42,11 +42,11 @@ public class ConfigurationTests
             .WithMaxLineLength(49)
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T>(T value) where T : class /* 😀 */
-                    { }↑
-                }
+                    extension<T>(T value) where T : class /* 😀 */
+                    { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -65,13 +65,13 @@ public class ConfigurationTests
             .WithIndentSize(2)
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                  ↓extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)
+                  extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)
                 where T : class,
                 new() where U : class
-                  { }↑
-                }
+                  { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -94,15 +94,15 @@ public class ConfigurationTests
             .WithIndentSize(3)
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                	↓extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)
+                	extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)
                       where T
                          : class,
                          new()
                       where U : class
-                	{ }↑
-                }
+                	{ }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -123,7 +123,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "static class Extensions\r\n{\r\n    ↓extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)\r\nwhere T : class\r\nwhere U : class\r\n\r\n  { }↑\r\n}",
+                "↓static class Extensions\r\n{\r\n    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)\r\nwhere T : class\r\nwhere U : class\r\n\r\n  { }\r\n}↑",
                 "static class Extensions\r\n{\r\n    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)\n        where T : class\n        where U : class\r\n\r\n  { }\r\n}"
             );
 
@@ -133,7 +133,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "static class Extensions\n{\n    ↓extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)\nwhere T : class\nwhere U : class\n\n  { }↑\n}",
+                "↓static class Extensions\n{\n    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)\nwhere T : class\nwhere U : class\n\n  { }\n}↑",
                 "static class Extensions\n{\n    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)\r\n        where T : class\r\n        where U : class\n\n  { }\n}"
             );
 
@@ -143,7 +143,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "static class Extensions\n{\n    ↓extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)\nwhere T : class\nwhere U : class\n\n  { }↑\n}",
+                "↓static class Extensions\n{\n    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)\nwhere T : class\nwhere U : class\n\n  { }\n}↑",
                 "static class Extensions\n{\n    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)\r        where T : class\r        where U : class\n\n  { }\n}"
             );
 
@@ -152,7 +152,7 @@ public class ConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "static class Extensions\n{\n    ↓extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value) where T : class\nwhere U : class\n    { }↑\n}",
+                "↓static class Extensions\n{\n    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value) where T : class\nwhere U : class\n    { }\n}↑",
                 "static class Extensions\n{\n    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)\n        where T : class\n        where U : class\n    { }\n}"
             );
 
@@ -161,7 +161,7 @@ public class ConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "static class Extensions\r\n{\r\n    ↓extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value) where T : class\r\nwhere U : class\r\n    { }↑\r\n}",
+                "↓static class Extensions\r\n{\r\n    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value) where T : class\r\nwhere U : class\r\n    { }\r\n}↑",
                 "static class Extensions\r\n{\r\n    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)\r\n        where T : class\r\n        where U : class\r\n    { }\r\n}"
             );
 
@@ -171,7 +171,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("invalid")
             .VerifyAsync(
-                "static class Extensions\r{\r    ↓extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value) where T : class\rwhere U : class\r    { }↑\r}",
+                "↓static class Extensions\r{\r    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value) where T : class\rwhere U : class\r    { }\r}↑",
                 "static class Extensions\r{\r    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)\r        where T : class\r        where U : class\r    { }\r}"
             );
 
@@ -200,11 +200,11 @@ public class ConfigurationTests
             .WithMaxLineLength(41)
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                	↓extension<T>(T value)	where T : class
-                	{ }↑
-                }
+                	extension<T>(T value)	where T : class
+                	{ }
+                }↑
                 """,
                 """
                 static class Extensions

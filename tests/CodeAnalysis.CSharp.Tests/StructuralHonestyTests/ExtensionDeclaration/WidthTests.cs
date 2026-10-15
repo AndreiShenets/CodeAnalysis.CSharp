@@ -13,11 +13,11 @@ public class WidthTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T>(T value) where T : class
-                    { }↑
-                }
+                    extension<T>(T value) where T : class
+                    { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -36,11 +36,11 @@ public class WidthTests
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T, U>((T, U) value) where T : class where U : class
-                    { }↑
-                }
+                    extension<T, U>((T, U) value) where T : class where U : class
+                    { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -60,11 +60,11 @@ public class WidthTests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T>(T value) where T : class, System.IDisposable, new()
-                    { }↑
-                }
+                    extension<T>(T value) where T : class, System.IDisposable, new()
+                    { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -83,11 +83,11 @@ public class WidthTests
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T, U>((T, U) value) where T : class where U : class, System.IDisposable, new()
-                    { }↑
-                }
+                    extension<T, U>((T, U) value) where T : class where U : class, System.IDisposable, new()
+                    { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -110,11 +110,11 @@ public class WidthTests
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T, U>((T, U) value) where T : class, System.IDisposable, new() where U : class, System.IDisposable, new()
-                    { }↑
-                }
+                    extension<T, U>((T, U) value) where T : class, System.IDisposable, new() where U : class, System.IDisposable, new()
+                    { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -140,11 +140,11 @@ public class WidthTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T>(T longReceiverParameterName) where T : class
-                    { }↑
-                }
+                    extension<T>(T longReceiverParameterName) where T : class
+                    { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -165,11 +165,11 @@ public class WidthTests
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<TNameIsLongEnough>(TNameIsLongEnough value) where TNameIsLongEnough : class
-                    { }↑
-                }
+                    extension<TNameIsLongEnough>(TNameIsLongEnough value) where TNameIsLongEnough : class
+                    { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -193,10 +193,10 @@ public class WidthTests
             .WithMaxLineLength(70)
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T>(T value) where T : class { public void M() { return; } }↑
-                }
+                    extension<T>(T value) where T : class { public void M() { return; } }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -226,7 +226,7 @@ public class WidthTests
             .WithMaxLineLength(70)
             .VerifyAsync(
                 """
-                static class Extensions { ↓extension<T>(T value) where T : class { public void M() { return; } }↑ }
+                ↓static class Extensions { extension<T>(T value) where T : class { public void M() { return; } } }↑
                 """,
                 """
                 static class Extensions { extension<T>(T value) where T : class { public void M()
@@ -256,12 +256,12 @@ public class WidthTests
             .WithMaxLineLength(41)
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T>(T value)
+                    extension<T>(T value)
                                                 where T : class
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 static class Extensions

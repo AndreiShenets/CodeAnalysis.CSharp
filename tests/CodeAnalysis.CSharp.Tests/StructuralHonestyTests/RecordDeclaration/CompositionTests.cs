@@ -127,11 +127,11 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class Outer
+                ↓class Outer
                 {
-                    ↓public record class
-                        C<T, U> where T : class where U : class;↑
-                }
+                    public record class
+                        C<T, U> where T : class where U : class;
+                }↑
                 """,
                 """
                 class Outer

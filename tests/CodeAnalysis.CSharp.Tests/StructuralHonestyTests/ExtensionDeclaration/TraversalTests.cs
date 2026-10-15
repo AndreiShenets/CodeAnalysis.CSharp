@@ -13,17 +13,17 @@ public class TraversalTests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T>(T value) where T : class
+                    extension<T>(T value) where T : class
                     {
                         public void M<U>() where U : class,
                 new()
                         {
                             void Local<TFirstParameterName, TSecondParameterName>() { }
                         }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -51,9 +51,9 @@ public class TraversalTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension(string value)
+                    extension(string value)
                     {
                         public void M()
                         {
@@ -61,8 +61,8 @@ public class TraversalTests
                                 where U : class,
                 new() { }
                         }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -87,14 +87,14 @@ public class TraversalTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T>(T value) where T : class
+                    extension<T>(T value) where T : class
                     {
                         public  int
                 P { get { return 1; } }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -114,12 +114,12 @@ public class TraversalTests
     public Task Diagnostic_for_single_parent_only_section_violation() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            static class Extensions
+            ↓static class Extensions
             {
-                ↓extension<T>(T value)
+                extension<T>(T value)
             where T : class
-                { }↑
-            }
+                { }
+            }↑
             """
         );
 }

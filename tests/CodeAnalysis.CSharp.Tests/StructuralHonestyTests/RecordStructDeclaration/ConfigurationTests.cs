@@ -91,11 +91,11 @@ public class ConfigurationTests
             .WithIndentSize(2)
             .VerifyAsync(
                 """
-                class Outer
+                ↓class Outer
                 {
-                  ↓public record struct
-                    R<T, U> where T : class where U : class;↑
-                }
+                  public record struct
+                    R<T, U> where T : class where U : class;
+                }↑
                 """,
                 """
                 class Outer

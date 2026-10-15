@@ -53,6 +53,169 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxToken VisitToken(SyntaxToken token) => token;
 
     /// <summary>
+    /// Establishes class-owned constraint starts before visiting supported descendants.
+    /// Reconciles actual child changes before section, clause, parameter, and type-parameter width steps.
+    /// Other class header and body boundaries retain their authored layout.
+    /// Width uses the current declaration bounds, excluding enclosing and neighboring declarations.
+    /// </summary>
+    /// <example>With default options:
+    /// <code><![CDATA[
+    /// // Before:
+    /// class C<T>
+    /// where T : class { }
+    /// // After:
+    /// class C<T>
+    ///     where T : class { }
+    /// ]]></code></example>
+    public override SyntaxNode? VisitClassDeclaration(ClassDeclarationSyntax node)
+    {
+        node = ReformatClassStructure(node);
+        node = ReformatClassLists(node);
+        node = ReformatClassStructure(node);
+
+        // Width sees completed descendant edits. A method sharing this line may have removed
+        // the pressure already; analysis and fixing must make the same section decision.
+        ClassDeclarationSyntax visited = VisitClassChildren(node);
+        ClassDeclarationSyntax result = ReformatClassStructure(visited);
+        result =
+            VisitConstraintSection(
+                result,
+                result.ConstraintClauses,
+                _indentationWalker.GetIndentCount(result.Identifier) + 1,
+                ReformatClassStructure
+            );
+
+        result = VisitChild(result, result.ParameterList, Visit);
+        result = ReformatClassStructure(result);
+        result = VisitChild(result, result.TypeParameterList, Visit);
+        result = ReformatClassStructure(result);
+
+        return ReferenceEquals(result, visited) ? visited : VisitClassChildren(result);
+    }
+
+    /// <summary>
+    /// Visits supported class descendants with direct-list and clause width deferred to their scheduled steps.
+    /// Normalizes required list shape and reconciles actual entry edits without moving other class boundaries.
+    /// </summary>
+    /// <example>At opener level 0 with default options:
+    /// <code><![CDATA[
+    /// // Before:
+    /// class C<T>(int first,
+    /// int second) { }
+    /// // After (list boundaries only):
+    /// class C<T>(
+    ///     int first,
+    ///     int second
+    /// ) { }
+    /// ]]></code></example>
+    private ClassDeclarationSyntax VisitClassChildren(ClassDeclarationSyntax node)
+    {
+        ClassDeclarationSyntax visited =
+            node.ReplaceNodes(
+                node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
+                (child, _) => VisitDeclarationChild(child)
+            );
+
+        _indentationWalker.UpdateKey(node, visited);
+        return visited;
+    }
+
+    /// <summary>
+    /// Normalizes required direct-list layout before list descendants make independent width decisions.
+    /// Preserves entry interiors and opener placement; the caller reconciles resulting section starts.
+    /// </summary>
+    /// <example>At opener level 0 with default options:
+    /// <code><![CDATA[
+    /// // Before:
+    /// class C<T>(int first,
+    /// int second) { }
+    /// // After:
+    /// class C<T>(
+    ///     int first,
+    ///     int second
+    /// ) { }
+    /// ]]></code></example>
+    private ClassDeclarationSyntax ReformatClassLists(ClassDeclarationSyntax node)
+    {
+        if (node.TypeParameterList is { } typeParameters)
+        {
+            (TypeParameterListSyntax normalized, bool changed) =
+                typeParameters.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(typeParameters),
+                    false,
+                    _newLine,
+                    _cancellationToken
+                );
+
+            node = ApplyResult(node, (node.WithTypeParameterList(normalized), changed));
+        }
+
+        if (node.ParameterList is { } parameters)
+        {
+            (ParameterListSyntax normalized, bool changed) =
+                parameters.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(parameters),
+                    false,
+                    _newLine,
+                    _cancellationToken
+                );
+
+            node = ApplyResult(node, (node.WithParameterList(normalized), changed));
+        }
+
+        return node;
+    }
+
+    /// <summary>
+    /// Applies eligible clause joins, places all class section starts, then normalizes clause interiors.
+    /// Placement precedes baseline queries so siblings never inherit a previous constraint's continuation level.
+    /// </summary>
+    /// <example>With default options:
+    /// <code><![CDATA[
+    /// // Before:
+    /// class C<T, U>
+    ///     where T
+    ///         : class,
+    ///         new() where U : class { }
+    /// // After:
+    /// class C<T, U>
+    ///     where T
+    ///         : class,
+    ///         new()
+    ///     where U : class { }
+    /// ]]></code></example>
+    private ClassDeclarationSyntax ReformatClassStructure(ClassDeclarationSyntax node)
+    {
+        bool joinsChanged = false;
+        ClassDeclarationSyntax joined =
+            node.ReplaceNodes(
+                node.ConstraintClauses,
+                (clause, _) =>
+                {
+                    (TypeParameterConstraintClauseSyntax result, bool changed) = clause.JoinFirstConstraint(_cancellationToken);
+                    joinsChanged |= changed;
+                    return result;
+                }
+            );
+
+        node = ApplyResult(node, (joined, joinsChanged));
+        node =
+            ApplyResult(
+                node,
+                node.ReformatConstraintSection(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node.Identifier) + 1,
+                    _newLine,
+                    _cancellationToken
+                )
+            );
+
+        return NormalizeConstraintClauses(node);
+    }
+
+    /// <summary>
     /// Normalizes ref-type-owned boundaries using the internal parts' current structural indentation, then visits the type.
     /// Does not move the ref type itself or enable formatting of other ref-bearing syntax.
     /// </summary>

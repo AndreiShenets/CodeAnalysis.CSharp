@@ -109,13 +109,13 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class Outer
+                ↓class Outer
                 {
-                    ↓public interface
+                    public interface
                         I<T, U> where T : class,
                 new() where U : struct
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 class Outer

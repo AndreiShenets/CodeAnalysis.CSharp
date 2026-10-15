@@ -13,12 +13,12 @@ public class Tests
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     int value;
-                    ↓public ref /* result
-                    comment has a long final line */ readonly int M() => ref value;↑
-                }
+                    public ref /* result
+                    comment has a long final line */ readonly int M() => ref value;
+                }↑
                 """,
                 """
                 class C
@@ -38,15 +38,15 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                abstract class C
+                ↓abstract class C
                 {
-                    ↓public abstract
+                    public abstract
 
                 ref
                 readonly
 
-                int M();↑
-                }
+                int M();
+                }↑
                 """,
                 """
                 abstract class C

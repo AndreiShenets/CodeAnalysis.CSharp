@@ -30,10 +30,10 @@ public class WidthConfigurationTests
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                	↓struct S<T>	where T : class { }↑
-                }
+                	struct S<T>	where T : class { }
+                }↑
                 """,
                 """
                 class C
@@ -66,10 +66,10 @@ public class WidthConfigurationTests
             .WithMaxLineLength(33)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                   ↓struct S<T> where T : class { }↑
-                }
+                   struct S<T> where T : class { }
+                }↑
                 """,
                 """
                 class C

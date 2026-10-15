@@ -15,21 +15,21 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓ref
+                    ref
                 int M()
                     {
                         throw new System.Exception();
-                    }↑
+                    }
 
-                    ↓public ref
+                    public ref
                 readonly
                 int N()
                     {
                         throw new System.Exception();
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -56,25 +56,25 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                abstract class C
+                ↓abstract class C
                 {
-                  ↓public
+                  public
 
                  abstract ref
                 int
 
                  M()
-                  ;↑
+                  ;
 
-                  ↓public abstract
+                  public abstract
 
                  ref
                 readonly
                 int
 
                  N()
-                  ;↑
-                }
+                  ;
+                }↑
                 """,
                 """
                 abstract class C
@@ -101,17 +101,17 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         ref
                 int Local() => throw new System.Exception();
                         static ref
                 readonly
                 int ReadOnly() => throw new System.Exception();
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -134,14 +134,14 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓delegate ref
-                int D();↑
-                    ↓delegate ref
+                    delegate ref
+                int D();
+                    delegate ref
                 readonly
-                int E();↑
-                }
+                int E();
+                }↑
                 """,
                 """
                 class C
@@ -161,14 +161,14 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    public ↓ref
-                int↑ P => throw new System.Exception();
-                    public ↓ref
+                    public ref
+                int P => throw new System.Exception();
+                    public ref
                 readonly
-                int↑ Q => throw new System.Exception();
-                }
+                int Q => throw new System.Exception();
+                }↑
                 """,
                 """
                 class C
@@ -188,14 +188,14 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    public ↓ref
-                int↑ this[int index] => throw new System.Exception();
-                    public ↓ref
+                    public ref
+                int this[int index] => throw new System.Exception();
+                    public ref
                 readonly
-                int↑ this[string index] => throw new System.Exception();
-                }
+                int this[string index] => throw new System.Exception();
+                }↑
                 """,
                 """
                 class C
@@ -217,18 +217,18 @@ public class HostTests
                 """
                 delegate ref int D();
                 delegate ref readonly int E();
-                class C
+                ↓class C
                 {
                     static int value;
-                    ↓void M()
+                    void M()
                     {
                         D first = ref
                 int () => ref value;
                         E second = ref
                 readonly
                 int () => ref value;
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 delegate ref int D();
@@ -281,9 +281,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         int value = 0;
                         ref
@@ -291,8 +291,8 @@ public class HostTests
                         ref
                 readonly
                 int second = ref value;
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -316,9 +316,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         int value = 0;
                         for (ref
@@ -326,8 +326,8 @@ public class HostTests
                         for (ref
                 readonly
                 int second = ref value; false;) { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -351,17 +351,17 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M(Values values)
+                    void M(Values values)
                     {
                         foreach (ref
                 int first in values) { }
                         foreach (ref
                 readonly
                 int second in values) { }
-                    }↑
-                }
+                    }
+                }↑
                 struct Values
                 {
                     public Enumerator GetEnumerator() => default;
@@ -402,9 +402,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         int value = 0;
                         scoped ref
@@ -413,8 +413,8 @@ public class HostTests
                             ref
                 readonly
                 int second = ref value;
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -489,11 +489,11 @@ public class HostTests
                 """
                 namespace N
                 {
-                    class Outer
+                    ↓class Outer
                     {
                         class Inner
                         {
-                            ↓public
+                            public
                                 static
                                 ref
                 readonly
@@ -506,9 +506,9 @@ public class HostTests
                 readonly
                 int ReadOnly() => throw new System.Exception();
                                 throw new System.Exception();
-                            }↑
+                            }
                         }
-                    }
+                    }↑
                 }
                 """,
                 """
@@ -597,9 +597,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                  /* before */ ↓public
+                  /* before */ public
 
                  delegate
                    ref
@@ -610,8 +610,8 @@ public class HostTests
 
                  D()
                   /* exterior
-                 unchanged */ ;↑
-                }
+                 unchanged */ ;
+                }↑
                 """,
                 """
                 class C

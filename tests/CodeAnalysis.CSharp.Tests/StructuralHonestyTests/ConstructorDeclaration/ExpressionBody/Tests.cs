@@ -12,12 +12,12 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓C()
+                    C()
                         =>
-                            System.GC.KeepAlive(this);↑
-                }
+                            System.GC.KeepAlive(this);
+                }↑
                 """,
                 """
                 class C
@@ -34,14 +34,14 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓static C()
+                    static C()
                         =>
 
 
-                            System.GC.KeepAlive(0);↑
-                }
+                            System.GC.KeepAlive(0);
+                }↑
                 """,
                 """
                 class C
@@ -58,12 +58,12 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public C()
+                    public C()
                         : base() =>
-                            System.GC.KeepAlive(this);↑
-                }
+                            System.GC.KeepAlive(this);
+                }↑
                 """,
                 """
                 class C
@@ -82,10 +82,10 @@ public class Tests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public C(int value) : base() => System.GC.KeepAlive(value);↑
-                }
+                    public C(int value) : base() => System.GC.KeepAlive(value);
+                }↑
                 """,
                 """
                 class C
@@ -105,14 +105,14 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓C()
+                    C()
                         =>
                             System.GC.KeepAlive(
                   this
-                 );↑
-                }
+                 );
+                }↑
                 """,
                 """
                 class C
@@ -132,9 +132,9 @@ public class Tests
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓C()
+                    C()
                         : base() =>
 
                 #if FIRST
@@ -143,8 +143,8 @@ public class Tests
                 #else
                   System.GC.KeepAlive( 0 )
                 #endif
-                    ;↑
-                }
+                    ;
+                }↑
                 """,
                 """
                 class C
@@ -168,9 +168,9 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓C()
+                    C()
                         : base() =>
 
                 #if FIRST
@@ -179,8 +179,8 @@ public class Tests
                 #else
                   System.GC.KeepAlive( 0 )
                 #endif
-                    ;↑
-                }
+                    ;
+                }↑
                 """,
                 """
                 class C
@@ -221,11 +221,11 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public C() :
-                base() => System.GC.KeepAlive(this);↑
-                }
+                    public C() :
+                base() => System.GC.KeepAlive(this);
+                }↑
                 """,
                 """
                 class C
@@ -243,13 +243,13 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓static
+                    static
                 C() => System.GC.KeepAlive(0)
 
-                        /* end */ ;↑
-                }
+                        /* end */ ;
+                }↑
                 """,
                 """
                 class C
@@ -269,12 +269,12 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                partial class C
+                ↓partial class C
                 {
                     public partial C();
-                    ↓[System.Obsolete] public partial
-                C() => System.GC.KeepAlive(this);↑
-                }
+                    [System.Obsolete] public partial
+                C() => System.GC.KeepAlive(this);
+                }↑
                 """,
                 """
                 partial class C
@@ -294,14 +294,14 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓C() /* header
-                 exact */ => System.GC.KeepAlive(this);↑
-                    ↓C(int x)
+                    C() /* header
+                 exact */ => System.GC.KeepAlive(this);
+                    C(int x)
                         => /* arrow
-                 exact */ /* adjacent */ System.GC.KeepAlive(x);↑
-                }
+                 exact */ /* adjacent */ System.GC.KeepAlive(x);
+                }↑
                 """,
                 """
                 class C
@@ -324,14 +324,14 @@ public class Tests
             .WithIndentSize(2)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                  ↓C()
+                  C()
                 /* arrow */ =>
 
                 /* expression
-                 detail */ System.GC.KeepAlive(this);↑
-                }
+                 detail */ System.GC.KeepAlive(this);
+                }↑
                 """,
                 """
                 class C
@@ -353,11 +353,11 @@ public class Tests
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓C(int value) =>
-                        System.GC.KeepAlive(value);↑
-                }
+                    C(int value) =>
+                        System.GC.KeepAlive(value);
+                }↑
                 """,
                 """
                 class C
@@ -377,10 +377,10 @@ public class Tests
             .WithMaxLineLength(36)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public C(int value) => System.GC.KeepAlive(value);↑
-                }
+                    public C(int value) => System.GC.KeepAlive(value);
+                }↑
                 """,
                 """
                 class C
@@ -397,14 +397,14 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public C()
+                    public C()
                         : base() => // body
 
                  System.GC.KeepAlive(this)
-                         ;↑
-                }
+                         ;
+                }↑
                 """,
                 """
                 class C

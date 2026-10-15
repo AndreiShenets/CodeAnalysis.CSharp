@@ -29,7 +29,7 @@ public class WidthTests
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
-                class LongContainer { ↓struct S<T>(int value) { public int Value = value; }↑ }
+                ↓class LongContainer { struct S<T>(int value) { public int Value = value; } }↑
                 """,
                 """
                 class LongContainer { struct S<T>(
