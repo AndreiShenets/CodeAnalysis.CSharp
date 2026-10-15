@@ -42,17 +42,17 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     /// <summary>Exterior documentation.</summary>
-                    ↓[System.Obsolete(/* exact
+                    [System.Obsolete(/* exact
                  interior */ "old")]
 
                     [System.CLSCompliant(false)] public
-                C(int value) { }↑
+                C(int value) { }
 
                     int field;
-                }
+                }↑
                 """,
                 """
                 class C
@@ -77,12 +77,12 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓[System.Obsolete] C() => System.GC.KeepAlive(
+                    [System.Obsolete] C() => System.GC.KeepAlive(
                  1
-                  );↑
-                }
+                  );
+                }↑
                 """,
                 """
                 class C
@@ -103,10 +103,10 @@ public class Tests
             .WithMaxLineLength(44)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓[System.Obsolete] public extern C(int first, int second);↑
-                }
+                    [System.Obsolete] public extern C(int first, int second);
+                }↑
                 """,
                 """
                 class C
@@ -126,15 +126,15 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓[System.Obsolete] /* attached */
+                    [System.Obsolete] /* attached */
                 #pragma warning disable CS0618
                 // header
                     public
-                C() { }↑
+                C() { }
                 #pragma warning restore CS0618
-                }
+                }↑
                 """,
                 """
                 class C
@@ -157,12 +157,12 @@ public class Tests
             .WithMaxLineLength(42)
             .VerifyAsync(
                 """
-                class C : System.Exception
+                ↓class C : System.Exception
                 {
-                    ↓[System.Obsolete] C(string text) : base(
+                    [System.Obsolete] C(string text) : base(
                 // message
-                text) { }↑
-                }
+                text) { }
+                }↑
                 """,
                 """
                 class C : System.Exception
@@ -188,10 +188,10 @@ public class Tests
                 {
                     protected B(System.Action action) { }
                 }
-                class C : B
+                ↓class C : B
                 {
-                    ↓[System.Obsolete] C() : base(() => { return; }) { }↑
-                }
+                    [System.Obsolete] C() : base(() => { return; }) { }
+                }↑
                 """,
                 """
                 class B
@@ -218,11 +218,11 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓[System.Obsolete]
-                            C() { }↑
-                }
+                    [System.Obsolete]
+                            C() { }
+                }↑
                 """,
                 """
                 class C
@@ -240,10 +240,10 @@ public class Tests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓[System.Obsolete] public C(int x) { System.GC.KeepAlive(x); }↑
-                }
+                    [System.Obsolete] public C(int x) { System.GC.KeepAlive(x); }
+                }↑
                 """,
                 """
                 class C
@@ -265,11 +265,11 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓[System.Obsolete] C()
-                    { }↑
-                }
+                    [System.Obsolete] C()
+                    { }
+                }↑
                 """,
                 """
                 class C

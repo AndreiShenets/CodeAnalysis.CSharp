@@ -7,20 +7,30 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypePar
 public class ConfigurationTests
 {
     [Test]
+    public Task No_diagnostic_for_declaration_list_with_unseparated_exterior_declarations() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(35)
+            .VerifyAsync(
+                """
+                class LongContainingDeclaration { class C<T> { } class LongFollowingDeclaration { } }
+                """
+            );
+
+    [Test]
     public Task Fix_two_space_indentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithIndentSize(2)
             .VerifyAsync(
                 """
-                class Outer
+                ↓class Outer
                 {
-                  class C↓<
+                  class C<
                         T,
                         U
-                    >↑
+                    >
                   { }
-                }
+                }↑
                 """,
                 """
                 class Outer
@@ -42,14 +52,14 @@ public class ConfigurationTests
             .WithIndentSize(3)
             .VerifyAsync(
                 """
-                class Outer
+                ↓class Outer
                 {
-                	class C↓<
+                	class C<
                       T,
                       U
-                   >↑
+                   >
                 	{ }
-                }
+                }↑
                 """,
                 """
                 class Outer
@@ -69,11 +79,11 @@ public class ConfigurationTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓<
+                ↓class C<
                 	T,
                 	U
-                >↑
-                { }
+                >
+                { }↑
                 """,
                 """
                 class C<
@@ -92,13 +102,13 @@ public class ConfigurationTests
             .WithIndentSize(3)
             .VerifyAsync(
                 """
-                class C↓<
+                ↓class C<
                    /* first
                   irregular
                 	 text */
                 	T
-                >↑
-                { }
+                >
+                { }↑
                 """,
                 """
                 class C<
@@ -119,12 +129,12 @@ public class ConfigurationTests
             .WithIndentSize(3)
             .VerifyAsync(
                 """
-                class C↓<
+                ↓class C<
                  /* first
                 	 text
                   end */ T
-                >↑
-                { }
+                >
+                { }↑
                 """,
                 """
                 class C<
@@ -143,7 +153,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C↓<T,\r\n U\r>↑\r\n{ }",
+                "↓class C<T,\r\n U\r>\r\n{ }↑",
                 "class C<\n    T,\n    U\n>\r\n{ }"
             );
 
@@ -153,7 +163,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "class C↓<\n    T,\n    U\n>↑\n{ }",
+                "↓class C<\n    T,\n    U\n>\n{ }↑",
                 "class C<\r\n    T,\r\n    U\r\n>\n{ }"
             );
 
@@ -163,7 +173,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "class C↓<T,\r\n U\n>↑\n{ }",
+                "↓class C<T,\r\n U\n>\n{ }↑",
                 "class C<\r    T,\r    U\r>\n{ }"
             );
 
@@ -172,7 +182,7 @@ public class ConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "class C↓<T,\r\nU>↑\r\n{ }",
+                "↓class C<T,\r\nU>\r\n{ }↑",
                 "class C<\r\n    T,\r\n    U\r\n>\r\n{ }"
             );
 
@@ -181,7 +191,7 @@ public class ConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "class C↓<T,\rU>↑\r{ }",
+                "↓class C<T,\rU>\r{ }↑",
                 "class C<\r    T,\r    U\r>\r{ }"
             );
 
@@ -191,7 +201,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("invalid")
             .VerifyAsync(
-                "// first\r\nclass C↓<T,\nU>↑\n{ }",
+                "// first\r\n↓class C<T,\nU>\n{ }↑",
                 "// first\r\nclass C<\r\n    T,\n    U\r\n>\n{ }"
             );
 
@@ -201,7 +211,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "interface I↓<in\r\n /* delegated\r bytes */ T,\r\nout U>↑\r\n{ }",
+                "↓interface I<in\r\n /* delegated\r bytes */ T,\r\nout U>\r\n{ }↑",
                 "interface I<\n    in\r\n /* delegated\r bytes */ T,\n    out U\n>\r\n{ }"
             );
 
@@ -234,8 +244,8 @@ public class ConfigurationTests
             .WithMaxLineLength(12)
             .VerifyAsync(
                 """
-                class C↓<T, U>↑
-                { }
+                ↓class C<T, U>
+                { }↑
                 """,
                 """
                 class C<
@@ -253,8 +263,8 @@ public class ConfigurationTests
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                public partial class C↓<T, U>↑
-                { }
+                ↓public partial class C<T, U>
+                { }↑
                 """,
                 """
                 public partial class C<
@@ -272,8 +282,8 @@ public class ConfigurationTests
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                class C↓<T, U>↑ /* suffix */
-                { }
+                ↓class C<T, U> /* suffix */
+                { }↑
                 """,
                 """
                 class C<
@@ -307,11 +317,11 @@ public class ConfigurationTests
             .WithMaxLineLength(16)
             .VerifyAsync(
                 """
-                class Outer
+                ↓class Outer
                 {
-                	class C↓<T, U>↑
+                	class C<T, U>
                 	{ }
-                }
+                }↑
                 """,
                 """
                 class Outer
@@ -350,11 +360,11 @@ public class ConfigurationTests
             .WithMaxLineLength(15)
             .VerifyAsync(
                 """
-                class Outer
+                ↓class Outer
                 {
-                	class C↓<T, U>↑
+                	class C<T, U>
                 	{ }
-                }
+                }↑
                 """,
                 """
                 class Outer
@@ -376,8 +386,8 @@ public class ConfigurationTests
             .WithMaxLineLength(14)
             .VerifyAsync(
                 """
-                class C↓<T,	U>↑
-                { }
+                ↓class C<T,	U>
+                { }↑
                 """,
                 """
                 class C<
@@ -411,11 +421,11 @@ public class ConfigurationTests
             .WithMaxLineLength(16)
             .VerifyAsync(
                 """
-                class Outer
+                ↓class Outer
                 {
-                	 class C↓<T, U>↑
+                	 class C<T, U>
                    { }
-                }
+                }↑
                 """,
                 """
                 class Outer
@@ -447,8 +457,8 @@ public class ConfigurationTests
             .WithMaxLineLength(21)
             .VerifyAsync(
                 """
-                class C↓<T, U>↑ /* 😀 */
-                { }
+                ↓class C<T, U> /* 😀 */
+                { }↑
                 """,
                 """
                 class C<
@@ -466,11 +476,11 @@ public class ConfigurationTests
             .WithMaxLineLength(12)
             .VerifyAsync(
                 """
-                class C↓<
+                ↓class C<
                             T,
                             U
-                    >↑
-                { }
+                    >
+                { }↑
                 """,
                 """
                 class C<
@@ -536,8 +546,8 @@ public class ConfigurationTests
             .WithMaxLineLength(16)
             .VerifyAsync(
                 """
-                class C↓<T,     U>↑
-                { }
+                ↓class C<T,     U>
+                { }↑
                 """,
                 """
                 class C<
@@ -566,7 +576,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithMaxLineLength(16)
             .VerifyAsync(
-                "class C↓<T, U>↑ { }",
+                "↓class C<T, U> { }↑",
                 "class C<\n    T,\n    U\n> { }"
             );
 }

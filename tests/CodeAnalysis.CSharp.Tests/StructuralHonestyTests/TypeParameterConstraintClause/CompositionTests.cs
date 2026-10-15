@@ -13,11 +13,11 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓[System.Obsolete] void M<T>(int value) where T : class,
-                new() { }↑
-                }
+                    [System.Obsolete] void M<T>(int value) where T : class,
+                new() { }
+                }↑
                 """,
                 """
                 class C
@@ -38,14 +38,14 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓T M<T>() where T : class,
+                    T M<T>() where T : class,
                 new() /* header
                  unchanged */ =>
 
-                new T();↑
-                }
+                new T();
+                }↑
                 """,
                 """
                 class C
@@ -66,12 +66,12 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓T M<T>() where T : class,
+                    T M<T>() where T : class,
                 new() => /* guard
-                 exact */ /* next */ new T();↑
-                }
+                 exact */ /* next */ new T();
+                }↑
                 """,
                 """
                 class C
@@ -93,15 +93,15 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M<T, U>()
+                    void M<T, U>()
                         where T
                             : class,
                             new() where U : class,
                 new()
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 class C
@@ -143,13 +143,13 @@ public class CompositionTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                abstract class C
+                ↓abstract class C
                 {
-                    ↓public abstract void LongMethodName<T>() where T : class,
+                    public abstract void LongMethodName<T>() where T : class,
                 new()
 
-                        ;↑
-                }
+                        ;
+                }↑
                 """,
                 """
                 abstract class C
@@ -171,10 +171,10 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M<T, U>(T first, U second) where T : class, System.IDisposable, new() where U : class, System.IDisposable, new() { }↑
-                }
+                    void M<T, U>(T first, U second) where T : class, System.IDisposable, new() where U : class, System.IDisposable, new() { }
+                }↑
                 """,
                 """
                 class C
@@ -200,10 +200,10 @@ public class CompositionTests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M<T>() where T : class, System.IDisposable, new() { }↑
-                }
+                    void M<T>() where T : class, System.IDisposable, new() { }
+                }↑
                 """,
                 """
                 class C
@@ -222,10 +222,10 @@ public class CompositionTests
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M<T>() where T : class { }↑ // This body suffix remains unavoidably overlong.
-                }
+                    void M<T>() where T : class { } // This body suffix remains unavoidably overlong.
+                }↑
                 """,
                 """
                 class C
@@ -243,10 +243,10 @@ public class CompositionTests
             .WithMaxLineLength(36)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public static void LongMethodName<T>() where T : System.IDisposable { }↑
-                }
+                    public static void LongMethodName<T>() where T : System.IDisposable { }
+                }↑
                 """,
                 """
                 class C
@@ -267,11 +267,11 @@ public class CompositionTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓public static T LongMethodName<T>() where T : class,
-                new() => new T();↑
-                }
+                    public static T LongMethodName<T>() where T : class,
+                new() => new T();
+                }↑
                 """,
                 """
                 class C
@@ -293,10 +293,10 @@ public class CompositionTests
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M<T, U>(T first, U second) where T : class where U : class, System.IDisposable, new() { }↑
-                }
+                    void M<T, U>(T first, U second) where T : class where U : class, System.IDisposable, new() { }
+                }↑
                 """,
                 """
                 class C
@@ -318,12 +318,12 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓T M<T, U>() where T : class,
+                    T M<T, U>() where T : class,
                         new() where U : class,
-                new() => new T();↑
-                }
+                new() => new T();
+                }↑
                 """,
                 """
                 class C

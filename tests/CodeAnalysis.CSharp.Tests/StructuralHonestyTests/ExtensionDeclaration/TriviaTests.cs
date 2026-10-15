@@ -12,16 +12,16 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)
+                    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)
 
                         where T : class
 
                         where U : class
 
-                  { }↑
-                }
+                  { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -41,9 +41,9 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)
+                    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)
 
                   	
 
@@ -54,8 +54,8 @@ public class TriviaTests
                 where U : class
 
 
-                  { }↑
-                }
+                  { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -76,16 +76,16 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)  // receiver
+                    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)  // receiver
 
                 where T : class   // first clause
 
                 where U : class  // final exterior
 
-                  { }↑
-                }
+                  { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -105,9 +105,9 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)
+                    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)
 
                 /* first
                   detail
@@ -120,8 +120,8 @@ public class TriviaTests
                  detail */ /* adjacent */
 
                 where U : class
-                    { }↑
-                }
+                    { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -147,9 +147,9 @@ public class TriviaTests
             .WithPreprocessorSymbols("REFERENCE")
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T, U>((T, U) value)
+                    extension<T, U>((T, U) value)
 
                  #if REFERENCE
 
@@ -162,8 +162,8 @@ public class TriviaTests
 
                 where U : class
 
-                  { }↑
-                }
+                  { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -189,9 +189,9 @@ public class TriviaTests
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T, U>((T, U) value)
+                    extension<T, U>((T, U) value)
 
                  #if REFERENCE
 
@@ -204,8 +204,8 @@ public class TriviaTests
 
                 where U : class
 
-                  { }↑
-                }
+                  { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -231,7 +231,7 @@ public class TriviaTests
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "static class Extensions\n{\n    ↓extension<T, U>((T, U) value)\n\n \t#region Constraints  \rwhere T : class\n\n \t#endregion  \nwhere U : class\n  { }↑\n}",
+                "↓static class Extensions\n{\n    extension<T, U>((T, U) value)\n\n \t#region Constraints  \rwhere T : class\n\n \t#endregion  \nwhere U : class\n  { }\n}↑",
                 "static class Extensions\n{\n    extension<T, U>((T, U) value)\r\n \t#region Constraints  \r        where T : class\r\n \t#endregion  \n        where U : class\n  { }\n}"
             );
 
@@ -241,13 +241,13 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T, U>((T, U) value) /* receiver
+                    extension<T, U>((T, U) value) /* receiver
                   exact */ /* next */ where T : class /* clause
                  unchanged */ /* last */ where U : class /* exterior
-                   untouched */ { }↑
-                }
+                   untouched */ { }
+                }↑
                 """,
                 """
                 static class Extensions

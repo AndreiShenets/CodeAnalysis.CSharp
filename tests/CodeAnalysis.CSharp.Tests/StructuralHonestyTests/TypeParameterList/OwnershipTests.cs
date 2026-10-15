@@ -12,9 +12,9 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓<[A(
-                  1)] T>↑
-                { }
+                ↓class C<[A(
+                  1)] T>
+                { }↑
 
                 class AAttribute : System.Attribute
                 {
@@ -43,11 +43,11 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I↓<in /* delegated
+                ↓interface I<in /* delegated
                  exact
 
-                   interior */ T>↑
-                { }
+                   interior */ T>
+                { }↑
                 """,
                 """
                 interface I<
@@ -66,13 +66,13 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓<[A]
+                ↓class C<[A]
 
                    [A]
                  /* entry interior */
                 T,
-                U>↑
-                { }
+                U>
+                { }↑
 
                 [System.AttributeUsage(System.AttributeTargets.GenericParameter, AllowMultiple = true)]
                 class AAttribute : System.Attribute { }
@@ -131,18 +131,18 @@ public class OwnershipTests
         );
 
     [Test]
-    public Task Fix_preserves_parent_exterior_trivia_documentation_attributes_and_siblings() =>
+    public Task Fix_class_normalizes_section_gap_preserving_documentation_attributes_and_siblings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
                 /// <summary>Preserved documentation.</summary>
-                [System.Obsolete]
-                class C /* name */  ↓<T,
-                U>↑  /* exterior */
+                ↓[System.Obsolete]
+                class C /* name */  <T,
+                U>  /* exterior */
 
                     where T : class
-                { }
+                { }↑
 
 
                 class Sibling { }
@@ -154,7 +154,6 @@ public class OwnershipTests
                     T,
                     U
                 >  /* exterior */
-
                     where T : class
                 { }
 
@@ -169,12 +168,12 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
 
                     /* parent-owned */
-                    ↓<T,
-                U>↑
-                { }
+                    <T,
+                U>
+                { }↑
                 """,
                 """
                 class C
@@ -194,12 +193,12 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class Outer
+                ↓class Outer
                 {
-                 class Nested↓<T,
-                U>↑
+                 class Nested<T,
+                U>
                     { }
-                }
+                }↑
                 """,
                 """
                 class Outer

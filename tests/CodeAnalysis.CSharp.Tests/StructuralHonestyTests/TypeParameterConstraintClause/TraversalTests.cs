@@ -13,13 +13,13 @@ public class TraversalTests
             .WithMaxLineLength(44)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void Outer<T>() where T : class
+                    void Outer<T>() where T : class
                     {
                         void Local<TFirstParameterName, TSecondParameterName>() { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -41,11 +41,11 @@ public class TraversalTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M<[A(nameof(
-                System.String))] T>() where T : class { }↑
-                }
+                    void M<[A(nameof(
+                System.String))] T>() where T : class { }
+                }↑
 
                 class AAttribute : System.Attribute
                 {
@@ -77,11 +77,11 @@ public class TraversalTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M<T>([A(nameof(
-                System.String))] int value) where T : class { }↑
-                }
+                    void M<T>([A(nameof(
+                System.String))] int value) where T : class { }
+                }↑
 
                 class AAttribute : System.Attribute
                 {

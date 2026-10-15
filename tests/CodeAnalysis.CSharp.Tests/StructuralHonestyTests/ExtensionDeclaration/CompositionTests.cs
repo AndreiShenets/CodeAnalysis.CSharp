@@ -12,11 +12,11 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T>(
-                T value) where T : class  { }↑
-                }
+                    extension<T>(
+                T value) where T : class  { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -35,10 +35,10 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T, U, V>((T, U, V) value) where T : class where U : class where V : class { }↑
-                }
+                    extension<T, U, V>((T, U, V) value) where T : class where U : class where V : class { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -57,11 +57,11 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T, U>((T, U) value) where T : class
-                        where U : class { }↑
-                }
+                    extension<T, U>((T, U) value) where T : class
+                        where U : class { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -79,14 +79,14 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T, U>((T, U) value)
+                    extension<T, U>((T, U) value)
                         where T
                             : class,
                             new() where U : class,
-                new() { }↑
-                }
+                new() { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -108,14 +108,14 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension
+                    extension
                         <T,
                 U>(
                 (T, U) value) where T : class,
-                new()  { }↑
-                }
+                new()  { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -142,12 +142,12 @@ public class CompositionTests
                 """
                 namespace N
                 {
-                    static class Extensions
+                    ↓static class Extensions
                     {
-                        ↓extension<T>
+                        extension<T>
                             (
-                T value) where T : class { }↑
-                    }
+                T value) where T : class { }
+                    }↑
                 }
                 """,
                 """
@@ -172,11 +172,11 @@ public class CompositionTests
             .VerifyAsync(
                 """
                 namespace N;
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T,
-                U>((T, U) value) where T : class where U : struct { }↑
-                }
+                    extension<T,
+                U>((T, U) value) where T : class where U : struct { }
+                }↑
                 """,
                 """
                 namespace N;
@@ -198,15 +198,15 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T, U>((T, U) value) where T
+                    extension<T, U>((T, U) value) where T
                 :
 
                 class, new() where U
                 : // guard
-                class, new() { }↑
-                }
+                class, new() { }
+                }↑
                 """,
                 """
                 static class Extensions

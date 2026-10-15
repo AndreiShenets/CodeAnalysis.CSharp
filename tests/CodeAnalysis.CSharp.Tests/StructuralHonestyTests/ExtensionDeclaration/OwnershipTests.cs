@@ -12,17 +12,17 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
-                    ↓extension<T, U>((T, U) value) where T : System.Collections.Generic.IEnumerable<
+                    extension<T, U>((T, U) value) where T : System.Collections.Generic.IEnumerable<
 
                   int /* interior
                  unchanged */
                   > where U : class, new
                   (
 
-                   ) /* final exterior */  { }↑
-                }
+                   ) /* final exterior */  { }
+                }↑
                 """,
                 """
                 static class Extensions
@@ -50,20 +50,20 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                static class Extensions
+                ↓static class Extensions
                 {
 
                     /// <summary>Exact documentation.</summary>
-                    ↓extension
+                    extension
 
                         <T>
 
                         (T value) where T : class
 
-                  { }↑
+                  { }
 
                     extension(string value) { }
-                }
+                }↑
                 """,
                 """
                 static class Extensions

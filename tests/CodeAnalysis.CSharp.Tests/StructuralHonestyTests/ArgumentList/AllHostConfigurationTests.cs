@@ -71,10 +71,10 @@ public class AllHostConfigurationTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    object extraordinarilyLongFieldName = new System.Tuple<int>↓(1)↑; // retained overlong suffix
-                }
+                    object extraordinarilyLongFieldName = new System.Tuple<int>(1); // retained overlong suffix
+                }↑
                 """,
                 """
                 class C

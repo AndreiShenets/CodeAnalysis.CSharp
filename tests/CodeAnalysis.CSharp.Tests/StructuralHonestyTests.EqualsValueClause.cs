@@ -75,14 +75,14 @@ public partial class StructuralHonestyTests1
     public Task Reports_diagnostic_and_fixes_static_field_multiline_equals_value_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                private static readonly string Value ↓= GetValue(
+                private static readonly string Value = GetValue(
                     1,
-                    2)↑;
+                    2);
 
                 private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
+            }↑
             """,
             """
             class C
@@ -102,14 +102,14 @@ public partial class StructuralHonestyTests1
     public Task Reports_diagnostic_and_fixes_static_property_multiline_equals_value_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                private static string Value { get; set; } ↓= GetValue(
+                private static string Value { get; set; } = GetValue(
                     1,
-                    2)↑;
+                    2);
 
                 private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
+            }↑
             """,
             """
             class C
@@ -129,17 +129,17 @@ public partial class StructuralHonestyTests1
     public Task Reports_diagnostic_and_fixes_local_multiline_equals_value_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
                 void M()
                 {
-                    var value ↓= GetValue(
+                    var value = GetValue(
                         1,
-                        2)↑;
+                        2);
                 }
 
                 private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
+            }↑
             """,
             """
             class C
@@ -162,14 +162,14 @@ public partial class StructuralHonestyTests1
     public Task Reports_diagnostic_and_fixes_field_multiline_equals_value_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                public string Text ↓= GetValue(
+                public string Text = GetValue(
                     1,
-                    2)↑;
+                    2);
 
                 private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
+            }↑
             """,
             """
             class C
@@ -189,14 +189,14 @@ public partial class StructuralHonestyTests1
     public Task Reports_diagnostic_and_fixes_property_multiline_equals_value_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                public string Text { get; set; } ↓= GetValue(
+                public string Text { get; set; } = GetValue(
                     1,
-                    2)↑;
+                    2);
 
                 private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
+            }↑
             """,
             """
             class C
@@ -232,16 +232,16 @@ public partial class StructuralHonestyTests1
             .WithMaxLineLength(80)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    private static readonly string Value ↓= GetValue(argumentOne, argumentTwo, argumentThree)↑;
+                    private static readonly string Value = GetValue(argumentOne, argumentTwo, argumentThree);
 
                     private static string GetValue(string a, string b, string c) => a + b + c;
 
                     private const string argumentOne = "a";
                     private const string argumentTwo = "b";
                     private const string argumentThree = "c";
-                }
+                }↑
                 """,
                 """
                 class C
@@ -270,16 +270,16 @@ public partial class StructuralHonestyTests1
             .WithIndentStyle("tab")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    private static readonly string Value ↓= GetValue(argumentOne, argumentTwo, argumentThree)↑;
+                    private static readonly string Value = GetValue(argumentOne, argumentTwo, argumentThree);
 
                     private static string GetValue(string a, string b, string c) => a + b + c;
 
                     private const string argumentOne = "a";
                     private const string argumentTwo = "b";
                     private const string argumentThree = "c";
-                }
+                }↑
                 """,
                 """
                 class C
@@ -308,16 +308,16 @@ public partial class StructuralHonestyTests1
             .WithIndentSize(2)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    private static readonly string Value ↓= GetValue(argumentOne, argumentTwo, argumentThree)↑;
+                    private static readonly string Value = GetValue(argumentOne, argumentTwo, argumentThree);
 
                     private static string GetValue(string a, string b, string c) => a + b + c;
 
                     private const string argumentOne = "a";
                     private const string argumentTwo = "b";
                     private const string argumentThree = "c";
-                }
+                }↑
                 """,
             """
             class C
@@ -342,15 +342,15 @@ public partial class StructuralHonestyTests1
     public Task Reports_diagnostic_and_fixes_misindented_wrapped_equals_value_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                private static readonly string Value ↓=
+                private static readonly string Value =
                   GetValue(
                     1,
-                    2)↑;
+                    2);
 
                 private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
+            }↑
             """,
             """
             class C
@@ -370,16 +370,16 @@ public partial class StructuralHonestyTests1
     public Task Preserves_comment_trivia_around_equals_value_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                private static readonly string Value ↓=
+                private static readonly string Value =
                 /* keep */
                     GetValue(
                     1,
-                    2)↑;
+                    2);
 
                 private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
+            }↑
             """,
             """
             class C
@@ -400,18 +400,18 @@ public partial class StructuralHonestyTests1
     public Task Preserves_complex_comment_trivia_around_equals_value_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                private static readonly string Value ↓=
+                private static readonly string Value =
                     /*comment1
                     comment2
                 comment3*/ /*comment4
                 comment5*/ GetValue(
                     1,
-                    2)↑;
+                    2);
 
                 private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
+            }↑
             """,
             """
             class C
@@ -435,17 +435,17 @@ public partial class StructuralHonestyTests1
     public Task Fixes_nested_equals_value_clause_inside_nested_type() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     private sealed class Holder
                     {
-                        public string Text ↓= GetValue(
+                        public string Text = GetValue(
                             1,
-                            2)↑;
+                            2);
 
                         private static string GetValue(int a, int b) => $"{a}:{b}";
                     }
-                }
+                }↑
                 """,
                 """
                 class C
@@ -499,15 +499,15 @@ public partial class StructuralHonestyTests1
     public Task Reports_diagnostic_and_fixes_leading_equals_value_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
                 private static readonly string Value
-                  ↓= GetValue(
+                  = GetValue(
                     1,
-                    2)↑;
+                    2);
 
                 private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
+            }↑
             """,
             """
             class C
@@ -527,16 +527,16 @@ public partial class StructuralHonestyTests1
     public Task Reports_diagnostic_and_fixes_property_leading_equals_value_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
                 public string Text { get; set; }
-                  ↓=
+                  =
                     GetValue(
                     1,
-                    2)↑;
+                    2);
 
                 private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
+            }↑
             """,
             """
             class C
@@ -556,19 +556,19 @@ public partial class StructuralHonestyTests1
     public Task Reports_diagnostic_and_fixes_local_leading_equals_value_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
                 void M()
                 {
                     var value
-                      ↓=
+                      =
                         GetValue(
                         1,
-                        2)↑;
+                        2);
                 }
 
                 private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
+            }↑
             """,
             """
             class C
@@ -619,19 +619,19 @@ public partial class StructuralHonestyTests1
             .WithPreprocessorSymbols("DEBUG")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    private static readonly string Value ↓=
+                    private static readonly string Value =
                 #if DEBUG
                       GetValue(1,
-                               2)↑
+                               2)
                 #else
                         string.Empty
                 #endif
                         ;
 
                     private static string GetValue(int a, int b) => $"{a}:{b}";
-                }
+                }↑
                 """,
                 """
                 class C
@@ -669,17 +669,17 @@ public partial class StructuralHonestyTests1
     public Task Preserves_comment_trivia_around_leading_equals_value_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
                 private static readonly string Value
-                    ↓=
+                    =
                     /* keep */
                         GetValue(
                         1,
-                        2)↑;
+                        2);
 
                 private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
+            }↑
             """,
             """
             class C
@@ -703,16 +703,16 @@ public partial class StructuralHonestyTests1
             .WithIndentStyle("tab")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     private static readonly string Value
-                      ↓=
+                      =
                         GetValue(
                         1,
-                        2)↑;
+                        2);
 
                     private static string GetValue(int a, int b) => $"{a}:{b}";
-                }
+                }↑
                 """,
                 """
                 class C
@@ -736,16 +736,16 @@ public partial class StructuralHonestyTests1
             .WithEndOfLine("lf")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    private static readonly string Value ↓= GetValue(argumentOne, argumentTwo, argumentThree)↑;
+                    private static readonly string Value = GetValue(argumentOne, argumentTwo, argumentThree);
 
                     private static string GetValue(string a, string b, string c) => a + b + c;
 
                     private const string argumentOne = "a";
                     private const string argumentTwo = "b";
                     private const string argumentThree = "c";
-                }
+                }↑
                 """.ReplaceLineEndings("\r\n"),
                 "class C\r\n"
                 + "{\r\n"
@@ -772,16 +772,16 @@ public partial class StructuralHonestyTests1
             .WithEndOfLine("cr")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    private static readonly string Value ↓= GetValue(argumentOne, argumentTwo, argumentThree)↑;
+                    private static readonly string Value = GetValue(argumentOne, argumentTwo, argumentThree);
 
                     private static string GetValue(string a, string b, string c) => a + b + c;
 
                     private const string argumentOne = "a";
                     private const string argumentTwo = "b";
                     private const string argumentThree = "c";
-                }
+                }↑
                 """.ReplaceLineEndings("\r\n"),
                 "class C\r\n"
                 + "{\r\n"
@@ -808,16 +808,16 @@ public partial class StructuralHonestyTests1
             .WithEndOfLine("crlf")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    private static readonly string Value ↓= GetValue(argumentOne, argumentTwo, argumentThree)↑;
+                    private static readonly string Value = GetValue(argumentOne, argumentTwo, argumentThree);
 
                     private static string GetValue(string a, string b, string c) => a + b + c;
 
                     private const string argumentOne = "a";
                     private const string argumentTwo = "b";
                     private const string argumentThree = "c";
-                }
+                }↑
                 """.ReplaceLineEndings("\n"),
                 "class C\n"
                 + "{\n"
@@ -841,14 +841,14 @@ public partial class StructuralHonestyTests1
     {
         await T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                private static readonly string Value ↓= GetValue(
+                private static readonly string Value = GetValue(
                     1,
-                    2)↑;
+                    2);
 
                 private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
+            }↑
             """.ReplaceLineEndings("\r\n"),
             """
             class C
@@ -865,14 +865,14 @@ public partial class StructuralHonestyTests1
         );
         await T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                private static readonly string Value ↓= GetValue(
+                private static readonly string Value = GetValue(
                     1,
-                    2)↑;
+                    2);
 
                 private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
+            }↑
             """.ReplaceLineEndings("\r"),
             """
             class C
@@ -889,14 +889,14 @@ public partial class StructuralHonestyTests1
         );
         await T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            class C
+            ↓class C
             {
-                private static readonly string Value ↓= GetValue(
+                private static readonly string Value = GetValue(
                     1,
-                    2)↑;
+                    2);
 
                 private static string GetValue(int a, int b) => $"{a}:{b}";
-            }
+            }↑
             """.ReplaceLineEndings("\n"),
             """
             class C

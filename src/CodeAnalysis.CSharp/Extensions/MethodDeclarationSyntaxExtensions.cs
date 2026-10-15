@@ -135,7 +135,7 @@ internal static class MethodDeclarationSyntaxExtensions
         /// </summary>
         /// <remarks>
         /// Ordinary continuations use <paramref name="indentCount"/> plus one. Constraint expansion follows
-        /// authored breaks, preceding header or clause shape, clause count, or <paramref name="expandForWidth"/>.
+        /// authored breaks, preceding header or clause shape, or clause count; width processing is a separate step.
         /// </remarks>
         /// <example>
         /// Four-space indentation and <c>indentCount = 1</c>:
@@ -158,8 +158,7 @@ internal static class MethodDeclarationSyntaxExtensions
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken,
-            bool expandForWidth = false
+            CancellationToken cancellationToken
         )
         {
             bool headerStartChanged = false;
@@ -224,7 +223,6 @@ internal static class MethodDeclarationSyntaxExtensions
                     node.GetFirstHeaderToken(),
                     node.ParameterList,
                     indentCount + (continuedName ? 2u : 1u),
-                    expandForWidth,
                     options,
                     newLine,
                     cancellationToken

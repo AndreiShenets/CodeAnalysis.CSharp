@@ -12,7 +12,7 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓<
+                ↓class C<
 
                 	
                 T
@@ -24,8 +24,8 @@ public class TriviaTests
                 V
 
 
-                    >↑
-                { }
+                    >
+                { }↑
                 """,
                 """
                 class C<
@@ -44,10 +44,10 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓<  // opener
+                ↓class C<  // opener
 
-                T, U>↑
-                { }
+                T, U>
+                { }↑
                 """,
                 """
                 class C<  // opener
@@ -64,9 +64,9 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓< /* opener
-                  exact interior */ T>↑
-                { }
+                ↓class C< /* opener
+                  exact interior */ T>
+                { }↑
                 """,
                 """
                 class C< /* opener
@@ -83,9 +83,9 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓<   /* opener */ T,
-                U>↑
-                { }
+                ↓class C<   /* opener */ T,
+                U>
+                { }↑
                 """,
                 """
                 class C<   /* opener */
@@ -102,13 +102,13 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓<
+                ↓class C<
                 T  /* entry */ ,  // comma
 
                 U   // last
 
-                    >↑
-                { }
+                    >
+                { }↑
                 """,
                 """
                 class C<
@@ -125,7 +125,7 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓<
+                ↓class C<
 
                 // first
 
@@ -135,8 +135,8 @@ public class TriviaTests
 
                     // closer
 
-                    >↑
-                { }
+                    >
+                { }↑
                 """,
                 """
                 class C<
@@ -156,12 +156,12 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓<
+                ↓class C<
                     T
 
                 /* separator */ , U
-                >↑
-                { }
+                >
+                { }↑
                 """,
                 """
                 class C<
@@ -180,13 +180,13 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓<
+                ↓class C<
                 /* first */ /* next
                   text	with tab
 
                  end */ T
-                >↑
-                { }
+                >
+                { }↑
                 """,
                 """
                 class C<
@@ -206,13 +206,13 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓<
+                ↓class C<
                             /* first
                   text
                     end */
                     T
-                >↑
-                { }
+                >
+                { }↑
                 """,
                 """
                 class C<
@@ -231,12 +231,12 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓<T /* trailing
+                ↓class C<T /* trailing
                  stays
 
                   exact */,
-                U>↑
-                { }
+                U>
+                { }↑
                 """,
                 """
                 class C<
@@ -256,7 +256,7 @@ public class TriviaTests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C↓<\n/* first\r\n  text\r end */ T\n>↑\n{ }",
+                "↓class C<\n/* first\r\n  text\r end */ T\n>\n{ }↑",
                 "class C<\n    /* first\r\n      text\r     end */\n    T\n>\n{ }"
             );
 
@@ -267,7 +267,7 @@ public class TriviaTests
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
-                class C↓<
+                ↓class C<
 
                 #if FIRST
 
@@ -278,8 +278,8 @@ public class TriviaTests
 
                 #endif
 
-                    >↑
-                { }
+                    >
+                { }↑
                 """,
                 """
                 class C<
@@ -301,7 +301,7 @@ public class TriviaTests
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """
-                class C↓<
+                ↓class C<
 
                 #if FIRST
 
@@ -312,8 +312,8 @@ public class TriviaTests
 
                 #endif
 
-                    >↑
-                { }
+                    >
+                { }↑
                 """,
                 """
                 class C<
@@ -335,7 +335,7 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C↓< // opener
+                ↓class C< // opener
 
                 #region Entries
 
@@ -351,8 +351,8 @@ public class TriviaTests
 
                 #endregion
 
-                    /* closer */ >↑
-                { }
+                    /* closer */ >
+                { }↑
                 """,
                 """
                 class C< // opener
@@ -377,7 +377,7 @@ public class TriviaTests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C↓<\n\n  #nullable enable  \r\n\n T,\n \t#pragma warning disable CS0618  \r\n\n U,\n  #pragma warning restore CS0618 \r V\n  #nullable restore \n\n >↑\n{ }",
+                "↓class C<\n\n  #nullable enable  \r\n\n T,\n \t#pragma warning disable CS0618  \r\n\n U,\n  #pragma warning restore CS0618 \r V\n  #nullable restore \n\n >\n{ }↑",
                 "class C<\n  #nullable enable  \r\n    T,\n \t#pragma warning disable CS0618  \r\n    U,\n  #pragma warning restore CS0618 \r    V\n  #nullable restore \n>\n{ }"
             );
 
