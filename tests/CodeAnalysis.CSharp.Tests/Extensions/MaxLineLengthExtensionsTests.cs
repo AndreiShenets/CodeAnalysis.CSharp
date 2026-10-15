@@ -12,52 +12,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions;
 public class MaxLineLengthExtensionsTests
 {
     [Test]
-    public async Task Contextual_line_width_uses_current_edge_trivia_once_and_retains_exterior_tokens()
-    {
-        LocalFunctionStatementSyntax original =
-            CSharpSyntaxTree.ParseFirst<LocalFunctionStatementSyntax>("int a; void L() { } int b;");
-
-        LocalFunctionStatementSyntax current =
-            original.WithLeadingTrivia(SyntaxFactory.Whitespace("  "))
-                .WithTrailingTrivia(SyntaxFactory.Whitespace("   "));
-
-        // Actual line: "int a;   void L() { }   int b;" (30 characters).
-        await Assert.That(
-            current.IsMaxLineLengthExceeded(
-                new FormattingOptions(29, IndentStyle.Space, 4, null), current.Identifier, original, CancellationToken.None
-            )
-        ).IsTrue();
-        await Assert.That(
-            current.IsMaxLineLengthExceeded(
-                new FormattingOptions(30, IndentStyle.Space, 4, null), current.Identifier, original, CancellationToken.None
-            )
-        ).IsFalse();
-    }
-
-    [Test]
-    public async Task Contextual_line_width_stops_at_new_breaks_before_reaching_original_exterior()
-    {
-        LocalFunctionStatementSyntax original =
-            CSharpSyntaxTree.ParseFirst<LocalFunctionStatementSyntax>("int a; void L() { } int b;");
-
-        LocalFunctionStatementSyntax current =
-            original.WithLeadingTrivia(SyntaxFactory.LineFeed, SyntaxFactory.Whitespace("    "))
-                .WithTrailingTrivia(SyntaxFactory.LineFeed);
-
-        // Only "    void L() { }" (16 characters) remains on the measured line.
-        await Assert.That(
-            current.IsMaxLineLengthExceeded(
-                new FormattingOptions(15, IndentStyle.Space, 4, null), current.Identifier, original, CancellationToken.None
-            )
-        ).IsTrue();
-        await Assert.That(
-            current.IsMaxLineLengthExceeded(
-                new FormattingOptions(16, IndentStyle.Space, 4, null), current.Identifier, original, CancellationToken.None
-            )
-        ).IsFalse();
-    }
-
-    [Test]
     public async Task Scoped_line_width_uses_corrected_indentation()
     {
         MethodDeclarationSyntax original =

@@ -7,53 +7,40 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.LocalFu
 public class ConstraintSectionDiscoveryTests
 {
     [Test]
-    public Task Fix_top_level_parameter_fallback_remeasures_prefix_after_section_move() =>
+    public Task Fix_top_level_section_move_ignores_exterior_prefix_before_parameter_fallback() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .AsConsoleApplication()
             .WithFixIterations()
-            .WithMaxLineLength(45)
+            .WithMaxLineLength(38)
             .VerifyAsync(
                 """
                 System.Console.WriteLine(); ↓void Local<T>(int value) where T : class { }↑
                 """,
                 """
-                System.Console.WriteLine(); void Local<T>(
-                    int value
-                )
+                System.Console.WriteLine(); void Local<T>(int value)
                     where T : class { }
                 """
             );
 
     [Test]
-    public Task Fix_top_level_section_retains_suffix_pressure_after_actual_placement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+    public Task No_diagnostic_top_level_section_ignores_following_statement_width() =>
+        StructuralHonestyAnalyzer.CreateTest()
             .AsConsoleApplication()
-            .WithFixIterations()
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
-                ↓void Local<T>() where T : class { }↑ System.Console.WriteLine();
-                """,
-                """
-                void Local<T>()
-                    where T
-                        : class { } System.Console.WriteLine();
+                void Local<T>() where T : class { } System.Console.WriteLine();
                 """
             );
 
     [Test]
-    public Task Fix_top_level_section_measures_current_full_line_prefix() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+    public Task No_diagnostic_top_level_section_ignores_preceding_statement_width() =>
+        StructuralHonestyAnalyzer.CreateTest()
             .AsConsoleApplication()
-            .WithFixIterations()
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
-                System.Console.WriteLine(); ↓void Local<T>() where T : class { }↑
-                """,
-                """
-                System.Console.WriteLine(); void Local<T>()
-                    where T : class { }
+                System.Console.WriteLine(); void Local<T>() where T : class { }
                 """
             );
 

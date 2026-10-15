@@ -1875,7 +1875,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             reconciled = revisited;
         }
 
-        LocalFunctionStatementSyntax result = ReformatLocalFunctionWidth(reconciled, node);
+        LocalFunctionStatementSyntax result = ReformatLocalFunctionWidth(reconciled);
         return ReferenceEquals(result, reconciled) ? reconciled : VisitLocalFunctionChildren(result);
     }
 
@@ -1896,7 +1896,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Tries section placement, right-to-left clause expansion, parameters, then type parameters on the actual declaration.
-    /// Retains the supplied original's exterior line context while measuring each actual replacement snapshot.
+    /// Uses shared section/clause width processing within the current declaration's token bounds.
     /// No method-only body movement, opener joining, or name/return-type splitting is enabled.
     /// </summary>
     /// <example>At max_line_length = 38, with default indentation and statement level 2:
@@ -1907,27 +1907,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         void Local<T>(int value)
     ///             where T : class, new() { }
     /// ]]></code></example>
-    private LocalFunctionStatementSyntax ReformatLocalFunctionWidth(
-        LocalFunctionStatementSyntax node,
-        LocalFunctionStatementSyntax originalContext
-    )
+    private LocalFunctionStatementSyntax ReformatLocalFunctionWidth(LocalFunctionStatementSyntax node)
     {
-        if (node.ConstraintClauses.Count > 0
-            && node.ConstraintClauses[0].WhereKeyword.GetPreviousToken()
-                .Span.ConnectsOnTheSameLineWith(
-                    node.ConstraintClauses[0].WhereKeyword.Span, node.SyntaxTree, _cancellationToken)
-            && node.IsMaxLineLengthExceeded(
-                _formattingOptions, node.ConstraintClauses[0].WhereKeyword, originalContext, _cancellationToken)
-        )
-        {
-            node = ReformatLocalFunctionStructure(node, expandConstraintsForWidth: true);
-        }
-
-        node = ReformatLocalFunctionConstraints(node, expandForWidth: true, originalContext);
+        node =
+            VisitConstraintSection(
+                node,
+                node.ConstraintClauses,
+                _indentationWalker.GetIndentCount(node.Identifier) + 1,
+                ReformatLocalFunctionStructure
+            );
 
         if (node.ParameterList.Parameters.Count > 0
             && node.IsMaxLineLengthExceeded(
-                _formattingOptions, node.ParameterList.OpenParenToken, originalContext, _cancellationToken)
+                _formattingOptions, node.ParameterList.OpenParenToken, _cancellationToken)
         )
         {
             node = ReformatLocalFunctionParameters(node, expandForWidth: true);
@@ -1938,7 +1930,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             && typeParameters.LessThanToken.Span.ConnectsOnTheSameLineWith(
                 typeParameters.GreaterThanToken.Span, node.SyntaxTree, _cancellationToken)
             && node.IsMaxLineLengthExceeded(
-                _formattingOptions, typeParameters.LessThanToken, originalContext, _cancellationToken)
+                _formattingOptions, typeParameters.LessThanToken, _cancellationToken)
         )
         {
             node = ReformatLocalFunctionTypeParameters(node, expandForWidth: true);
@@ -1947,8 +1939,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         }
 
         // List expansion can require a section move. Resolve the resulting clause context before final width checks.
-        node = ReformatLocalFunctionConstraints(node, expandForWidth: false);
-        return ReformatLocalFunctionConstraints(node, expandForWidth: true, originalContext);
+        node = NormalizeConstraintClauses(node);
+        return VisitConstraintClauses(node, ReformatLocalFunctionStructure);
     }
 
     /// <summary>
@@ -1981,7 +1973,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 _cancellationToken
             );
 
-        return ApplyLocalFunctionResult(node, (node.WithTypeParameterList(normalized), changed));
+        return ApplyResult(node, (node.WithTypeParameterList(normalized), changed));
     }
 
     /// <summary>
@@ -2008,7 +2000,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 _cancellationToken
             );
 
-        return ApplyLocalFunctionResult(node, (node.WithParameterList(normalized), changed));
+        return ApplyResult(node, (node.WithParameterList(normalized), changed));
     }
 
     /// <summary>
@@ -2038,10 +2030,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///                 class { }
     /// ]]></code>
     /// A comment guards the colon/first-constraint join without adding an indentation level.</example>
-    private LocalFunctionStatementSyntax ReformatLocalFunctionStructure(
-        LocalFunctionStatementSyntax node,
-        bool expandConstraintsForWidth = false
-    )
+    private LocalFunctionStatementSyntax ReformatLocalFunctionStructure(LocalFunctionStatementSyntax node)
     {
         bool joinsChanged = false;
         LocalFunctionStatementSyntax joined =
@@ -2055,17 +2044,16 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 }
             );
 
-        node = ApplyLocalFunctionResult(node, (joined, joinsChanged));
+        node = ApplyResult(node, (joined, joinsChanged));
         SyntaxToken firstHeader = node.Modifiers.Count > 0 ? node.Modifiers[0] : node.ReturnType.GetFirstToken();
         node =
-            ApplyLocalFunctionResult(
+            ApplyResult(
                 node,
                 node.ReformatConstraintSection(
                     node.ConstraintClauses,
                     firstHeader,
                     node.ParameterList,
                     _indentationWalker.GetIndentCount(node.Identifier) + 1,
-                    expandConstraintsForWidth,
                     _formattingOptions,
                     _newLine,
                     _cancellationToken
@@ -2073,9 +2061,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             );
 
         // Clause interiors use the settled sibling starts, not the preceding clause's continuation level.
-        node = ReformatLocalFunctionConstraints(node, expandForWidth: false);
+        node = NormalizeConstraintClauses(node);
 
-        return ApplyLocalFunctionResult(
+        return ApplyResult(
             node,
             node.ReformatAttributePlacement(
                 _formattingOptions,
@@ -2084,81 +2072,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 _cancellationToken
             )
         );
-    }
-
-    /// <summary>
-    /// Requests shared clause normalization at the local-function-established baseline, keeping constraint interiors opaque.
-    /// Width requests run right to left, reconciling section placement after each actual expansion before remeasurement.
-    /// A supplied original context retains surrounding line text across replacement snapshots.
-    /// </summary>
-    /// <example>With section level 3 and default options:
-    /// <code><![CDATA[
-    /// // Before:
-    ///         void Local<T>()
-    ///             where T : class,
-    /// new() { }
-    /// // After (clause boundaries only):
-    ///         void Local<T>()
-    ///             where T
-    ///                 : class,
-    ///                 new() { }
-    /// ]]></code></example>
-    private LocalFunctionStatementSyntax ReformatLocalFunctionConstraints(
-        LocalFunctionStatementSyntax node,
-        bool expandForWidth,
-        LocalFunctionStatementSyntax? originalContext = null
-    )
-    {
-        for (int index = node.ConstraintClauses.Count - 1; index >= 0; index--)
-        {
-            TypeParameterConstraintClauseSyntax clause = node.ConstraintClauses[index];
-            if (expandForWidth
-                && (clause.Span.IsMultiline(node.SyntaxTree, _cancellationToken)
-                    || !node.IsMaxLineLengthExceeded(
-                        _formattingOptions, clause.WhereKeyword, originalContext ?? node, _cancellationToken)
-                )
-            )
-            {
-                continue;
-            }
-
-            (TypeParameterConstraintClauseSyntax normalized, bool changed) =
-                clause.Reformat(
-                    _formattingOptions,
-                    _indentationWalker.GetIndentCount(clause),
-                    expandForWidth,
-                    _newLine,
-                    _cancellationToken
-                );
-
-            node =
-                ApplyLocalFunctionResult(
-                    node,
-                    (node.WithConstraintClauses(node.ConstraintClauses.Replace(clause, normalized)), changed)
-                );
-
-            if (changed && expandForWidth)
-            {
-                node = ReformatLocalFunctionStructure(node);
-            }
-        }
-
-        return node;
-    }
-
-    private LocalFunctionStatementSyntax ApplyLocalFunctionResult(
-        LocalFunctionStatementSyntax node,
-        (LocalFunctionStatementSyntax Node, bool Changed) result
-    )
-    {
-        if (!result.Changed)
-        {
-            return node;
-        }
-
-        _indentationWalker.UpdateKey(node, result.Node);
-        ChangesApplied = true;
-        return result.Node;
     }
 
     /// <summary>

@@ -15,13 +15,13 @@ public class ConstraintSectionConfigurationTests
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                	↓void M()
+                	void M()
                 	{
                 		void Local<T>(int value) where T : class, new() { }
-                	}↑
-                }
+                	}
+                }↑
                 """,
                 """
                 class C
@@ -43,16 +43,16 @@ public class ConstraintSectionConfigurationTests
             .WithIndentSize(3)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                	↓void M()
+                	void M()
                 	{
                 		void Local<T, U>()
                          where T
                             : class,
                             new() where U : class { }
-                	}↑
-                }
+                	}
+                }↑
                 """,
                 """
                 class C
@@ -76,14 +76,14 @@ public class ConstraintSectionConfigurationTests
             .WithIndentSize(2)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                  ↓void M()
+                  void M()
                   {
                     void Local<T, U>()
                 			where T : class where U : class { }
-                  }↑
-                }
+                  }
+                }↑
                 """,
                 """
                 class C
@@ -125,7 +125,7 @@ public class ConstraintSectionConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C\n{\n    ↓void M()\n    {\n        void Local<T, U>()\r\n            where T : class\r\n            where U : class /* exterior\r\n exact */ { }\n    }↑\n}",
+                "↓class C\n{\n    void M()\n    {\n        void Local<T, U>()\r\n            where T : class\r\n            where U : class /* exterior\r\n exact */ { }\n    }\n}↑",
                 "class C\n{\n    void M()\n    {\n        void Local<T, U>()\n            where T : class\n            where U : class /* exterior\r\n exact */ { }\n    }\n}"
             );
 
@@ -135,7 +135,7 @@ public class ConstraintSectionConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "class C\r\n{\r\n    ↓void M()\r\n    {\r\n        T Local<T, U>()\n            where T : class\n            where U : class =>\n\n  default\r;\r\n    }↑\r\n}",
+                "↓class C\r\n{\r\n    void M()\r\n    {\r\n        T Local<T, U>()\n            where T : class\n            where U : class =>\n\n  default\r;\r\n    }\r\n}↑",
                 "class C\r\n{\r\n    void M()\r\n    {\r\n        T Local<T, U>()\r\n            where T : class\r\n            where U : class =>\n\n  default\r;\r\n    }\r\n}"
             );
 
@@ -145,7 +145,7 @@ public class ConstraintSectionConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("cr")
             .VerifyAsync(
-                "class C\r{\r    ↓void M()\r    {\r        void Local<T, U>()\n            where T\n                : class,\n                new\r\n(\n)\n            where U : class { }\r    }↑\r}",
+                "↓class C\r{\r    void M()\r    {\r        void Local<T, U>()\n            where T\n                : class,\n                new\r\n(\n)\n            where U : class { }\r    }\r}↑",
                 "class C\r{\r    void M()\r    {\r        void Local<T, U>()\r            where T\r                : class,\r                new\r\n(\n)\r            where U : class { }\r    }\r}"
             );
 
@@ -154,7 +154,7 @@ public class ConstraintSectionConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "class C\n{\n    ↓void M()\n    {\n        void Local<T, U>()\nwhere T : class where U : class { }\n    }↑\n}",
+                "↓class C\n{\n    void M()\n    {\n        void Local<T, U>()\nwhere T : class where U : class { }\n    }\n}↑",
                 "class C\n{\n    void M()\n    {\n        void Local<T, U>()\n            where T : class\n            where U : class { }\n    }\n}"
             );
 
@@ -163,7 +163,7 @@ public class ConstraintSectionConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "class C\r\n{\r\n    ↓void M()\r\n    {\r\n        void Local<T, U>()\r\nwhere T : class where U : class { }\r\n    }↑\r\n}",
+                "↓class C\r\n{\r\n    void M()\r\n    {\r\n        void Local<T, U>()\r\nwhere T : class where U : class { }\r\n    }\r\n}↑",
                 "class C\r\n{\r\n    void M()\r\n    {\r\n        void Local<T, U>()\r\n            where T : class\r\n            where U : class { }\r\n    }\r\n}"
             );
 
@@ -172,7 +172,7 @@ public class ConstraintSectionConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "class C\r{\r    ↓void M()\r    {\r        void Local<T, U>()\rwhere T : class where U : class { }\r    }↑\r}",
+                "↓class C\r{\r    void M()\r    {\r        void Local<T, U>()\rwhere T : class where U : class { }\r    }\r}↑",
                 "class C\r{\r    void M()\r    {\r        void Local<T, U>()\r            where T : class\r            where U : class { }\r    }\r}"
             );
 
@@ -182,7 +182,7 @@ public class ConstraintSectionConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
-                "class C\r\n{\r\n    ↓void M()\r\n    {\r\n        void Local<T, U>()\n\n #region Constraints  \r\r\n\nwhere T : class\n\n #pragma warning disable CS0618  \n\nwhere U : class\n #endregion  \r   { }\r\n    }↑\r\n}",
+                "↓class C\r\n{\r\n    void M()\r\n    {\r\n        void Local<T, U>()\n\n #region Constraints  \r\r\n\nwhere T : class\n\n #pragma warning disable CS0618  \n\nwhere U : class\n #endregion  \r   { }\r\n    }\r\n}↑",
                 "class C\r\n{\r\n    void M()\r\n    {\r\n        void Local<T, U>()\r\n #region Constraints  \r            where T : class\r\n #pragma warning disable CS0618  \n            where U : class\n #endregion  \r   { }\r\n    }\r\n}"
             );
 }

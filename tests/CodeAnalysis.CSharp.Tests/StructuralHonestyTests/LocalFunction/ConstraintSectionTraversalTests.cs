@@ -12,14 +12,14 @@ public class ConstraintSectionTraversalTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T>([A(nameof(
                 System.String))] int value) where T : class { }
-                    }↑
-                }
+                    }
+                }↑
 
                 class AAttribute : System.Attribute
                 {
@@ -54,13 +54,13 @@ public class ConstraintSectionTraversalTests
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         [System.Obsolete] System.Action Local<T>() where T : class => () => { return; };
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -82,17 +82,17 @@ public class ConstraintSectionTraversalTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Outer<T>() where T : class { void Inner<U, V>() where U : class,
                 new() where V : class { }
                             void Plain<W>(
                 W value) { }
                         }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -121,15 +121,15 @@ public class ConstraintSectionTraversalTests
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     int value;
-                    ↓void M()
+                    void M()
                     {
                         ref /* result
                         comment has a long final line */ readonly int Local<T>(int arg) where T : class => ref value;
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -152,14 +152,14 @@ public class ConstraintSectionTraversalTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<[A(nameof(
                 System.String))] T>() where T : class { }
-                    }↑
-                }
+                    }
+                }↑
 
                 class AAttribute : System.Attribute
                 {

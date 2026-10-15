@@ -30,17 +30,17 @@ public class ConstraintSectionTriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T, U>() // header
 
                 /* first */ where T : class /* constraint
                  exact interior */ /* next */ where U : class /* exterior
                  untouched */ { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -65,9 +65,9 @@ public class ConstraintSectionTriviaTests
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T, U>()
 
@@ -89,8 +89,8 @@ public class ConstraintSectionTriviaTests
 
                  #endif
                         { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -124,9 +124,9 @@ public class ConstraintSectionTriviaTests
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T, U>()
 
@@ -148,8 +148,8 @@ public class ConstraintSectionTriviaTests
 
                  #endif
                         { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -184,9 +184,9 @@ public class ConstraintSectionTriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         T Local<T, U>()
 
@@ -200,8 +200,8 @@ public class ConstraintSectionTriviaTests
 
                 new T()
                   ;
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -227,9 +227,9 @@ public class ConstraintSectionTriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T, U>() where T : System.Collections.Generic.IEnumerable<
                   int
@@ -240,8 +240,8 @@ public class ConstraintSectionTriviaTests
                   ) where U : class /* final exterior */
 
                      { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -272,9 +272,9 @@ public class ConstraintSectionTriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T, U>()
                             where T
@@ -283,8 +283,8 @@ public class ConstraintSectionTriviaTests
 
                  /* sibling
                   detail */ where U : class { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C

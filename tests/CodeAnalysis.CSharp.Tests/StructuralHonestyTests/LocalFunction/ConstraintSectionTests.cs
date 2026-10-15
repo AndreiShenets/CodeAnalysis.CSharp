@@ -44,21 +44,21 @@ public class ConstraintSectionTests
         );
 
     [Test]
-    public Task Diagnostic_absorbs_single_parent_only_section_violation_under_accessor_block() =>
+    public Task Diagnostic_class_absorbs_single_parent_only_section_violation_under_accessor_block() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            class C
+            ↓class C
             {
                 int P
                 {
                     get
-                    ↓{
+                    {
                         void Local<T>()
             where T : class { }
                         return 0;
-                    }↑
+                    }
                 }
-            }
+            }↑
             """
         );
 
@@ -68,14 +68,14 @@ public class ConstraintSectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T>()
                 where T : class { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -95,18 +95,18 @@ public class ConstraintSectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
                     int P
                     {
                         get
-                        ↓{
+                        {
                             void Local<T>()
                 where T : class { }
                             return 0;
-                        }↑
+                        }
                     }
-                }
+                }↑
                 """,
                 """
                 class C
@@ -130,13 +130,13 @@ public class ConstraintSectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T, U, V>() where T : class where U : struct where V : class { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -158,14 +158,14 @@ public class ConstraintSectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         T Local<T, U>() where T : class, new()
                 where U : class => new T();
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -186,17 +186,17 @@ public class ConstraintSectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T, U>()
                             where T
                                 : class,
                                 new() where U : class,
                 new() { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -221,15 +221,15 @@ public class ConstraintSectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         static void
                             Local<T, U>() where T : class,
                 new() where U : class { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -254,13 +254,13 @@ public class ConstraintSectionTests
             .WithMaxLineLength(38)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T>(int value) where T : class, new() { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -281,13 +281,13 @@ public class ConstraintSectionTests
             .WithMaxLineLength(38)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T, U>(int firstValue, int secondValue) where T : class { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -311,13 +311,13 @@ public class ConstraintSectionTests
             .WithMaxLineLength(38)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         static void Local<TFirstParameterName, TSecondParameterName>(int value) where TFirstParameterName : class { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -344,13 +344,13 @@ public class ConstraintSectionTests
             .WithMaxLineLength(37)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T>(int value) where T : class, new() { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -373,13 +373,13 @@ public class ConstraintSectionTests
             .WithMaxLineLength(39)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T>(int value) where T : class, new() { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -400,13 +400,13 @@ public class ConstraintSectionTests
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T, U>() where T : class where U : class { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -428,13 +428,13 @@ public class ConstraintSectionTests
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T, U>(T first, U second) where T : class where U : class, System.IDisposable, new() { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -459,13 +459,13 @@ public class ConstraintSectionTests
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T, U>(T first, U second) where T : class, System.IDisposable, new() where U : class, System.IDisposable, new() { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -511,13 +511,13 @@ public class ConstraintSectionTests
             .WithMaxLineLength(38)
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         static void Local<TFirstParameterName, TSecondParameterName>() where TFirstParameterName : class { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -541,14 +541,14 @@ public class ConstraintSectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T, U>(T first,
                 U second) where T : class where U : class { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -572,17 +572,17 @@ public class ConstraintSectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local
                             <T,
                 U>
                             (T first,
                 U second) where T : class where U : class { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -611,16 +611,16 @@ public class ConstraintSectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T, U>() where T : System.Collections.Generic.IEnumerable<
                   int
                   > where U : class,
                 new() { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
@@ -646,9 +646,9 @@ public class ConstraintSectionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class C
+                ↓class C
                 {
-                    ↓void M()
+                    void M()
                     {
                         void Local<T, U>() where
                 T
@@ -656,8 +656,8 @@ public class ConstraintSectionTests
 
                 class,
                 new() where U : class { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 class C
