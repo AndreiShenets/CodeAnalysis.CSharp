@@ -1897,12 +1897,12 @@ public class Tests
                     public   static   extern void P ( ) ;
                 }↑
 
-                interface I
+                ↓interface I
                 {
-                    ↓void   M <T> ( )
+                    void   M <T> ( )
 
-                where T:class ;↑
-                }
+                where T:class ;
+                }↑
                 """,
                 """
                 abstract partial class C

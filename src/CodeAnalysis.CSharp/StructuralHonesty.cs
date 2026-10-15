@@ -13,6 +13,9 @@ internal static class StructuralHonesty
         [
             // Do not remove, required for future
             SyntaxKind.MethodDeclaration,
+            SyntaxKind.InterfaceDeclaration,
+            SyntaxKind.RecordDeclaration,
+            SyntaxKind.StructDeclaration,
             SyntaxKind.DelegateDeclaration,
             SyntaxKind.ExtensionBlockDeclaration,
             SyntaxKind.ConstructorDeclaration,
@@ -24,6 +27,7 @@ internal static class StructuralHonesty
             SyntaxKind.ParameterList,
             SyntaxKind.TypeParameterList,
             SyntaxKind.TypeParameterConstraintClause,
+            SyntaxKind.RecordStructDeclaration,
             SyntaxKind.Block,
             SyntaxKind.RefType,
             // SyntaxKind.SimpleLambdaExpression,

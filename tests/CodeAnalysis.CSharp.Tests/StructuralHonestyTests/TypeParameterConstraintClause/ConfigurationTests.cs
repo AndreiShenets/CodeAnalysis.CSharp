@@ -152,19 +152,13 @@ public class ConfigurationTests
             );
 
     [Test]
-    public Task Fix_single_constraint_measures_suffix_beyond_unformatted_host() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
+    public Task No_diagnostic_for_fitting_clause_with_suffix_beyond_unformatted_host() =>
+        StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
-                ↓class C<T>
-                    where T : class { }↑ class Following { }
-                """,
-                """
                 class C<T>
-                    where T
-                        : class { } class Following { }
+                    where T : class { } class Following { }
                 """
             );
 

@@ -12,9 +12,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                struct S<T>
-                    ↓where T : class,
-                new()↑  { }
+                ↓struct S<T>
+                    where T : class,
+                new()  { }↑
                 """,
                 """
                 struct S<T>
@@ -30,10 +30,10 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I<T>
-                    ↓where T : class,
-                new()↑
-                { }
+                ↓interface I<T>
+                    where T : class,
+                new()
+                { }↑
                 """,
                 """
                 interface I<T>
@@ -50,9 +50,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record class R<T>
-                    ↓where T : class,
-                new()↑;
+                ↓record class R<T>
+                    where T : class,
+                new();↑
                 """,
                 """
                 record class R<T>
@@ -68,9 +68,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record struct R<T>
-                    ↓where T : class,
-                new()↑;
+                ↓record struct R<T>
+                    where T : class,
+                new();↑
                 """,
                 """
                 record struct R<T>
@@ -88,9 +88,9 @@ public class HostTests
                 """
                 namespace N
                 {
-                    record R<T>
-                        ↓where T : class,
-                new()↑;
+                    ↓record R<T>
+                        where T : class,
+                new();↑
                 }
                 """,
                 """

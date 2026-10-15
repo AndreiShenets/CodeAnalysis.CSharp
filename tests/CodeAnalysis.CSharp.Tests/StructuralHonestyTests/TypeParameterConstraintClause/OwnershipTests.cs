@@ -74,13 +74,13 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                struct S<T>
-                    ↓where T : System.Collections.Generic.IEnumerable<
+                ↓struct S<T>
+                    where T : System.Collections.Generic.IEnumerable<
 
                   int /* interior
                  unchanged */
-                  >↑
-                { }
+                  >
+                { }↑
                 """,
                 """
                 struct S<T>
@@ -279,10 +279,10 @@ public class OwnershipTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                struct S<T>
-                    ↓where
-                T : unmanaged↑
-                { }
+                ↓struct S<T>
+                    where
+                T : unmanaged
+                { }↑
                 """,
                 """
                 struct S<T>
@@ -330,18 +330,19 @@ public class OwnershipTests
             );
 
     [Test]
-    public Task Fix_clause_preserves_inline_parent_start_and_body_suffix() =>
+    public Task Fix_struct_section_places_clause_and_preserves_body_suffix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
-                struct S<T> ↓where T : class,
-                new()↑ /* exterior */  { }
+                ↓struct S<T> where T : class,
+                new() /* exterior */  { }↑
                 """,
                 """
-                struct S<T> where T
-                    : class,
-                    new() /* exterior */  { }
+                struct S<T>
+                    where T
+                        : class,
+                        new() /* exterior */  { }
                 """
             );
 }

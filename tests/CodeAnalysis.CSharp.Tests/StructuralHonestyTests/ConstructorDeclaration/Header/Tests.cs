@@ -188,18 +188,18 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                struct S
+                ↓struct S
                 {
-                    ↓public
-                S() { }↑
-                    ↓static
-                S() { }↑
-                }
-                interface I
+                    public
+                S() { }
+                    static
+                S() { }
+                }↑
+                ↓interface I
                 {
-                    ↓static
-                I() { }↑
-                }
+                    static
+                I() { }
+                }↑
                 """,
                 """
                 struct S
@@ -226,23 +226,23 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record R(int Value)
+                ↓record R(int Value)
                 {
-                    ↓protected
-                R(R other) { Value = other.Value; }↑
-                    ↓public
-                R() : this(0) { }↑
-                }
+                    protected
+                R(R other) { Value = other.Value; }
+                    public
+                R() : this(0) { }
+                }↑
                 ↓class C(int value)
                 {
                     public
                 C() : this(0) { }
                 }↑
-                record struct S(int Value)
+                ↓record struct S(int Value)
                 {
-                    ↓public
-                S() : this(0) { }↑
-                }
+                    public
+                S() : this(0) { }
+                }↑
                 """,
                 """
                 record R(int Value)

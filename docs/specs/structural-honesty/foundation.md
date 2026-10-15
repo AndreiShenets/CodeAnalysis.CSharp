@@ -52,6 +52,8 @@ Line-length limits apply to the entire relevant source line, including leading w
 
 Measurement context and rewrite scope are distinct: use the owning contract's relevant full-line context to choose the rightmost eligible transformation, then change only that transformation's owned boundaries. The [observation restrictions](#rewrite-ownership-and-contextual-observation) still apply; full-line measurement does not authorize compensating for missing parent placement, including declaration separation.
 
+For declaration-owned width decisions, bound the relevant line by the declaration's first and last tokens, including their trivia. Include current header, child, and body text within that context; exclude enclosing-declaration prefixes and following declarations. This applies equally to attached and detached declarations. Parent-owned declaration separation runs before child formatting when implemented; its absence must not cause additional child wrapping. Do not recover exterior text through ancestor traversal, earlier snapshots, or syntax-tree reattachment to compensate for that absence.
+
 ## Rewrite Order
 
 For a supported construct:

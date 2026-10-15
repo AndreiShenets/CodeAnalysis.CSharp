@@ -25,7 +25,6 @@ internal static class ClassDeclarationSyntaxExtensions
         internal (ClassDeclarationSyntax Node, bool Changed) ReformatConstraintSection(
             FormattingOptions options,
             uint sectionIndentCount,
-            bool expandForWidth,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
@@ -37,7 +36,6 @@ internal static class ClassDeclarationSyntaxExtensions
                     ?? node.TypeParameterList?.AsSyntaxNodeOrToken()
                     ?? node.Identifier,
                 sectionIndentCount,
-                expandForWidth,
                 options,
                 newLine,
                 cancellationToken

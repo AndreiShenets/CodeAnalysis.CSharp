@@ -82,9 +82,11 @@ When a body break is required and the constraint section is not expanded, the de
 
 ### Semicolon
 
-The terminating semicolon belongs to the method. It follows the expression body, or the final header component in a semicolon-only declaration. Preserve its authored line placement and horizontal spacing. A standalone semicolon stays standalone, even at a whitespace-only boundary, and aligns with the indentation baseline of the first header token: the first modifier, or the return type when there are no modifiers. It adds no continuation level, regardless of header wrapping, constraint-section indentation, arrow placement, or expression indentation. This alignment applies only to a standalone semicolon; an inline semicolon retains its authored placement and spacing.
+The terminating semicolon belongs to the method. It follows the expression body, or the final header component in a semicolon-only declaration. Preserve its authored line placement unless shared comment placement requires separation; preserve horizontal spacing at boundaries remaining inline. A standalone semicolon stays standalone, even at a whitespace-only boundary, and aligns with the indentation baseline of the first header token: the first modifier, or the return type when there are no modifiers. It adds no continuation level, regardless of header wrapping, constraint-section indentation, arrow placement, or expression indentation. This alignment applies only to a standalone semicolon.
 
 Standalone boundary comments attached to the semicolon use that same declaration baseline and the shared standalone comment indentation rule. A same-line comment before `;` stays attached to the preceding code with exact interiors preserved. Preserve comment/directive order and remove permitted structural gaps without joining code or changing disabled text.
+
+Apply the [shared trailing-multiline-comment rule](../attachment-and-delimiters.md#comment-ownership) at this boundary in both semicolon-only and expression-bodied methods: place `;` below the intervening comment sequence's final line at the first header token's baseline, even when it originally shared the comment's final line. Reconcile declaration-multiline attribute placement and, for expression bodies, the [arrow clause's existing comment triggers](arrow-expression-clause.md#accepted-layouts-and-triggers) in the same fix.
 
 ## Triggers And Right-To-Left Width Processing
 
@@ -163,12 +165,13 @@ Apply the [global boundary matrix](../test-contract.md#boundary-coverage) to eve
 - Attribute and XML-doc interiors, multiline comments inside attributes, leading/trailing exterior trivia, adjacent members, and trailing terminator comments excluded from multiline triggers but included in relevant full-line width. Leading block comments sharing their final line with the first header token require a header-start break, for both block and expression bodies.
 - Compact empty, multiline empty, comment-only, and non-empty body attachment, separately from block-internal requirements.
 - Inline semicolon spacing preserved; standalone semicolons retain a code-line boundary and align with the first header token, with and without modifiers, comments/directives, wrapped headers, and leading arrows with separated expressions. Cover configured tabs and custom-space indentation, including standalone boundary-comment alignment.
+- Multiline trailing comments before `;` require separation below the final comment line in semicolon-only and expression-bodied methods. Cover a semicolon initially on the comment's final line, already-separated counterparts, mixed adjacent comment sequences, and exact code-attached comment interiors. Compose with expression placement and attribute separation in one fix; single-line block comments do not independently separate the semicolon, and multiline comments after it remain outside declaration-multiline triggers.
 - Required leading arrow after an expanded constraint section, correcting authored trailing arrows; cover authored, count-triggered, preceding-multiline-header, and width-triggered section expansion. Inline sections retain both placements. Keep first-header-token body indentation and existing comment/directive barriers.
 - Right-to-left fallback at each stopping point: body, constraint section, constraint-clause interiors, parameters, name, return type, then type parameters. Cover chopping that avoids name movement and chopping followed by name/return-type movement when still necessary; parameter and closing-parenthesis indentation follows the resulting opener's expected structural level, including newly attached and protected detached lists. Stop as soon as affected lines fit and the expanded parts have their canonical shape; empty parameter lists retain their authored shape; unavoidable width yields no repeated fix. Width includes preserved inline whitespace.
 - Constraint-clause joining and required normalization before width, body/section movement that avoids clause expansion, right-to-left eligibility for multiple clauses, and clause expansion before earlier header fallbacks. Cover first-header-token body/arrow/semicolon baselines, recalculated clause continuations after name movement, single-entry and delegated-interior multiline clauses, no ineffective header movement for an unbreakable constraint, and one-fix agreement between independent and parent-requested analysis.
 - Type-parameter normalization before width and generic splitting only at the final fallback, including earlier body/constraint/parameter/name/return-type steps that avoid it. Cover preservation of earlier name movement when the final split is still needed, attached/detached opener baselines, following parameter-list start-baseline inheritance, excluded body/comment overlength after relocation, and parent-requested versus independently initiated list analysis. Reconcile attributes, constraints, block/expression bodies, and eligible joins in one fix while preserving individual entry interiors.
 - Apply the global width/configuration matrix, including full-line suffixes and normalized indentation.
-- Semicolon-only abstract/interface/partial/extern declarations follow the header and semicolon rules, including parent/child composition, constraints before the terminator, and width processing without a body. Sibling kinds retain their own scope. Syntax must compile, even when formatting is irregular.
+- Semicolon-only abstract/interface/partial/extern declarations follow the header and semicolon rules, including parent/child composition, constraints before the terminator, and width processing without a body. Include a standalone semicolon as the sole declaration-multiline trigger for attribute separation, with a fitting single-line header. Sibling kinds retain their own scope. Syntax must compile, even when formatting is irregular.
 
 ## Examples
 
@@ -198,6 +201,74 @@ abstract class C
         abstract ref
         int
         M()
+    ;
+}
+```
+
+### Multiline trailing comments before the semicolon
+
+Before:
+
+```csharp
+abstract class C
+{
+    public abstract void M() /* explanation
+        continued explanation */ ;
+}
+```
+
+After:
+
+```csharp
+abstract class C
+{
+    public abstract void M() /* explanation
+        continued explanation */
+    ;
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    int M() => 1 /* explanation
+        continued explanation */;
+}
+```
+
+After (method and arrow-clause formatting):
+
+```csharp
+class C
+{
+    int M() =>
+        1 /* explanation
+        continued explanation */
+    ;
+}
+```
+
+### A standalone semicolon makes the declaration multiline
+
+Before:
+
+```csharp
+interface I
+{
+    [System.Obsolete] int M()
+    ;
+}
+```
+
+After (method-owned attribute placement; the header remains single-line):
+
+```csharp
+interface I
+{
+    [System.Obsolete]
+    int M()
     ;
 }
 ```

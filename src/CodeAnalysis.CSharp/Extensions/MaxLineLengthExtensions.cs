@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -29,8 +28,8 @@ internal static class MaxLineLengthExtensions
             FormattingOptions options,
             CancellationToken cancellationToken
         ) =>
-            MeasureLineWidth(token, backwards: true, default, options.IndentSize, cancellationToken, out _)
-            + MeasureLineWidth(token, backwards: false, default, options.IndentSize, cancellationToken, out _)
+            MeasureLineWidth(token, backwards: true, default, options.IndentSize, cancellationToken)
+            + MeasureLineWidth(token, backwards: false, default, options.IndentSize, cancellationToken)
             > options.MaxLineLength;
     }
 
@@ -63,73 +62,9 @@ internal static class MaxLineLengthExtensions
             SyntaxToken token,
             CancellationToken cancellationToken
         ) =>
-            MeasureLineWidth(token, backwards: true, node.GetFirstToken(includeZeroWidth: true), options.IndentSize, cancellationToken, out _)
-            + MeasureLineWidth(token, backwards: false, node.GetLastToken(includeZeroWidth: true), options.IndentSize, cancellationToken, out _)
+            MeasureLineWidth(token, backwards: true, node.GetFirstToken(includeZeroWidth: true), options.IndentSize, cancellationToken)
+            + MeasureLineWidth(token, backwards: false, node.GetLastToken(includeZeroWidth: true), options.IndentSize, cancellationToken)
             > options.MaxLineLength;
-
-        /// <summary>
-        /// Measures current full lines after a node replacement, retaining the unchanged exterior token context.
-        /// Reads the replacement's own text first and only continues outside its original edges if no break intervenes.
-        /// The first context is this node before replacement; subsequent contexts bridge enclosing detached roots,
-        /// innermost first. Unchanged enclosing nodes are already reached by token navigation and must not be repeated.
-        /// Continues through enclosing snapshots only until a physical break; no ancestor lookup or exterior rewrite occurs.
-        /// </summary>
-        /// <example><code><![CDATA[
-        /// // Original context:
-        /// class C<T>
-        /// where T : class { } class Following { }
-        /// // Current replacement:
-        /// class C<T>
-        ///     where T : class { }
-        /// // Target: where. The unchanged "class Following { }" suffix still contributes.
-        /// // max_line_length = 35: true; max_line_length = 60: false.
-        /// // After a break is introduced before class C's opening brace, the suffix no longer contributes.
-        /// ]]></code></example>
-        internal bool IsMaxLineLengthExceeded(
-            FormattingOptions options,
-            SyntaxToken token,
-            IEnumerable<SyntaxNode> exteriorContexts,
-            CancellationToken cancellationToken
-        )
-        {
-            long width =
-                MeasureLineWidth(
-                    token, true, node.GetFirstToken(includeZeroWidth: true), options.IndentSize, cancellationToken,
-                    out bool beginningLineEnded
-                )
-                + MeasureLineWidth(
-                    token, false, node.GetLastToken(includeZeroWidth: true), options.IndentSize, cancellationToken,
-                    out bool endingLineEnded
-                );
-
-            foreach (SyntaxNode exteriorContext in exteriorContexts)
-            {
-                if (beginningLineEnded && endingLineEnded)
-                {
-                    break;
-                }
-
-                if (!beginningLineEnded)
-                {
-                    width +=
-                        MeasureLineWidth(
-                            exteriorContext.GetFirstToken(includeZeroWidth: true).GetPreviousToken(includeZeroWidth: true),
-                            true, default, options.IndentSize, cancellationToken, out beginningLineEnded, includeTokenEdge: true
-                        );
-                }
-
-                if (!endingLineEnded)
-                {
-                    width +=
-                        MeasureLineWidth(
-                            exteriorContext.GetLastToken(includeZeroWidth: true).GetNextToken(includeZeroWidth: true),
-                            false, default, options.IndentSize, cancellationToken, out endingLineEnded, includeTokenEdge: true
-                        );
-                }
-            }
-
-            return width > options.MaxLineLength;
-        }
     }
 
     /// <summary>
@@ -149,8 +84,6 @@ internal static class MaxLineLengthExtensions
     /// </param>
     /// <param name="indentSize">The fixed visual width of each tab.</param>
     /// <param name="cancellationToken">Cancels measurement between tokens and while scanning their text/trivia.</param>
-    /// <param name="lineEnded">True when a physical break stops the scan, rather than a node or tree edge.</param>
-    /// <param name="includeTokenEdge">Includes the exterior neighbor's entire token edge when continuing a bounded scan.</param>
     /// <remarks>
     /// The target's text belongs only to the forward scan, even when the target is also the backward boundary.
     /// Adding both results measures the line without counting any text twice. With an explicit boundary,
@@ -182,14 +115,11 @@ internal static class MaxLineLengthExtensions
         bool backwards,
         SyntaxToken boundary,
         uint indentSize,
-        CancellationToken cancellationToken,
-        out bool lineEnded,
-        bool includeTokenEdge = false
+        CancellationToken cancellationToken
     )
     {
         long width = 0;
-        bool first = !includeTokenEdge;
-        lineEnded = false;
+        bool first = true;
 
         while (token.RawKind != 0)
         {
@@ -197,7 +127,7 @@ internal static class MaxLineLengthExtensions
 
             // Split at the target token's start: its leading trivia belongs to the backward
             // scan, while its text and trailing trivia belong to the forward scan.
-            lineEnded =
+            bool lineEnded =
                 backwards
                     ? (!first && AddTriviaWidth(token.TrailingTrivia, true, indentSize, ref width, cancellationToken))
                         || (!first && AddTextWidth(token.Text, true, indentSize, ref width, cancellationToken))

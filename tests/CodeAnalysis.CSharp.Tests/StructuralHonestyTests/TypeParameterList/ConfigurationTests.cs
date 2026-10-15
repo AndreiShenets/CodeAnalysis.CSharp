@@ -7,6 +7,16 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypePar
 public class ConfigurationTests
 {
     [Test]
+    public Task No_diagnostic_for_declaration_list_with_unseparated_exterior_declarations() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(35)
+            .VerifyAsync(
+                """
+                class LongContainingDeclaration { class C<T> { } class LongFollowingDeclaration { } }
+                """
+            );
+
+    [Test]
     public Task Fix_two_space_indentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -201,7 +211,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "interface I↓<in\r\n /* delegated\r bytes */ T,\r\nout U>↑\r\n{ }",
+                "↓interface I<in\r\n /* delegated\r bytes */ T,\r\nout U>\r\n{ }↑",
                 "interface I<\n    in\r\n /* delegated\r bytes */ T,\n    out U\n>\r\n{ }"
             );
 

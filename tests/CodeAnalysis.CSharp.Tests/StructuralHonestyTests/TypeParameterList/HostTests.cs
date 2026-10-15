@@ -30,9 +30,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                struct S↓<T,
-                U>↑
-                { }
+                ↓struct S<T,
+                U>
+                { }↑
                 """,
                 """
                 struct S<
@@ -49,9 +49,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I↓<in  T,
-                out U>↑
-                { }
+                ↓interface I<in  T,
+                out U>
+                { }↑
                 """,
                 """
                 interface I<
@@ -68,8 +68,8 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record class R↓<T,
-                U>↑;
+                ↓record class R<T,
+                U>;↑
                 """,
                 """
                 record class R<
@@ -85,8 +85,8 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record struct R↓<T,
-                U>↑;
+                ↓record struct R<T,
+                U>;↑
                 """,
                 """
                 record struct R<
@@ -144,11 +144,11 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I
+                ↓interface I
                 {
-                    ↓void M<T,
-                U>();↑
-                }
+                    void M<T,
+                U>();
+                }↑
                 """,
                 """
                 interface I
@@ -323,8 +323,8 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record R↓<T,
-                U>↑;
+                ↓record R<T,
+                U>;↑
                 """,
                 """
                 record R<
