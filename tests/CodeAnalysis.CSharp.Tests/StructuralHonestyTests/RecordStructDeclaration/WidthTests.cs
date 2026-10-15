@@ -64,7 +64,7 @@ public class WidthTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓ASCA0001↓record struct R<T, U>(T Value) ↓where T : class, System.IDisposable, new()↑ ↓where U : class, System.IDisposable, new()↑;↑
+                ↓record struct R<T, U>(T Value) where T : class, System.IDisposable, new() where U : class, System.IDisposable, new();↑
                 """,
                 """
                 record struct R<T, U>(T Value)
@@ -152,7 +152,7 @@ public class WidthTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓ASCA0001↓record struct R<T> ↓where T : class↑ { }↑ /* suffix */
+                ↓record struct R<T> where T : class { }↑ /* suffix */
                 """,
                 """
                 record struct R<T>
@@ -184,7 +184,7 @@ public class WidthTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓ASCA0001↓record struct R↓<TFirstParameter, TSecondParameter>↑() where TFirstParameter : class;↑
+                ↓record struct R<TFirstParameter, TSecondParameter>() where TFirstParameter : class;↑
                 """,
                 """
                 record struct R<
@@ -202,7 +202,7 @@ public class WidthTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓ASCA0001↓record struct R↓<TFirstParameter, TSecondParameter>↑ where TFirstParameter : class;↑
+                ↓record struct R<TFirstParameter, TSecondParameter> where TFirstParameter : class;↑
                 """,
                 """
                 record struct R<

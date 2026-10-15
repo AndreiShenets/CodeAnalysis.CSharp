@@ -105,7 +105,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓[System.Obsolete] public extern C↓(int first, int second)↑;↑
+                    ↓[System.Obsolete] public extern C(int first, int second);↑
                 }
                 """,
                 """
@@ -190,7 +190,7 @@ public class Tests
                 }
                 class C : B
                 {
-                    ↓ASCA0001↓[System.Obsolete] C() : base↓ASCA0001↓(() => ↓{ return; }↑)↑ { }↑
+                    ↓[System.Obsolete] C() : base(() => { return; }) { }↑
                 }
                 """,
                 """
@@ -242,7 +242,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓[System.Obsolete] public C(int x) ↓ASCA0001↓{ System.GC.KeepAlive↓(x)↑; }↑↑
+                    ↓ASCA0001↓[System.Obsolete] public C(int x) { System.GC.KeepAlive↓(x)↑; }↑
                 }
                 """,
                 """

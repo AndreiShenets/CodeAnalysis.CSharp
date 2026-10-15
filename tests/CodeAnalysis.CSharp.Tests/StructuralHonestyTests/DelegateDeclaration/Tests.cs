@@ -160,7 +160,7 @@ public class Tests
             .WithMaxLineLength(46)
             .VerifyAsync(
                 """
-                ↓ASCA0001↓delegate void D<T>() ↓where T : class, System.IDisposable, new()↑;↑
+                ↓delegate void D<T>() where T : class, System.IDisposable, new();↑
                 """,
                 """
                 delegate void D<T>()
@@ -193,7 +193,7 @@ public class Tests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓ASCA0001↓delegate void D<T, U>() ↓where T : class, System.IDisposable, new()↑ ↓where U : class, System.IDisposable, new()↑;↑
+                ↓delegate void D<T, U>() where T : class, System.IDisposable, new() where U : class, System.IDisposable, new();↑
                 """,
                 """
                 delegate void D<T, U>()
@@ -227,7 +227,7 @@ public class Tests
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
-                ↓ASCA0001↓delegate void D↓<TFirstName, TSecondName>↑() where TFirstName : class;↑
+                ↓delegate void D<TFirstName, TSecondName>() where TFirstName : class;↑
                 """,
                 """
                 delegate void D<
@@ -245,7 +245,7 @@ public class Tests
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
-                ↓ASCA0001↓delegate void D↓<TFirstName, TSecondName>↑↓(TFirstName first, TSecondName second)↑ where TFirstName : class;↑
+                ↓delegate void D<TFirstName, TSecondName>(TFirstName first, TSecondName second) where TFirstName : class;↑
                 """,
                 """
                 delegate void D<
@@ -266,7 +266,7 @@ public class Tests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                ↓ASCA0001↓delegate void D<T, U>↓(T first, U second)↑ where T : class where U : class;↑
+                ↓delegate void D<T, U>(T first, U second) where T : class where U : class;↑
                 """,
                 """
                 delegate void D<T, U>(
@@ -285,7 +285,7 @@ public class Tests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓ASCA0001↓delegate void D<T, U>(T first, U second) where T : class ↓where U : class, System.IDisposable, new()↑;↑
+                ↓delegate void D<T, U>(T first, U second) where T : class where U : class, System.IDisposable, new();↑
                 """,
                 """
                 delegate void D<T, U>(T first, U second)

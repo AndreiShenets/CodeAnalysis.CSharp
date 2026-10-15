@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
@@ -15,21 +16,21 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private readonly FormattingOptions _formattingOptions;
     private readonly CancellationToken _cancellationToken;
     private readonly StructuralHonestyIndentationWalker _indentationWalker;
-
-    internal SyntaxAnnotation? AnalyzedOwner { get; set; }
-    internal bool ChangesApplied { get; private set; }
+    private readonly FormattingChangeCollector? _changes;
 
     internal StructuralHonestySyntaxRewriter(
         SyntaxNode root,
         FormattingOptions formattingOptions,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        FormattingChangeCollector? changes = null
     )
     {
         _newLine = formattingOptions.CreateEndOfLineTrivia(root, cancellationToken);
         _formattingOptions = formattingOptions;
         _cancellationToken = cancellationToken;
+        _changes = changes;
 
-        _indentationWalker = new StructuralHonestyIndentationWalker(cancellationToken);
+        _indentationWalker = new StructuralHonestyIndentationWalker(cancellationToken, changes);
     }
 
     public override SyntaxNode? Visit(SyntaxNode? node)
@@ -39,12 +40,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        // Only a change owned by the analyzed node can end its analysis early.
-        if (AnalyzedOwner is not null && ChangesApplied)
-        {
-            return node;
-        }
-
+        _cancellationToken.ThrowIfCancellationRequested();
         return base.Visit(node);
     }
 
@@ -52,15 +48,94 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxToken VisitToken(SyntaxToken token) => token;
 
     /// <summary>
-    /// Records an owned edit, retaining only the selected owner's answer during analysis.
-    /// The owner's annotation survives replacements, including child edits applied through a containing declaration.
+    /// Records an actual owned edit and its decision inputs without changing formatting order.
+    /// Child operations retain their identity even when their result replaces a containing declaration.
     /// </summary>
     /// <example>
-    /// For struct S { void M() { return; } }, a method-body placement edit counts when analyzing M,
-    /// but not when analyzing S or the method's parameter list. Fixing records every edit.
+    /// Expanding a lambda block records that block; subsequent list expansion explicitly observes its new shape.
+    /// An independent struct-header edit is not connected merely because the block is inside the struct.
     /// </example>
-    private void RecordChange(SyntaxNode owner, bool changed) =>
-        ChangesApplied |= changed && (AnalyzedOwner is null || owner.HasAnnotation(AnalyzedOwner));
+    private TNode RecordChange<TNode>(
+        TNode before,
+        TNode after,
+        bool changed,
+        SyntaxNode? owner = null,
+        ImmutableArray<int> causes = default,
+        SyntaxNode? widthContext = null,
+        SyntaxToken widthToken = default
+    ) where TNode : SyntaxNode =>
+        changed && _changes is not null
+            ? _changes.Record(before, after, owner ?? before, _indentationWalker, causes, widthContext, widthToken)
+            : after;
+
+    private ImmutableArray<int> MultilineCauses(SyntaxNode node, SyntaxToken first = default, SyntaxToken last = default) =>
+        _changes?.MultilineCauses(node, first, last) ?? [];
+
+    /// <summary>Observes exactly the header/section span used by shared constraint-section expansion.</summary>
+    /// <example>A newly split parameter list supplies a cause; an authored header break supplies an independent trigger.</example>
+    private ImmutableArray<int> SectionCauses(SyntaxNode node, SyntaxList<TypeParameterConstraintClauseSyntax> clauses) =>
+        clauses.Count is 0 or > 2 ? [] : MultilineCauses(node, FirstHeaderToken(node), clauses.Last().GetLastToken());
+
+    /// <summary>Skips exterior attributes when identifying a declaration-shape observation's beginning.</summary>
+    /// <example>For [System.Obsolete] public void M(), returns public, not the attribute's opening bracket.</example>
+    private static SyntaxToken FirstHeaderToken(SyntaxNode node) => node switch
+    {
+        MethodDeclarationSyntax method => method.GetFirstHeaderToken(),
+        ConstructorDeclarationSyntax constructor => constructor.GetFirstHeaderToken(),
+        LocalFunctionStatementSyntax function => function.Modifiers.Count > 0 ? function.Modifiers[0] : function.ReturnType.GetFirstToken(),
+        MemberDeclarationSyntax { AttributeLists.Count: > 0 } member => member.AttributeLists.Last().GetLastToken().GetNextToken(),
+        _ => node.GetFirstToken()
+    };
+
+    /// <summary>
+    /// Observes the section-start breaks that require a leading method arrow, rather than the whole declaration.
+    /// An authored break in a return type does not make a newly expanded constraint section independent.
+    /// </summary>
+    private ImmutableArray<int> ExpandedSectionCauses(MethodDeclarationSyntax node) =>
+        FormattingChangeCollector.Alternatives(
+            node.ConstraintClauses
+                .Where(clause => !clause.WhereKeyword.GetPreviousToken().Span.ConnectsOnTheSameLineWith(
+                    clause.WhereKeyword.Span, node.SyntaxTree, _cancellationToken))
+                .Select(clause => _changes?.PlacementCauses(clause.WhereKeyword) ?? [])
+                .ToArray()
+        );
+
+    /// <summary>
+    /// Keeps the independent alternatives of leading-arrow placement separate from newly established section placement.
+    /// For example, an authored multiline header comment already requires a leading arrow even if a child later expands the section.
+    /// </summary>
+    private ImmutableArray<int> ArrowPlacementCauses(
+        SyntaxNode declaration,
+        ArrowExpressionClauseSyntax clause,
+        SyntaxNode header,
+        bool forced,
+        ImmutableArray<int> forcedCauses
+    )
+    {
+        if (_changes is null)
+        {
+            return [];
+        }
+
+        ImmutableArray<ImmutableArray<int>>.Builder alternatives = ImmutableArray.CreateBuilder<ImmutableArray<int>>();
+        if (clause.ArrowToken.IsLeading(_cancellationToken))
+        {
+            alternatives.Add(_changes.PlacementCauses(clause.ArrowToken));
+        }
+
+        if (forced)
+        {
+            alternatives.Add(forcedCauses);
+        }
+
+        if ((clause.ArrowToken.HasLeadingTrivia && clause.ArrowToken.LeadingTrivia.Span.IsMultiline(declaration.SyntaxTree, _cancellationToken))
+            || (header.HasTrailingTrivia && header.GetTrailingTrivia().Span.IsMultiline(declaration.SyntaxTree, _cancellationToken)))
+        {
+            alternatives.Add(MultilineCauses(declaration, header.GetLastToken(), clause.ArrowToken));
+        }
+
+        return FormattingChangeCollector.Alternatives(alternatives.ToArray());
+    }
 
     /// <summary>
     /// Normalizes ref-type-owned boundaries using the internal parts' current structural indentation, then visits the type.
@@ -95,7 +170,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 _cancellationToken
             );
 
-        RecordChange(node, changed);
+        normalized = RecordChange(node, normalized, changed);
         _indentationWalker.UpdateKey(node, normalized);
 
         // Ref normalization preserves these parts' structural levels: even comment-required moves
@@ -253,9 +328,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        _indentationWalker.UpdateKey(node, result.Node);
-        RecordChange(node, true);
-        return result.Node;
+        return ApplyResult(node, result, causes: SectionCauses(node, node.ConstraintClauses));
     }
 
     public override SyntaxNode? VisitBlock(BlockSyntax node)
@@ -263,7 +336,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         (BlockSyntax normalized, bool changed) =
             node.ReformatInterior(_formattingOptions, _indentationWalker, _newLine, _cancellationToken);
 
-        RecordChange(node, changed);
+        normalized = RecordChange(node, normalized, changed);
         _indentationWalker.UpdateKey(node, normalized);
 
         if (normalized.IsCompactCommentOnly(_cancellationToken)
@@ -279,7 +352,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     expandForWidth: true
                 );
 
-            RecordChange(node, expandedChanged);
+            expanded = RecordChange(normalized, expanded, expandedChanged, widthContext: normalized, widthToken: normalized.OpenBraceToken);
             _indentationWalker.UpdateKey(normalized, expanded);
             normalized = expanded;
         }
@@ -333,7 +406,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                         true,
                         _newLine,
                         _cancellationToken
-                    )
+                    ),
+                    widthContext: node,
+                    widthToken: initializer.ColonToken
                 );
 
             node = ReformatConstructorStructure(node);
@@ -362,7 +437,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                         _indentationWalker.GetIndentCount(node),
                         _newLine,
                         _cancellationToken
-                    )
+                    ),
+                    widthContext: node,
+                    widthToken: node.Identifier
                 );
 
             node = ReformatConstructorStructure(node);
@@ -406,7 +483,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _indentationWalker.GetIndentCount(node),
                     _newLine,
                     _cancellationToken
-                )
+                ),
+                causes: MultilineCauses(node, node.GetFirstHeaderToken())
             );
 
         node =
@@ -429,7 +507,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     false,
                     _newLine,
                     _cancellationToken
-                )
+                ),
+                causes: MultilineCauses(node, node.GetFirstHeaderToken(), node.Initializer?.GetLastToken() ?? node.ParameterList.GetLastToken())
             );
 
         if (node.Initializer is { } initializer)
@@ -461,7 +540,10 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                         required,
                         _newLine,
                         _cancellationToken
-                    )
+                    ),
+                    causes: node.Body.HasChildrenOrComments(_cancellationToken) ? [] : MultilineCauses(node, node.GetFirstHeaderToken()),
+                    widthContext: !node.HasMultilineHeaderOrBody(_cancellationToken) && !node.Body.HasChildrenOrComments(_cancellationToken) ? node : null,
+                    widthToken: node.Body.OpenBraceToken
                 );
 
             (BlockSyntax body, bool changed) =
@@ -502,7 +584,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _indentationWalker.GetIndentCount(node),
                     _newLine,
                     _cancellationToken
-                )
+                ),
+                causes: MultilineCauses(node, node.GetFirstHeaderToken())
             );
 
         if (node.ExpressionBody is { } expression
@@ -559,6 +642,14 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         bool expressionBreak = !leading && (expandForWidth || node.HasMultilineHeaderOrBody(_cancellationToken));
         uint indent = _indentationWalker.GetIndentCount(node);
+        ImmutableArray<int> placementCauses =
+            ArrowPlacementCauses(
+                node,
+                clause,
+                header,
+                node.HasSeparatedInitializer(_cancellationToken),
+                node.Initializer is null ? [] : MultilineCauses(node, node.ParameterList.GetLastToken(), node.Initializer.ThisOrBaseKeyword)
+            );
 
         node =
             ApplyResult(
@@ -569,7 +660,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     leading,
                     _newLine,
                     _cancellationToken
-                )
+                ),
+                causes: placementCauses
             );
 
         (ArrowExpressionClauseSyntax placed, bool placementChanged) =
@@ -581,7 +673,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 _cancellationToken
             );
 
-        node = ApplyResult(node, (node.WithExpressionBody(placed), placementChanged));
+        node = ApplyResult(node, (node.WithExpressionBody(placed), placementChanged), causes: _changes?.PlacementCauses(node.ExpressionBody!.ArrowToken) ?? []);
 
         (ArrowExpressionClauseSyntax normalized, bool changed) =
             node.ExpressionBody!.Reformat(
@@ -593,7 +685,14 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 _cancellationToken
             );
 
-        return ApplyResult(node, (node.WithExpressionBody(normalized), changed), owner: node.ExpressionBody);
+        return ApplyResult(
+            node,
+            (node.WithExpressionBody(normalized), changed),
+            owner: node.ExpressionBody,
+            causes: leading ? _changes?.PlacementCauses(node.ExpressionBody!.ArrowToken) ?? [] : expressionBreak && !expandForWidth ? MultilineCauses(node, node.GetFirstHeaderToken()) : [],
+            widthContext: expandForWidth ? node : null,
+            widthToken: node.ExpressionBody!.Expression.GetFirstToken()
+        );
     }
 
     /// <summary>
@@ -621,7 +720,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         (TypeParameterListSyntax normalized, bool changed) =
             node.Reformat(_formattingOptions, indentCount, false, _newLine, _cancellationToken);
 
-        RecordChange(node, changed);
+        normalized = RecordChange(node, normalized, changed, causes: MultilineCauses(node));
         // Required normalization preserves single-line lists, so their original token still identifies the current host line.
         if (normalized.LessThanToken
                 .Span
@@ -636,7 +735,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             (normalized, changed) =
                 normalized.Reformat(_formattingOptions, indentCount, true, _newLine, _cancellationToken);
 
-            RecordChange(node, changed);
+            normalized = RecordChange(node, normalized, changed, widthContext: node.Parent ?? node, widthToken: node.LessThanToken);
         }
 
         _indentationWalker.UpdateKey(node, normalized);
@@ -668,7 +767,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 _cancellationToken
             );
 
-        RecordChange(node, changed);
+        normalized = RecordChange(node, normalized, changed, causes: MultilineCauses(node));
         if (normalized.Parameters.Count > 0
             && normalized.OpenParenToken.Span.ConnectsOnTheSameLineWith(
                 normalized.CloseParenToken.Span,
@@ -692,7 +791,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _cancellationToken
                 );
 
-            RecordChange(node, changed);
+            normalized = RecordChange(node, normalized, changed, widthContext: node.Parent ?? node, widthToken: node.OpenParenToken);
         }
 
         _indentationWalker.UpdateKey(node, normalized);
@@ -725,7 +824,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 _cancellationToken
             );
 
-        RecordChange(node, changed);
+        normalized = RecordChange(node, normalized, changed);
         _indentationWalker.UpdateKey(node, normalized);
         _indentationWalker.UpdateKey(node.ThisOrBaseKeyword, normalized.ThisOrBaseKeyword);
         _indentationWalker.UpdateKey(node.ArgumentList, normalized.ArgumentList);
@@ -771,7 +870,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _cancellationToken
                 );
 
-            RecordChange(node, changed);
+            normalized = RecordChange(node, normalized, changed, widthContext: node.Parent ?? node, widthToken: node.WhereKeyword);
         }
 
         _indentationWalker.UpdateKey(node, normalized);
@@ -815,7 +914,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 _cancellationToken
             );
 
-        RecordChange(node, changed);
+        normalized = RecordChange(node, normalized, changed, causes: MultilineCauses(node));
         _indentationWalker.UpdateKey(node, normalized);
         return changed ? normalized : node;
     }
@@ -896,7 +995,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         if (changed)
         {
-            node = reconcile(ApplyResult(node, (expanded, changed)));
+            node = reconcile(ApplyResult(node, (expanded, changed), widthContext: node, widthToken: clauses[0].WhereKeyword));
         }
 
         return VisitConstraintClauses(node, reconcile);
@@ -931,7 +1030,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             TypeParameterConstraintClauseSyntax visited = (TypeParameterConstraintClauseSyntax)Visit(clause)!;
             if (!ReferenceEquals(clause, visited))
             {
-                node = ApplyResult(node, (node.ReplaceNode(clause, visited), true), owner: clause);
+                // The visitor already recorded each edit; applying its result is not another event.
+                TypeParameterConstraintClauseSyntax previous = clause;
+                TNode result = node.ReplaceNode(previous, visited);
+                _indentationWalker.UpdateKey(node, result);
+                node = result;
                 node = reconcile(node);
             }
         }
@@ -966,7 +1069,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         (ArgumentListSyntax normalized, bool changed) =
             node.Reformat(_formattingOptions, indent, false, _newLine, _cancellationToken);
 
-        RecordChange(node, changed);
+        normalized = RecordChange(node, normalized, changed, causes: MultilineCauses(node));
         if (normalized.Arguments.Count > 0
             && normalized.OpenParenToken.Span.ConnectsOnTheSameLineWith(
                 normalized.CloseParenToken.Span,
@@ -986,7 +1089,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             (normalized, changed) =
                 normalized.Reformat(_formattingOptions, indent, true, _newLine, _cancellationToken);
 
-            RecordChange(node, changed);
+            normalized = RecordChange(
+                node,
+                normalized,
+                changed,
+                widthContext: node.Parent?.Parent is ConstructorDeclarationSyntax constructorContext ? constructorContext : node.SyntaxTree.GetRoot(_cancellationToken),
+                widthToken: node.OpenParenToken
+            );
         }
 
         _indentationWalker.UpdateKey(node, normalized);
@@ -998,7 +1107,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         (ArgumentListSyntax result, bool resultChanged) =
             visited.Reformat(_formattingOptions, indent, false, _newLine, _cancellationToken);
 
-        RecordChange(node, resultChanged);
+        result = RecordChange(visited, result, resultChanged, causes: MultilineCauses(visited));
         _indentationWalker.UpdateKey(visited, result);
         return resultChanged ? base.VisitArgumentList(result) : visited;
     }
@@ -1106,7 +1215,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _indentationWalker.GetIndentCount(node.Identifier),
                     _newLine,
                     _cancellationToken
-                )
+                ),
+                causes: SectionCauses(node, node.ConstraintClauses)
             );
 
         return NormalizeConstraintClauses(node);
@@ -1236,9 +1346,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        _indentationWalker.UpdateKey(node, result.Node);
-        RecordChange(node, true);
-        return result.Node;
+        return ApplyResult(node, result, causes: SectionCauses(node, node.ConstraintClauses));
     }
 
     /// <summary>
@@ -1344,11 +1452,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]]></code></example>
     private SyntaxNode VisitDeclarationChild(SyntaxNode node)
     {
-        if (AnalyzedOwner is not null && ChangesApplied)
-        {
-            return node;
-        }
-
         return node switch
         {
             TypeParameterListSyntax typeParameters =>
@@ -1466,7 +1569,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     {
         (TNode normalized, bool changed) = normalize(node);
 
-        RecordChange(node, changed);
+        normalized = RecordChange(node, normalized, changed, causes: MultilineCauses(node));
         _indentationWalker.UpdateKey(node, normalized);
         TNode visited = (TNode)visitChildren(normalized)!;
         _indentationWalker.UpdateKey(normalized, visited);
@@ -1475,7 +1578,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         // Settle required list shape independently of the host's later width fallback.
         (TNode result, bool resultChanged) = normalize(visited);
 
-        RecordChange(node, resultChanged);
+        result = RecordChange(visited, result, resultChanged, causes: MultilineCauses(visited));
         _indentationWalker.UpdateKey(visited, result);
         return resultChanged ? (TNode)visitChildren(result)! : visited;
     }
@@ -1588,7 +1691,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _cancellationToken
                 );
 
-            node = ApplyResult(node, (node.WithTypeParameterList(normalized), changed), owner: typeParameters);
+            node = ApplyResult(node, (node.WithTypeParameterList(normalized), changed), owner: typeParameters, causes: MultilineCauses(typeParameters));
         }
 
         (ParameterListSyntax parameters, bool parametersChanged) =
@@ -1600,7 +1703,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 _cancellationToken
             );
 
-        return ApplyResult(node, (node.WithParameterList(parameters), parametersChanged), owner: node.ParameterList);
+        return ApplyResult(node, (node.WithParameterList(parameters), parametersChanged), owner: node.ParameterList, causes: MultilineCauses(node.ParameterList));
     }
 
     /// <summary>
@@ -1644,7 +1747,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _indentationWalker.GetIndentCount(node.Identifier),
                     _newLine,
                     _cancellationToken
-                )
+                ),
+                causes: SectionCauses(node, node.ConstraintClauses)
             );
 
         return NormalizeConstraintClauses(node);
@@ -1660,7 +1764,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         (LocalFunctionStatementSyntax normalized, bool changed) =
             node.ReformatAttributePlacement(_formattingOptions, indentCount, _newLine, _cancellationToken);
 
-        RecordChange(node, changed);
+        normalized = RecordChange(node, normalized, changed, causes: MultilineCauses(node, FirstHeaderToken(node)));
         _indentationWalker.UpdateKey(node, normalized);
         LocalFunctionStatementSyntax visited = (LocalFunctionStatementSyntax)base.VisitLocalFunctionStatement(normalized)!;
         _indentationWalker.UpdateKey(normalized, visited);
@@ -1668,7 +1772,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         (LocalFunctionStatementSyntax result, bool attributesChanged) =
             visited.ReformatAttributePlacement(_formattingOptions, indentCount, _newLine, _cancellationToken);
 
-        RecordChange(node, attributesChanged);
+        result = RecordChange(visited, result, attributesChanged, causes: MultilineCauses(visited, FirstHeaderToken(visited)));
         _indentationWalker.UpdateKey(visited, result);
         return result;
     }
@@ -1848,9 +1952,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        RecordChange(node, true);
-        _indentationWalker.UpdateKey(node, result.Node);
-        return result.Node;
+        return ApplyResult(node, result, causes: SectionCauses(node, node.ConstraintClauses));
     }
 
     /// <summary>
@@ -1864,7 +1966,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 _indentationWalker.GetIndentCount(node),
                 _newLine,
                 _cancellationToken
-            )
+            ),
+            causes: MultilineCauses(node, node.GetFirstHeaderToken())
         );
 
     /// <summary>
@@ -1904,11 +2007,10 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         if (leadingTriviaChanged)
         {
-            MethodDeclarationSyntax newNode = node.WithLeadingTrivia(leadingTrivia);
+            MethodDeclarationSyntax newNode = RecordChange(node, node.WithLeadingTrivia(leadingTrivia), true);
 
             _indentationWalker.UpdateKey(node, newNode);
             node = newNode;
-            RecordChange(node, true);
         }
 
         node = ReformatMethodStructure(node);
@@ -1987,7 +2089,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _indentationWalker.GetIndentCount(node),
                     _newLine,
                     _cancellationToken
-                )
+                ),
+                causes: SectionCauses(node, node.ConstraintClauses)
             );
 
         // Section classification already observes breaks inside clauses and their comments.
@@ -2016,7 +2119,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 )
             )
             {
-                node = ReformatBodyBoundary(node, newLineRequired: true);
+                node = ReformatBodyBoundary(node, newLineRequired: true, expandForWidth: true);
             }
         }
         else if (node.ExpressionBody is not null)
@@ -2073,9 +2176,14 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
                 if (changed)
                 {
+                    newNode = RecordChange(
+                        node,
+                        newNode,
+                        true,
+                        causes: ArrowPlacementCauses(node, expressionBody, lastHeaderSyntaxNode, expandedConstraintSection, ExpandedSectionCauses(node))
+                    );
                     _indentationWalker.UpdateKey(node, newNode);
                     node = newNode;
-                    RecordChange(node, true);
                 }
             }
 
@@ -2092,9 +2200,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
             if (semicolonChanged)
             {
+                normalizedSemicolon = RecordChange(node, normalizedSemicolon, true);
                 _indentationWalker.UpdateKey(node, normalizedSemicolon);
                 node = normalizedSemicolon;
-                RecordChange(node, true);
             }
 
             // Measure after owned boundaries settle, including the semicolon and full-line comments.
@@ -2108,7 +2216,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 )
             )
             {
-                node = ReformatExpression(node, leadingArrowToken: false, newLineRequired: true);
+                node = ReformatExpression(node, leadingArrowToken: false, newLineRequired: true, expandForWidth: true);
             }
         }
         else
@@ -2183,7 +2291,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                         _indentationWalker.GetIndentCount(node),
                         _newLine,
                         _cancellationToken
-                    )
+                    ),
+                    widthContext: node,
+                    widthToken: name
                 );
             node = ReformatMethodStructure(node);
             node = VisitChild(node, node.TypeParameterList, VisitDeclarationChild);
@@ -2200,7 +2310,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                         _indentationWalker.GetIndentCount(node),
                         _newLine,
                         _cancellationToken
-                    )
+                    ),
+                    widthContext: node,
+                    widthToken: node.ReturnType.GetFirstToken()
                 );
             node = ReformatMethodStructure(node);
             node = VisitChild(node, node.TypeParameterList, VisitDeclarationChild);
@@ -2258,7 +2370,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 (clause, _) =>
                 {
                     (TypeParameterConstraintClauseSyntax joined, bool clauseChanged) = clause.JoinFirstConstraint(_cancellationToken);
-                    RecordChange(clause, clauseChanged);
+                    joined = RecordChange(clause, joined, clauseChanged);
                     changed |= clauseChanged;
                     return joined;
                 }
@@ -2288,7 +2400,10 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private TNode ApplyResult<TNode>(
         TNode node,
         (TNode Node, bool Changed) result,
-        SyntaxNode? owner = null
+        SyntaxNode? owner = null,
+        ImmutableArray<int> causes = default,
+        SyntaxNode? widthContext = null,
+        SyntaxToken widthToken = default
     )
         where TNode : SyntaxNode
     {
@@ -2297,12 +2412,12 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        _indentationWalker.UpdateKey(node, result.Node);
-        RecordChange(owner ?? node, true);
-        return result.Node;
+        TNode tracked = RecordChange(node, result.Node, true, owner, causes, widthContext, widthToken);
+        _indentationWalker.UpdateKey(node, tracked);
+        return tracked;
     }
 
-    private MethodDeclarationSyntax ReformatBodyBoundary(MethodDeclarationSyntax node, bool newLineRequired)
+    private MethodDeclarationSyntax ReformatBodyBoundary(MethodDeclarationSyntax node, bool newLineRequired, bool expandForWidth = false)
     {
         (MethodDeclarationSyntax newNode, bool changed) =
             node.ReformatBodyPlacement(
@@ -2315,9 +2430,16 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         if (changed)
         {
+            newNode = RecordChange(
+                node,
+                newNode,
+                true,
+                causes: newLineRequired && !node.Body!.HasChildrenOrComments(_cancellationToken) && !expandForWidth ? MultilineCauses(node, node.GetFirstHeaderToken()) : [],
+                widthContext: expandForWidth ? node : null,
+                widthToken: node.Body!.OpenBraceToken
+            );
             _indentationWalker.UpdateKey(node, newNode);
             node = newNode;
-            RecordChange(node, true);
         }
 
         BlockSyntax body = node.Body ?? throw new InvalidOperationException();
@@ -2333,10 +2455,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         if (bodyChanged)
         {
-            newNode = node.WithBody(newBody);
+            newNode = RecordChange(node, node.WithBody(newBody), true);
             _indentationWalker.UpdateKey(node, newNode);
             node = newNode;
-            RecordChange(node, true);
         }
 
         return node;
@@ -2345,7 +2466,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private MethodDeclarationSyntax ReformatExpression(
         MethodDeclarationSyntax node,
         bool leadingArrowToken,
-        bool newLineRequired
+        bool newLineRequired,
+        bool expandForWidth = false
     )
     {
         (ArrowExpressionClauseSyntax newBody, bool changed) =
@@ -2360,8 +2482,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         if (changed)
         {
-            RecordChange(node.ExpressionBody!, true);
-            MethodDeclarationSyntax newNode = node.WithExpressionBody(newBody);
+            MethodDeclarationSyntax newNode =
+                RecordChange(
+                    node,
+                    node.WithExpressionBody(newBody),
+                    true,
+                    owner: node.ExpressionBody,
+                    causes: leadingArrowToken
+                        ? _changes?.PlacementCauses(node.ExpressionBody!.ArrowToken) ?? []
+                        : newLineRequired && !expandForWidth ? MultilineCauses(node, node.GetFirstHeaderToken()) : [],
+                    widthContext: expandForWidth ? node : null,
+                    widthToken: node.ExpressionBody!.Expression.GetFirstToken()
+                );
 
             _indentationWalker.UpdateKey(node, newNode);
             node = newNode;
@@ -2383,9 +2515,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         if (changed)
         {
+            newNode = RecordChange(node, newNode, true);
             _indentationWalker.UpdateKey(node, newNode);
             node = newNode;
-            RecordChange(node, true);
         }
 
         ArrowExpressionClauseSyntax body = node.ExpressionBody ?? throw new InvalidOperationException();
@@ -2401,10 +2533,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         if (bodyChanged)
         {
-            newNode = node.WithExpressionBody(newBody);
+            newNode = RecordChange(node, node.WithExpressionBody(newBody), true);
             _indentationWalker.UpdateKey(node, newNode);
             node = newNode;
-            RecordChange(node, true);
         }
 
         return node;

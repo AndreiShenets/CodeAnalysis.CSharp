@@ -62,7 +62,7 @@ public class Tests
                 {
                     class Nested
                     {
-                ↓ASCA0001↓void M() ↓{ /* short */ }↑↑
+                ↓void M() { /* short */ }↑
                     }
                 }
                 """,
@@ -359,7 +359,7 @@ public class Tests
                 class C
                 {
                     ↓ASCA0001↓void M() ↓ASCA0001↓{ goto label; label: System.Console.WriteLine(1); ; ↓{ System.Console.WriteLine(2); }↑
-                ↓ASCA0001↓[System.Obsolete] void Local() ↓{ System.Console.WriteLine(3); }↑↑
+                ↓[System.Obsolete] void Local() { System.Console.WriteLine(3); }↑
                 if (false)
                   System.Console.WriteLine(4); }↑↑
                 }
@@ -908,8 +908,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓void M()
-                ↓{ /* short */ }↑↑
+                    ↓void M()
+                { /* short */ }↑
                 }
                 """,
                 """
@@ -931,7 +931,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓void M() ↓{ /* 12345678901234567890 */ }↑↑
+                    ↓void M() { /* 12345678901234567890 */ }↑
                 }
                 """,
                 """

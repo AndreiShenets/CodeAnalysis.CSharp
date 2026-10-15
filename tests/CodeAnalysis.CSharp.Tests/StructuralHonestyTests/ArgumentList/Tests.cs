@@ -224,7 +224,7 @@ public class Tests
                 """
                 class C : System.Exception
                 {
-                    ↓ASCA0001↓public C↓(string message, System.Exception exception)↑ : base↓(message, exception)↑ { }↑
+                    ↓public C(string message, System.Exception exception) : base(message, exception) { }↑
                 }
                 """,
                 """
@@ -550,7 +550,7 @@ public class Tests
                 """
                 class C : System.Exception
                 {
-                    ↓ASCA0001↓C(string value) : base↓(value, new System.Exception())↑ { }↑
+                    ↓C(string value) : base(value, new System.Exception()) { }↑
                 }
                 """,
                 """

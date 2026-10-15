@@ -61,10 +61,23 @@ internal static class MaxLineLengthExtensions
             FormattingOptions options,
             SyntaxToken token,
             CancellationToken cancellationToken
+        ) => node.GetLineWidth(options, token, cancellationToken) > options.MaxLineLength;
+
+        /// <summary>
+        /// Measures the target's current physical line within this node's first/last-token trivia bounds.
+        /// Uses the same fixed tab width and embedded-break stopping rules as the width trigger.
+        /// </summary>
+        /// <example><code>
+        /// class C { int M() =&gt; 0; int field; }
+        /// // Context: method M, target: 0. Result: 14, excluding the class prefix and following field.
+        /// </code></example>
+        internal long GetLineWidth(
+            FormattingOptions options,
+            SyntaxToken token,
+            CancellationToken cancellationToken
         ) =>
             MeasureLineWidth(token, backwards: true, node.GetFirstToken(includeZeroWidth: true), options.IndentSize, cancellationToken)
-            + MeasureLineWidth(token, backwards: false, node.GetLastToken(includeZeroWidth: true), options.IndentSize, cancellationToken)
-            > options.MaxLineLength;
+            + MeasureLineWidth(token, backwards: false, node.GetLastToken(includeZeroWidth: true), options.IndentSize, cancellationToken);
     }
 
     /// <summary>

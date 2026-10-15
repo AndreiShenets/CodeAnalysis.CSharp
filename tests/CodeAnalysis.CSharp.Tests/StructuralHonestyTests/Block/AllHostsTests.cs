@@ -15,7 +15,7 @@ public class AllHostsTests
                 """
                 class C
                 {
-                    System.Action M() ↓ASCA0001↓=> () => ↓ASCA0001↓{ ↓{ { /* short */ }  }↑ }↑↑;
+                    System.Action M() ↓ASCA0001↓=> () => { ↓{ { /* short */ }  }↑ }↑;
                 }
                 """,
                 """
@@ -40,7 +40,7 @@ public class AllHostsTests
                 """
                 class C
                 {
-                    System.Action M() ↓ASCA0001↓=> () => ↓ASCA0001↓{ ↓{ /* short */ }↑ }↑↑;
+                    System.Action M() ↓=> () => { { /* short */ } }↑;
                 }
                 """,
                 """
@@ -190,7 +190,7 @@ public class AllHostsTests
                 """
                 class C
                 {
-                    ↓ASCA0001↓void M() ↓ASCA0001↓{  ↓{ /* 12345678901234567890 */ }↑   System.Console.WriteLine↓(1)↑; }↑↑
+                    ↓ASCA0001↓void M() {  ↓{ /* 12345678901234567890 */ }↑   System.Console.WriteLine↓(1)↑; }↑
                 }
                 """,
                 """

@@ -173,7 +173,7 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓ASCA0001↓void M<T, U>(T first, U second) ↓where T : class, System.IDisposable, new()↑ ↓where U : class, System.IDisposable, new()↑ { }↑
+                    ↓void M<T, U>(T first, U second) where T : class, System.IDisposable, new() where U : class, System.IDisposable, new() { }↑
                 }
                 """,
                 """
@@ -245,7 +245,7 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓ASCA0001↓public static void LongMethodName<T>() ↓where T : System.IDisposable↑ { }↑
+                    ↓public static void LongMethodName<T>() where T : System.IDisposable { }↑
                 }
                 """,
                 """
@@ -295,7 +295,7 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓ASCA0001↓void M<T, U>(T first, U second) where T : class ↓where U : class, System.IDisposable, new()↑ { }↑
+                    ↓void M<T, U>(T first, U second) where T : class where U : class, System.IDisposable, new() { }↑
                 }
                 """,
                 """

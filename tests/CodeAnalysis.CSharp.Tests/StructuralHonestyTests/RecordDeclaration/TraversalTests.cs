@@ -13,7 +13,7 @@ public class TraversalTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                record C↓ASCA0001↓([A(nameof↓(System.String)↑)] int Value)↑;
+                record C↓([A(nameof(System.String))] int Value)↑;
 
                 class AAttribute : System.Attribute
                 {
@@ -41,7 +41,7 @@ public class TraversalTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                record C↓ASCA0001↓<[A(nameof↓(System.String)↑)] T>↑;
+                record C↓<[A(nameof(System.String))] T>↑;
 
                 class AAttribute : System.Attribute
                 {

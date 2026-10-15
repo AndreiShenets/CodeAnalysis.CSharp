@@ -94,7 +94,7 @@ public class AttributesTests
                 {
                     void M()
                     {
-                        ↓ASCA0001↓[System.Obsolete] /* attached */ void Local() ↓{ return; }↑↑
+                        ↓[System.Obsolete] /* attached */ void Local() { return; }↑
                     }
                 }
                 """,
@@ -232,7 +232,7 @@ public class AttributesTests
                 {
                     void M()
                     {
-                        ↓ASCA0001↓[System.Obsolete] void Local↓(int firstParameter, int secondParameter)↑ { }↑
+                        ↓[System.Obsolete] void Local(int firstParameter, int secondParameter) { }↑
                     }
                 }
                 """,

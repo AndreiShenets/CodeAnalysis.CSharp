@@ -347,8 +347,8 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓ASCA0001↓public ↓ref
-                 int↑ GetValue() ↓{ throw new System.Exception(); }↑↑
+                    ↓ASCA0001↓public ref
+                 int GetValue() ↓{ throw new System.Exception(); }↑↑
                 }
                 """,
                 """

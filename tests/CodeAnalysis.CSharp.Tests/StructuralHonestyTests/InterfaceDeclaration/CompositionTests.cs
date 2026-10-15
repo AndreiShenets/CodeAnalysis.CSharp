@@ -13,7 +13,7 @@ public class CompositionTests
             .WithMaxLineLength(55)
             .VerifyAsync(
                 """
-                ↓ASCA0001↓interface I↓ASCA0001↓<[A(nameof↓(System.String)↑)] T>↑ where T : class { }↑
+                ↓interface I<[A(nameof(System.String))] T> where T : class { }↑
 
                 class AAttribute : System.Attribute
                 {

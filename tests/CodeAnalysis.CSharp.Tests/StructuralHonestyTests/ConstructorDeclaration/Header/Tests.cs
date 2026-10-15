@@ -351,7 +351,7 @@ public class Tests
                 """
                 class LongConstructorName
                 {
-                    ↓ASCA0001↓public LongConstructorName↓(int first, int second)↑ : base() { }↑
+                    ↓public LongConstructorName(int first, int second) : base() { }↑
                 }
                 """,
                 """
@@ -377,8 +377,8 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓public C↓(int first, int second, int third)↑ : base() ↓ASCA0001↓=> // body
-                        System.GC.KeepAlive↓(this)↑↑;↑
+                    ↓public C(int first, int second, int third) : base() => // body
+                        System.GC.KeepAlive(this);↑
                 }
                 """,
                 """

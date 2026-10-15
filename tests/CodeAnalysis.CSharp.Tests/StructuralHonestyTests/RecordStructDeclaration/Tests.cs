@@ -135,7 +135,7 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓ASCA0001↓record struct R↓<TFirstParameter, TSecondParameter>↑↓(TFirstParameter First, TSecondParameter Second)↑ where TFirstParameter : class;↑
+                ↓record struct R<TFirstParameter, TSecondParameter>(TFirstParameter First, TSecondParameter Second) where TFirstParameter : class;↑
                 """,
                 """
                 record struct R<
@@ -156,7 +156,7 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓ASCA0001↓record struct R<T, U>↓(T FirstValue, U SecondValue)↑ where T : class ↓where U : class, System.IDisposable, new()↑;↑
+                ↓record struct R<T, U>(T FirstValue, U SecondValue) where T : class where U : class, System.IDisposable, new();↑
                 """,
                 """
                 record struct R<T, U>(
@@ -178,7 +178,7 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓ASCA0001↓record struct R<T, U>(T Value) where T : class ↓where U : class, System.IDisposable, new()↑;↑
+                ↓record struct R<T, U>(T Value) where T : class where U : class, System.IDisposable, new();↑
                 """,
                 """
                 record struct R<T, U>(T Value)

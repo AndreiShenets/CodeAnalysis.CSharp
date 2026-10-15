@@ -39,7 +39,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓T Method<T>↓(T first, T second, T third, T fourth)↑ where T : class ↓=> first↑;↑
+                    ↓T Method<T>(T first, T second, T third, T fourth) where T : class => first;↑
                 }
                 """,
                 """
@@ -653,11 +653,11 @@ public class Tests
             class C
             {
                 ↓ASCA0001↓string M<T>()
-                    where T : class ↓ASCA0001↓=>
+                    where T : class =>
                     string.Concat↓(
               "first",
              "second"
-            )↑↑;↑
+            )↑;↑
             }
             """,
             """
@@ -681,9 +681,9 @@ public class Tests
                 """
                 class C
                 {
-                	↓ASCA0001↓int M<T>()
-                		where T : class ↓=>
-                		0↑;↑
+                	↓int M<T>()
+                		where T : class =>
+                		0;↑
                 }
                 """,
                 """
@@ -702,9 +702,9 @@ public class Tests
             """
             class C
             {
-                ↓ASCA0001↓int M<T>()
-                    where T : class ↓=>/* explanation */
-                    0↑;↑
+                ↓int M<T>()
+                    where T : class =>/* explanation */
+                    0;↑
             }
             """,
             """
@@ -1060,9 +1060,9 @@ public class Tests
             """
             class C
             {
-                ↓ASCA0001↓private static string MethodUnderTest<T>()
-                    where T : class ↓=>
-                    string.Empty↑;↑
+                ↓private static string MethodUnderTest<T>()
+                    where T : class =>
+                    string.Empty;↑
             }
             """,
             """
@@ -1093,10 +1093,10 @@ public class Tests
             """
             class C
             {
-                ↓ASCA0001↓private static string MethodUnderTest<T, T1>()
+                ↓private static string MethodUnderTest<T, T1>()
                     where T : class
-                    where T1 : class ↓=>
-                    string.Empty↑;↑
+                    where T1 : class =>
+                    string.Empty;↑
             }
             """,
             """
@@ -1138,7 +1138,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓private static string MethodUnderTest<T>() where T : class ↓=> string.Empty↑;↑
+                    ↓private static string MethodUnderTest<T>() where T : class => string.Empty;↑
                 }
                 """,
                 """
@@ -1159,7 +1159,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓private static string MethodUnderTest<T, T1>() where T : class where T1 : class ↓=> string.Empty↑;↑
+                    ↓private static string MethodUnderTest<T, T1>() where T : class where T1 : class => string.Empty;↑
                 }
                 """,
                 """
@@ -1181,7 +1181,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓private static string MethodUnderTest() ↓=> /* trailing */ string.Empty↑;↑
+                    ↓private static string MethodUnderTest() => /* trailing */ string.Empty;↑
                 }
                 """,
                 """
@@ -1202,7 +1202,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓private static string MethodUnderTest<T>() where T : class ↓=> /* trailing */ string.Empty↑;↑
+                    ↓private static string MethodUnderTest<T>() where T : class => /* trailing */ string.Empty;↑
                 }
                 """,
                 """
@@ -1246,7 +1246,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓private static string MethodUnderTest<T, T1>() where T : class where T1 : class ↓=> /* trailing */ string.Empty↑;↑
+                    ↓private static string MethodUnderTest<T, T1>() where T : class where T1 : class => /* trailing */ string.Empty;↑
                 }
                 """,
                 """
@@ -1536,11 +1536,11 @@ public class Tests
                 """
                 class C
                 {
-                    private static string MethodUnderTest()	 ↓ASCA0001↓=>	GetValue↓(
+                    private static string MethodUnderTest()	 ↓=>	GetValue(
                         1,
                         2,
                         3
-                    )↑↑;
+                    )↑;
 
                     static string GetValue(params int[] values) => string.Join(',', values);
                 }
@@ -1568,11 +1568,11 @@ public class Tests
                 """
                 class C
                 {
-                    private static string MethodUnderTest<T>() where T : class ↓ASCA0001↓=> GetValue↓(
+                    private static string MethodUnderTest<T>() where T : class ↓=> GetValue(
                         1,
                         2,
                         3
-                    )↑↑;
+                    )↑;
 
                     static string GetValue(params int[] values) => string.Join(',', values);
                 }
@@ -1600,12 +1600,12 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓private static string MethodUnderTest<T>()
-                        where T : class => GetValue↓(
+                    ↓private static string MethodUnderTest<T>()
+                        where T : class => GetValue(
                         1,
                         2,
                         3
-                    )↑;↑
+                    );↑
 
                     static string GetValue(params int[] values) => string.Join(',', values);
                 }
@@ -4351,8 +4351,8 @@ public class Tests
                 class C
                 {
                     ↓ASCA0001↓string M<T>() ↓where T : System.Collections.Generic.IEnumerable<
-                        int>↑ ↓=>
-                        string.Empty↑;↑
+                        int>↑ =>
+                        string.Empty;↑
                 }
                 """,
                 """
@@ -4532,7 +4532,7 @@ public class Tests
                 """
                 class C
                 {
-                ↓ASCA0001↓int M() ↓=> 0↑;↑
+                ↓int M() => 0;↑
                 }
                 """,
                 """

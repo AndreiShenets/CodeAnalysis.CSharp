@@ -84,7 +84,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓public C(int value) : base() ↓ASCA0001↓=> System.GC.KeepAlive↓(value)↑↑;↑
+                    ↓public C(int value) : base() => System.GC.KeepAlive(value);↑
                 }
                 """,
                 """

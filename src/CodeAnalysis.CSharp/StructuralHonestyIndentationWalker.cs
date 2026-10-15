@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using Microsoft.CodeAnalysis;
@@ -22,10 +24,13 @@ internal sealed class StructuralHonestyIndentationWalker
     private readonly CancellationToken _cancellationToken;
 
     private readonly Dictionary<SyntaxNodeOrToken, uint> _stateCache = new(SyntaxPartComparer.Instance);
+    private readonly Dictionary<SyntaxNodeOrToken, ImmutableArray<int>> _changeCache = new(SyntaxPartComparer.Instance);
+    private readonly FormattingChangeCollector? _changes;
 
-    internal StructuralHonestyIndentationWalker(CancellationToken cancellationToken)
+    internal StructuralHonestyIndentationWalker(CancellationToken cancellationToken, FormattingChangeCollector? changes = null)
     {
         _cancellationToken = cancellationToken;
+        _changes = changes;
     }
 
     /// <summary>
@@ -42,6 +47,50 @@ internal sealed class StructuralHonestyIndentationWalker
     internal void UpdateKey(SyntaxNodeOrToken oldPart, SyntaxNodeOrToken newPart)
     {
         _stateCache[newPart] = GetIndentCount(oldPart);
+        if (_changes is not null)
+        {
+            _changeCache[newPart] = GetChangeCauses(oldPart);
+        }
+    }
+
+    /// <summary>
+    /// Follows the same structural sources as indentation resolution, retaining placement events on that path.
+    /// For example, moving an arrow's expression changes an attached list's baseline through its invocation;
+    /// an unrelated edit in a sibling body is not on that path and supplies no cause.
+    /// </summary>
+    internal ImmutableArray<int> GetChangeCauses(SyntaxNodeOrToken part)
+    {
+        if (_changes is null)
+        {
+            return [];
+        }
+
+        if (_changeCache.TryGetValue(part, out ImmutableArray<int> cached))
+        {
+            return cached;
+        }
+
+        ImmutableArray<int>.Builder causes = ImmutableArray.CreateBuilder<int>();
+        SyntaxNodeOrToken current = part;
+        bool continuation = false;
+        while (current.RawKind != 0)
+        {
+            _cancellationToken.ThrowIfCancellationRequested();
+            if (!continuation && _changeCache.TryGetValue(current, out cached))
+            {
+                causes.AddRange(cached);
+                break;
+            }
+
+            causes.AddRange(_changes.PlacementCauses(current));
+            (SyntaxNodeOrToken source, _, bool sourceContinuation) = GetIndentationRelation(current, continuation);
+            current = source;
+            continuation = sourceContinuation;
+        }
+
+        ImmutableArray<int> result = causes.Distinct().ToImmutableArray();
+        _changeCache[part] = result;
+        return result;
     }
 
     /// <summary>

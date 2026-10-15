@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -74,12 +73,11 @@ internal static class StructuralHonesty
         ];
 
     /// <summary>
-    /// Returns whether normalization changes this node's owned boundaries, without applying changes to the document.
-    /// Runs the containing supported composition so child width decisions follow actual parent placement.
-    /// A private annotation follows the analyzed owner through replacement snapshots; descendant changes do not count.
+    /// Collects diagnostics in one normalization of the supplied root, without applying changes to the document.
+    /// Connected edits report their outermost changed owners; original identities survive replacement snapshots.
     /// </summary>
     /// <example>
-    /// Analyzing the constructor with default formatting options returns true; analyzing the struct returns false:
+    /// The constructor is reported; the unchanged struct is not:
     /// <code>
     /// struct S
     /// {
@@ -88,23 +86,18 @@ internal static class StructuralHonesty
     /// }
     /// </code>
     /// </example>
-    internal static bool Analyze(
+    internal static ImmutableArray<Location> Analyze(
         this SyntaxNode node,
         AnalyzerConfigOptions options,
         CancellationToken cancellationToken
     )
     {
-        SyntaxAnnotation owner = new();
-        SyntaxNode root = node.SyntaxTree.GetRoot(cancellationToken);
-        root = root.ReplaceNode(node, node.WithAdditionalAnnotations(owner));
-        SyntaxNode analyzedNode = root.GetAnnotatedNodes(owner).Single();
-        SyntaxNode analysisRoot = analyzedNode.AncestorsAndSelf().Last(static ancestor => ancestor.IsSupportedNode());
-        StructuralHonestySyntaxRewriter rewriter = analysisRoot.CreateRewriter(options, cancellationToken);
-        rewriter.AnalyzedOwner = owner;
-
-        _ = rewriter.Visit(analysisRoot);
-
-        return rewriter.ChangesApplied;
+        FormattingOptions formattingOptions = options.ToFormattingOptions();
+        FormattingChangeCollector changes = new(formattingOptions, cancellationToken);
+        SyntaxNode root = changes.Prepare(node);
+        StructuralHonestySyntaxRewriter rewriter = new(root, formattingOptions, cancellationToken, changes);
+        _ = rewriter.Visit(root);
+        return changes.GetLocations();
     }
 
     /// <summary>

@@ -285,8 +285,8 @@ public class AdditionalHostTests
                 {
                     void M()
                     {
-                        System.Console.WriteLine↓ASCA0001↓(new System.Tuple<int, int>↓ASCA0001↓(System.Math.Max↓(1,
-                2)↑, 3)↑)↑;
+                        System.Console.WriteLine↓ASCA0001↓(new System.Tuple<int, int>(System.Math.Max↓(1,
+                2)↑, 3))↑;
                     }
                 }
                 """,

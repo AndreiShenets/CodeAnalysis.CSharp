@@ -52,7 +52,7 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓ASCA0001↓void MethodWithAnUnavoidableLongName↓<T>↑() { }↑
+                    ↓void MethodWithAnUnavoidableLongName<T>() { }↑
                 }
                 """,
                 """
@@ -158,7 +158,7 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓ASCA0001↓void M<T, U>↓(T firstParameter, U secondParameter)↑ { }↑
+                    ↓void M<T, U>(T firstParameter, U secondParameter) { }↑
                 }
                 """,
                 """
@@ -204,7 +204,7 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓ASCA0001↓public static System.Int32 M<T, U>() ↓=> 0↑;↑
+                    ↓public static System.Int32 M<T, U>() => 0;↑
                 }
                 """,
                 """
@@ -255,7 +255,7 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓ASCA0001↓[System.Obsolete] public static void M↓<TFirstParameterName, TSecondParameterName>↑↓(int first, int second)↑ { }↑
+                    ↓[System.Obsolete] public static void M<TFirstParameterName, TSecondParameterName>(int first, int second) { }↑
                 }
                 """,
                 """
@@ -284,7 +284,7 @@ public class CompositionTests
                 """
                 abstract class C
                 {
-                    ↓ASCA0001↓public abstract System.Int32 M↓<TFirstParameterName, TSecondParameterName>↑();↑
+                    ↓public abstract System.Int32 M<TFirstParameterName, TSecondParameterName>();↑
                 }
                 """,
                 """
@@ -309,7 +309,7 @@ public class CompositionTests
                 """
                 class C
                 {
-                    ↓ASCA0001↓void M↓<TFirstParameterName, TSecondParameterName>↑() { }↑
+                    ↓void M<TFirstParameterName, TSecondParameterName>() { }↑
                 }
                 """,
                 """

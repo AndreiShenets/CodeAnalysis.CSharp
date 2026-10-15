@@ -237,7 +237,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓[System.Obsolete] System.Action M() ↓ASCA0001↓=> () => ↓{ return; }↑↑;↑
+                    ↓[System.Obsolete] System.Action M() => () => { return; };↑
                 }
                 """,
                 """

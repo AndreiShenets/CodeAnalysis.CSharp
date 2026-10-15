@@ -312,7 +312,7 @@ public class CompositionTests
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """
-                ↓ASCA0001↓delegate void D<T>↓ASCA0001↓(string value = nameof↓(System.String)↑)↑ where T : class;↑
+                ↓delegate void D<T>(string value = nameof(System.String)) where T : class;↑
                 """,
                 """
                 delegate void D<T>(

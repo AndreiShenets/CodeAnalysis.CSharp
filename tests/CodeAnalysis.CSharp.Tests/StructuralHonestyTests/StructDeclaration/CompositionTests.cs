@@ -13,7 +13,7 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                struct S↓ASCA0001↓<[A(nameof↓(System.String)↑)] T>↑ { }
+                struct S↓<[A(nameof(System.String))] T>↑ { }
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(string value) { }
@@ -39,7 +39,7 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                struct S↓ASCA0001↓(string value = nameof↓(System.String)↑)↑ { public string Value = value; }
+                struct S↓(string value = nameof(System.String))↑ { public string Value = value; }
                 """,
                 """
                 struct S(

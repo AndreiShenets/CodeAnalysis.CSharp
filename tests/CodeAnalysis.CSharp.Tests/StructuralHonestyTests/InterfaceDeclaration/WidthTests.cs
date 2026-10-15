@@ -106,7 +106,7 @@ public class WidthTests
             .WithMaxLineLength(49)
             .VerifyAsync(
                 """
-                ↓ASCA0001↓interface I<T, U> where T : class ↓where U : class, System.IDisposable, new()↑ { }↑
+                ↓interface I<T, U> where T : class where U : class, System.IDisposable, new() { }↑
                 """,
                 """
                 interface I<T, U>
@@ -125,7 +125,7 @@ public class WidthTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓ASCA0001↓interface I<T, U> ↓where T : class, System.IDisposable, new()↑ ↓where U : class, System.IDisposable, new()↑ { }↑
+                ↓interface I<T, U> where T : class, System.IDisposable, new() where U : class, System.IDisposable, new() { }↑
                 """,
                 """
                 interface I<T, U>
@@ -147,7 +147,7 @@ public class WidthTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓ASCA0001↓interface I↓<TFirstParameterName, TSecondParameterName>↑ ↓where TFirstParameterName : class↑ { }↑
+                ↓interface I<TFirstParameterName, TSecondParameterName> where TFirstParameterName : class { }↑
                 """,
                 """
                 interface I<
@@ -214,7 +214,7 @@ public class WidthTests
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
-                ↓ASCA0001↓interface I<T> ↓where T : class↑ /* This explanation remains unavoidably overlong. */ { }↑
+                ↓interface I<T> where T : class /* This explanation remains unavoidably overlong. */ { }↑
                 """,
                 """
                 interface I<T>

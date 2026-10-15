@@ -56,7 +56,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓public static void Method↓(int first, int second)↑ { }↑
+                    ↓public static void Method(int first, int second) { }↑
                 }
                 """,
                 """
@@ -2114,7 +2114,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓public static void Method↓(int first, int second)↑ { }↑
+                    ↓public static void Method(int first, int second) { }↑
                 }
                 """,
                 """
@@ -2139,7 +2139,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓public static void Method↓(int a, /* p */ int b)↑ { }↑
+                    ↓public static void Method(int a, /* p */ int b) { }↑
                 }
                 """,
                 """
@@ -2262,7 +2262,7 @@ public class Tests
                 class C
                 {
                     static int value;
-                    ↓ASCA0001↓public static ref readonly int M() ↓=> ref value↑;↑
+                    ↓public static ref readonly int M() => ref value;↑
                 }
                 """,
                 """
@@ -2285,7 +2285,7 @@ public class Tests
                 class C
                 {
                     static int value;
-                    ↓ASCA0001↓public static ref readonly int M() ↓=> ref value↑;↑
+                    ↓public static ref readonly int M() => ref value;↑
                 }
                 """,
                 """
@@ -2309,7 +2309,7 @@ public class Tests
                 class C
                 {
                     static int value;
-                    ↓ASCA0001↓public static ref int M() ↓=> ref value↑;↑
+                    ↓public static ref int M() => ref value;↑
                 }
                 """,
                 """
@@ -2363,7 +2363,7 @@ public class Tests
                 class C
                 {
                     int value;
-                    ↓ASCA0001↓ref readonly System . Int32 M() ↓=> ref value↑;↑
+                    ↓ref readonly System . Int32 M() => ref value;↑
                 }
                 """,
                 """
@@ -2403,7 +2403,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓public static void MethodWithAVeryLongName↓(int first, int second)↑ { }↑
+                    ↓public static void MethodWithAVeryLongName(int first, int second) { }↑
                 }
                 """,
                 """

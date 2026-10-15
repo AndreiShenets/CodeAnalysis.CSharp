@@ -64,7 +64,7 @@ public class WidthTests
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
-                ↓ASCA0001↓record C<T, U> where T : class ↓where U : class, System.IDisposable, new()↑;↑
+                ↓record C<T, U> where T : class where U : class, System.IDisposable, new();↑
                 """,
                 """
                 record C<T, U>
@@ -83,7 +83,7 @@ public class WidthTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓ASCA0001↓record class C↓<TFirstParameterName, TSecondParameterName>↑ where TFirstParameterName : class;↑
+                ↓record class C<TFirstParameterName, TSecondParameterName> where TFirstParameterName : class;↑
                 """,
                 """
                 record class C<
@@ -101,7 +101,7 @@ public class WidthTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓ASCA0001↓record class C↓<TFirstParameterName, TSecondParameterName>↑↓(int first, int second)↑ where TFirstParameterName : class;↑
+                ↓record class C<TFirstParameterName, TSecondParameterName>(int first, int second) where TFirstParameterName : class;↑
                 """,
                 """
                 record class C<
@@ -155,7 +155,7 @@ public class WidthTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓ASCA0001↓record C<TFirstName, TSecondName>↓(int first, int second)↑ where TFirstName : class;↑
+                ↓record C<TFirstName, TSecondName>(int first, int second) where TFirstName : class;↑
                 """,
                 """
                 record C<TFirstName, TSecondName>(

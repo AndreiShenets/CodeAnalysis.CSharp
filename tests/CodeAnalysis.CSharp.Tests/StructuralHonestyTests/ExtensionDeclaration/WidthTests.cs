@@ -85,7 +85,7 @@ public class WidthTests
                 """
                 static class Extensions
                 {
-                    ↓ASCA0001↓extension<T, U>((T, U) value) where T : class ↓where U : class, System.IDisposable, new()↑
+                    ↓extension<T, U>((T, U) value) where T : class where U : class, System.IDisposable, new()
                     { }↑
                 }
                 """,
@@ -112,7 +112,7 @@ public class WidthTests
                 """
                 static class Extensions
                 {
-                    ↓ASCA0001↓extension<T, U>((T, U) value) ↓where T : class, System.IDisposable, new()↑ ↓where U : class, System.IDisposable, new()↑
+                    ↓extension<T, U>((T, U) value) where T : class, System.IDisposable, new() where U : class, System.IDisposable, new()
                     { }↑
                 }
                 """,
@@ -142,7 +142,7 @@ public class WidthTests
                 """
                 static class Extensions
                 {
-                    ↓ASCA0001↓extension<T>↓(T longReceiverParameterName)↑ where T : class
+                    ↓extension<T>(T longReceiverParameterName) where T : class
                     { }↑
                 }
                 """,
@@ -167,7 +167,7 @@ public class WidthTests
                 """
                 static class Extensions
                 {
-                    ↓ASCA0001↓extension↓<TNameIsLongEnough>↑↓(TNameIsLongEnough value)↑ ↓where TNameIsLongEnough : class↑
+                    ↓extension<TNameIsLongEnough>(TNameIsLongEnough value) where TNameIsLongEnough : class
                     { }↑
                 }
                 """,

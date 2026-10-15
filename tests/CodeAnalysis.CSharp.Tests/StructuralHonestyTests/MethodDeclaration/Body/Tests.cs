@@ -66,7 +66,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓public void M↓(int first, int second)↑ ↓ASCA0001↓{ System.Console.WriteLine↓(first + second)↑; }↑↑
+                    ↓ASCA0001↓public void M↓(int first, int second)↑ { System.Console.WriteLine↓(first + second)↑; }↑
                 }
                 """,
                 """
@@ -1065,7 +1065,7 @@ public class Tests
                 """
                 class C
                 {
-                    ↓ASCA0001↓private static void M<T, T1>↓(T param1, T param2)↑ where T : class where T1 : class { }↑
+                    ↓private static void M<T, T1>(T param1, T param2) where T : class where T1 : class { }↑
                 }
                 """,
                 """

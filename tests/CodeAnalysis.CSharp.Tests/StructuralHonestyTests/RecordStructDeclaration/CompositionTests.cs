@@ -228,7 +228,7 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓ASCA0001↓record struct R<T>↓ASCA0001↓(string Value = nameof↓(T)↑)↑ where T : class;↑
+                ↓record struct R<T>(string Value = nameof(T)) where T : class;↑
                 """,
                 """
                 record struct R<T>(
