@@ -1854,20 +1854,14 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode? VisitLocalFunctionStatement(LocalFunctionStatementSyntax node)
     {
         LocalFunctionStatementSyntax normalized = ReformatLocalFunctionStructure(node);
-        normalized = ReformatLocalFunctionTypeParameters(normalized, expandForWidth: false);
-        normalized = ReformatLocalFunctionParameters(normalized, expandForWidth: false);
-        normalized = ReformatLocalFunctionStructure(normalized);
 
         // Actual ref, attribute, default-value and body descendants can remove width pressure.
         // Only the coordinated direct lists and clauses defer width; nested declarations retain their own phases.
         LocalFunctionStatementSyntax visited = VisitLocalFunctionChildren(normalized);
         _indentationWalker.UpdateKey(normalized, visited);
 
-        // A descendant can introduce the first list break while shortening its opener line below the width limit.
-        // Required list shape and the resulting section/child baselines must settle independently of width.
-        LocalFunctionStatementSyntax reconciled = ReformatLocalFunctionTypeParameters(visited, expandForWidth: false);
-        reconciled = ReformatLocalFunctionParameters(reconciled, expandForWidth: false);
-        reconciled = ReformatLocalFunctionStructure(reconciled);
+        // Shared child traversal settles required list shape; reconcile section and attribute placement before width.
+        LocalFunctionStatementSyntax reconciled = ReformatLocalFunctionStructure(visited);
         if (!ReferenceEquals(reconciled, visited))
         {
             LocalFunctionStatementSyntax revisited = VisitLocalFunctionChildren(reconciled);
@@ -1880,7 +1874,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Traverses local-function children while the host coordinates direct-list and clause width decisions.
+    /// Traverses local-function children while the host schedules direct-list and clause width processing.
     /// Supported descendants still run their own visitors, including nested constrained and unconstrained functions.
     /// </summary>
     /// <example>At max_line_length = 38, this placed section fits and the lists stay inline:
@@ -1896,7 +1890,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Tries section placement, right-to-left clause expansion, parameters, then type parameters on the actual declaration.
-    /// Uses shared section/clause width processing within the current declaration's token bounds.
+    /// Shared section, clause and list owners decide expansion within the current declaration's token bounds.
     /// No method-only body movement, opener joining, or name/return-type splitting is enabled.
     /// </summary>
     /// <example>At max_line_length = 38, with default indentation and statement level 2:
@@ -1917,90 +1911,15 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 ReformatLocalFunctionStructure
             );
 
-        if (node.ParameterList.Parameters.Count > 0
-            && node.IsMaxLineLengthExceeded(
-                _formattingOptions, node.ParameterList.OpenParenToken, _cancellationToken)
-        )
-        {
-            node = ReformatLocalFunctionParameters(node, expandForWidth: true);
-            node = ReformatLocalFunctionStructure(node);
-        }
-
-        if (node.TypeParameterList is { } typeParameters
-            && typeParameters.LessThanToken.Span.ConnectsOnTheSameLineWith(
-                typeParameters.GreaterThanToken.Span, node.SyntaxTree, _cancellationToken)
-            && node.IsMaxLineLengthExceeded(
-                _formattingOptions, typeParameters.LessThanToken, _cancellationToken)
-        )
-        {
-            node = ReformatLocalFunctionTypeParameters(node, expandForWidth: true);
-            node = ReformatLocalFunctionStructure(node);
-            node = ReformatLocalFunctionParameters(node, expandForWidth: false);
-        }
+        node = VisitChild(node, node.ParameterList, Visit);
+        node = ReformatLocalFunctionStructure(node);
+        node = VisitChild(node, node.TypeParameterList, Visit);
+        node = ReformatLocalFunctionStructure(node);
+        node = VisitChild(node, node.ParameterList, VisitDeclarationChild);
 
         // List expansion can require a section move. Resolve the resulting clause context before final width checks.
         node = NormalizeConstraintClauses(node);
         return VisitConstraintClauses(node, ReformatLocalFunctionStructure);
-    }
-
-    /// <summary>
-    /// Requests type-list-owned normalization using the local name/opener's current structural context.
-    /// Width splitting is the final declaration-list fallback; existing opener separation remains untouched.
-    /// </summary>
-    /// <example>With default options at opener level 2, expandForWidth = true:
-    /// <code><![CDATA[
-    /// // Before:
-    ///         void Local<T, U>() { }
-    /// // After (list only):
-    ///         void Local<
-    ///             T,
-    ///             U
-    ///         >() { }
-    /// ]]></code></example>
-    private LocalFunctionStatementSyntax ReformatLocalFunctionTypeParameters(LocalFunctionStatementSyntax node, bool expandForWidth)
-    {
-        if (node.TypeParameterList is not { } typeParameters)
-        {
-            return node;
-        }
-
-        (TypeParameterListSyntax normalized, bool changed) =
-            typeParameters.Reformat(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(typeParameters),
-                expandForWidth,
-                _newLine,
-                _cancellationToken
-            );
-
-        return ApplyResult(node, (node.WithTypeParameterList(normalized), changed));
-    }
-
-    /// <summary>
-    /// Requests list-owned parameter normalization at the current local-function opener baseline.
-    /// Chopping never changes opener attachment or any parameter interior.
-    /// </summary>
-    /// <example>With default options and opener level 2, expandForWidth = true:
-    /// <code>
-    /// // Before:
-    ///         void Local(int value) { }
-    /// // After (list only):
-    ///         void Local(
-    ///             int value
-    ///         ) { }
-    /// </code></example>
-    private LocalFunctionStatementSyntax ReformatLocalFunctionParameters(LocalFunctionStatementSyntax node, bool expandForWidth)
-    {
-        (ParameterListSyntax normalized, bool changed) =
-            node.ParameterList.Reformat(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(node.ParameterList),
-                expandForWidth,
-                _newLine,
-                _cancellationToken
-            );
-
-        return ApplyResult(node, (node.WithParameterList(normalized), changed));
     }
 
     /// <summary>
