@@ -1838,26 +1838,159 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Applies local-function-owned attribute separation before children and reconciles it after their actual edits.
+    /// Applies local-function-owned section and attribute placement before children and reconciles actual child edits.
+    /// Normalizes direct lists after descendant edits and resolves resulting section/child baselines before width steps.
     /// Keeps the statement baseline across replacement snapshots; other local-function placement stays untouched.
     /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code><![CDATA[
+    /// // Before:
+    ///         void Local<T>()
+    /// where T : class { }
+    /// // After:
+    ///         void Local<T>()
+    ///             where T : class { }
+    /// ]]></code></example>
     public override SyntaxNode? VisitLocalFunctionStatement(LocalFunctionStatementSyntax node)
     {
-        uint indentCount = _indentationWalker.GetIndentCount(node);
-        (LocalFunctionStatementSyntax normalized, bool changed) =
-            node.ReformatAttributePlacement(_formattingOptions, indentCount, _newLine, _cancellationToken);
+        LocalFunctionStatementSyntax normalized = ReformatLocalFunctionStructure(node);
 
-        ChangesApplied |= changed;
-        _indentationWalker.UpdateKey(node, normalized);
-        LocalFunctionStatementSyntax visited = (LocalFunctionStatementSyntax)base.VisitLocalFunctionStatement(normalized)!;
+        // Actual ref, attribute, default-value and body descendants can remove width pressure.
+        // Only the coordinated direct lists and clauses defer width; nested declarations retain their own phases.
+        LocalFunctionStatementSyntax visited = VisitLocalFunctionChildren(normalized);
         _indentationWalker.UpdateKey(normalized, visited);
 
-        (LocalFunctionStatementSyntax result, bool attributesChanged) =
-            visited.ReformatAttributePlacement(_formattingOptions, indentCount, _newLine, _cancellationToken);
+        // Shared child traversal settles required list shape; reconcile section and attribute placement before width.
+        LocalFunctionStatementSyntax reconciled = ReformatLocalFunctionStructure(visited);
+        if (!ReferenceEquals(reconciled, visited))
+        {
+            LocalFunctionStatementSyntax revisited = VisitLocalFunctionChildren(reconciled);
+            _indentationWalker.UpdateKey(reconciled, revisited);
+            reconciled = revisited;
+        }
 
-        ChangesApplied |= attributesChanged;
-        _indentationWalker.UpdateKey(visited, result);
-        return result;
+        LocalFunctionStatementSyntax result = ReformatLocalFunctionWidth(reconciled);
+        return ReferenceEquals(result, reconciled) ? reconciled : VisitLocalFunctionChildren(result);
+    }
+
+    /// <summary>
+    /// Traverses local-function children while the host schedules direct-list and clause width processing.
+    /// Supported descendants still run their own visitors, including nested constrained and unconstrained functions.
+    /// </summary>
+    /// <example>At max_line_length = 38, this placed section fits and the lists stay inline:
+    /// <code><![CDATA[
+    ///         void Local<T>(int value)
+    ///             where T : class, new() { }
+    /// ]]></code></example>
+    private LocalFunctionStatementSyntax VisitLocalFunctionChildren(LocalFunctionStatementSyntax node) =>
+        node.ReplaceNodes(
+            node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
+            (child, _) => VisitDeclarationChild(child)
+        );
+
+    /// <summary>
+    /// Tries section placement, right-to-left clause expansion, parameters, then type parameters on the actual declaration.
+    /// Shared section, clause and list owners decide expansion within the current declaration's token bounds.
+    /// No method-only body movement, opener joining, or name/return-type splitting is enabled.
+    /// </summary>
+    /// <example>At max_line_length = 38, with default indentation and statement level 2:
+    /// <code><![CDATA[
+    /// // Before:
+    ///         void Local<T>(int value) where T : class, new() { }
+    /// // After:
+    ///         void Local<T>(int value)
+    ///             where T : class, new() { }
+    /// ]]></code></example>
+    private LocalFunctionStatementSyntax ReformatLocalFunctionWidth(LocalFunctionStatementSyntax node)
+    {
+        node =
+            VisitConstraintSection(
+                node,
+                node.ConstraintClauses,
+                _indentationWalker.GetIndentCount(node.Identifier) + 1,
+                ReformatLocalFunctionStructure
+            );
+
+        node = VisitChild(node, node.ParameterList, Visit);
+        node = ReformatLocalFunctionStructure(node);
+        node = VisitChild(node, node.TypeParameterList, Visit);
+        node = ReformatLocalFunctionStructure(node);
+        node = VisitChild(node, node.ParameterList, VisitDeclarationChild);
+
+        // List expansion can require a section move. Resolve the resulting clause context before final width checks.
+        node = NormalizeConstraintClauses(node);
+        return VisitConstraintClauses(node, ReformatLocalFunctionStructure);
+    }
+
+    /// <summary>
+    /// Applies shared clause joins, section starts, required clause normalization and attribute separation.
+    /// Other header/body boundaries and constraint interiors remain unchanged.
+    /// The section baseline comes from the declaration name's structural start, never a descendant closing line.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code><![CDATA[
+    /// // Before:
+    ///         [System.Obsolete] void Local<T>()
+    /// where T : class { }
+    /// // After:
+    ///         [System.Obsolete]
+    ///         void Local<T>()
+    ///             where T : class { }
+    ///
+    /// // Before:
+    ///         void Local<T>()
+    ///             where T
+    ///                 : // guard
+    ///                 class { }
+    /// // After (unchanged, Changed = false):
+    ///         void Local<T>()
+    ///             where T
+    ///                 : // guard
+    ///                 class { }
+    /// ]]></code>
+    /// A comment guards the colon/first-constraint join without adding an indentation level.</example>
+    private LocalFunctionStatementSyntax ReformatLocalFunctionStructure(LocalFunctionStatementSyntax node)
+    {
+        bool joinsChanged = false;
+        LocalFunctionStatementSyntax joined =
+            node.ReplaceNodes(
+                node.ConstraintClauses,
+                (clause, _) =>
+                {
+                    (TypeParameterConstraintClauseSyntax result, bool changed) = clause.JoinFirstConstraint(_cancellationToken);
+                    joinsChanged |= changed;
+                    return result;
+                }
+            );
+
+        node = ApplyResult(node, (joined, joinsChanged));
+        SyntaxToken firstHeader = node.Modifiers.Count > 0 ? node.Modifiers[0] : node.ReturnType.GetFirstToken();
+        node =
+            ApplyResult(
+                node,
+                node.ReformatConstraintSection(
+                    node.ConstraintClauses,
+                    firstHeader,
+                    node.ParameterList,
+                    _indentationWalker.GetIndentCount(node.Identifier) + 1,
+                    _formattingOptions,
+                    _newLine,
+                    _cancellationToken
+                )
+            );
+
+        // Clause interiors use the settled sibling starts, not the preceding clause's continuation level.
+        node = NormalizeConstraintClauses(node);
+
+        return ApplyResult(
+            node,
+            node.ReformatAttributePlacement(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node),
+                _newLine,
+                _cancellationToken
+            )
+        );
     }
 
     /// <summary>
