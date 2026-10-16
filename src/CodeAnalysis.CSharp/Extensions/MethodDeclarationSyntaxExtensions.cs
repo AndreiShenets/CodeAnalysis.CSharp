@@ -394,7 +394,8 @@ internal static class MethodDeclarationSyntaxExtensions
 
         /// <summary>
         /// Normalizes the boundary from an expression body or a bodyless method's final header part to its semicolon.
-        /// Keeps a standalone semicolon at the method baseline; preserves inline placement, child interiors, and trailing trivia.
+        /// Places the semicolon below trailing multiline comments at the method baseline; otherwise preserves authored placement.
+        /// Preserves child interiors, code-attached comment interiors, and semicolon trailing trivia.
         /// </summary>
         /// <example>
         /// Four-space indentation and <c>indentCount = 1</c>:
@@ -418,14 +419,14 @@ internal static class MethodDeclarationSyntaxExtensions
         /// // Before:
         /// abstract class C
         /// {
-        ///     public abstract int M()
-        ///
-        ///         ;
+        ///     public abstract int M() /* header
+        ///  unchanged */ ;
         /// }
         /// // After (Changed = true):
         /// abstract class C
         /// {
-        ///     public abstract int M()
+        ///     public abstract int M() /* header
+        ///  unchanged */
         ///     ;
         /// }
         /// </code>
@@ -444,7 +445,7 @@ internal static class MethodDeclarationSyntaxExtensions
                 precedingToken.ReformatBoundaryTrivia(
                     node.SemicolonToken,
                     // A standalone terminator closes the method at its header baseline.
-                    BoundaryLayout.Attached(indentCount: indentCount, breakRequired: false),
+                    BoundaryLayout.Structural(indentCount: indentCount, breakRequired: false),
                     options,
                     newLine,
                     cancellationToken

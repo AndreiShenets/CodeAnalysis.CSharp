@@ -7,6 +7,76 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodD
 public class Tests
 {
     [Test]
+    public Task Fix_composes_attribute_separation_with_semicolon_only_multiline_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓abstract class C
+                {
+                    [System.Obsolete] public abstract int M() /* explanation
+                 unchanged */;
+                }↑
+                """,
+                """
+                abstract class C
+                {
+                    [System.Obsolete]
+                    public abstract int M() /* explanation
+                 unchanged */
+                    ;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_composes_attribute_arrow_and_semicolon_comment_separation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    [System.Obsolete] public int M() => 1 /* explanation
+                 unchanged */;
+                }↑
+                """,
+                """
+                class C
+                {
+                    [System.Obsolete]
+                    public int M() =>
+                        1 /* explanation
+                 unchanged */
+                    ;
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_inline_attribute_with_single_line_semicolon_comment() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                [System.Obsolete] int M() => 1 /* explanation */;
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_inline_attribute_with_multiline_comment_after_semicolon() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                [System.Obsolete] int M() => 1; /* explanation
+             unchanged */
+            }
+            """
+        );
+
+    [Test]
     public Task No_diagnostic_for_single_line_declaration_with_inline_attributes() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """

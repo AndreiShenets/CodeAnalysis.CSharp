@@ -1412,6 +1412,7 @@ public class Tests
     [Test]
     public Task Fix_when_max_line_length_exceeded_and_expression_body_has_trailing_multiline_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -1426,7 +1427,8 @@ public class Tests
                 {
                     private static string MethodUnderTest() =>
                         string.Empty /* multiline
-                comment */;
+                comment */
+                    ;
                 }
                 """
             );
@@ -1434,6 +1436,7 @@ public class Tests
     [Test]
     public Task Fix_when_max_line_length_exceeded_and_expression_body_has_trailing_multiline_comment_with_single_type_parameter_constraint_on_same_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -1449,7 +1452,8 @@ public class Tests
                     private static string MethodUnderTest<T>()
                         where T : class
                         => string.Empty /* multiline
-                comment */;
+                comment */
+                    ;
                 }
                 """
             );
@@ -1457,6 +1461,7 @@ public class Tests
     [Test]
     public Task Fix_when_max_line_length_exceeded_and_expression_body_has_trailing_multiline_comment_with_single_type_parameter_constraint_on_new_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -1473,7 +1478,8 @@ public class Tests
                     private static string MethodUnderTest<T>()
                         where T : class
                         => string.Empty /* multiline
-                comment */;
+                comment */
+                    ;
                 }
                 """
             );
@@ -1481,6 +1487,7 @@ public class Tests
     [Test]
     public Task Fix_when_max_line_length_exceeded_and_expression_body_has_trailing_multiline_comment_with_two_type_parameter_constraints_on_same_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -1497,7 +1504,8 @@ public class Tests
                         where T : class
                         where T1 : class
                         => string.Empty /* multiline
-                comment */;
+                comment */
+                    ;
                 }
                 """
             );
@@ -1505,6 +1513,7 @@ public class Tests
     [Test]
     public Task Fix_when_max_line_length_exceeded_and_expression_body_has_trailing_multiline_comment_with_two_type_parameter_constraints_on_new_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -1523,7 +1532,8 @@ public class Tests
                         where T : class
                         where T1 : class
                         => string.Empty /* multiline
-                comment */;
+                comment */
+                    ;
                 }
                 """
             );
@@ -3168,20 +3178,161 @@ public class Tests
 
     [Test]
     public Task Fix_when_multiline_comment_before_semicolon_requires_expression_break() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            ↓class C
-            {
-                string M() => string.Empty /* explanation
-             unchanged */;
-            }↑
-            """,
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    string M() => string.Empty /* explanation
+                 unchanged */;
+                }↑
+                """,
+                """
+                class C
+                {
+                    string M() =>
+                        string.Empty /* explanation
+                 unchanged */
+                    ;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_separates_semicolon_below_multiline_comment_after_leading_arrow_expression() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    public int M()
+                        => 1 /* explanation
+                 unchanged */ ;
+                }↑
+                """,
+                """
+                class C
+                {
+                    public int M()
+                        => 1 /* explanation
+                 unchanged */
+                    ;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_separates_semicolon_without_joining_authored_trailing_arrow_expression() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    int M() =>
+                        1 /* explanation
+                 unchanged */;
+                }↑
+                """,
+                """
+                class C
+                {
+                    int M() =>
+                        1 /* explanation
+                 unchanged */
+                    ;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_aligns_comment_separated_semicolon_after_nested_wrapped_header_and_guarded_expression() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithIndentSize(2)
+            .VerifyAsync(
+                """
+                ↓class Outer
+                {
+                  class C
+                  {
+                    public static int
+                      M<T>()
+                        where T : class
+                      => // expression
+                        1 /* explanation
+                 unchanged */;
+                  }
+                }↑
+                """,
+                """
+                class Outer
+                {
+                  class C
+                  {
+                    public static int
+                      M<T>()
+                        where T : class
+                      => // expression
+                        1 /* explanation
+                 unchanged */
+                    ;
+                  }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_moves_expression_but_preserves_already_separated_comment_semicolon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    int M() => 1 /* explanation
+                 unchanged */
+                    ;
+                }↑
+                """,
+                """
+                class C
+                {
+                    int M() =>
+                        1 /* explanation
+                 unchanged */
+                    ;
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_separated_semicolon_after_trailing_arrow_expression_comment() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
-                string M() =>
-                    string.Empty /* explanation
-             unchanged */;
+                int M() =>
+                    1 /* explanation
+             unchanged */
+                ;
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_separated_semicolon_after_guarded_leading_arrow_expression_comment() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                public int M()
+                    => // expression
+                        1 /* explanation
+             unchanged */
+                ;
             }
             """
         );
