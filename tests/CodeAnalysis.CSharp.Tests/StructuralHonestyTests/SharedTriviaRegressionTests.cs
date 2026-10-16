@@ -7,6 +7,258 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests;
 public sealed class SharedTriviaRegressionTests
 {
     [Test]
+    public Task Fix_separates_method_semicolon_below_mixed_adjacent_trailing_comments() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    int M() => 1 /* first */ /* multiline
+                 keep */  /* adjacent
+                  keep too */ /* last */ ;
+                }↑
+                """,
+                """
+                class C
+                {
+                    int M() =>
+                        1 /* first */ /* multiline
+                 keep */  /* adjacent
+                  keep too */ /* last */
+                    ;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_trims_semicolon_gaps_and_aligns_standalone_comments_after_trailing_comment_sequence() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    int M() =>
+                        1 /* attached
+                 keep */ // value
+
+                	
+                            /* terminator
+                              detail */ /* adjacent */
+
+
+                            ; /* trailing
+                 keep too */
+                }↑
+                """,
+                """
+                class C
+                {
+                    int M() =>
+                        1 /* attached
+                 keep */ // value
+                    /* terminator
+                      detail */ /* adjacent */
+                    ; /* trailing
+                 keep too */
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_separates_method_semicolon_using_tabs_without_shifting_attached_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithIndentStyle("tab")
+            .WithIndentSize(3)
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                	int M()
+                		=> 1 /* attached
+                 keep	interior */;
+                }↑
+                """,
+                """
+                class C
+                {
+                	int M()
+                		=> 1 /* attached
+                 keep	interior */
+                	;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_preserves_semicolon_boundary_directives_and_disabled_text_with_symbol() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithPreprocessorSymbols("FIRST")
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    int M() =>
+                        1 /* attached
+                 keep */
+
+                 #if FIRST // choice
+
+                            /* terminator
+                              detail */ ;
+                  #else
+                  ; /* disabled
+
+                   keep */
+                 #endif
+                }↑
+                """,
+                """
+                class C
+                {
+                    int M() =>
+                        1 /* attached
+                 keep */
+                 #if FIRST // choice
+                    /* terminator
+                      detail */
+                    ;
+                  #else
+                  ; /* disabled
+
+                   keep */
+                 #endif
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_preserves_semicolon_boundary_directives_and_disabled_text_without_symbol() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithPreprocessorSymbols()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    int M() =>
+                        1 /* attached
+                 keep */
+
+                 #if FIRST // choice
+
+                            /* terminator
+                              detail */ ;
+                  #else
+                  ; /* disabled
+
+                   keep */
+                 #endif
+                }↑
+                """,
+                """
+                class C
+                {
+                    int M() =>
+                        1 /* attached
+                 keep */
+                 #if FIRST // choice
+
+                            /* terminator
+                              detail */ ;
+                  #else
+                    ; /* disabled
+
+                   keep */
+                 #endif
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_infers_crlf_when_separating_method_semicolon_preserving_mixed_comment_endings() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                "↓class C\r\n{\r\n    int M() => 1 /* attached\n keep\r\n\tinterior */;\r\n}↑",
+                "class C\r\n{\r\n    int M() =>\r\n        1 /* attached\n keep\r\n\tinterior */\r\n    ;\r\n}"
+            );
+
+    [Test]
+    public Task Fix_uses_configured_lf_for_method_semicolon_preserving_comment_crlf() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithEndOfLine("lf")
+            .VerifyAsync(
+                "↓class C\n{\n    int M() => 1 /* attached\r\n keep */;\n}↑",
+                "class C\n{\n    int M() =>\n        1 /* attached\r\n keep */\n    ;\n}"
+            );
+
+    [Test]
+    public Task Fix_uses_configured_crlf_for_method_semicolon_preserving_comment_cr() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithEndOfLine("crlf")
+            .VerifyAsync(
+                "↓class C\n{\n    int M() => 1 /* attached\r keep */;\n}↑",
+                "class C\n{\n    int M() =>\r\n        1 /* attached\r keep */\r\n    ;\n}"
+            );
+
+    [Test]
+    public Task Fix_uses_configured_cr_for_method_semicolon_preserving_comment_lf_and_directive_crlf() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithEndOfLine("cr")
+            .VerifyAsync(
+                "↓class C\n{\n    int M() => 1 /* attached\n keep */\n\n \t#pragma warning disable CS0618 \r\n\n        ;\n}↑",
+                "class C\n{\n    int M() =>\r        1 /* attached\n keep */\r \t#pragma warning disable CS0618 \r\n    ;\n}"
+            );
+
+    [Test]
+    public Task No_diagnostic_for_constructor_attached_semicolon_after_multiline_comment() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                extern C() /* attached
+             unchanged */;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_method_semicolon_does_not_change_sibling_constructor_attached_boundary() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    extern C() /* constructor
+                 unchanged */;
+
+                    int M() => 1 /* method
+                 unchanged */;
+                }↑
+                """,
+                """
+                class C
+                {
+                    extern C() /* constructor
+                 unchanged */;
+
+                    int M() =>
+                        1 /* method
+                 unchanged */
+                    ;
+                }
+                """
+            );
+
+    [Test]
     public Task Fix_inline_method_body_in_nested_class_preserves_declaration_start() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()

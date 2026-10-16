@@ -28,7 +28,7 @@ internal readonly struct BoundaryLayout
     }
 
     /// <summary>
-    /// Header, body-start, or arrow/expression placement: remove structural gaps and place code
+    /// Header, body-start, arrow/expression, or method-semicolon placement: remove structural gaps and place code
     /// below multiline comments. Standalone comments use the following code's indentation.
     /// </summary>
     /// <example>
@@ -54,12 +54,13 @@ internal readonly struct BoundaryLayout
         new(BoundaryKind.Structural, indentCount, indentCount, breakRequired);
 
     /// <summary>
-    /// List-part or expression-terminator placement: remove structural gaps while allowing code
-    /// after a trailing multiline comment's final line. Standalone comments still require separation.
+    /// Attached list-part placement: remove structural gaps while allowing code
+    /// on a trailing multiline comment's final line. Standalone comments still require separation.
     /// </summary>
     /// <example>
     /// <c>Attached(indentCount: 1, breakRequired: false)</c>, from the expression's <c>0</c> to its semicolon.
-    /// A standalone guarding comment uses the semicolon's baseline and places the semicolon below it.
+    /// These are helper-only examples, not accepted method layouts: method semicolons use Structural.
+    /// A standalone guarding comment uses the supplied baseline and places the following token below it.
     /// <code>
     /// // Before:
     /// class C

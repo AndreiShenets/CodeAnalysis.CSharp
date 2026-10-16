@@ -7,6 +7,299 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodD
 public class Tests
 {
     [Test]
+    public Task Diagnostic_for_semicolon_on_trailing_multiline_comment_final_line() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            ↓interface I
+            {
+                void M() /* header
+             unchanged */;
+            }↑
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_semicolon_below_trailing_multiline_comment() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            abstract class C
+            {
+                public abstract void M() /* header
+             unchanged */
+                ;
+            }
+            """
+        );
+
+    [Test]
+    public Task No_diagnostic_for_inline_single_line_comment_and_trailing_multiline_comment() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            interface I
+            {
+                [System.Obsolete] void M() /* header */  ; /* trailing
+             unchanged */
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_separates_semicolon_after_nested_wrapped_header_constraint_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class Outer
+                {
+                    interface I
+                    {
+                        void
+                            M<T>()
+                                where T : class /* constraint
+                 unchanged */;
+                    }
+                }↑
+                """,
+                """
+                class Outer
+                {
+                    interface I
+                    {
+                        void
+                            M<T>()
+                                where T : class /* constraint
+                 unchanged */
+                        ;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_semicolon_below_nested_wrapped_header_constraint_comment() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class Outer
+            {
+                interface I
+                {
+                    void
+                        M<T>()
+                            where T : class /* constraint
+             unchanged */
+                    ;
+                }
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_separates_extern_semicolon_and_inline_attribute() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    [System.Runtime.InteropServices.DllImport("native")] static extern int M() /* header
+                 unchanged */;
+                }↑
+                """,
+                """
+                class C
+                {
+                    [System.Runtime.InteropServices.DllImport("native")]
+                    static extern int M() /* header
+                 unchanged */
+                    ;
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_extern_semicolon_below_multiline_comment() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                [System.Runtime.InteropServices.DllImport("native")]
+                static extern int M() /* header
+             unchanged */
+                ;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_separates_partial_semicolon_from_multiline_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓partial class C
+                {
+                    partial void M() /* header
+                 unchanged */;
+                }↑
+                """,
+                """
+                partial class C
+                {
+                    partial void M() /* header
+                 unchanged */
+                    ;
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_partial_semicolon_below_multiline_comment() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            partial class C
+            {
+                partial void M() /* header
+             unchanged */
+                ;
+            }
+            """
+        );
+
+    [Test]
+    public Task Fix_separates_attribute_when_standalone_semicolon_is_only_multiline_trigger() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓interface I
+                {
+                    [System.Obsolete] void M()
+                    ;
+                }↑
+                """,
+                """
+                interface I
+                {
+                    [System.Obsolete]
+                    void M()
+                    ;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_separates_semicolon_at_nested_tab_baseline_and_aligns_standalone_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithIndentStyle("tab")
+            .WithIndentSize(2)
+            .VerifyAsync(
+                """
+                ↓class Outer
+                {
+                	interface I
+                	{
+                		void M() /* header
+                  	 unchanged */
+
+                			/* terminator
+                			  explanation */;
+                	}
+                }↑
+                """,
+                """
+                class Outer
+                {
+                	interface I
+                	{
+                		void M() /* header
+                  	 unchanged */
+                		/* terminator
+                			explanation */
+                		;
+                	}
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_separates_semicolon_from_constraint_comment_using_tabs() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithIndentStyle("tab")
+            .WithIndentSize(2)
+            .VerifyAsync(
+                """
+                ↓interface I
+                {
+                	void M<T>()
+                		where T : class /* constraint
+                 unchanged */;
+                }↑
+                """,
+                """
+                interface I
+                {
+                	void M<T>()
+                		where T : class /* constraint
+                 unchanged */
+                	;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_separates_semicolon_at_nested_custom_space_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithIndentSize(2)
+            .VerifyAsync(
+                """
+                ↓class Outer
+                {
+                  abstract class C
+                  {
+                    public abstract void M() /* header
+                 unchanged */;
+                  }
+                }↑
+                """,
+                """
+                class Outer
+                {
+                  abstract class C
+                  {
+                    public abstract void M() /* header
+                 unchanged */
+                    ;
+                  }
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_separates_semicolon_from_trailing_multiline_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓abstract class C
+                {
+                    public abstract void M() /* explanation
+                 unchanged */ ;
+                }↑
+                """,
+                """
+                abstract class C
+                {
+                    public abstract void M() /* explanation
+                 unchanged */
+                    ;
+                }
+                """
+            );
+
+    [Test]
     public Task No_diagnostic_for_flat_abstract_header_and_declaration_baseline_semicolon() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """

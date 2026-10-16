@@ -591,7 +591,7 @@ internal static class SyntaxTriviaExtensions
                 lineBreak = atLineStart || trivia.IsKind(SyntaxKind.SingleLineCommentTrivia);
                 // A standalone or multiline comment puts the following code below it. This is kept
                 // separate from lineBreak so adjacent comments sharing a line remain together.
-                // A terminator may stay inline after a trailing multiline comment's final line.
+                // Only an owner selecting Attached permits code on a trailing multiline comment's final line.
                 // Standalone comments still require separation from the following token.
                 newLineRequired |=
                     leadingComment
