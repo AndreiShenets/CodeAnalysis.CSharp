@@ -88,16 +88,28 @@ public class Tests
         );
 
     [Test]
-    public Task No_diagnostic_when_only_attribute_interior_is_multiline() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                [System.Obsolete(/* attribute
-             preserve this interior */ "old")] void M() { }
-            }
-            """
-        );
+    public Task Fix_multiline_attribute_without_moving_compact_body() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    [System.Obsolete(/* attribute
+                 preserve this interior */ "old")] void M() { }
+                }↑
+                """,
+                """
+                class C
+                {
+                    [
+                        System.Obsolete(/* attribute
+                 preserve this interior */ "old")
+                    ]
+                    void M() { }
+                }
+                """
+            );
 
     [Test]
     public Task No_diagnostic_when_only_trailing_terminator_comment_is_multiline() =>
@@ -185,7 +197,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_width_body_movement_separates_attribute_prefix_before_parameter_chopping() =>
+    public Task Fix_width_attribute_split_avoids_body_movement_and_parameter_chopping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(30)
@@ -200,8 +212,7 @@ public class Tests
                 class C
                 {
                     [System.Obsolete]
-                    void M(int value)
-                    { }
+                    void M(int value) { }
                 }
                 """
             );
@@ -246,8 +257,10 @@ public class Tests
                 """
                 class C
                 {
-                    [System.Obsolete(/* attribute
-                 preserve this interior */ "old")]
+                    [
+                        System.Obsolete(/* attribute
+                 preserve this interior */ "old")
+                    ]
 
                     [System.Diagnostics.DebuggerStepThrough] /* attached */
                     void M()

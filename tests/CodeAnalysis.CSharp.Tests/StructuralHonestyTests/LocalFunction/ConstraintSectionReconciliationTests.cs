@@ -7,7 +7,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.LocalFu
 public class ConstraintSectionReconciliationTests
 {
     [Test]
-    public Task Fix_first_parameter_descendant_break_normalizes_list_and_preserves_section_in_one_fix() =>
+    public Task Fix_parameter_attribute_exterior_normalizes_list_and_preserves_section_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .AsConsoleApplication()
             .WithFixIterations()
@@ -24,9 +24,8 @@ public class ConstraintSectionReconciliationTests
                 """,
                 """
                 void Local<T>(
-                    [A(nameof(
-                        System.String
-                    ))] int value
+                    [A(nameof(System.String))]
+                    int value
                 )
                     where T : class { }
 
@@ -38,7 +37,7 @@ public class ConstraintSectionReconciliationTests
             );
 
     [Test]
-    public Task Fix_first_type_parameter_descendant_break_normalizes_list_and_preserves_section_in_one_fix() =>
+    public Task Fix_type_parameter_attribute_exterior_normalizes_list_and_preserves_section_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .AsConsoleApplication()
             .WithFixIterations()
@@ -55,9 +54,8 @@ public class ConstraintSectionReconciliationTests
                 """,
                 """
                 void Local<
-                    [A(nameof(
-                        System.String
-                    ))] T
+                    [A(nameof(System.String))]
+                    T
                 >()
                     where T : class { }
 
@@ -86,9 +84,8 @@ public class ConstraintSectionReconciliationTests
                 """,
                 """
                 void Local<T>(
-                    [A(nameof(
-                        System.String
-                    ))] int value,
+                    [A(nameof(System.String))]
+                    int value,
                     string text = nameof(
                         System.Int32
                     )

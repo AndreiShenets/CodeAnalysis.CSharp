@@ -56,9 +56,12 @@ public class TraversalTests
                 class C
                 {
                     void M<
-                        [A(nameof(
-                            System.String
-                        ))] T
+                        [
+                            A(nameof(
+                                System.String
+                            ))
+                        ]
+                        T
                     >()
                         where T : class
                     { }
@@ -92,9 +95,12 @@ public class TraversalTests
                 class C
                 {
                     void M<T>(
-                        [A(nameof(
-                            System.String
-                        ))] int value
+                        [
+                            A(nameof(
+                                System.String
+                            ))
+                        ]
+                        int value
                     )
                         where T : class
                     { }

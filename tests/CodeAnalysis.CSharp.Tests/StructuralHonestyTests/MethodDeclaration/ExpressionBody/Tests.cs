@@ -2812,20 +2812,35 @@ public class Tests
         );
 
     [Test]
-    public Task No_diagnostic_for_documented_attributed_expression_body() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                /// <summary>
-                /// Returns an empty string.
-                /// </summary>
-                [System.Obsolete(/* explanation
-                   unchanged */ "Old API")]
-                string M() => string.Empty;
-            }
-            """
-        );
+    public Task Fix_documented_attribute_preserves_inline_expression_body() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    /// <summary>
+                    /// Returns an empty string.
+                    /// </summary>
+                    [System.Obsolete(/* explanation
+                       unchanged */ "Old API")]
+                    string M() => string.Empty;
+                }↑
+                """,
+                """
+                class C
+                {
+                    /// <summary>
+                    /// Returns an empty string.
+                    /// </summary>
+                    [
+                        System.Obsolete(/* explanation
+                       unchanged */ "Old API")
+                    ]
+                    string M() => string.Empty;
+                }
+                """
+            );
 
     [Test]
     public Task No_diagnostic_for_multiline_comment_after_semicolon() =>
@@ -2874,8 +2889,10 @@ public class Tests
 
                 /* exterior
                    comment */
-                [System.Obsolete(/* attribute
-                   comment */ "Old API")]
+                [
+                    System.Obsolete(/* attribute
+                   comment */ "Old API")
+                ]
                 string N() => string.Empty;
             }
             """

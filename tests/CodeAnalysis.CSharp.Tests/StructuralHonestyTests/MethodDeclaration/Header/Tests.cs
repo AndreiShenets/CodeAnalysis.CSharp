@@ -766,20 +766,35 @@ public class Tests
         );
 
     [Test]
-    public Task No_diagnostic_for_inline_constraint_section_after_multiline_attributes_and_documentation() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                /// <summary>
-                /// Does nothing.
-                /// </summary>
-                [System.Obsolete(
-                    "Old API")]
-                void M<T, U>() where T : class where U : class { }
-            }
-            """
-        );
+    public Task Fix_multiline_attribute_preserves_inline_constraint_section_and_documentation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    /// <summary>
+                    /// Does nothing.
+                    /// </summary>
+                    [System.Obsolete(
+                        "Old API")]
+                    void M<T, U>() where T : class where U : class { }
+                }↑
+                """,
+                """
+                class C
+                {
+                    /// <summary>
+                    /// Does nothing.
+                    /// </summary>
+                    [
+                        System.Obsolete(
+                        "Old API")
+                    ]
+                    void M<T, U>() where T : class where U : class { }
+                }
+                """
+            );
 
     [Test]
     public Task No_diagnostic_for_expanded_three_clause_constraint_section() =>
@@ -1604,30 +1619,55 @@ public class Tests
                 """
             );
     [Test]
-    public Task No_diagnostic_for_attributes_documentation_and_exterior_comments() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
+    public Task Fix_attribute_boundaries_preserves_documentation_and_exterior_comments() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
 
 
-                /* exterior
-                   comment */
-                /// <summary>
-                /// Does nothing.
-                /// </summary>
-                [System.Obsolete(/* attribute
-                   comment */ "Old API")]
-                [System.CLSCompliant(false)]
+                    /* exterior
+                       comment */
+                    /// <summary>
+                    /// Does nothing.
+                    /// </summary>
+                    [System.Obsolete(/* attribute
+                       comment */ "Old API")]
+                    [System.CLSCompliant(false)]
 
-                public void M() { }
+                    public void M() { }
 
 
-                /* exterior
-                   comment */
-            }
-            """
-        );
+                    /* exterior
+                       comment */
+                }↑
+                """,
+                """
+                class C
+                {
+
+
+                    /* exterior
+                       comment */
+                    /// <summary>
+                    /// Does nothing.
+                    /// </summary>
+                    [
+                        System.Obsolete(/* attribute
+                       comment */ "Old API")
+                    ]
+                    [System.CLSCompliant(false)]
+
+                    public void M() { }
+
+
+                    /* exterior
+                       comment */
+                }
+                """
+            );
 
     [Test]
     public Task No_diagnostic_for_attribute_on_header_line() =>
@@ -1640,21 +1680,38 @@ public class Tests
             """
         );
 
-    // ToDo: The Attribute formatting rules
     [Test]
-    public Task No_diagnostic_for_multiline_attributes_before_inline_header_start() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                [System.Obsolete(/* attribute
-                   comment */ "Old API")] public void M() { }
+    public Task Fix_multiline_attributes_before_inline_header_start() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    [System.Obsolete(/* attribute
+                       comment */ "Old API")] public void M() { }
 
-                [return: System.Runtime.InteropServices.MarshalAs(
-                    System.Runtime.InteropServices.UnmanagedType.I4)] int N() => 0;
-            }
-            """
-        );
+                    [return: System.Runtime.InteropServices.MarshalAs(
+                        System.Runtime.InteropServices.UnmanagedType.I4)] int N() => 0;
+                }↑
+                """,
+                """
+                class C
+                {
+                    [
+                        System.Obsolete(/* attribute
+                       comment */ "Old API")
+                    ]
+                    public void M() { }
+
+                    [return:
+                        System.Runtime.InteropServices.MarshalAs(
+                        System.Runtime.InteropServices.UnmanagedType.I4)
+                    ]
+                    int N() => 0;
+                }
+                """
+            );
 
     [Test]
     public Task Fix_places_header_below_leading_multiline_comment() =>
@@ -1750,19 +1807,30 @@ public class Tests
                 """
             );
 
-    // ToDo: attributes formatting rule
     [Test]
-    public Task No_diagnostic_for_return_attribute_before_expression_body() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                [return: System.Runtime.InteropServices.MarshalAs(
-                    System.Runtime.InteropServices.UnmanagedType.I4)]
-                int M() => 0;
-            }
-            """
-        );
+    public Task Fix_return_attribute_before_expression_body() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    [return: System.Runtime.InteropServices.MarshalAs(
+                        System.Runtime.InteropServices.UnmanagedType.I4)]
+                    int M() => 0;
+                }↑
+                """,
+                """
+                class C
+                {
+                    [return:
+                        System.Runtime.InteropServices.MarshalAs(
+                        System.Runtime.InteropServices.UnmanagedType.I4)
+                    ]
+                    int M() => 0;
+                }
+                """
+            );
 
     [Test]
     public Task Fix_preserves_active_and_disabled_header_branches_with_symbol() =>
@@ -3246,6 +3314,7 @@ public class Tests
     [Test]
     public Task Fix_counts_attribute_prefix_in_full_line_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -3258,8 +3327,7 @@ public class Tests
                 class C
                 {
                     [System.Obsolete]
-                    void M()
-                    { }
+                    void M() { }
                 }
                 """
             );

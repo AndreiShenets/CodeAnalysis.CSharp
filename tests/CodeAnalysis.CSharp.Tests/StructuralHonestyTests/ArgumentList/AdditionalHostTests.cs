@@ -357,13 +357,15 @@ public class AdditionalHostTests
                 class C { }↑
                 """,
                 """
-                [System.Obsolete(
+                [
+                    System.Obsolete(
 
                     nameof(
-                        C
-                    )
+                            C
+                        )
 
-                  )]
+                  )
+                ]
                 class C { }
                 """
             );

@@ -126,13 +126,22 @@ public class Tests
             );
 
     [Test]
-    public Task No_diagnostic_for_multiline_attribute_outside_header() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            [System.Obsolete(
-              "preserved")] struct S<T> where T : class { }
-            """
-        );
+    public Task Fix_multiline_attribute_preserves_inline_struct_header() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓[System.Obsolete(
+                  "preserved")] struct S<T> where T : class { }↑
+                """,
+                """
+                [
+                    System.Obsolete(
+                  "preserved")
+                ]
+                struct S<T> where T : class { }
+                """
+            );
 
     [Test]
     public Task No_diagnostic_for_primary_constructor_and_implemented_interface() =>

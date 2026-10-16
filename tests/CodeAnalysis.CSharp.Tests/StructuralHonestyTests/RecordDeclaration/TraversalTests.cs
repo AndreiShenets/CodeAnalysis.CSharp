@@ -7,7 +7,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.RecordD
 public class TraversalTests
 {
     [Test]
-    public Task Fix_unconstrained_positional_list_reconciles_actual_descendant_expansion() =>
+    public Task Fix_unconstrained_positional_list_reconciles_attribute_exterior_without_nameof_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(40)
@@ -22,9 +22,8 @@ public class TraversalTests
                 """,
                 """
                 record C(
-                    [A(nameof(
-                        System.String
-                    ))] int Value
+                    [A(nameof(System.String))]
+                    int Value
                 );
 
                 class AAttribute : System.Attribute
@@ -35,7 +34,7 @@ public class TraversalTests
             );
 
     [Test]
-    public Task Fix_unconstrained_type_parameter_list_reconciles_actual_descendant_expansion() =>
+    public Task Fix_unconstrained_type_parameter_list_reconciles_attribute_exterior_without_nameof_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(30)
@@ -53,9 +52,8 @@ public class TraversalTests
                 """,
                 """
                 record C<
-                    [A(nameof(
-                        System.String
-                    ))] T
+                    [A(nameof(System.String))]
+                    T
                 >;
 
                 class AAttribute : System.Attribute
@@ -135,9 +133,12 @@ public class TraversalTests
                 """,
                 """
                 record C<
-                    [A(nameof(
-                        System.String
-                    ))] T
+                    [
+                        A(nameof(
+                            System.String
+                        ))
+                    ]
+                    T
                 >
                     where T : class;
 

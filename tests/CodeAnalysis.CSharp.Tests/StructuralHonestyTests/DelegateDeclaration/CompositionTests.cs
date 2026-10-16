@@ -206,14 +206,23 @@ public class CompositionTests
             );
 
     [Test]
-    public Task No_diagnostic_for_multiline_attribute_outside_header() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            [System.Obsolete(
-                "message")]
-            delegate void D<T>() where T : class;
-            """
-        );
+    public Task Fix_multiline_attribute_preserves_inline_delegate_header() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓[System.Obsolete(
+                    "message")]
+                delegate void D<T>() where T : class;↑
+                """,
+                """
+                [
+                    System.Obsolete(
+                    "message")
+                ]
+                delegate void D<T>() where T : class;
+                """
+            );
 
     [Test]
     public Task Fix_section_preserves_inline_attribute_and_documentation() =>
@@ -289,13 +298,19 @@ public class CompositionTests
                 """,
                 """
                 delegate void D<
-                    [A(nameof(
-                        System.String
-                    ))] T
+                    [
+                        A(nameof(
+                            System.String
+                        ))
+                    ]
+                    T
                 >(
-                    [A(nameof(
-                        System.String
-                    ))] string value
+                    [
+                        A(nameof(
+                            System.String
+                        ))
+                    ]
+                    string value
                 );
 
                 class AAttribute : System.Attribute

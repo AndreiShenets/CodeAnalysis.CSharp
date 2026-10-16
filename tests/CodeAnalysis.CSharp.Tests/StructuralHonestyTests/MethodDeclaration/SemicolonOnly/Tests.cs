@@ -424,25 +424,46 @@ public class Tests
             );
 
     [Test]
-    public Task No_diagnostic_for_multiline_attribute_and_exterior_trivia_with_inline_header() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            interface I
-            {
+    public Task Fix_multiline_attribute_preserves_exterior_trivia_and_inline_header() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓interface I
+                {
 
 
-                /// <summary>
-                /// Keeps its documentation.
-                /// </summary>
-                [System.Obsolete(/* attribute
-                   unchanged */ "Old API")] int M(); /* trailing
-             unchanged */
+                    /// <summary>
+                    /// Keeps its documentation.
+                    /// </summary>
+                    [System.Obsolete(/* attribute
+                       unchanged */ "Old API")] int M(); /* trailing
+                 unchanged */
 
 
-                int N();
-            }
-            """
-        );
+                    int N();
+                }↑
+                """,
+                """
+                interface I
+                {
+
+
+                    /// <summary>
+                    /// Keeps its documentation.
+                    /// </summary>
+                    [
+                        System.Obsolete(/* attribute
+                       unchanged */ "Old API")
+                    ]
+                    int M(); /* trailing
+                 unchanged */
+
+
+                    int N();
+                }
+                """
+            );
 
     [Test]
     public Task No_diagnostic_for_one_or_two_inline_constraint_clauses() =>

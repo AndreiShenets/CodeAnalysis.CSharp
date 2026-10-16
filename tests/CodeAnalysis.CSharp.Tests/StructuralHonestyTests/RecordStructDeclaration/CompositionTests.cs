@@ -209,17 +209,29 @@ public class CompositionTests
             );
 
     [Test]
-    public Task No_diagnostic_for_attributes_outside_header_span_and_multiline_final_exterior() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            [System.Obsolete(
-                "message")]
-            record struct R<T> where T : class /* exterior
-             exact */
+    public Task Fix_multiline_attribute_preserves_record_struct_header_and_final_exterior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓[System.Obsolete(
+                    "message")]
+                record struct R<T> where T : class /* exterior
+                 exact */
 
-              ;
-            """
-        );
+                  ;↑
+                """,
+                """
+                [
+                    System.Obsolete(
+                    "message")
+                ]
+                record struct R<T> where T : class /* exterior
+                 exact */
+
+                  ;
+                """
+            );
 
     [Test]
     public Task Fix_reconciles_list_after_actual_default_argument_expansion() =>

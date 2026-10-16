@@ -125,6 +125,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// the closing angle bracket returns to the list baseline without observing entry interiors.
     /// Clause direct continuations use one flat level beyond where; inline clauses inherit the
     /// preceding direct header component's start, not a closing line inside that component.
+    /// Attribute lists inherit the host start; entries and commas use B + 1, or B + 2 when
+    /// the target starts below the opener. Closers return to B, never a preceding entry's level.
     /// </summary>
     /// <example>
     /// In this level-2 statement, scoped, ref, readonly, and int all resolve to level 3:
@@ -173,6 +175,20 @@ internal sealed class StructuralHonestyIndentationWalker
     ///                 : class
     ///                 ,
     ///                 new() { }
+    /// }
+    /// ]]></code>
+    /// </example>
+    /// <example>
+    /// In this level-1 member, the detached target uses level 2, attributes and commas use
+    /// level 3, and the closer and first header token return to level 1:
+    /// <code><![CDATA[
+    /// class C
+    /// {
+    ///     [
+    ///         return:
+    ///             System.Diagnostics.CodeAnalysis.MaybeNull
+    ///     ]
+    ///     string M() => "";
     /// }
     /// ]]></code>
     /// </example>
@@ -253,6 +269,22 @@ internal sealed class StructuralHonestyIndentationWalker
                 => (parent, 1, false),
 
             (_, TypeParameterConstraintClauseSyntax) => (parent, 1, false),
+
+            (SyntaxKind.CloseBracketToken, AttributeListSyntax) => (parent, 0, false),
+
+            (SyntaxKind.AttributeTargetSpecifier, AttributeListSyntax)
+                => (parent, isFirstCodeOnLine ? 1u : 0u, false),
+
+            (SyntaxKind.Attribute or SyntaxKind.CommaToken, AttributeListSyntax list)
+                => (
+                    parent,
+                    list.Target is not null && !list.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
+                        list.Target.Identifier.Span,
+                        list.SyntaxTree,
+                        _cancellationToken
+                    ) ? 2u : 1u,
+                    false
+                ),
 
             (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, BlockSyntax) => (parent, 0, false),
 
@@ -346,16 +378,23 @@ internal sealed class StructuralHonestyIndentationWalker
             _ => declaration
         };
 
+    /// <summary>
+    /// Finds the first non-attribute token of an attributed host so its header shares the host's
+    /// structural start, independently of breaks inside preceding attribute lists.
+    /// Other nodes retain their ordinary first-token relationship; no syntax is changed.
+    /// </summary>
+    /// <example>
+    /// For a parameter written as below, returns ref rather than the attribute opener:
+    /// <code><![CDATA[
+    /// [System.Runtime.InteropServices.In]
+    /// ref int value
+    /// ]]></code>
+    /// For an unattributed parameter, int value returns int. A compilation unit containing only
+    /// assembly attributes returns its EOF token, without imposing any EOF trivia requirements.
+    /// </example>
     private static SyntaxToken GetFirstHeaderToken(SyntaxNode node)
     {
-        SyntaxList<AttributeListSyntax> attributes =
-            node switch
-            {
-                MemberDeclarationSyntax member => member.AttributeLists,
-                LocalFunctionStatementSyntax function => function.AttributeLists,
-                AccessorDeclarationSyntax accessor => accessor.AttributeLists,
-                _ => default
-            };
+        SyntaxList<AttributeListSyntax> attributes = node.GetAttributeLists();
 
         return attributes.Count == 0
             ? node.GetFirstToken()

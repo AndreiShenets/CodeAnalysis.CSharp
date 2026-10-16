@@ -15,6 +15,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private readonly FormattingOptions _formattingOptions;
     private readonly CancellationToken _cancellationToken;
     private readonly StructuralHonestyIndentationWalker _indentationWalker;
+    private bool _deferAttributeWidth;
 
     internal bool DoAnalysisOnly { get; set; }
     internal bool ChangesApplied { get; set; }
@@ -32,6 +33,20 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         _indentationWalker = new StructuralHonestyIndentationWalker(cancellationToken);
     }
 
+    /// <summary>
+    /// Routes each attributed host through exterior placement before its ordinary visitor, then schedules
+    /// right-to-left attribute-interior width processing against actual host edits. Other nodes retain ordinary traversal.
+    /// List-entry width can be deferred until the containing list has reconciled required entry placement.
+    /// </summary>
+    /// <example>With max_line_length = 50 and default indentation:
+    /// <code>
+    /// // Before:
+    ///     [System.Obsolete] public void ExecuteWithDetailedName() { }
+    /// // After:
+    ///     [System.Obsolete]
+    ///     public void ExecuteWithDetailedName() { }
+    /// </code>
+    /// The sufficient exterior split leaves the compact body and attribute interior intact.</example>
     public override SyntaxNode? Visit(SyntaxNode? node)
     {
         if (node is null || node.ContainsDiagnostics)
@@ -46,11 +61,136 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        return base.Visit(node);
+        if (node.GetAttributeLists().Count == 0)
+        {
+            return base.Visit(node);
+        }
+
+        // Methods and constructors correct their declaration-leading indentation before their
+        // own exterior-width step. Authored excess indentation must not force an early split.
+        node = ReformatAttributeHost(node, expandForWidth: node is not (MethodDeclarationSyntax or ConstructorDeclarationSyntax));
+        SyntaxNode visited = base.Visit(node);
+        _indentationWalker.UpdateKey(node, visited);
+        SyntaxNode result = ReformatAttributeHost(visited);
+
+        if (!_deferAttributeWidth)
+        {
+            // Each list measures the latest host after the preceding rightmost edit.
+            for (int index = result.GetAttributeLists().Count - 1; index >= 0; index--)
+            {
+                AttributeListSyntax list = result.GetAttributeLists()[index];
+                if (list.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
+                        list.CloseBracketToken.Span, list.SyntaxTree, _cancellationToken)
+                    && result.IsAttributeLineLengthExceeded(list, _formattingOptions, _cancellationToken))
+                {
+                    (AttributeListSyntax expanded, bool changed) =
+                        list.Reformat(
+                            _formattingOptions, _indentationWalker.GetIndentCount(list), true, _newLine, _cancellationToken);
+
+                    result = ApplyResult(result, (result.ReplaceNode(list, expanded), changed));
+                    result = ReformatAttributeHost(result);
+                }
+            }
+        }
+
+        return ReferenceEquals(result, visited) ? visited : base.Visit(result);
+    }
+
+    /// <summary>
+    /// Places host-owned attribute boundaries before other host width steps, then normalizes direct list interiors.
+    /// Required list changes are actual edits; following host code and sibling lists use the resulting host baseline.
+    /// </summary>
+    /// <example>At declaration level 1:
+    /// <code>
+    /// // Before:
+    ///     [System.Obsolete
+    ///     ] void M() { }
+    /// // After:
+    ///     [
+    ///         System.Obsolete
+    ///     ]
+    ///     void M() { }
+    /// </code></example>
+    private TNode ReformatAttributeHost<TNode>(TNode node, bool expandForWidth = true) where TNode : SyntaxNode
+    {
+        node =
+            ApplyResult(
+                node,
+                node.ReformatAttributeSequence(
+                    _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken,
+                    expandForWidth: expandForWidth));
+
+        for (int index = 0; index < node.GetAttributeLists().Count; index++)
+        {
+            AttributeListSyntax list = node.GetAttributeLists()[index];
+            (AttributeListSyntax normalized, bool changed) =
+                list.Reformat(
+                    _formattingOptions, _indentationWalker.GetIndentCount(list), false, _newLine, _cancellationToken);
+
+            node = ApplyResult(node, (node.ReplaceNode(list, normalized), changed));
+        }
+
+        return ApplyResult(
+            node,
+            node.ReformatAttributeSequence(
+                _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken,
+                expandForWidth: expandForWidth));
+    }
+
+    /// <summary>
+    /// Normalizes list-owned boundaries and visits independently supported descendants, such as nameof arguments.
+    /// Width is scheduled by the attributed host after its earlier width reductions; attribute arguments stay opaque.
+    /// </summary>
+    /// <example>At baseline 1 with default options and host placement already established:
+    /// <code>
+    /// // Before:
+    ///     [System.Obsolete,
+    /// System.CLSCompliant(false)]
+    ///     void M() { }
+    /// // After:
+    ///     [
+    ///         System.Obsolete,
+    ///         System.CLSCompliant(false)
+    ///     ]
+    ///     void M() { }
+    /// </code>
+    /// Supported descendants are visited separately; attribute-argument interiors have no list formatter.</example>
+    public override SyntaxNode? VisitAttributeList(AttributeListSyntax node)
+    {
+        return VisitDeclarationChild(
+            node,
+            current => current.Reformat(
+                _formattingOptions, _indentationWalker.GetIndentCount(current), false, _newLine, _cancellationToken),
+            base.VisitAttributeList);
     }
 
     // Regardless of DoAnalysisOnly && ChangesApplied we don't go into trivia 
     public override SyntaxToken VisitToken(SyntaxToken token) => token;
+
+    /// <summary>
+    /// Revisits indexer parameters in the actual updated indexer after child edits, retaining their current full-line prefix.
+    /// Only supported parameter descendants format; bracketed-list and indexer header/body boundaries stay authored.
+    /// </summary>
+    /// <example>With max_line_length = 20 at declaration level 1:
+    /// <code>
+    /// // Before:
+    ///     int this[[In, Out]
+    /// int i] =&gt; i;
+    /// // After:
+    ///     int this[[
+    ///         In,
+    ///         Out
+    ///     ]
+    ///     int i] =&gt; i;
+    /// </code>
+    /// Correcting the parameter's exterior indentation cannot hide the still-overlong indexer prefix.</example>
+    public override SyntaxNode? VisitIndexerDeclaration(IndexerDeclarationSyntax node)
+    {
+        IndexerDeclarationSyntax visited = (IndexerDeclarationSyntax)base.VisitIndexerDeclaration(node)!;
+        _indentationWalker.UpdateKey(node, visited);
+
+        return ReferenceEquals(node, visited) ? visited : VisitChild(visited, visited.ParameterList, Visit);
+    }
 
     /// <summary>
     /// Establishes class-owned constraint starts before visiting supported descendants.
@@ -783,6 +923,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// </example>
     public override SyntaxNode? VisitTypeParameterList(TypeParameterListSyntax node)
     {
+        node = (TypeParameterListSyntax)VisitDeclarationChild(node);
         uint indentCount = _indentationWalker.GetIndentCount(node);
         (TypeParameterListSyntax normalized, bool changed) =
             node.Reformat(_formattingOptions, indentCount, false, _newLine, _cancellationToken);
@@ -823,6 +964,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// An overlong attached comment on a bodyless declaration still contributes to list width.</example>
     public override SyntaxNode? VisitParameterList(ParameterListSyntax node)
     {
+        node = (ParameterListSyntax)VisitDeclarationChild(node);
         uint indentCount = _indentationWalker.GetIndentCount(node);
 
         (ParameterListSyntax normalized, bool changed) =
@@ -1642,7 +1784,21 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         ChangesApplied |= changed;
         _indentationWalker.UpdateKey(node, normalized);
-        TNode visited = (TNode)visitChildren(normalized)!;
+        bool deferWidth = _deferAttributeWidth;
+        bool containingAttributes = node is ParameterListSyntax or TypeParameterListSyntax;
+        TNode visited;
+        try
+        {
+            // Exterior attribute moves can make entries multiline. Establish their containing
+            // list's actual placement before attribute-interior width uses the new baselines.
+            _deferAttributeWidth |= containingAttributes;
+            visited = (TNode)visitChildren(normalized)!;
+        }
+        finally
+        {
+            _deferAttributeWidth = deferWidth;
+        }
+
         _indentationWalker.UpdateKey(normalized, visited);
 
         // A descendant can introduce the list's first break while shortening the opener line.
@@ -1651,7 +1807,17 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         ChangesApplied |= resultChanged;
         _indentationWalker.UpdateKey(visited, result);
-        return resultChanged ? (TNode)visitChildren(result)! : visited;
+        if (!resultChanged && !containingAttributes)
+        {
+            return visited;
+        }
+
+        TNode revisited = (TNode)visitChildren(result)!;
+        _indentationWalker.UpdateKey(result, revisited);
+        (TNode final, bool finalChanged) = normalize(revisited);
+        ChangesApplied |= finalChanged;
+        _indentationWalker.UpdateKey(revisited, final);
+        return finalChanged ? (TNode)visitChildren(final)! : revisited;
     }
 
     /// <summary>

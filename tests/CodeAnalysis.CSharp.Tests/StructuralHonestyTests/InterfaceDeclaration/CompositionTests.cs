@@ -7,7 +7,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Interfa
 public class CompositionTests
 {
     [Test]
-    public Task Fix_attribute_descendant_width_reconciles_type_parameters_before_section_width() =>
+    public Task Fix_attribute_exterior_width_reconciles_type_parameters_without_nameof_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(55)
@@ -22,9 +22,8 @@ public class CompositionTests
                 """,
                 """
                 interface I<
-                    [A(nameof(
-                        System.String
-                    ))] T
+                    [A(nameof(System.String))]
+                    T
                 >
                     where T : class { }
 
@@ -150,9 +149,12 @@ public class CompositionTests
                 """,
                 """
                 interface I<
-                    [A(nameof(
-                        System.String
-                    ))] T
+                    [
+                        A(nameof(
+                            System.String
+                        ))
+                    ]
+                    T
                 >
                     where T : class { }
 
@@ -199,14 +201,24 @@ public class CompositionTests
             );
 
     [Test]
-    public Task No_diagnostic_for_multiline_attributes_outside_inline_header() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            [System.Obsolete(
-              "exact"
-            )] interface I<T> where T : class { }
-            """
-        );
+    public Task Fix_multiline_attribute_preserves_delegated_arguments_and_inline_interface_header() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓[System.Obsolete(
+                  "exact"
+                )] interface I<T> where T : class { }↑
+                """,
+                """
+                [
+                    System.Obsolete(
+                  "exact"
+                )
+                ]
+                interface I<T> where T : class { }
+                """
+            );
 
     [Test]
     public Task Fix_member_normalization_removes_section_width_pressure() =>

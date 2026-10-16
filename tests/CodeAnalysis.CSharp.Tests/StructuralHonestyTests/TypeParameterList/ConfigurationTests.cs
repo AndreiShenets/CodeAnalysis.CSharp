@@ -518,13 +518,32 @@ public class ConfigurationTests
             );
 
     [Test]
-    public Task No_diagnostic_for_exhausted_delegated_attribute_interior() =>
-        StructuralHonestyAnalyzer.CreateTest()
+    public Task Fix_attribute_boundaries_before_exhausted_delegated_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                class C<
+                ↓class C<
                     [A("This delegated attribute argument remains unavoidably long.")] T
+                >
+                { }↑
+
+                class AAttribute : System.Attribute
+                {
+                    public
+                        AAttribute(
+                            string value
+                        )
+                    { }
+                }
+                """,
+                """
+                class C<
+                    [
+                        A("This delegated attribute argument remains unavoidably long.")
+                    ]
+                    T
                 >
                 { }
 

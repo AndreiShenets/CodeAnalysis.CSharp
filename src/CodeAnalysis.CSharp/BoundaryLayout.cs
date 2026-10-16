@@ -171,6 +171,30 @@ internal readonly struct BoundaryLayout
         new(BoundaryKind.BetweenStatements, indentCount, indentCount, breakRequired: true);
 
     /// <summary>
+    /// Preserves authored grouping between entries or attribute lists, correcting indentation
+    /// without requiring a break unless selected by the owner. Never joins separated code.
+    /// </summary>
+    /// <example>
+    /// With indentCount = 1 and breakRequired = false, at the attribute / comma boundary:
+    /// <code><![CDATA[
+    /// // Before:
+    /// [
+    ///     A
+    ///
+    /// , B
+    /// ]
+    /// // After this boundary alone:
+    /// [
+    ///     A
+    ///
+    ///     , B
+    /// ]
+    /// ]]></code>
+    /// </example>
+    internal static BoundaryLayout Grouped(uint indentCount, bool breakRequired) =>
+        new(BoundaryKind.BetweenStatements, indentCount, indentCount, breakRequired);
+
+    /// <summary>
     /// Places the closing brace below the last statement, with separately resolved comment indentation.
     /// Remove brace-adjacent gaps while preserving grouping up to the last directive.
     /// </summary>

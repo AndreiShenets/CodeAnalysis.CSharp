@@ -7,7 +7,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.StructD
 public class CompositionTests
 {
     [Test]
-    public Task Fix_type_parameter_list_becoming_multiline_after_attribute_descendant_formatting() =>
+    public Task Fix_type_parameter_list_expands_after_attribute_exterior_without_nameof_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(40)
@@ -21,9 +21,8 @@ public class CompositionTests
                 """,
                 """
                 struct S<
-                    [A(nameof(
-                        System.String
-                    ))] T
+                    [A(nameof(System.String))]
+                    T
                 > { }
                 class AAttribute : System.Attribute
                 {

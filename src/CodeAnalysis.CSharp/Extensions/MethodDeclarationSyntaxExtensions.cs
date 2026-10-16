@@ -30,7 +30,7 @@ internal static class MethodDeclarationSyntaxExtensions
                 : node.ReturnType.GetFirstToken();
 
         /// <summary>
-        /// Separates the header from its final attribute list when the declaration itself is multiline.
+        /// Applies whole-sequence exterior attribute placement, including the declaration-multiline trigger.
         /// Preserves attribute interiors/grouping and all other header and body boundaries.
         /// </summary>
         /// <example>
@@ -57,19 +57,13 @@ internal static class MethodDeclarationSyntaxExtensions
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
-            node.AttributeLists.Count == 0
-                || !node.HasMultilineHeaderOrBody(cancellationToken)
-                || !node.AttributeLists.Last().GetLastToken().Span.ConnectsOnTheSameLineWith(
-                    node.GetFirstHeaderToken().Span, node.SyntaxTree, cancellationToken
-                )
-                ? (node, false)
-                : node.ReformatBoundaries(
-                    [node.AttributeLists.Last(), node.GetFirstHeaderToken()],
-                    BoundaryLayout.Structural(indentCount: indentCount, breakRequired: true),
-                    options,
-                    newLine,
-                    cancellationToken
-                );
+            node.ReformatAttributeSequence(
+                options,
+                indentCount,
+                newLine,
+                cancellationToken,
+                declarationMultiline: node.HasMultilineHeaderOrBody(cancellationToken)
+            );
 
         /// <summary>
         /// Checks whether the actual source span from the first header token through the method terminator crosses lines.

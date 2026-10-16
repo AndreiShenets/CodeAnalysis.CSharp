@@ -725,7 +725,7 @@ public sealed class TriviaTests
             );
 
     [Test]
-    public Task Fix_internal_boundaries_preserves_unsupported_delegate_exterior_documentation_attributes_comments_and_gaps() =>
+    public Task Fix_ref_boundaries_and_attribute_host_start_preserve_delegated_exterior_trivia_and_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -754,7 +754,7 @@ public sealed class TriviaTests
                 {
                     /// <summary>Keep documentation.</summary>
                     [System.Obsolete("old")]
-                public delegate
+                    public delegate
 
                 /* parent
                  irregular */ ref

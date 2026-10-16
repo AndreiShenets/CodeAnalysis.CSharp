@@ -32,8 +32,10 @@ public class OwnershipTests
                 /// <summary>
                 ///   Exact documentation.
                 /// </summary>
-                [System.Obsolete(/* attribute
-                  interior */ "legacy")]
+                [
+                    System.Obsolete(/* attribute
+                  interior */ "legacy")
+                ]
                 class C<T>
                     where T
                         : class,
