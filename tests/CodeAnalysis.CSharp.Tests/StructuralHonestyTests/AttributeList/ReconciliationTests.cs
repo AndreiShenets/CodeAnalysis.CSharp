@@ -37,8 +37,8 @@ public class ReconciliationTests
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                using System.Runtime.InteropServices;
-                ↓class C
+                ↓using System.Runtime.InteropServices;
+                class C
                 {
                     int this[[In, Out]
                 int i] => i;
@@ -84,12 +84,12 @@ public class ReconciliationTests
             .WithMaxLineLength(34)
             .VerifyAsync(
                 """
-                ↓struct S<[A(nameof(System.String))] T> { }↑
+                ↓struct S<[A(nameof(System.String))] T> { }
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(string s)
                     { }
-                }
+                }↑
                 """,
                 """
                 struct S<
@@ -124,11 +124,11 @@ public class ReconciliationTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓struct S<[A(nameof(System.String))] T> { }↑
+                ↓struct S<[A(nameof(System.String))] T> { }
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(string value) { }
-                }
+                }↑
                 """,
                 """
                 struct S<

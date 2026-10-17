@@ -527,7 +527,7 @@ public class ConfigurationTests
                 ↓class C<
                     [A("This delegated attribute argument remains unavoidably long.")] T
                 >
-                { }↑
+                { }
 
                 class AAttribute : System.Attribute
                 {
@@ -536,7 +536,7 @@ public class ConfigurationTests
                             string value
                         )
                     { }
-                }
+                }↑
                 """,
                 """
                 class C<

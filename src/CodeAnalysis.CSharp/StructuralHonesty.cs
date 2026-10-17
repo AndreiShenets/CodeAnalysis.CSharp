@@ -1,7 +1,6 @@
 using System.Collections.Immutable;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
-using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -172,24 +171,7 @@ internal static class StructuralHonesty
 
     internal static bool IsSupportedKind(this SyntaxKind kind) => SupportedKinds.Contains(kind);
 
-    /// <summary>
-    /// Selects ordinary formatting owners and attributed-only hosts for diagnostic discovery and absorption.
-    /// Registering a host kind does not grant ownership when its attribute sequence is absent.
-    /// </summary>
-    /// <example>An attributed field is supported; a field without attributes remains traversable but is not an owner.</example>
-    internal static bool IsSupportedNode(this SyntaxNode node) =>
-        node.Kind() switch
-        {
-            SyntaxKind.CompilationUnit or SyntaxKind.EnumDeclaration or SyntaxKind.EnumMemberDeclaration
-                or SyntaxKind.PropertyDeclaration or SyntaxKind.IndexerDeclaration or SyntaxKind.EventDeclaration
-                or SyntaxKind.EventFieldDeclaration or SyntaxKind.FieldDeclaration or SyntaxKind.DestructorDeclaration
-                or SyntaxKind.OperatorDeclaration or SyntaxKind.ConversionOperatorDeclaration
-                or SyntaxKind.GetAccessorDeclaration or SyntaxKind.SetAccessorDeclaration or SyntaxKind.InitAccessorDeclaration
-                or SyntaxKind.AddAccessorDeclaration or SyntaxKind.RemoveAccessorDeclaration
-                or SyntaxKind.Parameter or SyntaxKind.TypeParameter or SyntaxKind.ParenthesizedLambdaExpression =>
-                node.GetAttributeLists().Count > 0,
-            _ => node.Kind().IsSupportedKind()
-        };
+    internal static bool IsSupportedNode(this SyntaxNode node) => node.Kind().IsSupportedKind();
 
     internal static bool HasSupportedAncestor(this SyntaxNode node)
     {

@@ -125,8 +125,8 @@ public class Tests
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """
-                class A : System.Attribute { public A(string value) { } }
-                ↓class C<T>([A(nameof(System.String.Empty))] int value) where T : class { }↑
+                ↓class A : System.Attribute { public A(string value) { } }
+                class C<T>([A(nameof(System.String.Empty))] int value) where T : class { }↑
                 """,
                 """
                 class A : System.Attribute { public A(string value) { } }

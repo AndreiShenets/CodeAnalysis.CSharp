@@ -38,7 +38,7 @@ public class CompositionTests
             .VerifyAsync(
                 """
                 ↓delegate void D<T>()
-                where T : class;↑ delegate void E();
+                where T : class; delegate void E();↑
                 """,
                 """
                 delegate void D<T>()
@@ -55,7 +55,7 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓delegate void D(int value);↑ delegate void E();
+                ↓delegate void D(int value); delegate void E();↑
                 """,
                 """
                 delegate void D(
@@ -89,15 +89,15 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                namespace N
+                ↓namespace N
                 {
-                    ↓class C
+                    class C
                     {
                         public delegate void
                   D<T, U>() where T : class,
                 new() where U : class;
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 namespace N
@@ -232,9 +232,9 @@ public class CompositionTests
                 """
                 /// <summary>Delegate documentation.</summary>
                 ↓[System.Obsolete] delegate void D<T>()
-                where T : class;↑
+                where T : class;
 
-                delegate void Next();
+                delegate void Next();↑
                 """,
                 """
                 /// <summary>Delegate documentation.</summary>
@@ -289,12 +289,12 @@ public class CompositionTests
                 """
                 ↓delegate void D<[A(nameof(
                 System.String))] T>([A(nameof(
-                System.String))] string value);↑
+                System.String))] string value);
 
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(string value) { }
-                }
+                }↑
                 """,
                 """
                 delegate void D<

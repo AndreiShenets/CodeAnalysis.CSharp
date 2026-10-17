@@ -7,7 +7,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.RecordD
 public class DiscoveryTests
 {
     [Test]
-    public Task Diagnostic_explicit_record_class_absorbs_child_violation() =>
+    public Task Diagnostic_compilation_unit_absorbs_child_violation_in_explicit_record_class() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             ↓record class C<T>
@@ -17,7 +17,7 @@ public class DiscoveryTests
         );
 
     [Test]
-    public Task Diagnostic_outer_record_absorbs_nested_record_section() =>
+    public Task Diagnostic_compilation_unit_absorbs_nested_record_section() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             ↓record Outer

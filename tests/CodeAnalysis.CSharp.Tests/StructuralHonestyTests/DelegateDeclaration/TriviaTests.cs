@@ -292,8 +292,8 @@ public class TriviaTests
 
                  #pragma warning disable CS0618
 
-                where U : class;↑
-                #pragma warning restore CS0618
+                where U : class;
+                #pragma warning restore CS0618↑
                 """,
                 """
                 delegate void D<T, U>()
@@ -410,10 +410,10 @@ public class TriviaTests
                  exact */
 
                       /* terminator
-                 unchanged */ ;↑ // exterior
+                 unchanged */ ; // exterior
 
 
-                delegate void Following();
+                delegate void Following();↑
                 """,
                 """
                 delegate void D<T, U>()
@@ -446,17 +446,17 @@ public class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate void Before();
+                ↓delegate void Before();
 
 
                 /// <summary>Preserve documentation.</summary>
-                ↓[System.Obsolete]
+                [System.Obsolete]
                 public delegate void D<T, U>()
                 where T : class
-                where U : class;↑ // trailing
+                where U : class; // trailing
 
 
-                delegate void After();
+                delegate void After();↑
                 """,
                 """
                 delegate void Before();

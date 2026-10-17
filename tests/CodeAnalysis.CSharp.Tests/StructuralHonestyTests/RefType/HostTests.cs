@@ -215,9 +215,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                delegate ref int D();
+                ↓delegate ref int D();
                 delegate ref readonly int E();
-                ↓class C
+                class C
                 {
                     static int value;
                     void M()
@@ -361,7 +361,7 @@ public class HostTests
                 readonly
                 int second in values) { }
                     }
-                }↑
+                }
                 struct Values
                 {
                     public Enumerator GetEnumerator() => default;
@@ -370,7 +370,7 @@ public class HostTests
                 {
                     public ref int Current => throw new System.Exception();
                     public bool MoveNext() => false;
-                }
+                }↑
                 """,
                 """
                 class C
@@ -440,13 +440,13 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                int value = 0;
-                scoped ↓ref
-                int↑ first = ref value;
+                ↓int value = 0;
+                scoped ref
+                int first = ref value;
                 scoped
-                    ↓ref
+                    ref
                 readonly
-                int↑ second = ref value;
+                int second = ref value;↑
                 """,
                 """
                 int value = 0;
@@ -467,8 +467,8 @@ public class HostTests
             .VerifyAsync(
                 """
                 ↓static ref
-                int Local() => throw new System.Exception();↑
-                ↓static ref
+                int Local() => throw new System.Exception();
+                static ref
                 readonly
                 int ReadOnly() => throw new System.Exception();↑
                 """,
@@ -487,9 +487,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                namespace N
+                ↓namespace N
                 {
-                    ↓class Outer
+                    class Outer
                     {
                         class Inner
                         {
@@ -508,8 +508,8 @@ public class HostTests
                                 throw new System.Exception();
                             }
                         }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 namespace N

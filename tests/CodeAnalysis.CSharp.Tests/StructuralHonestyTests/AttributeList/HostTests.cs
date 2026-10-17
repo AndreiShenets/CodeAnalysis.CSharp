@@ -243,12 +243,12 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                enum E
+                ↓enum E
                 {
-                    ↓[System.Obsolete][System.CLSCompliant(false)]
-                A = 1↑,
+                    [System.Obsolete][System.CLSCompliant(false)]
+                A = 1,
                     B = 2
-                }
+                }↑
                 """,
                 """
                 enum E
@@ -557,10 +557,10 @@ public class HostTests
                 [System.Serializable] // serialization
 
                 // declaration
-                   class C { }↑
+                   class C { }
 
 
-                class Neighbor { }
+                class Neighbor { }↑
                 """,
                 """
                 /// <summary>Exterior documentation.</summary>

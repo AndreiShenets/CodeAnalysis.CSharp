@@ -196,11 +196,11 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class B
+                ↓class B
                 {
                     protected B(System.Action action) { }
                 }
-                ↓class C : B
+                class C : B
                 {
                     [System.Obsolete] C() : base(() => { return; }) { }
                 }↑

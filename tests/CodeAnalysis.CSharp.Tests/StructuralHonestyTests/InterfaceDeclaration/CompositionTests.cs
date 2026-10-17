@@ -13,12 +13,12 @@ public class CompositionTests
             .WithMaxLineLength(55)
             .VerifyAsync(
                 """
-                ↓interface I<[A(nameof(System.String))] T> where T : class { }↑
+                ↓interface I<[A(nameof(System.String))] T> where T : class { }
 
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(string value) { }
-                }
+                }↑
                 """,
                 """
                 interface I<
@@ -111,7 +111,7 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_nested_interface_is_absorbed_by_outer_interface() =>
+    public Task Fix_nested_interface_is_absorbed_by_compilation_unit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -140,12 +140,12 @@ public class CompositionTests
             .VerifyAsync(
                 """
                 ↓interface I<[A(nameof(
-                System.String))] T> where T : class { }↑
+                System.String))] T> where T : class { }
 
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(string value) { }
-                }
+                }↑
                 """,
                 """
                 interface I<
@@ -179,10 +179,10 @@ public class CompositionTests
 
                   {
                     int P  {get;}
-                  }↑
+                  }
 
 
-                interface Next { }
+                interface Next { }↑
                 """,
                 """
                 /// <summary>Exact exterior.</summary>

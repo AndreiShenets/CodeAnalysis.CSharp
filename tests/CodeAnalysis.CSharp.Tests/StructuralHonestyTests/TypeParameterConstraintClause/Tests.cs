@@ -7,7 +7,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypePar
 public class Tests
 {
     [Test]
-    public Task Fix_class_absorbs_inline_clause_measuring_full_line_prefix_and_suffix() =>
+    public Task Fix_compilation_unit_absorbs_inline_clause_measuring_full_line_prefix_and_suffix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(45)
@@ -15,7 +15,7 @@ public class Tests
                 """
                 ↓class C<
                     T
-                > where T : class, System.IDisposable, new() { }↑ // suffix
+                > where T : class, System.IDisposable, new() { } // suffix↑
                 """,
                 """
                 class C<
@@ -52,7 +52,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_class_absorbs_multiline_clause_normalization() =>
+    public Task Fix_compilation_unit_absorbs_multiline_clause_normalization() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(

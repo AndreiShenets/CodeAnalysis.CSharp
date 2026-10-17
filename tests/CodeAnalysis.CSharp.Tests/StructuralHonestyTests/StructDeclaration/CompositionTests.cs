@@ -13,11 +13,11 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓struct S<[A(nameof(System.String))] T> { }↑
+                ↓struct S<[A(nameof(System.String))] T> { }
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(string value) { }
-                }
+                }↑
                 """,
                 """
                 struct S<
@@ -229,7 +229,7 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_nested_struct_and_method_are_absorbed_by_outer_struct() =>
+    public Task Fix_nested_struct_and_method_are_absorbed_by_compilation_unit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(

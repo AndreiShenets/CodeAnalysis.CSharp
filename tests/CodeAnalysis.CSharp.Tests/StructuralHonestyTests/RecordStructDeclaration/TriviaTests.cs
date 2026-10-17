@@ -100,7 +100,7 @@ public class TriviaTests
 
                 where T : class  // first clause
 
-                where U : class;↑ // exterior
+                where U : class; // exterior↑
                 """,
                 """
                 record struct R<T, U>  // header
@@ -305,9 +305,9 @@ public class TriviaTests
                  /* exterior
                 exact */
 
-                  ;↑ // declaration
+                  ; // declaration
 
-                record struct Following;
+                record struct Following;↑
                 """,
                 """
                 record struct R<T, U>

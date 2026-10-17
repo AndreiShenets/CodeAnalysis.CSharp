@@ -98,8 +98,8 @@ public class Tests
             .VerifyAsync(
                 """
                 ↓struct S<T> :
-                  I<T> where T : class { }↑
-                interface I<T> { }
+                  I<T> where T : class { }
+                interface I<T> { }↑
                 """,
                 """
                 struct S<T> :
@@ -169,7 +169,7 @@ public class Tests
         );
 
     [Test]
-    public Task Diagnostic_absorbs_partial_constructor_definition_in_struct() =>
+    public Task Diagnostic_compilation_unit_absorbs_partial_constructor_definition_in_struct() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             ↓partial struct S

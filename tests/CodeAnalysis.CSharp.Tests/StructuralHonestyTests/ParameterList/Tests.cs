@@ -238,8 +238,8 @@ public class Tests
                 ↓delegate void D
                     <T>(
                 int value
-                );↑
-                ↓record R
+                );
+                record R
                     <T>(
                 int Value
                 );↑
@@ -396,8 +396,8 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I { void M(int value); }
-                ↓class C : I
+                ↓interface I { void M(int value); }
+                class C : I
                 {
                 void I.
                  M(
@@ -1125,8 +1125,8 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓delegate void D<T,
-            U>(int value);↑
-            ↓class C
+            U>(int value);
+            class C
             {
                 int this[int first,
             int second] => 0;
@@ -1270,12 +1270,12 @@ public class Tests
             .VerifyAsync(
                 """
                 ↓class C(int first,
-                int second) { }↑
-                ↓struct S(int first,
-                int second) { }↑
-                ↓record R(int First,
-                int Second);↑
-                ↓record struct RS(int First,
+                int second) { }
+                struct S(int first,
+                int second) { }
+                record R(int First,
+                int Second);
+                record struct RS(int First,
                 int Second);↑
                 """,
                 """
@@ -1387,9 +1387,9 @@ public class Tests
 
                     /* reserved */
 
-                    );↑
+                    );
                 delegate void E(  /* inline */  );
-                delegate void F(  );
+                delegate void F(  );↑
                 """,
                 """
                 delegate void D(
@@ -1439,7 +1439,7 @@ public class Tests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓delegate void D(int first, int second);↑ // This explanation remains longer than the configured maximum.
+                ↓delegate void D(int first, int second); // This explanation remains longer than the configured maximum.↑
                 """,
                 """
                 delegate void D(

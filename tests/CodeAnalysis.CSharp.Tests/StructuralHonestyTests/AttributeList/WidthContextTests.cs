@@ -36,7 +36,7 @@ public class WidthContextTests
             .WithMaxLineLength(38)
             .VerifyAsync(
                 """
-                ↓[System.Serializable] class C { }↑ // 😀
+                ↓[System.Serializable] class C { } // 😀↑
                 """,
                 """
                 [System.Serializable]

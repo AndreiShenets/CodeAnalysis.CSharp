@@ -351,9 +351,9 @@ public class TriviaTests
 
                   // body exterior
 
-                { }↑
+                { }
 
-                interface Following { }
+                interface Following { }↑
                 """,
                 """
                 /// <summary>Keep documentation.</summary>

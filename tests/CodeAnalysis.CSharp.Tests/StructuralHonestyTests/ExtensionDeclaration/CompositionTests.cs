@@ -140,15 +140,15 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                namespace N
+                ↓namespace N
                 {
-                    ↓static class Extensions
+                    static class Extensions
                     {
                         extension<T>
                             (
                 T value) where T : class { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 namespace N
@@ -171,8 +171,8 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                namespace N;
-                ↓static class Extensions
+                ↓namespace N;
+                static class Extensions
                 {
                     extension<T,
                 U>((T, U) value) where T : class where U : struct { }

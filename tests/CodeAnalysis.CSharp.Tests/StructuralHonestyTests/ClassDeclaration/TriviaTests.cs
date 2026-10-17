@@ -435,11 +435,11 @@ public class TriviaTests
                   // body boundary
                  #region Body  
 
-                   { }↑
+                   { }
                 #endregion
 
 
-                class Following { }
+                class Following { }↑
                 """,
                 """
                 class C<T, U>

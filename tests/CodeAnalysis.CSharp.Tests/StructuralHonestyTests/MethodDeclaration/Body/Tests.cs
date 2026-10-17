@@ -239,11 +239,11 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                namespace Outer
+                ↓namespace Outer
                 {
                     namespace Inner
                     {
-                        ↓class C
+                        class C
                         {
                             class Nested
                             {
@@ -256,9 +256,9 @@ public class Tests
                     );
                                 }
                             }
-                        }↑
+                        }
                     }
-                }
+                }↑
                 """,
                 """
                 namespace Outer

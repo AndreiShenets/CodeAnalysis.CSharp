@@ -13,12 +13,12 @@ public class TraversalTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓record C([A(nameof(System.String))] int Value);↑
+                ↓record C([A(nameof(System.String))] int Value);
 
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(string value) { }
-                }
+                }↑
                 """,
                 """
                 record C(
@@ -40,7 +40,7 @@ public class TraversalTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                ↓record C<[A(nameof(System.String))] T>;↑
+                ↓record C<[A(nameof(System.String))] T>;
 
                 class AAttribute : System.Attribute
                 {
@@ -48,7 +48,7 @@ public class TraversalTests
                         string value
                     )
                     { }
-                }
+                }↑
                 """,
                 """
                 record C<
@@ -67,7 +67,7 @@ public class TraversalTests
             );
 
     [Test]
-    public Task Fix_unconstrained_record_absorbs_supported_members_and_nested_declarations() =>
+    public Task Fix_compilation_unit_absorbs_supported_members_and_nested_declarations_under_unconstrained_record() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -124,12 +124,12 @@ public class TraversalTests
             .VerifyAsync(
                 """
                 ↓record C<[A(nameof(
-                System.String))] T> where T : class;↑
+                System.String))] T> where T : class;
 
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(string value) { }
-                }
+                }↑
                 """,
                 """
                 record C<

@@ -14,7 +14,7 @@ public class WidthTests
             .VerifyAsync(
                 """
                 ↓class Outer<T>
-                where T : class { delegate void D<U>() where U : class; }↑ class Following { }
+                where T : class { delegate void D<U>() where U : class; } class Following { }↑
                 """,
                 """
                 class Outer<T>
@@ -32,7 +32,7 @@ public class WidthTests
             .VerifyAsync(
                 """
                 ↓class Outer<T>
-                where T : class { string value = nameof(Outer<T>); }↑ class Following { }
+                where T : class { string value = nameof(Outer<T>); } class Following { }↑
                 """,
                 """
                 class Outer<T>
@@ -50,7 +50,7 @@ public class WidthTests
             .VerifyAsync(
                 """
                 ↓class Outer<T>
-                where T : class { string value = nameof(Outer<T>); }↑ class Following { }
+                where T : class { string value = nameof(Outer<T>); } class Following { }↑
                 """,
                 """
                 class Outer<T>
@@ -70,7 +70,7 @@ public class WidthTests
                 ↓class Outer<T>
                 where T : class {
                     struct S<U>
-                        where U : class { } }↑ class FollowingLongName { }
+                        where U : class { } } class FollowingLongName { }↑
                 """,
                 """
                 class Outer<T>
@@ -88,7 +88,7 @@ public class WidthTests
             .VerifyAsync(
                 """
                 ↓class Outer<T>
-                where T : class { delegate void D<U>(); }↑ class Following { }
+                where T : class { delegate void D<U>(); } class Following { }↑
                 """,
                 """
                 class Outer<T>
@@ -104,7 +104,7 @@ public class WidthTests
             .VerifyAsync(
                 """
                 ↓class Outer<T>
-                where T : class { delegate void D(int value); }↑ class Following { }
+                where T : class { delegate void D(int value); } class Following { }↑
                 """,
                 """
                 class Outer<T>
@@ -121,7 +121,7 @@ public class WidthTests
                 """
                 ↓class Outer<T>
                 where T : class { class Middle<U>
-                where U : class { class Nested<V> where V : class { } } }↑ class Following { }
+                where U : class { class Nested<V> where V : class { } } } class Following { }↑
                 """,
                 """
                 class Outer<T>
@@ -138,8 +138,8 @@ public class WidthTests
             .VerifyAsync(
                 """
                 ↓class Outer<T>
-                where T : class { class Nested<U> where U : class { } }↑
-                class Following { }
+                where T : class { class Nested<U> where U : class { } }
+                class Following { }↑
                 """,
                 """
                 class Outer<T>
@@ -166,7 +166,7 @@ public class WidthTests
             .VerifyAsync(
                 """
                 ↓class Outer<T>
-                where T : class { class Nested<U> where U : class { } }↑ class Following { }
+                where T : class { class Nested<U> where U : class { } } class Following { }↑
                 """,
                 """
                 class Outer<T>
@@ -181,8 +181,8 @@ public class WidthTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                namespace ExceptionallyLongNamespace { ↓class C<T>
-                where T : class { }↑ }
+                ↓namespace ExceptionallyLongNamespace { class C<T>
+                where T : class { } }↑
                 """,
                 """
                 namespace ExceptionallyLongNamespace { class C<T>
@@ -198,7 +198,7 @@ public class WidthTests
             .VerifyAsync(
                 """
                 ↓class C<T>
-                where T : class { }↑ class Following { }
+                where T : class { } class Following { }↑
                 """,
                 """
                 class C<T>

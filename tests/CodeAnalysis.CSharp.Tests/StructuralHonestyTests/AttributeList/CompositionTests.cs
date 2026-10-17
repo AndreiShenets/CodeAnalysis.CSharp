@@ -70,8 +70,8 @@ public class CompositionTests
                 {
                     void M<[A]
                 T>() where T : class { }
-                }↑
-                class AAttribute : System.Attribute { }
+                }
+                class AAttribute : System.Attribute { }↑
                 """,
                 """
                 class C
@@ -94,11 +94,11 @@ public class CompositionTests
             .VerifyAsync(
                 """
                 ↓struct S<[A(
-                  1)] T> { }↑
+                  1)] T> { }
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(int value) { }
-                }
+                }↑
                 """,
                 """
                 struct S<
@@ -193,8 +193,8 @@ public class CompositionTests
                 T value)
                     {
                     }
-                }↑
-                class AAttribute : System.Attribute { }
+                }
+                class AAttribute : System.Attribute { }↑
                 """,
                 """
                 static class Extensions

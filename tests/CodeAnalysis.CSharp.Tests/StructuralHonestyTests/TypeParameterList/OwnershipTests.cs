@@ -14,13 +14,13 @@ public class OwnershipTests
                 """
                 ↓class C<[A(
                   1)] T>
-                { }↑
+                { }
 
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(int value)
                     { }
-                }
+                }↑
                 """,
                 """
                 class C<
@@ -75,10 +75,10 @@ public class OwnershipTests
                  /* entry interior */
                 T,
                 U>
-                { }↑
+                { }
 
                 [System.AttributeUsage(System.AttributeTargets.GenericParameter, AllowMultiple = true)]
-                class AAttribute : System.Attribute { }
+                class AAttribute : System.Attribute { }↑
                 """,
                 """
                 class C<
@@ -145,10 +145,10 @@ public class OwnershipTests
                 U>  /* exterior */
 
                     where T : class
-                { }↑
+                { }
 
 
-                class Sibling { }
+                class Sibling { }↑
                 """,
                 """
                 /// <summary>Preserved documentation.</summary>

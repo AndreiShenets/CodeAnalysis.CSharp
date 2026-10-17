@@ -774,11 +774,11 @@ public class Tests
     public Task Fix_retains_nested_declaration_baseline_through_arrow_replacements() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            namespace Outer
+            ↓namespace Outer
             {
                 namespace Inner
                 {
-                    ↓class C
+                    class C
                     {
                         class Nested
                         {
@@ -792,9 +792,9 @@ public class Tests
                 "second"
             );
                         }
-                    }↑
+                    }
                 }
-            }
+            }↑
             """,
             """
             namespace Outer
@@ -826,8 +826,8 @@ public class Tests
             .WithIndentStyle("tab")
             .VerifyAsync(
                 """
-                namespace N;
-                ↓class C
+                ↓namespace N;
+                class C
                 {
                 	class Nested
                 	{

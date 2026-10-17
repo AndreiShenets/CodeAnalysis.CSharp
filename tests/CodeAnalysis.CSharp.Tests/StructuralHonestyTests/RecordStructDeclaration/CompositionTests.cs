@@ -15,7 +15,7 @@ public class CompositionTests
                 """
                 ↓record struct Outer<T>
                 where T : class { record Inner<U>
-                where U : class; }↑ class LongTrailingTypeName { }
+                where U : class; } class LongTrailingTypeName { }↑
                 """,
                 """
                 record struct Outer<T>
@@ -33,7 +33,7 @@ public class CompositionTests
                 """
                 ↓record Outer<T>
                 where T : class { record struct Inner<U>
-                where U : class; }↑ class LongTrailingTypeName { }
+                where U : class; } class LongTrailingTypeName { }↑
                 """,
                 """
                 record Outer<T>

@@ -23,10 +23,10 @@ public class OwnershipTests
                     where T : class,
                 new()
 
-                  { }↑
+                  { }
 
 
-                struct S { }
+                struct S { }↑
                 """,
                 """
                 /// <summary>
@@ -302,11 +302,11 @@ public class OwnershipTests
             .VerifyAsync(
                 """
                 #nullable enable
-                abstract class Base
+                ↓abstract class Base
                 {
                     public abstract void M<T>(T? value);
                 }
-                ↓class Derived : Base
+                class Derived : Base
                 {
                     public override void M<T>(T? value)
                         where

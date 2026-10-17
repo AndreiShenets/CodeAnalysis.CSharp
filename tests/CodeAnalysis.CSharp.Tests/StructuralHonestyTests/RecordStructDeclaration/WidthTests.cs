@@ -135,7 +135,7 @@ public class WidthTests
             .VerifyAsync(
                 """
                 ↓record struct R<T>
-                    where T : class, new();↑ // 😀
+                    where T : class, new(); // 😀↑
                 """,
                 """
                 record struct R<T>
@@ -152,7 +152,7 @@ public class WidthTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓record struct R<T> where T : class { }↑ /* suffix */
+                ↓record struct R<T> where T : class { } /* suffix */↑
                 """,
                 """
                 record struct R<T>

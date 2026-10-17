@@ -14,7 +14,7 @@ public class WidthTests
             .VerifyAsync(
                 """
                 ↓struct S<T>
-                where T : class { }↑ struct Other { }
+                where T : class { } struct Other { }↑
                 """,
                 """
                 struct S<T>
@@ -261,7 +261,7 @@ public class WidthTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓struct S<T> where T : class { }↑ // This final exterior comment remains unavoidably long.
+                ↓struct S<T> where T : class { } // This final exterior comment remains unavoidably long.↑
                 """,
                 """
                 struct S<T>

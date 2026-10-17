@@ -15,12 +15,12 @@ public class ConstraintSectionReconciliationTests
             .VerifyAsync(
                 """
                 ↓void Local<T>([A(nameof(System.String))] int value)
-                    where T : class { }↑
+                    where T : class { }
 
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(string value) { }
-                }
+                }↑
                 """,
                 """
                 void Local<T>(
@@ -45,12 +45,12 @@ public class ConstraintSectionReconciliationTests
             .VerifyAsync(
                 """
                 ↓void Local<[A(nameof(System.String))] T>()
-                    where T : class { }↑
+                    where T : class { }
 
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(string value) { }
-                }
+                }↑
                 """,
                 """
                 void Local<
@@ -75,12 +75,12 @@ public class ConstraintSectionReconciliationTests
             .VerifyAsync(
                 """
                 ↓void Local<T>([A(nameof(System.String))] int value, string text = nameof(System.Int32))
-                    where T : class { }↑
+                    where T : class { }
 
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(string value) { }
-                }
+                }↑
                 """,
                 """
                 void Local<T>(

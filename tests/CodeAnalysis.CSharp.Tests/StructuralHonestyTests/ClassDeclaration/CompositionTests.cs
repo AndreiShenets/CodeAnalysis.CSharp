@@ -13,8 +13,8 @@ public class CompositionTests
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
-                class A : System.Attribute { public A(string value) { } }
-                ↓class C<[A(nameof(System.String.Empty))] T>(int first,
+                ↓class A : System.Attribute { public A(string value) { } }
+                class C<[A(nameof(System.String.Empty))] T>(int first,
                 int second) where T : class { }↑
                 """,
                 """
@@ -56,8 +56,8 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class B<T> { }
-                ↓class C<T, U> : B<
+                ↓class B<T> { }
+                class C<T, U> : B<
                   T
                   > where T : class where U : struct
 
@@ -81,8 +81,8 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class B { public B(int value) { } }
-                ↓class C<T>(int value,
+                ↓class B { public B(int value) { } }
+                class C<T>(int value,
                 int other) : B(value) where T : class { }↑
                 """,
                 """
@@ -173,7 +173,7 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_unconstrained_class_absorbs_supported_descendants_only() =>
+    public Task Fix_compilation_unit_absorbs_supported_descendants_under_unconstrained_class_only() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(

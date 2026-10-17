@@ -7,7 +7,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Attribu
 public class OwnershipTests
 {
     [Test]
-    public Task Fix_attributed_struct_absorbs_supported_descendant_diagnostic() =>
+    public Task Fix_compilation_unit_absorbs_supported_descendant_in_attributed_struct() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(

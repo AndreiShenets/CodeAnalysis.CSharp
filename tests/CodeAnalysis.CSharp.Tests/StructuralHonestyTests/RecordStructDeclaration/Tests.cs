@@ -65,9 +65,9 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I { }
+                ↓interface I { }
                 /// <summary>Record documentation.</summary>
-                ↓[System.Obsolete] readonly record struct R<T>(T Value)
+                [System.Obsolete] readonly record struct R<T>(T Value)
 
                   : I where T : class  { }
                   ;↑
@@ -89,14 +89,14 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                namespace N
+                ↓namespace N
                 {
-                    ↓class Outer
+                    class Outer
                     {
                         public record struct
                 R<T, U> where T : class where U : struct;
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 namespace N

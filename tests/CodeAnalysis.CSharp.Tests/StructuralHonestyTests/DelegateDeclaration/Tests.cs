@@ -52,7 +52,7 @@ public class Tests
         );
 
     [Test]
-    public Task Diagnostic_absorbs_lists_and_both_clause_interiors() =>
+    public Task Diagnostic_compilation_unit_absorbs_lists_and_both_clause_interiors() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             ↓delegate void D<T,

@@ -1963,9 +1963,9 @@ public class Tests
 
                     [System.Runtime.InteropServices.DllImport("native")]
                     public   static   extern void P ( ) ;
-                }↑
+                }
 
-                ↓interface I
+                interface I
                 {
                     void   M <T> ( )
 
@@ -3181,11 +3181,11 @@ public class Tests
     public Task Fix_preserves_generic_explicit_interface_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            interface I<T>
+            ↓interface I<T>
             {
                 void M<U>(U value);
             }
-            ↓class C : I<int>
+            class C : I<int>
             {
                 void
             I <
@@ -3214,9 +3214,9 @@ public class Tests
     public Task Fix_preserves_type_parameter_attributes_and_removes_list_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            [System.AttributeUsage(System.AttributeTargets.GenericParameter)]
+            ↓[System.AttributeUsage(System.AttributeTargets.GenericParameter)]
             class AAttribute : System.Attribute { }
-            ↓class C
+            class C
             {
                 void M  <
             [A] T,

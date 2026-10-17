@@ -290,16 +290,16 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                namespace N
+                ↓namespace N
                 {
-                    ↓class Outer
+                    class Outer
                     {
                         class Inner
                             <T,
                 U>
                         { }
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 namespace N
@@ -396,9 +396,9 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                namespace N;
+                ↓namespace N;
 
-                ↓class C<T,
+                class C<T,
                 U>
                 { }↑
                 """,

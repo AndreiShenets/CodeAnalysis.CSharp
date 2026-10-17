@@ -66,7 +66,7 @@ public class ConfigurationTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                "↓record C<T, U, V> where T : class where U : class where V : class;↑\r\n",
+                "↓record C<T, U, V> where T : class where U : class where V : class;\r\n↑",
                 "record C<T, U, V>\r\n    where T : class\r\n    where U : class\r\n    where V : class;\r\n"
             );
 

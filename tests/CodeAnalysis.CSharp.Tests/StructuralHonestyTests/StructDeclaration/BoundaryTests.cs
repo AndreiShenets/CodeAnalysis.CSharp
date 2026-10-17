@@ -23,10 +23,10 @@ public class BoundaryTests
 
                 where U : class
 
-                  { }↑
+                  { }
 
 
-                struct Following { }
+                struct Following { }↑
                 """,
                 """
                 /// <summary>

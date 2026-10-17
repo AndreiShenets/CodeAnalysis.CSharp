@@ -44,7 +44,7 @@ public class ConstraintSectionTests
         );
 
     [Test]
-    public Task Diagnostic_class_absorbs_single_parent_only_section_violation_under_accessor_block() =>
+    public Task Diagnostic_compilation_unit_absorbs_single_parent_only_section_violation_under_accessor_block() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             ↓class C

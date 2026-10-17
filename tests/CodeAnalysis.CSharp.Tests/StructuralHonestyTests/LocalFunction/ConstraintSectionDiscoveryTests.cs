@@ -14,7 +14,7 @@ public class ConstraintSectionDiscoveryTests
             .WithMaxLineLength(38)
             .VerifyAsync(
                 """
-                System.Console.WriteLine(); ↓void Local<T>(int value) where T : class { }↑
+                ↓System.Console.WriteLine(); void Local<T>(int value) where T : class { }↑
                 """,
                 """
                 System.Console.WriteLine(); void Local<T>(int value)
