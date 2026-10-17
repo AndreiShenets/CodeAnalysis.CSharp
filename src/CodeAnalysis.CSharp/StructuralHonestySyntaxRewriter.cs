@@ -61,6 +61,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             return node;
         }
 
+        // Valid attribute lists are coordinated by their host. Ordinary descent normalizes them;
+        // the host schedules the full typed visitor after its earlier width steps.
+        if (node is AttributeListSyntax)
+        {
+            return VisitDeclarationChild(node);
+        }
+
         if (node.GetAttributeLists().Count == 0)
         {
             return base.Visit(node);
@@ -68,26 +75,25 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         // Methods and constructors correct their declaration-leading indentation before their
         // own exterior-width step. Authored excess indentation must not force an early split.
-        node = ReformatAttributeHost(node, expandForWidth: node is not (MethodDeclarationSyntax or ConstructorDeclarationSyntax));
+        node =
+            node is MethodDeclarationSyntax or ConstructorDeclarationSyntax
+                ? NormalizeAttributeHost(node)
+                : ReformatAttributeHost(node);
+
         SyntaxNode visited = base.Visit(node);
         _indentationWalker.UpdateKey(node, visited);
         SyntaxNode result = ReformatAttributeHost(visited);
 
         if (!_deferAttributeWidth)
         {
-            // Each list measures the latest host after the preceding rightmost edit.
+            // Each child visitor owns its width decision in the latest host snapshot.
             for (int index = result.GetAttributeLists().Count - 1; index >= 0; index--)
             {
                 AttributeListSyntax list = result.GetAttributeLists()[index];
-                if (list.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
-                        list.CloseBracketToken.Span, list.SyntaxTree, _cancellationToken)
-                    && result.IsAttributeLineLengthExceeded(list, _formattingOptions, _cancellationToken))
+                AttributeListSyntax formatted = (AttributeListSyntax)VisitAttributeList(list)!;
+                if (!ReferenceEquals(list, formatted))
                 {
-                    (AttributeListSyntax expanded, bool changed) =
-                        list.Reformat(
-                            _formattingOptions, _indentationWalker.GetIndentCount(list), true, _newLine, _cancellationToken);
-
-                    result = ApplyResult(result, (result.ReplaceNode(list, expanded), changed));
+                    result = ApplyResult(result, (result.ReplaceNode(list, formatted), true));
                     result = ReformatAttributeHost(result);
                 }
             }
@@ -111,14 +117,35 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///     ]
     ///     void M() { }
     /// </code></example>
-    private TNode ReformatAttributeHost<TNode>(TNode node, bool expandForWidth = true) where TNode : SyntaxNode
+    private TNode ReformatAttributeHost<TNode>(TNode node) where TNode : SyntaxNode
     {
         node =
             ApplyResult(
                 node,
                 node.ReformatAttributeSequence(
-                    _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken,
-                    expandForWidth: expandForWidth));
+                    _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
+
+        node = NormalizeAttributeHost(node);
+
+        return ApplyResult(
+            node,
+            node.ReformatAttributeSequence(
+                _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
+    }
+
+    /// <summary>
+    /// Settles required exterior and list-owned boundaries before the host's scheduled width operations.
+    /// Reconciles physical breaks introduced by normalization without deciding any width expansion.
+    /// </summary>
+    /// <example>At level 1, <c>[A] void M() { }</c> remains inline regardless of width;
+    /// an authored break between [A] and [B] places both [B] and the following header on separate lines.</example>
+    private TNode NormalizeAttributeHost<TNode>(TNode node) where TNode : SyntaxNode
+    {
+        node =
+            ApplyResult(
+                node,
+                node.NormalizeAttributeSequence(
+                    _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
 
         for (int index = 0; index < node.GetAttributeLists().Count; index++)
         {
@@ -132,14 +159,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         return ApplyResult(
             node,
-            node.ReformatAttributeSequence(
-                _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken,
-                expandForWidth: expandForWidth));
+            node.NormalizeAttributeSequence(
+                _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
     }
 
     /// <summary>
-    /// Normalizes list-owned boundaries and visits independently supported descendants, such as nameof arguments.
-    /// Width is scheduled by the attributed host after its earlier width reductions; attribute arguments stay opaque.
+    /// Owns internal attribute-list width expansion at the host's scheduled step, after required normalization
+    /// and earlier host width reductions. Measures the current host context; attribute arguments stay opaque.
     /// </summary>
     /// <example>At baseline 1 with default options and host placement already established:
     /// <code>
@@ -155,13 +181,34 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///     void M() { }
     /// </code>
     /// Supported descendants are visited separately; attribute-argument interiors have no list formatter.</example>
+    /// <example>At baseline 0 and max_line_length = 32, after exterior placement:
+    /// <code>
+    /// // Before:
+    /// [System.Obsolete, System.Serializable]
+    /// struct S { }
+    /// // After:
+    /// [
+    ///     System.Obsolete,
+    ///     System.Serializable
+    /// ]
+    /// struct S { }
+    /// </code></example>
     public override SyntaxNode? VisitAttributeList(AttributeListSyntax node)
     {
-        return VisitDeclarationChild(
-            node,
-            current => current.Reformat(
-                _formattingOptions, _indentationWalker.GetIndentCount(current), false, _newLine, _cancellationToken),
-            base.VisitAttributeList);
+        AttributeListSyntax normalized = (AttributeListSyntax)VisitDeclarationChild(node);
+        if (normalized.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
+                normalized.CloseBracketToken.Span, normalized.SyntaxTree, _cancellationToken)
+            && (node.Parent ?? node).IsAttributeLineLengthExceeded(node, _formattingOptions, _cancellationToken))
+        {
+            normalized =
+                ApplyResult(
+                    normalized,
+                    normalized.Reformat(
+                        _formattingOptions, _indentationWalker.GetIndentCount(normalized), true, _newLine, _cancellationToken));
+
+        }
+
+        return normalized;
     }
 
     // Regardless of DoAnalysisOnly && ChangesApplied we don't go into trivia 
@@ -1676,6 +1723,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         return node switch
         {
+            AttributeListSyntax attributes =>
+                VisitDeclarationChild(
+                    attributes,
+                    current => current.Reformat(
+                        _formattingOptions, _indentationWalker.GetIndentCount(current), false, _newLine, _cancellationToken),
+                    base.VisitAttributeList
+                ),
             TypeParameterListSyntax typeParameters =>
                 VisitDeclarationChild(
                     typeParameters,

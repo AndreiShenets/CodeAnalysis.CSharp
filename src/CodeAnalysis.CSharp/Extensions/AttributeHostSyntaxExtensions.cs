@@ -55,8 +55,37 @@ internal static class AttributeHostSyntaxExtensions
         uint indentCount,
         SyntaxTrivia newLine,
         CancellationToken cancellationToken,
-        bool declarationMultiline = false,
-        bool expandForWidth = true
+        bool declarationMultiline = false
+    ) where TNode : SyntaxNode
+    {
+        SyntaxList<AttributeListSyntax> lists = node.GetAttributeLists();
+        bool splitForWidth = lists.Count > 0 && node.IsAttributeLineLengthExceeded(lists[0], options, cancellationToken);
+
+        return node.NormalizeAttributeSequence(options, indentCount, newLine, cancellationToken, declarationMultiline || splitForWidth);
+    }
+
+    /// <summary>
+    /// Applies required exterior sequence placement without a width decision. The shared sequence width operation
+    /// calls the same boundary transformation after deciding expansion; list interiors remain child-owned.
+    /// </summary>
+    /// <example>At level 1, a physical break separates the complete sequence:
+    /// <code>
+    /// // Before:
+    ///     [A]
+    ///     [B] void M() { }
+    /// // After:
+    ///     [A]
+    ///     [B]
+    ///     void M() { }
+    /// </code>
+    /// A single-line sequence stays inline here even when overlong; its scheduled width operation decides expansion.</example>
+    internal static (TNode Node, bool Changed) NormalizeAttributeSequence<TNode>(
+        this TNode node,
+        FormattingOptions options,
+        uint indentCount,
+        SyntaxTrivia newLine,
+        CancellationToken cancellationToken,
+        bool breakRequired = false
     ) where TNode : SyntaxNode
     {
         SyntaxList<AttributeListSyntax> lists = node.GetAttributeLists();
@@ -70,9 +99,8 @@ internal static class AttributeHostSyntaxExtensions
         bool hasFollowing = following.RawKind != 0 && !following.IsKind(SyntaxKind.EndOfFileToken);
         SyntaxToken end = hasFollowing ? following : last;
         bool split =
-            declarationMultiline
-            || !lists[0].OpenBracketToken.Span.ConnectsOnTheSameLineWith(end.Span, node.SyntaxTree, cancellationToken)
-            || (expandForWidth && node.IsAttributeLineLengthExceeded(lists[0], options, cancellationToken));
+            breakRequired
+            || !lists[0].OpenBracketToken.Span.ConnectsOnTheSameLineWith(end.Span, node.SyntaxTree, cancellationToken);
 
         List<SyntaxNodeOrToken> parts = [];
         foreach (AttributeListSyntax list in lists)
