@@ -56,7 +56,8 @@ internal static class AttributeListSyntaxExtensions
             if (changed)
             {
                 bool resultExpanded =
-                    expanded || !result.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
+                    expanded 
+                    || !result.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
                         result.CloseBracketToken.Span,
                         result.SyntaxTree,
                         cancellationToken
@@ -83,7 +84,8 @@ internal static class AttributeListSyntaxExtensions
                 Dictionary<SyntaxToken, SyntaxToken> replacements = [];
                 SyntaxToken previous = list.OpenBracketToken;
                 bool detachedTarget =
-                    list.Target is not null && !previous.Span.ConnectsOnTheSameLineWith(
+                    list.Target is not null
+                    && !previous.Span.ConnectsOnTheSameLineWith(
                         list.Target.Identifier.Span,
                         list.SyntaxTree,
                         cancellationToken
