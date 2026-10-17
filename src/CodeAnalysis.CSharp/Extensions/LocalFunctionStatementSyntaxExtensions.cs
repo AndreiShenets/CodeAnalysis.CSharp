@@ -56,7 +56,7 @@ internal static class LocalFunctionStatementSyntaxExtensions
                 indentCount,
                 newLine,
                 cancellationToken,
-                declarationMultiline: 
+                declarationMultiline:
                     !firstHeader.Span.ConnectsOnTheSameLineWith(
                         node.GetLastToken().Span,
                         node.SyntaxTree,

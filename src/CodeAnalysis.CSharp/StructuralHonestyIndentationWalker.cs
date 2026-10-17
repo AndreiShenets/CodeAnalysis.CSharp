@@ -251,7 +251,7 @@ internal sealed class StructuralHonestyIndentationWalker
                 => isFirstCodeOnLine ? (parent, 1u, false) : (GetPrecedingDirectComponent(parent, part), 0u, false),
 
             (_, ConstructorInitializerSyntax initializer)
-                => isFirstCodeOnLine 
+                => isFirstCodeOnLine
                 && initializer.Parent is ConstructorDeclarationSyntax constructor
                     ? (constructor, 1u, false)
                     : (GetPrecedingDirectComponent(parent, part), 0u, false),
@@ -279,7 +279,7 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.Attribute or SyntaxKind.CommaToken, AttributeListSyntax list)
                 => (
                     parent,
-                    list.Target is not null 
+                    list.Target is not null
                     && !list.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
                         list.Target.Identifier.Span,
                         list.SyntaxTree,

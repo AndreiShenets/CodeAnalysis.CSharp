@@ -56,7 +56,7 @@ internal static class AttributeListSyntaxExtensions
             if (changed)
             {
                 bool resultExpanded =
-                    expanded 
+                    expanded
                     || !result.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
                         result.CloseBracketToken.Span,
                         result.SyntaxTree,
