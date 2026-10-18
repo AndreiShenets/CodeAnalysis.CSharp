@@ -102,6 +102,7 @@ internal static class SyntaxTriviaExtensions
         /// </summary>
         /// <remarks>
         /// Components must be adjacent, in source order, and belong to the supplied node snapshot.
+        /// A default first token represents the file-leading boundary; no preceding trivia is then changed.
         /// The caller selects owned boundaries and their layout; this helper performs no joining or traversal.
         /// All scans use the original snapshot, merging edits to tokens shared by two boundaries.
         /// Shared boundary normalization preserves comment order, directive formatting/EOLs and disabled text.
@@ -426,10 +427,14 @@ internal static class SyntaxTriviaExtensions
         /// Computes trailing and leading trivia for one boundary without replacing tokens or nodes.
         /// Callers apply each changed side according to ownership, including separately owned
         /// host/child boundaries.
+        /// A default preceding token denotes the start of the file. Its following token supplies the
+        /// syntax tree, and only leading trivia is returned; no initial line break is introduced.
         /// <para>
         /// <paramref name="layout"/> supplies the owner's target placement and named trivia contract,
         /// including statement grouping, protected directive partitions, and comment indentation.
         /// Changed flags compare the resulting trivia, including line-ending-only changes.
+        /// When a preserved CR terminator precedes an empty blank line normalized to LF, one space
+        /// keeps those endings separate; otherwise reparsing would consume the blank line as CRLF.
         /// </para>
         /// </remarks>
         /// <example>
@@ -455,6 +460,22 @@ internal static class SyntaxTriviaExtensions
         /// }
         /// </code>
         /// </example>
+        /// <example>At the file edge, with a default preceding token and Grouped(0, true):
+        /// <code>
+        /// // Before:
+        ///     /* header */ using System;
+        /// // After:
+        /// /* header */
+        /// using System;
+        /// // Before and After (directive prefix and terminating EOL preserved):
+        ///   #nullable enable
+        /// using System;
+        /// </code>
+        /// With configured LF, <c>"#nullable enable\r\r\nusing System;"</c> becomes
+        /// <c>"#nullable enable\r \nusing System;"</c>: the space prevents CR/LF coalescing.
+        /// An existing blank-line prefix in <c>"#nullable enable\r \t\r\nusing System;"</c>
+        /// stays exact as <c>"#nullable enable\r \t\nusing System;"</c>.
+        /// </example>
         internal (
             SyntaxTriviaList TrailingTrivia,
             bool TrailingChanged,
@@ -468,7 +489,9 @@ internal static class SyntaxTriviaExtensions
             CancellationToken cancellationToken
         )
         {
-            SyntaxTree syntaxTree = token.SyntaxTree ?? throw new InvalidOperationException();
+            bool fileStart = token.RawKind == 0;
+            SyntaxTree syntaxTree = token.SyntaxTree ?? following.SyntaxTree ?? throw new InvalidOperationException();
+            SourceText sourceText = syntaxTree.GetText(cancellationToken);
 
             SyntaxTriviaList trailingTrivia = token.TrailingTrivia;
             SyntaxTriviaList leadingTrivia = following.GetLeadingTrivia();
@@ -485,12 +508,12 @@ internal static class SyntaxTriviaExtensions
             List<SyntaxTrivia> leadingResult = [];
             List<(SyntaxTrivia Trivia, bool Leading)> horizontalWhitespace = [];
             List<(SyntaxTrivia Trivia, bool Leading)> whitespaceRun = [];
-            bool leadingRegion = false;
+            bool leadingRegion = fileStart;
             // A pending break and an already-emitted break are different: directives/disabled text
             // may include their own terminating EOL, which must not be duplicated.
             bool lineBreak = false;
             SyntaxTrivia? boundaryLineEnding = null;
-            bool atLineStart = false;
+            bool atLineStart = fileStart;
             int commentIndentationDelta = 0;
 
             // Consume each whitespace/EOL run, then emit its required separator before the next
@@ -585,7 +608,9 @@ internal static class SyntaxTriviaExtensions
                 // Their source-line position tells us whether the next separator already has a break.
                 atLineStart =
                     trivia.IsDirective
-                    || (trivia.IsKind(SyntaxKind.DisabledTextTrivia)
+                    || (trivia.Kind() is SyntaxKind.DisabledTextTrivia
+                            or SyntaxKind.SingleLineDocumentationCommentTrivia
+                            or SyntaxKind.MultiLineDocumentationCommentTrivia
                         && syntaxTree.GetLineSpan(trivia.FullSpan, cancellationToken).EndLinePosition.Character == 0);
 
                 lineBreak = atLineStart || trivia.IsKind(SyntaxKind.SingleLineCommentTrivia);
@@ -622,8 +647,6 @@ internal static class SyntaxTriviaExtensions
                     (leading ? leadingResult : trailingResult).Add(whitespace);
                 }
             }
-
-            SourceText sourceText = syntaxTree.GetText(cancellationToken);
 
             // Check the joined sequence first: Roslyn may assign the same whitespace to either side,
             // and that bookkeeping difference must not produce a diagnostic. Only an actual formatting
@@ -666,6 +689,15 @@ internal static class SyntaxTriviaExtensions
 
                 int firstBreak = whitespaceRun.FindIndex(item => item.Trivia.IsKind(SyntaxKind.EndOfLineTrivia));
                 int lastBreak = whitespaceRun.FindLastIndex(item => item.Trivia.IsKind(SyntaxKind.EndOfLineTrivia));
+                // Keep a protected CR and the following LF as two physical line endings.
+                // Existing blank-line whitespace already separates them and must stay exact.
+                if (atLineStart && firstBreak == 0 && options.LineEnding == "lf"
+                    && whitespaceRun[0].Trivia.FullSpan.Start > 0
+                    && sourceText[whitespaceRun[0].Trivia.FullSpan.Start - 1] == '\r')
+                {
+                    (whitespaceRun[0].Leading ? leadingResult : trailingResult).Add(SyntaxFactory.Space);
+                }
+
                 // Preserve blank-line contents and ordering, but the final prefix is owned indentation.
                 // A directive has already terminated its line, so whitespace before the first EOL
                 // in that partition belongs to a blank line rather than trailing code whitespace.

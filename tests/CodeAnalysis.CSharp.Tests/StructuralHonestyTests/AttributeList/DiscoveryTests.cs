@@ -15,10 +15,10 @@ public class DiscoveryTests
         );
 
     [Test]
-    public Task No_diagnostic_for_unattributed_enum_layout() =>
+    public Task No_diagnostic_for_unattributed_enum_interior() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-              enum E {
+            enum E {
             First, Second
                   }
             """

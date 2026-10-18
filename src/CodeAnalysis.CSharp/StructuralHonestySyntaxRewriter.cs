@@ -94,8 +94,23 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return ReferenceEquals(result, visited) ? visited : visitHost(result);
     }
 
-    public override SyntaxNode? VisitCompilationUnit(CompilationUnitSyntax node) =>
-        VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+    /// <summary>
+    /// Establishes root entry starts before attribute width decisions and supported child visits.
+    /// Attribute-sequence boundaries and child interiors remain with their existing owners.
+    /// </summary>
+    /// <example>With max_line_length = 49, separation avoids unnecessary attribute expansion:
+    /// <code>
+    /// // Before:
+    /// using System; [assembly: System.CLSCompliant(true)] class A { }
+    /// // After:
+    /// using System;
+    /// [assembly: System.CLSCompliant(true)] class A { }
+    /// </code></example>
+    public override SyntaxNode? VisitCompilationUnit(CompilationUnitSyntax node)
+    {
+        node = ApplyResult(node, node.ReformatEntryStarts(_formattingOptions, _newLine, _cancellationToken));
+        return VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+    }
 
     public override SyntaxNode? VisitEnumDeclaration(EnumDeclarationSyntax node) =>
         VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);

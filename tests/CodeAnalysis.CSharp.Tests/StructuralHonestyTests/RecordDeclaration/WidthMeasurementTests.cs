@@ -20,7 +20,8 @@ public class WidthMeasurementTests
                 """
                 record Outer<T>
                     where T : class { record Inner<U>
-                    where U : class; } class LongTrailingTypeName { }
+                    where U : class; }
+                class LongTrailingTypeName { }
                 """
             );
 
@@ -54,17 +55,23 @@ public class WidthMeasurementTests
                 """,
                 """
                 record R<T>
-                    where T : class; class LongTrailingTypeName { }
+                    where T : class;
+                class LongTrailingTypeName { }
                 """
             );
 
     [Test]
-    public Task No_diagnostic_for_fitting_record_class_with_overlong_exterior() =>
-        StructuralHonestyAnalyzer.CreateTest()
+    public Task Fix_root_separation_preserves_fitting_record_class_with_overlong_exterior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class LongContainingTypeName { record class R<T> where T : class; } class LongFollowingTypeName { }
+                ↓class LongContainingTypeName { record class R<T> where T : class; } class LongFollowingTypeName { }↑
+                """,
+                """
+                class LongContainingTypeName { record class R<T> where T : class; }
+                class LongFollowingTypeName { }
                 """
             );
 

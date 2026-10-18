@@ -18,7 +18,8 @@ public class WidthTests
                 """,
                 """
                 struct S<T>
-                    where T : class { } struct Other { }
+                    where T : class { }
+                struct Other { }
                 """
             );
 
@@ -49,12 +50,17 @@ public class WidthTests
             );
 
     [Test]
-    public Task No_diagnostic_for_fitting_section_with_same_line_sibling_suffix() =>
-        StructuralHonestyAnalyzer.CreateTest()
+    public Task Fix_root_separation_preserves_fitting_section_with_same_line_sibling_suffix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                struct S<T> where T : class { } struct Other { }
+                ↓struct S<T> where T : class { } struct Other { }↑
+                """,
+                """
+                struct S<T> where T : class { }
+                struct Other { }
                 """
             );
 

@@ -19,13 +19,13 @@ public class WidthTests
                 """
                 class Outer<T>
                     where T
-                        : class { delegate void D<U>() where U : class; } class Following { }
+                        : class { delegate void D<U>() where U : class; }
+                class Following { }
                 """
             );
 
     [Test]
-    [Skip("Independent argument-list width cooperation with a following declaration after a class rewrite needs specification under declaration measurement bounds. Revisit expected output and remove this skip when specified; do not recover exterior text from earlier snapshots.")]
-    public Task Fix_independent_argument_list_retains_exterior_width_after_class_rewrite() =>
+    public Task Fix_root_separation_keeps_fitting_argument_list_compact_after_class_rewrite() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(60)
@@ -36,9 +36,8 @@ public class WidthTests
                 """,
                 """
                 class Outer<T>
-                    where T : class { string value = nameof(
-                    Outer<T>
-                ); } class Following { }
+                    where T : class { string value = nameof(Outer<T>); }
+                class Following { }
                 """
             );
 
@@ -56,7 +55,8 @@ public class WidthTests
                 class Outer<T>
                     where T : class { string value = nameof(
                     Outer<T>
-                ); } class Following { }
+                ); }
+                class Following { }
                 """
             );
 
@@ -76,7 +76,8 @@ public class WidthTests
                 class Outer<T>
                     where T : class {
                     struct S<U>
-                        where U : class { } } class FollowingLongName { }
+                        where U : class { } }
+                class FollowingLongName { }
                 """
             );
 
@@ -92,7 +93,8 @@ public class WidthTests
                 """,
                 """
                 class Outer<T>
-                    where T : class { delegate void D<U>(); } class Following { }
+                    where T : class { delegate void D<U>(); }
+                class Following { }
                 """
             );
 
@@ -108,7 +110,8 @@ public class WidthTests
                 """,
                 """
                 class Outer<T>
-                    where T : class { delegate void D(int value); } class Following { }
+                    where T : class { delegate void D(int value); }
+                class Following { }
                 """
             );
 
@@ -126,7 +129,8 @@ public class WidthTests
                 """
                 class Outer<T>
                     where T : class { class Middle<U>
-                    where U : class { class Nested<V> where V : class { } } } class Following { }
+                    where U : class { class Nested<V> where V : class { } } }
+                class Following { }
                 """
             );
 
@@ -149,12 +153,17 @@ public class WidthTests
             );
 
     [Test]
-    public Task No_diagnostic_for_exterior_width_through_unchanged_enclosing_class() =>
-        StructuralHonestyAnalyzer.CreateTest()
+    public Task Fix_root_separation_preserves_fitting_nested_class_with_exterior_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class Outer { class Nested<T> where T : class { } } class Following { }
+                ↓class Outer { class Nested<T> where T : class { } } class Following { }↑
+                """,
+                """
+                class Outer { class Nested<T> where T : class { } }
+                class Following { }
                 """
             );
 
@@ -170,7 +179,8 @@ public class WidthTests
                 """,
                 """
                 class Outer<T>
-                    where T : class { class Nested<U> where U : class { } } class Following { }
+                    where T : class { class Nested<U> where U : class { } }
+                class Following { }
                 """
             );
 
@@ -202,7 +212,8 @@ public class WidthTests
                 """,
                 """
                 class C<T>
-                    where T : class { } class Following { }
+                    where T : class { }
+                class Following { }
                 """
             );
 

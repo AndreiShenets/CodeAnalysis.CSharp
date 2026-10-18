@@ -30,8 +30,7 @@ public class CompositionTests
             );
 
     [Test]
-    [Skip("Delegate width cooperation with a following declaration needs specification under scoped ownership. Revisit expected output and remove this skip when specified; do not borrow an earlier syntax snapshot.")]
-    public Task Fix_full_line_suffix_survives_required_section_normalization_before_clause_width() =>
+    public Task Fix_root_separation_removes_suffix_pressure_before_clause_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(30)
@@ -42,14 +41,13 @@ public class CompositionTests
                 """,
                 """
                 delegate void D<T>()
-                    where T
-                        : class; delegate void E();
+                    where T : class;
+                delegate void E();
                 """
             );
 
     [Test]
-    [Skip("Delegate width cooperation with a following declaration needs specification under scoped ownership. Revisit expected output and remove this skip when specified; do not borrow an earlier syntax snapshot.")]
-    public Task Fix_full_line_external_suffix_survives_unchanged_child_visits() =>
+    public Task Fix_root_separation_removes_suffix_pressure_before_parameter_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(40)
@@ -58,9 +56,8 @@ public class CompositionTests
                 ↓delegate void D(int value); delegate void E();↑
                 """,
                 """
-                delegate void D(
-                    int value
-                ); delegate void E();
+                delegate void D(int value);
+                delegate void E();
                 """
             );
 
