@@ -47,6 +47,10 @@ Specify agreed behavior per Roslyn syntax kind. Each contract identifies its hos
 | `AttributeList` across all valid hosts, with host-owned exterior placement | [syntax/attribute-list.md](syntax/attribute-list.md) |
 | `ParameterList` across all hosts | [syntax/parameter-list.md](syntax/parameter-list.md) |
 | `TypeParameterList` across all hosts | [syntax/type-parameter-list.md](syntax/type-parameter-list.md) |
+| `TypeArgumentList` across eligible ordinary-code hosts | [syntax/type-argument-list.md](syntax/type-argument-list.md) |
+| `GenericName` identifier/type-argument attachment | [syntax/generic-name.md](syntax/generic-name.md) |
+| `InvocationExpression` supplied-type-argument cooperation | [syntax/invocation-expression.md](syntax/invocation-expression.md) |
+| `ObjectCreationExpression` supplied-type-argument cooperation | [syntax/object-creation-expression.md](syntax/object-creation-expression.md) |
 | `TypeParameterConstraintClause` across all hosts | [syntax/type-parameter-constraint-clause.md](syntax/type-parameter-constraint-clause.md), with parent-owned [constraint-section placement](constraint-sections.md) |
 | `ExplicitInterfaceSpecifier` across all hosts, with host-owned following-token cooperation | [syntax/explicit-interface-specifier.md](syntax/explicit-interface-specifier.md) |
 | `RefType` across all hosts | [syntax/ref-type.md](syntax/ref-type.md) |

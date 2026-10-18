@@ -43,6 +43,8 @@ Parent-requested and independent formatting use the same internal rules and reso
 
 Independent list width includes shared prefixes and suffixes even if their text remains overlong after nonempty-list expansion. Once owned normalization is exhausted, remaining overlength must not produce repeated diagnostics. Preserve unavoidable argument-interior overlength without inventing additional descendant splits or shifting whole expressions.
 
+For [generic invocations](invocation-expression.md) and [explicit generic creation](object-creation-expression.md), the enclosing owner requests eligible value-argument chopping before width-only supplied-type-argument chopping in its expression/type child, under [type-argument cooperation](type-argument-list.md#parent-cooperation-and-width-processing). Primary-base calls follow the same relative order through their entry owner. Normalize required child shapes first; remeasure after each actual change. The argument list does not inspect or rewrite sibling type arguments.
+
 ### Constructor-initializer context
 
 Follow the [initializer's flat component baselines](constructor-initializer.md#canonical-shape-and-context), including attached keyword and protected detached-opener placement, and the [constructor's width order](constructor-declaration.md#triggers-and-right-to-left-width-processing). Recalculate the argument baseline after initializer movement or opener joining; settle resulting header/body requirements before earlier width steps. A multiline preceding signature alone does not expand a short initializer argument list.
@@ -63,6 +65,7 @@ Apply the [global test contract](../test-contract.md), including its boundary ma
 - Constructor/initializer/list baseline changes after joining and width steps, continued names, both colon placements, leading-arrow/body consequences, and independent-versus-parent consistency.
 - Full-line prefix/suffix and comment pressure under every host category, empty-list non-expansion, unavoidable overlength, and stable exhausted fixes; earlier contracted parent width steps can satisfy width before list expansion.
 - Exterior parent boundaries and distinct attribute/bracketed argument-list boundaries remain delegated; independently supported descendants still format through traversal.
+- Value-argument width steps before supplied-type-argument width steps in generic invocation, explicit creation, and primary-base contexts; sufficient argument chopping leaves type arguments compact, with independent discovery and composed results agreeing.
 
 ## Examples
 

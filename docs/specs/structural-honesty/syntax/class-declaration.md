@@ -95,6 +95,8 @@ After each actual change, reconcile required layout, reapply eligible joins, rec
 
 The cooperation path is class → base list → primary-base entry → argument list. Each owner edits only its own boundaries and direct-child starts. The class may observe a direct child's physical span and results and request its contracted operation; this authorizes no descendant previews, direct class edits inside base entries, or extra type-name splitting. Independent and parent-requested formatting must respect the same earlier eligible steps and reach a stable result in one fix.
 
+[Supplied-type-argument cooperation](type-argument-list.md#parent-cooperation-and-width-processing) additionally passes through base-entry/type/name owners to their lists. Required generic-name attachment and list normalization precede optional width steps; width-only supplied-type-argument chopping follows the available eligible class sequence, including base placement/chopping and primary-base value arguments. Reconcile actual child-induced multiline shape with class/base/constraint/body placement before further decisions. This preserves declaration type-parameter ordering and grants no direct class edits inside type arguments.
+
 Keep unavoidable overlength when no permitted transformation can help. Overlength confined to a body, delegated interior, or detached trailing comment does not justify earlier header changes that cannot shorten that line. Preserve previous breaks after later chopping makes lines shorter.
 
 ## Test Contract
