@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypeArgumentList;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.BaseList;
@@ -18,7 +19,7 @@ public class OwnershipTests
         );
 
     [Test]
-    public Task Fix_multiline_generic_type_chops_base_sequence_preserving_delegated_interior() =>
+    public Task Fix_multiline_generic_type_composes_base_and_type_argument_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -38,18 +39,17 @@ public class OwnershipTests
                 interface ISecond { }
                 class C
                     : IGeneric<
-
-                  int /* interior
+                        int /* interior
                  unchanged */
-                  >,
+                    >,
                     ISecond
                 { }
                 """
             );
 
     [Test]
-    public Task Fix_moving_generic_entry_does_not_shift_descendant_lines() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+    public Task Fix_moving_generic_entry_does_not_shift_descendant_lines_kind_only() =>
+        T<BaseListOnlyAnalyzer, KindOnlyFixProvider<BaseListOnlyAnalyzer>>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -111,8 +111,8 @@ public class OwnershipTests
             );
 
     [Test]
-    public Task No_diagnostic_for_canonical_single_entry_with_opaque_multiline_type() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
+    public Task No_diagnostic_for_canonical_single_entry_with_opaque_multiline_type_kind_only() =>
+        BaseListOnlyAnalyzer.VerifyAsync(
             """
             interface IGeneric<T> { }
             class C
@@ -267,13 +267,13 @@ public class OwnershipTests
             );
 
     [Test]
-    public Task Fix_owned_eol_does_not_normalize_generic_type_or_final_exterior_endings() =>
+    public Task Fix_base_and_type_argument_eols_preserve_final_exterior_endings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "↓interface IG<T> { }\r\ninterface ISecond { }\r\nclass C\r\n    : IG<\r\n int\r >,\r\nISecond\r\n\r\n  { }↑",
-                "interface IG<T> { }\ninterface ISecond { }\nclass C\r\n    : IG<\r\n int\r >,\n    ISecond\r\n\r\n  { }"
+                "interface IG<T> { }\ninterface ISecond { }\nclass C\r\n    : IG<\n        int\n    >,\n    ISecond\r\n\r\n  { }"
             );
 
     [Test]
@@ -286,14 +286,26 @@ public class OwnershipTests
             );
 
     [Test]
-    public Task No_diagnostic_for_exhausted_width_does_not_split_opaque_generic_type() =>
-        StructuralHonestyAnalyzer.CreateTest()
+    public Task Fix_exhausted_base_width_expands_nested_type_argument_lists() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                interface IG<T> { }
+                ↓interface IG<T> { }
                 class C
                     : IG<System.Collections.Generic.Dictionary<int, string>>
+                { }↑
+                """,
+                """
+                interface IG<T> { }
+                class C
+                    : IG<
+                        System.Collections.Generic.Dictionary<
+                            int,
+                            string
+                        >
+                    >
                 { }
                 """
             );

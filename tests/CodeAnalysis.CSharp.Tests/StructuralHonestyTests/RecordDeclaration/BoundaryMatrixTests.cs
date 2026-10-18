@@ -7,7 +7,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.RecordD
 public class BoundaryMatrixTests
 {
     [Test]
-    public Task Fix_section_preserves_opaque_multiline_constraint_interior() =>
+    public Task Fix_section_composes_multiline_constraint_type_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -21,9 +21,8 @@ public class BoundaryMatrixTests
                 record R<T, U>
                     where T
                         : System.Collections.Generic.IEnumerable<
-                  int
-
-                 >
+                            int
+                        >
                     where U : class;
                 """
             );

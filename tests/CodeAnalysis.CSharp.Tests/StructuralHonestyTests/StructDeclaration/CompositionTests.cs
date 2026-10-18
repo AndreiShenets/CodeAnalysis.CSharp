@@ -160,7 +160,7 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_opaque_multiline_constraint_moves_only_its_start_and_section() =>
+    public Task Fix_multiline_constraint_composes_type_arguments_and_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -174,9 +174,8 @@ public class CompositionTests
                 struct S<T, U>
                     where T
                         : System.Collections.Generic.IEnumerable<
-                  int
-
-                  >
+                            int
+                        >
                     where U : class { }
                 """
             );

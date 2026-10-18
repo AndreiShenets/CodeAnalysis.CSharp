@@ -78,7 +78,7 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_delegated_generic_type_interior_preserved_and_attached_list_uses_type_start() =>
+    public Task Fix_generic_type_arguments_compose_with_attached_list_using_type_start() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -97,9 +97,10 @@ public class CompositionTests
                 class B<T>(int value) { }
                 class C(int value)
                     : B<
-                  /* type
-                 exact */ int
-                 >(
+                        /* type
+                       exact */
+                        int
+                    >(
                         value
                     )
                 { }

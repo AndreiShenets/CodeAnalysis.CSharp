@@ -171,7 +171,7 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_opaque_constraint_interior_is_not_reindented() =>
+    public Task Fix_multiline_constraint_composes_type_argument_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -185,9 +185,8 @@ public class CompositionTests
                 record C<T>
                     where T
                         : System.Collections.Generic.IEnumerable<
-                  int
-
-                  >;
+                            int
+                        >;
                 """
             );
 }

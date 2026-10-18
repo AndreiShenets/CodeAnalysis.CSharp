@@ -20,7 +20,8 @@ public class Tests
                 {
                     class
                         C(int value)
-                        : B<
+                        : B // protected type opener
+                <
                 int
                 >(
                 value

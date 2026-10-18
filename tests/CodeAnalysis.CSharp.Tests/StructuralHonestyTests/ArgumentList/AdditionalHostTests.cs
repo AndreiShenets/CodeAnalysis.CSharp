@@ -264,8 +264,8 @@ public class AdditionalHostTests
                     void M()
                     {
                         F<
-                int
-                            >(
+                            int
+                        >(
                             1,
                             2
                         );

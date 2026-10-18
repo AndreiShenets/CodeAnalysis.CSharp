@@ -13,16 +13,18 @@ public class ReconciliationTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓class C
+                ↓delegate int ValueFactoryFunc();
+                class C
                 {
-                    System.Func<int> f = [System.Obsolete]
+                    ValueFactoryFunc f = [System.Obsolete]
                 () => 0;
                 }↑
                 """,
                 """
+                delegate int ValueFactoryFunc();
                 class C
                 {
-                    System.Func<int> f = [
+                    ValueFactoryFunc f = [
                         System.Obsolete
                     ]
                     () => 0;
@@ -96,16 +98,18 @@ public class ReconciliationTests
             .WithMaxLineLength(48)
             .VerifyAsync(
                 """
-                ↓class C
+                ↓delegate int ValueFactoryFunc();
+                class C
                 {
-                    static System.Func<int> f = [System.Obsolete]
+                    static ValueFactoryFunc f = [System.Obsolete]
                 () => 0;
                 }↑
                 """,
                 """
+                delegate int ValueFactoryFunc();
                 class C
                 {
-                    static System.Func<int> f = [
+                    static ValueFactoryFunc f = [
                         System.Obsolete
                     ]
                     () => 0;

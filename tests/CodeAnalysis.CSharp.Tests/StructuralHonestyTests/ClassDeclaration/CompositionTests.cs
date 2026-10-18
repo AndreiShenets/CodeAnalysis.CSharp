@@ -51,7 +51,7 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_observes_multiline_base_list_without_reformatting_it() =>
+    public Task Fix_constraint_section_composes_multiline_base_type_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -66,8 +66,8 @@ public class CompositionTests
                 """
                 class B<T> { }
                 class C<T, U> : B<
-                  T
-                  >
+                    T
+                >
                     where T : class
                     where U : struct
 
@@ -132,7 +132,7 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_delegated_multiline_constraint_preserves_interior_and_aligns_sibling() =>
+    public Task Fix_multiline_constraint_type_arguments_compose_with_aligned_sibling() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -146,9 +146,8 @@ public class CompositionTests
                 class C<T, U>
                     where T
                         : System.Collections.Generic.IEnumerable<
-
-                  int
-                  >
+                            int
+                        >
                     where U : class { }
                 """
             );

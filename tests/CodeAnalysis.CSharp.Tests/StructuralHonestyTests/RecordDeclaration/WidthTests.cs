@@ -127,7 +127,9 @@ public class WidthTests
                     VeryLongTypeParameterName Value
                 )
                     where VeryLongTypeParameterName
-                        : System.Collections.Generic.IEnumerable<int>;
+                        : System.Collections.Generic.IEnumerable<
+                            int
+                        >;
                 """
             );
 

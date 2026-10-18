@@ -113,7 +113,7 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_multiline_return_type_preserves_opaque_interior_and_header_boundaries() =>
+    public Task Fix_multiline_return_type_arguments_compose_preserving_header_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -124,14 +124,14 @@ public class CompositionTests
                 """,
                 """
                 delegate System.Collections.Generic.IEnumerable<
-                  T
-                  > D<T>()
+                    T
+                > D<T>()
                         where T : class;
                 """
             );
 
     [Test]
-    public Task Fix_multiline_constraint_preserves_individual_type_interior() =>
+    public Task Fix_multiline_constraint_composes_type_argument_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -145,9 +145,8 @@ public class CompositionTests
                 delegate void D<T, U>()
                     where T
                         : System.Collections.Generic.IEnumerable<
-                  int
-
-                  >
+                            int
+                        >
                     where U : class;
                 """
             );

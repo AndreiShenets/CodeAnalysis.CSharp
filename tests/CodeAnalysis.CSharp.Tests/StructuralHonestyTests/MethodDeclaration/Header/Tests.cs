@@ -897,7 +897,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_preserves_multiline_constraint_interior_when_expanding_authored_section() =>
+    public Task Fix_composes_multiline_constraint_type_arguments_when_expanding_authored_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓class C
@@ -915,8 +915,8 @@ public class Tests
                 void M<T, U>()
                     where T
                         : System.Collections.Generic.IEnumerable<
-
-             U>
+                            U
+                        >
                     where U : class
                 { }
             }
@@ -1266,7 +1266,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_preserves_generic_return_type_interior() =>
+    public Task Fix_composes_generic_return_type_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓class C
@@ -1283,9 +1283,8 @@ public class Tests
             {
                 public
                     System.Collections.Generic.List<
-
-              int
-            > M() =>
+                        int
+                    > M() =>
                     null;
             }
             """
@@ -3178,7 +3177,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_preserves_generic_explicit_interface_interior() =>
+    public Task Fix_composes_generic_explicit_interface_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓interface I<T>
@@ -3202,8 +3201,8 @@ public class Tests
             {
                 void
                     I <
-             int
-            > . M<U>(U value)
+                        int
+                    > . M<U>(U value)
                 { }
             }
             """

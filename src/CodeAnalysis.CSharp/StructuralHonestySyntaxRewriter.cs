@@ -16,6 +16,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private readonly CancellationToken _cancellationToken;
     private readonly StructuralHonestyIndentationWalker _indentationWalker;
     private bool _deferAttributeWidth;
+    private bool _deferTypeArgumentWidth;
+    private bool _deferDocumentTypeArgumentWidth;
 
     internal bool DoAnalysisOnly { get; set; }
     internal bool ChangesApplied { get; set; }
@@ -35,7 +37,14 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     public override SyntaxNode? Visit(SyntaxNode? node)
     {
-        if (node is null || node.ContainsDiagnostics)
+        if (node is null || node.ContainsDiagnostics || node.IsPartOfStructuredTrivia())
+        {
+            return node;
+        }
+
+        // Independent callbacks must honor the same protected context as root traversal.
+        if (node is GenericNameSyntax or TypeArgumentListSyntax
+            && node.Ancestors().Any(static ancestor => ancestor is UsingDirectiveSyntax))
         {
             return node;
         }
@@ -47,7 +56,259 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        return base.Visit(node);
+        bool deferred = _deferTypeArgumentWidth;
+        try
+        {
+            // A member starts an independent width sequence, not a continuation of its containing header.
+            if (node is MemberDeclarationSyntax)
+            {
+                _deferTypeArgumentWidth = false;
+            }
+
+            return node is TypeDeclarationSyntax declaration
+                ? VisitSuppliedTypeDeclaration(declaration)
+                : base.Visit(node);
+        }
+        finally
+        {
+            _deferTypeArgumentWidth = deferred;
+        }
+    }
+
+    /// <summary>
+    /// Completes available declaration steps before supplied-type width in direct header children.
+    /// Reconciles actual child results through the declaration; members retain independent width sequences.
+    /// </summary>
+    /// <example>At max_line_length = 60, splitting declaration type parameters first leaves List&lt;int&gt; compact:
+    /// <code><![CDATA[
+    /// // Before:
+    /// class C<TFirstParameter, TSecondParameter> : System.Collections.Generic.List<int> { }
+    /// // After:
+    /// class C<
+    ///     TFirstParameter,
+    ///     TSecondParameter
+    /// > : System.Collections.Generic.List<int> { }
+    /// ]]></code></example>
+    private SyntaxNode VisitSuppliedTypeDeclaration(TypeDeclarationSyntax node)
+    {
+        TypeDeclarationSyntax normalized;
+        bool deferred = _deferTypeArgumentWidth;
+        try
+        {
+            _deferTypeArgumentWidth = true;
+            normalized = (TypeDeclarationSyntax)base.Visit(node);
+        }
+        finally
+        {
+            _deferTypeArgumentWidth = deferred;
+        }
+
+        _indentationWalker.UpdateKey(node, normalized);
+        TypeDeclarationSyntax result = normalized;
+        for (int index = 0; index < result.ChildNodes().Count(); index++)
+        {
+            SyntaxNode child = result.ChildNodes().ElementAt(index);
+            if (child is not MemberDeclarationSyntax)
+            {
+                result = VisitChild(result, child, Visit);
+            }
+        }
+
+        if (ReferenceEquals(normalized, result))
+        {
+            return result;
+        }
+
+        try
+        {
+            _deferTypeArgumentWidth = true;
+            return base.Visit(result);
+        }
+        finally
+        {
+            _deferTypeArgumentWidth = deferred;
+        }
+    }
+
+    /// <summary>Preserves using interiors, including independently supported generic descendants.</summary>
+    /// <example><c>using T = System.Tuple&lt; int &gt;;</c> remains unchanged.</example>
+    public override SyntaxNode? VisitUsingDirective(UsingDirectiveSyntax node) => node;
+
+    /// <summary>
+    /// Applies name-owned attachment before delegating list interiors, retaining the name's structural baseline.
+    /// Protected opener separation uses the list's newly resolved internal continuation.
+    /// </summary>
+    /// <example><code><![CDATA[
+    /// // Before:
+    /// Tuple
+    ///     <int> value;
+    /// // After:
+    /// Tuple<int> value;
+    /// ]]></code></example>
+    public override SyntaxNode? VisitGenericName(GenericNameSyntax node)
+    {
+        node = ApplyResult(node, node.Reformat(
+            _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
+        return VisitChild(node, node.TypeArgumentList, Visit);
+    }
+
+    /// <summary>
+    /// Normalizes supplied-list boundaries and required child shapes before outer-to-inner width decisions.
+    /// Entry starts move independently; descendants resolve their baselines in the actual resulting list.
+    /// </summary>
+    /// <example>With max_line_length = 30:
+    /// <code><![CDATA[
+    /// // Before:
+    /// Dictionary<int, Tuple<string, long>> value;
+    /// // After:
+    /// Dictionary<
+    ///     int,
+    ///     Tuple<string, long>
+    /// > value;
+    /// ]]></code></example>
+    public override SyntaxNode? VisitTypeArgumentList(TypeArgumentListSyntax node)
+    {
+        // Actual child joins can remove the outer physical-span trigger before its shape is selected.
+        node = VisitTypeEntries(node, VisitWithoutTypeArgumentWidth);
+        node = Normalize(node);
+        node = VisitTypeEntries(node, VisitWithoutTypeArgumentWidth);
+
+        if (!_deferTypeArgumentWidth && !_deferDocumentTypeArgumentWidth)
+        {
+            if (node.LessThanToken.Span.ConnectsOnTheSameLineWith(
+                    node.GreaterThanToken.Span, node.SyntaxTree, _cancellationToken)
+                && node.LessThanToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken))
+            {
+                node = ApplyResult(node, node.Reformat(
+                    _formattingOptions, _indentationWalker.GetIndentCount(node), true, _newLine, _cancellationToken));
+            }
+
+            node = VisitTypeEntries(node, Visit);
+            node = Normalize(node);
+            node = VisitTypeEntries(node, VisitWithoutTypeArgumentWidth);
+        }
+
+        return node;
+
+        TypeArgumentListSyntax Normalize(TypeArgumentListSyntax current) =>
+            ApplyResult(current, current.Reformat(
+                _formattingOptions, _indentationWalker.GetIndentCount(current), false, _newLine, _cancellationToken));
+    }
+
+    /// <summary>Visits direct supplied types sequentially in the list's current snapshot.</summary>
+    /// <example>After outer chopping, <c>Tuple&lt;int&gt;</c> is measured on its entry line, not the former opener line.</example>
+    private TypeArgumentListSyntax VisitTypeEntries(TypeArgumentListSyntax node, Func<SyntaxNode, SyntaxNode?> visit)
+    {
+        for (int index = 0; index < node.Arguments.Count; index++)
+        {
+            node = VisitChild(node, node.Arguments[index], visit);
+        }
+
+        return node;
+    }
+
+    /// <summary>Requests actual required descendant edits while reserving supplied-type width for the enclosing owner.</summary>
+    /// <example><c>Tuple&lt;int&gt;</c> stays compact regardless of width; an authored multiline list still normalizes.</example>
+    private SyntaxNode? VisitWithoutTypeArgumentWidth(SyntaxNode node) =>
+        VisitWithoutTypeArgumentWidth(node, Visit);
+
+    /// <summary>Runs a selected child operation with supplied-type width reserved for its enclosing owner's later step.</summary>
+    /// <example>A required visit to <c>F(Enumerable.Empty&lt;int&gt;())</c> leaves the inner type compact
+    /// until F's argument list has received its eligible width step.</example>
+    private SyntaxNode? VisitWithoutTypeArgumentWidth<TNode>(TNode node, Func<TNode, SyntaxNode?> visit)
+        where TNode : SyntaxNode
+    {
+        bool deferred = _deferTypeArgumentWidth;
+        try
+        {
+            _deferTypeArgumentWidth = true;
+            return visit(node);
+        }
+        finally
+        {
+            _deferTypeArgumentWidth = deferred;
+        }
+    }
+
+    /// <summary>
+    /// Applies only whitespace joins and unprotected omitted collapse before a containing owner selects its physical shape.
+    /// Guarded-boundary and ordinary-list indentation wait for parent placement, avoiding lossy intermediate comment shifts.
+    /// </summary>
+    /// <example><code><![CDATA[
+    /// // Before:
+    /// F(Enumerable.Empty
+    ///     <int>());
+    /// // After:
+    /// F(Enumerable.Empty<int>());
+    /// ]]></code>
+    /// The child join removes the value list's multiline trigger before that owner chooses chopping.</example>
+    private SyntaxNode JoinSuppliedTypes(SyntaxNode node)
+    {
+        if (node is UsingDirectiveSyntax || node.IsPartOfStructuredTrivia())
+        {
+            return node;
+        }
+
+        if (node is GenericNameSyntax name)
+        {
+            node = ApplyResult(name, name.JoinTypeArgumentList(_cancellationToken));
+        }
+
+        bool childrenChanged = false;
+        SyntaxNode joined =
+            node.ReplaceNodes(node.ChildNodes(), (child, _) =>
+            {
+                SyntaxNode result = JoinSuppliedTypes(child);
+                childrenChanged |= !ReferenceEquals(child, result);
+                return result;
+            });
+
+        node = ApplyResult(node, (joined, childrenChanged));
+
+        return node is TypeArgumentListSyntax list && list.HasUnprotectedOmittedInterior()
+            ? ApplyResult(list, list.Reformat(
+                _formattingOptions, _indentationWalker.GetIndentCount(list), false, _newLine, _cancellationToken))
+            : node;
+    }
+
+    /// <summary>Schedules value-argument width before supplied types through the direct callee owner.</summary>
+    /// <example>At max_line_length = 40 and statement baseline 2:
+    /// <code><![CDATA[
+    /// // Before:
+    ///         Enumerable.Repeat<string>("value", 10);
+    /// // After:
+    ///         Enumerable.Repeat<string>(
+    ///             "value",
+    ///             10
+    ///         );
+    /// ]]></code></example>
+    public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node)
+    {
+        node = VisitChild(node, node.Expression, VisitWithoutTypeArgumentWidth);
+        node = VisitChild(node, node.ArgumentList, VisitDeclarationChild);
+        node = VisitChild(node, node.ArgumentList, Visit);
+        node = VisitChild(node, node.Expression, Visit);
+        return node;
+    }
+
+    /// <summary>Schedules a present creation argument list before type width; absent lists and exterior boundaries stay intact.</summary>
+    /// <example>At max_line_length = 50 and field baseline 1:
+    /// <code><![CDATA[
+    /// // Before:
+    ///     object value = new System.Tuple<int, int>(1234, 5678);
+    /// // After:
+    ///     object value = new System.Tuple<int, int>(
+    ///         1234,
+    ///         5678
+    ///     );
+    /// ]]></code></example>
+    public override SyntaxNode? VisitObjectCreationExpression(ObjectCreationExpressionSyntax node)
+    {
+        node = VisitChild(node, node.Type, VisitWithoutTypeArgumentWidth);
+        node = VisitChild(node, node.ArgumentList, VisitDeclarationChild);
+        node = VisitChild(node, node.ArgumentList, Visit);
+        node = VisitChild(node, node.Type, Visit);
+        return VisitChild(node, node.Initializer, Visit);
     }
 
     /// <summary>
@@ -109,7 +370,22 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode? VisitCompilationUnit(CompilationUnitSyntax node)
     {
         node = ApplyResult(node, node.ReformatEntryStarts(_formattingOptions, _newLine, _cancellationToken));
-        return VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+        node = (CompilationUnitSyntax)JoinSuppliedTypes(node);
+        CompilationUnitSyntax normalized;
+        try
+        {
+            // Finish available parent/argument steps in the actual document before supplied-type width.
+            // The second phase observes their applied prefixes/suffixes through unformatted owners too.
+            _deferDocumentTypeArgumentWidth = true;
+            normalized = (CompilationUnitSyntax)VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren)!;
+        }
+        finally
+        {
+            _deferDocumentTypeArgumentWidth = false;
+        }
+
+        _indentationWalker.UpdateKey(node, normalized);
+        return VisitAttributeHost(ReformatAttributeHost(normalized), VisitAttributeHostChildren);
     }
 
     public override SyntaxNode? VisitEnumDeclaration(EnumDeclarationSyntax node) =>
@@ -1236,7 +1512,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Normalizes clause-owned boundaries across all hosts without traversing opaque constraints.
+    /// Normalizes clause-owned boundaries across all hosts and delegates supplied types through direct constraints.
     /// Parent-owned starts and exterior trivia remain unchanged.
     /// The host settles section placement and earlier width steps before visiting its clauses.
     /// Each clause checks its own current line within the direct host's measurement bounds.
@@ -1278,7 +1554,12 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         }
 
         _indentationWalker.UpdateKey(node, normalized);
-        return normalized;
+        for (int index = 0; index < normalized.Constraints.Count; index++)
+        {
+            normalized = VisitChild(normalized, normalized.Constraints[index], Visit);
+        }
+
+        return NormalizeConstraintClause(normalized);
     }
 
     /// <summary>
@@ -1309,6 +1590,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]]></code></example>
     private TypeParameterConstraintClauseSyntax NormalizeConstraintClause(TypeParameterConstraintClauseSyntax node)
     {
+        node = (TypeParameterConstraintClauseSyntax)JoinSuppliedTypes(node);
         (TypeParameterConstraintClauseSyntax normalized, bool changed) =
             node.Reformat(
                 _formattingOptions,
@@ -1458,6 +1740,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// The same list boundaries normalize in invocations and creation expressions; parent placement stays unchanged.</example>
     public override SyntaxNode? VisitArgumentList(ArgumentListSyntax node)
     {
+        node = (ArgumentListSyntax)JoinSuppliedTypes(node);
         uint indent = _indentationWalker.GetIndentCount(node);
         (ArgumentListSyntax normalized, bool changed) =
             node.Reformat(_formattingOptions, indent, false, _newLine, _cancellationToken);
@@ -1584,7 +1867,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             BaseTypeSyntax visited =
                 entry is PrimaryConstructorBaseTypeSyntax primary
                     ? ReformatPrimaryBase(primary, includeWidth)
-                    : (BaseTypeSyntax)Visit(entry)!;
+                    : (BaseTypeSyntax)(includeWidth ? Visit(entry) : VisitWithoutTypeArgumentWidth(entry))!;
 
             if (!ReferenceEquals(entry, visited))
             {
@@ -1668,8 +1951,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     {
         uint indent = _indentationWalker.GetIndentCount(node);
         node = ApplyResult(node, node.Reformat(_formattingOptions, indent, _newLine, _cancellationToken));
-        node = VisitChild(node, node.Type, Visit);
+        node = VisitChild(node, node.Type, VisitWithoutTypeArgumentWidth);
         node = VisitChild(node, node.ArgumentList, includeWidth ? Visit : VisitDeclarationChild);
+        node = VisitChild(node, node.Type, includeWidth ? Visit : VisitWithoutTypeArgumentWidth);
         return ApplyResult(node, node.Reformat(_formattingOptions, indent, _newLine, _cancellationToken));
     }
 
@@ -1986,7 +2270,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// </example>
     private SyntaxNode VisitMethod(MethodDeclarationSyntax node)
     {
-        MethodDeclarationSyntax normalized = ReformatMethod(node);
+        MethodDeclarationSyntax normalized;
+        bool deferred = _deferTypeArgumentWidth;
+        try
+        {
+            // Supplied types normalize now, but available method steps retain width priority.
+            _deferTypeArgumentWidth = true;
+            normalized = ReformatMethod(node);
+        }
+        finally
+        {
+            _deferTypeArgumentWidth = deferred;
+        }
+
         MethodDeclarationSyntax visited = VisitMethodChildren(normalized);
 
         // Reconcile this owner's boundaries after actual child formatting, never a preview.
@@ -2183,6 +2479,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     )
         where TNode : SyntaxNode
     {
+        node = (TNode)JoinSuppliedTypes(node);
         (TNode normalized, bool changed) = normalize(node);
 
         ChangesApplied |= changed;
@@ -2195,7 +2492,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             // Exterior attribute moves can make entries multiline. Establish their containing
             // list's actual placement before attribute-interior width uses the new baselines.
             _deferAttributeWidth |= containingAttributes;
-            visited = (TNode)visitChildren(normalized)!;
+            visited = (TNode)VisitWithoutTypeArgumentWidth(normalized, visitChildren)!;
         }
         finally
         {
@@ -2215,12 +2512,12 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             return visited;
         }
 
-        TNode revisited = (TNode)visitChildren(result)!;
+        TNode revisited = (TNode)VisitWithoutTypeArgumentWidth(result, visitChildren)!;
         _indentationWalker.UpdateKey(result, revisited);
         (TNode final, bool finalChanged) = normalize(revisited);
         ChangesApplied |= finalChanged;
         _indentationWalker.UpdateKey(revisited, final);
-        return finalChanged ? (TNode)visitChildren(final)! : revisited;
+        return finalChanged ? (TNode)VisitWithoutTypeArgumentWidth(final, visitChildren)! : revisited;
     }
 
     public override SyntaxNode VisitDelegateDeclaration(DelegateDeclarationSyntax node) =>
@@ -2824,6 +3121,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             ChangesApplied = true;
         }
 
+        node = VisitChild(node, node.ReturnType, VisitWithoutTypeArgumentWidth);
+        node = VisitChild(node, node.ExplicitInterfaceSpecifier, VisitWithoutTypeArgumentWidth);
         node = ReformatMethodStructure(node);
         node = VisitChild(node, node.TypeParameterList, VisitDeclarationChild);
         node = VisitChild(node, node.ParameterList, VisitDeclarationChild);

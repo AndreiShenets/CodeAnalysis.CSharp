@@ -7,7 +7,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Extensi
 public class OwnershipTests
 {
     [Test]
-    public Task Fix_section_and_clauses_preserve_opaque_constraint_interiors_and_final_exterior() =>
+    public Task Fix_section_and_generic_constraints_preserve_constructor_interior_and_final_exterior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -30,10 +30,9 @@ public class OwnershipTests
                     extension<T, U>((T, U) value)
                         where T
                             : System.Collections.Generic.IEnumerable<
-
-                  int /* interior
+                                int /* interior
                  unchanged */
-                  >
+                            >
                         where U
                             : class,
                             new

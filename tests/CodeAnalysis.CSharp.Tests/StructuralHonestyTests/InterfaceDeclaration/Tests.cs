@@ -148,7 +148,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_multiline_inherited_interface_header_composes_base_list_and_preserves_type_interior() =>
+    public Task Fix_multiline_inherited_interface_header_composes_base_and_type_argument_lists() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -160,16 +160,15 @@ public class Tests
                 """,
                 """
                 interface I<T> : System.Collections.Generic.IEnumerable<
-                  T
-
-                 >,
+                    T
+                >,
                     System.IDisposable
                     where T : class { }
                 """
             );
 
     [Test]
-    public Task Fix_delegated_multiline_constraint_preserves_its_interior() =>
+    public Task Fix_multiline_constraint_composes_type_argument_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -183,9 +182,8 @@ public class Tests
                 interface I<T, U>
                     where T
                         : System.Collections.Generic.IEnumerable<
-                  int
-
-                 >
+                            int
+                        >
                     where U : class { }
                 """
             );

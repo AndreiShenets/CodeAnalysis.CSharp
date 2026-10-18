@@ -222,7 +222,7 @@ public class ConstraintSectionTriviaTests
             );
 
     [Test]
-    public Task Fix_section_preserves_opaque_multiline_type_and_constructor_interiors() =>
+    public Task Fix_section_and_generic_constraints_preserve_constructor_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -251,9 +251,8 @@ public class ConstraintSectionTriviaTests
                         void Local<T, U>()
                             where T
                                 : System.Collections.Generic.IEnumerable<
-                  int
-
-                 >,
+                                    int
+                                >,
                                 new
                 /* constructor interior */ (
 

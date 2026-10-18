@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypeArgumentList;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypeParameterList;
@@ -229,8 +230,8 @@ public class OwnershipTests
         );
 
     [Test]
-    public Task No_diagnostic_for_type_argument_list() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
+    public Task No_diagnostic_for_type_argument_list_kind_only() =>
+        TypeParameterListOnlyAnalyzer.VerifyAsync(
             """
             class C : System.Collections.Generic.Dictionary<
             int,
@@ -240,8 +241,8 @@ public class OwnershipTests
         );
 
     [Test]
-    public Task Fix_attached_list_does_not_use_multiline_return_type_closer_column() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+    public Task Fix_attached_list_does_not_use_multiline_return_type_closer_column_kind_only() =>
+        T<TypeParameterListOnlyAnalyzer, KindOnlyFixProvider<TypeParameterListOnlyAnalyzer>>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """

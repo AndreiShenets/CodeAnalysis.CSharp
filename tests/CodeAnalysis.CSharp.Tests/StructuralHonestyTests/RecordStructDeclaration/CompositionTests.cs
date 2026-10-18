@@ -191,7 +191,7 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_multiline_opaque_constraint_preserves_interior_and_final_exterior_trivia() =>
+    public Task Fix_multiline_constraint_type_arguments_preserve_final_exterior_trivia() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -207,9 +207,8 @@ public class CompositionTests
                 record struct R<T>
                     where T
                         : System.Collections.Generic.IEnumerable<
-
-                  int
-                  >
+                            int
+                        >
 
                  /* exterior */ ;
                 """

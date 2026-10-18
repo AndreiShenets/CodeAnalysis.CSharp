@@ -630,8 +630,8 @@ public class ConstraintSectionTests
                         void Local<T, U>()
                             where T
                                 : System.Collections.Generic.IEnumerable<
-                  int
-                  >
+                                    int
+                                >
                             where U
                                 : class,
                                 new() { }

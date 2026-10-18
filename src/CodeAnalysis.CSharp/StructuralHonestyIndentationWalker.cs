@@ -123,6 +123,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Argument-list closers return to that baseline and standalone commas use one additional level.
     /// Type-parameter entries and commas use one level beyond the list start even when inline;
     /// the closing angle bracket returns to the list baseline without observing entry interiors.
+    /// Supplied-type entries and commas have the same list-relative offsets. Their opener uses the
+    /// generic-name start, or one additional internal continuation when protective trivia separates it.
     /// Clause direct continuations use one flat level beyond where; inline clauses inherit the
     /// preceding direct header component's start, not a closing line inside that component.
     /// Attribute lists inherit the host start; entries and commas use B + 1, or B + 2 when
@@ -240,6 +242,18 @@ internal sealed class StructuralHonestyIndentationWalker
     /// { }
     /// ]]></code>
     /// </example>
+    /// <example>
+    /// At field level 1, the protected opener and closer below use level 2 and the supplied type uses level 3:
+    /// <code><![CDATA[
+    /// class C
+    /// {
+    ///     System.Tuple // guard
+    ///         <
+    ///             int
+    ///         > value;
+    /// }
+    /// ]]></code>
+    /// Catch headers inherit the try-statement level; an inline generic catch type adds no level.</example>
     private (SyntaxNodeOrToken Source, uint Offset, bool Continuation) GetIndentationRelation(
         SyntaxNodeOrToken part,
         bool continuation
@@ -288,6 +302,9 @@ internal sealed class StructuralHonestyIndentationWalker
                 when part.IsNode && part.AsNode() is StatementSyntax
                 => (parent, 1, false),
 
+            // A catch is a sibling header of its try, not a nested continuation of it.
+            (SyntaxKind.CatchClause, TryStatementSyntax) => (parent, 0, false),
+
             (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList or SyntaxKind.ArgumentList, _)
                 when !isFirstCodeOnLine
                 => (GetPrecedingDirectComponent(parent, part), 0, false),
@@ -321,6 +338,14 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.CommaToken, ParameterListSyntax) => (parent, 1, false),
 
             (SyntaxKind.GreaterThanToken, TypeParameterListSyntax) => (parent, 0, false),
+
+            // Supplied lists attach to their name; a protected detached opener adds one internal continuation.
+            (SyntaxKind.TypeArgumentList, GenericNameSyntax)
+                => (parent, isFirstCodeOnLine ? 1u : 0u, false),
+
+            (SyntaxKind.GreaterThanToken, TypeArgumentListSyntax) => (parent, 0, false),
+
+            (_, TypeArgumentListSyntax) => (parent, 1, false),
 
             (SyntaxKind.TypeParameter or SyntaxKind.CommaToken, TypeParameterListSyntax)
                 => (parent, 1, false),

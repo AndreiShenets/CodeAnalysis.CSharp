@@ -70,7 +70,8 @@ public class HostTests
                 {
                     object value = new
                         System.Tuple<
-                int>(
+                            int
+                        >(
                             1
                         );
                 }
@@ -84,7 +85,8 @@ public class HostTests
             class C
             {
                 object value = new System.Tuple<
-            int>(1);
+                    int
+                >(1);
                 object empty = new object();
                 object omitted = new object { };
             }

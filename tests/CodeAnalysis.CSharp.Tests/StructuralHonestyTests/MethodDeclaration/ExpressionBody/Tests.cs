@@ -4211,7 +4211,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_expands_constraint_section_after_multiline_return_type_without_changing_interiors() =>
+    public Task Fix_composes_constraint_section_after_multiline_return_type_normalization() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓class C
@@ -4225,8 +4225,8 @@ public class Tests
             class C
             {
                 System.Collections.Generic.IEnumerable<
-
-                    T> M<T, U>()
+                    T
+                > M<T, U>()
                         where T : class
                         where U : class
                     => null;
@@ -4529,7 +4529,8 @@ public class Tests
                     string M<T>()
                         where T
                             : System.Collections.Generic.IEnumerable<
-                        int>
+                                int
+                            >
                         => string.Empty;
                 }
                 """

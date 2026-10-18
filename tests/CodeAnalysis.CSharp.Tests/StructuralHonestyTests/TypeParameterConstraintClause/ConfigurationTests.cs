@@ -429,8 +429,8 @@ public class ConfigurationTests
             );
 
     [Test]
-    public Task No_diagnostic_for_exhausted_width_with_opaque_multiline_constraint() =>
-        StructuralHonestyAnalyzer.CreateTest()
+    public Task No_diagnostic_for_exhausted_width_with_opaque_multiline_constraint_kind_only() =>
+        ClauseOnlyAnalyzer.CreateTest()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """

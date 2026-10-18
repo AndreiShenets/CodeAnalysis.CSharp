@@ -79,7 +79,9 @@ public class AllHostConfigurationTests
                 """
                 class C
                 {
-                    object extraordinarilyLongFieldName = new System.Tuple<int>(
+                    object extraordinarilyLongFieldName = new System.Tuple<
+                        int
+                    >(
                         1
                     ); // retained overlong suffix
                 }
