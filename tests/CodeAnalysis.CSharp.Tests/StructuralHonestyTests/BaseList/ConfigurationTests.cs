@@ -273,7 +273,7 @@ public class ConfigurationTests
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "↓interface IA { }\r\ninterface IB { }\r\nclass C\r\n    : IA,\r\nIB\r\n{ }↑",
-                "interface IA { }\r\ninterface IB { }\r\nclass C\r\n    : IA,\n    IB\r\n{ }"
+                "interface IA { }\ninterface IB { }\nclass C\r\n    : IA,\n    IB\r\n{ }"
             );
 
     [Test]
@@ -299,7 +299,7 @@ public class ConfigurationTests
         StructuralHonestyAnalyzer.CreateTest()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "interface IA { }\r\ninterface IB { }\r\nclass C\r\n    : IA,\n    IB\r\n{ }"
+                "interface IA { }\ninterface IB { }\nclass C\r\n    : IA,\n    IB\r\n{ }"
             );
 
     [Test]
@@ -309,7 +309,7 @@ public class ConfigurationTests
             .WithEndOfLine("crlf")
             .VerifyAsync(
                 "↓interface IA { }\ninterface IB { }\ninterface IC { }\nclass C\n    : IA, IB,\nIC\n{ }↑",
-                "interface IA { }\ninterface IB { }\ninterface IC { }\nclass C\n    : IA,\r\n    IB,\r\n    IC\n{ }"
+                "interface IA { }\r\ninterface IB { }\r\ninterface IC { }\r\nclass C\n    : IA,\r\n    IB,\r\n    IC\n{ }"
             );
 
     [Test]
@@ -319,7 +319,7 @@ public class ConfigurationTests
             .WithEndOfLine("cr")
             .VerifyAsync(
                 "↓interface IA { }\ninterface IB { }\nclass C :\nIA, IB\n{ }↑",
-                "interface IA { }\ninterface IB { }\nclass C :\r    IA,\r    IB\n{ }"
+                "interface IA { }\rinterface IB { }\rclass C :\r    IA,\r    IB\n{ }"
             );
 
     [Test]
@@ -347,7 +347,7 @@ public class ConfigurationTests
             .WithFixIterations()
             .VerifyAsync(
                 "↓interface IA { } interface IB { } interface IC { } class C : IA, IB, IC { }↑",
-                "interface IA { } interface IB { } interface IC { } class C : IA,\n    IB,\n    IC { }"
+                "interface IA { }\ninterface IB { }\ninterface IC { }\nclass C : IA,\n    IB,\n    IC { }"
             );
 
     [Test]

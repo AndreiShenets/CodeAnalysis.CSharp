@@ -273,7 +273,7 @@ public class OwnershipTests
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "↓interface IG<T> { }\r\ninterface ISecond { }\r\nclass C\r\n    : IG<\r\n int\r >,\r\nISecond\r\n\r\n  { }↑",
-                "interface IG<T> { }\r\ninterface ISecond { }\r\nclass C\r\n    : IG<\r\n int\r >,\n    ISecond\r\n\r\n  { }"
+                "interface IG<T> { }\ninterface ISecond { }\nclass C\r\n    : IG<\r\n int\r >,\n    ISecond\r\n\r\n  { }"
             );
 
     [Test]

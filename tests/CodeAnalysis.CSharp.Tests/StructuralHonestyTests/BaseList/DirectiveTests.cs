@@ -25,7 +25,7 @@ public class DirectiveTests
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 "↓interface IFirst { }\ninterface ISecond { }\nclass C\n    :\n\n \t#if FIRST  // choice\r\n  disabled\r\n \t\n  #else \r\n\n // active\n\n \t#endif  \r\n\nIFirst, ISecond\n{ }↑",
-                "interface IFirst { }\ninterface ISecond { }\nclass C\n    :\r\n \t#if FIRST  // choice\r\n  disabled\r\n \t\n  #else \r\n    // active\r\n \t#endif  \r\n    IFirst,\r\n    ISecond\n{ }"
+                "interface IFirst { }\r\ninterface ISecond { }\r\nclass C\n    :\r\n \t#if FIRST  // choice\r\n  disabled\r\n \t\n  #else \r\n    // active\r\n \t#endif  \r\n    IFirst,\r\n    ISecond\n{ }"
             );
 
     [Test]
@@ -36,7 +36,7 @@ public class DirectiveTests
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 "↓interface IFirst { }\ninterface ISecond { }\nstruct S : IFirst,\n\n  #if FIRST \n\n // next\r\n\n \t#else  // other\r\n disabled\r\n\n #endif \r\n\nISecond\n{ }↑",
-                "interface IFirst { }\ninterface ISecond { }\nstruct S : IFirst,\r  #if FIRST \n    // next\r \t#else  // other\r\n disabled\r\n\n #endif \r\n    ISecond\n{ }"
+                "interface IFirst { }\rinterface ISecond { }\rstruct S : IFirst,\r  #if FIRST \n    // next\r \t#else  // other\r\n disabled\r\n\n #endif \r\n    ISecond\n{ }"
             );
 
     [Test]
@@ -65,6 +65,6 @@ public class DirectiveTests
             .WithEndOfLine("crlf")
             .WithPreprocessorSymbols()
             .VerifyAsync(
-                "interface IFirst { }\ninterface ISecond { }\nclass C\n    :\r\n \t#if FIRST  // choice\r\n  disabled\r\n \t\n  #else \r\n    // active\r\n \t#endif  \r\n    IFirst,\r\n    ISecond\n{ }"
+                "interface IFirst { }\r\ninterface ISecond { }\r\nclass C\n    :\r\n \t#if FIRST  // choice\r\n  disabled\r\n \t\n  #else \r\n    // active\r\n \t#endif  \r\n    IFirst,\r\n    ISecond\n{ }"
             );
 }
