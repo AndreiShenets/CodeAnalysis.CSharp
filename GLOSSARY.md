@@ -20,6 +20,12 @@ _Avoid_: Unique canonical layout
 The structural arrangement required when a layout block is multiline. Its indentation and line-placement rules are deterministic while explicitly accepted choices, such as leading-part placement and preserved entry grouping, remain variable.
 _Avoid_: Canonical layout, canonical style (when referring to the whole line or to the decision to expand)
 
+**Expansion**:
+A layout transformation that changes a single-line layout block into a multiline one. Expansion does not necessarily chop its entries.
+
+**Chopping**:
+A list layout transformation that places each entry on its own line. Chopping can expand a single-line list or normalize an already multiline list; moving an intact list onto a continuation line is not chopping.
+
 **Trigger**:
 A condition that requires a layout block to take its canonical shape: exceeding the line length, containing a multiline part, meeting a family-specific expansion condition such as the chain expansion threshold, or violating indentation, line-ending, or comment-placement rules.
 
