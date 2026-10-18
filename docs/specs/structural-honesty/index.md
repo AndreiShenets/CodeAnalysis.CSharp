@@ -40,6 +40,9 @@ Specify agreed behavior per Roslyn syntax kind. Each contract identifies its hos
 | `MethodDeclaration` | [syntax/method-declaration.md](syntax/method-declaration.md) |
 | `LocalFunctionStatement` attribute-sequence placement | [syntax/local-function-statement.md](syntax/local-function-statement.md) |
 | `ConstructorDeclaration` | [syntax/constructor-declaration.md](syntax/constructor-declaration.md) |
+| `ClassDeclaration` | [syntax/class-declaration.md](syntax/class-declaration.md) |
+| `BaseList` across all valid hosts | [syntax/base-list.md](syntax/base-list.md) |
+| `PrimaryConstructorBaseType` across all valid hosts | [syntax/primary-constructor-base-type.md](syntax/primary-constructor-base-type.md) |
 | `BaseConstructorInitializer`, `ThisConstructorInitializer` | [syntax/constructor-initializer.md](syntax/constructor-initializer.md) |
 | `AttributeList` across all valid hosts, with host-owned exterior placement | [syntax/attribute-list.md](syntax/attribute-list.md) |
 | `ParameterList` across all hosts | [syntax/parameter-list.md](syntax/parameter-list.md) |
@@ -55,7 +58,7 @@ Specify agreed behavior per Roslyn syntax kind. Each contract identifies its hos
 
 - [foundation.md](foundation.md): processing, ownership, triggers, whitespace, configuration, and safety
 - [attachment-and-delimiters.md](attachment-and-delimiters.md): hosts, attached blocks, leading parts, and comment ownership
-- [constraint-sections.md](constraint-sections.md): all-host parent-owned clause starts, section expansion, and child cooperation
+- [constraint-sections.md](constraint-sections.md): all-host parent-owned clause starts, section chopping/placement, and child cooperation
 - [test-contract.md](test-contract.md): global coverage requirements
 - [exclusions.md](exclusions.md): explicitly excluded behavior
 

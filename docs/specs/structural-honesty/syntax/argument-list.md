@@ -47,6 +47,10 @@ Independent list width includes shared prefixes and suffixes even if their text 
 
 Follow the [initializer's flat component baselines](constructor-initializer.md#canonical-shape-and-context), including attached keyword and protected detached-opener placement, and the [constructor's width order](constructor-declaration.md#triggers-and-right-to-left-width-processing). Recalculate the argument baseline after initializer movement or opener joining; settle resulting header/body requirements before earlier width steps. A multiline preceding signature alone does not expand a short initializer argument list.
 
+### Primary-base context
+
+Follow [primary-constructor base-type placement and joining](primary-constructor-base-type.md#joining-baselines-and-triggers). The entry owner supplies attached or protected-detached opener context; the argument list retains its own interior rules. In classes, respect the [class width sequence](class-declaration.md#processing-and-right-to-left-width) through base-list and primary-base owners. Other declaration hosts retain their own outer-boundary contracts. Recalculate list-relative offsets after actual entry movement or joining; base-list count and multiline-header triggers do not become argument-list triggers.
+
 ## Test Contract
 
 Apply the [global test contract](../test-contract.md), including its boundary matrix. All conditional categories apply; additionally require one-application composition.
