@@ -39,6 +39,8 @@ Split the entire sequence when any condition holds:
 
 For compilation-unit assembly/module attributes, observe the attribute sequence through the first following member token, or the last list's `]` without a following member. Members are not the attributed assembly/module's contents for the host-multiline trigger; their interior breaks and preceding using/extern directives do not trigger sequence splitting. EOF is not attributed code; preserve end-of-file trivia rather than introducing a final-newline requirement. Directives and members retain their own placement ownership beyond the specified boundary.
 
+The [compilation-unit contract](compilation-unit.md#entry-placement-and-baselines) establishes the first list's root start and level-0 baseline. Its import/member separation preserves this contract's accepted inline final-list / first-member boundary; apply required root placement before attribute width decisions.
+
 In split form, start every subsequent list and the first following non-attribute token on separate code lines at H. Thus each list's closing `]` is separated from the next list or attributed code. Keep the first list's parent-established start. Trailing comments remain attached under the shared rules; following code starts below them where required. Once triggered, split the whole sequence even if one introduced break would already satisfy width.
 
 Preserve attribute/list order, list partitioning, authored exterior blank-line grouping, and authored code-line separation. Never merge or subdivide lists. A short entirely inline sequence on a single-line host remains accepted; correct owned indentation, comments, and configured EOLs independently of width.
