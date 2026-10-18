@@ -15,24 +15,24 @@ The section operation changes only clause-start boundaries. It preserves clause 
 
 ## Placement
 
-Apply eligible clause-owned joins before classifying the section. Place the whole section below the preceding header, one clause per line, when any condition holds:
+Apply eligible clause-owned joins before classifying the section. Chop the whole section and place it below the preceding header, one clause per line, when any condition holds:
 
 - The preceding header spans multiple physical lines from its first non-attribute token through its last token before the section.
 - The section contains more than two clauses.
 - Any `where` starts on a different line from its preceding code token.
 - Any clause is multiline under its [owning contract](syntax/type-parameter-constraint-clause.md#accepted-layouts-and-triggers).
-- The eligible section-width step requires expansion.
+- The eligible section-width step requires chopping and placement.
 
-Otherwise, one or two fitting clauses may remain inline. Count clauses, not individual constraints. Section expansion does not require expanding fitting single-line clause interiors.
+Otherwise, one or two fitting clauses may remain inline. Count clauses, not individual constraints. Chopping and placing the section does not require expanding fitting single-line clause interiors.
 
-Every expanded clause starts one indentation level beyond the declaration-name component's current structural baseline. A method's explicit-interface specifier and identifier form that component; an extension block uses its declaration start. Sibling starts align and never inherit indentation from a preceding constraint continuation or closing delimiter. Normalize clause-start indentation, structural gaps, configured EOLs, and boundary comments through the shared [trivia rules](foundation.md#indentation-and-whitespace). Preserve inline spacing, directives, disabled text, and comment ownership. The final clause's exterior boundary remains outside this operation.
+Every clause in the chopped section starts one indentation level beyond the declaration-name component's current structural baseline. A method's explicit-interface specifier and identifier form that component; an extension block uses its declaration start. Sibling starts align and never inherit indentation from a preceding constraint continuation or closing delimiter. Normalize clause-start indentation, structural gaps, configured EOLs, and boundary comments through the shared [trivia rules](foundation.md#indentation-and-whitespace). Preserve inline spacing, directives, disabled text, and comment ownership. The final clause's exterior boundary remains outside this operation.
 
 ## Processing And Width
 
 1. Apply eligible clause-owned joining and required section placement before formatting clause interiors. Use the resulting clause baseline, not a temporarily inline sibling's position on a preceding continuation.
 2. Normalize required child layout and clause interiors. Reconcile section placement and clause baselines after actual child changes before width decisions.
 3. Apply earlier eligible host width steps. Methods move their body before the section under their [width sequence](syntax/method-declaration.md#triggers-and-right-to-left-width-processing).
-4. If an eligible single-line clause's current full line remains overlong, expand the whole section before expanding clause interiors. Recheck the resulting lines; stop width-driven changes when they fit.
+4. If an eligible single-line clause's current full line remains overlong, chop and place the whole section before expanding clause interiors. Recheck the resulting lines; stop width-driven changes when they fit.
 5. Expand still-overlong eligible clauses right to left through their owning contract. Reconcile any resulting section placement before formatting sibling interiors or applying a further width fallback.
 6. Apply remaining declaration-list width fallbacks only after section and clause placement has settled: chop a nonempty parameter list before splitting the type-parameter list, remeasuring after each step and stopping when the lines fit. Host-specific steps between those list fallbacks follow their owning contracts. Reconcile resulting multiline headers and child baselines without undoing previous breaks. Other header/body transformations require their own host contracts.
 
@@ -44,10 +44,10 @@ Apply the [global test contract](test-contract.md), including its boundary matri
 
 - Every host; fitting inline and aligned multiline sections; one, two, and more than two clauses, including count-triggered expansion within the width limit.
 - A sibling sharing the last constraint's continuation line, including an already canonical preceding clause. Place the sibling before resolving its interior indentation.
-- Required section expansion after authored clause/header breaks, delegated multiline constraints, child-list normalization, and width-driven clause expansion; mixed inline/newlined clauses settle as one section.
+- Required section chopping and placement after authored clause/header breaks, delegated multiline constraints, child-list normalization, and width-driven clause expansion; mixed inline/newlined clauses settle as one section.
 - Structural name baselines in nested and continued declarations, tabs/custom indentation, and configured/inferred EOLs.
 - Comments and directives at the header/section and sibling boundaries; exact disabled text under active-symbol variants. Preserve final-clause exterior trivia and other host layout.
-- Whole-section width expansion even when moving only the last clause would suffice; width stopping after section placement, subsequent rightmost-clause expansion, and declaration-list fallback only when still needed. Verify one-fix stability and compilation.
+- Whole-section width chopping and placement even when moving only the last clause would suffice; width stopping after section placement, subsequent rightmost-clause expansion, and declaration-list fallback only when still needed. Verify one-fix stability and compilation.
 - Parent-only placement violations, including a single clause, must be discoverable through the host. Analysis and fixing must agree when completed member formatting removes constraint-section width pressure.
 
 ## Example

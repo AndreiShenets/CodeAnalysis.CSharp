@@ -31,12 +31,12 @@ Parent-owned indentation corrections belong to the parent formatter. The list ap
 
 ## Accepted Layouts And Triggers
 
-A nonempty list expands when:
+A nonempty list requires chopping when:
 
 - The applicable maximum line length is exceeded.
 - Its opening and closing parentheses are on different physical lines.
 
-Physical line breaks inside parameters, comments, or literals count toward the second condition. The presence of a comment alone introduces no additional expansion trigger. Parameter count and multiline content elsewhere in the parent are not independent list-expansion triggers.
+Physical line breaks inside parameters, comments, or literals count toward the second condition. The presence of a comment alone introduces no additional chopping trigger. Parameter count and multiline content elsewhere in the parent are not independent chopping triggers.
 
 Short single-line nonempty lists remain single-line. A short authored multiline nonempty list retains its multiline shape and takes the canonical layout. Incorrect owned indentation, structural gaps, and line endings are corrected without inventing an additional expansion condition. Inline spacing alone never triggers a list-owned diagnostic.
 
@@ -95,7 +95,7 @@ A parent can request parameter-list reformatting when its width processing reach
 
 Recalculate the list baseline after parent-owned joining or movement. The [method](method-declaration.md#triggers-and-right-to-left-width-processing) and [constructor](constructor-declaration.md#triggers-and-right-to-left-width-processing) contracts specify when to request chopping. Opener placement in every host remains parent-owned.
 
-When [attribute exterior placement or interior normalization](attribute-list.md#parent-cooperation-and-width-processing) makes a parameter multiline, apply this list's existing multiline expansion and reconcile entry baselines before width-only attribute-interior expansion. The list owns the parameter start, including its first `[`, but neither inter-attribute boundaries nor the final-list / following-parameter-code boundary. Attribute-host and attribute-list operations retain those boundaries; never shift parameter descendants as a unit.
+When [attribute exterior placement or interior normalization](attribute-list.md#parent-cooperation-and-width-processing) makes a parameter multiline, chop this list and reconcile entry baselines before width-only attribute-interior expansion. The list owns the parameter start, including its first `[`, but neither inter-attribute boundaries nor the final-list / following-parameter-code boundary. Attribute-host and attribute-list operations retain those boundaries; never shift parameter descendants as a unit.
 
 Recheck affected lines after each permitted transformation. Preserve unavoidable overlength when a parameter interior or other unbreakable content still exceeds the limit. An already-normalized list must not produce another ineffective change or diagnostic.
 

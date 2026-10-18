@@ -27,7 +27,7 @@ Measure complete current source lines intersecting that span, including prefixes
 
 ## Canonical Boundaries
 
-The baseline **B** is the opener's expected structural indentation level. An attached opener inherits the start level of the preceding direct component: the invoked expression, object-creation type or `new` keyword, initializer keyword, primary-base type, or `with` keyword. Use that component's start, not a closing-token line inside its delegated interior, the opener's horizontal column, or authored whitespace.
+The baseline **B** is the opener's expected structural indentation level. An attached opener inherits the start level of the preceding direct component: the invoked expression, object-creation type or `new` keyword, initializer keyword, or primary-base type. Use that component's start, not a closing-token line inside its delegated interior, the opener's horizontal column, or authored whitespace.
 
 A preserved detached opener uses its host's ordinary structural continuation level, one level beyond the host's start unless the owning contract specifies a shared section baseline. Apply the [shared continuation rules](../foundation.md#indentation-and-whitespace): successive breaks at the same structural level do not accumulate indentation. Constructor-initializer context follows the specific clause below.
 

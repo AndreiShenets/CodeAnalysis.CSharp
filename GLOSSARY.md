@@ -109,7 +109,7 @@ The block body `{ ... }` or expression body `=> expression;` attached to a decla
 _Avoid_: Method body (when the rule applies to any method-like member)
 
 **Compact empty body**:
-A block body with no statements written on a single line as `{ }` or `{}`. It is an accepted layout wherever it appears and is neither expanded nor collapsed by formatting.
+A comment-free braced body with no statements or members, written on a single line as `{ }` or `{}`. Its compactness describes the body's interior, independently of whether it shares a line with its header.
 
 ### Chains
 

@@ -91,7 +91,7 @@ No attribute-specific configuration is introduced. Moving a list, target, entry,
 
 1. Apply available containing-parent placement, required joins under other owning contracts, and owned indentation/trivia normalization. Normalize already-multiline attribute lists and reconcile required exterior splitting and baselines before width-only decisions.
 2. At an attributed host, apply width-triggered whole-sequence exterior splitting **before** its ordinary header/body width fallbacks. Recheck affected full lines after splitting. A sufficient split leaves the host header/body and short list interiors unchanged by width processing.
-3. Apply any still-required existing host width steps under their owning contracts. Required host or child changes must reconcile exterior splitting, structural baselines, and supported containing-list expansion before another width decision.
+3. Apply any still-required existing host width steps under their owning contracts. Required host or child changes must reconcile exterior splitting, structural baselines, and supported containing-list normalization before another width decision.
 4. Expand a still-single-line attribute list only if its relevant full line remains overlong and expansion is an applicable reduction. Use the same canonical boundaries; process eligible lists right-to-left, remeasuring and stopping when relevant lines fit. Preserve target placement and delegated attribute interiors.
 5. Reconcile resulting placement and baselines with their owners in the same fix. Newly multiline parameter/type-parameter entries require their containing lists' existing canonical shapes; those lists continue to own entry starts, not attribute interiors. Recalculate B and target/entry offsets after actual parent movement.
 
@@ -161,7 +161,7 @@ class C
 }
 ```
 
-### Interior expansion and whole-sequence exterior splitting
+### Interior normalization and whole-sequence exterior splitting
 
 Before:
 
