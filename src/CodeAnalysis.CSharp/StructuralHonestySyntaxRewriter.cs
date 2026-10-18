@@ -349,12 +349,24 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return ReferenceEquals(node, visited) ? visited : VisitChild(visited, visited.ParameterList, Visit);
     }
 
-    public override SyntaxNode? VisitClassDeclaration(ClassDeclarationSyntax node) =>
-        VisitAttributeHost(ReformatAttributeHost(node), VisitClass);
+    /// <summary>Settles base-child joins before class attribute and constraint placement classify the header.</summary>
+    /// <example>
+    /// <code><![CDATA[
+    /// // Before:
+    /// class C<T>() : B
+    ///     (1) where T : class { }
+    /// // After:
+    /// class C<T>() : B(1) where T : class { }
+    /// ]]></code></example>
+    public override SyntaxNode? VisitClassDeclaration(ClassDeclarationSyntax node)
+    {
+        node = VisitChild(node, node.BaseList, VisitDeclarationChild);
+        return VisitAttributeHost(ReformatAttributeHost(node), VisitClass);
+    }
 
     /// <summary>
     /// Establishes class-owned constraint starts before visiting supported descendants.
-    /// Reconciles actual child changes before section, clause, parameter, and type-parameter width steps.
+    /// Reconciles actual child changes before section, clause, base-list, parameter, and type-parameter width steps.
     /// Other class header and body boundaries retain their authored layout.
     /// Width uses the current declaration bounds, excluding enclosing and neighboring declarations.
     /// </summary>
@@ -385,6 +397,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 ReformatClassStructure
             );
 
+        result = VisitChild(result, result.BaseList, Visit);
+        result = ReformatClassStructure(result);
         result = VisitChild(result, result.ParameterList, Visit);
         result = ReformatClassStructure(result);
         result = VisitChild(result, result.TypeParameterList, Visit);
@@ -1470,12 +1484,186 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return resultChanged ? base.VisitArgumentList(result) : visited;
     }
 
+    /// <summary>Runs base-list joins, required child reconciliation, entry chopping, then direct-owner argument width requests.</summary>
+    /// <example>With default options at declaration level zero:
+    /// <code>
+    /// // Before:
+    /// class C :
+    ///     IFirst, ISecond { }
+    /// // After (parent boundaries retained):
+    /// class C :
+    ///     IFirst,
+    ///     ISecond { }
+    /// </code></example>
+    public override SyntaxNode? VisitBaseList(BaseListSyntax node) => ReformatBaseList(node, includeWidth: true);
+
+    /// <summary>
+    /// Composes only direct base entries, preserving the actual declaration context after each edit.
+    /// Joins precede multiline classification; argument width waits until entry chopping has been reconciled.
+    /// The declaration schedules this operation after its available earlier width steps.
+    /// </summary>
+    /// <example>At a parent-established leading colon with default options:
+    /// <code>
+    /// // Before:
+    /// class C(int value)
+    ///     : B
+    ///         (value), IMarker { }
+    /// // After:
+    /// class C(int value)
+    ///     : B(value), IMarker { }
+    /// </code>
+    /// The child join removes the multiline trigger before the base list chooses its shape.</example>
+    private BaseListSyntax ReformatBaseList(BaseListSyntax node, bool includeWidth)
+    {
+        uint continuation = _indentationWalker.GetIndentCount(node.Parent) + 1;
+        bool leading =
+            !node.ColonToken.GetPreviousToken().Span.ConnectsOnTheSameLineWith(
+                node.ColonToken.Span, node.SyntaxTree, _cancellationToken
+            );
+
+        node = ApplyBaseListResult(node, node.JoinFirstBaseType(leading, _cancellationToken));
+        node = VisitBaseEntries(node, includeWidth: false);
+        node = Normalize(node, expandForWidth: false);
+        node = VisitBaseEntries(node, includeWidth: false);
+
+        if (includeWidth)
+        {
+            if ((node.Parent ?? node).IsMaxLineLengthExceeded(_formattingOptions, node.ColonToken, _cancellationToken))
+            {
+                node = Normalize(node, expandForWidth: true);
+            }
+
+            node = VisitBaseEntries(node, includeWidth: true);
+            node = Normalize(node, expandForWidth: false);
+            node = VisitBaseEntries(node, includeWidth: false);
+        }
+
+        return node;
+
+        BaseListSyntax Normalize(BaseListSyntax current, bool expandForWidth) =>
+            ApplyBaseListResult(
+                current,
+                current.Reformat(_formattingOptions, continuation, leading, expandForWidth, _newLine, _cancellationToken)
+            );
+    }
+
+    /// <summary>Visits each direct entry through its owner; the base list never inspects argument interiors.</summary>
+    /// <example>With includeWidth = false and entry level 1:
+    /// <code>
+    /// // Before:
+    /// class C(int value)
+    ///     : B(value,
+    /// value) { }
+    /// // After:
+    /// class C(int value)
+    ///     : B(
+    ///         value,
+    ///         value
+    ///     ) { }
+    /// </code></example>
+    private BaseListSyntax VisitBaseEntries(BaseListSyntax node, bool includeWidth)
+    {
+        for (int index = 0; index < node.Types.Count; index++)
+        {
+            BaseTypeSyntax entry = node.Types[index];
+            BaseTypeSyntax visited =
+                entry is PrimaryConstructorBaseTypeSyntax primary
+                    ? ReformatPrimaryBase(primary, includeWidth)
+                    : (BaseTypeSyntax)Visit(entry)!;
+
+            if (!ReferenceEquals(entry, visited))
+            {
+                node = ApplyBaseListResult(node, (node.WithTypes(node.Types.Replace(entry, visited)), true));
+            }
+        }
+
+        return node;
+    }
+
+    /// <summary>
+    /// Applies actual base-list edits in its direct declaration context so moved entries resolve D + 1,
+    /// independently of an inline colon's inherited component baseline. Preserves the declaration's baseline.
+    /// </summary>
+    /// <example>Applying a base-list chopping result at declaration level zero:
+    /// <code>
+    /// // Before:
+    /// class
+    ///     C : IFirst, ISecond, IThird { }
+    /// // After:
+    /// class
+    ///     C : IFirst,
+    ///     ISecond,
+    ///     IThird { }
+    /// </code>
+    /// All separated entries use level 1, independently of the continued name.</example>
+    private BaseListSyntax ApplyBaseListResult(BaseListSyntax node, (BaseListSyntax Node, bool Changed) result)
+    {
+        if (!result.Changed)
+        {
+            return node;
+        }
+
+        if (node.Parent is BaseTypeDeclarationSyntax declaration)
+        {
+            // Retain only the current direct host snapshot, not an earlier tree or an ancestor preview.
+            BaseTypeDeclarationSyntax updated = ApplyResult(declaration, (declaration.WithBaseList(result.Node), true));
+            return updated.BaseList!;
+        }
+
+        return ApplyResult(node, result);
+    }
+
+    /// <summary>Normalizes the primary-base attachment before delegating argument interiors to their direct owner.</summary>
+    /// <example>With default options:
+    /// <code>
+    /// // Before:
+    /// class C(int value) : B
+    ///     (value) { }
+    /// // After:
+    /// class C(int value) : B(value) { }
+    /// // Before (protected opener):
+    /// class C(int value) : B // guard
+    /// (value) { }
+    /// // After:
+    /// class C(int value) : B // guard
+    ///     (value) { }
+    /// </code></example>
+    public override SyntaxNode? VisitPrimaryConstructorBaseType(PrimaryConstructorBaseTypeSyntax node) =>
+        ReformatPrimaryBase(node, includeWidth: true);
+
+    /// <summary>
+    /// Reconciles attachment and argument-list shape at the entry's current baseline.
+    /// Width is requested only by the scheduled direct-owner path; type interiors stay delegated.
+    /// </summary>
+    /// <example>At entry level 1 with default options:
+    /// <code>
+    /// // Before:
+    /// class C(int value)
+    ///     : B
+    ///         (value,
+    /// value) { }
+    /// // After:
+    /// class C(int value)
+    ///     : B(
+    ///         value,
+    ///         value
+    ///     ) { }
+    /// </code></example>
+    private PrimaryConstructorBaseTypeSyntax ReformatPrimaryBase(PrimaryConstructorBaseTypeSyntax node, bool includeWidth)
+    {
+        uint indent = _indentationWalker.GetIndentCount(node);
+        node = ApplyResult(node, node.Reformat(_formattingOptions, indent, _newLine, _cancellationToken));
+        node = VisitChild(node, node.Type, Visit);
+        node = VisitChild(node, node.ArgumentList, includeWidth ? Visit : VisitDeclarationChild);
+        return ApplyResult(node, node.Reformat(_formattingOptions, indent, _newLine, _cancellationToken));
+    }
+
     public override SyntaxNode VisitInterfaceDeclaration(InterfaceDeclarationSyntax node) =>
         VisitAttributeHost(ReformatAttributeHost(node), VisitInterface)!;
 
     /// <summary>
     /// Establishes interface-owned constraint starts before visiting supported children, then schedules shared
-    /// section/clause/type-parameter width processing. Other interface boundaries stay authored; width uses
+    /// section/clause/base-list/type-parameter width processing. Other interface boundaries stay authored; width uses
     /// the current declaration bounds without borrowing enclosing or neighboring declaration text.
     /// </summary>
     /// <example>With default options:
@@ -1502,6 +1690,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 ReformatInterfaceStructure
             );
 
+        result = VisitChild(result, result.BaseList, Visit);
+        result = ReformatInterfaceStructure(result);
         result = VisitChild(result, result.TypeParameterList, Visit);
         result = ReformatInterfaceStructure(result);
         return ReferenceEquals(result, visited) ? visited : VisitInterfaceChildren(result);
@@ -1594,12 +1784,24 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return NormalizeConstraintClauses(node);
     }
 
-    public override SyntaxNode VisitRecordDeclaration(RecordDeclarationSyntax node) =>
-        VisitAttributeHost(ReformatAttributeHost(node), VisitRecord)!;
+    /// <summary>Settles base-child joins before record attribute and constraint placement classify the header.</summary>
+    /// <example>
+    /// <code><![CDATA[
+    /// // Before:
+    /// record C<T>() : B
+    ///     (1) where T : class;
+    /// // After:
+    /// record C<T>() : B(1) where T : class;
+    /// ]]></code></example>
+    public override SyntaxNode VisitRecordDeclaration(RecordDeclarationSyntax node)
+    {
+        node = VisitChild(node, node.BaseList, VisitDeclarationChild);
+        return VisitAttributeHost(ReformatAttributeHost(node), VisitRecord)!;
+    }
 
     /// <summary>
     /// Places record-class and record-struct constraint sections without acquiring other record header/body rules.
-    /// Completes supported children before width, then requests section, clause, positional-list, and generic-list steps.
+    /// Completes supported children before width, then requests section, clause, base-list, positional-list, and generic-list steps.
     /// Width is bounded by the record declaration; containing and neighboring declarations own their separation.
     /// </summary>
     /// <example>With default options:
@@ -1630,6 +1832,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 ReformatRecordStructure
             );
 
+        result = VisitChild(result, result.BaseList, Visit);
+        result = ReformatRecordStructure(result);
         result = VisitChild(result, result.ParameterList, Visit);
         result = ReformatRecordStructure(result);
         result = VisitChild(result, result.TypeParameterList, Visit);
@@ -1852,6 +2056,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         return node switch
         {
+            BaseListSyntax bases => ReformatBaseList(bases, includeWidth: false),
             AttributeListSyntax attributes =>
                 VisitDeclarationChild(
                     attributes,
@@ -2499,7 +2704,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
 
     /// <summary>
-    /// Applies section placement, rightmost clauses, primary-constructor parameters, then type parameters.
+    /// Applies section placement, rightmost clauses, base-list entries, primary-constructor parameters, then type parameters.
     /// Each fallback sees the current full line after required normalization and earlier steps; no other header/body breaks are introduced.
     /// </summary>
     /// <example>At max_line_length = 50:
@@ -2521,6 +2726,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 ReformatStructStructure
             );
 
+        node = VisitChild(node, node.BaseList, Visit);
+        node = ReformatStructStructure(node);
         node = VisitChild(node, node.ParameterList, Visit);
         node = ReformatStructStructure(node);
         node = VisitChild(node, node.TypeParameterList, Visit);

@@ -23,6 +23,8 @@ internal static class StructuralHonesty
             SyntaxKind.BaseConstructorInitializer,
             SyntaxKind.ThisConstructorInitializer,
             SyntaxKind.ArgumentList,
+            SyntaxKind.BaseList,
+            SyntaxKind.PrimaryConstructorBaseType,
             SyntaxKind.LocalFunctionStatement,
             SyntaxKind.ParameterList,
             SyntaxKind.TypeParameterList,
