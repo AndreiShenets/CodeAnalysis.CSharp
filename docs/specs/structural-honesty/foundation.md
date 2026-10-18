@@ -78,7 +78,7 @@ This order governs width-reduction choices within a construct's structural scope
 
 [Attribute exterior placement and parent cooperation](syntax/attribute-list.md#parent-cooperation-and-width-processing) precede ordinary host header/body width fallbacks. Normalize authored multiline children and reconcile parent shape and structural baselines before width-only attribute-interior expansion; remeasure after exterior separation before applying remaining host width steps. Each owner changes only its own boundaries, without ancestor/child previews or subtree shifts.
 
-The [method](syntax/method-declaration.md#triggers-and-right-to-left-width-processing), [constructor](syntax/constructor-declaration.md#triggers-and-right-to-left-width-processing), and [class](syntax/class-declaration.md#processing-and-right-to-left-width) contracts enumerate their width steps.
+The [method](syntax/method-declaration.md#triggers-and-right-to-left-width-processing), [constructor](syntax/constructor-declaration.md#triggers-and-right-to-left-width-processing), and [class](syntax/class-declaration.md#processing-and-right-to-left-width) contracts enumerate their width steps. [Structs](syntax/struct-declaration.md), [record classes](syntax/record-declaration.md), and [record structs](syntax/record-struct-declaration.md) apply the class sequence with their specified component mappings.
 
 ## Block Model
 
@@ -110,10 +110,11 @@ Each owning syntax contract explicitly selects the boundaries that join. At a se
 | Method name, or its type-parameter child, / parameter `(` | No space | [Method declaration](syntax/method-declaration.md#header) |
 | Constructor name / parameter `(` | No space | [Constructor declaration](syntax/constructor-declaration.md) |
 | Class name, or its type-parameter child, / primary-parameter `(` | No space | [Class declaration](syntax/class-declaration.md#header-boundaries-and-joining) |
+| Struct or record name, or its type-parameter child, / primary-parameter `(` | No space | [Struct](syntax/struct-declaration.md), [record class](syntax/record-declaration.md), and [record struct](syntax/record-struct-declaration.md) mappings |
 | Initializer `base` or `this` / argument `(` | No space | [Constructor declaration and initializer](syntax/constructor-declaration.md) |
 | Primary-base type / argument `(` | No space | [Primary-constructor base type](syntax/primary-constructor-base-type.md#joining-baselines-and-triggers) |
 
-Trailing `=>`, initializer `:`, and base-list `:` do not join a separated operand. Method-name and class-name / type-parameter `<` boundaries remain unchanged. Other parameter-list hosts do not acquire opener joining from the shared list contract.
+Trailing `=>`, initializer `:`, and base-list `:` do not join a separated operand. Method-name and class/struct/record-name / type-parameter `<` boundaries remain unchanged. Other parameter-list hosts do not acquire opener joining from the shared list contract.
 
 Joining precedes header, multiline, and width calculations and can remove a multiline trigger. Reapply selected joins after required child moves before further decisions. When an opener becomes attached, recalculate the child's structural baseline from that attachment. Joining changes only the selected boundary; do not shift descendant lines as a unit.
 

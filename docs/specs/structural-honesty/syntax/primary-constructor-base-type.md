@@ -26,6 +26,8 @@ Do not introduce a type/opener split for width or a count trigger. Do not split 
 
 ## Parent Cooperation And Width
 
+Apply the class cooperation below equally to record classes through their [host mapping](record-declaration.md); the corresponding declaration owns outer placement and requests.
+
 1. Apply available parent placement and required joins. Normalize already-triggered argument-list layout through its owner; reconcile entry placement, opener attachment, and changed baselines before width decisions.
 2. Complete earlier eligible parent width steps. The [class](class-declaration.md) requests base-list operations through the [base list](base-list.md#parent-cooperation-and-width-processing); the base list requests primary-base argument processing through this entry owner. The class and base list must not reach through this node into argument-list interiors.
 3. When that sequence reaches primary-base arguments and relevant current lines remain overlong, request nonempty argument-list chopping through the [argument-list contract](argument-list.md#parent-cooperation-and-width). Class body/constraint processing, whole-base-list separation, and base-entry chopping precede this width step; class primary-parameter and later name/type-parameter fallbacks follow it under the class contract.

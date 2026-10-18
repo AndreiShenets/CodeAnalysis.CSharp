@@ -14,7 +14,7 @@
 
 The colon is a leading part; the list has no closing delimiter. No closing-delimiter or closing-comment rule applies after its final entry. Simple base types retain their type interiors; [primary-constructor base types](primary-constructor-base-type.md) own their type/argument-list boundary. Moving an entry never shifts descendant lines as a unit.
 
-Shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md). Class-specific outer placement follows the [class declaration](class-declaration.md). Other hosts retain their parent-owned colon boundary unless their own contract authorizes movement; internal normalization must not simulate missing parent placement.
+Shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md). Outer placement follows the [class declaration](class-declaration.md) and its explicit [struct](struct-declaration.md), [record-class](record-declaration.md), and [record-struct](record-struct-declaration.md) mappings. References to class cooperation below apply to those mapped hosts with their applicable components. Other hosts retain their parent-owned colon boundary unless their own contract authorizes movement; internal normalization must not simulate missing parent placement.
 
 ## Baselines And Leading-Part Placement
 

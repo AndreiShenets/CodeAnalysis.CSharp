@@ -31,6 +31,8 @@ Use this map during [pattern-first spec discussions](formatter-implementation.md
 
 ## Representative mappings
 
+The [struct](../specs/structural-honesty/syntax/struct-declaration.md), [record-class](../specs/structural-honesty/syntax/record-declaration.md), and [record-struct](../specs/structural-honesty/syntax/record-struct-declaration.md) contracts map the class patterns above to their own boundaries. They specify prefix-token roles, applicable base entries, skipped width stages, and kind-specific coverage; use those mappings rather than inferring host authorization from child support.
+
 ### Chopping an already multiline list
 
 The method/header boundaries are already placed. Parameter-list normalization chops the entries; the list was already expanded before this operation.
