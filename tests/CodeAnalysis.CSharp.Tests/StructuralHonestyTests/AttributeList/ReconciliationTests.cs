@@ -31,6 +31,89 @@ public class ReconciliationTests
             );
 
     [Test]
+    public Task Fix_lambda_attribute_stays_compact_at_field_line_limit_after_exterior_correction() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(42)
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    System.Func<int> f = [System.Obsolete]
+                () => 0;
+                }↑
+                """,
+                """
+                class C
+                {
+                    System.Func<int> f = [System.Obsolete]
+                    () => 0;
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_compact_lambda_attribute_below_field_line_limit() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(43)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    System.Func<int> f = [System.Obsolete]
+                    () => 0;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_lambda_attribute_measures_field_after_field_attribute_separation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(42)
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    [System.Obsolete] System.Func<int> f = [System.Obsolete]
+                () => 0;
+                }↑
+                """,
+                """
+                class C
+                {
+                    [System.Obsolete]
+                    System.Func<int> f = [System.Obsolete]
+                    () => 0;
+                }
+                """
+            );
+
+    [Test]
+    public Task Fix_lambda_attribute_includes_field_modifier_in_overlong_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(48)
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    static System.Func<int> f = [System.Obsolete]
+                () => 0;
+                }↑
+                """,
+                """
+                class C
+                {
+                    static System.Func<int> f = [
+                        System.Obsolete
+                    ]
+                    () => 0;
+                }
+                """
+            );
+
+    [Test]
     public Task Fix_indexer_parameter_retains_current_prefix_after_exterior_correction() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
