@@ -7,7 +7,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypePar
 public class DiscoveryTests
 {
     [Test]
-    public Task Diagnostic_compilation_unit_absorbs_sibling_clauses_under_class() =>
+    public Task Diagnostic_for_sibling_clauses_under_class() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             ↓class C<T, U>
@@ -20,7 +20,7 @@ public class DiscoveryTests
         );
 
     [Test]
-    public Task Fix_absorbed_sibling_clauses_in_one_compilation_unit_fix() =>
+    public Task Fix_sibling_clauses_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -45,7 +45,7 @@ public class DiscoveryTests
             );
 
     [Test]
-    public Task Diagnostic_compilation_unit_absorbs_local_function_clause_under_accessor_block_and_class() =>
+    public Task Diagnostic_for_local_function_clause_under_accessor_block_and_class() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             ↓class C

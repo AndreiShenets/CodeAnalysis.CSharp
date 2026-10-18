@@ -53,7 +53,8 @@ public class AcceptedTests
     public Task No_diagnostic_for_unrelated_record_boundaries() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            [System.Obsolete] public record class
+            [System.Obsolete]
+            public record class
               C
                   <T>
                     (int Value)

@@ -49,8 +49,7 @@ internal static class ConstructorDeclarationSyntaxExtensions
                 options,
                 indentCount,
                 newLine,
-                cancellationToken,
-                declarationMultiline: node.HasMultilineHeaderOrBody(cancellationToken)
+                cancellationToken
             );
 
         /// <summary>Normalizes modifier/name/opener boundaries without changing child interiors or joining code.</summary>

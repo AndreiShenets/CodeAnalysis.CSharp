@@ -40,7 +40,7 @@ public class Tests
         );
 
     [Test]
-    public Task Diagnostic_compilation_unit_absorbs_type_parameter_list_under_class() =>
+    public Task Diagnostic_for_type_parameter_list_under_class() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             ↓class C<T,
@@ -50,7 +50,7 @@ public class Tests
         );
 
     [Test]
-    public Task Diagnostic_compilation_unit_absorbs_list_under_method_and_class() =>
+    public Task Diagnostic_for_list_under_method_and_class() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             ↓class C
@@ -80,7 +80,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_compilation_unit_absorbs_partial_type_parameter_list_normalization() =>
+    public Task Fix_normalizes_partial_type_parameter_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(

@@ -2,7 +2,7 @@
 
 ## Syntax Kind And Owned Layout
 
-`SyntaxKind.LocalFunctionStatement` (`LocalFunctionStatementSyntax`): this contract specifies attribute-sequence exterior placement and its additional declaration-multiline trigger.
+`SyntaxKind.LocalFunctionStatement` (`LocalFunctionStatementSyntax`): this contract specifies attribute-sequence exterior placement under the shared all-host rules.
 
 | Component / boundary | Ownership |
 | --- | --- |
@@ -13,7 +13,7 @@
 
 ## Attribute Placement
 
-Apply [all-host exterior attribute placement](attribute-list.md#host-owned-exterior-placement) and the additional [method declaration-multiline trigger](method-declaration.md#attribute-placement), using the local function's statement-start baseline. Its first header token is its first modifier, or its return type when there are no modifiers. Observe the declaration from that token through its terminating `}` or `;`, excluding attributes and trailing trivia, to determine whether it is multiline. A required final-list / header break splits the entire attribute-list sequence.
+Apply [all-host exterior attribute placement](attribute-list.md#host-owned-exterior-placement), including its host-multiline trigger, using the local function's statement-start baseline. The host-multiline span starts at its first modifier, or its return type without modifiers, and ends at its terminating `}` or `;`.
 
 The attribute-placement operation changes only inter-list and final-list / header boundaries. It preserves other header boundaries and body placement; independently supported [attribute lists](attribute-list.md), [parameter lists](parameter-list.md), and [blocks](block.md) follow their own contracts. Follow [attribute parent cooperation](attribute-list.md#parent-cooperation-and-width-processing), including baseline and shape reconciliation before width-only interior expansion. The containing block must not perform local-function-owned separation as part of moving a statement start.
 
@@ -25,7 +25,7 @@ Apply the [global test contract](../test-contract.md) and [attribute-list covera
 
 - Authored multiline parameters, body-only multiline declarations, and multiline shape introduced by delegated formatting.
 - Static/async modifiers, expression bodies, nested local functions, and structural baselines established by containing blocks.
-- Full-sequence splitting for multiline attribute contents, exterior width, and the additional declaration trigger; aligned list/header starts without a continuation level. Attributes remain excluded from declaration/header/body multiline classification.
+- Full-sequence splitting for multiline attribute contents, exterior width, and multiline host contents; aligned list/header starts without a continuation level. Attributes remain excluded from declaration/header/body multiline classification.
 - Attribute order/exterior grouping, local-function-owned interior preservation versus delegated normalization, comment/directive preservation, short entirely inline sequences with single-line declarations, and already-separated attributes.
 - Kind-only attribute separation and composition with containing-block placement and delegated child formatting; separation must be stable in one fix.
 

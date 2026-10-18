@@ -75,7 +75,8 @@ public class Tests
                 """
                 interface I { }
                 /// <summary>Record documentation.</summary>
-                [System.Obsolete] readonly record struct R<T>(T Value)
+                [System.Obsolete]
+                readonly record struct R<T>(T Value)
 
                   : I
                     where T : class  { }

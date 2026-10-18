@@ -42,7 +42,7 @@ The declaration's structural context supplies the first header token's indentati
 
 ### Attribute placement
 
-Apply [all-host exterior attribute placement](attribute-list.md#host-owned-exterior-placement), including its sequence-wide multiline and width triggers. The method additionally requires a break before the first header token when the declaration spans multiple physical lines from that token through its terminating `}` or `;`. This final-boundary requirement splits the entire attribute-list sequence under that contract. This additional trigger also applies to [constructors](constructor-declaration.md#attribute-placement) and [local functions](local-function-statement.md#attribute-placement).
+Apply [all-host exterior attribute placement](attribute-list.md#host-owned-exterior-placement), including its sequence-wide, host-multiline, and width triggers. The host-multiline span starts at the first header token and ends at the declaration's terminating `}` or `;`.
 
 Attribute contents and trivia before the first header token do not themselves make the header, declaration, or body multiline; they still participate in the attribute sequence's own triggers. Attribute order and exterior blank-line grouping remain preserved. The method preserves list interiors; [attribute-list normalization](attribute-list.md#canonical-boundaries) owns their changes. A short entirely inline sequence and single-line declaration remain accepted; never join authored attribute separation.
 

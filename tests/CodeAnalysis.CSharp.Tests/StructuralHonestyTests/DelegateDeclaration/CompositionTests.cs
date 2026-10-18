@@ -225,7 +225,7 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_section_preserves_inline_attribute_and_documentation() =>
+    public Task Fix_section_separates_attribute_and_preserves_documentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -238,7 +238,8 @@ public class CompositionTests
                 """,
                 """
                 /// <summary>Delegate documentation.</summary>
-                [System.Obsolete] delegate void D<T>()
+                [System.Obsolete]
+                delegate void D<T>()
                     where T : class;
 
                 delegate void Next();

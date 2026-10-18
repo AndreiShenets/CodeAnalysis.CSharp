@@ -229,7 +229,7 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_nested_struct_and_method_are_absorbed_by_compilation_unit() =>
+    public Task Fix_nested_struct_and_method_formatting_compose_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(

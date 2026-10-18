@@ -31,7 +31,7 @@ Block starts and standalone semicolons align with the first header token. A lead
 
 ### Attribute placement
 
-Apply [all-host exterior attribute placement](attribute-list.md#host-owned-exterior-placement) and the additional [method declaration-multiline trigger](method-declaration.md#attribute-placement). Determine declaration multiline shape from the first modifier, or constructor identifier without modifiers, through its terminating `}` or `;`, excluding attributes and exterior trivia. A required final-list / header break splits the entire attribute-list sequence; list and header starts use the declaration's structural baseline without an extra continuation level. A short entirely inline sequence and single-line constructor remain accepted.
+Apply [all-host exterior attribute placement](attribute-list.md#host-owned-exterior-placement), including its host-multiline trigger. The host-multiline span starts at the first modifier, or constructor identifier without modifiers, and ends at its terminating `}` or `;`. List and header starts use the declaration's structural baseline without an extra continuation level.
 
 Preserve order and exterior blank-line grouping; the constructor preserves list interiors while their [owning contract](attribute-list.md#canonical-boundaries) normalizes them. Follow [attribute parent cooperation](attribute-list.md#parent-cooperation-and-width-processing): re-evaluate sequence placement after actual owned or delegated formatting changes shape, including parameter-list, initializer/argument-list, block, or arrow formatting. Settle required separation and structural baselines before further width decisions without shifting descendant interiors.
 

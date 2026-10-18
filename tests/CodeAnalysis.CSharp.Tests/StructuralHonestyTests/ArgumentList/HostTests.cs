@@ -92,7 +92,7 @@ public class HostTests
         );
 
     [Test]
-    public Task Fix_compilation_unit_absorbs_list_and_nested_block_expansion_in_one_fix() =>
+    public Task Fix_list_and_nested_block_expansion_compose_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(

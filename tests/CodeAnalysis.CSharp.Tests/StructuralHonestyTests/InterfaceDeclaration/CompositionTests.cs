@@ -111,7 +111,7 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_nested_interface_is_absorbed_by_compilation_unit() =>
+    public Task Fix_nested_interface_formatting_composes_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -186,7 +186,8 @@ public class CompositionTests
                 """,
                 """
                 /// <summary>Exact exterior.</summary>
-                [System.Obsolete] interface I<T>
+                [System.Obsolete]
+                interface I<T>
                     where T : class /* final
                  exact */
 

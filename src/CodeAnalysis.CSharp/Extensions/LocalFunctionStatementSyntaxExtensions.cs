@@ -43,26 +43,12 @@ internal static class LocalFunctionStatementSyntaxExtensions
             uint indentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
-        )
-        {
-            if (node.AttributeLists.Count == 0)
-            {
-                return (node, false);
-            }
-
-            SyntaxToken firstHeader = node.Modifiers.Count > 0 ? node.Modifiers[0] : node.ReturnType.GetFirstToken();
-            return node.ReformatAttributeSequence(
+        ) =>
+            node.ReformatAttributeSequence(
                 options,
                 indentCount,
                 newLine,
-                cancellationToken,
-                declarationMultiline:
-                    !firstHeader.Span.ConnectsOnTheSameLineWith(
-                        node.GetLastToken().Span,
-                        node.SyntaxTree,
-                        cancellationToken
-                    )
+                cancellationToken
             );
-        }
     }
 }

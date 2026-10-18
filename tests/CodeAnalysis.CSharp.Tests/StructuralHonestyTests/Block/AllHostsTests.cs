@@ -387,7 +387,7 @@ public class AllHostsTests
             );
 
     [Test]
-    public Task Fix_supported_lists_through_unsupported_intermediaries_are_absorbed_by_compilation_unit() =>
+    public Task Fix_supported_lists_remain_reachable_through_unsupported_intermediaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(

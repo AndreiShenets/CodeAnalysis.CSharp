@@ -67,7 +67,7 @@ public class TraversalTests
             );
 
     [Test]
-    public Task Fix_compilation_unit_absorbs_supported_members_and_nested_declarations_under_unconstrained_record() =>
+    public Task Fix_supported_members_and_nested_declarations_remain_reachable_under_unconstrained_record() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(

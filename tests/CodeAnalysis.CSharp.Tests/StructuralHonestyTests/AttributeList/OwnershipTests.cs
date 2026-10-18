@@ -7,7 +7,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Attribu
 public class OwnershipTests
 {
     [Test]
-    public Task Fix_compilation_unit_absorbs_supported_descendant_in_attributed_struct() =>
+    public Task Fix_multiline_struct_separates_attribute_and_formats_supported_descendant() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -18,7 +18,8 @@ public class OwnershipTests
                 }↑
                 """,
                 """
-                [System.Obsolete] struct S
+                [System.Obsolete]
+                struct S
                 {
                     void M()
                     {

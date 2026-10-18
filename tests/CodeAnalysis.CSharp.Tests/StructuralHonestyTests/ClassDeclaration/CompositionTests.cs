@@ -173,7 +173,7 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_compilation_unit_absorbs_supported_descendants_under_unconstrained_class_only() =>
+    public Task Fix_supported_descendants_remain_reachable_under_unconstrained_class() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(

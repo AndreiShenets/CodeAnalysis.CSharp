@@ -85,7 +85,7 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_absorbs_members_and_nested_supported_declarations_under_unconstrained_record() =>
+    public Task Fix_formats_members_and_nested_supported_declarations_under_unconstrained_record() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -123,7 +123,7 @@ public class CompositionTests
             );
 
     [Test]
-    public Task Fix_absorbs_supported_members_under_constrained_record_and_preserves_unsupported_interiors() =>
+    public Task Fix_formats_supported_members_under_constrained_record_and_preserves_unsupported_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(

@@ -104,7 +104,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_preserves_attribute_ref_type_default_literal_interiors_and_parent_owned_edges() =>
+    public Task Fix_composes_attribute_exterior_with_delegated_parameter_interiors_and_parent_owned_edges() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -125,7 +125,8 @@ public class Tests
                 class C
                 {
                     /* parent */ delegate void D  (
-                        [System.Runtime.InteropServices.In] ref
+                        [System.Runtime.InteropServices.In]
+                        ref
                  int first,
                         string second = @"first
 

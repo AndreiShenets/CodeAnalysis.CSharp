@@ -4,6 +4,7 @@ using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -34,7 +35,9 @@ internal static class AttributeHostSyntaxExtensions
 
     /// <summary>
     /// Normalizes only inter-list and final-list/following-code boundaries at the host's structural baseline.
-    /// Physical multiline sequences and applicable width pressure split the whole sequence, retaining exterior grouping.
+    /// Physical multiline sequences, multiline host content, and applicable width pressure split the whole sequence,
+    /// retaining exterior grouping. Host observation excludes attributes and terminating-token exterior trivia;
+    /// compilation-unit attributes do not treat unrelated file contents as their host.
     /// The first opener, list interiors, other host boundaries, and compilation-unit EOF trivia stay with their owners.
     /// </summary>
     /// <example>At level 1 with default options:
@@ -46,6 +49,13 @@ internal static class AttributeHostSyntaxExtensions
     ///     [System.Obsolete]
     ///     [System.CLSCompliant(false)]
     ///     void M() { }
+    /// // Before (multiline host content):
+    ///     [System.Obsolete] struct S
+    ///     { }
+    /// // After:
+    ///     [System.Obsolete]
+    ///     struct S
+    ///     { }
     /// // Before and After (short inline sequence, Changed = false):
     ///     [System.Obsolete] void M() { }
     /// </code></example>
@@ -54,14 +64,18 @@ internal static class AttributeHostSyntaxExtensions
         FormattingOptions options,
         uint indentCount,
         SyntaxTrivia newLine,
-        CancellationToken cancellationToken,
-        bool declarationMultiline = false
+        CancellationToken cancellationToken
     ) where TNode : SyntaxNode
     {
         SyntaxList<AttributeListSyntax> lists = node.GetAttributeLists();
         bool splitForWidth = lists.Count > 0 && node.IsAttributeLineLengthExceeded(lists[0], options, cancellationToken);
+        bool hostMultiline =
+            lists.Count > 0
+            && node is not CompilationUnitSyntax
+            && TextSpan.FromBounds(lists.Last().CloseBracketToken.GetNextToken().SpanStart, node.Span.End)
+                .IsMultiline(node.SyntaxTree, cancellationToken);
 
-        return node.NormalizeAttributeSequence(options, indentCount, newLine, cancellationToken, declarationMultiline || splitForWidth);
+        return node.NormalizeAttributeSequence(options, indentCount, newLine, cancellationToken, hostMultiline || splitForWidth);
     }
 
     /// <summary>

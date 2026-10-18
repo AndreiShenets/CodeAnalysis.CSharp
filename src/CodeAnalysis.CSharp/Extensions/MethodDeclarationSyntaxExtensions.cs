@@ -61,8 +61,7 @@ internal static class MethodDeclarationSyntaxExtensions
                 options,
                 indentCount,
                 newLine,
-                cancellationToken,
-                declarationMultiline: node.HasMultilineHeaderOrBody(cancellationToken)
+                cancellationToken
             );
 
         /// <summary>

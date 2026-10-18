@@ -6,7 +6,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Attribu
 public class DiscoveryTests
 {
     [Test]
-    public Task Diagnostic_on_compilation_unit_absorbs_attributed_enum_changes() =>
+    public Task Diagnostic_for_attributed_enum_requiring_list_and_exterior_formatting() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             ↓[System.Obsolete,
@@ -25,7 +25,7 @@ public class DiscoveryTests
         );
 
     [Test]
-    public Task Diagnostic_on_compilation_unit_absorbs_attribute_list_changes() =>
+    public Task Diagnostic_for_multiline_assembly_attribute_argument() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             ↓[assembly: System.CLSCompliant(
@@ -34,7 +34,7 @@ public class DiscoveryTests
         );
 
     [Test]
-    public Task Diagnostic_on_unattributed_compilation_unit_with_using_absorbs_descendant_changes() =>
+    public Task Diagnostic_for_attributed_enum_after_using_directive() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             ↓using System;
@@ -44,7 +44,7 @@ public class DiscoveryTests
         );
 
     [Test]
-    public Task Diagnostic_on_compilation_unit_absorbs_multiple_changed_top_level_declarations() =>
+    public Task Diagnostic_for_multiple_top_level_attributed_enums() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             ↓[System.Obsolete,

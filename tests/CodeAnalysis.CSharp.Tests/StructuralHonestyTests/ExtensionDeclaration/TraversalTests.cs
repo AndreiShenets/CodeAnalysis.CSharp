@@ -46,7 +46,7 @@ public class TraversalTests
             );
 
     [Test]
-    public Task Fix_compilation_unit_absorbs_method_and_local_clauses_under_unconstrained_extension() =>
+    public Task Fix_method_and_local_clauses_remain_reachable_under_unconstrained_extension() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
