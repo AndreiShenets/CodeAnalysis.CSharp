@@ -209,7 +209,7 @@ static class Extensions
 }
 ```
 
-### Multiline clause expands the method section (composed result)
+### Multiline clause requires section chopping and placement (composed result)
 
 Before:
 

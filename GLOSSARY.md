@@ -20,6 +20,12 @@ _Avoid_: Unique canonical layout
 The structural arrangement required when a layout block is multiline. Its indentation and line-placement rules are deterministic while explicitly accepted choices, such as leading-part placement and preserved entry grouping, remain variable.
 _Avoid_: Canonical layout, canonical style (when referring to the whole line or to the decision to expand)
 
+**Expansion**:
+A layout transformation that changes a single-line layout block into a multiline one. Expansion does not necessarily chop its entries.
+
+**Chopping**:
+A list layout transformation that places each entry on its own line. Chopping can expand a single-line list or normalize an already multiline list; moving an intact list onto a continuation line is not chopping.
+
 **Trigger**:
 A condition that requires a layout block to take its canonical shape: exceeding the line length, containing a multiline part, meeting a family-specific expansion condition such as the chain expansion threshold, or violating indentation, line-ending, or comment-placement rules.
 
@@ -56,7 +62,7 @@ _Avoid_: Block of code (when the distinction from a C# statement block matters)
 A layout block whose beginning and ending are on different source lines. Line breaks within the block count regardless of whether they occur in code, comments, or literal contents.
 
 **Attached block**:
-A delimited region `(...)`, `[...]`, `{...}`, or `<...>` that belongs to the identifier or expression immediately before it and moves with it, even when split across lines. An argument list is attached to its invoked name; a base list or initializer is attached to its declaration or creation.
+A delimited region `(...)`, `[...]`, `{...}`, or `<...>` that belongs to the identifier or expression immediately before it and moves with it, even when split across lines. An argument list is attached to its invoked name; an object initializer is attached to its creation.
 
 **Block entry**:
 One item of an attached block's contents, such as an argument, parameter, type parameter, initializer element, type argument, or switch arm. In canonical shape each entry occupies its own continuation line.
@@ -73,7 +79,7 @@ The construct that owns where a layout block begins: a declaration or assignment
 _Avoid_: Anchor, host anchor, value anchor
 
 **Leading part**:
-A prefix that visually belongs to the beginning of the following layout block rather than forming a separate host for it. `await`, `return`, and `yield return` are leading parts despite their different roles in C# syntax; combined prefixes such as `return await` belong to the same block beginning. `=` and `=>` are leading parts when they introduce a value or body that continues on the next line.
+A prefix that visually belongs to the beginning of the following layout block rather than forming a separate host for it. `await`, `return`, and `yield return` are leading parts despite their different roles in C# syntax; combined prefixes such as `return await` belong to the same block beginning. `=` and `=>` are leading parts when they introduce a value or body that continues on the next line; a base-list `:` is also a leading part.
 
 **Leading-part placement**:
 The position of a leading part such as `=` or `=>` at the end of the host line or beginning of the continuation line. This is an author choice where the owning syntax spec accepts both positions; a required position is part of that construct's canonical shape.
@@ -88,6 +94,9 @@ The association between a comment and the token or block entry it accompanies du
 The part of a member declaration from its first non-attribute component (a modifier, return type, or constructor name) through the last token before its body or bodyless terminator, such as the parameter-list closer, last `where` constraint, or constructor initializer. Attribute lists are not part of the header, whether inline or on preceding lines, so the header beginning need not be line-leading code.
 _Avoid_: Signature (when the body boundary matters), method head
 
+**Base list**:
+A colon-led layout block containing a declaration's base-type entries, or an enum's underlying type. It has no closing delimiter.
+
 **Constraint section**:
 The group of type-parameter constraint clauses in a declaration header, treated as one layout unit. Each constraint clause is one entry in the section.
 _Avoid_: Parameter list (when referring to `where` clauses)
@@ -100,7 +109,7 @@ The block body `{ ... }` or expression body `=> expression;` attached to a decla
 _Avoid_: Method body (when the rule applies to any method-like member)
 
 **Compact empty body**:
-A block body with no statements written on a single line as `{ }` or `{}`. It is an accepted layout wherever it appears and is neither expanded nor collapsed by formatting.
+A comment-free braced body with no statements or members, written on a single line as `{ }` or `{}`. Its compactness describes the body's interior, independently of whether it shares a line with its header.
 
 ### Chains
 

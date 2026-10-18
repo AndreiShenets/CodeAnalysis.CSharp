@@ -27,7 +27,7 @@ Measure complete current source lines intersecting that span, including prefixes
 
 ## Canonical Boundaries
 
-The baseline **B** is the opener's expected structural indentation level. An attached opener inherits the start level of the preceding direct component: the invoked expression, object-creation type or `new` keyword, initializer keyword, primary-base type, or `with` keyword. Use that component's start, not a closing-token line inside its delegated interior, the opener's horizontal column, or authored whitespace.
+The baseline **B** is the opener's expected structural indentation level. An attached opener inherits the start level of the preceding direct component: the invoked expression, object-creation type or `new` keyword, initializer keyword, or primary-base type. Use that component's start, not a closing-token line inside its delegated interior, the opener's horizontal column, or authored whitespace.
 
 A preserved detached opener uses its host's ordinary structural continuation level, one level beyond the host's start unless the owning contract specifies a shared section baseline. Apply the [shared continuation rules](../foundation.md#indentation-and-whitespace): successive breaks at the same structural level do not accumulate indentation. Constructor-initializer context follows the specific clause below.
 
@@ -46,6 +46,10 @@ Independent list width includes shared prefixes and suffixes even if their text 
 ### Constructor-initializer context
 
 Follow the [initializer's flat component baselines](constructor-initializer.md#canonical-shape-and-context), including attached keyword and protected detached-opener placement, and the [constructor's width order](constructor-declaration.md#triggers-and-right-to-left-width-processing). Recalculate the argument baseline after initializer movement or opener joining; settle resulting header/body requirements before earlier width steps. A multiline preceding signature alone does not expand a short initializer argument list.
+
+### Primary-base context
+
+Follow [primary-constructor base-type placement and joining](primary-constructor-base-type.md#joining-baselines-and-triggers). The entry owner supplies attached or protected-detached opener context; the argument list retains its own interior rules. In classes, respect the [class width sequence](class-declaration.md#processing-and-right-to-left-width) through base-list and primary-base owners. Other declaration hosts retain their own outer-boundary contracts. Recalculate list-relative offsets after actual entry movement or joining; base-list count and multiline-header triggers do not become argument-list triggers.
 
 ## Test Contract
 

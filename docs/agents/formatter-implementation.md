@@ -6,11 +6,17 @@ Use the [specs](../specs/structural-honesty/index.md) to determine behavior and 
 
 - Ground formatting behavior in agreed requirements; choose implementation details autonomously when they preserve that behavior.
 - Apply the [all-host default](../specs/structural-honesty/foundation.md#all-host-default) when selecting registrations, traversal gates, and test hosts.
-- During spec discussions, inherit binding shared trivia, configuration, and safety rules by reference. Ask only about unresolved behavior, kind-specific applicability differences, or proposed exceptions; settled shared rules need no fresh confirmation.
 - Before implementing behavior for an unspecified syntax kind or an unspecified interaction (including between specified kinds), check existing contracts. If an observable decision remains unresolved, present the smallest concrete example and obtain agreement before implementing it.
 - Tests and architectural workarounds are not sources of new requirements. Resolve missing behavior with the user rather than choosing output to accommodate the current implementation.
 - When an existing test asserts unspecified behavior, preserve it as skipped. State the unresolved decision in the skip reason and require reviewing its expectations and removing the skip once behavior is agreed and implemented. Do not skip regressions in already-agreed behavior merely to make checks pass.
 - A parent's rules may be unspecified or unimplemented. Keep that missing work with its owner: descendants continue within their own scope rather than simulating or compensating for missing ancestor or sibling formatting.
+
+## Pattern-first spec discussions
+
+- During formatting-spec discussions and grilling, start with the [pattern map](formatter-patterns.md) before asking syntax-specific questions. Use visual similarity to find candidates, then compare structural roles, triggers, accepted layouts, indentation, joining, width order, and ownership against their binding contracts.
+- Present a compact pattern mapping with source-contract references, representative complete Before/After examples, and kind-specific differences. Treat direct applications of agreed patterns as pre-agreed defaults: state the mapping and proceed without reconfirming each inherited rule.
+- Ask about new patterns, ambiguous mappings, conflicting requirements, or proposed exceptions. Group related differences into one pattern-level decision. Existing explicit decisions and ownership/observation limits remain binding; visual similarity alone does not authorize changing them.
+- Inherit shared trivia, configuration, and safety rules by reference. Record reusable behavior in one authoritative contract, with syntax contracts specifying applicability, mapped roles, and exceptions; implementation still requires those contracts to state the agreed behavior.
 
 ## Structure
 
@@ -18,7 +24,7 @@ Use the [specs](../specs/structural-honesty/index.md) to determine behavior and 
 - Compose the rewriter from these operations. It owns traversal, context, result application, indentation-cache updates, and change tracking; extensions own detailed syntax transformations.
 - Syntax is a tree. A kind-specific formatter's default scope is the supplied node's own tokens/trivia and, at most, the direct children exposed by its syntax properties, including list entries. Place child boundaries as specified; leave child interiors to their own formatters. Shared traversal reaches supported descendants through unformatted nodes without granting a kind-specific formatter deeper access.
 - Treat access outside that scope as a design smell, including ancestor/sibling observation, inspection through a direct child into deeper structure, and previews of another owner's formatting. Before introducing an exception, present a compelling reason and concrete example, obtain explicit user approval, and record its exact scope in the owning contract. Convenience, current tests, and incomplete formatter coverage are insufficient reasons.
-- Apply only the contextual cooperation explicitly defined by the owning contracts: [methods](../specs/structural-honesty/syntax/method-declaration.md) and [constructors](../specs/structural-honesty/syntax/constructor-declaration.md) settle required child placement, joining, and normalization before the next width decision. An approved exception does not authorize similar exceptions elsewhere.
+- Apply only the contextual cooperation explicitly defined by the owning contracts: [methods](../specs/structural-honesty/syntax/method-declaration.md), [constructors](../specs/structural-honesty/syntax/constructor-declaration.md), and [classes](../specs/structural-honesty/syntax/class-declaration.md) settle required child placement, joining, and normalization before the next width decision. An approved exception does not authorize similar exceptions elsewhere.
 
 ## Ownership and results
 

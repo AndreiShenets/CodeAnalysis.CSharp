@@ -23,20 +23,20 @@ Use [layout block, multiline block, block entry, continuation line, closing deli
 
 The indentation baseline is the **expected structural indentation level of `(`**, established by parent formatting before list normalization. Use the resolved parent level and the continuation offset required by the opener's placement. Do not measure authored leading whitespace or the horizontal column occupied by `(`. Render the baseline and list-relative offsets using the configured indentation rules.
 
-An attached opener shares its preceding component's indentation baseline. In a method header, this is the identifier token or its type-parameter list; in a constructor header, it is the constructor name. An explicit-interface method uses the identifier's resolved level under [the following-token contract](explicit-interface-specifier.md#host-owned-following-token), not the qualifying name's start level. Use the preceding component's start level, not the line of a closing token inside its delegated interior. A detached opener retained in either header uses the header-continuation level, one level below the declaration baseline. Successive header breaks do not add further levels.
+An attached opener shares its preceding component's indentation baseline. In a method or class header, this is the identifier token or its type-parameter list; in a constructor header, it is the constructor name. An explicit-interface method uses the identifier's resolved level under [the following-token contract](explicit-interface-specifier.md#host-owned-following-token), not the qualifying name's start level. Use the preceding component's start level, not the line of a closing token inside its delegated interior. A detached opener retained in these headers uses the header-continuation level, one level below the declaration baseline. Successive header breaks do not add further levels.
 
-Opener joining belongs to the [method](method-declaration.md#header) or [constructor](constructor-declaration.md#joining-before-classification), under the shared joining/processing rules. The list does not introduce joining in other hosts.
+Opener joining belongs to the [method](method-declaration.md#header), [constructor](constructor-declaration.md#joining-before-classification), or [class](class-declaration.md#header-boundaries-and-joining), under the shared joining/processing rules. The list does not introduce joining in other hosts.
 
 Parent-owned indentation corrections belong to the parent formatter. The list applies only its relative offsets: parameters use the opener's resolved level plus one, and `)` uses the opener's resolved level. Independent list analysis must resolve the same expected structural context as parent-requested formatting.
 
 ## Accepted Layouts And Triggers
 
-A nonempty list expands when:
+A nonempty list requires chopping when:
 
 - The applicable maximum line length is exceeded.
 - Its opening and closing parentheses are on different physical lines.
 
-Physical line breaks inside parameters, comments, or literals count toward the second condition. The presence of a comment alone introduces no additional expansion trigger. Parameter count and multiline content elsewhere in the parent are not independent list-expansion triggers.
+Physical line breaks inside parameters, comments, or literals count toward the second condition. The presence of a comment alone introduces no additional chopping trigger. Parameter count and multiline content elsewhere in the parent are not independent chopping triggers.
 
 Short single-line nonempty lists remain single-line. A short authored multiline nonempty list retains its multiline shape and takes the canonical layout. Incorrect owned indentation, structural gaps, and line endings are corrected without inventing an additional expansion condition. Inline spacing alone never triggers a list-owned diagnostic.
 
@@ -93,9 +93,9 @@ Comments are not independent expansion triggers. Their physical line breaks and 
 
 A parent can request parameter-list reformatting when its width processing reaches the list. Parent-requested and independently initiated formatting use the same internal normalization contract; the parent does not supply an alternative parameter layout.
 
-Recalculate the list baseline after parent-owned joining or movement. The [method](method-declaration.md#triggers-and-right-to-left-width-processing) and [constructor](constructor-declaration.md#triggers-and-right-to-left-width-processing) contracts specify when to request chopping. Opener placement in every host remains parent-owned.
+Recalculate the list baseline after parent-owned joining or movement. The [method](method-declaration.md#triggers-and-right-to-left-width-processing), [constructor](constructor-declaration.md#triggers-and-right-to-left-width-processing), and [class](class-declaration.md#processing-and-right-to-left-width) contracts specify when to request chopping. Opener placement in every host remains parent-owned.
 
-When [attribute exterior placement or interior normalization](attribute-list.md#parent-cooperation-and-width-processing) makes a parameter multiline, apply this list's existing multiline expansion and reconcile entry baselines before width-only attribute-interior expansion. The list owns the parameter start, including its first `[`, but neither inter-attribute boundaries nor the final-list / following-parameter-code boundary. Attribute-host and attribute-list operations retain those boundaries; never shift parameter descendants as a unit.
+When [attribute exterior placement or interior normalization](attribute-list.md#parent-cooperation-and-width-processing) makes a parameter multiline, chop this list and reconcile entry baselines before width-only attribute-interior expansion. The list owns the parameter start, including its first `[`, but neither inter-attribute boundaries nor the final-list / following-parameter-code boundary. Attribute-host and attribute-list operations retain those boundaries; never shift parameter descendants as a unit.
 
 Recheck affected lines after each permitted transformation. Preserve unavoidable overlength when a parameter interior or other unbreakable content still exceeds the limit. An already-normalized list must not produce another ineffective change or diagnostic.
 
@@ -116,7 +116,7 @@ Apply the [global test contract](../test-contract.md). All conditional categorie
 
 - Every owned boundary: authored breaks, zero/one/multiple blank lines, and whitespace-only lines corrected without joining code. Cover inline spacing only incidentally as required by the [shared boundary contract](../test-contract.md#boundary-coverage); indentation and whitespace affecting width still require coverage.
 - The same internal rules across all hosts, including independently formatted lists under parents whose own layout is unsupported.
-- Opening parenthesis attached to preceding code, on a continuation containing other header tokens, and first on its own line; parameter and closing-parenthesis indentation follows its resolved structural level. Cover parent indentation correction and required joining before list normalization, protected detachment in method and constructor headers, unchanged detachment in other hosts, and the same relative levels rendered with configured spaces or tabs.
+- Opening parenthesis attached to preceding code, on a continuation containing other header tokens, and first on its own line; parameter and closing-parenthesis indentation follows its resolved structural level. Cover parent indentation correction and required joining before list normalization, protected detachment in method, constructor, and class headers, unchanged detachment in other hosts, and the same relative levels rendered with configured spaces or tabs.
 - Zero, one, and multiple parameters; short single-line and authored multiline lists; partial chopping normalized to one parameter per line; no count-only expansion.
 - Empty-list single-line spacing and authored multiline forms preserved; structural gaps removed without joining parentheses; comment-containing and directive-containing parameterless lists preserved appropriately.
 - No inter-parameter grouping blank lines; structural gaps around comments removed, with standalone comments shifted by the shared indentation rule.

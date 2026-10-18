@@ -41,7 +41,7 @@ Preserve whether the terminal dot shares a line with the name or starts on a lat
 
 At the name / terminal-dot boundary, correct owned indentation, structural gaps, configured EOLs, and comment placement. Remove blank and whitespace-only lines, including permitted gaps around comments and directives, while retaining separation between previously separated code parts. A separated dot starts at B + 1.
 
-Neither width nor multiline name content introduces a terminal-dot break. A multiline name does not require expanding any other boundary. Preserve name interiors exactly during specifier-owned operations, including irregular indentation and internal gaps in otherwise compiling syntax; never shift them as a unit.
+Neither width nor multiline name content introduces a terminal-dot break. A multiline name does not itself require separating the following host token from the dot. Preserve name interiors exactly during specifier-owned operations, including irregular indentation and internal gaps in otherwise compiling syntax; never shift them as a unit. Parent shape reconciliation follows the owning host contract.
 
 ## Host-Owned Following Token
 
@@ -55,7 +55,7 @@ This is a scoped host-owned operation, including in a host whose other layout is
 
 Apply shared [comment ownership](../attachment-and-delimiters.md#comment-ownership), [standalone comment indentation](../foundation.md#standalone-comment-indentation), [directive preservation](../foundation.md#comments-and-directives), and [configuration](../foundation.md#configuration) at each owned boundary. Standalone comments guarding the terminal dot precede it on their own line at B + 1. Comments attached to a separately placed following host token use that same level. Same-line trailing comments retain their ownership and exact interiors.
 
-Shared comment-placement corrections may introduce a break before the terminal dot or following host token. Both use B + 1 through their respective owners; these corrections do not expand other boundaries.
+Shared comment-placement corrections may introduce a break before the terminal dot or following host token. Both use B + 1 through their respective owners. These operations change only those boundaries; further parent-owned placement follows the host contract.
 
 No specifier-specific configuration or width-reduction step exists. Relevant line length alone produces no specifier-owned diagnostic; preserve unavoidable overlength without an ineffective fix. Full-line width and shared configuration still apply to host operations under their owning contracts.
 
