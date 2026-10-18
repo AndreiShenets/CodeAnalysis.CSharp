@@ -20,6 +20,16 @@ A top-level statement is wrapped in a direct `GlobalStatement` entry. Place that
 
 Shared rules: [foundation](../foundation.md), [attachment and comments](../attachment-and-delimiters.md), and [test contract](../test-contract.md). Use the [glossary](../../../../GLOSSARY.md).
 
+## Pattern Mapping
+
+Apply these existing patterns only to the mapped roles; the root-specific rules below define their parameters and exceptions.
+
+| Existing pattern / source contract | Compilation-unit mapping and differences |
+| --- | --- |
+| Direct-entry layout in [blocks](block.md#accepted-layouts-triggers-and-canonical-shape) and [class bodies](class-declaration.md#type-body-and-members) | Map statement/member starts to direct extern, using, and member starts. Reuse own-line placement and delegated interiors; use root level 0 instead of body level +1. [Entry placement](#entry-placement-and-baselines) retains the attribute/first-member exception. Brace placement, closing-boundary cleanup, and empty/comment-only-body expansion do not transfer to this unbraced root; [file-edge and grouping rules](#blank-lines-comments-and-file-edges) preserve all root blank-line counts. |
+| [Attribute exterior sequences](attribute-list.md#host-owned-exterior-placement) | Reuse the existing compilation-unit sequence contract with H = 0, including accepted compact layouts. The root places only the first list relative to preceding imports; sequence triggers and interior width steps remain with their contracted owners. |
+| [Normalize, reconcile, then reduce width](../foundation.md#rewrite-order) | Apply required root placement before child width decisions, reconciling actual child changes and baselines. [Processing and stopping](#triggers-processing-and-stopping) introduce no additional root joins or width fallbacks. |
+
 ## Entry Placement And Baselines
 
 All compilation-unit entry starts have structural indentation level **0**. Establish this baseline from the root, not authored whitespace or a preceding child's ending line.
