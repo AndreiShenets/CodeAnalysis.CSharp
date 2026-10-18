@@ -92,7 +92,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_multiline_implemented_interface_header_preserves_base_list_layout() =>
+    public Task Fix_multiline_implemented_interface_header_composes_base_entry_and_constraint_starts() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -103,7 +103,7 @@ public class Tests
                 """,
                 """
                 struct S<T> :
-                  I<T>
+                    I<T>
                     where T : class { }
                 interface I<T> { }
                 """
