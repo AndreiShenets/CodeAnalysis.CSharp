@@ -7,24 +7,23 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.RecordD
 public class TraversalTests
 {
     [Test]
-    public Task Fix_unconstrained_positional_list_reconciles_actual_descendant_expansion() =>
+    public Task Fix_unconstrained_positional_list_reconciles_attribute_exterior_without_nameof_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓record C([A(nameof(System.String))] int Value);↑
+                ↓record C([A(nameof(System.String))] int Value);
 
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(string value) { }
-                }
+                }↑
                 """,
                 """
                 record C(
-                    [A(nameof(
-                        System.String
-                    ))] int Value
+                    [A(nameof(System.String))]
+                    int Value
                 );
 
                 class AAttribute : System.Attribute
@@ -35,13 +34,13 @@ public class TraversalTests
             );
 
     [Test]
-    public Task Fix_unconstrained_type_parameter_list_reconciles_actual_descendant_expansion() =>
+    public Task Fix_unconstrained_type_parameter_list_reconciles_attribute_exterior_without_nameof_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                ↓record C<[A(nameof(System.String))] T>;↑
+                ↓record C<[A(nameof(System.String))] T>;
 
                 class AAttribute : System.Attribute
                 {
@@ -49,13 +48,12 @@ public class TraversalTests
                         string value
                     )
                     { }
-                }
+                }↑
                 """,
                 """
                 record C<
-                    [A(nameof(
-                        System.String
-                    ))] T
+                    [A(nameof(System.String))]
+                    T
                 >;
 
                 class AAttribute : System.Attribute
@@ -69,7 +67,7 @@ public class TraversalTests
             );
 
     [Test]
-    public Task Fix_unconstrained_record_absorbs_supported_members_and_nested_declarations() =>
+    public Task Fix_supported_members_and_nested_declarations_remain_reachable_under_unconstrained_record() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -126,18 +124,21 @@ public class TraversalTests
             .VerifyAsync(
                 """
                 ↓record C<[A(nameof(
-                System.String))] T> where T : class;↑
+                System.String))] T> where T : class;
 
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(string value) { }
-                }
+                }↑
                 """,
                 """
                 record C<
-                    [A(nameof(
-                        System.String
-                    ))] T
+                    [
+                        A(nameof(
+                            System.String
+                        ))
+                    ]
+                    T
                 >
                     where T : class;
 

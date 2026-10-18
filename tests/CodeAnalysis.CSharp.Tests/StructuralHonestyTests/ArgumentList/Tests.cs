@@ -331,11 +331,11 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class B
+                ↓class B
                 {
                     protected B(ref int first, in int second, out int third) => third = 0;
                 }
-                ↓class C : B
+                class C : B
                 {
                     C(ref int value) : base(
                 first: ref   value, second: in value, third: out int ignored) { }
@@ -392,11 +392,11 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class B
+                ↓class B
                 {
                     protected B(int first, int second) { }
                 }
-                ↓class C() : B(
+                class C() : B(
                 1, 2)
                 {
                     object field = new BProxy(
@@ -405,8 +405,8 @@ public class Tests
                         F(
                     1, 2);
                     static object F(int first, int second) => null;
-                }↑
-                class BProxy(int first, int second) { }
+                }
+                class BProxy(int first, int second) { }↑
                 """,
                 """
                 class B

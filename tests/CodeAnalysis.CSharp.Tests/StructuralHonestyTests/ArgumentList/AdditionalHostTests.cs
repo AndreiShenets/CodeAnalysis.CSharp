@@ -69,8 +69,8 @@ public class AdditionalHostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class B(int first, int second) { }
-                ↓class C(int value) : B(
+                ↓class B(int first, int second) { }
+                class C(int value) : B(
                 value
                 , value) /* exterior */ { }↑
                 """,
@@ -90,8 +90,8 @@ public class AdditionalHostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class B(int value) { }
-                ↓class C(int value) :
+                ↓class B(int value) { }
+                class C(int value) :
                     B(
                 value) { }↑
                 """,
@@ -357,13 +357,15 @@ public class AdditionalHostTests
                 class C { }↑
                 """,
                 """
-                [System.Obsolete(
+                [
+                    System.Obsolete(
 
                     nameof(
-                        C
-                    )
+                            C
+                        )
 
-                  )]
+                  )
+                ]
                 class C { }
                 """
             );
@@ -496,8 +498,8 @@ public class AdditionalHostTests
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """
-                class B(int value) { }
-                ↓class C() : B(1) { }↑ // This exterior comment remains longer than the configured maximum line length.
+                ↓class B(int value) { }
+                class C() : B(1) { } // This exterior comment remains longer than the configured maximum line length.↑
                 """,
                 """
                 class B(int value) { }
@@ -513,8 +515,8 @@ public class AdditionalHostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class B(int value) { }
-                ↓class C(int value) : B
+                ↓class B(int value) { }
+                class C(int value) : B
                     (
                 value) { }↑
                 """,

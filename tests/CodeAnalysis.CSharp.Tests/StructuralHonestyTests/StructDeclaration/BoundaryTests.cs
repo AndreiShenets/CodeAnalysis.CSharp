@@ -23,19 +23,21 @@ public class BoundaryTests
 
                 where U : class
 
-                  { }↑
+                  { }
 
 
-                struct Following { }
+                struct Following { }↑
                 """,
                 """
                 /// <summary>
                 ///   Exact documentation.
                 /// </summary>
-                [System.Obsolete(/* attribute
-                  unchanged */ "legacy")]
+                [
+                    System.Obsolete(/* attribute
+                  unchanged */ "legacy")
+                ]
 
-                  public partial struct S<T, U>
+                public partial struct S<T, U>
                     where T : class
                     where U : class
 

@@ -50,13 +50,13 @@ public partial class StructuralHonestyTests1
             .AsConsoleApplication()
             .VerifyAsync(
                 """
-                var value ↓= GetValue(
+                ↓var value = GetValue(
                     1,
-                    2)↑;
+                    2);
 
                 return;
 
-                static string GetValue(int a, int b) => $"{a}:{b}";
+                static string GetValue(int a, int b) => $"{a}:{b}";↑
                 """,
                 """
                 var value =

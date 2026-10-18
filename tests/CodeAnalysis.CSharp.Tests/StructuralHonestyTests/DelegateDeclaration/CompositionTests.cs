@@ -38,7 +38,7 @@ public class CompositionTests
             .VerifyAsync(
                 """
                 ↓delegate void D<T>()
-                where T : class;↑ delegate void E();
+                where T : class; delegate void E();↑
                 """,
                 """
                 delegate void D<T>()
@@ -55,7 +55,7 @@ public class CompositionTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓delegate void D(int value);↑ delegate void E();
+                ↓delegate void D(int value); delegate void E();↑
                 """,
                 """
                 delegate void D(
@@ -89,15 +89,15 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                namespace N
+                ↓namespace N
                 {
-                    ↓class C
+                    class C
                     {
                         public delegate void
                   D<T, U>() where T : class,
                 new() where U : class;
-                    }↑
-                }
+                    }
+                }↑
                 """,
                 """
                 namespace N
@@ -206,30 +206,40 @@ public class CompositionTests
             );
 
     [Test]
-    public Task No_diagnostic_for_multiline_attribute_outside_header() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            [System.Obsolete(
-                "message")]
-            delegate void D<T>() where T : class;
-            """
-        );
+    public Task Fix_multiline_attribute_preserves_inline_delegate_header() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓[System.Obsolete(
+                    "message")]
+                delegate void D<T>() where T : class;↑
+                """,
+                """
+                [
+                    System.Obsolete(
+                    "message")
+                ]
+                delegate void D<T>() where T : class;
+                """
+            );
 
     [Test]
-    public Task Fix_section_preserves_inline_attribute_and_documentation() =>
+    public Task Fix_section_separates_attribute_and_preserves_documentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
                 /// <summary>Delegate documentation.</summary>
                 ↓[System.Obsolete] delegate void D<T>()
-                where T : class;↑
+                where T : class;
 
-                delegate void Next();
+                delegate void Next();↑
                 """,
                 """
                 /// <summary>Delegate documentation.</summary>
-                [System.Obsolete] delegate void D<T>()
+                [System.Obsolete]
+                delegate void D<T>()
                     where T : class;
 
                 delegate void Next();
@@ -280,22 +290,28 @@ public class CompositionTests
                 """
                 ↓delegate void D<[A(nameof(
                 System.String))] T>([A(nameof(
-                System.String))] string value);↑
+                System.String))] string value);
 
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(string value) { }
-                }
+                }↑
                 """,
                 """
                 delegate void D<
-                    [A(nameof(
-                        System.String
-                    ))] T
+                    [
+                        A(nameof(
+                            System.String
+                        ))
+                    ]
+                    T
                 >(
-                    [A(nameof(
-                        System.String
-                    ))] string value
+                    [
+                        A(nameof(
+                            System.String
+                        ))
+                    ]
+                    string value
                 );
 
                 class AAttribute : System.Attribute

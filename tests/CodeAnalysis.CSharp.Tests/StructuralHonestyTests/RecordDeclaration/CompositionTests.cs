@@ -13,9 +13,9 @@ public class CompositionTests
             .WithMaxLineLength(48)
             .VerifyAsync(
                 """
-                record B(int X, int Y);
+                ↓record B(int X, int Y);
 
-                ↓record R<T>(int X, int Y) : B(X,
+                record R<T>(int X, int Y) : B(X,
                 Y) where T : class;↑
                 """,
                 """
@@ -150,9 +150,9 @@ public class CompositionTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                record B(int Value);
+                ↓record B(int Value);
 
-                ↓record C<T>(int Value)
+                record C<T>(int Value)
                       : B(  Value  ) where T : class
 
                   { }

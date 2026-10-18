@@ -28,7 +28,7 @@ internal static class ConstructorDeclarationSyntaxExtensions
         /// <example><code>C() : base() { } // initializer; C() { } // parameter list.</code></example>
         internal SyntaxNode GetLastHeaderSyntaxNode() => (SyntaxNode?)node.Initializer ?? node.ParameterList;
 
-        /// <summary>Separates a multiline declaration from its final attribute list without shifting descendants.</summary>
+        /// <summary>Applies exterior attribute placement and the declaration-multiline trigger without shifting descendants.</summary>
         /// <example>At level 1, the header receives four spaces:
         /// <code>
         /// // Before:
@@ -45,15 +45,12 @@ internal static class ConstructorDeclarationSyntaxExtensions
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
-            node.AttributeLists.Count == 0 || !node.HasMultilineHeaderOrBody(cancellationToken)
-                ? (node, false)
-                : node.ReformatBoundaries(
-                    [node.AttributeLists[node.AttributeLists.Count - 1], node.GetFirstHeaderToken()],
-                    BoundaryLayout.Structural(indentCount, true),
-                    options,
-                    newLine,
-                    cancellationToken
-                );
+            node.ReformatAttributeSequence(
+                options,
+                indentCount,
+                newLine,
+                cancellationToken
+            );
 
         /// <summary>Normalizes modifier/name/opener boundaries without changing child interiors or joining code.</summary>
         /// <example>At declaration level 1 with four spaces:

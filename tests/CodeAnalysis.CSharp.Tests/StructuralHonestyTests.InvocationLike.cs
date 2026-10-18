@@ -52,11 +52,11 @@ public partial class StructuralHonestyTests1
             .AsConsoleApplication()
             .VerifyAsync(
                 """
-                return ↓GetValue(
+                ↓return GetValue(
                     1,
-                    2)↑;
+                    2);
 
-                static int GetValue(int a, int b) => $"{a}:{b}".Length;
+                static int GetValue(int a, int b) => $"{a}:{b}".Length;↑
                 """,
                 """
                 return GetValue(
@@ -135,9 +135,9 @@ public partial class StructuralHonestyTests1
     public Task Reports_diagnostic_and_fixes_multiline_await_invocation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            using System.Threading.Tasks;
+            ↓using System.Threading.Tasks;
 
-            ↓class C
+            class C
             {
                 public async Task<string> GetAsync()
                 {

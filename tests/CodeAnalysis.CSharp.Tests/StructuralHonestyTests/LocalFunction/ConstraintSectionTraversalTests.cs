@@ -19,12 +19,12 @@ public class ConstraintSectionTraversalTests
                         void Local<T>([A(nameof(
                 System.String))] int value) where T : class { }
                     }
-                }↑
+                }
 
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(string value) { }
-                }
+                }↑
                 """,
                 """
                 class C
@@ -32,9 +32,12 @@ public class ConstraintSectionTraversalTests
                     void M()
                     {
                         void Local<T>(
-                            [A(nameof(
-                                System.String
-                            ))] int value
+                            [
+                                A(nameof(
+                                    System.String
+                                ))
+                            ]
+                            int value
                         )
                             where T : class { }
                     }
@@ -159,12 +162,12 @@ public class ConstraintSectionTraversalTests
                         void Local<[A(nameof(
                 System.String))] T>() where T : class { }
                     }
-                }↑
+                }
 
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(string value) { }
-                }
+                }↑
                 """,
                 """
                 class C
@@ -172,9 +175,12 @@ public class ConstraintSectionTraversalTests
                     void M()
                     {
                         void Local<
-                            [A(nameof(
-                                System.String
-                            ))] T
+                            [
+                                A(nameof(
+                                    System.String
+                                ))
+                            ]
+                            T
                         >()
                             where T : class { }
                     }

@@ -236,9 +236,9 @@ public class BoundaryMatrixTests
 
                 where U : class
 
-                  ;↑
+                  ;
 
-                ↓record class S<T, U>
+                record class S<T, U>
 
                   	
 

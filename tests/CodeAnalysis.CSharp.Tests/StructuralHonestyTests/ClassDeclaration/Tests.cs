@@ -33,14 +33,23 @@ public class Tests
         );
 
     [Test]
-    public Task No_diagnostic_for_attribute_break_outside_header() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            [System.Obsolete(
-            "unchanged")]
-            class C<T> where T : class { }
-            """
-        );
+    public Task Fix_multiline_attribute_preserves_inline_class_header() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓[System.Obsolete(
+                "unchanged")]
+                class C<T> where T : class { }↑
+                """,
+                """
+                [
+                    System.Obsolete(
+                "unchanged")
+                ]
+                class C<T> where T : class { }
+                """
+            );
 
     [Test]
     public Task Diagnostic_for_parent_only_single_clause_violation() =>
@@ -110,21 +119,20 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_actual_parameter_descendant_expansion_reconciles_list_and_section() =>
+    public Task Fix_parameter_attribute_exterior_reconciles_list_and_section_without_nameof_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """
-                class A : System.Attribute { public A(string value) { } }
-                ↓class C<T>([A(nameof(System.String.Empty))] int value) where T : class { }↑
+                ↓class A : System.Attribute { public A(string value) { } }
+                class C<T>([A(nameof(System.String.Empty))] int value) where T : class { }↑
                 """,
                 """
                 class A : System.Attribute { public A(string value) { } }
                 class C<T>(
-                    [A(nameof(
-                        System.String.Empty
-                    ))] int value
+                    [A(nameof(System.String.Empty))]
+                    int value
                 )
                     where T : class { }
                 """

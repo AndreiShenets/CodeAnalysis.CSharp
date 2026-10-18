@@ -194,8 +194,8 @@ public class Tests
                 S() { }
                     static
                 S() { }
-                }↑
-                ↓interface I
+                }
+                interface I
                 {
                     static
                 I() { }
@@ -232,13 +232,13 @@ public class Tests
                 R(R other) { Value = other.Value; }
                     public
                 R() : this(0) { }
-                }↑
-                ↓class C(int value)
+                }
+                class C(int value)
                 {
                     public
                 C() : this(0) { }
-                }↑
-                ↓record struct S(int Value)
+                }
+                record struct S(int Value)
                 {
                     public
                 S() : this(0) { }

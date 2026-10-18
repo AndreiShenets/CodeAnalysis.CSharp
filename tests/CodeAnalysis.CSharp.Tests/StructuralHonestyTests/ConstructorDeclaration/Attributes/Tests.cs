@@ -7,17 +7,30 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Constru
 public class Tests
 {
     [Test]
-    public Task No_diagnostic_for_single_line_attributes_and_multiline_attribute_interiors() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                [System.Obsolete] public C() { }
-                [System.Obsolete(/* attribute
-             keep interior */ "old")] C(int value) { }
-            }
-            """
-        );
+    public Task Fix_multiline_attribute_preserves_single_line_constructor_bodies() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    [System.Obsolete] public C() { }
+                    [System.Obsolete(/* attribute
+                 keep interior */ "old")] C(int value) { }
+                }↑
+                """,
+                """
+                class C
+                {
+                    [System.Obsolete] public C() { }
+                    [
+                        System.Obsolete(/* attribute
+                 keep interior */ "old")
+                    ]
+                    C(int value) { }
+                }
+                """
+            );
 
     [Test]
     public Task No_diagnostic_when_only_documentation_or_terminator_trivia_is_multiline() =>
@@ -58,8 +71,10 @@ public class Tests
                 class C
                 {
                     /// <summary>Exterior documentation.</summary>
-                    [System.Obsolete(/* exact
-                 interior */ "old")]
+                    [
+                        System.Obsolete(/* exact
+                 interior */ "old")
+                    ]
 
                     [System.CLSCompliant(false)]
                     public
@@ -112,10 +127,7 @@ public class Tests
                 class C
                 {
                     [System.Obsolete]
-                    public extern C(
-                        int first,
-                        int second
-                    );
+                    public extern C(int first, int second);
                 }
                 """
             );
@@ -184,11 +196,11 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                class B
+                ↓class B
                 {
                     protected B(System.Action action) { }
                 }
-                ↓class C : B
+                class C : B
                 {
                     [System.Obsolete] C() : base(() => { return; }) { }
                 }↑

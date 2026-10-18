@@ -15,6 +15,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private readonly FormattingOptions _formattingOptions;
     private readonly CancellationToken _cancellationToken;
     private readonly StructuralHonestyIndentationWalker _indentationWalker;
+    private bool _deferAttributeWidth;
 
     internal bool DoAnalysisOnly { get; set; }
     internal bool ChangesApplied { get; set; }
@@ -49,8 +50,284 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return base.Visit(node);
     }
 
+    /// <summary>
+    /// Runs ordinary host processing after the caller's initial attribute placement, then schedules
+    /// right-to-left attribute-interior width processing against actual host edits.
+    /// List-entry width waits until the containing list has reconciled required entry placement.
+    /// The final ordinary-host callback reconciles resulting placement without reentering this orchestration.
+    /// </summary>
+    /// <example>With max_line_length = 50 and default indentation:
+    /// <code>
+    /// // Before:
+    ///     [System.Obsolete] public void ExecuteWithDetailedName() { }
+    /// // After:
+    ///     [System.Obsolete]
+    ///     public void ExecuteWithDetailedName() { }
+    /// </code>
+    /// The sufficient exterior split leaves the compact body and attribute interior intact.</example>
+    private SyntaxNode? VisitAttributeHost<TNode>(TNode node, Func<TNode, SyntaxNode?> visitHost) where TNode : SyntaxNode
+    {
+        if (node.GetAttributeLists().Count == 0)
+        {
+            return visitHost(node);
+        }
+
+        TNode visited = (TNode)visitHost(node)!;
+        _indentationWalker.UpdateKey(node, visited);
+        TNode result = ReformatAttributeHost(visited);
+
+        if (!_deferAttributeWidth)
+        {
+            // Each child visitor owns its width decision in the latest host snapshot.
+            for (int index = result.GetAttributeLists().Count - 1; index >= 0; index--)
+            {
+                AttributeListSyntax list = result.GetAttributeLists()[index];
+                AttributeListSyntax formatted = (AttributeListSyntax)VisitAttributeList(list)!;
+                if (!ReferenceEquals(list, formatted))
+                {
+                    result = ApplyResult(result, (result.ReplaceNode(list, formatted), true));
+                    result = ReformatAttributeHost(result);
+                }
+            }
+        }
+
+        return ReferenceEquals(result, visited) ? visited : visitHost(result);
+    }
+
+    public override SyntaxNode? VisitCompilationUnit(CompilationUnitSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+
+    public override SyntaxNode? VisitEnumDeclaration(EnumDeclarationSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+
+    public override SyntaxNode? VisitEnumMemberDeclaration(EnumMemberDeclarationSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+
+    public override SyntaxNode? VisitAccessorDeclaration(AccessorDeclarationSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+
+    public override SyntaxNode? VisitPropertyDeclaration(PropertyDeclarationSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+
+    public override SyntaxNode? VisitEventDeclaration(EventDeclarationSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+
+    public override SyntaxNode? VisitFieldDeclaration(FieldDeclarationSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+
+    public override SyntaxNode? VisitEventFieldDeclaration(EventFieldDeclarationSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+
+    public override SyntaxNode? VisitDestructorDeclaration(DestructorDeclarationSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+
+    public override SyntaxNode? VisitOperatorDeclaration(OperatorDeclarationSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+
+    public override SyntaxNode? VisitConversionOperatorDeclaration(ConversionOperatorDeclarationSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+
+    public override SyntaxNode? VisitParameter(ParameterSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+
+    public override SyntaxNode? VisitTypeParameter(TypeParameterSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+
+    public override SyntaxNode? VisitParenthesizedLambdaExpression(ParenthesizedLambdaExpressionSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+
+    /// <summary>
+    /// Normalizes only direct attribute lists while other children retain ordinary visitors.
+    /// Keeps the attached host when no child changes, preserving full-line context for later width decisions.
+    /// </summary>
+    /// <example>At declaration level 1 after exterior placement, with default options:
+    /// <code>
+    /// // Before:
+    ///     [System.Obsolete
+    ///     ]
+    ///     int field;
+    /// // After:
+    ///     [
+    ///         System.Obsolete
+    ///     ]
+    ///     int field;
+    /// </code>
+    /// Only the direct list's interior changes; exterior placement remains host-owned.</example>
+    private TNode VisitAttributeHostChildren<TNode>(TNode node) where TNode : SyntaxNode
+    {
+        bool changed = false;
+        TNode visited =
+            node.ReplaceNodes(
+                node.ChildNodes(),
+                (child, _) =>
+                {
+                    SyntaxNode result = child is AttributeListSyntax ? VisitDeclarationChild(child) : Visit(child)!;
+                    changed |= !ReferenceEquals(child, result);
+                    return result;
+                }
+            );
+
+        // ReplaceNodes can detach even unchanged syntax; retain the original context on a no-op.
+        if (!changed)
+        {
+            return node;
+        }
+
+        _indentationWalker.UpdateKey(node, visited);
+        return visited;
+    }
+
+    /// <summary>
+    /// Places host-owned attribute boundaries before other host width steps, then normalizes direct list interiors.
+    /// Required list changes are actual edits; following host code and sibling lists use the resulting host baseline.
+    /// </summary>
+    /// <example>At declaration level 1:
+    /// <code>
+    /// // Before:
+    ///     [System.Obsolete
+    ///     ] void M() { }
+    /// // After:
+    ///     [
+    ///         System.Obsolete
+    ///     ]
+    ///     void M() { }
+    /// </code></example>
+    private TNode ReformatAttributeHost<TNode>(TNode node) where TNode : SyntaxNode
+    {
+        if (node.GetAttributeLists().Count == 0)
+        {
+            return node;
+        }
+
+        node =
+            ApplyResult(
+                node,
+                node.ReformatAttributeSequence(
+                    _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
+
+        node = NormalizeAttributeHost(node);
+
+        return ApplyResult(
+            node,
+            node.ReformatAttributeSequence(
+                _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
+    }
+
+    /// <summary>
+    /// Settles required exterior and list-owned boundaries before the host's scheduled width operations.
+    /// Reconciles physical breaks introduced by normalization without deciding any width expansion.
+    /// </summary>
+    /// <example>At level 1, <c>[A] void M() { }</c> remains inline regardless of width;
+    /// an authored break between [A] and [B] places both [B] and the following header on separate lines.</example>
+    private TNode NormalizeAttributeHost<TNode>(TNode node) where TNode : SyntaxNode
+    {
+        if (node.GetAttributeLists().Count == 0)
+        {
+            return node;
+        }
+
+        node =
+            ApplyResult(
+                node,
+                node.NormalizeAttributeSequence(
+                    _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
+
+        for (int index = 0; index < node.GetAttributeLists().Count; index++)
+        {
+            AttributeListSyntax list = node.GetAttributeLists()[index];
+            (AttributeListSyntax normalized, bool changed) =
+                list.Reformat(
+                    _formattingOptions, _indentationWalker.GetIndentCount(list), false, _newLine, _cancellationToken);
+
+            node = ApplyResult(node, (node.ReplaceNode(list, normalized), changed));
+        }
+
+        return ApplyResult(
+            node,
+            node.NormalizeAttributeSequence(
+                _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
+    }
+
+    /// <summary>
+    /// Owns internal attribute-list width expansion at the host's scheduled step, after required normalization
+    /// and earlier host width reductions. Measures the current host context; attribute arguments stay opaque.
+    /// </summary>
+    /// <example>At baseline 1 with default options and host placement already established:
+    /// <code>
+    /// // Before:
+    ///     [System.Obsolete,
+    /// System.CLSCompliant(false)]
+    ///     void M() { }
+    /// // After:
+    ///     [
+    ///         System.Obsolete,
+    ///         System.CLSCompliant(false)
+    ///     ]
+    ///     void M() { }
+    /// </code>
+    /// Supported descendants are visited separately; attribute-argument interiors have no list formatter.</example>
+    /// <example>At baseline 0 and max_line_length = 32, after exterior placement:
+    /// <code>
+    /// // Before:
+    /// [System.Obsolete, System.Serializable]
+    /// struct S { }
+    /// // After:
+    /// [
+    ///     System.Obsolete,
+    ///     System.Serializable
+    /// ]
+    /// struct S { }
+    /// </code></example>
+    public override SyntaxNode? VisitAttributeList(AttributeListSyntax node)
+    {
+        AttributeListSyntax normalized = (AttributeListSyntax)VisitDeclarationChild(node);
+        if (normalized.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
+                normalized.CloseBracketToken.Span, normalized.SyntaxTree, _cancellationToken)
+            && (node.Parent ?? node).IsAttributeLineLengthExceeded(node, _formattingOptions, _cancellationToken))
+        {
+            normalized =
+                ApplyResult(
+                    normalized,
+                    normalized.Reformat(
+                        _formattingOptions, _indentationWalker.GetIndentCount(normalized), true, _newLine, _cancellationToken));
+
+        }
+
+        return normalized;
+    }
+
     // Regardless of DoAnalysisOnly && ChangesApplied we don't go into trivia 
     public override SyntaxToken VisitToken(SyntaxToken token) => token;
+
+    public override SyntaxNode? VisitIndexerDeclaration(IndexerDeclarationSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitIndexer);
+
+    /// <summary>
+    /// Revisits indexer parameters in the actual updated indexer after child edits, retaining their current full-line prefix.
+    /// Only supported parameter descendants format; bracketed-list and indexer header/body boundaries stay authored.
+    /// </summary>
+    /// <example>With max_line_length = 20 at declaration level 1:
+    /// <code>
+    /// // Before:
+    ///     int this[[In, Out]
+    /// int i] =&gt; i;
+    /// // After:
+    ///     int this[[
+    ///         In,
+    ///         Out
+    ///     ]
+    ///     int i] =&gt; i;
+    /// </code>
+    /// Correcting the parameter's exterior indentation cannot hide the still-overlong indexer prefix.</example>
+    private SyntaxNode? VisitIndexer(IndexerDeclarationSyntax node)
+    {
+        IndexerDeclarationSyntax visited = VisitAttributeHostChildren(node);
+
+        return ReferenceEquals(node, visited) ? visited : VisitChild(visited, visited.ParameterList, Visit);
+    }
+
+    public override SyntaxNode? VisitClassDeclaration(ClassDeclarationSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitClass);
 
     /// <summary>
     /// Establishes class-owned constraint starts before visiting supported descendants.
@@ -67,7 +344,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// class C<T>
     ///     where T : class { }
     /// ]]></code></example>
-    public override SyntaxNode? VisitClassDeclaration(ClassDeclarationSyntax node)
+    private SyntaxNode? VisitClass(ClassDeclarationSyntax node)
     {
         node = ReformatClassStructure(node);
         node = ReformatClassLists(node);
@@ -262,6 +539,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return base.VisitRefType(normalized);
     }
 
+    public override SyntaxNode VisitExtensionBlockDeclaration(ExtensionBlockDeclarationSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitExtension)!;
+
     /// <summary>
     /// Establishes extension-owned section placement, then settles actual supported child/member formatting before
     /// section, clause, receiver-list and type-parameter-list width decisions. Other extension boundaries stay untouched.
@@ -277,7 +557,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         where T : class
     ///     { }
     /// ]]></code></example>
-    public override SyntaxNode VisitExtensionBlockDeclaration(ExtensionBlockDeclarationSyntax node)
+    private SyntaxNode VisitExtension(ExtensionBlockDeclarationSyntax node)
     {
         ExtensionBlockDeclarationSyntax normalized = ReformatExtensionStructure(node);
         ExtensionBlockDeclarationSyntax visited = VisitExtensionChildren(normalized);
@@ -453,6 +733,10 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return base.VisitBlock(normalized);
     }
 
+    // Correct declaration-leading indentation before exterior width; authored excess must not force an early split.
+    public override SyntaxNode? VisitConstructorDeclaration(ConstructorDeclarationSyntax node) =>
+        VisitAttributeHost(NormalizeAttributeHost(node), VisitConstructor);
+
     /// <summary>
     /// Settles constructor placement and ordered width steps, then reconciles actual child expansion in one application.
     /// Child operations retain their own boundaries, including leading-arrow expression joining.
@@ -474,7 +758,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///     { }
     /// }
     /// </code></example>
-    public override SyntaxNode? VisitConstructorDeclaration(ConstructorDeclarationSyntax node)
+    private SyntaxNode? VisitConstructor(ConstructorDeclarationSyntax node)
     {
         (SyntaxTriviaList leading, bool leadingChanged) =
             node.ReformatLeadingTrivia(
@@ -535,8 +819,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             node = VisitChild(node, node.ParameterList, VisitDeclarationChild);
         }
 
-        ConstructorDeclarationSyntax visited = (ConstructorDeclarationSyntax)base.VisitConstructorDeclaration(node)!;
-        _indentationWalker.UpdateKey(node, visited);
+        ConstructorDeclarationSyntax visited = VisitAttributeHostChildren(node);
         ConstructorDeclarationSyntax result = ReformatConstructorStructure(visited);
         result = VisitChild(result, result.ParameterList, VisitDeclarationChild);
         if (result.Initializer is not null)
@@ -547,7 +830,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         // Actual descendant expansion can change the header and list baselines. Revisit only after
         // applying those owned placements; this never previews or bulk-shifts child interiors.
-        return ReferenceEquals(result, visited) ? visited : base.VisitConstructorDeclaration(result);
+        return ReferenceEquals(result, visited) ? visited : VisitAttributeHostChildren(result);
     }
 
     /// <summary>Reconciles actual header/initializer shape with constructor-owned body and attribute placement.</summary>
@@ -783,6 +1066,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// </example>
     public override SyntaxNode? VisitTypeParameterList(TypeParameterListSyntax node)
     {
+        node = (TypeParameterListSyntax)VisitDeclarationChild(node);
         uint indentCount = _indentationWalker.GetIndentCount(node);
         (TypeParameterListSyntax normalized, bool changed) =
             node.Reformat(_formattingOptions, indentCount, false, _newLine, _cancellationToken);
@@ -823,6 +1107,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// An overlong attached comment on a bodyless declaration still contributes to list width.</example>
     public override SyntaxNode? VisitParameterList(ParameterListSyntax node)
     {
+        node = (ParameterListSyntax)VisitDeclarationChild(node);
         uint indentCount = _indentationWalker.GetIndentCount(node);
 
         (ParameterListSyntax normalized, bool changed) =
@@ -1162,6 +1447,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return resultChanged ? base.VisitArgumentList(result) : visited;
     }
 
+    public override SyntaxNode VisitInterfaceDeclaration(InterfaceDeclarationSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitInterface)!;
+
     /// <summary>
     /// Establishes interface-owned constraint starts before visiting supported children, then schedules shared
     /// section/clause/type-parameter width processing. Other interface boundaries stay authored; width uses
@@ -1176,7 +1464,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// interface I<T>
     ///     where T : class { }
     /// ]]></code></example>
-    public override SyntaxNode VisitInterfaceDeclaration(InterfaceDeclarationSyntax node)
+    private SyntaxNode VisitInterface(InterfaceDeclarationSyntax node)
     {
         node = ReformatInterfaceStructure(node);
         // Actual member edits can remove shared-line width pressure. Complete them before
@@ -1283,6 +1571,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return NormalizeConstraintClauses(node);
     }
 
+    public override SyntaxNode VisitRecordDeclaration(RecordDeclarationSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitRecord)!;
+
     /// <summary>
     /// Places record-class and record-struct constraint sections without acquiring other record header/body rules.
     /// Completes supported children before width, then requests section, clause, positional-list, and generic-list steps.
@@ -1297,7 +1588,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// record C<T>
     ///     where T : class;
     /// ]]></code></example>
-    public override SyntaxNode VisitRecordDeclaration(RecordDeclarationSyntax node)
+    private SyntaxNode VisitRecord(RecordDeclarationSyntax node)
     {
         RecordDeclarationSyntax normalized = ReformatRecordStructure(node);
         _indentationWalker.UpdateKey(node, normalized);
@@ -1424,6 +1715,10 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return result.Node;
     }
 
+    // As for constructors, normalize attributes before the method corrects leading indentation and measures width.
+    public override SyntaxNode VisitMethodDeclaration(MethodDeclarationSyntax node) =>
+        VisitAttributeHost(NormalizeAttributeHost(node), VisitMethod)!;
+
     /// <summary>
     /// Formats method-owned placement before children, then reconciles attributes and body placement if their actual
     /// edits make the declaration multiline. Resulting body moves precede child indentation reconciliation.
@@ -1447,7 +1742,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// }
     /// </code>
     /// </example>
-    public override SyntaxNode VisitMethodDeclaration(MethodDeclarationSyntax node)
+    private SyntaxNode VisitMethod(MethodDeclarationSyntax node)
     {
         MethodDeclarationSyntax normalized = ReformatMethod(node);
         MethodDeclarationSyntax visited = VisitMethodChildren(normalized);
@@ -1534,6 +1829,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         return node switch
         {
+            AttributeListSyntax attributes =>
+                VisitDeclarationChild(
+                    attributes,
+                    current => current.Reformat(
+                        _formattingOptions, _indentationWalker.GetIndentCount(current), false, _newLine, _cancellationToken),
+                    base.VisitAttributeList
+                ),
             TypeParameterListSyntax typeParameters =>
                 VisitDeclarationChild(
                     typeParameters,
@@ -1642,7 +1944,21 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         ChangesApplied |= changed;
         _indentationWalker.UpdateKey(node, normalized);
-        TNode visited = (TNode)visitChildren(normalized)!;
+        bool deferWidth = _deferAttributeWidth;
+        bool containingAttributes = node is ParameterListSyntax or TypeParameterListSyntax;
+        TNode visited;
+        try
+        {
+            // Exterior attribute moves can make entries multiline. Establish their containing
+            // list's actual placement before attribute-interior width uses the new baselines.
+            _deferAttributeWidth |= containingAttributes;
+            visited = (TNode)visitChildren(normalized)!;
+        }
+        finally
+        {
+            _deferAttributeWidth = deferWidth;
+        }
+
         _indentationWalker.UpdateKey(normalized, visited);
 
         // A descendant can introduce the list's first break while shortening the opener line.
@@ -1651,8 +1967,21 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         ChangesApplied |= resultChanged;
         _indentationWalker.UpdateKey(visited, result);
-        return resultChanged ? (TNode)visitChildren(result)! : visited;
+        if (!resultChanged && !containingAttributes)
+        {
+            return visited;
+        }
+
+        TNode revisited = (TNode)visitChildren(result)!;
+        _indentationWalker.UpdateKey(result, revisited);
+        (TNode final, bool finalChanged) = normalize(revisited);
+        ChangesApplied |= finalChanged;
+        _indentationWalker.UpdateKey(revisited, final);
+        return finalChanged ? (TNode)visitChildren(final)! : revisited;
     }
+
+    public override SyntaxNode VisitDelegateDeclaration(DelegateDeclarationSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitDelegate)!;
 
     /// <summary>
     /// Establishes delegate-owned clause starts before child formatting, preserving unrelated header and terminator layout.
@@ -1666,7 +1995,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// delegate void D<T>()
     ///     where T : class;
     /// ]]></code></example>
-    public override SyntaxNode VisitDelegateDeclaration(DelegateDeclarationSyntax node)
+    private SyntaxNode VisitDelegate(DelegateDeclarationSyntax node)
     {
         node = ReformatDelegateStructure(node);
         node = ReformatDelegateStructure(VisitDelegateChildren(node));
@@ -1837,6 +2166,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return NormalizeConstraintClauses(node);
     }
 
+    public override SyntaxNode? VisitLocalFunctionStatement(LocalFunctionStatementSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitLocalFunction);
+
     /// <summary>
     /// Applies local-function-owned section and attribute placement before children and reconciles actual child edits.
     /// Normalizes direct lists after descendant edits and resolves resulting section/child baselines before width steps.
@@ -1851,7 +2183,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         void Local<T>()
     ///             where T : class { }
     /// ]]></code></example>
-    public override SyntaxNode? VisitLocalFunctionStatement(LocalFunctionStatementSyntax node)
+    private SyntaxNode? VisitLocalFunction(LocalFunctionStatementSyntax node)
     {
         LocalFunctionStatementSyntax normalized = ReformatLocalFunctionStructure(node);
 
@@ -1993,6 +2325,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
     }
 
+    public override SyntaxNode VisitStructDeclaration(StructDeclarationSyntax node) =>
+        VisitAttributeHost(ReformatAttributeHost(node), VisitStruct)!;
+
     /// <summary>
     /// Establishes the struct's section placement before child traversal and ordered width processing.
     /// Other struct boundaries remain unchanged; supported members and nested declarations retain their own visitors.
@@ -2006,7 +2341,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// struct S<T>
     ///     where T : class { }
     /// ]]></code></example>
-    public override SyntaxNode VisitStructDeclaration(StructDeclarationSyntax node)
+    private SyntaxNode VisitStruct(StructDeclarationSyntax node)
     {
         StructDeclarationSyntax normalized = ReformatStructStructure(node);
         StructDeclarationSyntax visited = VisitStructChildren(normalized);

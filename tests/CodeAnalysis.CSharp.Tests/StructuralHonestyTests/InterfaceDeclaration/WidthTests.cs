@@ -24,7 +24,7 @@ public class WidthTests
             .VerifyAsync(
                 """
                 ↓interface I<T>
-                where T : class { }↑ class LongFollowingTypeName { }
+                where T : class { } class LongFollowingTypeName { }↑
                 """,
                 """
                 interface I<T>

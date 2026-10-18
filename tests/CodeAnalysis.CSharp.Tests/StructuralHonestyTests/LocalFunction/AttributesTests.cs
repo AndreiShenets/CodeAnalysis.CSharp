@@ -21,19 +21,34 @@ public class AttributesTests
         );
 
     [Test]
-    public Task No_diagnostic_when_only_local_attribute_interior_is_multiline() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                void M()
+    public Task Fix_local_multiline_attribute_preserves_compact_body() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
                 {
-                    [System.Obsolete(/* attribute
-             preserve this interior */ "old")] void Local() { }
+                    void M()
+                    {
+                        [System.Obsolete(/* attribute
+                 preserve this interior */ "old")] void Local() { }
+                    }
+                }↑
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        [
+                            System.Obsolete(/* attribute
+                 preserve this interior */ "old")
+                        ]
+                        void Local() { }
+                    }
                 }
-            }
-            """
-        );
+                """
+            );
 
     [Test]
     public Task No_diagnostic_when_only_local_terminator_comment_is_multiline() =>
@@ -73,7 +88,8 @@ public class AttributesTests
                 {
                     void M()
                     {
-                        [System.Obsolete] [System.Diagnostics.DebuggerStepThrough]
+                        [System.Obsolete]
+                        [System.Diagnostics.DebuggerStepThrough]
                         void Local(
                             int value
                         ) {

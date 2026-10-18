@@ -104,7 +104,7 @@ public class Tests
         );
 
     [Test]
-    public Task Fix_preserves_attribute_ref_type_default_literal_interiors_and_parent_owned_edges() =>
+    public Task Fix_composes_attribute_exterior_with_delegated_parameter_interiors_and_parent_owned_edges() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -125,7 +125,8 @@ public class Tests
                 class C
                 {
                     /* parent */ delegate void D  (
-                        [System.Runtime.InteropServices.In] ref
+                        [System.Runtime.InteropServices.In]
+                        ref
                  int first,
                         string second = @"first
 
@@ -238,8 +239,8 @@ public class Tests
                 ↓delegate void D
                     <T>(
                 int value
-                );↑
-                ↓record R
+                );
+                record R
                     <T>(
                 int Value
                 );↑
@@ -396,8 +397,8 @@ public class Tests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                interface I { void M(int value); }
-                ↓class C : I
+                ↓interface I { void M(int value); }
+                class C : I
                 {
                 void I.
                  M(
@@ -1125,8 +1126,8 @@ public class Tests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓delegate void D<T,
-            U>(int value);↑
-            ↓class C
+            U>(int value);
+            class C
             {
                 int this[int first,
             int second] => 0;
@@ -1270,12 +1271,12 @@ public class Tests
             .VerifyAsync(
                 """
                 ↓class C(int first,
-                int second) { }↑
-                ↓struct S(int first,
-                int second) { }↑
-                ↓record R(int First,
-                int Second);↑
-                ↓record struct RS(int First,
+                int second) { }
+                struct S(int first,
+                int second) { }
+                record R(int First,
+                int Second);
+                record struct RS(int First,
                 int Second);↑
                 """,
                 """
@@ -1387,9 +1388,9 @@ public class Tests
 
                     /* reserved */
 
-                    );↑
+                    );
                 delegate void E(  /* inline */  );
-                delegate void F(  );
+                delegate void F(  );↑
                 """,
                 """
                 delegate void D(
@@ -1439,7 +1440,7 @@ public class Tests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓delegate void D(int first, int second);↑ // This explanation remains longer than the configured maximum.
+                ↓delegate void D(int first, int second); // This explanation remains longer than the configured maximum.↑
                 """,
                 """
                 delegate void D(

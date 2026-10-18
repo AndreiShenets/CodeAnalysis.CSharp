@@ -36,7 +36,7 @@ public class AllHostConfigurationTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                System.Console.WriteLine↓("😀")↑;
+                ↓System.Console.WriteLine("😀");↑
                 """,
                 """
                 System.Console.WriteLine(
@@ -55,7 +55,7 @@ public class AllHostConfigurationTests
             .WithMaxLineLength(33)
             .VerifyAsync(
                 """
-                System.Console.WriteLine↓("a	b")↑;
+                ↓System.Console.WriteLine("a	b");↑
                 """,
                 """
                 System.Console.WriteLine(
@@ -106,11 +106,11 @@ public class AllHostConfigurationTests
             .AsConsoleApplication()
             .VerifyAsync(
                 """
-                System.Console.WriteLine↓(
+                ↓System.Console.WriteLine(
 
                     // reserved
 
-                   )↑;
+                   );↑
                 """,
                 """
                 System.Console.WriteLine(
@@ -127,7 +127,7 @@ public class AllHostConfigurationTests
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
-                "System.Console.WriteLine↓(\r\n\r\n #if FIRST \r\n\r\n  1\r\n #else\r\n    2 /* disabled */\r\n #endif\r\n\r\n )↑;",
+                "↓System.Console.WriteLine(\r\n\r\n #if FIRST \r\n\r\n  1\r\n #else\r\n    2 /* disabled */\r\n #endif\r\n\r\n );↑",
                 "System.Console.WriteLine(\n #if FIRST \r\n    1\n #else\r\n    2 /* disabled */\r\n #endif\r\n);"
             );
 
@@ -138,7 +138,7 @@ public class AllHostConfigurationTests
             .AsConsoleApplication()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "System.Console.WriteLine↓(\r\n\r\n #if FIRST \r\n\r\n  1\r\n #else\r\n    2 /* disabled */\r\n #endif\r\n\r\n )↑;",
+                "↓System.Console.WriteLine(\r\n\r\n #if FIRST \r\n\r\n  1\r\n #else\r\n    2 /* disabled */\r\n #endif\r\n\r\n );↑",
                 "System.Console.WriteLine(\n #if FIRST \r\n\r\n  1\r\n #else\r\n    2 /* disabled */\n #endif\r\n);"
             );
 }

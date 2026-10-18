@@ -14,18 +14,21 @@ public class OwnershipTests
                 """
                 ↓class C<[A(
                   1)] T>
-                { }↑
+                { }
 
                 class AAttribute : System.Attribute
                 {
                     public AAttribute(int value)
                     { }
-                }
+                }↑
                 """,
                 """
                 class C<
-                    [A(
-                  1)] T
+                    [
+                        A(
+                  1)
+                    ]
+                    T
                 >
                 { }
 
@@ -61,7 +64,7 @@ public class OwnershipTests
             );
 
     [Test]
-    public Task Fix_delegated_attributes_identifier_breaks_and_gaps_are_opaque() =>
+    public Task Fix_composes_attribute_boundaries_preserving_exterior_grouping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -72,18 +75,18 @@ public class OwnershipTests
                  /* entry interior */
                 T,
                 U>
-                { }↑
+                { }
 
                 [System.AttributeUsage(System.AttributeTargets.GenericParameter, AllowMultiple = true)]
-                class AAttribute : System.Attribute { }
+                class AAttribute : System.Attribute { }↑
                 """,
                 """
                 class C<
                     [A]
 
-                   [A]
-                 /* entry interior */
-                T,
+                    [A]
+                    /* entry interior */
+                    T,
                     U
                 >
                 { }
@@ -142,10 +145,10 @@ public class OwnershipTests
                 U>  /* exterior */
 
                     where T : class
-                { }↑
+                { }
 
 
-                class Sibling { }
+                class Sibling { }↑
                 """,
                 """
                 /// <summary>Preserved documentation.</summary>
@@ -258,13 +261,23 @@ public class OwnershipTests
             );
 
     [Test]
-    public Task No_diagnostic_for_declared_attribute_interior_outside_delimiters() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            [System.Obsolete(
-                "outside")]
-            class C<T, U>
-            { }
-            """
-        );
+    public Task Fix_declared_attribute_boundaries_outside_delimiters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓[System.Obsolete(
+                    "outside")]
+                class C<T, U>
+                { }↑
+                """,
+                """
+                [
+                    System.Obsolete(
+                    "outside")
+                ]
+                class C<T, U>
+                { }
+                """
+            );
 }

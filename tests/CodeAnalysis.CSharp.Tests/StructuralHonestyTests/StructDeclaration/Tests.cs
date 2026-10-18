@@ -98,8 +98,8 @@ public class Tests
             .VerifyAsync(
                 """
                 ↓struct S<T> :
-                  I<T> where T : class { }↑
-                interface I<T> { }
+                  I<T> where T : class { }
+                interface I<T> { }↑
                 """,
                 """
                 struct S<T> :
@@ -126,13 +126,22 @@ public class Tests
             );
 
     [Test]
-    public Task No_diagnostic_for_multiline_attribute_outside_header() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            [System.Obsolete(
-              "preserved")] struct S<T> where T : class { }
-            """
-        );
+    public Task Fix_multiline_attribute_preserves_inline_struct_header() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓[System.Obsolete(
+                  "preserved")] struct S<T> where T : class { }↑
+                """,
+                """
+                [
+                    System.Obsolete(
+                  "preserved")
+                ]
+                struct S<T> where T : class { }
+                """
+            );
 
     [Test]
     public Task No_diagnostic_for_primary_constructor_and_implemented_interface() =>
@@ -160,7 +169,7 @@ public class Tests
         );
 
     [Test]
-    public Task Diagnostic_absorbs_partial_constructor_definition_in_struct() =>
+    public Task Diagnostic_for_partial_constructor_definition_in_struct() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             ↓partial struct S

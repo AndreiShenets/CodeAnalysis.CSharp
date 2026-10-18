@@ -15,7 +15,7 @@ public class WidthMeasurementTests
                 """
                 ↓record Outer<T>
                 where T : class { record Inner<U>
-                where U : class; }↑ class LongTrailingTypeName { }
+                where U : class; } class LongTrailingTypeName { }↑
                 """,
                 """
                 record Outer<T>
@@ -50,7 +50,7 @@ public class WidthMeasurementTests
             .VerifyAsync(
                 """
                 ↓record R<T>
-                where T : class;↑ class LongTrailingTypeName { }
+                where T : class; class LongTrailingTypeName { }↑
                 """,
                 """
                 record R<T>

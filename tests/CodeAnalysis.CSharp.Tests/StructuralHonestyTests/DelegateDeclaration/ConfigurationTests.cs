@@ -291,7 +291,7 @@ public class ConfigurationTests
             .WithMaxLineLength(46)
             .VerifyAsync(
                 """
-                ↓delegate void D<T>() where T : class;↑ // suffix
+                ↓delegate void D<T>() where T : class; // suffix↑
                 """,
                 """
                 delegate void D<T>()
@@ -306,7 +306,7 @@ public class ConfigurationTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                ↓delegate void D<T, U>() where T : class where U : class, new();↑ // suffix
+                ↓delegate void D<T, U>() where T : class where U : class, new(); // suffix↑
                 """,
                 """
                 delegate void D<T, U>()

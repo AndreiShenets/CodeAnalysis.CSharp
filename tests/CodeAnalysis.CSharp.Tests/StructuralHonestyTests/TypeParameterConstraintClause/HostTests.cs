@@ -86,12 +86,12 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                namespace N
+                ↓namespace N
                 {
-                    ↓record R<T>
+                    record R<T>
                         where T : class,
-                new();↑
-                }
+                new();
+                }↑
                 """,
                 """
                 namespace N

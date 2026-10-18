@@ -39,9 +39,9 @@ public class HostTests
             .AsConsoleApplication()
             .VerifyAsync(
                 """
-                System.Console.WriteLine
-                    ↓(
-                1)↑;
+                ↓System.Console.WriteLine
+                    (
+                1);↑
                 """,
                 """
                 System.Console.WriteLine
@@ -92,7 +92,7 @@ public class HostTests
         );
 
     [Test]
-    public Task Fix_list_absorbs_nested_block_and_reconciles_expansion_in_one_fix() =>
+    public Task Fix_list_and_nested_block_expansion_compose_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(

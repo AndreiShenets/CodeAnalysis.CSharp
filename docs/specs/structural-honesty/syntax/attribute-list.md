@@ -31,20 +31,21 @@ For an expanded parameter or type-parameter list, its entry-start contract suppl
 
 Consider only the attribute lists belonging to one host. They form a single exterior placement sequence; lists on adjacent declarations or nested children are separate sequences.
 
-Split the entire sequence when either condition holds:
+Split the entire sequence when any condition holds:
 
 - The span from its first `[` through the first following non-attribute token crosses physical lines. Breaks inside lists, delegated attributes, target specifiers, comments, or the final list / following-token boundary all count.
+- The attributed host is multiline from its first non-attribute token through its last token, excluding exterior leading/trailing trivia. Apply this trigger to every valid attributed host, including hosts without broader formatting. Breaks in headers, bodies, initializers, delegated children, comments, or literals within that span count; reconcile breaks introduced by actual child formatting in the same fix.
 - A relevant current full source line exceeds `max_line_length` and exterior splitting is an applicable width-reduction step.
 
-For compilation-unit attributes with no following member, use the last list's `]` as the span end. EOF is not attributed code; preserve end-of-file trivia rather than introducing a final-newline requirement. Compilation-unit using/extern directives preceding the attributes and members following them retain their own placement ownership beyond the boundary specified here.
+For compilation-unit assembly/module attributes, observe the attribute sequence through the first following member token, or the last list's `]` without a following member. Members are not the attributed assembly/module's contents for the host-multiline trigger; their interior breaks and preceding using/extern directives do not trigger sequence splitting. EOF is not attributed code; preserve end-of-file trivia rather than introducing a final-newline requirement. Directives and members retain their own placement ownership beyond the specified boundary.
 
 In split form, start every subsequent list and the first following non-attribute token on separate code lines at H. Thus each list's closing `]` is separated from the next list or attributed code. Keep the first list's parent-established start. Trailing comments remain attached under the shared rules; following code starts below them where required. Once triggered, split the whole sequence even if one introduced break would already satisfy width.
 
-Preserve attribute/list order, list partitioning, authored exterior blank-line grouping, and authored code-line separation. Never merge or subdivide lists. A short entirely inline sequence remains accepted; correct owned indentation, comments, and configured EOLs independently of width.
+Preserve attribute/list order, list partitioning, authored exterior blank-line grouping, and authored code-line separation. Never merge or subdivide lists. A short entirely inline sequence on a single-line host remains accepted; correct owned indentation, comments, and configured EOLs independently of width.
 
-[Methods](method-declaration.md#attribute-placement), [constructors](constructor-declaration.md#attribute-placement), and [local functions](local-function-statement.md#attribute-placement) additionally require final-list / header separation when the declaration from its first non-attribute header token through its terminating token is multiline. That required break triggers the same whole-sequence split. Attribute-only multiline content does not make the declaration header or body multiline and does not independently require moving a compact body.
+Attribute-only multiline content does not make the remaining host, declaration header, or body multiline and does not independently require moving a compact body.
 
-These are host-owned operations even when the rest of that host has no formatter. The list formatter does not edit siblings or following host tokens. This contract authorizes observation of the host's own attribute sequence, its following-token boundary, relevant full lines, and the structural baseline needed for these operations; it does not authorize broader ancestor/sibling inspection or previews of another owner's formatting.
+These are host-owned operations even when the rest of that host has no formatter. The list formatter does not edit siblings or following host tokens. This contract authorizes observation of the host's own attribute sequence, its following-token boundary, its non-attribute token span for multiline classification, relevant full lines, and the structural baseline needed for these operations; it does not authorize broader ancestor/sibling inspection, rewriting delegated interiors, or previews of another owner's formatting.
 
 ## Accepted Layouts And Triggers
 
@@ -110,11 +111,35 @@ Apply the [global test contract](../test-contract.md), including its boundary ma
 - Untargeted, inline-target, and author-separated-target lists; return, assembly/module, and other valid targets; B + 1 versus B + 2 entries, flat sibling baselines, closing B, and recalculation after actual parent placement. Target identifier/colon and attribute name/argument interiors remain delegated.
 - Every internal gap class, exact inter-entry blank-line grouping, separated/trailing commas, grouping adjacent to separators, opener comments, target comments, standalone comma guards, closing comments, and exterior list/header comments. Preserve authored comma separation and target placement even at whitespace-only boundaries.
 - Width-driven exterior splitting before host body/header movement; a sufficient split leaves compact bodies and list interiors inline. Split the whole sequence, not merely enough suffix lists to fit. Remaining overlength expands eligible list interiors after parent cooperation, with right-to-left stopping and no ineffective repeated fixes.
-- Methods/constructors/local functions: header-only/body-only multiline declaration triggers, semicolon-only forms, body/header shape unchanged by attribute-only expansion, and reconciliation after supported parameter, generic, constraint, initializer, block, and arrow changes.
+- Every attributed host family: authored and child-formatting-introduced multiline hosts, including applicable header-only, body-only, initializer-only, comment/literal-only, and terminator-only breaks. Cover compact counterparts, header/body shape unchanged by attribute-only expansion, and reconciliation after supported parameter, generic, constraint, initializer, block, and arrow changes. Compilation-unit coverage must distinguish sequence/following-token breaks from unrelated member-interior and using/extern breaks.
 - Parameters/type parameters: new internal attribute breaks trigger containing-list expansion, which changes H/B and requires child reindentation without bulk shifts. Include generic methods and non-method hosts, independent versus parent-requested discovery, and already-parent-placed fixtures for kind-only coverage.
 - Inherit shared configuration, full-line width, trivia/directive, compilation, generated-code, and fixed-state coverage. Include symbol-dependent active branches and unchanged delegated literal/comment contents; attribute arguments do not acquire invocation-argument formatting.
 
 ## Examples
+
+### Multiline host separates its attributes
+
+Before:
+
+```csharp
+[System.Obsolete] struct S
+{
+    void M() { return; }
+}
+```
+
+After (composed host exterior placement, method, and block formatting):
+
+```csharp
+[System.Obsolete]
+struct S
+{
+    void M()
+    {
+        return;
+    }
+}
+```
 
 ### Compact targeted list remains compact
 
