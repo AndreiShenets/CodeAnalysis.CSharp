@@ -510,7 +510,7 @@ public class AdditionalHostTests
             );
 
     [Test]
-    public Task Fix_primary_base_preserves_detached_opener() =>
+    public Task Fix_primary_base_composes_opener_join_with_argument_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -522,7 +522,26 @@ public class AdditionalHostTests
                 """,
                 """
                 class B(int value) { }
-                class C(int value) : B
+                class C(int value) : B(
+                    value
+                ) { }
+                """
+            );
+
+    [Test]
+    public Task Fix_primary_base_preserves_protected_detached_opener() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class B(int value) { }
+                class C(int value) : B // arguments
+                    (
+                value) { }↑
+                """,
+                """
+                class B(int value) { }
+                class C(int value) : B // arguments
                     (
                         value
                     ) { }

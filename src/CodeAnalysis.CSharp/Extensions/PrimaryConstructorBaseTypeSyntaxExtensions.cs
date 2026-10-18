@@ -1,0 +1,83 @@
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class PrimaryConstructorBaseTypeSyntaxExtensions
+{
+    extension(PrimaryConstructorBaseTypeSyntax node)
+    {
+        /// <summary>
+        /// Joins a whitespace-separated type/argument opener without a space; otherwise normalizes
+        /// that boundary at one continuation level beyond the parent-supplied entry start.
+        /// </summary>
+        /// <remarks>
+        /// Preserves entry placement, inline spacing, type and argument interiors, and exterior trivia.
+        /// Protective trivia prevents joining; shared normalization preserves comment ownership and directives.
+        /// Argument starts and the closer remain argument-list-owned, including after opener movement.
+        /// </remarks>
+        /// <example>
+        /// With four-space indentation and entryIndentCount = 1, replacing only the primary-base entry:
+        /// <code>
+        /// // Before:
+        /// class C(int value)
+        ///     : B
+        ///         (value)
+        /// { }
+        /// // After (Changed = true):
+        /// class C(int value)
+        ///     : B(value)
+        /// { }
+        /// // Before:
+        /// class C(int value)
+        ///     : B // arguments
+        /// (value)
+        /// { }
+        /// // After (Changed = true; the comment prevents joining):
+        /// class C(int value)
+        ///     : B // arguments
+        ///         (value)
+        /// { }
+        /// // Before and After (Changed = false; the protected opener is already placed):
+        /// class C(int value)
+        ///     : B // arguments
+        ///         (value)
+        /// { }
+        /// </code>
+        /// </example>
+        internal (PrimaryConstructorBaseTypeSyntax Node, bool Changed) Reformat(
+            FormattingOptions options,
+            uint entryIndentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
+                node.Type.GetLastToken().JoinWhitespaceOnlyBoundary(
+                    node.ArgumentList,
+                    default,
+                    cancellationToken
+                );
+
+            if (joined)
+            {
+                // Only the attachment changes; the child owner reconciles its interior baseline.
+                return (
+                    node.WithType(node.Type.WithTrailingTrivia(trailing))
+                        .WithArgumentList(node.ArgumentList.WithLeadingTrivia(leading)),
+                    true
+                );
+            }
+
+            return node.ReformatBoundaries(
+                [node.Type, node.ArgumentList],
+                BoundaryLayout.Structural(entryIndentCount + 1, breakRequired: false),
+                options,
+                newLine,
+                cancellationToken
+            );
+        }
+    }
+}

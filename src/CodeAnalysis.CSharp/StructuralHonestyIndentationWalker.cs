@@ -127,6 +127,11 @@ internal sealed class StructuralHonestyIndentationWalker
     /// preceding direct header component's start, not a closing line inside that component.
     /// Attribute lists inherit the host start; entries and commas use B + 1, or B + 2 when
     /// the target starts below the opener. Closers return to B, never a preceding entry's level.
+    /// An inline base-list colon inherits the preceding direct header component's start.
+    /// Separated base entries and commas use the declaration's flat continuation level;
+    /// inline entries inherit their preceding colon or entry's structural start.
+    /// A primary-base argument opener inherits the entry type's start when attached,
+    /// or its ordinary continuation level when detached, never the type's last-token level.
     /// </summary>
     /// <example>
     /// In this level-2 statement, scoped, ref, readonly, and int all resolve to level 3:
@@ -192,6 +197,49 @@ internal sealed class StructuralHonestyIndentationWalker
     /// }
     /// ]]></code>
     /// </example>
+    /// <example>
+    /// Here the nested declaration starts at level 1; its leading colon, both entries,
+    /// and standalone comma resolve to level 2, independently of the continued name:
+    /// <code><![CDATA[
+    /// class Outer
+    /// {
+    ///     interface
+    ///         I
+    ///         : System.IDisposable
+    ///         ,
+    ///         System.ICloneable { }
+    /// }
+    /// ]]></code>
+    /// </example>
+    /// <example>
+    /// Here the primary-parameter component starts at level 2, so its following inline colon
+    /// and first base entry use level 2 even though the closing parenthesis is on another line:
+    /// <code><![CDATA[
+    /// class Outer
+    /// {
+    ///     class
+    ///         C(
+    /// int value
+    /// ) : object
+    ///     { }
+    /// }
+    /// ]]></code>
+    /// </example>
+    /// <example>
+    /// In this level-0 declaration, the base entry type starts at level 1. Its attached argument
+    /// opener and closer use level 1 despite the multiline type; the argument uses level 2.
+    /// Separating the opener below a protective comment instead gives it level 2 and its argument level 3:
+    /// <code><![CDATA[
+    /// class B<T>(int value) { }
+    /// class C(int value)
+    ///     : B<
+    /// int
+    /// >(
+    /// value
+    /// )
+    /// { }
+    /// ]]></code>
+    /// </example>
     private (SyntaxNodeOrToken Source, uint Offset, bool Continuation) GetIndentationRelation(
         SyntaxNodeOrToken part,
         bool continuation
@@ -254,6 +302,14 @@ internal sealed class StructuralHonestyIndentationWalker
                 => isFirstCodeOnLine
                 && initializer.Parent is ConstructorDeclarationSyntax constructor
                     ? (constructor, 1u, false)
+                    : (GetPrecedingDirectComponent(parent, part), 0u, false),
+
+            (SyntaxKind.BaseList, BaseTypeDeclarationSyntax)
+                => isFirstCodeOnLine ? (parent, 1u, false) : (GetPrecedingDirectComponent(parent, part), 0u, false),
+
+            (_, BaseListSyntax { Parent: BaseTypeDeclarationSyntax declaration })
+                => isFirstCodeOnLine
+                    ? (declaration, 1u, false)
                     : (GetPrecedingDirectComponent(parent, part), 0u, false),
 
             (SyntaxKind.CloseParenToken, ArgumentListSyntax) => (parent, 0, false),

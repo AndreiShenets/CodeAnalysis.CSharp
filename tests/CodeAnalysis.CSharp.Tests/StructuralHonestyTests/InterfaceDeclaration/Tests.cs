@@ -148,7 +148,7 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_multiline_inherited_interface_header_preserves_opaque_base_list() =>
+    public Task Fix_multiline_inherited_interface_header_composes_base_list_and_preserves_type_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -162,7 +162,8 @@ public class Tests
                 interface I<T> : System.Collections.Generic.IEnumerable<
                   T
 
-                 >, System.IDisposable
+                 >,
+                    System.IDisposable
                     where T : class { }
                 """
             );
