@@ -22,7 +22,7 @@ Let **E** be the base-list-established structural start level of this entry's ty
 
 Correct owned indentation, structural gaps, configured EOLs, and comment placement. Remove blank/whitespace-only boundary lines without joining protected code. Same-line trailing comments remain with the type; standalone boundary comments precede the opener at its required level. Apply shared standalone-comment indentation and exact directive/disabled-text preservation. Argument-opener trailing comments and all list-interior comments belong to the argument list.
 
-Do not introduce a type/opener split for width or a count trigger. Do not split delegated type names or generic syntax. Only the argument list's own triggers or an eligible width request require argument chopping. A multiline preceding header, multiline base list, multiple base entries, or a protected detached opener alone does not chop a fitting single-line argument list: its opening-through-closing-parenthesis span controls its multiline classification.
+Do not introduce a type/opener split for width or a count trigger. The primary-base operation does not split delegated type names or generic syntax; independently supported type children follow their own contracts. Only the argument list's own triggers or an eligible width request require argument chopping. A multiline preceding header, multiline base list, multiple base entries, or a protected detached opener alone does not chop a fitting single-line argument list: its opening-through-closing-parenthesis span controls its multiline classification.
 
 ## Parent Cooperation And Width
 
@@ -35,6 +35,8 @@ Apply the class cooperation below equally to record classes through their [host 
 
 Argument-list width uses its existing full-line measurement and all-host contract; independent and parent-requested formatting resolve the same structural context. Preserve parent boundaries without simulating missing host work. Exhausted overlength does not authorize new type/name splits or repeated ineffective diagnostics. Composed formatting must settle in one fix.
 
+For a generic base type, also apply [type-argument cooperation](type-argument-list.md#parent-cooperation-and-width-processing). Normalize required type/name/list layout through the direct `Type` owner, then reconcile entry and parent shape and reapply type/argument-opener joining before width decisions. Request eligible value-argument chopping before width-only supplied-type-argument chopping in `Type`; sufficient argument chopping leaves type arguments compact. Existing earlier eligible class/base steps retain priority. This is child scheduling, not entry-owned rewriting of generic interiors.
+
 ## Test Contract
 
 Apply the [global test contract](../test-contract.md), including its boundary matrix. All conditional categories apply.
@@ -43,7 +45,7 @@ Apply the [global test contract](../test-contract.md), including its boundary ma
 - Whitespace-only type/opener joins before classification and width, including structural gaps; required child movement followed by joining and baseline reconciliation. Cover protected separation and mixed comments/directives at the boundary, including following code sharing a multiline comment's final line.
 - Attached E and protected detached E + 1 openers, nested declarations and continued names, and delegated multiline type interiors. Compose list-relative indentation without adopting initializer-specific flat baselines or shifting descendants.
 - A protected detached opener with its closer on the same line remains a compact fitting list. A separately authored multiline list follows the argument-list contract; empty-list behavior remains list-owned.
-- Exact type and argument interiors in primary-base-only results, parent-owned entry starts and exterior boundaries preserved, and composed results with independent child normalization. Include valid generic base types without introducing generic/type-name chopping.
+- Exact type and argument interiors in primary-base-only results, parent-owned entry starts and exterior boundaries preserved, and composed results with independent child normalization. Include generic-base type arguments through their own contract, value-argument-before-type-argument width order, and no entry-owned generic/type-name chopping.
 - Direct-owner width requests, earlier parent steps that suffice, argument chopping before class primary parameters and final generic fallback, normalization before width, stable unavoidable overlength, and one-fix composition.
 
 ## Examples

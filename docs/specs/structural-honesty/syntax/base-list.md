@@ -53,6 +53,8 @@ Count only direct `Types` entries. This threshold neither counts nested syntax n
 
 Measure current full lines intersecting the colon-through-final-entry span under the [shared width convention and declaration bounds](../foundation.md#trigger-model), including indentation, prefixes, suffixes, preserved spacing, and comments. Equality fits; unrelated overlong lines after parent movement do not trigger entry chopping. Contextual cooperation is limited to this measurement, supplied structural/placement context, and direct-owner requests. Independent and parent-requested normalization use the same rules; independent analysis must not invoke or preview parent formatting. Composed formatting must settle in one fix.
 
+For generic base types, apply [type-argument cooperation](type-argument-list.md#parent-cooperation-and-width-processing) through each direct base entry's type/name owners. Required name attachment and list normalization can make the base list multiline and require its own chopping. Width-only supplied-type-argument expansion follows available eligible parent/base steps; primary-base value arguments retain priority over their type arguments. The base list never edits or previews type interiors, and every actual child change is reconciled with parent placement and baselines before remeasurement.
+
 ## Test Contract
 
 Apply the [global test contract](../test-contract.md), including its boundary matrix. All conditional categories apply.

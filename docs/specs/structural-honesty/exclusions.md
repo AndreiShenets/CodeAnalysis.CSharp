@@ -14,6 +14,8 @@ The formatter does not rewrite:
 - `global using static ...;`
 - `using Alias = ...;`
 
+This protects their complete interiors, including descendant generic names and type-argument lists; independently supported children do not bypass this exclusion.
+
 ### Namespace declarations
 
 The formatter does not rewrite qualified names in namespace declarations.

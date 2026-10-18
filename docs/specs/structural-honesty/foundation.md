@@ -25,6 +25,8 @@ The [all-host constraint-section contract](constraint-sections.md) authorizes pa
 
 The [attribute-list contract](syntax/attribute-list.md) applies internally in every valid host and authorizes [host-owned exterior placement](syntax/attribute-list.md#host-owned-exterior-placement) even when the host's other formatting is unspecified or unimplemented. The containing parent owns the first list's start; the attribute host owns inter-list and final-list / following-code boundaries. This authorization does not extend to other host boundaries or attribute-entry interiors.
 
+[Generic-name attachment](syntax/generic-name.md) and [type-argument formatting](syntax/type-argument-list.md) apply through otherwise unformatted parents. Their [direct-owner cooperation](syntax/type-argument-list.md#owner-to-owner-cooperation) authorizes actual child requests and reconciliation, including value-argument-before-type-argument width scheduling in calls. This does not enable other enclosing-kind boundaries; excluded using and documentation interiors remain protected.
+
 ### Rewrite ownership and contextual observation
 
 - Each syntax-kind formatter handles its node's own tokens/trivia and the boundaries of direct children exposed by its syntax properties. Syntax-list entries are direct children; a list wrapper is not an intervening node. Child interiors belong to their own syntax-kind formatters.
@@ -113,6 +115,8 @@ Each owning syntax contract explicitly selects the boundaries that join. At a se
 | Struct or record name, or its type-parameter child, / primary-parameter `(` | No space | [Struct](syntax/struct-declaration.md), [record class](syntax/record-declaration.md), and [record struct](syntax/record-struct-declaration.md) mappings |
 | Initializer `base` or `this` / argument `(` | No space | [Constructor declaration and initializer](syntax/constructor-declaration.md) |
 | Primary-base type / argument `(` | No space | [Primary-constructor base type](syntax/primary-constructor-base-type.md#joining-baselines-and-triggers) |
+| Generic-name identifier / type-argument `<` | No space | [Generic name](syntax/generic-name.md#attachment-and-baselines) |
+| Separated interior token boundaries of an unprotected omitted-only type-argument list | No space | [Type-argument list](syntax/type-argument-list.md#omitted-only-lists); the complete interior must qualify |
 
 Trailing `=>`, initializer `:`, and base-list `:` do not join a separated operand. Method-name and class/struct/record-name / type-parameter `<` boundaries remain unchanged. Other parameter-list hosts do not acquire opener joining from the shared list contract.
 
