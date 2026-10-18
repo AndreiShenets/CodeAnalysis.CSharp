@@ -612,7 +612,6 @@ public class AllHostsTests
             );
 
     [Test]
-    [Skip("One-pass method/lambda composition needs an agreed scope-preserving contract. Remove this skip when specified and implemented; do not predict expansion by scanning descendant blocks.")]
     public Task Fix_expression_body_with_compact_lambda_block_is_stable_after_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
