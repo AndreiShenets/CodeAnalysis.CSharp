@@ -41,6 +41,9 @@ Specify agreed behavior per Roslyn syntax kind. Each contract identifies its hos
 | `LocalFunctionStatement` attribute-sequence placement | [syntax/local-function-statement.md](syntax/local-function-statement.md) |
 | `ConstructorDeclaration` | [syntax/constructor-declaration.md](syntax/constructor-declaration.md) |
 | `ClassDeclaration` | [syntax/class-declaration.md](syntax/class-declaration.md) |
+| `StructDeclaration` | [syntax/struct-declaration.md](syntax/struct-declaration.md) |
+| `RecordDeclaration` | [syntax/record-declaration.md](syntax/record-declaration.md) |
+| `RecordStructDeclaration` | [syntax/record-struct-declaration.md](syntax/record-struct-declaration.md) |
 | `BaseList` across all valid hosts | [syntax/base-list.md](syntax/base-list.md) |
 | `PrimaryConstructorBaseType` across all valid hosts | [syntax/primary-constructor-base-type.md](syntax/primary-constructor-base-type.md) |
 | `BaseConstructorInitializer`, `ThisConstructorInitializer` | [syntax/constructor-initializer.md](syntax/constructor-initializer.md) |

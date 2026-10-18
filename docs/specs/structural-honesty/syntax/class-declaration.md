@@ -2,7 +2,7 @@
 
 ## Syntax Kind And Owned Layout
 
-`SyntaxKind.ClassDeclaration` (`ClassDeclarationSyntax`), including ordinary, generic, primary-constructor, partial, file-local, and nested classes wherever the source is valid. Record declarations have their own host layout; independently specified children retain their all-host contracts.
+`SyntaxKind.ClassDeclaration` (`ClassDeclarationSyntax`), including ordinary, generic, primary-constructor, partial, file-local, and nested classes wherever the source is valid. The [struct](struct-declaration.md), [record-class](record-declaration.md), and [record-struct](record-struct-declaration.md) contracts map the rules below to their own host boundaries and applicable components; independently specified children retain their all-host contracts.
 
 | Component / boundary | Class-owned placement / delegated interior |
 | --- | --- |
