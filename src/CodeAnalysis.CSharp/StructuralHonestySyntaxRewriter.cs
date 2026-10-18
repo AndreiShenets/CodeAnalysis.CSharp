@@ -113,7 +113,30 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
 
     public override SyntaxNode? VisitFieldDeclaration(FieldDeclarationSyntax node) =>
-        VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+        VisitAttributeHost(ReformatAttributeHost(node), VisitField);
+
+    /// <summary>
+    /// Revisits the direct variable declaration after actual child edits so supported descendants
+    /// measure the current field prefix. Field and initializer boundaries remain with their owners.
+    /// </summary>
+    /// <example>With max_line_length = 40 at declaration level 1:
+    /// <code><![CDATA[
+    /// // Before:
+    ///     System.Func<int> f = [System.Obsolete]
+    /// () => 0;
+    /// // After:
+    ///     System.Func<int> f = [
+    ///         System.Obsolete
+    ///     ]
+    ///     () => 0;
+    /// ]]></code>
+    /// Exterior correction must not hide the still-overlong field prefix from the attribute visitor.</example>
+    private SyntaxNode? VisitField(FieldDeclarationSyntax node)
+    {
+        FieldDeclarationSyntax visited = VisitAttributeHostChildren(node);
+
+        return ReferenceEquals(node, visited) ? visited : VisitChild(visited, visited.Declaration, Visit);
+    }
 
     public override SyntaxNode? VisitEventFieldDeclaration(EventFieldDeclarationSyntax node) =>
         VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
