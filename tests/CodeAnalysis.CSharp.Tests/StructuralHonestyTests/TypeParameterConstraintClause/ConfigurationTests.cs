@@ -152,13 +152,19 @@ public class ConfigurationTests
             );
 
     [Test]
-    public Task No_diagnostic_for_fitting_clause_with_suffix_beyond_unformatted_host() =>
-        StructuralHonestyAnalyzer.CreateTest()
+    public Task Fix_root_separation_preserves_fitting_clause_with_following_declaration() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
+                ↓class C<T>
+                    where T : class { } class Following { }↑
+                """,
+                """
                 class C<T>
-                    where T : class { } class Following { }
+                    where T : class { }
+                class Following { }
                 """
             );
 

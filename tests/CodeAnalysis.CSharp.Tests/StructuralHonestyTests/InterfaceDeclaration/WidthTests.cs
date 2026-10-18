@@ -7,12 +7,17 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Interfa
 public class WidthTests
 {
     [Test]
-    public Task No_diagnostic_for_fitting_interface_with_overlong_exterior_declarations() =>
-        StructuralHonestyAnalyzer.CreateTest()
+    public Task Fix_root_separation_preserves_fitting_interface_with_overlong_exterior_declarations() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class LongContainingTypeName { interface I<T> where T : class { } } class LongFollowingTypeName { }
+                ↓class LongContainingTypeName { interface I<T> where T : class { } } class LongFollowingTypeName { }↑
+                """,
+                """
+                class LongContainingTypeName { interface I<T> where T : class { } }
+                class LongFollowingTypeName { }
                 """
             );
 
@@ -28,7 +33,8 @@ public class WidthTests
                 """,
                 """
                 interface I<T>
-                    where T : class { } class LongFollowingTypeName { }
+                    where T : class { }
+                class LongFollowingTypeName { }
                 """
             );
 

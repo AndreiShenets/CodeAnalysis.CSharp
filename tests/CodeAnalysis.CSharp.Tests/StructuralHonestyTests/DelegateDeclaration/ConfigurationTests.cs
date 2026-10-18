@@ -175,7 +175,7 @@ public class ConfigurationTests
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "// first ending\r\n↓delegate void D<T, U, V>() where T : class where U : class where V : class;↑",
-                "// first ending\r\ndelegate void D<T, U, V>()\n    where T : class\n    where U : class\n    where V : class;"
+                "// first ending\ndelegate void D<T, U, V>()\n    where T : class\n    where U : class\n    where V : class;"
             );
 
     [Test]
@@ -185,7 +185,7 @@ public class ConfigurationTests
             .WithEndOfLine("crlf")
             .VerifyAsync(
                 "// first ending\n↓delegate void D<T, U, V>() where T : class where U : class where V : class;↑",
-                "// first ending\ndelegate void D<T, U, V>()\r\n    where T : class\r\n    where U : class\r\n    where V : class;"
+                "// first ending\r\ndelegate void D<T, U, V>()\r\n    where T : class\r\n    where U : class\r\n    where V : class;"
             );
 
     [Test]

@@ -20,7 +20,8 @@ public class CompositionTests
                 """
                 record struct Outer<T>
                     where T : class { record Inner<U>
-                    where U : class; } class LongTrailingTypeName { }
+                    where U : class; }
+                class LongTrailingTypeName { }
                 """
             );
 
@@ -38,7 +39,8 @@ public class CompositionTests
                 """
                 record Outer<T>
                     where T : class { record struct Inner<U>
-                    where U : class; } class LongTrailingTypeName { }
+                    where U : class; }
+                class LongTrailingTypeName { }
                 """
             );
 
@@ -58,12 +60,17 @@ public class CompositionTests
             );
 
     [Test]
-    public Task No_diagnostic_for_fitting_record_struct_with_overlong_exterior() =>
-        StructuralHonestyAnalyzer.CreateTest()
+    public Task Fix_root_separation_preserves_fitting_record_struct_with_overlong_exterior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class LongContainingTypeName { record struct R<T> where T : class; } class LongFollowingTypeName { }
+                ↓class LongContainingTypeName { record struct R<T> where T : class; } class LongFollowingTypeName { }↑
+                """,
+                """
+                class LongContainingTypeName { record struct R<T> where T : class; }
+                class LongFollowingTypeName { }
                 """
             );
 

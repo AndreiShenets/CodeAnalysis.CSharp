@@ -17,30 +17,41 @@ public class ConstraintSectionDiscoveryTests
                 ↓System.Console.WriteLine(); void Local<T>(int value) where T : class { }↑
                 """,
                 """
-                System.Console.WriteLine(); void Local<T>(int value)
+                System.Console.WriteLine();
+                void Local<T>(int value)
                     where T : class { }
                 """
             );
 
     [Test]
-    public Task No_diagnostic_top_level_section_ignores_following_statement_width() =>
-        StructuralHonestyAnalyzer.CreateTest()
+    public Task Fix_root_separation_keeps_top_level_section_fitting_before_following_statement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .AsConsoleApplication()
+            .WithFixIterations()
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
-                void Local<T>() where T : class { } System.Console.WriteLine();
+                ↓void Local<T>() where T : class { } System.Console.WriteLine();↑
+                """,
+                """
+                void Local<T>() where T : class { }
+                System.Console.WriteLine();
                 """
             );
 
     [Test]
-    public Task No_diagnostic_top_level_section_ignores_preceding_statement_width() =>
-        StructuralHonestyAnalyzer.CreateTest()
+    public Task Fix_root_separation_keeps_top_level_section_fitting_after_preceding_statement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .AsConsoleApplication()
+            .WithFixIterations()
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
-                System.Console.WriteLine(); void Local<T>() where T : class { }
+                ↓System.Console.WriteLine(); void Local<T>() where T : class { }↑
+                """,
+                """
+                System.Console.WriteLine();
+                void Local<T>() where T : class { }
                 """
             );
 
