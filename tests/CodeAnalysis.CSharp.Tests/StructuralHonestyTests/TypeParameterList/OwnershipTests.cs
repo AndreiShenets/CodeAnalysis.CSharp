@@ -1,6 +1,5 @@
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
-using AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypeArgumentList;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypeParameterList;
@@ -230,19 +229,28 @@ public class OwnershipTests
         );
 
     [Test]
-    public Task No_diagnostic_for_type_argument_list_kind_only() =>
-        TypeParameterListOnlyAnalyzer.VerifyAsync(
-            """
-            class C : System.Collections.Generic.Dictionary<
-            int,
-                     string>
-            { }
-            """
-        );
+    public Task Fix_supplied_type_arguments_preserve_exterior_base_boundary() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C : System.Collections.Generic.Dictionary<
+                int,
+                         string>
+                { }↑
+                """,
+                """
+                class C : System.Collections.Generic.Dictionary<
+                    int,
+                    string
+                >
+                { }
+                """
+            );
 
     [Test]
-    public Task Fix_attached_list_does_not_use_multiline_return_type_closer_column_kind_only() =>
-        T<TypeParameterListOnlyAnalyzer, KindOnlyFixProvider<TypeParameterListOnlyAnalyzer>>.CreateTest()
+    public Task Fix_attached_type_parameters_and_return_type_use_structural_baselines() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -253,8 +261,9 @@ public class OwnershipTests
                 """,
                 """
                 delegate System.Collections.Generic.Dictionary<
-                 int,
-                          string> D<
+                    int,
+                    string
+                > D<
                         T,
                         U
                     >();

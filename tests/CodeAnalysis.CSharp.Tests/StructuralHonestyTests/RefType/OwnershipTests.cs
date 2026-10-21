@@ -1,6 +1,5 @@
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
-using AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypeArgumentList;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.RefType;
@@ -163,14 +162,20 @@ public class OwnershipTests
             );
 
     [Test]
-    public Task No_diagnostic_for_inline_multiline_generic_type_exceeding_width() =>
-        RefTypeOnlyAnalyzer.CreateTest()
+    public Task Fix_inline_multiline_generic_type_exceeding_width_keeps_ref_keywords_inline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(10)
             .VerifyAsync(
                 """
-                delegate ref readonly System.Collections.Generic.List<
+                ↓delegate ref readonly System.Collections.Generic.List<
                   int
-                 > D();
+                 > D();↑
+                """,
+                """
+                delegate ref readonly System.Collections.Generic.List<
+                    int
+                > D();
                 """
             );
 
@@ -224,8 +229,8 @@ public class OwnershipTests
             );
 
     [Test]
-    public Task Fix_generic_type_start_preserves_irregular_delegated_interior_kind_only() =>
-        T<RefTypeOnlyAnalyzer, KindOnlyFixProvider<RefTypeOnlyAnalyzer>>.CreateTest()
+    public Task Fix_generic_type_start_and_list_preserve_standalone_comment_contents() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -247,11 +252,11 @@ public class OwnershipTests
                     delegate ref
                         readonly
                         System.Collections.Generic.Dictionary<
-                 string,
-
-                   /* argument
-                 unchanged */ int
-                > D();
+                            string,
+                            /* argument
+                          unchanged */
+                            int
+                        > D();
                 }
                 """
             );

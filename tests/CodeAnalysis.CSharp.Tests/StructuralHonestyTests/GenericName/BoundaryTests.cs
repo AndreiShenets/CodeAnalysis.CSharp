@@ -1,5 +1,5 @@
 using System.Threading.Tasks;
-using AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypeArgumentList;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.GenericName;
@@ -8,7 +8,7 @@ public class BoundaryTests
 {
     [Test]
     public Task Fix_line_comment_guards_opener_at_name_plus_one() =>
-        T<NameOnlyAnalyzer, KindOnlyFixProvider<NameOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -31,7 +31,7 @@ public class BoundaryTests
 
     [Test]
     public Task Fix_standalone_guard_and_opener_use_same_continuation() =>
-        T<NameOnlyAnalyzer, KindOnlyFixProvider<NameOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -54,7 +54,7 @@ public class BoundaryTests
 
     [Test]
     public Task Fix_trailing_multiline_guard_separates_opener_below_final_line() =>
-        T<NameOnlyAnalyzer, KindOnlyFixProvider<NameOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -76,7 +76,7 @@ public class BoundaryTests
 
     [Test]
     public Task Fix_leading_multiline_guard_shifts_comment_sequence_then_separates_opener() =>
-        T<NameOnlyAnalyzer, KindOnlyFixProvider<NameOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -106,7 +106,7 @@ public class BoundaryTests
 
     [Test]
     public Task Fix_protected_opener_below_already_continued_return_type_uses_n_plus_one() =>
-        T<ContinuedNameOnlyAnalyzer, KindOnlyFixProvider<ContinuedNameOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -122,14 +122,17 @@ public class BoundaryTests
                 {
                     public
                         System.Tuple // result
-                            <int> M() { return null; }
+                            <int> M()
+                    {
+                        return null;
+                    }
                 }
                 """
             );
 
     [Test]
     public Task Fix_nested_generic_entry_opener_uses_entry_plus_one() =>
-        T<NestedNameOnlyAnalyzer, KindOnlyFixProvider<NestedNameOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -153,8 +156,8 @@ public class BoundaryTests
             );
 
     [Test]
-    public Task Fix_joining_changes_only_attachment_not_child_lines_or_siblings() =>
-        T<NameOnlyAnalyzer, KindOnlyFixProvider<NameOnlyAnalyzer>>.CreateTest()
+    public Task Fix_attachment_and_child_list_preserve_documentation_and_sibling_gaps() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -178,9 +181,11 @@ public class BoundaryTests
                 {
                     /// <summary>Exact.</summary>
                     [System.Obsolete]
-                     System.Tuple<int,
-                 /* delegated
-                 exact */ string
+                    System.Tuple<
+                        int,
+                        /* delegated
+                        exact */
+                        string
                     >  /* exterior */ value;
 
 
@@ -191,7 +196,7 @@ public class BoundaryTests
 
     [Test]
     public Task Fix_attachment_is_independent_of_protected_omitted_interior() =>
-        T<NameOnlyAnalyzer, KindOnlyFixProvider<NameOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -208,15 +213,15 @@ public class BoundaryTests
                 class C
                 {
                     System.Type type = typeof(System.Tuple< /* protected */
-                 ,
-                >);
+                        ,
+                    >);
                 }
                 """
             );
 
     [Test]
     public Task Fix_guarded_boundary_tabs_with_nondefault_size() =>
-        T<NameOnlyAnalyzer, KindOnlyFixProvider<NameOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithIndentStyle("tab")
             .WithIndentSize(2)
@@ -238,18 +243,18 @@ public class BoundaryTests
             );
 
     [Test]
-    public Task Fix_owned_eol_preserves_child_and_exterior_endings() =>
-        T<NameOnlyAnalyzer, KindOnlyFixProvider<NameOnlyAnalyzer>>.CreateTest()
+    public Task Fix_composed_name_and_list_eols_preserve_exterior_endings() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "↓class C\r\n{\r\n    System.Tuple // guarded\r\n<int,\r\n string> value;\r\n}↑",
-                "class C\r\n{\r\n    System.Tuple // guarded\n        <int,\r\n string> value;\r\n}"
+                "class C\r\n{\r\n    System.Tuple // guarded\n        <\n            int,\n            string\n        > value;\r\n}"
             );
 
     [Test]
     public Task Fix_directive_guard_and_disabled_text_preserved_with_symbol() =>
-        T<NameOnlyAnalyzer, KindOnlyFixProvider<NameOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithPreprocessorSymbols("FIRST")
             .WithEndOfLine("lf")
@@ -260,7 +265,7 @@ public class BoundaryTests
 
     [Test]
     public Task Fix_directive_guard_and_disabled_text_preserved_without_symbol() =>
-        T<NameOnlyAnalyzer, KindOnlyFixProvider<NameOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithPreprocessorSymbols()
             .WithEndOfLine("cr")

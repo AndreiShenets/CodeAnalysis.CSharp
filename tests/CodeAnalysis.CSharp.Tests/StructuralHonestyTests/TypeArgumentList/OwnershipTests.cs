@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypeArgumentList;
@@ -6,8 +7,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypeArg
 public class OwnershipTests
 {
     [Test]
-    public Task Fix_uses_parent_established_protected_detached_opener_baseline() =>
-        T<ContinuedListOnlyAnalyzer, KindOnlyFixProvider<ContinuedListOnlyAnalyzer>>.CreateTest()
+    public Task Fix_composes_protected_detached_opener_and_list_baselines() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -31,8 +32,8 @@ public class OwnershipTests
             );
 
     [Test]
-    public Task Fix_preserves_nested_generic_interiors_without_subtree_shift() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+    public Task Fix_composes_nested_generic_list_normalization() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -48,8 +49,8 @@ public class OwnershipTests
                 {
                     System.Tuple<
                         System.Collections.Generic.List<
-                 int
-                   >,
+                            int
+                        >,
                         string
                     > value;
                 }
@@ -58,7 +59,7 @@ public class OwnershipTests
 
     [Test]
     public Task Fix_preserves_tuple_array_and_nullable_type_interiors() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -85,16 +86,45 @@ public class OwnershipTests
             );
 
     [Test]
-    public Task No_diagnostic_for_canonical_boundaries_with_irregular_delegated_entry() =>
-        ListOnlyAnalyzer.VerifyAsync(
+    public Task Fix_irregular_nested_list_inside_canonical_outer_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    System.Tuple<
+                        System.Collections.Generic.List<
+                 int
+
+                   >,
+                        string
+                    > value;
+                }↑
+                """,
+                """
+                class C
+                {
+                    System.Tuple<
+                        System.Collections.Generic.List<
+                            int
+                        >,
+                        string
+                    > value;
+                }
+                """
+            );
+
+    [Test]
+    public Task No_diagnostic_for_canonical_composed_nested_lists() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 System.Tuple<
                     System.Collections.Generic.List<
-             int
-
-               >,
+                        int
+                    >,
                     string
                 > value;
             }
@@ -102,23 +132,33 @@ public class OwnershipTests
         );
 
     [Test]
-    public Task No_diagnostic_for_parent_owned_opener_or_multiline_exterior() =>
-        ListOnlyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                /* exterior
-                 unchanged */ System.Tuple
+    public Task Fix_joins_generic_opener_without_chopping_for_multiline_exterior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                    /* exterior
+                     unchanged */ System.Tuple
 
-              <int, string>  /* exterior
-                 unchanged */ value;
-            }
-            """
-        );
+                  <int, string>  /* exterior
+                     unchanged */ value;
+                }↑
+                """,
+                """
+                class C
+                {
+                    /* exterior
+                     unchanged */ System.Tuple<int, string>  /* exterior
+                     unchanged */ value;
+                }
+                """
+            );
 
     [Test]
     public Task Fix_preserves_opener_documentation_attributes_and_siblings() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """

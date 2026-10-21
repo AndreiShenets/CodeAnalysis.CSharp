@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypeArgumentList;
@@ -7,7 +8,7 @@ public class OmittedTests
 {
     [Test]
     public Task No_diagnostic_for_canonical_protected_multiline_omitted_list() =>
-        ListOnlyAnalyzer.VerifyAsync(
+        StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
@@ -24,7 +25,7 @@ public class OmittedTests
 
     [Test]
     public Task Fix_comma_free_opener_comment_does_not_introduce_an_entry_line() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -47,7 +48,7 @@ public class OmittedTests
 
     [Test]
     public Task Fix_final_comma_trailing_multiline_comment_stays_attached() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -69,8 +70,8 @@ public class OmittedTests
             );
 
     [Test]
-    public Task Fix_collapse_leaves_generic_name_owned_detachment_unchanged() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+    public Task Fix_composes_omitted_interior_collapse_with_generic_opener_joining() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -86,16 +87,14 @@ public class OmittedTests
                 """
                 class C
                 {
-                    System.Type type = typeof(System.Tuple
-
-                    <,>);
+                    System.Type type = typeof(System.Tuple<,>);
                 }
                 """
             );
 
     [Test]
     public Task No_diagnostic_for_compact_omitted_list_exceeding_width() =>
-        ListOnlyAnalyzer.CreateTest()
+        StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(10)
             .VerifyAsync(
                 """
@@ -108,7 +107,7 @@ public class OmittedTests
 
     [Test]
     public Task No_diagnostic_for_protected_compact_omitted_list() =>
-        ListOnlyAnalyzer.VerifyAsync(
+        StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
@@ -119,7 +118,7 @@ public class OmittedTests
 
     [Test]
     public Task Fix_collapses_comma_free_omitted_list() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -140,7 +139,7 @@ public class OmittedTests
 
     [Test]
     public Task Fix_preserves_inline_spacing_while_collapsing_other_boundaries() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -161,7 +160,7 @@ public class OmittedTests
 
     [Test]
     public Task Fix_protected_omitted_list_chops_commas_without_phantom_entries() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -185,7 +184,7 @@ public class OmittedTests
 
     [Test]
     public Task Fix_opener_trailing_comment_guards_the_complete_interior() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -209,7 +208,7 @@ public class OmittedTests
 
     [Test]
     public Task Fix_standalone_comma_comments_and_closing_comment_use_distinct_baselines() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -240,7 +239,7 @@ public class OmittedTests
 
     [Test]
     public Task Fix_comma_free_protected_list_places_comment_at_closer_baseline() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -263,7 +262,7 @@ public class OmittedTests
 
     [Test]
     public Task Fix_multiline_opener_comment_preserves_its_interior() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -286,7 +285,7 @@ public class OmittedTests
 
     [Test]
     public Task Fix_directive_protects_whole_omitted_interior_with_symbol() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithPreprocessorSymbols("FIRST")
             .WithEndOfLine("lf")
@@ -297,7 +296,7 @@ public class OmittedTests
 
     [Test]
     public Task Fix_directive_protects_whole_omitted_interior_without_symbol() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithPreprocessorSymbols()
             .WithEndOfLine("crlf")
@@ -308,7 +307,7 @@ public class OmittedTests
 
     [Test]
     public Task Fix_collapses_unprotected_omitted_interior() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """

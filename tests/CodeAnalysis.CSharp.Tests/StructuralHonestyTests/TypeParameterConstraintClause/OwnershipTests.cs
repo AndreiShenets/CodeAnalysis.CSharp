@@ -1,6 +1,5 @@
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
-using AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypeArgumentList;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 using Microsoft.CodeAnalysis.CSharp.Testing;
 using Microsoft.CodeAnalysis.Testing;
@@ -72,8 +71,8 @@ public class OwnershipTests
             );
 
     [Test]
-    public Task Fix_span_multiline_type_constraint_preserves_all_interior_bytes_kind_only() =>
-        T<ClauseOnlyAnalyzer, KindOnlyFixProvider<ClauseOnlyAnalyzer>>.CreateTest()
+    public Task Fix_multiline_type_constraint_composes_list_preserving_trailing_comment_contents() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -89,10 +88,9 @@ public class OwnershipTests
                 struct S<T>
                     where T
                         : System.Collections.Generic.IEnumerable<
-
-                  int /* interior
+                            int /* interior
                  unchanged */
-                  >
+                        >
                 { }
                 """
             );

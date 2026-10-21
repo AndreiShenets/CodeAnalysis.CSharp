@@ -1,6 +1,5 @@
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
-using AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypeArgumentList;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.BaseList;
@@ -48,8 +47,8 @@ public class OwnershipTests
             );
 
     [Test]
-    public Task Fix_moving_generic_entry_does_not_shift_descendant_lines_kind_only() =>
-        T<BaseListOnlyAnalyzer, KindOnlyFixProvider<BaseListOnlyAnalyzer>>.CreateTest()
+    public Task Fix_moving_generic_entry_composes_nested_type_argument_indentation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -70,11 +69,11 @@ public class OwnershipTests
                 interface IThird { }
                 struct S : IFirst,
                     IGeneric<
-                 System.Collections.Generic.Dictionary<
-                   int,
-                string
-                   >
-                >,
+                        System.Collections.Generic.Dictionary<
+                            int,
+                            string
+                        >
+                    >,
                     IThird
                 { }
                 """
@@ -111,19 +110,30 @@ public class OwnershipTests
             );
 
     [Test]
-    public Task No_diagnostic_for_canonical_single_entry_with_opaque_multiline_type_kind_only() =>
-        BaseListOnlyAnalyzer.VerifyAsync(
-            """
-            interface IGeneric<T> { }
-            class C
-                : IGeneric<
+    public Task Fix_single_base_entry_composes_multiline_type_preserving_comment_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓interface IGeneric<T> { }
+                class C
+                    : IGeneric<
 
-              int /* interior
-             unchanged */
-              >
-            { }
-            """
-        );
+                  int /* interior
+                 unchanged */
+                  >
+                { }↑
+                """,
+                """
+                interface IGeneric<T> { }
+                class C
+                    : IGeneric<
+                        int /* interior
+                 unchanged */
+                    >
+                { }
+                """
+            );
 
     [Test]
     public Task Fix_base_boundaries_preserves_documentation_attributes_body_and_sibling_gaps() =>

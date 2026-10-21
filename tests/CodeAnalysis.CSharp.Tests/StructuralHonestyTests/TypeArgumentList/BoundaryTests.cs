@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypeArgumentList;
@@ -7,7 +8,7 @@ public class BoundaryTests
 {
     [Test]
     public Task Fix_mixed_comment_indentation_renders_tabs_with_space_remainder() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithIndentStyle("tab")
             .WithIndentSize(2)
@@ -36,7 +37,7 @@ public class BoundaryTests
 
     [Test]
     public Task Fix_comment_deindentation_saturates_at_column_zero() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -63,7 +64,7 @@ public class BoundaryTests
 
     [Test]
     public Task Fix_comment_shift_preserves_exact_mixed_internal_endings_and_nonleading_tabs() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
@@ -73,7 +74,7 @@ public class BoundaryTests
 
     [Test]
     public Task Fix_equal_visual_comment_indent_corrects_exterior_style_only() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithIndentStyle("tab")
             .VerifyAsync(
@@ -99,7 +100,7 @@ public class BoundaryTests
 
     [Test]
     public Task Fix_standalone_comma_retains_trailing_comment_and_separates_next_entry() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -124,7 +125,7 @@ public class BoundaryTests
 
     [Test]
     public Task Fix_structural_gaps_at_opener_entries_standalone_comma_and_closer() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -158,7 +159,7 @@ public class BoundaryTests
 
     [Test]
     public Task Fix_preserves_opener_and_entry_trailing_comments() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -182,7 +183,7 @@ public class BoundaryTests
 
     [Test]
     public Task Fix_standalone_comments_precede_entries_commas_and_closer() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -217,7 +218,7 @@ public class BoundaryTests
 
     [Test]
     public Task Fix_comment_only_physical_break_triggers_list_shape() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -241,7 +242,7 @@ public class BoundaryTests
 
     [Test]
     public Task Fix_standalone_comment_shift_preserves_internal_blank_lines() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
@@ -274,7 +275,7 @@ public class BoundaryTests
 
     [Test]
     public Task Fix_owned_indentation_uses_tabs_with_nondefault_size() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithIndentStyle("tab")
             .WithIndentSize(2)
@@ -300,18 +301,18 @@ public class BoundaryTests
             );
 
     [Test]
-    public Task Fix_owned_eols_preserves_delegated_and_exterior_endings() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+    public Task Fix_composed_nested_lists_and_owned_eols_preserves_unimplemented_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithEndOfLine("cr")
             .VerifyAsync(
                 "↓class C\r\n{\r\n    System.Tuple<System.Collections.Generic.List<\r\n int\r\n >,\r\nstring> value;\r\n}↑",
-                "class C\r\n{\r\n    System.Tuple<\r        System.Collections.Generic.List<\r\n int\r\n >,\r        string\r    > value;\r\n}"
+                "class C\r\n{\r\n    System.Tuple<\r        System.Collections.Generic.List<\r            int\r        >,\r        string\r    > value;\r\n}"
             );
 
     [Test]
     public Task Fix_directives_and_disabled_text_preserved_with_symbol() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithPreprocessorSymbols("FIRST")
             .WithEndOfLine("lf")
@@ -322,7 +323,7 @@ public class BoundaryTests
 
     [Test]
     public Task Fix_directives_and_disabled_text_preserved_without_symbol() =>
-        T<ListOnlyAnalyzer, KindOnlyFixProvider<ListOnlyAnalyzer>>.CreateTest()
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithPreprocessorSymbols()
             .WithEndOfLine("crlf")

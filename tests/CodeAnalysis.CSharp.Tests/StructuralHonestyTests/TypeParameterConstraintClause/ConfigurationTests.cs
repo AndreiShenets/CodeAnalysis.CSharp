@@ -429,16 +429,28 @@ public class ConfigurationTests
             );
 
     [Test]
-    public Task No_diagnostic_for_exhausted_width_with_opaque_multiline_constraint_kind_only() =>
-        ClauseOnlyAnalyzer.CreateTest()
+    public Task Fix_exhausted_constraint_width_composes_nested_type_argument_lists() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
-                class C<T>
+                ↓class C<T>
                     where T
                         : System.Collections.Generic.IEnumerable<
                 System.Collections.Generic.Dictionary<int, string>
                 >
+                { }↑
+                """,
+                """
+                class C<T>
+                    where T
+                        : System.Collections.Generic.IEnumerable<
+                            System.Collections.Generic.Dictionary<
+                                int,
+                                string
+                            >
+                        >
                 { }
                 """
             );
