@@ -17,7 +17,17 @@ internal static class TypeArgumentListSyntaxExtensions
         internal bool HasUnprotectedOmittedInterior() =>
             node.Arguments.All(static argument => argument is OmittedTypeArgumentSyntax)
             && node.LessThanToken.TrailingTrivia.Concat(node.GreaterThanToken.LeadingTrivia)
-                .Concat(node.Arguments.GetWithSeparators().SelectMany(static part => part.GetLeadingTrivia().Concat(part.GetTrailingTrivia())))
+                .Concat(
+                    node.Arguments
+                        .GetWithSeparators()
+                        .SelectMany(
+                            static part => 
+                                part.GetLeadingTrivia()
+                                    .Concat(
+                                        part.GetTrailingTrivia()
+                                    )
+                        )
+                )
                 .All(static trivia => trivia.Kind() is SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia);
 
         /// <summary>
@@ -84,8 +94,10 @@ internal static class TypeArgumentListSyntaxExtensions
 
             bool expanded =
                 !collapse
-                && ((!omittedOnly && expandForWidth)
-                    || !node.LessThanToken.Span.ConnectsOnTheSameLineWith(node.GreaterThanToken.Span, node.SyntaxTree, cancellationToken));
+                && (
+                    (!omittedOnly && expandForWidth)
+                    || !node.LessThanToken.Span.ConnectsOnTheSameLineWith(node.GreaterThanToken.Span, node.SyntaxTree, cancellationToken)
+                );
 
             Dictionary<SyntaxToken, SyntaxToken> replacements = [];
             SyntaxToken previous = node.LessThanToken;
