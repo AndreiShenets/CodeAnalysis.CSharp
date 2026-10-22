@@ -10,38 +10,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypeArg
 public class CompositionTests
 {
     [Test]
-    public Task Fix_qualified_type_width_uses_updated_left_name() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(45)
-            .WithFixIterations()
-            .VerifyAsync(
-                """
-                ↓class ContainerWithLongName<T>
-                {
-                    public class Inner<U> { }
-                }
-
-                class C
-                {
-                    ContainerWithLongName<int>.Inner<string> value;
-                }↑
-                """,
-                """
-                class ContainerWithLongName<T>
-                {
-                    public class Inner<U> { }
-                }
-
-                class C
-                {
-                    ContainerWithLongName<
-                        int
-                    >.Inner<string> value;
-                }
-                """
-            );
-
-    [Test]
     public Task Fix_foreach_body_before_supplied_expression_type_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(75)
