@@ -2,7 +2,7 @@
 
 ## Syntax Kind And Owned Layout
 
-`SyntaxKind.GenericName` (`GenericNameSyntax`) has an `Identifier` token and a direct `TypeArgumentList` child. Apply this contract to generic type and generic method names in every valid ordinary-code context, including through otherwise unformatted parents. Preserve using-directive and documentation interiors under the [type-argument protected-context rules](type-argument-list.md#syntax-kind-and-owned-layout).
+`SyntaxKind.GenericName` (`GenericNameSyntax`) has an `Identifier` token and a direct `TypeArgumentList` child. Apply this contract to generic type and generic method names in every valid ordinary-code context, including through otherwise unformatted parents and inside using directives. Preserve documentation interiors under the [type-argument protected-context rules](type-argument-list.md#syntax-kind-and-owned-layout).
 
 | Component / boundary | Owner |
 | --- | --- |
@@ -29,7 +29,7 @@ Neither width nor a multiline type-argument list introduces identifier/opener se
 
 Apply the [global test contract](../test-contract.md), including its boundary matrix. All conditional categories apply.
 
-- Generic type and method names in the type-argument host inventory; nested/qualified names and otherwise unformatted parents; exact protected using/documentation interiors.
+- Generic type and method names in the type-argument host inventory; nested/qualified names and otherwise unformatted parents; alias/static/global using hosts; exact protected documentation interiors.
 - Whitespace-only identifier/opener joining, structural gaps, preserved already-inline spacing incidentally in structural cases, and all protective trivia classes.
 - Attached N and protected-detached N + 1 baselines, including an already-continued declaration type and a nested generic entry. Distinguish whole-name placement from this owned boundary.
 - Guarding comments with following code initially on their final line, comment-induced separation, exact directives/disabled text, and configuration at the owned boundary.

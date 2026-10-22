@@ -15,7 +15,7 @@
 
 In ordinary code the direct parent is `GenericNameSyntax`. Enclosing uses do not become direct parents of this list. Nested generic types contain independently owned lists, with a type/generic-name owner between an outer list and an inner list.
 
-Documentation interiors remain exact under [documentation preservation](../foundation.md#comments-and-directives), including generic names and `ExtensionMemberCrefSyntax.TypeArgumentList` in `cref`. Cref delimiter spelling does not enable ordinary-code formatting there. The [using-directive exclusion](../exclusions.md#using-directives) also protects descendant generic names and type-argument lists.
+Documentation interiors remain exact under [documentation preservation](../foundation.md#comments-and-directives), including generic names and `ExtensionMemberCrefSyntax.TypeArgumentList` in `cref`. Cref delimiter spelling does not enable ordinary-code formatting there. Using directives are ordinary-code hosts: their supported descendants follow the same contracts as elsewhere, while using-owned boundaries retain their layout.
 
 Shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md). Source must compile under the same language version and options before and after formatting.
 
@@ -68,13 +68,13 @@ This authorizes passing placement/width context, requesting the contracted child
 
 Apply the [global test contract](../test-contract.md), including its boundary matrix. All conditional categories apply. Require one-fix composition and second-pass stability.
 
-- Cover valid enclosing-use families: bases and primary bases; member/local/delegate/lambda return types; fields, locals, events, properties, indexers, parameters and extension receivers; constraints and explicit-interface names; generic invocation/method-group/conditional-access names; object/array/stack allocation; casts, type operations, patterns, loop/catch/query/declaration-expression types; generic attributes; nested and qualified/alias-qualified types and type wrappers. Keep direct-parent versus enclosing-host ownership explicit; use compiling representatives and relevant language versions.
+- Cover valid enclosing-use families: bases and primary bases; member/local/delegate/lambda return types; fields, locals, events, properties, indexers, parameters and extension receivers; constraints and explicit-interface names; generic invocation/method-group/conditional-access names; object/array/stack allocation; casts, type operations, patterns, loop/catch/query/declaration-expression types; generic attributes; alias/static/global using directives; nested and qualified/alias-qualified types and type wrappers. Keep direct-parent versus enclosing-host ownership explicit; use compiling representatives and relevant language versions.
 - Ordinary one/multiple-entry lists, partial chopping, short inline lists, nested multiline entries, physical-span triggers inside comments and type interiors, and no count-only or exterior-multiline trigger.
 - Attached/joined/protected-detached openers, continued names, nested entry baselines, standalone commas, all inherited comment positions and structural gaps, and exact delegated interiors in kind-only cases.
 - Omitted-only `<>`, `<,>`, and higher arity; `typeof`, supported unbound `nameof`, and nested unbound names. Cover whitespace-only collapse, whole-interior protection, protected compact/multiline forms, each comment position, directives/disabled text, no phantom entry lines, and no width expansion.
 - Outer width chopping that makes an inner list fit, continued inner chopping when necessary, and already-multiline inner normalization before outer width checks. Verify actual changed baselines without subtree shifts.
 - Earlier method/class/base steps that suffice, value arguments before supplied type arguments in every contracted call context, empty/omitted value-list steps skipped, and type-argument expansion when earlier steps do not suffice. Reconcile joins, attributes, constraints, bodies, and parent/list placement after actual changes.
-- Independent discovery through unformatted hosts, current full-line prefix/suffix pressure, excluded using and documentation interiors, unavoidable width, and the distinction between kind-only and composed results.
+- Independent discovery through unformatted hosts, current full-line prefix/suffix pressure, protected documentation interiors, unavoidable width, and the distinction between kind-only and composed results.
 
 ## Examples
 

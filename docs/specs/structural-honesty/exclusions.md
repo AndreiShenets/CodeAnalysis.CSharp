@@ -4,18 +4,6 @@ Explicit exclusions from structural-honesty formatting.
 
 ## Excluded Constructs
 
-### Using directives
-
-The formatter does not rewrite:
-
-- `using ...;`
-- `using static ...;`
-- `global using ...;`
-- `global using static ...;`
-- `using Alias = ...;`
-
-This protects their complete interiors, including descendant generic names and type-argument lists; independently supported children do not bypass this exclusion.
-
 ### Namespace declarations
 
 The formatter does not rewrite qualified names in namespace declarations.
@@ -28,6 +16,7 @@ The formatter does not analyze or fix constructs that depend on parser recovery,
 
 The following remain in scope even when they look declaration-like:
 
+- supported syntax inside ordinary, static, global, and alias using directives
 - type base lists
 - primary constructor parameter lists
 - expression-bodied members

@@ -25,7 +25,7 @@ The [all-host constraint-section contract](constraint-sections.md) authorizes pa
 
 The [attribute-list contract](syntax/attribute-list.md) applies internally in every valid host and authorizes [host-owned exterior placement](syntax/attribute-list.md#host-owned-exterior-placement) even when the host's other formatting is unspecified or unimplemented. The containing parent owns the first list's start; the attribute host owns inter-list and final-list / following-code boundaries. This authorization does not extend to other host boundaries or attribute-entry interiors.
 
-[Generic-name attachment](syntax/generic-name.md) and [type-argument formatting](syntax/type-argument-list.md) apply through otherwise unformatted parents. Their [direct-owner cooperation](syntax/type-argument-list.md#owner-to-owner-cooperation) authorizes actual child requests and reconciliation, including value-argument-before-type-argument width scheduling in calls. This does not enable other enclosing-kind boundaries; excluded using and documentation interiors remain protected.
+[Generic-name attachment](syntax/generic-name.md) and [type-argument formatting](syntax/type-argument-list.md) apply through otherwise unformatted parents, including using directives. Their [direct-owner cooperation](syntax/type-argument-list.md#owner-to-owner-cooperation) authorizes actual child requests and reconciliation, including value-argument-before-type-argument width scheduling in calls. This does not enable other enclosing-kind boundaries; documentation interiors remain protected.
 
 ### Rewrite ownership and contextual observation
 

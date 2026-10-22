@@ -49,9 +49,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return base.Visit(node);
     }
 
-    /// <summary>Preserves using interiors, including independently supported generic descendants.</summary>
-    /// <example><c>using T = System.Tuple&lt; int &gt;;</c> remains unchanged.</example>
-    public override SyntaxNode? VisitUsingDirective(UsingDirectiveSyntax node) => node;
+    /// <summary>Applies child joins before supplied-type width so the updated using prefix remains in the measurement.</summary>
+    /// <example>At max_line_length = 20:
+    /// <code><![CDATA[
+    /// // Before:
+    /// using Pair = System.Tuple
+    /// <int>;
+    /// // After:
+    /// using Pair = System.Tuple<
+    ///     int
+    /// >;
+    /// ]]></code></example>
+    public override SyntaxNode? VisitUsingDirective(UsingDirectiveSyntax node) => VisitSuppliedTypeHost(node);
 
     /// <summary>
     /// Applies name-owned attachment before delegating list interiors, retaining the name's structural baseline.
@@ -66,11 +75,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]]></code></example>
     public override SyntaxNode? VisitGenericName(GenericNameSyntax node)
     {
-        if (node.Ancestors().Any(static ancestor => ancestor is UsingDirectiveSyntax))
-        {
-            return node;
-        }
-
         node = ApplyResult(node, node.Reformat(
             _formattingOptions, _indentationWalker.GetIndentCount(node), _newLine, _cancellationToken));
         return VisitChild(node, node.TypeArgumentList, Visit);
@@ -96,11 +100,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <example><c>Tuple&lt;int&gt;</c> stays compact with includeWidth = false; an authored multiline list always normalizes.</example>
     private TypeArgumentListSyntax ReformatTypeArgumentList(TypeArgumentListSyntax node, bool includeWidth)
     {
-        if (node.Ancestors().Any(static ancestor => ancestor is UsingDirectiveSyntax))
-        {
-            return node;
-        }
-
         // Actual child joins can remove the outer physical-span trigger before its shape is selected.
         node = VisitTypeEntries(node, NormalizeSuppliedTypes);
         node = Normalize(node);
@@ -144,7 +143,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <example><c>Tuple&lt;int&gt;</c> stays compact regardless of width; an authored multiline list still normalizes.</example>
     private SyntaxNode NormalizeSuppliedTypes(SyntaxNode node)
     {
-        if (node is UsingDirectiveSyntax || node.IsPartOfStructuredTrivia() || node.ContainsDiagnostics)
+        if (node.IsPartOfStructuredTrivia() || node.ContainsDiagnostics)
         {
             return node;
         }
@@ -180,7 +179,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <example>After a property call chops its arguments, its remaining overlong opener line can chop <c>Tuple&lt;int, string&gt;</c>.</example>
     private SyntaxNode FormatSuppliedTypes(SyntaxNode node)
     {
-        if (node is UsingDirectiveSyntax || node.IsPartOfStructuredTrivia() || node.ContainsDiagnostics)
+        if (node.IsPartOfStructuredTrivia() || node.ContainsDiagnostics)
         {
             return node;
         }
@@ -224,7 +223,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// The child join removes the value list's multiline trigger before that owner chooses chopping.</example>
     private SyntaxNode JoinSuppliedTypes(SyntaxNode node)
     {
-        if (node is UsingDirectiveSyntax || node.IsPartOfStructuredTrivia())
+        if (node.IsPartOfStructuredTrivia())
         {
             return node;
         }
