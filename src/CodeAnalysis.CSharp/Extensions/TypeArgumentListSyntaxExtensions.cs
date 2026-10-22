@@ -21,7 +21,7 @@ internal static class TypeArgumentListSyntaxExtensions
                     node.Arguments
                         .GetWithSeparators()
                         .SelectMany(
-                            static part => 
+                            static part =>
                                 part.GetLeadingTrivia()
                                     .Concat(
                                         part.GetTrailingTrivia()
