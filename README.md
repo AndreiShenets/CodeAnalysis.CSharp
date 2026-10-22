@@ -2,16 +2,6 @@
 
 Opinionated C# Analysers and Formatters to format the code according to [structural honesty principles](https://github.com/AndreiShenets/AndreiShenets/blob/main/code-style-holy-wars/README.md).
 
-## Links
-
-- [Repository structure](docs/repository-structure.md)
-- [Domain glossary](GLOSSARY.md)
-- [Specs, examples, and source status](docs/specs/structural-honesty/index.md)
-
-## Structural Honesty
-
-Structural honesty is an opinionated formatter packaged as one analyzer/code-fix pair under `ASCA0001`.
-The style allows multiple accepted layouts while enforcing structural grouping and alignment.
 The package intentionally exposes a minimal configuration surface using `.editorconfig` and leaves other formatting responsibilities to standard SDK and other package mechanisms.
 
 ### Configuration
