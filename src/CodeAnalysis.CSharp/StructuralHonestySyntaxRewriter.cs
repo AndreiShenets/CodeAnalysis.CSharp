@@ -178,11 +178,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <example><c>Tuple&lt;int&gt;</c> stays compact regardless of width; an authored multiline list still normalizes.</example>
     private SyntaxNode NormalizeSuppliedTypes(SyntaxNode node)
     {
-        if (node.IsPartOfStructuredTrivia() || node.ContainsDiagnostics)
-        {
-            return node;
-        }
-
         switch (node)
         {
             case GenericNameSyntax name:
@@ -255,11 +250,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <example>After a property call chops its arguments, its remaining overlong opener line can chop <c>Tuple&lt;int, string&gt;</c>.</example>
     private SyntaxNode FormatSuppliedTypes(SyntaxNode node)
     {
-        if (node.IsPartOfStructuredTrivia() || node.ContainsDiagnostics)
-        {
-            return node;
-        }
-
         return node is TypeArgumentListSyntax list
             ? ReformatTypeArgumentList(list, includeWidth: true)
             : VisitDirectChildren(node, FormatSuppliedTypes);
@@ -301,11 +291,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// The child join removes the value list's multiline trigger before that owner chooses chopping.</example>
     private SyntaxNode JoinSuppliedTypes(SyntaxNode node)
     {
-        if (node.IsPartOfStructuredTrivia())
-        {
-            return node;
-        }
-
         if (node is GenericNameSyntax name)
         {
             node = ApplyResult(name, name.JoinTypeArgumentList(_cancellationToken));
