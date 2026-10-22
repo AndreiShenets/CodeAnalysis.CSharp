@@ -1,30 +1,30 @@
 # Formatter Implementation Conventions
 
-Use the [specs](../specs/structural-honesty/index.md) to determine behavior and ownership.
+Use the [shared contracts and executable examples](../specs/structural-honesty/index.md) to determine behavior. This document owns implementation conventions; [cooperation boundaries](formatter-cooperation.md) record approved cross-owner access.
 
 ## Requirements and autonomy
 
 - Ground formatting behavior in agreed requirements; choose implementation details autonomously when they preserve that behavior.
 - Apply the [all-host default](../specs/structural-honesty/foundation.md#all-host-default) when selecting registrations, traversal gates, and test hosts.
-- Before implementing behavior for an unspecified syntax kind or an unspecified interaction (including between specified kinds), check existing contracts. If an observable decision remains unresolved, present the smallest concrete example and obtain agreement before implementing it.
-- Tests and architectural workarounds are not sources of new requirements. Resolve missing behavior with the user rather than choosing output to accommodate the current implementation.
+- Before implementing a new kind or interaction, map its roles to the existing shared patterns and inspect representative tests. If an observable decision remains unresolved, present the smallest concrete example and obtain agreement before implementing it; record the decision in the issue and an executable case, or in the shared contract when reusable.
+- Reviewed tests express concrete requirements, not permission to invent requirements from implementation output. Resolve missing behavior with the user rather than choosing output to accommodate the current implementation.
 - When an existing test asserts unspecified behavior, preserve it as skipped. State the unresolved decision in the skip reason and require reviewing its expectations and removing the skip once behavior is agreed and implemented. Do not skip regressions in already-agreed behavior merely to make checks pass.
 - A parent's rules may be unspecified or unimplemented. Keep that missing work with its owner: descendants continue within their own scope rather than simulating or compensating for missing ancestor or sibling formatting.
 
-## Pattern-first spec discussions
+## Pattern-first changes
 
-- During formatting-spec discussions and grilling, start with the [pattern map](formatter-patterns.md) before asking syntax-specific questions. Use visual similarity to find candidates, then compare structural roles, triggers, accepted layouts, indentation, joining, width order, and ownership against their binding contracts.
+- During formatting discussions and implementation, start with the [shared-pattern index](../specs/structural-honesty/index.md#shared-rules) and [executable-contract map](../../tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/README.md). Compare structural roles, triggers, accepted layouts, indentation, joining, width order, and ownership; visual similarity alone is insufficient.
 - Present a compact pattern mapping with source-contract references, representative complete Before/After examples, and kind-specific differences. Treat direct applications of agreed patterns as pre-agreed defaults: state the mapping and proceed without reconfirming each inherited rule.
 - Ask about new patterns, ambiguous mappings, conflicting requirements, or proposed exceptions. Group related differences into one pattern-level decision. Existing explicit decisions and ownership/observation limits remain binding; visual similarity alone does not authorize changing them.
-- Inherit shared trivia, configuration, and safety rules by reference. Record reusable behavior in one authoritative contract, with syntax contracts specifying applicability, mapped roles, and exceptions; implementation still requires those contracts to state the agreed behavior.
+- Inherit shared trivia, configuration, and safety rules by reference. Maintain reusable behavior and deliberate pattern variants in one shared home; local acceptance criteria become reviewed tests. A kind-specific Markdown contract is not a prerequisite for implementation.
 
 ## Structure
 
 - Group syntax-formatting extensions by Roslyn syntax kind. Compose host and child formatting through these kind-specific operations; keep cross-cutting operations in shared helpers.
 - Compose the rewriter from these operations. It owns traversal, context, result application, indentation-cache updates, and change tracking; extensions own detailed syntax transformations.
 - Syntax is a tree. A kind-specific formatter's default scope is the supplied node's own tokens/trivia and, at most, the direct children exposed by its syntax properties, including list entries. Place child boundaries as specified; leave child interiors to their own formatters. Shared traversal reaches supported descendants through unformatted nodes without granting a kind-specific formatter deeper access.
-- Treat access outside that scope as a design smell, including ancestor/sibling observation, inspection through a direct child into deeper structure, and previews of another owner's formatting. Before introducing an exception, present a compelling reason and concrete example, obtain explicit user approval, and record its exact scope in the owning contract. Convenience, current tests, and incomplete formatter coverage are insufficient reasons.
-- Apply only the contextual cooperation explicitly defined by the owning contracts: [methods](../specs/structural-honesty/syntax/method-declaration.md), [constructors](../specs/structural-honesty/syntax/constructor-declaration.md), and [classes](../specs/structural-honesty/syntax/class-declaration.md), including their explicit [struct](../specs/structural-honesty/syntax/struct-declaration.md), [record-class](../specs/structural-honesty/syntax/record-declaration.md), and [record-struct](../specs/structural-honesty/syntax/record-struct-declaration.md) mappings, settle required child placement, joining, and normalization before the next width decision. An approved exception does not authorize similar exceptions elsewhere.
+- Treat access outside that scope as a design smell, including ancestor/sibling observation, inspection through a direct child into deeper structure, and previews of another owner's formatting. Before introducing an exception, present a compelling reason and concrete example, obtain explicit user approval, and record its exact scope in [cooperation boundaries](formatter-cooperation.md). Convenience, current tests, and incomplete formatter coverage are insufficient reasons.
+- Apply only approved contextual cooperation. Settle required child placement, joining, and normalization through actual owner results before the next width decision. An approved exception does not authorize similar exceptions elsewhere.
 
 ## Ownership and results
 
@@ -47,7 +47,7 @@ Use the [specs](../specs/structural-honesty/index.md) to determine behavior and 
 - Verify formatting behavior through the existing analyzer and code-fix before/after helpers. Use the standard `No_diagnostic_`, `Diagnostic_`, and `Fix_` cases; direct extension calls, `Changed` assertions, and node-identity assertions do not replace the framework-backed formatting scenario.
 - Successful framework execution supplies post-fix compilation and fixed-state diagnostic checks. Use the existing fix-iteration configuration for one-fix requirements; add separate compilation checks only for cases that the normal pipeline cannot verify.
 - Keep direct assertions for query and helper contracts distinct from formatter behavior. Specs define expected behavior and ownership, not internal-call test seams or assertion styles.
-- Test shared configuration binding once at its existing seam, with representative syntax-specific integration cases.
+- Test shared configuration binding once at its existing seam, with representative syntax-specific integration cases. Update the executable-contract map only when discovery changes, not for every new fixture.
 
 ### Reviewing test-driven architectural changes
 

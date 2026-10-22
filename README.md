@@ -6,7 +6,8 @@ Opinionated C# Analysers and Formatters to format the code according to [structu
 
 - [Repository structure](docs/repository-structure.md)
 - [Domain glossary](GLOSSARY.md)
-- [Specs, examples, and source status](docs/specs/structural-honesty/index.md)
+- [Shared formatting contracts and source authority](docs/specs/structural-honesty/index.md)
+- [Executable formatting examples](tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/README.md)
 
 ## Structural Honesty
 

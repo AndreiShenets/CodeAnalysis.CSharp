@@ -2,8 +2,8 @@
 
 ## Global Rules
 
-- Each formatter test must exercise behavior defined by a binding syntax spec or its referenced shared rules. Clarify unspecified behavior in the spec before asserting it in a test; current implementation and legacy examples do not establish requirements.
-- Syntax specs inherit this matrix, declare conditional applicability, and add kind-specific coverage dimensions. Each applicable category needs explicit examples sufficient to cover its distinct cases.
+- Formatter tests are executable examples of agreed behavior, governed by the [source responsibilities](index.md#sources-and-status). Derive expectations from shared patterns and approved local decisions, not by copying current implementation output. Clarify new decisions in the implementation issue before asserting them.
+- Apply this matrix to each implemented pattern and kind. Record its owned-boundary inventory, conditional applicability, and additional cases in the implementation issue while work is pending; completed tests become the concrete examples. Keep unresolved coverage in the coverage audit or an open issue rather than a parallel prose specification.
 
 ## Always Required
 
@@ -14,7 +14,7 @@
 
 ## Conditionally Applicable
 
-Each syntax spec must explicitly classify the following as `Applies`, `Does not apply`, or `Not implemented yet`.
+When planning coverage, classify the following as `Applies`, `Does not apply`, or `Not implemented yet`. Give a reason for an inapplicable category and track unimplemented cases. All categories apply to the patterns migrated from the former syntax contracts unless a recorded exception says otherwise.
 
 - trivia preservation
 - nested or mixed constructs
@@ -36,7 +36,7 @@ For every applicable boundary, cover equivalence classes rather than only ordina
 - attachment boundaries and authored detached placement;
 - same-line `//`, single-line `/* */`, multiline `/* */`, standalone comments, and combinations where ownership matters;
 - token/entry ownership and comment interiors, including opening-delimiter comments;
-- standalone comments guarding standalone punctuation: the owning syntax contract's punctuation baseline, shared comment indentation, preserved comment/token order and code-line separation, and a following entry's required separate line;
+- standalone comments guarding standalone punctuation: the applicable pattern's punctuation baseline, shared comment indentation, preserved comment/token order and code-line separation, and a following entry's required separate line;
 - [standalone comment indentation](foundation.md#standalone-comment-indentation): positive/negative visual deltas, column-zero saturation, mixed tabs/spaces and space remainders, unchanged visual indentation with exterior style correction, exact internal LF/CRLF/CR (including mixed endings) and blank-line preservation, non-leading tabs, adjacent comments sharing a line, and code-attached trailing-comment interiors preserved when code moves;
 - directives preserved exactly, including leading/trailing whitespace, contents/order, and terminating LF/CRLF/CR even with a different configured EOL; removable adjacent structural gaps, protected disabled text, and conditional branches exercised under both relevant symbol configurations;
 - declaration-leading/trailing trivia, documentation, attributes, and adjacent sibling constructs;
@@ -57,18 +57,10 @@ At [guarded joining boundaries](attachment-and-delimiters.md#guarded-boundaries)
 
 Formatting valid source must produce source that compiles under the same language version, references, and compilation options.
 
-## Family Section Shape
+## Executable Case Organization
 
-Each syntax spec includes a `Test Contract` section referencing the matrix rather than copying it:
-
-```md
-## Test Contract
-
-Apply the [global test contract](../test-contract.md), including its boundary matrix.
-All conditional categories apply.
-
-### Additional Required Cases
-- Kind-specific coverage dimensions go here.
-```
-
-If any conditional category does not apply, replace the all-applicable statement with explicit classifications. Keep required case dimensions and interactions; shared fixture permutations remain defined in the boundary matrix.
+- Use the existing analyzer/code-fix harness with separate, parameterless `No_diagnostic_`, `Diagnostic_`, and `Fix_` cases and complete literal fixtures. A fixture's configuration, language version, and enabled owner set are part of its expectation.
+- Keep representative pattern cases easy to find through the executable-contract map. Use concise test names and local comments to explain deliberate exceptions; the expected source is the concrete layout contract.
+- Distinguish tests for an owner's preservation boundary from production-composed formatting. Partial support in a fixture is not a permanent exception to an agreed parent pattern.
+- A behavior change updates the relevant shared rule only if the rule changes, plus affected executable cases and pending acceptance criteria. Do not copy the case into another Markdown gallery.
+- Unresolved expectations remain explicitly skipped with the unresolved decision in their reason. Already-agreed regressions remain failures until fixed; skipping them is not contract reconciliation.

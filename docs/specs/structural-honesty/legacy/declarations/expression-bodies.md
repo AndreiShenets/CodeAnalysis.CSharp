@@ -1,4 +1,4 @@
-> **Status: previous iteration — not a source of truth.** This file is inherited from the earlier family-based specs. Use it for ideas and examples to consider; binding rules for this iteration live in [`../../syntax/`](../../syntax/) and the shared rules in [`../../index.md`](../../index.md).
+> **Status: previous iteration — not a source of truth.** Consult the [current contracts and executable examples](../../index.md) before adopting anything from this historical material.
 
 # Expression Bodies
 
@@ -26,7 +26,7 @@ This spec covers expression-bodied declarations and function-like inline bodies.
 
 Only one exception shape is allowed in MVP: the indented-own-line `=>` form.
 
-> Superseded for methods: both `=>` placements are accepted layouts, and a multiline header pushes the expression to the next line. See [syntax/method-declaration.md](../../syntax/method-declaration.md).
+> Superseded for methods: both `=>` placements are accepted layouts, and a multiline header pushes the expression to the next line. See the current [arrow profile](../../leading-parts.md#expression-body-arrows) for placement requirements and exceptions.
 
 ## Examples
 

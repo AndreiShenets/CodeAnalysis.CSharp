@@ -8,10 +8,10 @@ Apply this parent-owned contract to methods, local functions, classes, structs, 
 | --- | --- |
 | Last preceding header component / first `where` | Host's constraint-section operation |
 | Last constraint token / next `where` | Host's constraint-section operation |
-| Each clause's internal boundaries | [Constraint clause](syntax/type-parameter-constraint-clause.md) |
+| Each clause's internal boundaries | [Constraint-clause interiors](sequences.md#constraint-clause-interiors) |
 | After the final clause, other header boundaries, and child interiors | Their respective host or child contracts |
 
-The section operation changes only clause-start boundaries. It preserves clause order, individual constraint interiors, and all other host boundaries. Method body/arrow reconciliation follows the [method contract](syntax/method-declaration.md); other hosts acquire section placement, not method body placement.
+The section operation changes only clause-start boundaries. It preserves clause order, individual constraint interiors, and all other host boundaries. Method body/arrow reconciliation follows the [declaration](declarations.md) and [leading-part](leading-parts.md) patterns; other hosts acquire section placement, not method body placement.
 
 ## Placement
 
@@ -20,7 +20,7 @@ Apply eligible clause-owned joins before classifying the section. Chop the whole
 - The preceding header spans multiple physical lines from its first non-attribute token through its last token before the section.
 - The section contains more than two clauses.
 - Any `where` starts on a different line from its preceding code token.
-- Any clause is multiline under its [owning contract](syntax/type-parameter-constraint-clause.md#accepted-layouts-and-triggers).
+- Any clause is multiline under its [interior profile](sequences.md#constraint-clause-interiors).
 - The eligible section-width step requires chopping and placement.
 
 Otherwise, one or two fitting clauses may remain inline. Count clauses, not individual constraints. Chopping and placing the section does not require expanding fitting single-line clause interiors.
@@ -31,7 +31,7 @@ Every clause in the chopped section starts one indentation level beyond the decl
 
 1. Apply eligible clause-owned joining and required section placement before formatting clause interiors. Use the resulting clause baseline, not a temporarily inline sibling's position on a preceding continuation.
 2. Normalize required child layout and clause interiors. Reconcile section placement and clause baselines after actual child changes before width decisions.
-3. Apply earlier eligible host width steps. Methods move their body before the section under their [width sequence](syntax/method-declaration.md#triggers-and-right-to-left-width-processing).
+3. Apply earlier eligible host width steps. Methods move their body before the section under their [width sequence](declarations.md#ordered-width-variants).
 4. If an eligible single-line clause's current full line remains overlong, chop and place the whole section before expanding clause interiors. Recheck the resulting lines; stop width-driven changes when they fit.
 5. Expand still-overlong eligible clauses right to left through their owning contract. Reconcile any resulting section placement before formatting sibling interiors or applying a further width fallback.
 6. Apply remaining declaration-list width fallbacks only after section and clause placement has settled: chop a nonempty parameter list before splitting the type-parameter list, remeasuring after each step and stopping when the lines fit. Host-specific steps between those list fallbacks follow their owning contracts. Reconcile resulting multiline headers and child baselines without undoing previous breaks. Other header/body transformations require their own host contracts.
@@ -49,29 +49,3 @@ Apply the [global test contract](test-contract.md), including its boundary matri
 - Comments and directives at the header/section and sibling boundaries; exact disabled text under active-symbol variants. Preserve final-clause exterior trivia and other host layout.
 - Whole-section width chopping and placement even when moving only the last clause would suffice; width stopping after section placement, subsequent rightmost-clause expansion, and declaration-list fallback only when still needed. Verify one-fix stability and compilation.
 - Parent-only placement violations, including a single clause, must be discoverable through the host. Analysis and fixing must agree when completed member formatting removes constraint-section width pressure.
-
-## Example
-
-Before:
-
-```csharp
-class C<T, U>
-    where T
-        : class,
-        new() where U : class,
-new()
-{ }
-```
-
-After (section placement and clause formatting):
-
-```csharp
-class C<T, U>
-    where T
-        : class,
-        new()
-    where U
-        : class,
-        new()
-{ }
-```

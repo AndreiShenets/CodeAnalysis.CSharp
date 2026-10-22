@@ -1,79 +1,47 @@
-# Structural Honesty Specs
+# Structural Honesty Contracts
 
-Formatting contracts for `ASCA0001`. Start with the relevant syntax spec and follow its shared-rule references. Use complete `Before` / `After` code blocks when clarifying behavior.
+Formatting behavior for `ASCA0001`: shared rules explain the patterns; reviewed analyzer/code-fix tests express concrete accepted and fixed layouts. Start with the relevant pattern below, then use the [executable-contract map](../../../tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/README.md) to find cases and delivery gaps.
 
 ## Sources And Status
 
-Syntax specs and their referenced shared rules are binding. They must state requirements directly; ADRs record rationale and history. Surface disagreements between sources for reconciliation rather than silently choosing behavior from tests, implementation, or historical material.
-
-| Source | Authority |
+| Source | Responsibility |
 | --- | --- |
-| [Syntax specs](#syntax-specs) | Accepted layouts, triggers, ownership, transformations, and coverage for the named syntax kinds and hosts |
-| [Shared rules](#shared-rules) | Cross-cutting contracts, binding where referenced by a syntax spec |
-| [Domain glossary](../../../GLOSSARY.md) | Agreed terminology; layout requirements belong in the contracts |
-| [Architecture decisions](../../adr/) | Decision history and rationale; accepted behavior must be reflected in the contracts |
-| [Original article](https://github.com/AndreiShenets/AndreiShenets/blob/main/code-style-holy-wars/README.md) | Motivation and visual-design principles, not an exhaustive formatting contract |
-| [Legacy family specs](legacy/) and legacy Roslynator tests | Historical proposals and examples; neither expectations nor diagnostic markup are binding without explicit adoption |
-| Current solution tests and implementation | Evidence of current behavior, not authority for new requirements |
+| Shared contracts below | General behavior, applicability, deliberate pattern variants, and coverage obligations |
+| Reviewed active analyzer/code-fix tests | Executable accepted, diagnostic, and fixed examples within the implemented scope |
+| Implementation issues | Agreed pending behavior, unresolved decisions, and missing coverage; link to shared rules and record local acceptance criteria |
+| [Implementation conventions](../../agents/formatter-implementation.md) and [cooperation boundaries](../../agents/formatter-cooperation.md) | Architectural constraints that output examples cannot establish |
+| [Glossary](../../../GLOSSARY.md) | Agreed terminology |
+| [ADRs](../../adr/) | Decision rationale and history |
+| Implementation | Realizes the contracts; observed output does not establish intended behavior |
+| [Original article](https://github.com/AndreiShenets/AndreiShenets/blob/main/code-style-holy-wars/README.md), [legacy family material](legacy/), and legacy Roslynator examples | Motivation and historical proposals; adopt behavior explicitly before using it as a requirement |
 
-### Confirmed Clarifications For This Iteration
+Shared rules and executable examples are complementary obligations. A conflict is a defect or an unresolved decision, not permission to choose whichever source is easiest to change. Establish the agreed behavior before changing a rule or expectation. Passing tests establish only the cases they exercise; skipped, historical, or implementation-derived fixtures are not automatically approved requirements.
 
-The following decisions are confirmed independently of the legacy examples linked below. Confirmation does not adopt the rest of those files:
+Pattern applicability records agreed behavior, not delivery status. A test preserving an unimplemented parent's boundaries does not prohibit that parent's future formatting. Keep those gaps in implementation issues and the [coverage audit](../../coverage/structural-honesty/README.md); distinguish owner-only preservation from composed results.
 
-- [Assignment placement](legacy/statements/returns-yields-and-body-expressions.md): a short assigned expression may stay inline or start on an author-selected indented line; an expression that is itself multiline starts below the assignment, one indentation level beyond the host's baseline.
-- [Chains](legacy/expressions/chains.md): the additional single-line expansion condition is a line longer than 80 characters with at least three structural hops. Any multiline part also requires chain expansion. `.`, `?.`, and `!.` have equivalent layout roles and lead continuation lines. A single-line initial call may stay together, but its access still counts; nested chains have independent hop counts.
+## Shared Rules
 
-Other confirmed rules are stated in the syntax and shared contracts below, including [rewrite ownership and contextual observation](foundation.md#rewrite-ownership-and-contextual-observation).
+- [Foundation](foundation.md): preservation, processing, structural indentation, width, configuration, and safety.
+- [Attachment and delimiters](attachment-and-delimiters.md): role relationships, guarded boundaries, and comment ownership.
+- [Delimited lists](delimited-lists.md): shared entry/closer shape, empty and omitted profiles, and list-specific variations.
+- [Sequences](sequences.md): attributes, base entries, and constraint-clause interiors.
+- [Constraint sections](constraint-sections.md): all-host clause starts and whole-section placement before clause expansion.
+- [Declarations](declarations.md): flat headers, body attachment, terminators, and ordered width fallbacks.
+- [Bodies and containers](bodies-and-containers.md): statement/member boundaries, grouping, and compilation-unit sections.
+- [Leading parts](leading-parts.md): arrows, initializer colons, attachment, and partially separated components.
+- [Test contract](test-contract.md): global coverage matrix and how to extend executable contracts.
+- [Exclusions](exclusions.md): explicitly excluded behavior.
 
-### Decision History
+## Extending Behavior
+
+1. Map the new construct's roles to existing patterns and inspect representative tests. Direct applications of agreed patterns are defaults; state the mapping rather than reconfirming inherited rules.
+2. Identify owned boundaries, delegated interiors, trigger spans, baselines, width eligibility/order, and any contextual cooperation. Ask about ambiguous mappings, new behavior, or exceptions before asserting an output.
+3. Record new reusable decisions in their shared home. Record local decisions in the issue's acceptance criteria, then express them as reviewed tests during implementation. Explain non-obvious exceptions briefly beside those tests; no separate per-kind specification is required.
+4. Implement through existing architectural seams, apply the coverage matrix, and reconcile the issue's pending criteria. Keep tests and shared rules consistent without duplicating fixture galleries in prose.
+
+## Decision History
 
 - [Accepted layouts and canonical shapes](../../adr/0001-accepted-layouts-with-canonical-shapes.md)
 - [Structural layout without inline-spacing normalization](../../adr/0002-structural-layout-without-inline-spacing-normalization.md)
 - [Explicit boundary joining before layout](../../adr/0003-explicit-boundary-joining-before-layout.md)
-
-## Syntax Specs
-
-Specify agreed behavior per Roslyn syntax kind. Each contract identifies its host scope, owned boundaries, delegated interiors, and approved contextual cooperation. Shared mechanics are referenced; local exceptions are explicit.
-
-| Syntax kind | Spec |
-| --- | --- |
-| `CompilationUnit` | [syntax/compilation-unit.md](syntax/compilation-unit.md) |
-| `MethodDeclaration` | [syntax/method-declaration.md](syntax/method-declaration.md) |
-| `LocalFunctionStatement` attribute-sequence placement | [syntax/local-function-statement.md](syntax/local-function-statement.md) |
-| `ConstructorDeclaration` | [syntax/constructor-declaration.md](syntax/constructor-declaration.md) |
-| `ClassDeclaration` | [syntax/class-declaration.md](syntax/class-declaration.md) |
-| `StructDeclaration` | [syntax/struct-declaration.md](syntax/struct-declaration.md) |
-| `RecordDeclaration` | [syntax/record-declaration.md](syntax/record-declaration.md) |
-| `RecordStructDeclaration` | [syntax/record-struct-declaration.md](syntax/record-struct-declaration.md) |
-| `BaseList` across all valid hosts | [syntax/base-list.md](syntax/base-list.md) |
-| `PrimaryConstructorBaseType` across all valid hosts | [syntax/primary-constructor-base-type.md](syntax/primary-constructor-base-type.md) |
-| `BaseConstructorInitializer`, `ThisConstructorInitializer` | [syntax/constructor-initializer.md](syntax/constructor-initializer.md) |
-| `AttributeList` across all valid hosts, with host-owned exterior placement | [syntax/attribute-list.md](syntax/attribute-list.md) |
-| `ParameterList` across all hosts | [syntax/parameter-list.md](syntax/parameter-list.md) |
-| `TypeParameterList` across all hosts | [syntax/type-parameter-list.md](syntax/type-parameter-list.md) |
-| `TypeArgumentList` across eligible ordinary-code hosts | [syntax/type-argument-list.md](syntax/type-argument-list.md) |
-| `GenericName` identifier/type-argument attachment | [syntax/generic-name.md](syntax/generic-name.md) |
-| `InvocationExpression` supplied-type-argument cooperation | [syntax/invocation-expression.md](syntax/invocation-expression.md) |
-| `ObjectCreationExpression` supplied-type-argument cooperation | [syntax/object-creation-expression.md](syntax/object-creation-expression.md) |
-| `TypeParameterConstraintClause` across all hosts | [syntax/type-parameter-constraint-clause.md](syntax/type-parameter-constraint-clause.md), with parent-owned [constraint-section placement](constraint-sections.md) |
-| `ExplicitInterfaceSpecifier` across all hosts, with host-owned following-token cooperation | [syntax/explicit-interface-specifier.md](syntax/explicit-interface-specifier.md) |
-| `RefType` across all hosts | [syntax/ref-type.md](syntax/ref-type.md) |
-| `ArgumentList` across all hosts | [syntax/argument-list.md](syntax/argument-list.md) |
-| `ArrowExpressionClause` in methods and constructors | [syntax/arrow-expression-clause.md](syntax/arrow-expression-clause.md) |
-| `Block` across all hosts | [syntax/block.md](syntax/block.md) |
-
-## Shared Rules
-
-- [foundation.md](foundation.md): processing, ownership, triggers, whitespace, configuration, and safety
-- [attachment-and-delimiters.md](attachment-and-delimiters.md): hosts, attached blocks, leading parts, and comment ownership
-- [constraint-sections.md](constraint-sections.md): all-host parent-owned clause starts, section chopping/placement, and child cooperation
-- [test-contract.md](test-contract.md): global coverage requirements
-- [exclusions.md](exclusions.md): explicitly excluded behavior
-
-## Legacy Family Specs
-
-Reference material only; inherited canonical-output and MVP wording does not establish current requirements.
-
-- [legacy/expressions/](legacy/expressions/): chains, invocation-like forms, operators, object creation, patterns, switch, and query
-- [legacy/declarations/](legacy/declarations/): signatures, generics, and expression bodies
-- [legacy/statements/](legacy/statements/): headers, guards, returns, yields, and body expressions
+- [Shared rules and executable examples](../../adr/0004-shared-rules-and-executable-examples.md)

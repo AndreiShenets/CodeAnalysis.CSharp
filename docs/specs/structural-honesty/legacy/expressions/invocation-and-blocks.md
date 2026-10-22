@@ -1,4 +1,4 @@
-> **Status: previous iteration — not a source of truth.** This file is inherited from the earlier family-based specs. Use it for ideas and examples to consider; binding rules for this iteration live in [`../../syntax/`](../../syntax/) and the shared rules in [`../../index.md`](../../index.md).
+> **Status: previous iteration — not a source of truth.** Consult the [current contracts and executable examples](../../index.md) before adopting anything from this historical material.
 
 # Invocation And Blocks
 

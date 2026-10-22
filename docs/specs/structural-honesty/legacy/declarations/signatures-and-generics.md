@@ -1,4 +1,4 @@
-> **Status: previous iteration — not a source of truth.** This file is inherited from the earlier family-based specs. Use it for ideas and examples to consider; binding rules for this iteration live in [`../../syntax/`](../../syntax/) and the shared rules in [`../../index.md`](../../index.md).
+> **Status: previous iteration — not a source of truth.** Consult the [current contracts and executable examples](../../index.md) before adopting anything from this historical material.
 
 # Signatures And Generics
 
@@ -27,7 +27,7 @@ This spec covers declaration signatures and generic headers.
 
 Declaration-leading modifier prefixes such as `public sealed record Name` are not reformatted by themselves.
 
-> Superseded for methods: `where` clauses may share the header line or have their own lines and are currently left as authored; `) =>` followed by the expression on the next line is the default fix output, not the only accepted form. See [syntax/method-declaration.md](../../syntax/method-declaration.md).
+> Historical supersession note: `where` clauses may share the header line or have their own lines and are currently left as authored; `) =>` followed by the expression on the next line is the default fix output, not the only accepted form. For current behavior, use [declarations](../../declarations.md), [constraint sections](../../constraint-sections.md), and [arrows](../../leading-parts.md#expression-body-arrows).
 
 ## Examples
 

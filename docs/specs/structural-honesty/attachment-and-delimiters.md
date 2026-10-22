@@ -2,268 +2,35 @@
 
 ## Role Model
 
-Use the [glossary's host, attached block, and leading part](../../../GLOSSARY.md#blocks-and-their-parts) roles.
-
-### Hosts
-
-Hosts own outer placement. Examples include assignments, member headers, lambdas, anonymous methods, and statement headers (`if`, `for`, `catch`, `switch`). The owning syntax contract defines the placed construct's indentation.
-
-Declaration hosts place constraint-clause starts under [constraint sections](constraint-sections.md), independently of their other header/body formatting. Internal boundaries belong to the [constraint clause](syntax/type-parameter-constraint-clause.md).
-
-Every valid attribute host applies [host-owned exterior attribute placement](syntax/attribute-list.md#host-owned-exterior-placement), even without broader host formatting. The containing parent places the first `[`, while the attribute host owns inter-list and final-list / following-code boundaries. Attribute-list interiors follow their [own canonical boundaries](syntax/attribute-list.md#canonical-boundaries), with [parent cooperation](syntax/attribute-list.md#parent-cooperation-and-width-processing) governing shape, baselines, and width order.
+Use the [glossary's host, attached block, and leading part](../../../GLOSSARY.md#blocks-and-their-parts) roles. Hosts own outer placement; the relevant pattern establishes structural baselines. Declaration hosts place [constraint sections](constraint-sections.md) and [attribute sequences](sequences.md) independently of their broader formatting.
 
 ### Attached blocks
 
-Delimited regions `(...)`, `[...]`, `{...}`, and `<...>` remain attached to their identifier or expression even across lines. Apply the [attached-block rules](#attached-block-rules).
+Each delimited `(...)`, `[...]`, `{...}`, or `<...>` region is a layout block. A region attached to an identifier or expression remains part of it across line breaks; an identifier followed by successive call/access blocks remains one attached form. Splitting does not turn an attached region into a separate body.
+
+The [list profiles](delimited-lists.md) own internal entry and closing-delimiter layout. The host owns the opener's outer placement, including explicitly selected joins. Resolve the attached opener's baseline from its preceding component's structural start, not the source column or the last line of a multiline closer. Recalculate after actual attachment or placement changes.
+
+Compact empty interiors move intact; authored multiline empties follow their profile without automatic collapse. A single multiline entry makes its containing list multiline. Braced body interiors use the distinct [body profile](bodies-and-containers.md).
 
 ### Leading parts
 
-Leading parts stay attached to the construct they introduce and do not become independent bodies.
+Leading parts belong to the block they introduce, rather than forming independent bodies. `await`, `return`, and `yield return`, including combined `return await`, stay in that block's beginning: multiline formatting introduces neither a break after them nor a separate indentation level for the following expression.
 
-Preserve authored operand separation except at explicitly selected [whitespace-only joining boundaries](foundation.md#whitespace-only-boundary-joining). Apply the shared [guarded-boundary rules](#guarded-boundaries) when protective trivia prevents joining.
+Assignments, arrows, initializer/base/constraint colons, `throw`, `new`, spread `..`, ref/in/out prefixes, and unary prefixes map their exact boundaries through the applicable pattern. Leading-part terminology alone does not authorize a new join or placement rule.
 
-Examples:
-
-- `=` when it leads a declaration or assignment value on the next line
-- `=>` when it leads an expression body on the next line
-- `:` when it leads a constructor initializer on the next line
-- `:` when it leads a [base list](syntax/base-list.md)
-- `:` when it leads the constraints of a multiline [type-parameter constraint clause](syntax/type-parameter-constraint-clause.md)
-- `await`
-- `return`
-- `yield return`
-- `throw`
-- `new`
-- spread `..`
-- `ref`, `in`, `out`, `ref readonly`
-- prefix unary operators
-
-`await`, `return`, and `yield return` participate in the beginning of the following layout block. Multiline formatting does not introduce a line break after them or a separate indentation level for the expression they precede. This also applies when combined as `return await`.
-
-`=`, `=>`, constructor-initializer `:`, and base-list `:` may either end the host line or begin the continuation line where the owning syntax spec accepts both [leading-part placements](../../../GLOSSARY.md). Preserve the authored placement unless the owning syntax spec requires a different one. Syntax specs state required placements and which placement the formatter uses when it introduces the break itself. After an expanded method constraint section or a separated constructor initializer, `=>` must begin the body continuation line. A trailing arrow, initializer colon, or base-list colon does not join a separated operand.
-
-## Attached-Block Rules
-
-- Every separate `(...)`, `[...]`, `{...}`, or `<...>` is treated as a block.
-- If a block is attached to an identifier or access expression, it remains part of that identifier or access expression.
-- Split identifier-plus-block forms still count as one attached construct.
-- Within their declaration contracts' scope, [methods](syntax/method-declaration.md#header), [constructors](syntax/constructor-declaration.md), and [classes](syntax/class-declaration.md#header-boundaries-and-joining) join a separated parameter opener to the preceding name or type-parameter child with no space at a whitespace-only boundary. Constructor initializers and [primary-base types](syntax/primary-constructor-base-type.md) likewise join their keyword or type to an argument opener with no space. Apply the shared joining rule before classification and width decisions, and again after required child moves; already-inline spacing remains unchanged.
-- In a method, constructor, or class header, a parameter list detached by protective trivia uses the same header-continuation level as other direct components; it does not add another header level. A detached method or class type-parameter list also uses that level, and its name / `<` boundary remains unchanged. List interiors belong to their own kinds. In a [parameter list](syntax/parameter-list.md), parameters indent one level beyond the expected structural level of `(`, and `)` returns to that baseline. Recalculate the baseline when joining attaches an opener. Authored whitespace does not determine that level. A closing delimiter does not create a new body baseline.
-- [Type-parameter lists](syntax/type-parameter-list.md) use the same internal contract across all hosts. Their owning contract defines attached/detached opener baselines, entry/closing-delimiter indentation, and final width-fallback cooperation; whole-list start placement remains parent-owned.
-- [Type-argument lists](syntax/type-argument-list.md) use their ordinary or omitted-only profile. [Generic names](syntax/generic-name.md#attachment-and-baselines) own identifier/`<` joining and attached or protected-detached opener baselines; declaration type-parameter detachment rules do not transfer to that boundary.
-- [Attribute lists](syntax/attribute-list.md#canonical-boundaries) use their own all-host delimiter, target, entry, comma, and grouping rules. Placing an attributed parameter or type-parameter entry does not transfer its internal attribute boundaries to the containing list.
-- Already-compact empty blocks stay compact unless internal comments trigger expansion under the owning contract. Authored multiline empty blocks are not collapsed.
-- Empty [parameter lists](syntax/parameter-list.md) retain their authored single-line or multiline shape and do not expand for width alone. Structural gaps may be removed without joining parentheses; directives and disabled text remain protected.
-- Single-entry blocks expand when the single entry becomes multiline.
-
-## Split Forms
-
-The following remain attached forms rather than detached bodies:
-
-- declaration or assignment host on one line and leading `=` on the next line
-- identifier on one line and `(` on the next line where the owning contract preserves that separation, including protective trivia in method and constructor headers
-- identifier plus `<...>` fallback plus `(...)`
-- chained attached sequences such as `GetClients(...)[...]`
+Preserve authored leading/trailing placement where accepted. [Leading-part profiles](leading-parts.md) and [sequences](sequences.md) define required positions and formatter-introduced defaults. A trailing arrow, initializer colon, or base-list colon does not join a separated operand. Joining uses the [foundation's whitespace-only operation](foundation.md#whitespace-only-boundary-joining).
 
 ## Guarded Boundaries
 
-At every owned boundary eligible for [whitespace-only joining](foundation.md#whitespace-only-boundary-joining), protective trivia prevents joining and preserves code-line separation. Preserve code/comment order and attachment; apply the [comment-ownership rules](#comment-ownership) and shared [directive preservation](foundation.md#comments-and-directives).
-
-Apply the shared [comment-placement rules](#comment-ownership) even when following code currently shares a multiline guard's final line.
-
-Guarding trivia introduces no indentation level. Separated following code uses the structural indentation required by its owning syntax contract: [leading-arrow expressions](syntax/arrow-expression-clause.md#accepted-layouts-and-triggers) add a level below the arrow; [initializer keywords](syntax/constructor-initializer.md#canonical-shape-and-context) retain the initializer continuation level. A joining barrier does not change those syntax-specific baselines.
+At an eligible joining boundary, any non-whitespace trivia protects separation. Preserve code/comment order and attachment. Apply comment placement even if following code currently shares a multiline guard's final line. Guarding trivia adds no indentation level: use the following component's pattern baseline. In particular, a protected expression below a leading arrow gains a level; a constructor-initializer keyword remains at the flat initializer continuation level.
 
 ## Comment Ownership
 
-- A comment before the first block entry attaches to the first entry, except opening-delimiter trailing comments retained by the owning syntax spec. In a parameter list, a same-line comment after `(` stays with `(` when the list expands; the same rule applies to `<` in a [type-parameter list](syntax/type-parameter-list.md) and `[` in an [attribute list](syntax/attribute-list.md#canonical-boundaries).
-- A standalone comment between entries attaches to the following entry.
-- A standalone comment guarding standalone punctuation aligns with that punctuation and precedes it on a separate line. Use the punctuation baseline required by its owning syntax contract, not an arbitrary syntax parent's indentation: [parameter-list commas](syntax/parameter-list.md#comma-line-placement-and-barriers) use parameter indentation; [type-parameter-list commas](syntax/type-parameter-list.md) and [attribute-list commas](syntax/attribute-list.md#canonical-boundaries) use their respective entry indentation; [explicit-interface terminal dots](syntax/explicit-interface-specifier.md#starting-line-baseline) use the specifier's continuation level; [method semicolons](syntax/method-declaration.md#semicolon) and [constructor semicolons](syntax/constructor-declaration.md) use the first header token's baseline. Preserve comment/token order and code-line separation; a following entry starts on the next line where the owning expanded-list shape requires it. This rule does not enable formatting of other punctuation or establish new baselines.
-- A leading comment precedes its following construct: when the comment's final line also contains that construct's first token, place the construct below the comment at its indentation baseline. This is a common comment-placement rule, independent of the construct's multiline classification. Preserve comment text and existing exterior gaps.
-- A same-line trailing comment remains attached to its owning token or preceding entry, including the last entry, and stays beside it during formatting.
-- At an owned boundary, a multiline ordinary comment trailing preceding code requires following code below the intervening comment sequence's final line, at the following part's required structural indentation. Preserve attachment, order, and same-line comment grouping. A single-line block comment does not itself require separating inline code; comments add no indentation level.
-- At owned boundaries, preserve the horizontal whitespace before a same-line trailing comment, including after an opening delimiter. Spacing alone does not trigger a fix.
-- A standalone comment after the last entry attaches to the closing token.
-- A comment reattached to the closing token is placed on its own line immediately before the closing delimiter.
-- Comments use the indentation of the block they attach to.
+- Same-line trailing comments stay with their preceding token or entry, including opening delimiters and the last entry. Preserve their spacing and exact interiors.
+- Standalone comments before/between entries accompany the following entry. Opening-delimiter trailing ownership takes precedence over this association.
+- A standalone comment guarding standalone punctuation precedes it on its own line at the punctuation's required baseline. Preserve comment/token order and code-line separation. A following entry still starts separately where the expanded profile requires it.
+- A leading comment precedes its following construct. If its final line also contains that construct's first token, place the construct below the comment at its structural baseline. Preserve comment text and exterior grouping; this correction is independent of the construct's multiline classification.
+- A multiline ordinary comment trailing code requires following code below the intervening comment sequence's final line, at that code's required baseline. Preserve same-line comment grouping. A single-line block comment alone does not force separation.
+- Standalone comments after the last list entry attach to the closing delimiter, immediately before it on their own line at the closer's baseline. Braced-body comments instead remain at entry indentation, including before `}`.
 
-Comments and blank lines do not themselves introduce indentation levels. Apply [standalone comment indentation](foundation.md#standalone-comment-indentation) at owned boundaries; same-line trailing comments attached to code retain exact interior bytes. Apply the shared structural-gap rules around comments. Standalone comments inside a `BlockSyntax` remain at statement indentation in every context, including before its closing brace.
-
-## Examples
-
-### Standalone comment guarding a method semicolon
-
-Before:
-
-```csharp
-class C
-{
-    string M()
-        => // expression
-            string.Empty
-            /* terminator */ ;
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    string M()
-        => // expression
-            string.Empty
-    /* terminator */
-    ;
-}
-```
-
-### Leading comment before a construct
-
-Before:
-
-```csharp
-class C
-{
-    /* exterior
-       comment */ public void M() { }
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    /* exterior
-       comment */
-    public void M() { }
-}
-```
-
-### Attached leading part
-
-The three-hop chain below exceeds the confirmed 80-character threshold under default configuration.
-
-Before:
-
-```csharp
-class C
-{
-    string M()
-    {
-        var value
-            = service.GetClientConfiguration().GetRepositoryConfiguration().GetCurrentValue();
-    }
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    string M()
-    {
-        var value
-            = service
-                .GetClientConfiguration()
-                .GetRepositoryConfiguration()
-                .GetCurrentValue();
-    }
-}
-```
-
-Before:
-
-```csharp
-class C
-{
-    async Task M()
-    {
-        int result =
-            await MyMethodAsync
-                (
-                    1
-                );
-    }
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    async Task M()
-    {
-        int result =
-            await MyMethodAsync
-                (
-                    1
-                );
-    }
-}
-```
-
-Before:
-
-```csharp
-class C
-{
-    void M()
-    {
-        var value = service.GetClients(firstArgument, secondArgument, thirdArgument)[firstArgument, secondArgument, thirdArgument].GetValue();
-    }
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    void M()
-    {
-        var value =
-            service
-                .GetClients(
-                    firstArgument,
-                    secondArgument,
-                    thirdArgument
-                )[
-                    firstArgument,
-                    secondArgument,
-                    thirdArgument
-                ]
-                .GetValue();
-    }
-}
-```
-
-Before:
-
-```csharp
-class C
-{
-    void M()
-    {
-        GetValue(
-            firstArgument, secondArgument /* keep */);
-    }
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    void M()
-    {
-        GetValue(
-            firstArgument,
-            secondArgument /* keep */
-        );
-    }
-}
-```
+Apply [standalone-comment indentation](foundation.md#standalone-comment-indentation) and the relevant boundary's grouping policy. Comments and blank lines add no indentation levels; directives and disabled text retain the [foundation's exact preservation](foundation.md#comments-and-directives).

@@ -45,7 +45,7 @@ Explicit user instructions override these defaults.
 
 ### Issue tracker
 
-Track implementation work in GitHub Issues using the `gh` CLI. Binding behavior lives in `docs/specs/`. See `docs/agents/issue-tracker.md`.
+Track implementation work and pending behavioral decisions in GitHub Issues using the `gh` CLI. Shared contracts and reviewed executable examples define behavior. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
@@ -56,8 +56,8 @@ Use the canonical labels `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 Before explaining, implementing, testing, or reviewing formatting behavior, read:
 
 - [GLOSSARY.md](GLOSSARY.md) for agreed domain vocabulary.
-- [Sources and Status](docs/specs/structural-honesty/index.md#sources-and-status) for the meaning and authority of the article, specs, legacy Roslynator examples, current tests, and implementation. This section identifies confirmed decisions and explains how to resolve conflicting sources; inherited examples require validation for this iteration.
-- The binding spec for a construct is its syntax-kind file under `docs/specs/structural-honesty/syntax/`. Files under `docs/specs/structural-honesty/legacy/` are previous-iteration material: consult them for ideas, never treat them as requirements.
+- [Sources and Status](docs/specs/structural-honesty/index.md#sources-and-status) for the responsibilities of shared contracts, executable examples, pending issues, and implementation, including conflict resolution.
+- The relevant shared pattern from that index and its cases in the [executable-contract map](tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/README.md). Legacy material requires explicit adoption; passing or skipped historical fixtures do not establish new requirements.
 
 This is a single-context repository with root `GLOSSARY.md` and `docs/adr/`. See [docs/agents/domain.md](docs/agents/domain.md) for the glossary and ADR workflow.
 
@@ -67,14 +67,14 @@ Before discussing or writing formatting specs, or implementing, refactoring, doc
 
 Before adding formatter tests, read the [test contract](docs/specs/structural-honesty/test-contract.md#boundary-coverage) for coverage scope, including limits on inline-spacing coverage.
 
-### Writing specs
+### Maintaining contracts
 
 - Write for agents first: prefer compact ownership tables, condition/result rules, and ordered steps where order matters. Keep preconditions, exceptions, indentation baselines, and stopping conditions explicit; concision must preserve precision.
-- Specs are prescriptive contracts. Every paragraph must define required behavior, clarify scope or ownership, or provide a necessary example or coverage obligation. Omit speculative rules, generic commentary, and redundant explanations.
-- Unimplemented or unspecified syntax is future work, not an exclusion or an unsupported feature. Record it in issues or code TODOs; create a syntax spec only after its behavior is agreed. Reserve exclusion rules for explicit, agreed decisions to exclude behavior, not gaps in implementation or specification.
+- Shared contracts are prescriptive. Every paragraph must define required behavior, clarify scope or ownership, or provide a necessary example or coverage obligation. Omit speculative rules, generic commentary, and redundant explanations.
+- Unimplemented or unspecified syntax is future work. Record pending behavior and acceptance criteria in issues; express agreed concrete cases as tests during implementation. Reserve exclusions for explicit decisions, not delivery gaps.
 - State requirements directly: a reader must not need an ADR to discover expected behavior. Give each rule one authoritative home; reference shared and child contracts unless repetition is necessary to make ownership unambiguous. The index provides navigation and authority, not a second copy of the rules.
-- Coverage sections inherit the global test matrix and declare applicability plus kind-specific cases and interactions. Preserve coverage obligations without repeating the global permutations.
+- Shared patterns inherit the global test matrix. Keep additional boundary inventories and pending cases in implementation issues or the coverage audit; express completed cases in tests rather than duplicate fixture galleries.
 - Examples must exercise their stated triggers and identify kind-only versus composed results. A child-only example that requires parent-established placement must start from that layout. Missing parent formatting does not justify extra child rules or architectural workarounds.
 - Keep rationale and decision history in ADRs; ADR references belong in the spec index, not binding specs.
-- Keep ticket references, implementation guidance, source/test file paths, defect history, test-migration instructions, and delivery status out of specs, including the spec index. Put them in implementation tickets; record observed coverage gaps in the coverage audit.
+- Keep implementation guidance, defect history, and delivery status in their architecture docs, implementation tickets, or coverage audit. The contract index and executable-contract map provide navigation, not duplicate rules or test expectations.
 - Before finalizing, check consistency across owning/shared contracts, glossary, examples, and coverage; verify stated width calculations and links. When shortening, locate each removed requirement's surviving authoritative clause and preserve uniquely recorded decisions. Resolve behavioral disagreements explicitly rather than hiding them through editing.

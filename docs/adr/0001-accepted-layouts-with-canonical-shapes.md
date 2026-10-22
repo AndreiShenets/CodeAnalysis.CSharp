@@ -18,7 +18,7 @@ This keeps the original intent intact: the *shape* of the expanded block (one en
 
 ### Exception: expression bodies after expanded constraint sections
 
-After an expanded method constraint section, `=>` must begin the expression-body continuation line. This separates the body from the final constraint clause rather than visually attaching the arrow to that clause. This required placement overrides author choice in this case; inline constraint sections retain both placements. Body indentation and comment/directive barriers follow the [method](../specs/structural-honesty/syntax/method-declaration.md) and [arrow-clause](../specs/structural-honesty/syntax/arrow-expression-clause.md) contracts.
+After an expanded method constraint section, `=>` must begin the expression-body continuation line. This separates the body from the final constraint clause rather than visually attaching the arrow to that clause. This required placement overrides author choice in this case; inline constraint sections retain both placements. Body indentation and comment/directive barriers follow the [method](https://github.com/AndreiShenets/CodeAnalysis.CSharp/blob/9ad1d8145d7201661db4d1df2be1f06511b58556/docs/specs/structural-honesty/syntax/method-declaration.md) and [arrow-clause](https://github.com/AndreiShenets/CodeAnalysis.CSharp/blob/9ad1d8145d7201661db4d1df2be1f06511b58556/docs/specs/structural-honesty/syntax/arrow-expression-clause.md) contracts.
 
 ## Consequences
 
@@ -26,7 +26,7 @@ After an expanded method constraint section, `=>` must begin the expression-body
 
 Accepted layouts also retain authored header line breaks and the exact number of blank lines between statements. Canonical shape fixes structural boundary spacing and indentation, not every source line: blank lines within headers and at body attachment boundaries are removed. This preserves meaningful statement grouping without allowing arbitrary gaps inside a declaration's structural boundaries. The shared rules and owning syntax specs identify those boundaries. Header continuations align rather than accumulating indentation; the method's `where` section is an explicit additional level.
 
-Authored expansion is not accepted for every construct: [whitespace-only empty parameter lists](../specs/structural-honesty/syntax/parameter-list.md#empty-lists) collapse to `()`. Nonempty parameter lists retain authored expansion but remove structural blank lines, including between parameters. Comment-containing parameterless lists retain their shape.
+Authored expansion is not accepted for every construct: [whitespace-only empty parameter lists](https://github.com/AndreiShenets/CodeAnalysis.CSharp/blob/9ad1d8145d7201661db4d1df2be1f06511b58556/docs/specs/structural-honesty/syntax/parameter-list.md#empty-lists) collapse to `()`. Nonempty parameter lists retain authored expansion but remove structural blank lines, including between parameters. Comment-containing parameterless lists retain their shape.
 
 - The analyzer must recognize every accepted layout as compliant, not just the canonical one; tests need "already accepted, no diagnostic" cases alongside "triggered, fixed to canonical shape" cases.
 - Whether a construct expands and what it expands to are separate questions; specs and glossary keep the vocabulary apart (accepted layout, trigger, canonical shape, leading-part placement).

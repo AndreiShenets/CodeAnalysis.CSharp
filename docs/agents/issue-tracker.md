@@ -1,6 +1,6 @@
 # Issue tracker: GitHub
 
-Implementation work lives in GitHub Issues. Binding specs live in `docs/specs/`; issues link to those specs rather than replacing them. Use the `gh` CLI for all tracker operations.
+Implementation work lives in GitHub Issues. Shared contracts live in `docs/specs/`; reviewed analyzer/code-fix tests express concrete cases. Issues link to relevant patterns and retain agreed local acceptance criteria until implemented, including decisions not yet covered by tests. Use the `gh` CLI for all tracker operations.
 
 ## Conventions
 
@@ -33,7 +33,9 @@ GitHub shares one number space across issues and PRs, so a bare `#42` may be eit
 
 ## When a skill says "publish to the issue tracker"
 
-Create a GitHub issue. For `/to-spec`, record agreed binding behavior in `docs/specs/` and link the delivery issue to it. Every implementation ticket created from a spec must link to that spec.
+Create a GitHub issue. For `/to-spec`, put reusable behavior in the relevant shared contract and local decisions in the delivery issue's acceptance criteria; implementation turns those criteria into reviewed executable cases. Link every delivery issue to its shared contracts. A per-syntax-kind document is not required.
+
+Older tickets may still request a per-kind Markdown specification. Fulfil that publication step using this shared-rule/local-criteria workflow; preserve the ticket's accepted behavior, coverage and architectural limits. Historical pinned spec links establish provenance, not a requirement to recreate deleted files. Consult the [migration map](../coverage/structural-honesty/README.md#removed-contract-map) for their current homes.
 
 ## When a skill says "fetch the relevant ticket"
 
