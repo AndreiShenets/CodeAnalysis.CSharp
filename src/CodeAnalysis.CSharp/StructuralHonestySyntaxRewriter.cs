@@ -75,19 +75,29 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]]></code></example>
     public override SyntaxNode? VisitGenericName(GenericNameSyntax node)
     {
-        node =
-            ApplyResult(
-                node,
-                node.Reformat(
-                    _formattingOptions,
-                    _indentationWalker.GetIndentCount(node),
-                    _newLine,
-                    _cancellationToken
-                )
-            );
+        node = NormalizeGenericName(node);
 
         return VisitChild(node, node.TypeArgumentList, Visit);
     }
+
+    /// <summary>Normalizes name-owned attachment without selecting the child list's width operation.</summary>
+    /// <example><code><![CDATA[
+    /// // Before:
+    /// Tuple
+    ///     <int> value;
+    /// // After:
+    /// Tuple<int> value;
+    /// ]]></code></example>
+    private GenericNameSyntax NormalizeGenericName(GenericNameSyntax node) =>
+        ApplyResult(
+            node,
+            node.Reformat(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node),
+                _newLine,
+                _cancellationToken
+            )
+        );
 
     /// <summary>
     /// Normalizes supplied-list boundaries and required child shapes before outer-to-inner width decisions.
@@ -176,72 +186,16 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     /// <summary>Requests actual required descendant edits while reserving supplied-type width for the enclosing owner.</summary>
     /// <example><c>Tuple&lt;int&gt;</c> stays compact regardless of width; an authored multiline list still normalizes.</example>
-    private SyntaxNode NormalizeSuppliedTypes(SyntaxNode node)
-    {
-        switch (node)
+    private SyntaxNode NormalizeSuppliedTypes(SyntaxNode node) =>
+        node switch
         {
-            case GenericNameSyntax name:
-                node =
-                    ApplyResult(
-                        name,
-                        name.Reformat(
-                            _formattingOptions,
-                            _indentationWalker.GetIndentCount(name),
-                            _newLine,
-                            _cancellationToken
-                        )
-                    );
-
-                break;
-
-            case TypeArgumentListSyntax list:
-                return ReformatTypeArgumentList(list, includeWidth: false);
-
-            case RefTypeSyntax refType:
-                node =
-                    ApplyResult(
-                        refType,
-                        refType.Reformat(
-                            _formattingOptions,
-                            _indentationWalker.GetIndentCount(refType.Type),
-                            _newLine,
-                            _cancellationToken
-                        )
-                    );
-
-                break;
-
-            case ArgumentListSyntax arguments:
-                arguments = (ArgumentListSyntax)JoinSuppliedTypes(arguments);
-
-                arguments =
-                    ApplyResult(
-                        arguments,
-                        arguments.Reformat(
-                            _formattingOptions,
-                            _indentationWalker.GetIndentCount(arguments),
-                            false,
-                            _newLine,
-                            _cancellationToken
-                        )
-                    );
-
-                arguments = VisitDirectChildren(arguments, NormalizeSuppliedTypes);
-
-                return ApplyResult(
-                    arguments,
-                    arguments.Reformat(
-                        _formattingOptions,
-                        _indentationWalker.GetIndentCount(arguments),
-                        false,
-                        _newLine,
-                        _cancellationToken
-                    )
-                );
-        }
-
-        return VisitDirectChildren(node, NormalizeSuppliedTypes);
-    }
+            GenericNameSyntax name => VisitDirectChildren(NormalizeGenericName(name), NormalizeSuppliedTypes),
+            TypeArgumentListSyntax list => ReformatTypeArgumentList(list, includeWidth: false),
+            RefTypeSyntax refType =>
+                VisitDirectChildren(ApplyResult(refType, ReformatRefType(refType)), NormalizeSuppliedTypes),
+            ArgumentListSyntax arguments => NormalizeArgumentList(arguments),
+            _ => VisitDirectChildren(node, NormalizeSuppliedTypes)
+        };
 
     /// <summary>
     /// Completes only supplied-type width in the current owner snapshot, after its earlier operations have returned.
@@ -1020,13 +974,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// </example>
     public override SyntaxNode? VisitRefType(RefTypeSyntax node)
     {
-        (RefTypeSyntax normalized, bool changed) =
-            node.Reformat(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(node.Type),
-                _newLine,
-                _cancellationToken
-            );
+        (RefTypeSyntax normalized, bool changed) = ReformatRefType(node);
 
         ChangesApplied |= changed;
         _indentationWalker.UpdateKey(node, normalized);
@@ -1042,6 +990,24 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         return base.VisitRefType(normalized);
     }
+
+    /// <summary>Requests ref-owned boundary normalization at the current underlying-type continuation level.</summary>
+    /// <example>At declaration level 1:
+    /// <code>
+    /// // Before:
+    ///     ref
+    /// int value;
+    /// // After:
+    ///     ref
+    ///         int value;
+    /// </code></example>
+    private (RefTypeSyntax Node, bool Changed) ReformatRefType(RefTypeSyntax node) =>
+        node.Reformat(
+            _formattingOptions,
+            _indentationWalker.GetIndentCount(node.Type),
+            _newLine,
+            _cancellationToken
+        );
 
     public override SyntaxNode VisitExtensionBlockDeclaration(ExtensionBlockDeclarationSyntax node) =>
         VisitAttributeHost(ReformatAttributeHost(node), VisitExtension)!;
@@ -1960,6 +1926,39 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// </code>
     /// The same list boundaries normalize in invocations and creation expressions; parent placement stays unchanged.</example>
     public override SyntaxNode? VisitArgumentList(ArgumentListSyntax node) => ReformatArgumentList(node, Visit);
+
+    /// <summary>Normalizes value-list boundaries around actual child edits, reserving value and supplied-type width.</summary>
+    /// <example>At a parent-established list baseline of 0:
+    /// <code><![CDATA[
+    /// // Before:
+    /// F(1,
+    /// 2);
+    /// // After:
+    /// F(
+    ///     1,
+    ///     2
+    /// );
+    /// ]]></code></example>
+    private ArgumentListSyntax NormalizeArgumentList(ArgumentListSyntax node)
+    {
+        node = (ArgumentListSyntax)JoinSuppliedTypes(node);
+        node = NormalizeBoundaries(node);
+        node = VisitDirectChildren(node, NormalizeSuppliedTypes);
+
+        return NormalizeBoundaries(node);
+
+        ArgumentListSyntax NormalizeBoundaries(ArgumentListSyntax current) =>
+            ApplyResult(
+                current,
+                current.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    false,
+                    _newLine,
+                    _cancellationToken
+                )
+            );
+    }
 
     /// <summary>Formats this value list before applying the direct-entry operation selected by its owner.</summary>
     /// <example>A default-value <c>nameof(T)</c> can chop while its enclosing declaration still retains supplied-type width priority.</example>
