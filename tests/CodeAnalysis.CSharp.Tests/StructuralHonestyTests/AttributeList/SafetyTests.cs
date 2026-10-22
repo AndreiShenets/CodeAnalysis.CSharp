@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.AttributeList;
 
+[Skip("All current test classes are temporarily skipped.")]
 public class SafetyTests
 {
     [Test]

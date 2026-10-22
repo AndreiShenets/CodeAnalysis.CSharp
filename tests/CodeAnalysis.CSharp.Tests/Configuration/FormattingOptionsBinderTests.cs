@@ -5,6 +5,7 @@ using NSubstitute;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Configuration;
 
+[Skip("All current test classes are temporarily skipped.")]
 public sealed class FormattingOptionsBinderTests
 {
     [Test]

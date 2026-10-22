@@ -1,8 +1,3 @@
----
-applyTo: '**'
----
-The file provides common instructions and conventions for agents.
-
 ## Background
 
 This solution provides a set of an opinionated C# Analyzers and Formatters for Roslyn .NET Platform.

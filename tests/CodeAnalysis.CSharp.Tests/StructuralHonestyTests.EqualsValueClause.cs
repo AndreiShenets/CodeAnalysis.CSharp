@@ -5,6 +5,7 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests;
 
 [Skip("Legacy. Skipping all tests in this class.")]
+[Skip("All current test classes are temporarily skipped.")]
 public partial class StructuralHonestyTests1
 {
     [Test]

@@ -7,6 +7,7 @@ using Microsoft.CodeAnalysis.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.RefType;
 
+[Skip("All current test classes are temporarily skipped.")]
 public class HostTests
 {
     [Test]

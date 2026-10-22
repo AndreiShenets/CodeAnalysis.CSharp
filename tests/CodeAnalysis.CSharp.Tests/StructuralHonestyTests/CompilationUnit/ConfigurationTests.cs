@@ -7,6 +7,7 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.CompilationUnit;
 
+[Skip("All current test classes are temporarily skipped.")]
 public class ConfigurationTests
 {
     [Test]

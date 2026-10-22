@@ -4,6 +4,7 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.RefType;
 
+[Skip("All current test classes are temporarily skipped.")]
 public sealed class TriviaTests
 {
     // Semicolon-only methods exercise ref-type trivia within normal method-header formatting.

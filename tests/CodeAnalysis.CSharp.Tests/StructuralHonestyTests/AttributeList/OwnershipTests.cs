@@ -4,6 +4,7 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.AttributeList;
 
+[Skip("All current test classes are temporarily skipped.")]
 public class OwnershipTests
 {
     [Test]

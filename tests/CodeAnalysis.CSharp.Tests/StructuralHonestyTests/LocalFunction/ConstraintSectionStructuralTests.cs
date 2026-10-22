@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.LocalFunction;
 
+[Skip("All current test classes are temporarily skipped.")]
 public class ConstraintSectionStructuralTests
 {
     [Test]

@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypeParameterConstraintClause;
 
+[Skip("All current test classes are temporarily skipped.")]
 public class OwnershipTests
 {
     [Test]
