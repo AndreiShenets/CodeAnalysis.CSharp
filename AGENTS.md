@@ -2,12 +2,10 @@
 
 This solution provides a set of an opinionated C# Analyzers and Formatters for Roslyn .NET Platform.
 
-How things are implemented is extremely important to me. That is why following of already established patterns and conventions is crucial. If you would like to introduce a new approach, it must be well-justified and discussed beforehand. Full test coverage for huge amount of possible syntax formatting cases, their variants and permutations is very important for this project.
-
 ## General instruction
 - Be concise.
 - Follow existing patterns and conventions.
-- Keep diffs small; reuse code; avoid new layers unless needed; prefer simple solutions.
+- Keep diffs small; reuse code; avoid new layers unless explicit user permission; prefer simple, straightforward and rational solutions, don't overcomplicate.
 - Add concise, intention-focused comments to non-obvious code blocks: explain algorithm choices, invariants/ownership, preservation guarantees, and correctness or performance trade-offs. Explain why, rather than restating obvious operations.
 - Use libraries, packages and frameworks already in the solution. No new libraries unless explicit user permission. Ask for permission if needed.
 - When asking about or describing formatting behavior, show complete `Before` and `After` code blocks with real line breaks and indentation. Use inline `⏎` notation only for quick questions, never in specs.
