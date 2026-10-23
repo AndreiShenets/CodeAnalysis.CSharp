@@ -19,3 +19,17 @@ This solution provides a set of an opinionated C# Analyzers and Formatters for R
   **CI Check Report ✅** (Mock MCP API)
   - 🏗️ Build: `dotnet build apps/onv-onix-mock-mcp-api/Onix.MockMcp.slnx` — passed ✅ (or failed ❌ / not run ⚪)
   - 🧪 Tests: `dotnet test apps/onv-onix-mock-mcp-api/Onix.MockMcp.slnx` — `<passed> / <total>` passed ✅ (or failed ❌ / not run ⚪; include counts when available)
+
+## Agent skills
+
+### Issue tracker
+
+Track work in GitHub Issues using `gh`. Before tracker operations, read `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Use the five canonical triage labels. Before triaging, read `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: root `GLOSSARY.md` and `docs/adr/`. Before exploring domain concepts or decisions, read `docs/agents/domain.md`.
