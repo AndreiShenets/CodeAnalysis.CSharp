@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Testing;
@@ -28,19 +29,10 @@ public static partial class CSharpTestExtensions
     extension<TAnalyzer>(TAnalyzer)
         where TAnalyzer : DiagnosticAnalyzer, new()
     {
-        public static CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> CreateTest() => new();
+        public static CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> CreateTest() => new FormatterAnalyzerTest<TAnalyzer>();
 
-        public static Task VerifyAsync(string code, CancellationToken cancellationToken = default)
-        {
-            (string source, IEnumerable<DiagnosticResult> expectedDiagnosticResults) = GetExpectedDiagnostics<TAnalyzer>(code);
-
-            CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> test = CreateTest<TAnalyzer>();
-
-            test.TestCode = source;
-            test.ExpectedDiagnostics.AddRange(expectedDiagnosticResults);
-
-            return test.RunAsync(cancellationToken);
-        }
+        public static Task VerifyAsync(string code, CancellationToken cancellationToken = default) =>
+            CreateTest<TAnalyzer>().VerifyAsync(code, cancellationToken);
 
         private static (string Source, IEnumerable<DiagnosticResult> ExpectedDiagnostics) GetExpectedDiagnostics(string code)
         {
@@ -76,10 +68,10 @@ public static partial class CSharpTestExtensions
         where TAnalyzer : DiagnosticAnalyzer, new()
         where TFix : CodeFixProvider, new()
     {
-        public static CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> CreateTest() => new();
+        public static CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> CreateTest() => new FormatterCodeFixTest<TAnalyzer, TFix>();
 
         public static Task VerifyAsync(string code, string fixedCode, CancellationToken cancellationToken = default) =>
-            new CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier>()
+            CreateTest<TAnalyzer, TFix>()
                 .VerifyAsync(code, fixedCode, cancellationToken);
     }
 
@@ -92,6 +84,8 @@ public static partial class CSharpTestExtensions
 
             test.TestCode = source;
             test.ExpectedDiagnostics.AddRange(expectedDiagnosticResults);
+
+            FormatterVerification.Prepare(test, FormatterVerification.GetAssertion(test.TestState));
 
             return test.RunAsync(cancellationToken);
         }
@@ -115,6 +109,13 @@ public static partial class CSharpTestExtensions
             test.TestCode = source;
             test.FixedCode = fixedCode;
             test.ExpectedDiagnostics.AddRange(expectedDiagnosticResults);
+
+            AssertionKind assertion =
+                source != fixedCode
+                    ? AssertionKind.Fix
+                    : FormatterVerification.GetAssertion(test.TestState);
+
+            FormatterVerification.Prepare(test, assertion);
 
             return test.RunAsync(cancellationToken);
         }
