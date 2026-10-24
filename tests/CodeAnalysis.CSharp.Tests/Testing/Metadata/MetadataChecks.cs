@@ -18,11 +18,10 @@ public sealed class MetadataChecks
             new()
             {
                 [typeof(DiagnosticMarkupParserTests)] = "Diagnostic-markup parsing, not formatter behavior.",
-                [typeof(DiagnosticTestExtensionsTests)] = "Builder file-content assertions, not formatter behavior.",
                 [typeof(FormattingOptionsBinderTests)] = "Shared settings binding, not formatter behavior.",
                 [typeof(DiscoveryTests)] = "Metadata discovery and controlled missing/collision/skip probes.",
                 [typeof(IdentityTests)] = "Attribute identity and validity contract.",
-                [typeof(ConfigurationTests)] = "Effective-settings validation and deliberate mismatch probes.",
+                [typeof(ConfigurationTests)] = "Builder configuration, effective-settings validation, and deliberate mismatch probes.",
                 [typeof(MetadataChecks)] = "The metadata gate itself."
             };
 
