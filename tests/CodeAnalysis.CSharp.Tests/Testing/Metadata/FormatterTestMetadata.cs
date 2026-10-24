@@ -89,6 +89,7 @@ internal static class FormatterTestMetadata
             TestContext.Current ?? throw new InvalidOperationException("TestArea validation requires a running TUnit test.");
 
         string name = $"{context.Metadata.TestDetails.Class.ClassType.FullName}.{context.Metadata.TestName}";
+
         TestAreaAttribute area =
             context.Metadata.TestDetails.Class.ClassType.GetMethod(context.Metadata.TestName, Type.EmptyTypes)
                 ?.GetCustomAttribute<TestAreaAttribute>()

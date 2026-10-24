@@ -17,7 +17,9 @@ internal static class FormatterTestConfiguration
     internal static FormattingOptions Read(AnalyzerTest<DefaultVerifier> test)
     {
         ConfigurationProbe probe = new(test);
+
         probe.RunAsync().GetAwaiter().GetResult();
+
         return probe.Options!;
     }
 
