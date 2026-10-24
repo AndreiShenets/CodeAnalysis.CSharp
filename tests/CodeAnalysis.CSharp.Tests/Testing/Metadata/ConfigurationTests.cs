@@ -228,6 +228,71 @@ public sealed class ConfigurationTests
     }
 
     [Test]
+    public async Task Effective_options_apply_builder_settings_to_a_named_CSharp_source()
+    {
+        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test =
+            StructuralHonestyAnalyzer.CreateTest()
+                .WithMaxLineLength(80);
+
+        test.TestState.Sources.Add(
+            (
+                "/0/Named.cs",
+                """
+                class C { }
+                """
+            )
+        );
+
+        FormattingOptions actual = FormatterTestMetadata.GetEffectiveOptions(test);
+
+        await Assert.That(actual.MaxLineLength).IsEqualTo(80u);
+    }
+
+    [Test]
+    public async Task Effective_options_reject_source_outside_supported_configuration_scope()
+    {
+        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test =
+            StructuralHonestyAnalyzer.CreateTest()
+                .WithMaxLineLength(80);
+
+        test.TestState.Sources.Add(
+            (
+                "/outside/Named.cs",
+                """
+                class C { }
+                """
+            )
+        );
+
+        NotSupportedException exception =
+            Assert.Throws<NotSupportedException>(() => FormatterTestMetadata.GetEffectiveOptions(test));
+
+        await Assert.That(exception.Message).Contains("/outside/Named.cs");
+    }
+
+    [Test]
+    public async Task Effective_options_reject_source_not_matched_by_CSharp_section()
+    {
+        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test =
+            StructuralHonestyAnalyzer.CreateTest()
+                .WithMaxLineLength(80);
+
+        test.TestState.Sources.Add(
+            (
+                "/0/Source.txt",
+                """
+                class C { }
+                """
+            )
+        );
+
+        NotSupportedException exception =
+            Assert.Throws<NotSupportedException>(() => FormatterTestMetadata.GetEffectiveOptions(test));
+
+        await Assert.That(exception.Message).Contains("/0/Source.txt");
+    }
+
+    [Test]
     public async Task Effective_options_reject_fixed_state_config_override()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
@@ -446,5 +511,76 @@ public sealed class ConfigurationTests
             .Contains(nameof(No_diagnostic_fixer_builder_verification_rejects_settings_mismatch));
 
         await Assert.That(exception!.Message).Contains(nameof(TestAreaAttribute.MaxLineLength));
+    }
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Below
+    )]
+    public async Task No_diagnostic_direct_RunAsync_rejects_settings_mismatch()
+    {
+        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test =
+            StructuralHonestyAnalyzer.CreateTest()
+                .WithMaxLineLength(80);
+
+        test.TestState.Sources.Add(
+            (
+                "/0/Named.cs",
+                """
+                class C { }
+                """
+            )
+        );
+
+        InvalidOperationException? exception =
+            await Assert.ThrowsAsync<InvalidOperationException>(() => test.RunAsync());
+
+        await Assert.That(exception!.Message).Contains(nameof(No_diagnostic_direct_RunAsync_rejects_settings_mismatch));
+        await Assert.That(exception!.Message).Contains(nameof(TestAreaAttribute.MaxLineLength));
+    }
+
+    [Test]
+    public async Task Direct_operation_validation_rejects_missing_metadata()
+    {
+        FormattingOptions options = new(120, IndentStyle.Space, 4, null);
+
+        InvalidOperationException exception =
+            Assert.Throws<InvalidOperationException>(
+                () => FormatterTestMetadata.ValidateCurrentCase(options, AssertionKind.DirectOperation)
+            );
+
+        await Assert.That(exception.Message).Contains(nameof(Direct_operation_validation_rejects_missing_metadata));
+        await Assert.That(exception.Message).Contains("TestArea");
+        await Assert.That(exception.Message.ToLowerInvariant()).Contains("missing");
+    }
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.DirectOperation,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty
+    )]
+    public async Task Direct_operation_validation_rejects_settings_mismatch()
+    {
+        FormattingOptions options = new(80, IndentStyle.Space, 4, null);
+
+        InvalidOperationException exception =
+            Assert.Throws<InvalidOperationException>(
+                () => FormatterTestMetadata.ValidateCurrentCase(options, AssertionKind.DirectOperation)
+            );
+
+        await Assert.That(exception.Message).Contains(nameof(Direct_operation_validation_rejects_settings_mismatch));
+        await Assert.That(exception.Message).Contains(nameof(TestAreaAttribute.MaxLineLength));
     }
 }

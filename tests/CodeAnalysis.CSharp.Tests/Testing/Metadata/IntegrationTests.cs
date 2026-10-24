@@ -164,11 +164,14 @@ public sealed class IntegrationTests
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.NoAction,
-        WidthPosition.Below
+        WidthPosition.Below,
+        MaxLineLength = 80
     )]
     public Task No_diagnostic_with_direct_RunAsync_and_a_named_source()
     {
-        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test = StructuralHonestyAnalyzer.CreateTest();
+        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test =
+            StructuralHonestyAnalyzer.CreateTest()
+                .WithMaxLineLength(80);
 
         test.TestState.Sources.Add(
             (

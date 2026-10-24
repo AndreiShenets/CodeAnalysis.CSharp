@@ -680,6 +680,7 @@ public sealed class IdentityTests
             );
 
         await Assert.That(exception.Message).Contains("WidthMismatchProbe");
+        await Assert.That(exception.Message).Contains(nameof(TestAreaAttribute.MaxLineLength));
     }
 
     [Test]
@@ -701,6 +702,7 @@ public sealed class IdentityTests
             );
 
         await Assert.That(exception.Message).Contains("AssertionMismatchProbe");
+        await Assert.That(exception.Message).Contains(nameof(TestAreaAttribute.Assertion));
     }
 
     [Test]
@@ -723,6 +725,7 @@ public sealed class IdentityTests
             );
 
         await Assert.That(exception.Message).Contains("IndentationStyleMismatchProbe");
+        await Assert.That(exception.Message).Contains(nameof(TestAreaAttribute.IndentStyle));
     }
 
     [Test]
@@ -745,6 +748,7 @@ public sealed class IdentityTests
             );
 
         await Assert.That(exception.Message).Contains("IndentationSizeMismatchProbe");
+        await Assert.That(exception.Message).Contains(nameof(TestAreaAttribute.IndentSize));
     }
 
     [Test]
@@ -767,6 +771,7 @@ public sealed class IdentityTests
             );
 
         await Assert.That(exception.Message).Contains("LineEndingMismatchProbe");
+        await Assert.That(exception.Message).Contains(nameof(TestAreaAttribute.EndOfLine));
     }
 
     [Test]
@@ -788,6 +793,7 @@ public sealed class IdentityTests
             );
 
         await Assert.That(exception.Message).Contains("InferredLineEndingMismatchProbe");
+        await Assert.That(exception.Message).Contains(nameof(TestAreaAttribute.EndOfLine));
     }
 
     private static TestAreaAttribute CreateUnchangedArea() =>
