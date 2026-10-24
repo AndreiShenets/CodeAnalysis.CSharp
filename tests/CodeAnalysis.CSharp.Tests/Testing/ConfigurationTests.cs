@@ -130,6 +130,23 @@ public sealed class ConfigurationTests
     }
 
     [Test]
+    public async Task Unsupported_multiple_projects_are_reported_explicitly()
+    {
+        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test = StructuralHonestyAnalyzer.CreateTest();
+
+        test.TestState.AdditionalProjects["Other"].Sources.Add(
+            """
+            class Other { }
+            """
+        );
+
+        NotSupportedException exception =
+            Assert.Throws<NotSupportedException>(() => FormatterTestMetadata.GetEffectiveOptions(test));
+
+        await Assert.That(exception.Message).Contains("multiple projects");
+    }
+
+    [Test]
     [TestArea(
         typeof(ClassDeclarationSyntax),
         typeof(CompilationUnitSyntax),
