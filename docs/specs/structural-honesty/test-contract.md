@@ -1,8 +1,10 @@
 # Test Contract
 
+This matrix retains coverage requirements for unmigrated scope under [source authority](index.md#sources-and-status). Use the [formatter workflow](../../../.agents/skills/formatter-workflow/SKILL.md#3-prepare-the-test-diff) for test preparation/review and migrated coverage guidance. Account for these requirements during migration rather than applying the old spec-writing procedure to new work.
+
 ## Global Rules
 
-- Each formatter test must exercise behavior defined by a binding syntax spec or its referenced shared rules. Clarify unspecified behavior in the spec before asserting it in a test; current implementation and legacy examples do not establish requirements.
+- Each formatter test must exercise agreed behavior. For unmigrated scope, consult the syntax spec and referenced shared rules; resolve unspecified expectations through the workflow before asserting them. Current implementation and legacy examples do not establish requirements.
 - Syntax specs inherit this matrix, declare conditional applicability, and add kind-specific coverage dimensions. Each applicable category needs explicit examples sufficient to cover its distinct cases.
 
 ## Always Required
@@ -59,7 +61,7 @@ Formatting valid source must produce source that compiles under the same languag
 
 ## Family Section Shape
 
-Each syntax spec includes a `Test Contract` section referencing the matrix rather than copying it:
+Retained syntax specs use a `Test Contract` section referencing the matrix rather than copying it; this is not a required deliverable for new behavior:
 
 ```md
 ## Test Contract
