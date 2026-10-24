@@ -1,0 +1,61 @@
+---
+name: formatter-workflow
+description: Use when discussing formatter behavior, migrating a syntax kind, implementing a formatting feature, or resuming formatter test or implementation review in this repository.
+---
+
+# Formatter workflow
+
+Test preparation before implementation is the default; follow an explicit human instruction to change the sequence. For an untracked behavior question, start at step 2 without creating delivery work merely to answer it.
+
+## 1. Select the next unfinished step
+
+Inspect the issue, dependencies, diff, and review history. Identify the selected scope and last human-reviewed commit, if any. Reassess old readiness labels and deliverables against this workflow before relying on them.
+
+- **Migration:** use one ticket per syntax kind. Compare existing extensions, rewriter coordination, helpers, tests, and specs. Reuse implemented logic; identify ownership violations and distinguish restructuring from behavioral corrections.
+- **New behavior:** update the existing issue where available. Find analogous helpers/tests and identify actual behavioral differences.
+
+Use native child issues/dependencies when separate steps help; ask about the breakdown only when a scope decision is needed. Follow tracker selection/claim rules for new work; an existing assignment alone does not prevent resuming explicitly requested work. Continue factual investigation and authorized work automatically; pause for unresolved decisions, human diff review, or blockers.
+
+**Proceed when:** entry path, scope, current review checkpoint, reusable code/tests, and known ownership gaps are identified; scope questions blocking the next step are resolved.
+
+## 2. Settle expected behavior
+
+Read `docs/agents/formatter-common-rules.md`. Use `grilling` for unresolved expectations and `domain-modeling` for terminology/glossary work. Cover triggers, accepted layouts, edits, preservation, and relevant interactions. Distinguish current-kind output from composed output.
+
+Keep temporary decisions/open questions in the issue when tracked. Reconcile existing specs, tests, and output under `docs/specs/structural-honesty/index.md#sources-and-status`: reviewed tests replace requirements only for the migrated scope. Account for every existing requirement before retirement; unmigrated requirements remain in force.
+
+During discussion and review, notice formatting rules recurring across syntax kinds. Compare triggers, structural roles, preservation, and exceptions rather than visual similarity. Propose uncertain generalizations to the human; once agreed, update `docs/agents/formatter-common-rules.md` immediately with scope and exceptions. Keep exact behavioral cases in reviewed tests.
+
+**Proceed when:** expected outputs for the selected scope are agreed; deferred behavior has explicit scope and linked work.
+
+## 3. Prepare the test diff
+
+Retain useful cases, consolidate duplicates, explicitly correct wrong expectations, and fill gaps. Add a regression case when a concrete failure exposes missing coverage.
+
+- Group cases by their main behavioral claim in `LayoutTests.cs`, `WidthTests.cs`, `TriviaTests.cs`, `ConfigurationTests.cs`, and optional `HostTests.cs`. Create only populated categories; extend when useful. Keep related no-diagnostic and fix cases together. Width-boundary cases belong under Width even when they configure a setting; avoid chronological catch-alls.
+- Keep complete literal fixtures, separate parameterless cases, and existing analyzer/code-fix/configuration helpers. Raw strings carry real line breaks/indentation; escaped strings are for exact EOL bytes. Direct-operation assertions supplement rather than replace real analyzer/fixer scenarios.
+- Cover meaningful subject/trigger/initial-layout/action or preservation differences. Incidental surrounding syntax and internal execution paths alone do not justify duplicates. Child expansion triggering parent layout belongs with parent-trigger cases.
+- Shared-helper tests cover distinct helper behavior/branches; syntax-kind tests verify actual application. Choose relevant combinations rather than multiplying every case across every host, setting, and trivia form. Test shared configuration binding at its existing seam with representative kind-specific integrations.
+- First check whether typed `[TestArea]` and its validation are integrated; the accepted prototype alone does not install them. If absent, link the integration prerequisite rather than inventing another schema. When available, use normalized identity/effective-settings validation and `NoAction` for unchanged cases. Investigate collisions instead of adding arbitrary distinguishing tags or automatically deleting cases.
+- Include direct formatter-operation and ownership/isolation cases in test preparation and review. Verify that every applicable active test is actually discovered by metadata checks; opt-in markers cannot establish coverage. Helper/architecture infrastructure exclusions must be explicit and justified. Resolve inadequate metadata vocabulary during test review rather than silently exempting cases.
+- Class- and method-skipped cases are excluded from metadata checks, but remain accounted for in migration. Temporary skips need a linked task and specific in-progress reason. Report actual checks and pending failures/skips, not skipped cases as passing coverage.
+
+**Pause for human review of the actual test diff.** Prepared tests are not approved tests. Approved, committed tests identify the resumable checkpoint; respect no-commit instructions. Continue when implementation is authorized by the human's request. An unmerged tests PR or open dependency ticket does not block an explicit implementation request.
+
+## 4. Implement the reviewed scope
+
+Read `docs/agents/formatter-architecture.md`. Reuse existing operations and enforce its ownership rules. Missing child formatting is a dependency, not permission to absorb its interiors into the parent.
+
+If implementation exposes a need for new or changed tests, return to step 3 and obtain review before continuing the implementation that depends on them. This includes helper and ownership tests. Apply the same checkpoint when delegating: an implementation brief must not authorize unreviewed test additions.
+
+Discover which metadata and architecture checks are integrated before running them. Report missing required checks as linked prerequisites: preparation may continue, but the migrated scope is not complete until its required gates exist and pass. Run available behavior, metadata, and architecture checks separately, including affected helpers/migrated consumers. Verify required fix stability and compilation through existing helpers; use their fix-iteration configuration for one-fix requirements. Remove completed-scope blanket skips; deferred cases need specific linked reasons. Fix failing agreed requirements rather than weakening checks.
+
+Before retiring a spec, account for its requirements in reviewed tests, retained guidance, or explicit unresolved work; update that scope's authority pointers.
+
+**Pause for human review of the actual implementation diff and check results, separately from test review.** New behavior questions return to step 2; changed expectations return to test review.
+
+## 5. Deliver or hand off
+
+Use normal Git/PR delivery and human-controlled merge, without a separate approval protocol. For continuation across sessions, identify the current step, reviewed commit/PR, checks, unresolved decisions, and next action in the existing issue/PR when needed. Reconcile tracking with actual delivery.
+
+Before handoff, capture any agreed cross-kind formatting rule still present only in the conversation in the common-rule document.

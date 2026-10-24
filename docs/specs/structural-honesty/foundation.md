@@ -1,5 +1,7 @@
 # Foundation
 
+Retained requirements follow [source authority](index.md#sources-and-status). For implementation, apply the [formatter architecture](../../agents/formatter-architecture.md); historical observation permissions below do not authorize ancestor-based decisions or deeper-child inspection. Reconcile the required behavior within those constraints during migration.
+
 ## Contract
 
 - The formatter is exposed as one analyzer and one code fix provider under `ASCA0001`.

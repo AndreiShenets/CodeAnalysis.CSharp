@@ -1,20 +1,26 @@
 # Structural Honesty Specs
 
-Formatting contracts for `ASCA0001`. Start with the relevant syntax spec and follow its shared-rule references. Use complete `Before` / `After` code blocks when clarifying behavior.
+Retained formatting contracts for `ASCA0001`. Start formatter work with the [formatter workflow](../../../.agents/skills/formatter-workflow/SKILL.md); use this inventory to account for unmigrated requirements. Use complete `Before` / `After` code blocks when clarifying behavior.
 
 ## Sources And Status
 
-Syntax specs and their referenced shared rules are binding. They must state requirements directly; ADRs record rationale and history. Surface disagreements between sources for reconciliation rather than silently choosing behavior from tests, implementation, or historical material.
+Human-reviewed executable tests are the primary detailed behavioral contract for migrated scope under [rollout plan #244](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/244). Installing the workflow migrates no syntax kind. Identify the exact reviewed scope and commit from its issue/PR; passing or merely committed tests do not establish acceptance.
+
+Syntax specs and referenced shared rules retain unmigrated behavioral requirements. Before retiring any requirement, record its reviewed test/guidance home or explicit linked unresolved work in the migration issue/PR, and update the affected navigation. Shared requirements still used by unmigrated kinds remain accounted for. Surface disagreements for human reconciliation rather than silently choosing behavior from tests or implementation.
+
+The [architecture guidance](../../agents/formatter-architecture.md) governs implementation ownership; older contextual-observation permissions do not authorize parent-based decisions or deeper-child inspection. Preserve their behavioral requirements for reconciliation during migration, not their rejected implementation shortcuts.
 
 | Source | Authority |
 | --- | --- |
-| [Syntax specs](#syntax-specs) | Accepted layouts, triggers, ownership, transformations, and coverage for the named syntax kinds and hosts |
-| [Shared rules](#shared-rules) | Cross-cutting contracts, binding where referenced by a syntax spec |
-| [Domain glossary](../../../GLOSSARY.md) | Agreed terminology; layout requirements belong in the contracts |
-| [Architecture decisions](../../adr/) | Decision history and rationale; accepted behavior must be reflected in the contracts |
+| Human-reviewed executable tests | Primary detailed behavioral contract for their explicitly migrated scope |
+| [Syntax specs](#syntax-specs) | Retained requirements for unmigrated syntax kinds, hosts, and interactions |
+| [Shared rules](#shared-rules) | Retained cross-cutting requirements where referenced by unmigrated scope |
+| [Common defaults](../../agents/formatter-common-rules.md) | Agreed reusable defaults and explicit exceptions |
+| [Domain glossary](../../../GLOSSARY.md) | Agreed terminology, maintained through domain-modeling |
+| Architecture decisions, when present under `docs/adr/` | Decision history and rationale |
 | [Original article](https://github.com/AndreiShenets/AndreiShenets/blob/main/code-style-holy-wars/README.md) | Motivation and visual-design principles, not an exhaustive formatting contract |
 | [Legacy family specs](legacy/) and legacy Roslynator tests | Historical proposals and examples; neither expectations nor diagnostic markup are binding without explicit adoption |
-| Current solution tests and implementation | Evidence of current behavior, not authority for new requirements |
+| Unreviewed tests and current implementation | Evidence of current behavior, not authority for new requirements |
 
 ### Confirmed Clarifications For This Iteration
 

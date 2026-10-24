@@ -1,6 +1,6 @@
 # Formatter Pattern Map
 
-Use this map during [pattern-first spec discussions](formatter-implementation.md#pattern-first-spec-discussions). It indexes existing contracts and their variations; the linked contracts remain authoritative under [source authority](../specs/structural-honesty/index.md#sources-and-status).
+Use this retained map to find analogous requirements during migration. The [formatter workflow](../../.agents/skills/formatter-workflow/SKILL.md#2-settle-expected-behavior) owns behavior discussion and shared-rule capture; the linked contracts have scope-specific [source authority](structural-honesty/index.md#sources-and-status). Visual similarity alone does not establish shared behavior.
 
 ## Shared mechanics
 
@@ -105,7 +105,7 @@ class C
 - **Declaration terminators:** method and constructor semicolon policies duplicate the same baseline, preservation, and comment rules; applicability belongs in each host contract.
 - **Whole sequences:** constraint and attribute sequences share whole-sequence placement with independently compact child interiors. Their trigger spans, count policies, baselines, and exterior grouping differ; extraction must preserve those parameters.
 
-The common joining, trivia, width, ownership, and coverage mechanics already have shared homes. Prefer references to those homes. Extract a repeated contract only when its parameter mapping is explicit; preserve agreed variants rather than silently standardizing their outputs.
+These are retained candidates, not instructions to create another contract system. Capture agreed reusable defaults in [common guidance](../agents/formatter-common-rules.md), exact behavior in reviewed tests, and preserve unmigrated requirements under source authority. Preserve agreed variants rather than silently standardizing their outputs.
 
 ## Terminology
 
