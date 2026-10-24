@@ -1,6 +1,8 @@
-# Common formatting defaults
+# Common formatting rules
 
-Exact outputs and edge cases belong in reviewed tests. Explicit kind-specific exceptions must be agreed and tested. Terminology belongs in `GLOSSARY.md`, maintained through `domain-modeling`.
+Agreed cross-kind defaults and patterns live here, with applicability, structural-role mappings, and exceptions stated directly. Exact outputs and edge cases belong in reviewed tests. Explicit kind-specific exceptions must be agreed and tested. Terminology belongs in `GLOSSARY.md`, maintained through `domain-modeling`.
+
+## Defaults
 
 1. **Structural indentation:** derive indentation from structural relationships, not authored whitespace columns.
 2. **Preservation:** preserve inline spacing and existing breaks except explicitly selected transformations.

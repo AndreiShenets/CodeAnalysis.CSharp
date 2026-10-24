@@ -1,6 +1,6 @@
-# Formatter Pattern Map
+# Legacy Formatter Pattern Map
 
-Use this retained map to find analogous requirements for migration or new behavior. The [formatter workflow](../../.agents/skills/formatter-workflow/SKILL.md#2-settle-expected-behavior) owns behavior discussion and shared-rule capture; the linked contracts have scope-specific [source authority](structural-honesty/index.md#sources-and-status). Visual similarity alone does not establish shared behavior.
+This inventory retains unmigrated spec relationships under [source authority](structural-honesty/index.md#sources-and-status). Durable patterns belong in [common guidance](../agents/formatter-common-rules.md) and reviewed tests, reached through the [formatter workflow](../../.agents/skills/formatter-workflow/SKILL.md#2-settle-expected-behavior). Retire these entries as their requirements acquire durable homes.
 
 ## Shared mechanics
 
