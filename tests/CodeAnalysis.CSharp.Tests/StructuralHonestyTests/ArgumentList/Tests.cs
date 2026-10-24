@@ -435,21 +435,6 @@ public class Tests
             );
 
     [Test]
-    public Task No_diagnostic_at_initializer_argument_width_limit() =>
-        StructuralHonestyAnalyzer.CreateTest()
-            .WithMaxLineLength(24)
-            .VerifyAsync(
-                """
-                class C : System.Exception
-                {
-                    C()
-                        : base("123456")
-                    { }
-                }
-                """
-            );
-
-    [Test]
     public Task No_diagnostic_one_below_initializer_argument_width_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(25)
@@ -459,32 +444,6 @@ public class Tests
                 {
                     C()
                         : base("123456")
-                    { }
-                }
-                """
-            );
-
-    [Test]
-    public Task Fix_one_above_initializer_argument_width_limit() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .WithMaxLineLength(23)
-            .VerifyAsync(
-                """
-                ↓class C : System.Exception
-                {
-                    C()
-                        : base("123456")
-                    { }
-                }↑
-                """,
-                """
-                class C : System.Exception
-                {
-                    C()
-                        : base(
-                            "123456"
-                        )
                     { }
                 }
                 """

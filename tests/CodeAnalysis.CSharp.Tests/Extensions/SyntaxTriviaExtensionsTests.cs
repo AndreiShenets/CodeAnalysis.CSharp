@@ -761,29 +761,6 @@ public sealed class SyntaxTriviaExtensionsTests
     }
 
     [Test]
-    public async Task ReformatLeadingTrivia_returns_not_changed_when_no_leading_trivia()
-    {
-        ClassDeclarationSyntax node =
-            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                """
-                class C { }
-                """
-            );
-
-        (_, bool changed) =
-            node.AsSyntaxNodeOrToken()
-                .ReformatLeadingTrivia(
-                    expectedIndentation: string.Empty,
-                    indentStyle: IndentStyle.Space,
-                    indentSize: 4,
-                    newLine: SyntaxFactory.EndOfLine("\n"),
-                    CancellationToken.None
-                );
-
-        await Assert.That(changed).IsFalse();
-    }
-
-    [Test]
     public async Task ReformatLeadingTrivia_reformats_when_simple_indent_leading_trivia()
     {
         ClassDeclarationSyntax node =

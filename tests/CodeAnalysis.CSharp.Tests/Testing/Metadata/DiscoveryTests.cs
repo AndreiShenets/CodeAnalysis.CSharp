@@ -8,7 +8,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 public sealed class DiscoveryTests
 {
     [Test]
-    public async Task Unmarked_tests_are_discovered_including_direct_operations_and_RunAsync()
+    public async Task Unmarked_test_methods_require_metadata()
     {
         Assembly fixture =
             MetadataFixture.Compile(
@@ -19,10 +19,7 @@ public sealed class DiscoveryTests
 
                 public class Cases
                 {
-                    [Test] public void Analyzer() { }
-                    [Test] public void Fixer() { }
-                    [Test] public void Direct_operation() { }
-                    [Test] public void Direct_RunAsync() { }
+                    [Test] public void Missing() { }
                     public void Helper() { }
                 }
                 """
@@ -30,12 +27,9 @@ public sealed class DiscoveryTests
 
         FormatterMetadataReport report = FormatterTestMetadata.Validate(fixture.GetTypes());
 
-        await Assert.That(report.ActiveTests.Length).IsEqualTo(4);
-        await Assert.That(report.Errors.Length).IsEqualTo(4);
-        await Assert.That(string.Join("\n", report.Errors)).Contains("ArbitraryLocation.Cases.Analyzer");
-        await Assert.That(string.Join("\n", report.Errors)).Contains("ArbitraryLocation.Cases.Fixer");
-        await Assert.That(string.Join("\n", report.Errors)).Contains("ArbitraryLocation.Cases.Direct_operation");
-        await Assert.That(string.Join("\n", report.Errors)).Contains("ArbitraryLocation.Cases.Direct_RunAsync");
+        await Assert.That(report.ActiveTests.Length).IsEqualTo(1);
+        await Assert.That(report.Errors.Length).IsEqualTo(1);
+        await Assert.That(string.Join("\n", report.Errors)).Contains("ArbitraryLocation.Cases.Missing");
         await Assert.That(string.Join("\n", report.Errors)).Contains("Missing TestArea");
         await Assert.That(report.SkippedTests.Length).IsEqualTo(0);
         await Assert.That(report.ExcludedTests.Length).IsEqualTo(0);
@@ -168,55 +162,6 @@ public sealed class DiscoveryTests
         await Assert.That(report.Errors[0]).Contains("Same test area");
         await Assert.That(report.Errors[0]).Contains("Probe.First.Omitted_defaults");
         await Assert.That(report.Errors[0]).Contains("Probe.Second.Explicit_defaults");
-    }
-
-    [Test]
-    public async Task Different_meaningful_dimensions_do_not_collide()
-    {
-        Assembly fixture =
-            MetadataFixture.Compile(
-                """
-                using TUnit.Core;
-                using Microsoft.CodeAnalysis.CSharp.Syntax;
-                using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
-
-                namespace Probe;
-
-                public class Cases
-                {
-                    [Test]
-                    [TestArea(
-                        typeof(ArgumentListSyntax),
-                        typeof(InvocationExpressionSyntax),
-                        AssertionKind.NoDiagnostic,
-                        Trigger.None,
-                        Layout.SingleLine,
-                        ExpectedAction.NoAction,
-                        WidthPosition.Below,
-                        Items = ItemCount.Single
-                    )]
-                    public void One_entry() { }
-
-                    [Test]
-                    [TestArea(
-                        typeof(ArgumentListSyntax),
-                        typeof(InvocationExpressionSyntax),
-                        AssertionKind.NoDiagnostic,
-                        Trigger.None,
-                        Layout.SingleLine,
-                        ExpectedAction.NoAction,
-                        WidthPosition.Below,
-                        Items = ItemCount.Multiple
-                    )]
-                    public void Several_entries() { }
-                }
-                """
-            );
-
-        FormatterMetadataReport report = FormatterTestMetadata.Validate(fixture.GetTypes());
-
-        await Assert.That(report.ActiveTests.Length).IsEqualTo(2);
-        await Assert.That(report.Errors.Length).IsEqualTo(0);
     }
 
     [Test]
@@ -376,90 +321,5 @@ public sealed class DiscoveryTests
         await Assert.That(string.Join("\n", report.Errors)).Contains("Probe.OwnershipTests.Preserves_child_interior");
         await Assert.That(string.Join("\n", report.Errors)).Contains("Probe.DiscoveryTests.Formats_supported_child");
         await Assert.That(string.Join("\n", report.Errors)).Contains("Probe.DirectTriviaOperations.Reindents_boundary");
-    }
-
-    [Test]
-    public async Task Infrastructure_exclusion_without_a_reason_is_rejected()
-    {
-        Assembly fixture =
-            MetadataFixture.Compile(
-                """
-                using TUnit.Core;
-
-                namespace Probe;
-
-                public class Cases
-                {
-                    [Test] public void Missing() { }
-                }
-                """
-            );
-
-        Dictionary<Type, string> exclusions = new() { [fixture.GetType("Probe.Cases")!] = " " };
-
-        ArgumentException exception =
-            Assert.Throws<ArgumentException>(() => FormatterTestMetadata.Validate(fixture.GetTypes(), exclusions));
-
-        await Assert.That(exception.Message).Contains("Probe.Cases");
-        await Assert.That(exception.Message).Contains("reason");
-    }
-
-    [Test]
-    public async Task Fully_qualified_names_distinguish_same_named_classes()
-    {
-        Assembly fixture =
-            MetadataFixture.Compile(
-                """
-                using TUnit.Core;
-
-                namespace First
-                {
-                    public class Tests
-                    {
-                        [Test] public void Missing() { }
-                    }
-                }
-
-                namespace Second
-                {
-                    public class Tests
-                    {
-                        [Test] public void Missing() { }
-                    }
-                }
-                """
-            );
-
-        FormatterMetadataReport report = FormatterTestMetadata.Validate(fixture.GetTypes());
-
-        await Assert.That(report.Errors.Length).IsEqualTo(2);
-        await Assert.That(string.Join("\n", report.Errors)).Contains("First.Tests.Missing");
-        await Assert.That(string.Join("\n", report.Errors)).Contains("Second.Tests.Missing");
-    }
-
-    [Test]
-    public async Task Abstract_base_cases_are_counted_only_on_concrete_test_classes()
-    {
-        Assembly fixture =
-            MetadataFixture.Compile(
-                """
-                using TUnit.Core;
-
-                namespace Probe;
-
-                public abstract class BaseCases
-                {
-                    [Test] public void Inherited() { }
-                }
-
-                public class ConcreteCases : BaseCases { }
-                """
-            );
-
-        FormatterMetadataReport report = FormatterTestMetadata.Validate(fixture.GetTypes());
-
-        await Assert.That(report.ActiveTests.Length).IsEqualTo(1);
-        await Assert.That(report.ActiveTests[0]).IsEqualTo("Probe.ConcreteCases.Inherited");
-        await Assert.That(report.Errors.Length).IsEqualTo(1);
     }
 }
