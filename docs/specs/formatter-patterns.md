@@ -1,6 +1,6 @@
 # Formatter Pattern Map
 
-Use this retained map to find analogous requirements during migration. The [formatter workflow](../../.agents/skills/formatter-workflow/SKILL.md#2-settle-expected-behavior) owns behavior discussion and shared-rule capture; the linked contracts have scope-specific [source authority](structural-honesty/index.md#sources-and-status). Visual similarity alone does not establish shared behavior.
+Use this retained map to find analogous requirements for migration or new behavior. The [formatter workflow](../../.agents/skills/formatter-workflow/SKILL.md#2-settle-expected-behavior) owns behavior discussion and shared-rule capture; the linked contracts have scope-specific [source authority](structural-honesty/index.md#sources-and-status). Visual similarity alone does not establish shared behavior.
 
 ## Shared mechanics
 

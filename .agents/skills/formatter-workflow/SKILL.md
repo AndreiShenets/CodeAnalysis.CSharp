@@ -20,11 +20,13 @@ Use native child issues/dependencies when separate steps help; ask about the bre
 
 ## 2. Settle expected behavior
 
-Read `docs/agents/formatter-common-rules.md`. Use `grilling` for unresolved expectations and `domain-modeling` for terminology/glossary work. Cover triggers, accepted layouts, edits, preservation, and relevant interactions. Distinguish current-kind output from composed output.
+Read `docs/agents/formatter-common-rules.md`. Before syntax-specific grilling, map the kind to agreed patterns in reviewed tests and retained requirements; use `docs/specs/formatter-patterns.md` to find existing candidates. Compare structural roles, triggers, accepted layouts, indentation, joining, width order, preservation, and ownership rather than visual similarity alone.
+
+Present a compact mapping with source references, representative complete Before/After examples, and kind-specific differences. Treat direct applications of agreed patterns as pre-agreed defaults: state the inherited rules and proceed without reconfirming each one. Use `grilling` only for new patterns, ambiguous mappings, conflicting requirements, or proposed exceptions; group related differences into one pattern-level decision. Distinguish current-kind output from composed output. Use `domain-modeling` for terminology/glossary work.
 
 Keep temporary decisions/open questions in the issue when tracked. Reconcile existing specs, tests, and output under `docs/specs/structural-honesty/index.md#sources-and-status`: reviewed tests replace requirements only for the migrated scope. Account for every existing requirement before retirement; unmigrated requirements remain in force.
 
-During discussion and review, notice formatting rules recurring across syntax kinds. Compare triggers, structural roles, preservation, and exceptions rather than visual similarity. Propose uncertain generalizations to the human; once agreed, update `docs/agents/formatter-common-rules.md` immediately with scope and exceptions. Keep exact behavioral cases in reviewed tests.
+During discussion and review, notice formatting rules recurring across syntax kinds. Propose uncertain generalizations to the human; once agreed, update `docs/agents/formatter-common-rules.md` immediately with scope and exceptions so later kinds inherit them. Keep exact behavioral cases in reviewed tests.
 
 **Proceed when:** expected outputs for the selected scope are agreed; deferred behavior has explicit scope and linked work.
 
