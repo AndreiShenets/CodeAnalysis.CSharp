@@ -22,9 +22,7 @@ This solution provides a set of an opinionated C# Analyzers and Formatters for R
 
 ## Agent skills
 
-### Formatter workflow
-
-When discussing formatter behavior, migrating a syntax kind, implementing a formatting feature, or resuming formatter test or implementation review, use [formatter-workflow](.agents/skills/formatter-workflow/SKILL.md). Explicit invocation: `$formatter-workflow`.
+### [Formatter workflow](.agents/skills/formatter-workflow/SKILL.md)
 
 Before defining or testing behavior, read [common defaults](docs/agents/formatter-common-rules.md). Before implementation or review, read [ownership guidance](docs/agents/formatter-architecture.md). Discover reusable operations in `src/CodeAnalysis.CSharp/Extensions/` and focused tests in `tests/CodeAnalysis.CSharp.Tests/Extensions/`. For unmigrated requirements, follow [source authority](docs/specs/structural-honesty/index.md#sources-and-status).
 
