@@ -1,152 +1,91 @@
 # Common formatting rules
 
-Agreed cross-kind defaults and patterns live here, with applicability, structural-role mappings, and exceptions stated directly. Exact outputs and edge cases belong in reviewed tests. Explicit kind-specific exceptions must be agreed and tested. Terminology belongs in `GLOSSARY.md`, maintained through `domain-modeling`.
+Apply patterns by structural role, preserving the variants below. Detailed cases belong in reviewed tests; terminology belongs in `GLOSSARY.md`.
 
 ## Defaults
 
-1. **Structural indentation:** derive indentation from structural relationships, not authored whitespace columns.
-2. **Preservation:** preserve inline spacing and existing breaks except explicitly selected transformations.
-3. **Protected content:** respect protected trivia and child interiors. Use shared operations for permitted ordinary-comment adjustments; preserving comments does not prohibit their agreed indentation correction. Reconcile protection cases for literal contents, disabled text, documentation, and directives with reviewed tests; existing shared trivia cases are in `tests/CodeAnalysis.CSharp.Tests/Extensions/SyntaxTriviaExtensionsTests.cs` and `tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/SharedTriviaRegressionTests.cs`.
-4. **Host applicability:** apply supported formatting across valid hosts unless explicitly excluded. An exclusion's exact scope matters; exclusion of one parent boundary does not automatically exclude every descendant, or vice versa.
-5. **Width:** use width only to trigger agreed transformations. Preserve unavoidable overlong lines when no permitted transformation helps; width does not authorize arbitrary splitting.
+- **Indentation:** use structural baselines, never authored whitespace columns.
+- **Preservation:** retain inline spacing and authored breaks except selected transformations.
+- **Protected content:** preserve child interiors, literal contents, documentation, directives, and disabled text. Ordinary-comment indentation may change through agreed shared operations.
+- **Hosts:** supported formatting applies across valid hosts unless explicitly excluded. Scope exclusions to their named boundaries.
+- **Width:** apply only agreed reductions; accept unavoidable overlength after exhausting them.
 
-If a default and an existing expectation disagree, surface the concrete case for review. Do not silently choose whichever is easiest to implement.
+Surface conflicts with existing expectations for review.
 
-## Shared patterns
+## Normalize before reducing width
 
-### Normalize, reconcile, then reduce width
+- Apply required placement, eligible joins, and child normalization; reconcile changed baselines before measuring.
+- Apply eligible width reductions right to left, remeasuring after each; stop when lines fit. This is a behavioral order, not a traversal schedule.
+- Join only selected whitespace-only boundaries using their specified separator. Preserve already-inline spacing. Non-whitespace trivia protects separation; remove permitted structural gaps without crossing barriers or reordering code/comments.
 
-Apply required placement, eligible whitespace-only joins, and child normalization before width-only transformations. Reconcile changed placement and structural baselines before measuring again. Apply eligible width reductions from right to left, remeasuring after each step and stopping when the relevant lines fit. This defines formatting behavior, not a universal traversal schedule or permission to inspect child interiors.
+## Baselines and comments
 
-Only explicitly eligible boundaries may join. A join replaces whitespace and line endings with the boundary's agreed separator; existing inline spacing stays unchanged. Comments, directives, disabled text, and other non-whitespace trivia protect separation. Remove permitted structural gaps without crossing these barriers or reordering code/comments.
+- Attached blocks share the preceding component's structural baseline. Ordinary entries use baseline +1; closers use baseline. Pattern-specific offsets override these defaults.
+- Successive breaks add no levels. Distinguish header continuation, entry nesting, and section baselines.
+- Trailing comments stay with their token/entry, including openers. Standalone comments between entries accompany the following entry.
+- Standalone closing-boundary comments: closer indentation in parameter/argument lists; entry indentation inside braced bodies.
 
-### Structural baselines and comment ownership
+## Delimited lists
 
-An attached block shares its preceding component's structural baseline. Multiline entries use one additional level; the closing delimiter aligns with the block's baseline. Header continuations, entry nesting, and separately indented sections have distinct roles; successive line breaks do not accumulate levels.
+- **Chopped shape:** each entry starts on its own line at opener baseline +1; closer on its own line at baseline. Host owns opener attachment and following exterior placement; children own entry interiors.
+- **Parameters/arguments:** chop nonempty multiline or overwidth lists. Count alone is not a trigger. Empty lists, including comment-containing lists, retain authored single-/multiline shape; width does not expand them.
+- **Type parameters:** same chopped shape; width chopping is the declaration's final fallback.
+- **Attributes:** entries use baseline +1 with absent/inline target. An author-separated target uses +1, entries +2; closer remains at baseline. Preserve target placement; count alone is not a trigger.
+- **Gaps:** remove structural gaps without collapsing multiline empty lists. Preserve inter-entry grouping in attribute lists; remove it in parameter, argument, and type-parameter lists.
 
-Same-line trailing comments stay with their preceding token or entry, including an opening delimiter. Standalone comments between entries accompany the following entry. Closing-boundary comment indentation depends on the pattern: parameter/argument-list closing comments align with the closer, while standalone comments inside a braced body use entry indentation. Preserve authored grouping where the pattern permits it; remove only structural gaps.
+## Constraint sections
 
-## Pattern families and variants
+- **Chop when:** preceding header is multiline; clause count >2; any clause start is separated; any clause is multiline; or the eligible width step requires it.
+- **Action:** place the whole section below the header, one clause per line at declaration-name baseline +1. Fitting clause interiors remain compact. Final exterior boundary stays host-owned.
+- **Compact:** one or two fitting clauses may remain inline. Count clauses, not individual constraints.
 
-### Delimited lists
+## Colon-led blocks
 
-Chopping places every entry on a separate line one level inside the opener's structural baseline, with the closer on its own line at that baseline. Entry interiors remain independently formatted. Opener attachment and following exterior placement belong to the host.
+- **Constraint clauses:** multiline shape requires a leading colon with the first constraint beside it; later constraints start on separate continuation lines. A protected first constraint aligns with the colon/later constraints. Individual constraint count is not a trigger.
+- **Base lists:** >2 direct base entries triggers chopping. Measure multiline shape from colon through final entry. Accept both colon positions. A fitting one-/two-entry list may stay intact on a leading-colon continuation; preceding-header multiline shape alone does not chop entries.
+- **Joining:** leading colon / first entry uses one space when unprotected. A constraint colon is leading only when on a later line than the constrained name. Trailing colons preserve separated operands.
+- **Boundary:** no closing delimiter; following exterior trivia stays with its owner.
 
-- **Parameter and argument lists:** nonempty multiline lists take this shape; exceeding the applicable width also triggers chopping. Entry count alone does not. Empty lists preserve their authored single-line or multiline shape, including comment-containing lists; width alone does not expand them. Remove structural gaps without collapsing an authored multiline empty list.
-- **Type-parameter lists:** share the chopped shape, but width chopping is the declaration's final fallback after earlier eligible reductions.
-- **Attribute lists:** entries use opener baseline +1 when the target is absent or inline. An author-separated target uses baseline +1 and its entries +2; the closer still uses the opener baseline. Preserve target placement and authored inter-entry grouping; parameter, argument, and type-parameter lists remove those gaps. Entry count alone does not trigger attribute-list expansion.
+## Leading parts and guarded operands
 
-An already multiline list can need chopping without further expansion. Here the method/header boundaries are already placed; the list operation only normalizes its entries and closer.
+All joins below require whitespace-only separation; preserve already-inline spacing.
 
-Before:
+| Pattern | Joining | Placement and guarded offsets |
+| --- | --- | --- |
+| Constructor initializer | Leading colon / keyword: one space; `base` or `this` / opener: none | Introduced separation uses leading colon; preserve authored trailing colon. Separated colon, keyword, and protected opener all use declaration baseline +1. |
+| Primary-constructor base type | Base type / argument opener: no space | Protected opener uses base-entry baseline +1. Argument interiors follow the list pattern. |
+| Method/constructor arrow | Leading arrow / expression: one space; trailing arrow retains separation | Ordinarily accept both placements; introduced separation defaults to trailing arrow. Expanded method constraint section or separated initializer requires leading arrow. Protected expression below leading arrow: arrow baseline +1; after trailing arrow: declaration baseline +1. |
 
-```csharp
-class C
-{
-    void M(int first,
-        int second, int third)
-    { }
-}
-```
+## Declaration headers
 
-After:
+- **Baselines:** ordinary continuations use first-header-token baseline +1; constraint sections use declaration-name baseline +1; bodies use first-header-token baseline.
+- **Opener joins:** method/constructor name to parameter opener: no space. For generic methods, use the preceding type-parameter child. Apply the same rule to class/struct/record primary-parameter openers. Other list hosts do not inherit opener joining.
+- **Preserve:** authored declaration-name / type-parameter-opener separation.
+- **Width variants:** methods have a return-type step; constructors an initializer step; classes base-list/primary-base steps. Structs/records map their actual components and legal base entries, omitting inapplicable steps. Child support does not enable unrelated host transformations.
 
-```csharp
-class C
-{
-    void M(
-        int first,
-        int second,
-        int third
-    )
-    { }
-}
-```
+## Braced bodies
 
-### Whole sequences with independently compact entries
+- Host places body start. Statements start on separate lines at brace baseline +1; closer uses baseline. Type bodies apply the entry pattern to members through their actual owner.
+- Move compact comment-free empty bodies intact. Keep multiline empty bodies multiline.
+- Remove beginning/end structural gaps; preserve inter-entry grouping. Gap cleanup stops at directive partitions.
+- Comment-only body: keep compact if it fits after required placement/indentation; otherwise move the closer to its own line, even if the comment remains overlong. Keep opener-attached comments attached; never split their text for width.
 
-Placing a whole sequence one entry per line does not require expanding the interiors of fitting entries. Sequence placement and entry-internal layout have separate triggers and owners.
+## Standalone punctuation
 
-- **Constraint sections:** place the whole section below the header, one clause per line, when the preceding header is multiline, there are more than two clauses, any clause start is separated, any clause is multiline, or the eligible width step requires it. Count clauses, not individual constraints. Clause starts align one level beyond the declaration-name component's baseline. One or two fitting clauses may remain inline; moving the section can leave clause interiors compact. The final clause's following exterior boundary remains host-owned.
-- **Attribute sequences:** use whole-sequence placement with independently formatted attribute lists and no count trigger. Their triggers, resulting placement, and width priority are stated under Attribute exterior placement below.
+- Preserve authored separation; width introduces no punctuation breaks.
+- Baselines: declaration start for method/constructor semicolons; entry level for list commas; specifier start +1 for detached explicit-interface dots and following tokens.
+- A guarding standalone comment precedes punctuation on its own line at the punctuation's indentation.
 
-### Colon-led lists and clauses
+## Attribute exterior placement
 
-These layout blocks have no closing delimiter. Their following exterior boundary does not become an owned closing boundary.
+- **Scope:** lists belonging to one host form one sequence. No count trigger.
+- **Split when:** first opener through first following non-attribute token spans lines; non-attribute host content is multiline; or eligible width pressure requires splitting.
+- **Action:** separate every subsequent list and the following non-attribute token at host baseline, even if fewer breaks would fit. Preserve first-list start, order, partitioning, and exterior blank-line grouping.
+- **Width order:** required normalization; exterior splitting; ordinary host fallbacks; still-overlong list interiors. Remeasure between steps. Exterior splitting may leave interiors compact.
+- **Classification:** host multiline span excludes attributes/exterior trivia. Attribute-only changes do not make the remaining header/body multiline.
+- **Assembly/module:** following-member interiors do not trigger splitting. Without following code, end the sequence at the final closer; preserve EOF trivia.
+- Exterior placement does not enable other unsupported host transformations; attribute interiors remain child-owned.
 
-- **Constraint clauses:** multiline shape requires a leading colon, with the first constraint beside it and later constraints on separate continuation lines. Join a colon on a later line than the constrained name to the first constraint with one space when unprotected. A colon still sharing the name's line does not join a separated first constraint. A protected first constraint uses the same level as the colon and later constraints. The number of individual constraints does not itself trigger chopping; the section's greater-than-two-clause rule is separate.
-- **Base lists:** count direct base entries; more than two requires chopping. Both leading and trailing colon positions are accepted. Join a leading colon to the first base entry with one space when unprotected; a trailing colon does not join a separated entry. Multiline detection spans the colon through the final entry, including a trailing-colon/first-entry break. A fitting one- or two-entry list can remain intact on one leading-colon continuation line; a multiline preceding header alone does not chop the entries.
+## Partial separation
 
-### Leading parts, attachment, and guarded operands
-
-A leading part and its operand can share one continuation line. At an eligible whitespace-only boundary, join them with the selected separator; behind protective trivia, retain separation and apply the operand's structural baseline.
-
-- **Constructor initializers:** join a leading colon to `base`/`this` with one space, and the keyword to its argument opener with no space. Preserve a trailing colon with a separately placed keyword. Newly introduced initializer separation uses a leading colon. Separated colon, keyword, and protected opener all use declaration baseline +1; breaks between them add no extra level.
-- **Primary-constructor base types:** join the base type to its argument opener with no space. A protected detached opener uses the base-entry start level +1, unlike the flat ordinary-constructor-initializer pattern. Argument-list interiors follow the list pattern.
-- **Method and constructor arrows:** both arrow placements are ordinarily accepted. Newly introduced expression separation defaults to a trailing arrow; an expanded method constraint section or separated constructor initializer requires a leading arrow. Join a leading arrow to its expression with one space when unprotected. A protected expression below a leading arrow uses one additional level; after a trailing arrow it uses declaration baseline +1.
-
-The same comment barrier therefore preserves different operand offsets:
-
-Before:
-
-```csharp
-class C
-{
-    C()
-        : /* initializer */
-base()
-    { }
-
-    int M()
-        => /* expression */
-1;
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    C()
-        : /* initializer */
-        base()
-    { }
-
-    int M()
-        => /* expression */
-            1;
-}
-```
-
-### Flat declaration headers
-
-Ordinary header continuations use one level beyond the declaration's first-token baseline, regardless of preceding header breaks. Constraint sections use the declaration-name component's baseline; member bodies retain the first-token baseline. These roles remain distinct when names or other components move.
-
-Join a method or constructor name to its parameter opener with no space at an unprotected separated boundary; for generic methods, the type-parameter child precedes the opener. The same rule joins a class, struct, or record name (or its type-parameter child) to a primary-parameter opener. Preserve authored separation between a declaration name and its type-parameter opener. Other parameter-list hosts do not inherit opener joining merely from sharing list interiors.
-
-Apply width fallbacks only to components present in that declaration: methods have a return-type step, constructors an initializer step, and classes base-list/primary-base steps. Structs and record declarations map the same structural roles to their own prefix tokens and legal base entries, omitting inapplicable steps rather than inventing equivalent ones. Child support alone does not authorize additional host transformations.
-
-### Braced bodies
-
-Separate host placement of a body's start from the body's entry and closing-brace layout. Direct statements start on separate lines one level inside; the closer uses the brace baseline. Type bodies apply the entry pattern to members, with their actual owner handling the braces and member boundaries.
-
-Compact comment-free empty bodies move intact and retain their interior shape. Already multiline empty bodies remain multiline. Remove gaps at the beginning/end of a body while preserving authored blank-line grouping between entries. Directive boundaries partition trivia; brace-edge cleanup does not reach through a directive to erase internal grouping.
-
-A fitting single-line comment-only body may remain compact. If relevant width remains excessive after required placement and indentation, move its closing brace to its own line even when the comment line remains unavoidably overlong. Opening-brace-attached comments stay attached; do not split their text to meet width.
-
-### Standalone punctuation
-
-Preserve authored punctuation separation; width does not introduce arbitrary punctuation breaks. Use the owning structural baseline: declaration start for method/constructor semicolons, entry level for list commas, and explicit-interface-specifier start +1 for detached dots and their following tokens. A standalone comment guarding punctuation stays before it on its own line at the punctuation's indentation.
-
-### Attribute exterior placement
-
-Consider the attribute lists belonging to one host as one sequence. Split the whole sequence when its first opener through the first following non-attribute token spans lines, the host's non-attribute content is multiline, or relevant width requires exterior splitting. Start every subsequent list and the following non-attribute token on separate lines at the host baseline. Preserve the first list's established start, list order/partitioning, and authored exterior blank-line grouping. Once triggered, split the whole sequence even if one break would satisfy width.
-
-Normalize required multiline layout first. For width-only changes, split the exterior sequence before ordinary host header/body fallbacks, then expand still-overlong list interiors only after those host steps, remeasuring between reductions. Fitting list interiors can remain compact after exterior splitting.
-
-Host multiline detection excludes attributes and exterior trivia; attribute-only changes do not themselves make the remaining header/body multiline. For assembly/module attributes, following members are not the attributed host's contents: their interior breaks do not trigger splitting. Without following code, end the sequence at the final closer and preserve EOF trivia. Exterior placement can apply across hosts without enabling other unsupported host transformations. Attribute entry interiors remain child-owned.
-
-### Partial separation without compulsory chopping
-
-Ref types and explicit-interface specifiers preserve accepted partial separation. Their width or multiline children do not introduce list-style internal breaks, and their boundaries do not join authored code lines. Normalize owned indentation, structural gaps, EOLs, and comment placement while preserving child interiors; actual shape changes can still affect independently supported host operations.
+For ref types and explicit-interface specifiers, preserve authored partial separation. Width and multiline children introduce no internal breaks; authored code lines never join. Correct owned indentation, gaps, EOLs, and comments. Preserve child interiors; actual shape changes can still affect supported host operations.
