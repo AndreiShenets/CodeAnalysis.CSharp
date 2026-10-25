@@ -1,12 +1,12 @@
 # Common formatting rules
 
-Cross-cutting defaults only. Syntax-specific triggers, boundaries, offsets, and exceptions belong in their [behavioral contracts](../specs/structural-honesty/index.md#sources-and-status); ownership follows [formatter architecture](formatter-architecture.md).
+Cross-cutting defaults only. Agents are not allowed to change this file without explicit approval from a human reviewer.
 
 ## Defaults
 
 - **Preservation:** retain inline spacing and authored breaks except selected transformations.
 - **Protected content:** preserve literal contents, documentation, directives, and disabled text. Ordinary-comment indentation may change through agreed shared operations.
-- **Hosts:** supported formatting applies across valid hosts unless explicitly excluded. Scope exclusions to their named boundaries.
+- **Hosts:** format supported syntax kinds in every valid context. An exclusion applies only to the explicitly named part.
 
 ## Structural layout
 
