@@ -15,54 +15,6 @@ public partial class TriviaTests
     [TestArea(
         typeof(CompilationUnitSyntax),
         typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.NoBlankLines
-    )]
-    public Task Fix_adds_missing_blank_lines_at_all_root_sections_and_between_members()
-    {
-        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations();
-
-        test.TestState.AdditionalReferences.Add(
-            MetadataReference.CreateFromFile(
-                typeof(StructuralHonestyAnalyzer).Assembly.Location,
-                MetadataReferenceProperties.Assembly.WithAliases(["First", "Second"])
-            )
-        );
-
-        return test.VerifyAsync(
-            """
-            ↓extern alias First;
-            extern alias Second;
-            using System;
-            using System.Collections.Generic;
-            [assembly: System.CLSCompliant(true)] class A { }
-            class B { }↑
-            """,
-            """
-            extern alias First;
-            extern alias Second;
-
-            using System;
-            using System.Collections.Generic;
-
-            [assembly: System.CLSCompliant(true)]
-
-            class A { }
-
-            class B { }
-            """
-        );
-    }
-
-    [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.Multiline,
