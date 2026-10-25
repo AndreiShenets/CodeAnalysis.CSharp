@@ -153,13 +153,13 @@ public sealed class TestAreaAttribute(
         ValidateValue(testName, nameof(IndentStyle), IndentStyle, (Indentation)actual.IndentStyle);
         ValidateValue(testName, nameof(IndentSize), IndentSize, actual.IndentSize);
 
-        string? declaredLineEnding =
+        CSharp.Configuration.EndOfLine declaredLineEnding =
             EndOfLine switch
             {
-                LineEnding.Infer => null,
-                LineEnding.Lf => "lf",
-                LineEnding.CrLf => "crlf",
-                LineEnding.Cr => "cr",
+                LineEnding.Infer => CSharp.Configuration.EndOfLine.Infer,
+                LineEnding.Lf => CSharp.Configuration.EndOfLine.Lf,
+                LineEnding.CrLf => CSharp.Configuration.EndOfLine.CrLf,
+                LineEnding.Cr => CSharp.Configuration.EndOfLine.Cr,
                 _ => throw new InvalidOperationException($"Test '{testName}' has invalid {nameof(EndOfLine)} metadata.")
             };
 

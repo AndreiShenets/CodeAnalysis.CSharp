@@ -264,7 +264,7 @@ public sealed class IdentityTests
         // A justified variant must not exempt the case from effective-settings comparison.
         area.ExplicitUniqueAttribute = "Generated header";
 
-        FormattingOptions actual = new(80, IndentStyle.Space, 4, null);
+        FormattingOptions actual = new(80, IndentStyle.Space, 4, EndOfLine.Infer);
 
         await Assert.That(() => area.ValidateAgainst(actual, AssertionKind.NoDiagnostic, "ExplicitUniqueAttribute"))
             .Throws<InvalidOperationException>();

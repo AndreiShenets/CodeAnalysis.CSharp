@@ -537,7 +537,7 @@ internal static class SyntaxTriviaExtensions
                     whitespaceRun.Add((trivia, index >= trailingTrivia.Count));
                     horizontalWhitespace.Clear();
                     // Preserve an existing break unless its ending is explicitly configured.
-                    boundaryLineEnding ??= options.LineEnding is null ? trivia : newLine;
+                    boundaryLineEnding ??= options.LineEnding == EndOfLine.Infer ? trivia : newLine;
                     lineBreak = true;
                     commentIndentationDelta = 0;
                     continue;
@@ -689,11 +689,15 @@ internal static class SyntaxTriviaExtensions
 
                 int firstBreak = whitespaceRun.FindIndex(item => item.Trivia.IsKind(SyntaxKind.EndOfLineTrivia));
                 int lastBreak = whitespaceRun.FindLastIndex(item => item.Trivia.IsKind(SyntaxKind.EndOfLineTrivia));
+
                 // Keep a protected CR and the following LF as two physical line endings.
                 // Existing blank-line whitespace already separates them and must stay exact.
-                if (atLineStart && firstBreak == 0 && options.LineEnding == "lf"
+                if (atLineStart
+                    && firstBreak == 0
+                    && options.LineEnding == EndOfLine.Lf
                     && whitespaceRun[0].Trivia.FullSpan.Start > 0
-                    && sourceText[whitespaceRun[0].Trivia.FullSpan.Start - 1] == '\r')
+                    && sourceText[whitespaceRun[0].Trivia.FullSpan.Start - 1] == '\r'
+                )
                 {
                     (whitespaceRun[0].Leading ? leadingResult : trailingResult).Add(SyntaxFactory.Space);
                 }
@@ -704,8 +708,11 @@ internal static class SyntaxTriviaExtensions
                 for (int index = atLineStart ? 0 : firstBreak; firstBreak >= 0 && index <= lastBreak; index++)
                 {
                     (SyntaxTrivia trivia, bool leading) = whitespaceRun[index];
+
                     (leading ? leadingResult : trailingResult).Add(
-                        trivia.IsKind(SyntaxKind.EndOfLineTrivia) && options.LineEnding is not null ? newLine : trivia
+                        trivia.IsKind(SyntaxKind.EndOfLineTrivia) && options.LineEnding != EndOfLine.Infer
+                            ? newLine
+                            : trivia
                     );
                 }
 

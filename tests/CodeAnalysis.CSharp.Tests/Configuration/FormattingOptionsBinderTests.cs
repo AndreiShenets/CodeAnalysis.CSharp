@@ -5,7 +5,6 @@ using NSubstitute;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Configuration;
 
-[Skip("All current test classes are temporarily skipped.")]
 public sealed class FormattingOptionsBinderTests
 {
     [Test]
@@ -16,7 +15,7 @@ public sealed class FormattingOptionsBinderTests
         await Assert.That(options.MaxLineLength).IsEqualTo(120u);
         await Assert.That(options.IndentSize).IsEqualTo(4u);
         await Assert.That(options.IndentStyle).IsEqualTo(IndentStyle.Space);
-        await Assert.That(options.LineEnding).IsNull();
+        await Assert.That(options.LineEnding).IsEqualTo(EndOfLine.Infer);
     }
 
     [Test]
@@ -34,7 +33,7 @@ public sealed class FormattingOptionsBinderTests
         await Assert.That(options.MaxLineLength).IsEqualTo(80u);
         await Assert.That(options.IndentSize).IsEqualTo(2u);
         await Assert.That(options.IndentStyle).IsEqualTo(IndentStyle.Tab);
-        await Assert.That(options.LineEnding).IsEqualTo("crlf");
+        await Assert.That(options.LineEnding).IsEqualTo(EndOfLine.CrLf);
     }
 
     [Test]
@@ -52,7 +51,7 @@ public sealed class FormattingOptionsBinderTests
         await Assert.That(options.MaxLineLength).IsEqualTo(80u);
         await Assert.That(options.IndentSize).IsEqualTo(2u);
         await Assert.That(options.IndentStyle).IsEqualTo(IndentStyle.Tab);
-        await Assert.That(options.LineEnding).IsEqualTo("crlf");
+        await Assert.That(options.LineEnding).IsEqualTo(EndOfLine.CrLf);
     }
 
     [Test]
@@ -125,7 +124,7 @@ public sealed class FormattingOptionsBinderTests
         await Assert.That(options.MaxLineLength).IsEqualTo(80u);
         await Assert.That(options.IndentSize).IsEqualTo(4u);
         await Assert.That(options.IndentStyle).IsEqualTo(IndentStyle.Tab);
-        await Assert.That(options.LineEnding).IsEqualTo("lf");
+        await Assert.That(options.LineEnding).IsEqualTo(EndOfLine.Lf);
     }
 
     [Test]
@@ -143,7 +142,7 @@ public sealed class FormattingOptionsBinderTests
         await Assert.That(options.MaxLineLength).IsEqualTo(120u);
         await Assert.That(options.IndentSize).IsEqualTo(2u);
         await Assert.That(options.IndentStyle).IsEqualTo(IndentStyle.Tab);
-        await Assert.That(options.LineEnding).IsEqualTo("cr");
+        await Assert.That(options.LineEnding).IsEqualTo(EndOfLine.Cr);
     }
 
     [Test]
@@ -162,22 +161,22 @@ public sealed class FormattingOptionsBinderTests
     public Task Whitespace_only_indent_style_uses_default() => VerifyIndentStyleAsync("   ", IndentStyle.Space);
 
     [Test]
-    public Task Lf_line_ending_is_case_insensitive() => VerifyLineEndingAsync(" LF ", "lf");
+    public Task Lf_line_ending_is_case_insensitive() => VerifyLineEndingAsync(" LF ", EndOfLine.Lf);
 
     [Test]
-    public Task Cr_line_ending_is_case_insensitive() => VerifyLineEndingAsync(" CR ", "cr");
+    public Task Cr_line_ending_is_case_insensitive() => VerifyLineEndingAsync(" CR ", EndOfLine.Cr);
 
     [Test]
-    public Task Invalid_line_ending_leaves_inference_enabled() => VerifyLineEndingAsync("invalid", null);
+    public Task Invalid_line_ending_leaves_inference_enabled() => VerifyLineEndingAsync("invalid", EndOfLine.Infer);
 
     [Test]
-    public Task Unset_line_ending_leaves_inference_enabled() => VerifyLineEndingAsync("unset", null);
+    public Task Unset_line_ending_leaves_inference_enabled() => VerifyLineEndingAsync("unset", EndOfLine.Infer);
 
     [Test]
-    public Task Empty_line_ending_leaves_inference_enabled() => VerifyLineEndingAsync("", null);
+    public Task Empty_line_ending_leaves_inference_enabled() => VerifyLineEndingAsync("", EndOfLine.Infer);
 
     [Test]
-    public Task Whitespace_only_line_ending_leaves_inference_enabled() => VerifyLineEndingAsync("   ", null);
+    public Task Whitespace_only_line_ending_leaves_inference_enabled() => VerifyLineEndingAsync("   ", EndOfLine.Infer);
 
     private static async Task VerifyNumericDefaultsAsync(string value)
     {
@@ -199,7 +198,7 @@ public sealed class FormattingOptionsBinderTests
         await Assert.That(options.IndentStyle).IsEqualTo(expected);
     }
 
-    private static async Task VerifyLineEndingAsync(string value, string? expected)
+    private static async Task VerifyLineEndingAsync(string value, EndOfLine expected)
     {
         FormattingOptions options = CreateOptions(("end_of_line", value)).ToFormattingOptions();
 
