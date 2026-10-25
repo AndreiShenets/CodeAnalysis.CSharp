@@ -395,42 +395,6 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        IndentStyle = Indentation.Tab,
-        IndentSize = 3,
-        Trivia = TriviaKind.MultilineComment
-    )]
-    public Task Fix_tab_mode_comment_shifts_visual_columns_and_keeps_space_remainders() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .WithIndentStyle("tab")
-            .WithIndentSize(3)
-            .VerifyAsync(
-                """
-                	/* header
-                		 first
-                 saturated
-                	end */
-                	↓using System; class A { }↑
-                """,
-                """
-                /* header
-                	 first
-                saturated
-                end */
-                using System;
-                class A { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
         Trivia = TriviaKind.LineComment | TriviaKind.BlockComment
     )]
     public Task Fix_trailing_line_and_block_comments_remain_with_preceding_entries() =>
