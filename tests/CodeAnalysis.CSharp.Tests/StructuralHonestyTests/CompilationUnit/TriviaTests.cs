@@ -15,16 +15,17 @@ public partial class TriviaTests
     [TestArea(
         typeof(CompilationUnitSyntax),
         typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
+        AssertionKind.Fix,
         Trigger.None,
         Layout.Multiline,
-        ExpectedAction.NoAction,
+        ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Gaps = Gap.NoBlankLines
     )]
-    public Task No_diagnostic_for_zero_blank_lines_at_all_root_sections()
+    public Task Fix_adds_missing_blank_lines_at_all_root_sections_and_between_members()
     {
-        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test = StructuralHonestyAnalyzer.CreateTest();
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations();
 
         test.TestState.AdditionalReferences.Add(
             MetadataReference.CreateFromFile(
@@ -35,11 +36,24 @@ public partial class TriviaTests
 
         return test.VerifyAsync(
             """
-            extern alias First;
+            ↓extern alias First;
             extern alias Second;
             using System;
             using System.Collections.Generic;
             [assembly: System.CLSCompliant(true)] class A { }
+            class B { }↑
+            """,
+            """
+            extern alias First;
+            extern alias Second;
+
+            using System;
+            using System.Collections.Generic;
+
+            [assembly: System.CLSCompliant(true)]
+
+            class A { }
+
             class B { }
             """
         );
@@ -78,7 +92,9 @@ public partial class TriviaTests
 
             using System.Collections.Generic;
 
-            [assembly: System.CLSCompliant(true)] class A { }
+            [assembly: System.CLSCompliant(true)]
+
+            class A { }
 
             class B { }
 
@@ -126,7 +142,10 @@ public partial class TriviaTests
                 using System.Collections.Generic;
 
 
-                [assembly: System.CLSCompliant(true)] class A { }
+                [assembly: System.CLSCompliant(true)]
+
+
+                class A { }
 
 
                 class B { }
@@ -149,7 +168,10 @@ public partial class TriviaTests
             using System.Collections.Generic;
 
 
-            [assembly: System.CLSCompliant(true)] class A { }
+            [assembly: System.CLSCompliant(true)]
+
+
+            class A { }
 
 
             class B { }
@@ -194,7 +216,9 @@ public partial class TriviaTests
                	
                 using System.Collections.Generic;
                	
-                [assembly: System.CLSCompliant(true)] class A { }
+                [assembly: System.CLSCompliant(true)]
+               	
+                class A { }
                	
                 class B { }
                	
@@ -210,7 +234,9 @@ public partial class TriviaTests
                	
             using System.Collections.Generic;
                	
-            [assembly: System.CLSCompliant(true)] class A { }
+            [assembly: System.CLSCompliant(true)]
+               	
+            class A { }
                	
             class B { }
                	
@@ -410,7 +436,9 @@ public partial class TriviaTests
                 using System;  // import
 
                 using System.Collections.Generic; /* imports */
+
                 class A { }  /* member */
+
                 class B { }
                 """
             );
@@ -438,8 +466,10 @@ public partial class TriviaTests
                 """
                 using System; /* import
                  exact */ /* next */
+
                 class A { } /* member
                   exact */ /* last */
+
                 class B { }
                 """
             );
@@ -519,12 +549,15 @@ public partial class TriviaTests
                 	 second
 
                  last";
+
                 System.Console.WriteLine(text);
+
                 const string raw = """
                   first
 
                 	second
                 """;
+
                 System.Console.WriteLine(raw);
                 """"
             );
@@ -557,6 +590,7 @@ public partial class TriviaTests
                  exact */
                     enum E { A, B }
                 }
+
                 namespace Second { }
                 """
             );
@@ -610,6 +644,7 @@ public partial class TriviaTests
                  #endif
 
                 class A { }
+
                 class B { }
                 """
             );
@@ -663,6 +698,7 @@ public partial class TriviaTests
                  #endif
 
                 class A { }
+
                 class B { }
                 """
             );

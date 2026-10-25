@@ -246,6 +246,7 @@ public partial class TriviaTests
                 """,
                 """
                 using System;
+
                 class A { }
 
 
@@ -275,7 +276,7 @@ public partial class TriviaTests
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "↓using System; class A { }\r\n\r\n  // final\r\n \t\r↑",
-                "using System;\nclass A { }\r\n\r\n  // final\r\n \t\r"
+                "using System;\n\nclass A { }\r\n\r\n  // final\r\n \t\r"
             );
 
     [Test]
@@ -299,6 +300,7 @@ public partial class TriviaTests
                 """,
                 """
                 class A { }
+
                 class B { }  // final
                 """
             );
@@ -325,6 +327,7 @@ public partial class TriviaTests
                 """,
                 """
                 class A { }
+
                 class B { }  /* final */
 
                 """

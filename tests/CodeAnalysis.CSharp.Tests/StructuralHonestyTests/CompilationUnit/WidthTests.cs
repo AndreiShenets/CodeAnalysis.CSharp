@@ -13,14 +13,14 @@ public class WidthTests
         typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
-        Trigger.OverWidth,
+        Trigger.None,
         Layout.SingleLine,
-        ExpectedAction.Expand,
+        ExpectedAction.Normalize,
         WidthPosition.Above,
         MaxLineLength = 90,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_width_splits_whole_attribute_sequence_without_expanding_fitting_interiors() =>
+    public Task Fix_required_attribute_separation_relieves_width_without_expanding_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(90)
@@ -30,61 +30,12 @@ public class WidthTests
                 """,
                 """
                 using System;
+
                 [assembly: CLSCompliant(false)]
                 [assembly: System.Reflection.AssemblyTitle("Example")]
                 [module: System.Security.UnverifiableCode]
+
                 class C { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.Below,
-        MaxLineLength = 50
-    )]
-    public Task Fix_root_separation_leaves_attribute_line_one_below_limit() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .WithMaxLineLength(50)
-            .VerifyAsync(
-                """
-                    ↓using System; [assembly: System.CLSCompliant(true)] class A { }↑
-                """,
-                """
-                using System;
-                [assembly: System.CLSCompliant(true)] class A { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 48
-    )]
-    public Task Fix_root_separation_then_attribute_line_one_above_limit() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .WithMaxLineLength(48)
-            .VerifyAsync(
-                """
-                    ↓using System; [assembly: System.CLSCompliant(true)] class A { }↑
-                """,
-                """
-                using System;
-                [assembly: System.CLSCompliant(true)]
-                class A { }
                 """
             );
 
@@ -99,7 +50,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 36
     )]
-    public Task Fix_root_placement_then_child_induced_attribute_sequence_split() =>
+    public Task Fix_required_root_placement_composes_overwidth_attribute_child() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(36)
@@ -109,10 +60,13 @@ public class WidthTests
                 """,
                 """
                 using System;
+
                 [assembly:
                     System.CLSCompliant(true)
                 ]
+
                 class A { }
+
                 class B { }
                 """
             );
@@ -126,19 +80,23 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.At,
-        MaxLineLength = 49
+        MaxLineLength = 37
     )]
     public Task Fix_root_separation_precedes_attribute_width_decision() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(49)
+            .WithMaxLineLength(37)
             .VerifyAsync(
                 """
                 ↓using System; [assembly: System.CLSCompliant(true)] class A { } class B { }↑
                 """,
                 """
                 using System;
-                [assembly: System.CLSCompliant(true)] class A { }
+
+                [assembly: System.CLSCompliant(true)]
+
+                class A { }
+
                 class B { }
                 """
             );
@@ -166,7 +124,9 @@ public class WidthTests
                 """
                 using System;
                 using System.Collections.Generic;
+
                 class C { }
+
                 class UnavoidablyOverlongClassName { }
                 """
             );
@@ -188,6 +148,7 @@ public class WidthTests
             .VerifyAsync(
                 """
                 using System.Collections.Generic;
+
                 class UnavoidablyOverlongClassName { }
                 """
             );

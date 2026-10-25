@@ -114,6 +114,7 @@ public class HostTests
                 using Alias = System.Collections.Generic.Dictionary
                      <string, System.Collections.Generic.List
                   <int>>;
+
                 class C { }
                 """
             );
@@ -123,53 +124,81 @@ public class HostTests
     [TestArea(
         typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
+        AssertionKind.Fix,
         Trigger.None,
         Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_compilation_unit_attributes_sharing_multiline_member_start() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            using System;
-            [assembly: CLSCompliant(false)][module: System.Security.UnverifiableCode] class C
-            {
-                int field;
-            }
-            class Neighbor
-            {
-            }
-            """
-        );
+    public Task Fix_attributes_sharing_multiline_member_start() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓using System;
+                [assembly: CLSCompliant(false)][module: System.Security.UnverifiableCode] class C
+                {
+                    int field;
+                }
+                class Neighbor
+                {
+                }↑
+                """,
+                """
+                using System;
+
+                [assembly: CLSCompliant(false)]
+                [module: System.Security.UnverifiableCode]
+
+                class C
+                {
+                    int field;
+                }
+
+                class Neighbor
+                {
+                }
+                """
+            );
 
     [Test]
     [TestArea(
-        typeof(AttributeListSyntax),
+        typeof(UsingDirectiveSyntax),
         typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
+        AssertionKind.Fix,
         Trigger.None,
         Layout.Multiline,
-        ExpectedAction.NoAction,
+        ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        // A preceding import's multiline interior is a different non-trigger from a following member's interior.
-        ExplicitUniqueAttribute = "Multiline import before attributes"
+        Gaps = Gap.NoBlankLines
     )]
-    public Task No_diagnostic_for_multiline_import_before_compact_attribute_sequence() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            using
-                 System;
-            [assembly: CLSCompliant(false)][module: System.Security.UnverifiableCode] class C { }
-            """
-        );
+    public Task Fix_section_after_multiline_import_preserves_import_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓using
+                     System;
+                [assembly: CLSCompliant(false)][module: System.Security.UnverifiableCode] class C { }↑
+                """,
+                """
+                using
+                     System;
+
+                [assembly: CLSCompliant(false)]
+                [module: System.Security.UnverifiableCode]
+
+                class C { }
+                """
+            );
 
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.ChildExpansion,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
@@ -196,7 +225,7 @@ public class HostTests
         typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
@@ -222,6 +251,7 @@ public class HostTests
 
                 // module
                 [module: System.Security.UnverifiableCode]
+
                 class C { }
                 """
             );
@@ -237,7 +267,7 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_first_attribute_and_later_member_preserving_compact_sequence() =>
+    public Task Fix_each_compact_attribute_and_member_start() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -245,7 +275,11 @@ public class HostTests
                     ↓[assembly: System.CLSCompliant(true)] [module: System.CLSCompliant(true)] class A { } class B { }↑
                 """,
                 """
-                [assembly: System.CLSCompliant(true)] [module: System.CLSCompliant(true)] class A { }
+                [assembly: System.CLSCompliant(true)]
+                [module: System.CLSCompliant(true)]
+
+                class A { }
+
                 class B { }
                 """
             );
@@ -255,11 +289,12 @@ public class HostTests
         typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
+        Items = ItemCount.Multiple,
+        Gaps = Gap.NoBlankLines
     )]
     public Task Fix_root_start_composes_authored_attribute_splitting() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -271,9 +306,12 @@ public class HostTests
                 """,
                 """
                 using System;
+
                 [assembly: CLSCompliant(true)]
                 [module: CLSCompliant(true)]
+
                 class A { }
+
                 class B { }
                 """
             );
@@ -305,15 +343,16 @@ public class HostTests
         typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
-        Layout.SingleLine,
+        Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_compact_attributes_without_members() =>
+    public Task No_diagnostic_for_separate_attributes_without_members() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            [assembly: System.CLSCompliant(true)] [module: System.CLSCompliant(true)]
+            [assembly: System.CLSCompliant(true)]
+            [module: System.CLSCompliant(true)]
             """
         );
 
@@ -345,6 +384,7 @@ public class HostTests
                       using System; using System.Collections.Generic;
                        class A { } class B { }
                      }
+
                 namespace Second { }
                 """
             );
@@ -371,6 +411,7 @@ public class HostTests
                 """,
                 """
                 using System;
+
                 namespace N;
                     using System.Collections.Generic; using static System.Math;
                      class A { } class B { }
@@ -431,8 +472,11 @@ public class HostTests
                 """,
                 """
                 int value = 1;
+
                 System.Console.WriteLine(value);
+
                 if (value > 0) System.Console.WriteLine(value);
+
                 class C { }
                 """
             );
@@ -460,6 +504,7 @@ public class HostTests
                 void M() {
                     return;
                 }
+
                 {
                     {
                         M();
@@ -503,11 +548,17 @@ public class HostTests
             """,
             """
             int value = 1;
+
             int P => value;
+
             void M() { }
+
             System.Console.WriteLine(P);
+
             event System.Action E;
+
             event System.Action F { add { } remove { } }
+
             class C { }
             """
         );

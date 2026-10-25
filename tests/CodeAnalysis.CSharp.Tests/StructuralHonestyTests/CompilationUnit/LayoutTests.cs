@@ -156,6 +156,7 @@ public class LayoutTests
 
 
             class A { }
+
             class B { }
             """
         );
@@ -181,13 +182,21 @@ public class LayoutTests
                 """,
                 """
                 class C { }
+
                 struct S { }
+
                 interface I { }
+
                 enum E { A }
+
                 delegate void D();
+
                 record R;
+
                 record struct RS;
+
                 [System.Obsolete] class A { }
+
                 namespace N { }
                 """
             );
@@ -248,10 +257,14 @@ public class LayoutTests
             """
             extern alias First;
             extern alias Second;
+
             using FirstNamespace = First::AndreiShenets.CodeAnalysis.CSharp;
             using SecondNamespace = Second::AndreiShenets.CodeAnalysis.CSharp;
             using System;
-            [assembly: CLSCompliant(true)] class C { }
+
+            [assembly: CLSCompliant(true)]
+
+            class C { }
             """
         );
     }
@@ -312,6 +325,7 @@ public class LayoutTests
             """,
             """
             extern alias First;
+
             class C { }
             """
         );
@@ -327,8 +341,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single,
-        // This section transition is distinct from positioning a lone attribute at the file edge.
-        ExplicitUniqueAttribute = "Attribute after extern alias"
+        Gaps = Gap.NoBlankLines
     )]
     public Task Fix_extern_to_attributes_without_using_or_member_sections()
     {
@@ -345,6 +358,7 @@ public class LayoutTests
             """,
             """
             extern alias First;
+
             [assembly: System.CLSCompliant(true)]
             """
         );
@@ -385,7 +399,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.NoBlankLines
     )]
-    public Task Fix_separates_imports_and_members_without_empty_lines() =>
+    public Task Fix_adds_blank_lines_between_import_section_and_each_member() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -395,7 +409,9 @@ public class LayoutTests
                 """
                 using System;
                 using System.Collections.Generic;
+
                 class A { }
+
                 class B { }
                 """
             );
