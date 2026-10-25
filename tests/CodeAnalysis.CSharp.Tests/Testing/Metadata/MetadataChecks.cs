@@ -20,7 +20,8 @@ public sealed class MetadataChecks
                 [typeof(DiscoveryTests)] = "Metadata discovery and controlled missing/collision/skip probes.",
                 [typeof(IdentityTests)] = "Attribute identity and validity contract.",
                 [typeof(ConfigurationTests)] = "Builder configuration, effective-settings validation, and deliberate mismatch probes.",
-                [typeof(MetadataChecks)] = "The metadata gate itself."
+                [typeof(MetadataChecks)] = "The metadata gate itself.",
+                [typeof(SyntaxKinds.CompilationUnit.WalkerTests)] = "Structural indentation baselines, not formatter Verify cases."
             };
 
         Type[] formatterTestTypes =

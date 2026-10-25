@@ -34,6 +34,8 @@ During discussion and review, notice formatting rules recurring across syntax ki
 
 Retain useful cases, consolidate duplicates, explicitly correct wrong expectations, and fill gaps. Add a regression case when a concrete failure exposes missing coverage.
 
+Co-locate migrated syntax-kind tests under `tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/<Kind>/`. Keep structural-baseline unit tests in `WalkerTests.cs` beside the formatter Verify files; walker tests remain outside TestArea validation.
+
 - Group cases by their main behavioral claim in `LayoutTests.cs`, `WidthTests.cs`, `TriviaTests.cs`, and optional `HostTests.cs`. Create only applicable, populated categories: a kind without width triggers needs no width suite. Keep related no-diagnostic and fix cases together. Width-boundary cases belong under Width even when they configure a setting; avoid chronological catch-alls.
 - Keep complete literal fixtures, separate parameterless cases, and existing analyzer/code-fix/configuration helpers. Raw strings carry real line breaks/indentation; escaped strings are for exact EOL bytes. Use the standard analyzer/fixer Verify flow for syntax-kind behavior and ordinary unit tests for shared utilities.
 - Cover meaningful subject/trigger/initial-layout/action or preservation differences. Incidental surrounding syntax and internal execution paths alone do not justify duplicates. Child expansion triggering parent layout belongs with parent-trigger cases.

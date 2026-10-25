@@ -9,7 +9,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.CSharp.Testing;
 using Microsoft.CodeAnalysis.Testing;
 
-namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.CompilationUnit;
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.SyntaxKinds.CompilationUnit;
 
 public partial class LayoutTests
 {
