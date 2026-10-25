@@ -202,6 +202,26 @@ public sealed class IdentityTests
         AssertDimensionChangesIdentity(area => area.InputEndOfLine = InputLineEnding.Mixed);
 
     [Test]
+    public async Task Line_ending_mismatch_trigger_is_valid_and_changes_identity()
+    {
+        TestAreaAttribute baseline = CreateUnchangedArea();
+
+        TestAreaAttribute mismatch =
+            new(
+                typeof(ParameterListSyntax),
+                typeof(MethodDeclarationSyntax),
+                AssertionKind.NoDiagnostic,
+                Trigger.LineEndingMismatch,
+                Layout.SingleLine,
+                ExpectedAction.NoAction,
+                WidthPosition.NotRelevant
+            );
+
+        await Assert.That(mismatch.IsValid()).IsTrue();
+        await Assert.That(mismatch.GetIdentity()).IsNotEqualTo(baseline.GetIdentity());
+    }
+
+    [Test]
     public Task Final_newline_presence_changes_identity() =>
         AssertDimensionChangesIdentity(area => area.FinalNewline = FinalNewline.Present);
 

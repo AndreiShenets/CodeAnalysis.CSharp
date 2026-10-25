@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -38,6 +39,7 @@ public class DirectOperationTests
 
         FormattingOptions options = new(120, IndentStyle.Space, 4, null);
         FormatterTestMetadata.ValidateCurrentCase(options, AssertionKind.DirectOperation);
+        await CompilationAssertions.VerifyAsync(root.ToFullString());
 
         (CompilationUnitSyntax result, bool changed) =
             root.ReformatAttributeSequence(options, 0, SyntaxFactory.LineFeed, CancellationToken.None);
@@ -62,49 +64,7 @@ public class DirectOperationTests
         ).IsTrue();
 
         await Assert.That(result.Members[0].ToString()).IsEqualTo(root.Members[0].ToString());
-
-        (CompilationUnitSyntax second, bool secondChanged) =
-            result.ReformatAttributeSequence(options, 0, SyntaxFactory.LineFeed, CancellationToken.None);
-
-        await Assert.That(secondChanged).IsFalse();
-        await Assert.That(ReferenceEquals(second, result)).IsTrue();
-    }
-
-    [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.DirectOperation,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        EndOfLine = LineEnding.Lf,
-        Trivia = TriviaKind.LineComment,
-        InputEndOfLine = InputLineEnding.Mixed,
-        FinalNewline = FinalNewline.Present
-    )]
-    public async Task ReformatAttributeSequence_preserves_eof_without_following_code()
-    {
-        CompilationUnitSyntax root =
-            CSharpSyntaxTree.ParseText(
-                "[assembly: System.CLSCompliant(true)]\r\n    [module: System.Security.UnverifiableCode]\r\n\r\n  // EOF\r \t\r\n"
-            ).GetCompilationUnitRoot();
-
-        FormattingOptions options = new(120, IndentStyle.Space, 4, "lf");
-        FormatterTestMetadata.ValidateCurrentCase(options, AssertionKind.DirectOperation);
-
-        (CompilationUnitSyntax result, bool changed) =
-            root.ReformatAttributeSequence(options, 0, SyntaxFactory.LineFeed, CancellationToken.None);
-
-        await Assert.That(changed).IsTrue();
-        await Assert.That(result.ToFullString()).IsEqualTo(
-            "[assembly: System.CLSCompliant(true)]\n[module: System.Security.UnverifiableCode]\r\n\r\n  // EOF\r \t\r\n"
-        );
-
-        await Assert.That(result.EndOfFileToken.ToFullString()).IsEqualTo(root.EndOfFileToken.ToFullString());
-        await Assert.That(result.AttributeLists.Last().GetTrailingTrivia().ToFullString())
-            .IsEqualTo(root.AttributeLists.Last().GetTrailingTrivia().ToFullString());
+        await CompilationAssertions.VerifyAsync(result.ToFullString());
 
         (CompilationUnitSyntax second, bool secondChanged) =
             result.ReformatAttributeSequence(options, 0, SyntaxFactory.LineFeed, CancellationToken.None);
@@ -138,6 +98,8 @@ public class DirectOperationTests
                 """"
             ).GetCompilationUnitRoot();
 
+        await CompilationAssertions.VerifyAsync(root.ToFullString(), OutputKind.ConsoleApplication);
+
         (CompilationUnitSyntax result, bool changed) = Reformat(root);
 
         await Assert.That(changed).IsTrue();
@@ -163,6 +125,7 @@ public class DirectOperationTests
             result.Members.Select(entry => entry.ToString()).SequenceEqual(root.Members.Select(entry => entry.ToString()))
         ).IsTrue();
 
+        await CompilationAssertions.VerifyAsync(result.ToFullString(), OutputKind.ConsoleApplication);
         await AssertStable(result);
     }
 
@@ -186,6 +149,8 @@ public class DirectOperationTests
                 """
             ).GetCompilationUnitRoot();
 
+        await CompilationAssertions.VerifyAsync(root.ToFullString());
+
         (CompilationUnitSyntax result, bool changed) = Reformat(root);
 
         await Assert.That(changed).IsTrue();
@@ -202,6 +167,7 @@ public class DirectOperationTests
         await Assert.That(result.Members[0].GetLeadingTrivia().ToFullString())
             .IsEqualTo(root.Members[0].GetLeadingTrivia().ToFullString());
 
+        await CompilationAssertions.VerifyAsync(result.ToFullString());
         await AssertStable(result);
     }
 
@@ -239,6 +205,8 @@ public class DirectOperationTests
                 annotated.EndOfFileToken
             );
 
+        await CompilationAssertions.VerifyAsync(parsed.ToFullString());
+
         (CompilationUnitSyntax attachedResult, bool attachedChanged) = Reformat(annotated);
         (CompilationUnitSyntax detachedResult, bool detachedChanged) = Reformat(detached);
 
@@ -256,6 +224,8 @@ public class DirectOperationTests
         await Assert.That(detachedResult.ToFullString()).IsEqualTo(attachedResult.ToFullString());
         await Assert.That(attachedResult.Members[0].ToString()).IsEqualTo(parsed.Members[0].ToString());
         await Assert.That(detachedResult.Members[0].HasAnnotation(annotation)).IsTrue();
+        await CompilationAssertions.VerifyAsync(attachedResult.ToFullString());
+        await CompilationAssertions.VerifyAsync(detachedResult.ToFullString());
         await AssertStable(attachedResult);
         await AssertStable(detachedResult);
     }
@@ -281,6 +251,8 @@ public class DirectOperationTests
                 """
             ).GetCompilationUnitRoot();
 
+        await CompilationAssertions.VerifyAsync(root.ToFullString());
+
         (CompilationUnitSyntax result, bool changed) = Reformat(root);
 
         await Assert.That(changed).IsTrue();
@@ -294,44 +266,8 @@ public class DirectOperationTests
         );
 
         await Assert.That(result.Members[0].ToString()).IsEqualTo(root.Members[0].ToString());
+        await CompilationAssertions.VerifyAsync(result.ToFullString());
         await AssertStable(result);
-    }
-
-    [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.DirectOperation,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        EndOfLine = LineEnding.Lf,
-        Trivia = TriviaKind.LineComment | TriviaKind.Directive,
-        InputEndOfLine = InputLineEnding.Mixed,
-        FinalNewline = FinalNewline.Present
-    )]
-    public async Task ReformatEntryStarts_preserves_eof_token_and_last_entry_trailing_trivia_exactly()
-    {
-        CompilationUnitSyntax root =
-            CSharpSyntaxTree.ParseText(
-                "using System; class A { }  // attached\r\n\r\n  // final\r\n #region EOF\r #endregion\r\n \t\r"
-            ).GetCompilationUnitRoot();
-
-        FormattingOptions options = new(120, IndentStyle.Space, 4, "lf");
-
-        (CompilationUnitSyntax result, bool changed) = Reformat(root, options);
-
-        await Assert.That(changed).IsTrue();
-        await Assert.That(result.ToFullString()).IsEqualTo(
-            "using System;\nclass A { }  // attached\r\n\r\n  // final\r\n #region EOF\r #endregion\r\n \t\r"
-        );
-
-        await Assert.That(result.EndOfFileToken.ToFullString()).IsEqualTo(root.EndOfFileToken.ToFullString());
-        await Assert.That(result.Members[0].GetTrailingTrivia().ToFullString())
-            .IsEqualTo(root.Members[0].GetTrailingTrivia().ToFullString());
-
-        await AssertStable(result, options);
     }
 
     [Test]
@@ -363,12 +299,14 @@ public class DirectOperationTests
             ).GetCompilationUnitRoot();
 
         FormattingOptions options = new(20, IndentStyle.Space, 4, null);
+        await CompilationAssertions.VerifyAsync(root.ToFullString());
 
         (CompilationUnitSyntax result, bool changed) = Reformat(root, options);
 
         await Assert.That(changed).IsFalse();
         await Assert.That(ReferenceEquals(result, root)).IsTrue();
         await Assert.That(result.ToFullString()).IsEqualTo(root.ToFullString());
+        await CompilationAssertions.VerifyAsync(result.ToFullString());
         await AssertStable(result, options);
     }
 

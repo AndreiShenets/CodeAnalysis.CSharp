@@ -318,22 +318,16 @@ public class HostTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment,
+        FinalNewline = FinalNewline.Present
     )]
-    public Task Fix_attribute_children_without_members() =>
+    public Task Fix_attribute_children_without_members_preserves_eof_and_final_newline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
-                """
-                    ↓[assembly: System.CLSCompliant(true)
-                    ] [module: System.CLSCompliant(true)]↑
-                """,
-                """
-                [assembly:
-                    System.CLSCompliant(true)
-                ]
-                [module: System.CLSCompliant(true)]
-                """
+                "    ↓[assembly: System.CLSCompliant(true)\n    ] [module: System.CLSCompliant(true)]\n\n  // EOF\n \t\n↑",
+                "[assembly:\n    System.CLSCompliant(true)\n]\n[module: System.CLSCompliant(true)]\n\n  // EOF\n \t\n"
             );
 
     [Test]

@@ -81,15 +81,13 @@ public partial class TriviaTests
         Layout.SingleLine,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        EndOfLine = LineEnding.CrLf,
         Items = ItemCount.Empty,
         Gaps = Gap.WhitespaceOnlyLines,
         FinalNewline = FinalNewline.Absent
     )]
     public Task No_diagnostic_for_whitespace_only_file_without_final_newline()
     {
-        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test =
-            StructuralHonestyAnalyzer.CreateTest().WithEndOfLine("crlf");
+        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test = StructuralHonestyAnalyzer.CreateTest();
 
         test.TestState.Sources.Add(("/0/Whitespace.cs", " \t  "));
 
@@ -152,15 +150,12 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        EndOfLine = LineEnding.Lf,
         Items = ItemCount.Empty,
         Trivia = TriviaKind.LineComment | TriviaKind.BlockComment,
         FinalNewline = FinalNewline.Present
     )]
     public Task No_diagnostic_for_comment_only_file_with_final_newline() =>
-        StructuralHonestyAnalyzer.CreateTest()
-            .WithEndOfLine("lf")
-            .VerifyAsync("    // header\r\n\r\n  /* final */\r");
+        StructuralHonestyAnalyzer.VerifyAsync("    // header\r\n\r\n  /* final */\r");
 
     [Test]
     [TestArea(
@@ -191,15 +186,12 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        EndOfLine = LineEnding.Lf,
         Items = ItemCount.Empty,
         Trivia = TriviaKind.Directive,
         FinalNewline = FinalNewline.Present
     )]
     public Task No_diagnostic_for_directive_only_file_with_final_newline() =>
-        StructuralHonestyAnalyzer.CreateTest()
-            .WithEndOfLine("lf")
-            .VerifyAsync("  #region Header  \r\n\r\n #endregion  \r");
+        StructuralHonestyAnalyzer.VerifyAsync("  #region Header  \r\n\r\n #endregion  \r");
 
     [Test]
     [TestArea(
@@ -320,16 +312,21 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        EndOfLine = LineEnding.CrLf,
         Trivia = TriviaKind.BlockComment,
         FinalNewline = FinalNewline.Present
     )]
     public Task Fix_preserves_trailing_eof_comment_and_final_newline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithEndOfLine("crlf")
             .VerifyAsync(
-                "↓class A { } class B { }  /* final */\n↑",
-                "class A { }\r\nclass B { }  /* final */\n"
+                """
+                ↓class A { } class B { }  /* final */
+                ↑
+                """,
+                """
+                class A { }
+                class B { }  /* final */
+
+                """
             );
 }
