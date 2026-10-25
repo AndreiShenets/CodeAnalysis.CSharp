@@ -111,7 +111,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// </code></example>
     public override SyntaxNode? VisitCompilationUnit(CompilationUnitSyntax node)
     {
-        node = ApplyResult(node, node.ReformatEntryStarts(_formattingOptions, _newLine, _cancellationToken));
+        node = ApplyResult(node, node.ReformatLayout(_formattingOptions, _newLine, _cancellationToken));
         return VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
     }
 

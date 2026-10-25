@@ -25,7 +25,7 @@ internal static class CompilationUnitSyntaxExtensions
     ///
     /// class B { }
     /// </code></example>
-    internal static (CompilationUnitSyntax Node, bool Changed) ReformatEntryStarts(
+    internal static (CompilationUnitSyntax Node, bool Changed) ReformatLayout(
         this CompilationUnitSyntax node,
         FormattingOptions options,
         SyntaxTrivia newLine,
