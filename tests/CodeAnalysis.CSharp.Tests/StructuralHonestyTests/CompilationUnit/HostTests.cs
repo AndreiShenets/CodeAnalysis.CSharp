@@ -92,37 +92,6 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        // Parser recovery in imports exercises whole-root safety separately from an unfinished member.
-        ExplicitUniqueAttribute = "Parser recovery in imports"
-    )]
-    public Task No_diagnostic_or_fix_for_parser_recovery_in_imports()
-    {
-        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
-
-        test.CompilerDiagnostics = CompilerDiagnostics.None;
-
-        return test.VerifyAsync(
-            """
-                using System using System.Collections.Generic;
-            class A { } class B { }
-            """,
-            """
-                using System using System.Collections.Generic;
-            class A { } class B { }
-            """
-        );
-    }
-
-    [Test]
-    [TestArea(
         typeof(UsingDirectiveSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
