@@ -44,6 +44,7 @@ Specify agreed behavior per Roslyn syntax kind. Each contract identifies its hos
 | Syntax kind | Spec |
 | --- | --- |
 | `CompilationUnit` | [syntax/compilation-unit.md](syntax/compilation-unit.md) |
+| `GlobalStatement` invisible wrapper | [syntax/global-statement.md](syntax/global-statement.md) |
 | `MethodDeclaration` | [syntax/method-declaration.md](syntax/method-declaration.md) |
 | `LocalFunctionStatement` attribute-sequence placement | [syntax/local-function-statement.md](syntax/local-function-statement.md) |
 | `ConstructorDeclaration` | [syntax/constructor-declaration.md](syntax/constructor-declaration.md) |

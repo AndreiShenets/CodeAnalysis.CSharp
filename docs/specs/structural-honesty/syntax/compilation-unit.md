@@ -16,7 +16,7 @@
 
 In regular C# source, `Members` can contain `NamespaceDeclaration`, `FileScopedNamespaceDeclaration`, `ClassDeclaration`, `StructDeclaration`, `InterfaceDeclaration`, `EnumDeclaration`, `DelegateDeclaration`, `RecordDeclaration`, `RecordStructDeclaration`, and `GlobalStatement`. Apply entry placement uniformly to all valid member kinds, without a whitelist of child formatters.
 
-A top-level statement is wrapped in a direct `GlobalStatement` entry. Place that entry's first token without inspecting or rewriting its wrapped statement's interior. Namespace contents, including types and imports inside a file-scoped namespace, belong to that namespace rather than to the compilation unit. Comments and preprocessor directives are trivia, not additional list entries. The compilation unit has no header, braces, separators, or body terminator; child semicolons and braces stay with their owners.
+A top-level statement is wrapped in a direct [GlobalStatement invisible wrapper](global-statement.md). Place that entry's first token without inspecting or rewriting its wrapped statement's interior. Namespace contents, including types and imports inside a file-scoped namespace, belong to that namespace rather than to the compilation unit. Comments and preprocessor directives are trivia, not additional list entries. The compilation unit has no header, braces, separators, or body terminator; child semicolons and braces stay with their owners.
 
 Shared rules: [foundation](../foundation.md), [attachment and comments](../attachment-and-delimiters.md), and [test contract](../test-contract.md). Use the [glossary](../../../../GLOSSARY.md).
 
