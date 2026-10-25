@@ -14,19 +14,6 @@ public enum ItemCount { Unspecified, Empty, Single, Multiple }
 public enum Indentation { Space, Tab }
 public enum LineEnding { Infer, Lf, CrLf, Cr }
 
-// Optional semantic dimensions describe a behavioral claim, never a unique case name.
-[Flags]
-public enum Boundary
-{
-    None = 0,
-    FirstEntry = 1,
-    BetweenEntries = 2,
-    BetweenSections = 4,
-    AttributeSequence = 8,
-    EndOfFile = 16,
-    ChildInterior = 32
-}
-
 [Flags]
 public enum TriviaKind
 {
@@ -41,7 +28,6 @@ public enum TriviaKind
 }
 
 public enum Gap { Unspecified, NoBlankLines, SingleBlankLine, MultipleBlankLines, WhitespaceOnlyLines }
-public enum SourceForm { Regular, Script, GeneratedHeader, GeneratedFileName, IncompleteSyntax }
 public enum InputLineEnding { Unspecified, None, Lf, CrLf, Cr, Mixed }
 public enum FinalNewline { Unspecified, Absent, Present }
 public enum ConditionalBranch { Unspecified, First, Alternative }
@@ -58,14 +44,6 @@ public sealed class TestAreaAttribute(
     WidthPosition widthPosition
 ) : Attribute
 {
-    private const Boundary KnownBoundaries =
-        Boundary.FirstEntry
-        | Boundary.BetweenEntries
-        | Boundary.BetweenSections
-        | Boundary.AttributeSequence
-        | Boundary.EndOfFile
-        | Boundary.ChildInterior;
-
     private const TriviaKind KnownTrivia =
         TriviaKind.LineComment
         | TriviaKind.BlockComment
@@ -88,10 +66,10 @@ public sealed class TestAreaAttribute(
     public uint IndentSize { get; set; } = FormattingOptions.DefaultIndentSize;
     public LineEnding EndOfLine { get; set; } = LineEnding.Infer;
     public Type? Entry { get; set; }
-    public Boundary Boundaries { get; set; }
     public TriviaKind Trivia { get; set; }
     public Gap Gaps { get; set; }
-    public SourceForm Source { get; set; }
+    // Only for justified behavioral variants not represented by the typed dimensions.
+    public string? ExplicitUniqueAttribute { get; set; }
     public InputLineEnding InputEndOfLine { get; set; }
     public FinalNewline FinalNewline { get; set; }
     public ConditionalBranch Branch { get; set; }
@@ -114,10 +92,8 @@ public sealed class TestAreaAttribute(
         && Enum.IsDefined(IndentStyle)
         && Enum.IsDefined(EndOfLine)
         && (Entry is null || typeof(SyntaxNode).IsAssignableFrom(Entry))
-        && (Boundaries & ~KnownBoundaries) == 0
         && (Trivia & ~KnownTrivia) == 0
         && Enum.IsDefined(Gaps)
-        && Enum.IsDefined(Source)
         && Enum.IsDefined(InputEndOfLine)
         && Enum.IsDefined(FinalNewline)
         && Enum.IsDefined(Branch)
@@ -146,10 +122,9 @@ public sealed class TestAreaAttribute(
             IndentSize,
             EndOfLine,
             Entry,
-            Boundaries,
             Trivia,
             Gaps,
-            Source,
+            ExplicitUniqueAttribute,
             InputEndOfLine,
             FinalNewline,
             Branch,

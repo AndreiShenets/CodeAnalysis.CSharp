@@ -21,7 +21,6 @@ public class ConfigurationTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
-        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections | Boundary.EndOfFile,
         InputEndOfLine = InputLineEnding.Mixed,
         FinalNewline = FinalNewline.Present
     )]
@@ -44,7 +43,6 @@ public class ConfigurationTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.CrLf,
-        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections | Boundary.EndOfFile,
         InputEndOfLine = InputLineEnding.Mixed,
         FinalNewline = FinalNewline.Present
     )]
@@ -67,7 +65,6 @@ public class ConfigurationTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Cr,
-        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections | Boundary.EndOfFile,
         InputEndOfLine = InputLineEnding.Mixed,
         FinalNewline = FinalNewline.Present
     )]
@@ -90,7 +87,6 @@ public class ConfigurationTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
-        Boundaries = Boundary.BetweenSections | Boundary.EndOfFile,
         FinalNewline = FinalNewline.Present
     )]
     public Task No_diagnostic_for_lf_boundaries_with_crlf_eof() =>
@@ -108,7 +104,6 @@ public class ConfigurationTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.CrLf,
-        Boundaries = Boundary.BetweenSections | Boundary.EndOfFile,
         FinalNewline = FinalNewline.Present
     )]
     public Task No_diagnostic_for_crlf_boundaries_with_cr_eof() =>
@@ -126,7 +121,6 @@ public class ConfigurationTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Cr,
-        Boundaries = Boundary.BetweenSections | Boundary.EndOfFile,
         FinalNewline = FinalNewline.Present
     )]
     public Task No_diagnostic_for_cr_boundaries_with_lf_eof() =>
@@ -143,7 +137,6 @@ public class ConfigurationTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
         InputEndOfLine = InputLineEnding.Lf
     )]
     public Task Fix_infers_lf_for_introduced_boundaries() =>
@@ -163,7 +156,6 @@ public class ConfigurationTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
         InputEndOfLine = InputLineEnding.CrLf
     )]
     public Task Fix_infers_crlf_for_introduced_boundaries() =>
@@ -183,7 +175,6 @@ public class ConfigurationTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
         InputEndOfLine = InputLineEnding.Cr
     )]
     public Task Fix_infers_cr_for_introduced_boundaries() =>
@@ -203,7 +194,6 @@ public class ConfigurationTests
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.BetweenEntries,
         InputEndOfLine = InputLineEnding.None
     )]
     public Task Fix_without_source_ending_introduces_lf() =>
@@ -220,7 +210,6 @@ public class ConfigurationTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
         InputEndOfLine = InputLineEnding.Mixed,
         Settings = SettingsInput.InvalidEndOfLine
     )]
@@ -242,7 +231,6 @@ public class ConfigurationTests
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.BetweenSections,
         InputEndOfLine = InputLineEnding.None,
         Settings = SettingsInput.InvalidEndOfLine
     )]
@@ -261,7 +249,6 @@ public class ConfigurationTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
         InputEndOfLine = InputLineEnding.Mixed
     )]
     public Task No_diagnostic_for_inferred_mixed_existing_endings() =>
@@ -278,7 +265,6 @@ public class ConfigurationTests
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
         Entry = typeof(UsingDirectiveSyntax),
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.ChildInterior,
         InputEndOfLine = InputLineEnding.Mixed
     )]
     public Task Fix_explicit_eol_changes_root_boundaries_without_normalizing_using_interiors() =>
@@ -299,8 +285,7 @@ public class ConfigurationTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        IndentSize = 2,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.ChildInterior
+        IndentSize = 2
     )]
     public Task Fix_two_space_indentation_composes_root_member_parameter_and_body_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -336,8 +321,7 @@ public class ConfigurationTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         IndentStyle = Indentation.Tab,
-        IndentSize = 3,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.ChildInterior
+        IndentSize = 3
     )]
     public Task Fix_tab_indentation_composes_root_member_parameter_and_body_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -373,8 +357,7 @@ public class ConfigurationTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        IndentSize = 2,
-        Boundaries = Boundary.BetweenEntries | Boundary.ChildInterior
+        IndentSize = 2
     )]
     public Task No_diagnostic_for_composed_two_space_indentation() =>
         StructuralHonestyAnalyzer.CreateTest()
@@ -402,8 +385,7 @@ public class ConfigurationTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         IndentStyle = Indentation.Tab,
-        IndentSize = 3,
-        Boundaries = Boundary.BetweenEntries | Boundary.ChildInterior
+        IndentSize = 3
     )]
     public Task No_diagnostic_for_composed_tab_indentation() =>
         StructuralHonestyAnalyzer.CreateTest()
@@ -431,7 +413,6 @@ public class ConfigurationTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.ChildInterior,
         Settings = SettingsInput.InvalidIndentStyle
     )]
     public Task Fix_invalid_indent_style_uses_spaces_after_root_placement() =>
@@ -463,7 +444,6 @@ public class ConfigurationTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.ChildInterior,
         Settings = SettingsInput.InvalidNumeric
     )]
     public Task Fix_invalid_numeric_settings_use_defaults_in_child_composition()

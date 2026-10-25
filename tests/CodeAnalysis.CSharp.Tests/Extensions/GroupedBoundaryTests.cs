@@ -24,7 +24,6 @@ public class GroupedBoundaryTests
         EndOfLine = LineEnding.Lf,
         Entry = typeof(UsingDirectiveSyntax),
         Items = ItemCount.Single,
-        Boundaries = Boundary.FirstEntry | Boundary.EndOfFile,
         Trivia = TriviaKind.LineComment,
         Gaps = Gap.WhitespaceOnlyLines
     )]
@@ -63,8 +62,7 @@ public class GroupedBoundaryTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(EmptyStatementSyntax),
-        Items = ItemCount.Multiple,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.EndOfFile
+        Items = ItemCount.Multiple
     )]
     public async Task ReformatBoundaries_merges_leading_and_trailing_edits_to_the_same_token()
     {
@@ -111,7 +109,6 @@ public class GroupedBoundaryTests
         WidthPosition.NotRelevant,
         Entry = typeof(UsingDirectiveSyntax),
         Items = ItemCount.Multiple,
-        Boundaries = Boundary.BetweenEntries,
         Trivia = TriviaKind.MultilineComment,
         Gaps = Gap.MultipleBlankLines
     )]

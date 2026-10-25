@@ -71,10 +71,9 @@ public sealed class IdentityTests
         await Assert.That(area.IndentSize).IsEqualTo(FormattingOptions.DefaultIndentSize);
         await Assert.That(area.EndOfLine).IsEqualTo(LineEnding.Infer);
         await Assert.That(area.Entry).IsNull();
-        await Assert.That(area.Boundaries).IsEqualTo(Boundary.None);
         await Assert.That(area.Trivia).IsEqualTo(TriviaKind.None);
         await Assert.That(area.Gaps).IsEqualTo(Gap.Unspecified);
-        await Assert.That(area.Source).IsEqualTo(SourceForm.Regular);
+        await Assert.That(area.ExplicitUniqueAttribute).IsNull();
         await Assert.That(area.InputEndOfLine).IsEqualTo(InputLineEnding.Unspecified);
         await Assert.That(area.FinalNewline).IsEqualTo(FinalNewline.Unspecified);
         await Assert.That(area.Branch).IsEqualTo(ConditionalBranch.Unspecified);
@@ -103,10 +102,9 @@ public sealed class IdentityTests
                 IndentSize = FormattingOptions.DefaultIndentSize,
                 EndOfLine = LineEnding.Infer,
                 Entry = null,
-                Boundaries = Boundary.None,
                 Trivia = TriviaKind.None,
                 Gaps = Gap.Unspecified,
-                Source = SourceForm.Regular,
+                ExplicitUniqueAttribute = null,
                 InputEndOfLine = InputLineEnding.Unspecified,
                 FinalNewline = FinalNewline.Unspecified,
                 Branch = ConditionalBranch.Unspecified,
@@ -142,10 +140,6 @@ public sealed class IdentityTests
         AssertDimensionChangesIdentity(area => area.Entry = typeof(UsingDirectiveSyntax));
 
     [Test]
-    public Task Owned_boundaries_change_identity() =>
-        AssertDimensionChangesIdentity(area => area.Boundaries = Boundary.FirstEntry | Boundary.EndOfFile);
-
-    [Test]
     public Task Trivia_roles_change_identity() =>
         AssertDimensionChangesIdentity(area => area.Trivia = TriviaKind.Directive | TriviaKind.DisabledText);
 
@@ -154,8 +148,32 @@ public sealed class IdentityTests
         AssertDimensionChangesIdentity(area => area.Gaps = Gap.WhitespaceOnlyLines);
 
     [Test]
-    public Task Source_form_changes_identity() =>
-        AssertDimensionChangesIdentity(area => area.Source = SourceForm.Script);
+    public Task Explicit_unique_attribute_changes_identity() =>
+        // Generated-code recognition is a distinct variant of an otherwise identical formatting area.
+        AssertDimensionChangesIdentity(area => area.ExplicitUniqueAttribute = "Generated header");
+
+    [Test]
+    public async Task Different_explicit_unique_attributes_have_different_identity()
+    {
+        TestAreaAttribute header = CreateUnchangedArea();
+        // These are distinct generated-code recognition mechanisms with the same formatting area.
+        header.ExplicitUniqueAttribute = "Generated header";
+        TestAreaAttribute fileName = CreateUnchangedArea();
+        // Filename-based generated-code detection is independent of a generated header.
+        fileName.ExplicitUniqueAttribute = "Generated filename";
+
+        await Assert.That(header.GetIdentity()).IsNotEqualTo(fileName.GetIdentity());
+    }
+
+    [Test]
+    public async Task Omitted_and_explicit_null_unique_attributes_have_equal_identity()
+    {
+        TestAreaAttribute omitted = CreateUnchangedArea();
+        TestAreaAttribute explicitNull = CreateUnchangedArea();
+        explicitNull.ExplicitUniqueAttribute = null;
+
+        await Assert.That(omitted.GetIdentity()).IsEqualTo(explicitNull.GetIdentity());
+    }
 
     [Test]
     public Task Input_line_ending_changes_identity() =>
@@ -178,20 +196,12 @@ public sealed class IdentityTests
         AssertInvalidDimension(area => area.Entry = typeof(string));
 
     [Test]
-    public Task Undefined_boundary_flag_is_invalid() =>
-        AssertInvalidDimension(area => area.Boundaries = (Boundary)64);
-
-    [Test]
     public Task Undefined_trivia_flag_is_invalid() =>
         AssertInvalidDimension(area => area.Trivia = (TriviaKind)128);
 
     [Test]
     public Task Undefined_gap_shape_is_invalid() =>
         AssertInvalidDimension(area => area.Gaps = (Gap)999);
-
-    [Test]
-    public Task Undefined_source_form_is_invalid() =>
-        AssertInvalidDimension(area => area.Source = (SourceForm)999);
 
     [Test]
     public Task Undefined_input_line_ending_is_invalid() =>
@@ -210,17 +220,15 @@ public sealed class IdentityTests
         AssertInvalidDimension(area => area.Settings = (SettingsInput)999);
 
     [Test]
-    public async Task Semantic_dimensions_do_not_bypass_effective_settings_validation()
+    public async Task Explicit_unique_attribute_does_not_bypass_effective_settings_validation()
     {
         TestAreaAttribute area = CreateUnchangedArea();
-        area.Entry = typeof(UsingDirectiveSyntax);
-        area.Boundaries = Boundary.FirstEntry | Boundary.EndOfFile;
-        area.Trivia = TriviaKind.Directive;
-        area.Settings = SettingsInput.InvalidNumeric;
+        // A justified variant must not exempt the case from effective-settings comparison.
+        area.ExplicitUniqueAttribute = "Generated header";
 
         FormattingOptions actual = new(80, IndentStyle.Space, 4, null);
 
-        await Assert.That(() => area.ValidateAgainst(actual, AssertionKind.NoDiagnostic, "SemanticDimensions"))
+        await Assert.That(() => area.ValidateAgainst(actual, AssertionKind.NoDiagnostic, "ExplicitUniqueAttribute"))
             .Throws<InvalidOperationException>();
     }
 

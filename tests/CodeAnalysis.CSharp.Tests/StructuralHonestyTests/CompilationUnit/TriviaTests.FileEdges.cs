@@ -19,7 +19,8 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenSections | Boundary.EndOfFile,
+        Entry = typeof(UsingDirectiveSyntax),
+        Items = ItemCount.Single,
         Trivia = TriviaKind.LineComment,
         Gaps = Gap.MultipleBlankLines
     )]
@@ -59,7 +60,6 @@ public partial class TriviaTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Items = ItemCount.Empty,
-        Boundaries = Boundary.FirstEntry | Boundary.EndOfFile,
         InputEndOfLine = InputLineEnding.None,
         FinalNewline = FinalNewline.Absent
     )]
@@ -84,7 +84,6 @@ public partial class TriviaTests
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.CrLf,
         Items = ItemCount.Empty,
-        Boundaries = Boundary.FirstEntry | Boundary.EndOfFile,
         Gaps = Gap.WhitespaceOnlyLines,
         FinalNewline = FinalNewline.Absent
     )]
@@ -109,7 +108,6 @@ public partial class TriviaTests
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
         Items = ItemCount.Empty,
-        Boundaries = Boundary.FirstEntry | Boundary.EndOfFile,
         Gaps = Gap.WhitespaceOnlyLines,
         FinalNewline = FinalNewline.Present
     )]
@@ -133,7 +131,6 @@ public partial class TriviaTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Items = ItemCount.Empty,
-        Boundaries = Boundary.FirstEntry | Boundary.EndOfFile,
         Trivia = TriviaKind.MultilineComment | TriviaKind.LineComment,
         FinalNewline = FinalNewline.Absent
     )]
@@ -158,7 +155,6 @@ public partial class TriviaTests
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
         Items = ItemCount.Empty,
-        Boundaries = Boundary.FirstEntry | Boundary.EndOfFile,
         Trivia = TriviaKind.LineComment | TriviaKind.BlockComment,
         FinalNewline = FinalNewline.Present
     )]
@@ -177,7 +173,6 @@ public partial class TriviaTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Items = ItemCount.Empty,
-        Boundaries = Boundary.FirstEntry | Boundary.EndOfFile,
         Trivia = TriviaKind.Directive,
         FinalNewline = FinalNewline.Absent
     )]
@@ -199,7 +194,6 @@ public partial class TriviaTests
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
         Items = ItemCount.Empty,
-        Boundaries = Boundary.FirstEntry | Boundary.EndOfFile,
         Trivia = TriviaKind.Directive,
         FinalNewline = FinalNewline.Present
     )]
@@ -218,7 +212,6 @@ public partial class TriviaTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Items = ItemCount.Empty,
-        Boundaries = Boundary.FirstEntry | Boundary.EndOfFile,
         Trivia = TriviaKind.LineComment | TriviaKind.BlockComment | TriviaKind.Directive | TriviaKind.DisabledText
     )]
     public Task No_diagnostic_for_comment_directive_and_disabled_text_only_file() =>
@@ -244,7 +237,6 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.BetweenSections | Boundary.EndOfFile,
         Trivia = TriviaKind.MultilineComment | TriviaKind.LineComment,
         FinalNewline = FinalNewline.Absent
     )]
@@ -283,7 +275,6 @@ public partial class TriviaTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
-        Boundaries = Boundary.BetweenSections | Boundary.EndOfFile,
         Trivia = TriviaKind.LineComment,
         FinalNewline = FinalNewline.Present
     )]
@@ -305,7 +296,6 @@ public partial class TriviaTests
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.BetweenEntries | Boundary.EndOfFile,
         Trivia = TriviaKind.LineComment,
         FinalNewline = FinalNewline.Absent
     )]
@@ -332,7 +322,6 @@ public partial class TriviaTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.CrLf,
-        Boundaries = Boundary.BetweenEntries | Boundary.EndOfFile,
         Trivia = TriviaKind.BlockComment,
         FinalNewline = FinalNewline.Present
     )]

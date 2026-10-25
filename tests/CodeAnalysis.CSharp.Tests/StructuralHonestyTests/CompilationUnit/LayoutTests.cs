@@ -21,8 +21,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(ClassDeclarationSyntax),
-        Items = ItemCount.Single,
-        Boundaries = Boundary.FirstEntry
+        Items = ItemCount.Single
     )]
     public Task Fix_single_member_without_other_root_sections() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -46,8 +45,7 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Entry = typeof(ClassDeclarationSyntax),
-        Items = ItemCount.Single,
-        Boundaries = Boundary.FirstEntry
+        Items = ItemCount.Single
     )]
     public Task No_diagnostic_for_single_member_without_other_root_sections() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -66,8 +64,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(AttributeListSyntax),
-        Items = ItemCount.Single,
-        Boundaries = Boundary.FirstEntry | Boundary.EndOfFile
+        Items = ItemCount.Single
     )]
     public Task Fix_single_assembly_attribute_without_other_root_sections() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -91,8 +88,7 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Entry = typeof(AttributeListSyntax),
-        Items = ItemCount.Single,
-        Boundaries = Boundary.FirstEntry | Boundary.EndOfFile
+        Items = ItemCount.Single
     )]
     public Task No_diagnostic_for_single_assembly_attribute_without_other_root_sections() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -111,8 +107,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(GlobalStatementSyntax),
-        Items = ItemCount.Single,
-        Boundaries = Boundary.FirstEntry
+        Items = ItemCount.Single
     )]
     public Task Fix_single_top_level_statement_without_other_root_sections() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -137,8 +132,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(ClassDeclarationSyntax),
-        Items = ItemCount.Multiple,
-        Boundaries = Boundary.BetweenEntries
+        Items = ItemCount.Multiple
     )]
     public Task Diagnostic_for_same_line_root_members() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -157,7 +151,6 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
         Gaps = Gap.MultipleBlankLines
     )]
     public Task No_diagnostic_for_separated_imports_and_members() =>
@@ -183,8 +176,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(MemberDeclarationSyntax),
-        Items = ItemCount.Multiple,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries
+        Items = ItemCount.Multiple
     )]
     public Task Fix_all_regular_declaration_member_starts() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -217,8 +209,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(UsingDirectiveSyntax),
-        Items = ItemCount.Multiple,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries
+        Items = ItemCount.Multiple
     )]
     public Task Fix_using_variants_without_reordering_or_interior_edits() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -248,8 +239,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(ExternAliasDirectiveSyntax),
-        Items = ItemCount.Multiple,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections
+        Items = ItemCount.Multiple
     )]
     public Task Fix_extern_entries_and_section_transitions()
     {
@@ -285,8 +275,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(ExternAliasDirectiveSyntax),
-        Items = ItemCount.Single,
-        Boundaries = Boundary.FirstEntry
+        Items = ItemCount.Single
     )]
     public Task Fix_single_extern_without_following_sections()
     {
@@ -317,8 +306,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(MemberDeclarationSyntax),
-        Items = ItemCount.Single,
-        Boundaries = Boundary.BetweenSections
+        Items = ItemCount.Single
     )]
     public Task Fix_extern_to_member_without_using_or_attribute_sections()
     {
@@ -351,7 +339,8 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Entry = typeof(AttributeListSyntax),
         Items = ItemCount.Single,
-        Boundaries = Boundary.BetweenSections
+        // This section transition is distinct from positioning a lone attribute at the file edge.
+        ExplicitUniqueAttribute = "Attribute after extern alias"
     )]
     public Task Fix_extern_to_attributes_without_using_or_member_sections()
     {
@@ -383,8 +372,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(UsingDirectiveSyntax),
-        Items = ItemCount.Single,
-        Boundaries = Boundary.FirstEntry
+        Items = ItemCount.Single
     )]
     public Task Fix_single_using_without_following_sections() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -408,7 +396,6 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
         Gaps = Gap.NoBlankLines
     )]
     public Task Fix_separates_imports_and_members_without_empty_lines() =>

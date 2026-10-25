@@ -21,8 +21,7 @@ public class DirectOperationTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(AttributeListSyntax),
-        Boundaries = Boundary.AttributeSequence | Boundary.ChildInterior
+        Entry = typeof(AttributeListSyntax)
     )]
     public async Task ReformatAttributeSequence_preserves_first_start_list_and_member_interiors()
     {
@@ -83,7 +82,6 @@ public class DirectOperationTests
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
         Entry = typeof(AttributeListSyntax),
-        Boundaries = Boundary.AttributeSequence | Boundary.EndOfFile,
         Trivia = TriviaKind.LineComment,
         InputEndOfLine = InputLineEnding.Mixed,
         FinalNewline = FinalNewline.Present
@@ -126,7 +124,6 @@ public class DirectOperationTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections | Boundary.ChildInterior,
         Trivia = TriviaKind.Literal | TriviaKind.MultilineComment
     )]
     public async Task ReformatEntryStarts_preserves_import_statement_and_declaration_interiors()
@@ -180,8 +177,7 @@ public class DirectOperationTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(AttributeListSyntax),
-        Boundaries = Boundary.BetweenEntries | Boundary.AttributeSequence | Boundary.ChildInterior
+        Entry = typeof(AttributeListSyntax)
     )]
     public async Task ReformatEntryStarts_does_not_take_attribute_sequence_or_first_member_boundaries()
     {
@@ -221,8 +217,7 @@ public class DirectOperationTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(NamespaceDeclarationSyntax),
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.ChildInterior
+        Entry = typeof(NamespaceDeclarationSyntax)
     )]
     public async Task ReformatEntryStarts_is_independent_of_tree_attachment_and_retains_child_annotations()
     {
@@ -278,8 +273,7 @@ public class DirectOperationTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(FileScopedNamespaceDeclarationSyntax),
-        Boundaries = Boundary.BetweenSections | Boundary.ChildInterior
+        Entry = typeof(FileScopedNamespaceDeclarationSyntax)
     )]
     public async Task ReformatEntryStarts_does_not_simulate_file_scoped_namespace_formatting()
     {
@@ -318,7 +312,6 @@ public class DirectOperationTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
-        Boundaries = Boundary.BetweenSections | Boundary.EndOfFile,
         Trivia = TriviaKind.LineComment | TriviaKind.Directive,
         InputEndOfLine = InputLineEnding.Mixed,
         FinalNewline = FinalNewline.Present
@@ -356,7 +349,6 @@ public class DirectOperationTests
         ExpectedAction.NoAction,
         WidthPosition.Above,
         MaxLineLength = 20,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenSections | Boundary.EndOfFile,
         Gaps = Gap.MultipleBlankLines
     )]
     public async Task ReformatEntryStarts_keeps_canonical_grouping_and_unavoidable_width_without_replacement()

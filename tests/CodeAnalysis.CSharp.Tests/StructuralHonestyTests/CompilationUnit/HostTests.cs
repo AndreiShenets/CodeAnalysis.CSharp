@@ -20,8 +20,8 @@ public class HostTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections,
-        Source = SourceForm.GeneratedHeader
+        // Generated-header recognition is distinct from filename-based generated-code detection.
+        ExplicitUniqueAttribute = "Generated header"
     )]
     public Task No_diagnostic_for_generated_root_entries() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -41,8 +41,8 @@ public class HostTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections,
-        Source = SourceForm.GeneratedFileName
+        // The generated filename must suppress diagnostics without a generated header.
+        ExplicitUniqueAttribute = "Generated filename"
     )]
     public Task No_diagnostic_for_generated_file_name()
     {
@@ -70,9 +70,7 @@ public class HostTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Entry = typeof(MemberDeclarationSyntax),
-        Boundaries = Boundary.BetweenEntries | Boundary.ChildInterior,
-        Source = SourceForm.IncompleteSyntax
+        Entry = typeof(MemberDeclarationSyntax)
     )]
     public Task No_diagnostic_or_fix_for_root_entries_beside_unfinished_member()
     {
@@ -103,8 +101,8 @@ public class HostTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Entry = typeof(UsingDirectiveSyntax),
-        Boundaries = Boundary.BetweenEntries | Boundary.ChildInterior,
-        Source = SourceForm.IncompleteSyntax
+        // Malformed imports exercise parser-recovery safety, not accepted compiling multiline interiors.
+        ExplicitUniqueAttribute = "Parser recovery in imports"
     )]
     public Task No_diagnostic_or_fix_for_parser_recovery_in_imports()
     {
@@ -135,8 +133,7 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(UsingDirectiveSyntax),
-        Items = ItemCount.Single,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenSections | Boundary.ChildInterior
+        Items = ItemCount.Single
     )]
     public Task Fix_root_placement_preserves_excluded_generic_using_descendants() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -165,8 +162,7 @@ public class HostTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Entry = typeof(AttributeListSyntax),
-        Boundaries = Boundary.AttributeSequence | Boundary.ChildInterior
+        Entry = typeof(AttributeListSyntax)
     )]
     public Task No_diagnostic_for_compilation_unit_attributes_sharing_multiline_member_start() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -191,8 +187,7 @@ public class HostTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Entry = typeof(UsingDirectiveSyntax),
-        Boundaries = Boundary.AttributeSequence | Boundary.ChildInterior
+        Entry = typeof(UsingDirectiveSyntax)
     )]
     public Task No_diagnostic_for_multiline_import_before_compact_attribute_sequence() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -213,7 +208,6 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(AttributeListSyntax),
-        Boundaries = Boundary.AttributeSequence | Boundary.EndOfFile,
         FinalNewline = FinalNewline.Absent
     )]
     public Task Fix_assembly_and_module_sequence_at_eof_without_final_newline() =>
@@ -242,7 +236,6 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(AttributeListSyntax),
-        Boundaries = Boundary.AttributeSequence,
         Trivia = TriviaKind.LineComment | TriviaKind.MultilineComment,
         Gaps = Gap.MultipleBlankLines
     )]
@@ -279,8 +272,7 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(AttributeListSyntax),
-        Items = ItemCount.Multiple,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.AttributeSequence
+        Items = ItemCount.Multiple
     )]
     public Task Fix_first_attribute_and_later_member_preserving_compact_sequence() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -305,8 +297,7 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(AttributeListSyntax),
-        Items = ItemCount.Multiple,
-        Boundaries = Boundary.BetweenSections | Boundary.AttributeSequence
+        Items = ItemCount.Multiple
     )]
     public Task Fix_root_start_composes_authored_attribute_splitting() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -335,8 +326,7 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(AttributeListSyntax),
-        Items = ItemCount.Multiple,
-        Boundaries = Boundary.FirstEntry | Boundary.AttributeSequence | Boundary.EndOfFile
+        Items = ItemCount.Multiple
     )]
     public Task Fix_attribute_children_without_members() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -364,8 +354,7 @@ public class HostTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Entry = typeof(AttributeListSyntax),
-        Items = ItemCount.Multiple,
-        Boundaries = Boundary.AttributeSequence | Boundary.EndOfFile
+        Items = ItemCount.Multiple
     )]
     public Task No_diagnostic_for_compact_attributes_without_members() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -384,8 +373,7 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(NamespaceDeclarationSyntax),
-        Items = ItemCount.Multiple,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.ChildInterior
+        Items = ItemCount.Multiple
     )]
     public Task Fix_root_placement_preserves_block_namespace_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -418,8 +406,7 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(FileScopedNamespaceDeclarationSyntax),
-        Items = ItemCount.Single,
-        Boundaries = Boundary.BetweenSections | Boundary.ChildInterior
+        Items = ItemCount.Single
     )]
     public Task Fix_file_scoped_namespace_start_preserves_namespace_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -449,7 +436,8 @@ public class HostTests
         WidthPosition.NotRelevant,
         Entry = typeof(UsingDirectiveSyntax),
         Items = ItemCount.Multiple,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.ChildInterior
+        // Unlike compact using variants, these directives have malformed formatting inside delegated children.
+        ExplicitUniqueAttribute = "Multiline using interiors"
     )]
     public Task Fix_root_import_starts_preserve_delegated_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -480,8 +468,7 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(GlobalStatementSyntax),
-        Items = ItemCount.Multiple,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections
+        Items = ItemCount.Multiple
     )]
     public Task Fix_top_level_wrappers_with_declarations_calls_and_control_flow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -510,8 +497,7 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(GlobalStatementSyntax),
-        Items = ItemCount.Multiple,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.ChildInterior
+        Items = ItemCount.Multiple
     )]
     public Task Fix_top_level_wrappers_compose_local_function_and_nested_blocks() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -542,9 +528,7 @@ public class HostTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries,
-        Source = SourceForm.Script
+        Items = ItemCount.Multiple
     )]
     public Task Fix_script_fields_methods_properties_and_statements()
     {

@@ -19,8 +19,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 90,
         Entry = typeof(AttributeListSyntax),
-        Items = ItemCount.Multiple,
-        Boundaries = Boundary.BetweenSections | Boundary.AttributeSequence
+        Items = ItemCount.Multiple
     )]
     public Task Fix_width_splits_whole_attribute_sequence_without_expanding_fitting_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -49,8 +48,7 @@ public class WidthTests
         ExpectedAction.Normalize,
         WidthPosition.Below,
         MaxLineLength = 50,
-        Entry = typeof(AttributeListSyntax),
-        Boundaries = Boundary.BetweenSections | Boundary.AttributeSequence
+        Entry = typeof(AttributeListSyntax)
     )]
     public Task Fix_root_separation_leaves_attribute_line_one_below_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -76,8 +74,7 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 48,
-        Entry = typeof(AttributeListSyntax),
-        Boundaries = Boundary.BetweenSections | Boundary.AttributeSequence
+        Entry = typeof(AttributeListSyntax)
     )]
     public Task Fix_root_separation_then_attribute_line_one_above_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -104,8 +101,7 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 36,
-        Entry = typeof(AttributeListSyntax),
-        Boundaries = Boundary.BetweenSections | Boundary.AttributeSequence | Boundary.ChildInterior
+        Entry = typeof(AttributeListSyntax)
     )]
     public Task Fix_root_placement_then_child_induced_attribute_sequence_split() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -135,8 +131,7 @@ public class WidthTests
         ExpectedAction.Normalize,
         WidthPosition.At,
         MaxLineLength = 49,
-        Entry = typeof(AttributeListSyntax),
-        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections | Boundary.AttributeSequence
+        Entry = typeof(AttributeListSyntax)
     )]
     public Task Fix_root_separation_precedes_attribute_width_decision() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -163,8 +158,7 @@ public class WidthTests
         ExpectedAction.Normalize,
         WidthPosition.Above,
         MaxLineLength = 20,
-        Items = ItemCount.Multiple,
-        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections
+        Items = ItemCount.Multiple
     )]
     public Task Fix_short_and_overlong_root_entries_without_width_fallback() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -191,8 +185,7 @@ public class WidthTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.Above,
-        MaxLineLength = 20,
-        Boundaries = Boundary.BetweenSections
+        MaxLineLength = 20
     )]
     public Task No_diagnostic_for_exhausted_root_width() =>
         StructuralHonestyAnalyzer.CreateTest()

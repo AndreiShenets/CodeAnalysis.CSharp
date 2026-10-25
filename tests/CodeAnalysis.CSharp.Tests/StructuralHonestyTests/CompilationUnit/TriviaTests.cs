@@ -20,7 +20,6 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
         Gaps = Gap.NoBlankLines
     )]
     public Task No_diagnostic_for_zero_blank_lines_at_all_root_sections()
@@ -55,7 +54,6 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections | Boundary.EndOfFile,
         Gaps = Gap.SingleBlankLine
     )]
     public Task No_diagnostic_for_one_blank_line_at_all_root_sections_and_file_edges()
@@ -98,7 +96,6 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections | Boundary.EndOfFile,
         Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_preserves_multiple_blank_lines_at_all_root_sections_and_file_edges()
@@ -172,7 +169,6 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections | Boundary.EndOfFile,
         Gaps = Gap.WhitespaceOnlyLines
     )]
     public Task Fix_preserves_whitespace_only_lines_at_all_root_sections_and_file_edges()
@@ -232,7 +228,6 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections | Boundary.EndOfFile,
         Trivia = TriviaKind.LineComment,
         Gaps = Gap.MultipleBlankLines
     )]
@@ -299,7 +294,6 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenSections,
         Trivia = TriviaKind.BlockComment,
         Gaps = Gap.SingleBlankLine
     )]
@@ -330,7 +324,6 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenSections,
         Trivia = TriviaKind.BlockComment | TriviaKind.MultilineComment | TriviaKind.LineComment,
         Gaps = Gap.SingleBlankLine
     )]
@@ -375,7 +368,6 @@ public partial class TriviaTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenSections,
         Trivia = TriviaKind.MultilineComment,
         Gaps = Gap.WhitespaceOnlyLines,
         InputEndOfLine = InputLineEnding.Mixed
@@ -398,7 +390,6 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenSections,
         Trivia = TriviaKind.MultilineComment
     )]
     public Task No_diagnostic_for_zero_delta_standalone_comment_interiors() =>
@@ -429,7 +420,6 @@ public partial class TriviaTests
         WidthPosition.NotRelevant,
         IndentStyle = Indentation.Tab,
         IndentSize = 3,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenSections,
         Trivia = TriviaKind.MultilineComment
     )]
     public Task Fix_tab_mode_comment_shifts_visual_columns_and_keeps_space_remainders() =>
@@ -464,7 +454,6 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
         Trivia = TriviaKind.LineComment | TriviaKind.BlockComment
     )]
     public Task Fix_trailing_line_and_block_comments_remain_with_preceding_entries() =>
@@ -494,7 +483,6 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
         Trivia = TriviaKind.MultilineComment | TriviaKind.BlockComment
     )]
     public Task Fix_trailing_multiline_comment_sequences_preserve_interiors_when_entries_move() =>
@@ -525,7 +513,6 @@ public partial class TriviaTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
-        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
         Trivia = TriviaKind.MultilineComment,
         InputEndOfLine = InputLineEnding.Mixed
     )]
@@ -547,7 +534,6 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries,
         Trivia = TriviaKind.Documentation
     )]
     public Task Fix_root_placement_preserves_documentation_interiors() =>
@@ -592,7 +578,6 @@ public partial class TriviaTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries,
         Trivia = TriviaKind.Documentation,
         InputEndOfLine = InputLineEnding.Mixed
     )]
@@ -615,7 +600,6 @@ public partial class TriviaTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(GlobalStatementSyntax),
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.ChildInterior,
         Trivia = TriviaKind.Literal
     )]
     public Task Fix_root_placement_preserves_delegated_literal_contents() =>
@@ -660,7 +644,6 @@ public partial class TriviaTests
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
         Entry = typeof(GlobalStatementSyntax),
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.ChildInterior,
         Trivia = TriviaKind.Literal,
         InputEndOfLine = InputLineEnding.Mixed
     )]
@@ -684,7 +667,6 @@ public partial class TriviaTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Entry = typeof(NamespaceDeclarationSyntax),
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.ChildInterior,
         Trivia = TriviaKind.MultilineComment
     )]
     public Task Fix_root_placement_preserves_delegated_namespace_comment_and_import_interiors() =>
@@ -718,7 +700,6 @@ public partial class TriviaTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections,
         Trivia = TriviaKind.Directive,
         Gaps = Gap.SingleBlankLine,
         InputEndOfLine = InputLineEnding.Mixed
@@ -743,7 +724,6 @@ public partial class TriviaTests
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
         Entry = typeof(UsingDirectiveSyntax),
-        Boundaries = Boundary.FirstEntry,
         Trivia = TriviaKind.Directive,
         Gaps = Gap.WhitespaceOnlyLines,
         InputEndOfLine = InputLineEnding.Mixed
@@ -768,7 +748,6 @@ public partial class TriviaTests
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
         Entry = typeof(UsingDirectiveSyntax),
-        Boundaries = Boundary.FirstEntry,
         Trivia = TriviaKind.Directive,
         Gaps = Gap.NoBlankLines,
         InputEndOfLine = InputLineEnding.Cr
@@ -792,7 +771,6 @@ public partial class TriviaTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
-        Boundaries = Boundary.FirstEntry,
         Trivia = TriviaKind.Documentation,
         Gaps = Gap.SingleBlankLine,
         InputEndOfLine = InputLineEnding.Mixed
@@ -816,7 +794,6 @@ public partial class TriviaTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.CrLf,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections,
         Trivia = TriviaKind.Directive,
         Gaps = Gap.SingleBlankLine,
         InputEndOfLine = InputLineEnding.Mixed
@@ -840,7 +817,6 @@ public partial class TriviaTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Cr,
-        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections,
         Trivia = TriviaKind.Directive,
         Gaps = Gap.SingleBlankLine,
         InputEndOfLine = InputLineEnding.Mixed
@@ -863,7 +839,6 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
         Trivia = TriviaKind.Directive | TriviaKind.DisabledText,
         Branch = ConditionalBranch.First
     )]
@@ -917,7 +892,6 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
         Trivia = TriviaKind.Directive | TriviaKind.DisabledText,
         Branch = ConditionalBranch.Alternative
     )]
@@ -971,7 +945,6 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Boundaries = Boundary.BetweenSections | Boundary.EndOfFile,
         Trivia = TriviaKind.Directive | TriviaKind.DisabledText,
         Branch = ConditionalBranch.First
     )]
