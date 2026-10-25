@@ -11,6 +11,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Compila
 
 public partial class LayoutTests
 {
+    // Require line breaks within extern/using/attribute groups and blank lines between groups and members;
+    // preserve existing larger gaps.
     [Test]
     [TestArea(
         typeof(CompilationUnitSyntax),
@@ -65,7 +67,7 @@ public partial class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.NoBlankLines
     )]
-    public Task Fix_adds_missing_blank_lines_between_separated_root_groups_and_members()
+    public Task Fix_adds_missing_blank_lines_between_root_groups_and_members_on_separate_lines()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
             T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations();
