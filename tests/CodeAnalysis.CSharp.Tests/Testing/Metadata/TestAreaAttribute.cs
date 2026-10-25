@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 
-public enum AssertionKind { Unspecified, NoDiagnostic, Fix, Diagnostic, DirectOperation }
+public enum AssertionKind { Unspecified, NoDiagnostic, Fix, Diagnostic }
 public enum Trigger { Unspecified, None, Multiline, OverWidth, ChildExpansion, LineEndingMismatch }
 public enum Layout { Unspecified, SingleLine, Multiline }
 public enum ExpectedAction { Unspecified, NoAction, Normalize, Expand }

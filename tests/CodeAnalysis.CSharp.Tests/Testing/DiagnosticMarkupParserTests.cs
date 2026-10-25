@@ -5,7 +5,6 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
-[Skip("All current test classes are temporarily skipped.")]
 public sealed class DiagnosticMarkupParserTests
 {
     [Test]

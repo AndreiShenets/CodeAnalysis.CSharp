@@ -202,29 +202,6 @@ public sealed class ConfigurationTests
         await Assert.That(exception.Message).Contains(nameof(AssertionKind.NoDiagnostic));
     }
 
-    [Test]
-    [TestArea(
-        typeof(ClassDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.DirectOperation,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant
-    )]
-    public async Task Direct_operation_validation_reports_a_settings_mismatch()
-    {
-        FormattingOptions options = new(80, IndentStyle.Space, 4, null);
-
-        InvalidOperationException exception =
-            Assert.Throws<InvalidOperationException>(
-                () => FormatterTestMetadata.ValidateCurrentCase(options, AssertionKind.DirectOperation)
-            );
-
-        await Assert.That(exception.Message).Contains(nameof(Direct_operation_validation_reports_a_settings_mismatch));
-        await Assert.That(exception.Message).Contains(nameof(TestAreaAttribute.MaxLineLength));
-    }
-
     private static TestAreaAttribute CreateArea(AssertionKind assertion) =>
         new(
             typeof(ClassDeclarationSyntax),

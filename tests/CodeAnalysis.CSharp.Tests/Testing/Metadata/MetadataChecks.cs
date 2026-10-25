@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Configuration;
 
@@ -7,7 +8,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 
 public sealed class MetadataChecks
 {
-    // Suite-wide gate; discovery is independent of particular syntax-kind fixtures.
+    // Formatter Verify cases require metadata; utility unit tests are a separate suite.
     [Test]
     public async Task Active_formatter_cases_have_valid_unique_metadata()
     {
@@ -22,8 +23,21 @@ public sealed class MetadataChecks
                 [typeof(MetadataChecks)] = "The metadata gate itself."
             };
 
-        FormatterMetadataReport report =
-            FormatterTestMetadata.Validate(typeof(MetadataChecks).Assembly.GetTypes(), exclusions);
+        Type[] formatterTestTypes =
+            typeof(MetadataChecks).Assembly.GetTypes()
+                .Where(type =>
+                    type.Namespace is not { } ns
+                    || (
+                        !ns.StartsWith("AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions", StringComparison.Ordinal)
+                        && !ns.StartsWith(
+                            "AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWalkerTests",
+                            StringComparison.Ordinal
+                        )
+                    )
+                )
+                .ToArray();
+
+        FormatterMetadataReport report = FormatterTestMetadata.Validate(formatterTestTypes, exclusions);
 
         Console.WriteLine(
             $"Metadata discovery: {report.ActiveTests.Count} active; "
