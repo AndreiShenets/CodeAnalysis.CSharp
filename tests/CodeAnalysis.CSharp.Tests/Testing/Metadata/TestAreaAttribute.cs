@@ -153,7 +153,7 @@ public sealed class TestAreaAttribute(
         ValidateValue(testName, nameof(IndentStyle), IndentStyle, (Indentation)actual.IndentStyle);
         ValidateValue(testName, nameof(IndentSize), IndentSize, actual.IndentSize);
 
-        CSharp.Configuration.EndOfLine declaredLineEnding =
+        EndOfLine declaredLineEnding =
             EndOfLine switch
             {
                 LineEnding.Infer => CSharp.Configuration.EndOfLine.Infer,

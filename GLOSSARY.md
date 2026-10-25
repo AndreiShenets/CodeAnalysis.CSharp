@@ -13,7 +13,7 @@ The arrangement of code and trivia being evaluated, including existing line brea
 The arrangement selected by an agreed formatting operation applied to the current layout. It describes that operation's intended result, not a unique layout for the entire program.
 
 **Accepted layout**:
-A placement of code that satisfies the formatting rules. Author choices include permitted line breaks, leading-part placement, and blank lines between entries where the owning spec preserves grouping; these choices do not permit arbitrary indentation or structural gaps.
+A placement of code that satisfies the formatting rules. Author choices include permitted line breaks, leading-part placement, and blank lines between entries where the agreed formatting rules preserve grouping; these choices do not permit arbitrary indentation or structural gaps.
 _Avoid_: Unique canonical layout
 
 **Canonical shape**:
@@ -82,7 +82,7 @@ _Avoid_: Anchor, host anchor, value anchor
 A prefix that visually belongs to the beginning of the following layout block rather than forming a separate host for it. `await`, `return`, and `yield return` are leading parts despite their different roles in C# syntax; combined prefixes such as `return await` belong to the same block beginning. `=` and `=>` are leading parts when they introduce a value or body that continues on the next line; a base-list `:` is also a leading part.
 
 **Leading-part placement**:
-The position of a leading part such as `=` or `=>` at the end of the host line or beginning of the continuation line. This is an author choice where the owning syntax spec accepts both positions; a required position is part of that construct's canonical shape.
+The position of a leading part such as `=` or `=>` at the end of the host line or beginning of the continuation line. This is an author choice where the agreed formatting rules accept both positions; a required position is part of that construct's canonical shape.
 _Avoid_: Trailing arrow, leading arrow (when speaking about the rule rather than one concrete placement)
 
 **Comment ownership**:
