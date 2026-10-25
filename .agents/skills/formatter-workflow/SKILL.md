@@ -26,7 +26,7 @@ Present a compact mapping with source references, representative complete Before
 
 Keep temporary decisions/open questions in the issue when tracked. Reconcile existing specs, tests, and output under `docs/specs/structural-honesty/index.md#sources-and-status`: reviewed tests replace requirements only for the migrated scope. Account for every existing requirement before retirement; unmigrated requirements remain in force.
 
-During discussion and review, notice formatting rules recurring across syntax kinds. Propose uncertain generalizations to the human; once agreed, update `docs/agents/formatter-common-rules.md` immediately with applicability, structural-role mappings, and exceptions so later kinds inherit them. State patterns directly there, with exact behavioral cases in reviewed tests. During migration, transfer agreed reusable patterns from retiring specs into these durable homes; their meaning must remain usable after the specs are removed.
+During discussion and review, propose uncertain generalizations to the human. Record agreed cross-cutting defaults immediately in `docs/agents/formatter-common-rules.md`; keep syntax-specific triggers, boundaries, offsets, mappings, and exceptions in the owning behavioral contracts. Detailed cases belong in reviewed tests. During migration, preserve each retiring requirement in its appropriate durable home.
 
 **Proceed when:** expected outputs for the selected scope are agreed; deferred behavior has explicit scope and linked work.
 
@@ -60,4 +60,4 @@ Before retiring a spec, account for its requirements in reviewed tests, retained
 
 Use normal Git/PR delivery and human-controlled merge, without a separate approval protocol. For continuation across sessions, identify the current step, reviewed commit/PR, checks, unresolved decisions, and next action in the existing issue/PR when needed. Reconcile tracking with actual delivery.
 
-Before handoff, capture any agreed cross-kind formatting rule still present only in the conversation in the common-rule document.
+Before handoff, capture agreed formatting rules still present only in the conversation: cross-cutting defaults in the common-rule document, syntax-specific rules in their owning behavioral contracts.
