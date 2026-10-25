@@ -153,7 +153,7 @@ public sealed class ConfigurationTests
             );
 
         await Assert.That(exception!.Message).Contains(nameof(Analyzer_verification_reports_the_test_and_mismatched_setting));
-        await Assert.That(exception!.Message).Contains(nameof(TestAreaAttribute.MaxLineLength));
+        await Assert.That(exception.Message).Contains(nameof(TestAreaAttribute.MaxLineLength));
     }
 
     [Test]
@@ -172,8 +172,8 @@ public sealed class ConfigurationTests
             );
 
         await Assert.That(exception!.Message).Contains(nameof(Fixer_verification_reports_missing_metadata));
-        await Assert.That(exception!.Message).Contains("TestArea");
-        await Assert.That(exception!.Message.ToLowerInvariant()).Contains("missing");
+        await Assert.That(exception.Message).Contains("TestArea");
+        await Assert.That(exception.Message.ToLowerInvariant()).Contains("missing");
     }
 
     [Test]
@@ -198,8 +198,8 @@ public sealed class ConfigurationTests
             );
 
         await Assert.That(exception!.Message).Contains(nameof(Analyzer_verification_reports_an_assertion_kind_mismatch));
-        await Assert.That(exception!.Message).Contains(nameof(AssertionKind.Diagnostic));
-        await Assert.That(exception!.Message).Contains(nameof(AssertionKind.NoDiagnostic));
+        await Assert.That(exception.Message).Contains(nameof(AssertionKind.Diagnostic));
+        await Assert.That(exception.Message).Contains(nameof(AssertionKind.NoDiagnostic));
     }
 
     [Test]

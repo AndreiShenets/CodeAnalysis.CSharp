@@ -27,12 +27,12 @@ public sealed class DiscoveryTests
 
         FormatterMetadataReport report = FormatterTestMetadata.Validate(fixture.GetTypes());
 
-        await Assert.That(report.ActiveTests.Length).IsEqualTo(1);
-        await Assert.That(report.Errors.Length).IsEqualTo(1);
+        await Assert.That(report.ActiveTests.Count).IsEqualTo(1);
+        await Assert.That(report.Errors.Count).IsEqualTo(1);
         await Assert.That(string.Join("\n", report.Errors)).Contains("ArbitraryLocation.Cases.Missing");
         await Assert.That(string.Join("\n", report.Errors)).Contains("Missing TestArea");
-        await Assert.That(report.SkippedTests.Length).IsEqualTo(0);
-        await Assert.That(report.ExcludedTests.Length).IsEqualTo(0);
+        await Assert.That(report.SkippedTests.Count).IsEqualTo(0);
+        await Assert.That(report.ExcludedTests.Count).IsEqualTo(0);
     }
 
     [Test]
@@ -66,9 +66,9 @@ public sealed class DiscoveryTests
 
         FormatterMetadataReport report = FormatterTestMetadata.Validate(fixture.GetTypes());
 
-        await Assert.That(report.ActiveTests.Length).IsEqualTo(1);
+        await Assert.That(report.ActiveTests.Count).IsEqualTo(1);
         await Assert.That(report.ActiveTests[0]).IsEqualTo("Probe.Cases.Restored");
-        await Assert.That(report.Errors.Length).IsEqualTo(0);
+        await Assert.That(report.Errors.Count).IsEqualTo(0);
     }
 
     [Test]
@@ -102,7 +102,7 @@ public sealed class DiscoveryTests
 
         FormatterMetadataReport report = FormatterTestMetadata.Validate(fixture.GetTypes());
 
-        await Assert.That(report.Errors.Length).IsEqualTo(1);
+        await Assert.That(report.Errors.Count).IsEqualTo(1);
         await Assert.That(report.Errors[0]).Contains("Invalid TestArea");
         await Assert.That(report.Errors[0]).Contains("Probe.Cases.Invalid");
     }
@@ -157,8 +157,8 @@ public sealed class DiscoveryTests
 
         FormatterMetadataReport report = FormatterTestMetadata.Validate(fixture.GetTypes());
 
-        await Assert.That(report.ActiveTests.Length).IsEqualTo(2);
-        await Assert.That(report.Errors.Length).IsEqualTo(1);
+        await Assert.That(report.ActiveTests.Count).IsEqualTo(2);
+        await Assert.That(report.Errors.Count).IsEqualTo(1);
         await Assert.That(report.Errors[0]).Contains("Same test area");
         await Assert.That(report.Errors[0]).Contains("Probe.First.Omitted_defaults");
         await Assert.That(report.Errors[0]).Contains("Probe.Second.Explicit_defaults");
@@ -187,11 +187,11 @@ public sealed class DiscoveryTests
 
         FormatterMetadataReport report = FormatterTestMetadata.Validate(fixture.GetTypes());
 
-        await Assert.That(report.ActiveTests.Length).IsEqualTo(1);
+        await Assert.That(report.ActiveTests.Count).IsEqualTo(1);
         await Assert.That(report.ActiveTests[0]).IsEqualTo("Probe.Cases.Active");
-        await Assert.That(report.SkippedTests.Length).IsEqualTo(1);
+        await Assert.That(report.SkippedTests.Count).IsEqualTo(1);
         await Assert.That(report.SkippedTests[0]).IsEqualTo("Probe.Cases.Skipped");
-        await Assert.That(report.Errors.Length).IsEqualTo(1);
+        await Assert.That(report.Errors.Count).IsEqualTo(1);
         await Assert.That(report.Errors[0]).Contains("Probe.Cases.Active");
     }
 
@@ -218,10 +218,10 @@ public sealed class DiscoveryTests
 
         FormatterMetadataReport report = FormatterTestMetadata.Validate(fixture.GetTypes());
 
-        await Assert.That(report.ActiveTests.Length).IsEqualTo(0);
-        await Assert.That(report.SkippedTests.Length).IsEqualTo(2);
-        await Assert.That(report.Errors.Length).IsEqualTo(0);
-        await Assert.That(report.ExcludedTests.Length).IsEqualTo(0);
+        await Assert.That(report.ActiveTests.Count).IsEqualTo(0);
+        await Assert.That(report.SkippedTests.Count).IsEqualTo(2);
+        await Assert.That(report.Errors.Count).IsEqualTo(0);
+        await Assert.That(report.ExcludedTests.Count).IsEqualTo(0);
     }
 
     [Test]
@@ -268,9 +268,9 @@ public sealed class DiscoveryTests
 
         FormatterMetadataReport report = FormatterTestMetadata.Validate(fixture.GetTypes());
 
-        await Assert.That(report.ActiveTests.Length).IsEqualTo(1);
-        await Assert.That(report.SkippedTests.Length).IsEqualTo(1);
-        await Assert.That(report.Errors.Length).IsEqualTo(0);
+        await Assert.That(report.ActiveTests.Count).IsEqualTo(1);
+        await Assert.That(report.SkippedTests.Count).IsEqualTo(1);
+        await Assert.That(report.Errors.Count).IsEqualTo(0);
     }
 
     [Test]
@@ -313,11 +313,11 @@ public sealed class DiscoveryTests
 
         FormatterMetadataReport report = FormatterTestMetadata.Validate(fixture.GetTypes(), exclusions);
 
-        await Assert.That(report.ExcludedTests.Length).IsEqualTo(1);
+        await Assert.That(report.ExcludedTests.Count).IsEqualTo(1);
         await Assert.That(report.ExcludedTests[0]).Contains("Probe.ParserInfrastructure.Parses_markup");
         await Assert.That(report.ExcludedTests[0]).Contains("Markup parsing");
-        await Assert.That(report.ActiveTests.Length).IsEqualTo(3);
-        await Assert.That(report.Errors.Length).IsEqualTo(3);
+        await Assert.That(report.ActiveTests.Count).IsEqualTo(3);
+        await Assert.That(report.Errors.Count).IsEqualTo(3);
         await Assert.That(string.Join("\n", report.Errors)).Contains("Probe.OwnershipTests.Preserves_child_interior");
         await Assert.That(string.Join("\n", report.Errors)).Contains("Probe.DiscoveryTests.Formats_supported_child");
         await Assert.That(string.Join("\n", report.Errors)).Contains("Probe.DirectTriviaOperations.Reindents_boundary");

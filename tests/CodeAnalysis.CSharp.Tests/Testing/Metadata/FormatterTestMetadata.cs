@@ -34,7 +34,8 @@ internal static class FormatterTestMetadata
                 string name = $"{testClass.FullName}.{method.Name}";
 
                 if (testClass.IsDefined(typeof(SkipAttribute), inherit: true)
-                    || method.IsDefined(typeof(SkipAttribute), inherit: true))
+                    || method.IsDefined(typeof(SkipAttribute), inherit: true)
+                )
                 {
                     skipped.Add(name);
                     continue;
@@ -79,23 +80,27 @@ internal static class FormatterTestMetadata
             errors.Add($"Same test area: {string.Join(", ", names)}");
         }
 
-        return new FormatterMetadataReport([.. active], [.. skipped], [.. excluded], [.. errors]);
+        return new FormatterMetadataReport(active, skipped, excluded, errors);
     }
 
     internal static Task<FormattingOptions> GetEffectiveOptionsAsync(
         AnalyzerTest<DefaultVerifier> test,
         CancellationToken cancellationToken = default
-    ) => FormatterTestConfiguration.ReadAsync(test, cancellationToken);
+    )
+        => FormatterTestConfiguration.ReadAsync(test, cancellationToken);
 
     internal static void ValidateCurrentCase(FormattingOptions options, AssertionKind assertion)
     {
         TestContext context =
-            TestContext.Current ?? throw new InvalidOperationException("TestArea validation requires a running TUnit test.");
+            TestContext.Current
+            ?? throw new InvalidOperationException("TestArea validation requires a running TUnit test.");
 
         string name = $"{context.Metadata.TestDetails.Class.ClassType.FullName}.{context.Metadata.TestName}";
 
         TestAreaAttribute area =
-            context.Metadata.TestDetails.Class.ClassType.GetMethod(context.Metadata.TestName, Type.EmptyTypes)
+            context.Metadata.TestDetails
+                .Class.ClassType
+                .GetMethod(context.Metadata.TestName, Type.EmptyTypes)
                 ?.GetCustomAttribute<TestAreaAttribute>()
             ?? throw new InvalidOperationException($"Missing TestArea: {name}");
 
@@ -104,8 +109,8 @@ internal static class FormatterTestMetadata
 }
 
 internal sealed record FormatterMetadataReport(
-    string[] ActiveTests,
-    string[] SkippedTests,
-    string[] ExcludedTests,
-    string[] Errors
+    IReadOnlyList<string> ActiveTests,
+    IReadOnlyList<string> SkippedTests,
+    IReadOnlyList<string> ExcludedTests,
+    IReadOnlyList<string> Errors
 );

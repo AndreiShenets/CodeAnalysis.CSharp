@@ -39,9 +39,7 @@ public sealed class TestAreaAttribute(
     public LineEnding EndOfLine { get; set; } = LineEnding.Infer;
 
     public bool IsValid() =>
-        Subject is not null
-        && typeof(SyntaxNode).IsAssignableFrom(Subject)
-        && Host is not null
+        typeof(SyntaxNode).IsAssignableFrom(Subject)
         && typeof(SyntaxNode).IsAssignableFrom(Host)
         && Enum.IsDefined(Assertion)
         && Assertion != AssertionKind.Unspecified
@@ -107,9 +105,9 @@ public sealed class TestAreaAttribute(
         ValidateValue(testName, nameof(EndOfLine), declaredLineEnding, actual.LineEnding);
     }
 
-    private static void ValidateValue<T>(string testName, string property, T declared, T actual)
+    private static void ValidateValue<TValue>(string testName, string property, TValue declared, TValue actual)
     {
-        if (!EqualityComparer<T>.Default.Equals(declared, actual))
+        if (!EqualityComparer<TValue>.Default.Equals(declared, actual))
         {
             throw new InvalidOperationException(
                 $"Test '{testName}' has mismatched {property}: declared {DescribeValue(declared)}, actual {DescribeValue(actual)}."
@@ -117,7 +115,7 @@ public sealed class TestAreaAttribute(
         }
     }
 
-    private static string DescribeValue<T>(T value) =>
+    private static string DescribeValue<TValue>(TValue value) =>
         value switch
         {
             null => "null",

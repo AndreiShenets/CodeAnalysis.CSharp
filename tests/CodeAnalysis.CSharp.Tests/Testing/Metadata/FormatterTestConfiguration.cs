@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -23,7 +24,7 @@ internal static class FormatterTestConfiguration
 
         await probe.RunAsync(cancellationToken);
 
-        return probe.Options!;
+        return probe.Options ?? throw new UnreachableException("ConfigurationProbe.RunAsync should have set Options.");
     }
 
     // Use Roslyn's actual per-tree options after solution transforms, then the production binder.
@@ -58,16 +59,27 @@ internal static class FormatterTestConfiguration
         }
 
         SyntaxTree?[] trees =
-            await Task.WhenAll(project.Documents.Select(document => document.GetSyntaxTreeAsync(cancellationToken)));
+            await Task.WhenAll(
+                project.Documents.Select(
+                    document => document.GetSyntaxTreeAsync(cancellationToken)
+                )
+            );
 
         // Configuration-helper tests can inspect a builder before supplying its fixture.
         if (trees.Length == 0)
         {
-            trees = [CSharpSyntaxTree.ParseText(string.Empty, path: "/0/Test0.cs")];
+            trees = [CSharpSyntaxTree.ParseText(string.Empty, path: "/0/Test0.cs", cancellationToken: cancellationToken)];
         }
 
         FormattingOptions[] options =
-            trees.Select(tree => project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GetOptions(tree!).ToFormattingOptions())
+            trees
+                .Where(tree => tree is not null)
+                .Select(
+                    tree =>
+                        project.AnalyzerOptions
+                            .AnalyzerConfigOptionsProvider.GetOptions(tree!)
+                            .ToFormattingOptions()
+                )
                 .Distinct()
                 .ToArray();
 

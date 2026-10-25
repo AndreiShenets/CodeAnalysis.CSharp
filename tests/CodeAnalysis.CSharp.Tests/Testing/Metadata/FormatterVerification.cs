@@ -47,7 +47,9 @@ internal static class FormatterVerification
         return test.TestState.WithInheritedValuesApplied(null, [])
             .WithProcessedMarkup(
                 test.MarkupOptions,
-                analyzer.SupportedDiagnostics.Length == 1 ? analyzer.SupportedDiagnostics[0] : null,
+                analyzer.SupportedDiagnostics.Length == 1
+                    ? analyzer.SupportedDiagnostics[0]
+                    : null,
                 analyzer.SupportedDiagnostics,
                 [],
                 "/0/Test0.cs"
@@ -55,7 +57,9 @@ internal static class FormatterVerification
     }
 
     internal static AssertionKind GetAssertion(SolutionState state) =>
-        state.ExpectedDiagnostics.Count == 0 ? AssertionKind.NoDiagnostic : AssertionKind.Diagnostic;
+        state.ExpectedDiagnostics.Count == 0
+            ? AssertionKind.NoDiagnostic
+            : AssertionKind.Diagnostic;
 }
 
 internal interface IFormatterVerification
@@ -101,13 +105,19 @@ internal sealed class FormatterCodeFixTest<TAnalyzer, TFix>
         bool changesSource =
             FixedState.Sources.Count > 0
             && !initial.Sources.Select(source => (source.filename, source.content.ToString()))
-                .SequenceEqual(FixedState.Sources.Select(source => (source.filename, source.content.ToString())));
+                .SequenceEqual(
+                    FixedState.Sources.Select(
+                        source => (source.filename, source.content.ToString())
+                    )
+                );
 
         AssertionKind assertion =
             Assertion
-            ?? (changesSource
-                ? AssertionKind.Fix
-                : FormatterVerification.GetAssertion(initial));
+            ?? (
+                changesSource
+                    ? AssertionKind.Fix
+                    : FormatterVerification.GetAssertion(initial)
+            );
 
         await FormatterVerification.ValidateAsync(project, assertion, cancellationToken);
 
