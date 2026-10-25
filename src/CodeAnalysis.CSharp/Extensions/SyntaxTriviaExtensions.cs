@@ -628,7 +628,15 @@ internal static class SyntaxTriviaExtensions
             // into its leading trivia; no delimiter, statement, or other child interior is rewritten.
             List<SyntaxTrivia> finalSeparatorResult = leadingRegion ? leadingResult : trailingResult;
 
-            if (newLineRequired || lineBreak)
+            if (!layout.HasFollowingCode)
+            {
+                // EOF owns no code prefix: retain the final whitespace run without adding a separator.
+                foreach ((SyntaxTrivia trivia, bool leading) in whitespaceRun)
+                {
+                    (leading ? leadingResult : trailingResult).Add(trivia);
+                }
+            }
+            else if (newLineRequired || lineBreak)
             {
                 if (!EmitPreservedBreaks(boundary.Count) && !atLineStart)
                 {

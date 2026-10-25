@@ -96,7 +96,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Establishes root entry starts before attribute width decisions and supported child visits.
-    /// Attribute-sequence boundaries and child interiors remain with their existing owners.
+    /// The root extension owns exterior placement; attribute-list and other child interiors retain their owners.
     /// </summary>
     /// <example>With max_line_length = 49, separation avoids unnecessary attribute expansion:
     /// <code>
@@ -104,7 +104,10 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// using System; [assembly: System.CLSCompliant(true)] class A { }
     /// // After:
     /// using System;
-    /// [assembly: System.CLSCompliant(true)] class A { }
+    ///
+    /// [assembly: System.CLSCompliant(true)]
+    ///
+    /// class A { }
     /// </code></example>
     public override SyntaxNode? VisitCompilationUnit(CompilationUnitSyntax node)
     {
