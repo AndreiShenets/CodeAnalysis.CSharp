@@ -10,7 +10,7 @@ public class WidthTests
 {
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.OverWidth,
@@ -18,7 +18,6 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 90,
-        Entry = typeof(AttributeListSyntax),
         Items = ItemCount.Multiple
     )]
     public Task Fix_width_splits_whole_attribute_sequence_without_expanding_fitting_interiors() =>
@@ -40,15 +39,14 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.Below,
-        MaxLineLength = 50,
-        Entry = typeof(AttributeListSyntax)
+        MaxLineLength = 50
     )]
     public Task Fix_root_separation_leaves_attribute_line_one_below_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -66,15 +64,14 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.OverWidth,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 48,
-        Entry = typeof(AttributeListSyntax)
+        MaxLineLength = 48
     )]
     public Task Fix_root_separation_then_attribute_line_one_above_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -93,15 +90,14 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.ChildExpansion,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 36,
-        Entry = typeof(AttributeListSyntax)
+        MaxLineLength = 36
     )]
     public Task Fix_root_placement_then_child_induced_attribute_sequence_split() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -123,15 +119,14 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.At,
-        MaxLineLength = 49,
-        Entry = typeof(AttributeListSyntax)
+        MaxLineLength = 49
     )]
     public Task Fix_root_separation_precedes_attribute_width_decision() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

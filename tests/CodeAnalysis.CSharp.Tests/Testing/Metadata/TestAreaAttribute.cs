@@ -53,8 +53,20 @@ public sealed class TestAreaAttribute(
         | TriviaKind.DisabledText
         | TriviaKind.Literal;
 
+    /// <summary>
+    /// Identifies the syntax whose layout or preservation is the test's main claim, not the extension being called.
+    /// For example, placing root using directives has subject <c>UsingDirectiveSyntax</c>;
+    /// preserving whole-file EOF trivia has subject <c>CompilationUnitSyntax</c>.
+    /// </summary>
     public Type Subject { get; } = subject;
+
+    /// <summary>
+    /// Identifies the syntax context containing the subject in the tested scenario.
+    /// For root entry placement this is <c>CompilationUnitSyntax</c>, while the subject is the entry's syntax type.
+    /// Whole-root scenarios use <c>CompilationUnitSyntax</c> for both subject and host because the root has no enclosing syntax.
+    /// </summary>
     public Type Host { get; } = host;
+
     public AssertionKind Assertion { get; } = assertion;
     public Trigger Trigger { get; } = trigger;
     public Layout InitialLayout { get; } = initialLayout;
@@ -65,7 +77,6 @@ public sealed class TestAreaAttribute(
     public Indentation IndentStyle { get; set; } = (Indentation)FormattingOptions.DefaultIndentStyle;
     public uint IndentSize { get; set; } = FormattingOptions.DefaultIndentSize;
     public LineEnding EndOfLine { get; set; } = LineEnding.Infer;
-    public Type? Entry { get; set; }
     public TriviaKind Trivia { get; set; }
     public Gap Gaps { get; set; }
     // Only for justified behavioral variants not represented by the typed dimensions.
@@ -91,7 +102,6 @@ public sealed class TestAreaAttribute(
         && Enum.IsDefined(Items)
         && Enum.IsDefined(IndentStyle)
         && Enum.IsDefined(EndOfLine)
-        && (Entry is null || typeof(SyntaxNode).IsAssignableFrom(Entry))
         && (Trivia & ~KnownTrivia) == 0
         && Enum.IsDefined(Gaps)
         && Enum.IsDefined(InputEndOfLine)
@@ -121,7 +131,6 @@ public sealed class TestAreaAttribute(
             IndentStyle,
             IndentSize,
             EndOfLine,
-            Entry,
             Trivia,
             Gaps,
             ExplicitUniqueAttribute,

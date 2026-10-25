@@ -12,14 +12,13 @@ public partial class TriviaTests
 {
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(UsingDirectiveSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(UsingDirectiveSyntax),
         Items = ItemCount.Single,
         Trivia = TriviaKind.LineComment,
         Gaps = Gap.MultipleBlankLines

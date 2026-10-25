@@ -14,14 +14,13 @@ public class DirectOperationTests
 {
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.DirectOperation,
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Entry = typeof(AttributeListSyntax)
+        WidthPosition.NotRelevant
     )]
     public async Task ReformatAttributeSequence_preserves_first_start_list_and_member_interiors()
     {
@@ -73,7 +72,7 @@ public class DirectOperationTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.DirectOperation,
         Trigger.Multiline,
@@ -81,7 +80,6 @@ public class DirectOperationTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
-        Entry = typeof(AttributeListSyntax),
         Trivia = TriviaKind.LineComment,
         InputEndOfLine = InputLineEnding.Mixed,
         FinalNewline = FinalNewline.Present
@@ -170,14 +168,13 @@ public class DirectOperationTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.DirectOperation,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Entry = typeof(AttributeListSyntax)
+        WidthPosition.NotRelevant
     )]
     public async Task ReformatEntryStarts_does_not_take_attribute_sequence_or_first_member_boundaries()
     {
@@ -210,14 +207,13 @@ public class DirectOperationTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(NamespaceDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.DirectOperation,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Entry = typeof(NamespaceDeclarationSyntax)
+        WidthPosition.NotRelevant
     )]
     public async Task ReformatEntryStarts_is_independent_of_tree_attachment_and_retains_child_annotations()
     {
@@ -266,14 +262,13 @@ public class DirectOperationTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(FileScopedNamespaceDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.DirectOperation,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Entry = typeof(FileScopedNamespaceDeclarationSyntax)
+        WidthPosition.NotRelevant
     )]
     public async Task ReformatEntryStarts_does_not_simulate_file_scoped_namespace_formatting()
     {

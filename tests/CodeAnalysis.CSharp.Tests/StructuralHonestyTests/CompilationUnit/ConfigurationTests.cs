@@ -256,7 +256,7 @@ public class ConfigurationTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(UsingDirectiveSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
@@ -264,7 +264,6 @@ public class ConfigurationTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
-        Entry = typeof(UsingDirectiveSyntax),
         InputEndOfLine = InputLineEnding.Mixed
     )]
     public Task Fix_explicit_eol_changes_root_boundaries_without_normalizing_using_interiors() =>

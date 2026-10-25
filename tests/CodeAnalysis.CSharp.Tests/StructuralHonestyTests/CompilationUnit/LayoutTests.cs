@@ -13,14 +13,13 @@ public class LayoutTests
 {
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(ClassDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(ClassDeclarationSyntax),
         Items = ItemCount.Single
     )]
     public Task Fix_single_member_without_other_root_sections() =>
@@ -37,14 +36,13 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(ClassDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Entry = typeof(ClassDeclarationSyntax),
         Items = ItemCount.Single
     )]
     public Task No_diagnostic_for_single_member_without_other_root_sections() =>
@@ -56,14 +54,13 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(AttributeListSyntax),
         Items = ItemCount.Single
     )]
     public Task Fix_single_assembly_attribute_without_other_root_sections() =>
@@ -80,14 +77,13 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Entry = typeof(AttributeListSyntax),
         Items = ItemCount.Single
     )]
     public Task No_diagnostic_for_single_assembly_attribute_without_other_root_sections() =>
@@ -99,14 +95,13 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(GlobalStatementSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(GlobalStatementSyntax),
         Items = ItemCount.Single
     )]
     public Task Fix_single_top_level_statement_without_other_root_sections() =>
@@ -124,14 +119,13 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(ClassDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Diagnostic,
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(ClassDeclarationSyntax),
         Items = ItemCount.Multiple
     )]
     public Task Diagnostic_for_same_line_root_members() =>
@@ -168,14 +162,13 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(MemberDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(MemberDeclarationSyntax),
         Items = ItemCount.Multiple
     )]
     public Task Fix_all_regular_declaration_member_starts() =>
@@ -201,14 +194,13 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(UsingDirectiveSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(UsingDirectiveSyntax),
         Items = ItemCount.Multiple
     )]
     public Task Fix_using_variants_without_reordering_or_interior_edits() =>
@@ -231,14 +223,13 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(ExternAliasDirectiveSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(ExternAliasDirectiveSyntax),
         Items = ItemCount.Multiple
     )]
     public Task Fix_extern_entries_and_section_transitions()
@@ -267,14 +258,13 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(ExternAliasDirectiveSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(ExternAliasDirectiveSyntax),
         Items = ItemCount.Single
     )]
     public Task Fix_single_extern_without_following_sections()
@@ -298,14 +288,13 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(MemberDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(MemberDeclarationSyntax),
         Items = ItemCount.Single
     )]
     public Task Fix_extern_to_member_without_using_or_attribute_sections()
@@ -330,14 +319,13 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(AttributeListSyntax),
         Items = ItemCount.Single,
         // This section transition is distinct from positioning a lone attribute at the file edge.
         ExplicitUniqueAttribute = "Attribute after extern alias"
@@ -364,14 +352,13 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(UsingDirectiveSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(UsingDirectiveSyntax),
         Items = ItemCount.Single
     )]
     public Task Fix_single_using_without_following_sections() =>

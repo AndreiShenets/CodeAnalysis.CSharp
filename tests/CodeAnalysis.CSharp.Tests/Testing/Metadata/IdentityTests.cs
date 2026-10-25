@@ -70,7 +70,6 @@ public sealed class IdentityTests
         await Assert.That(area.IndentStyle).IsEqualTo((Indentation)FormattingOptions.DefaultIndentStyle);
         await Assert.That(area.IndentSize).IsEqualTo(FormattingOptions.DefaultIndentSize);
         await Assert.That(area.EndOfLine).IsEqualTo(LineEnding.Infer);
-        await Assert.That(area.Entry).IsNull();
         await Assert.That(area.Trivia).IsEqualTo(TriviaKind.None);
         await Assert.That(area.Gaps).IsEqualTo(Gap.Unspecified);
         await Assert.That(area.ExplicitUniqueAttribute).IsNull();
@@ -101,7 +100,6 @@ public sealed class IdentityTests
                 IndentStyle = (Indentation)FormattingOptions.DefaultIndentStyle,
                 IndentSize = FormattingOptions.DefaultIndentSize,
                 EndOfLine = LineEnding.Infer,
-                Entry = null,
                 Trivia = TriviaKind.None,
                 Gaps = Gap.Unspecified,
                 ExplicitUniqueAttribute = null,
@@ -136,8 +134,32 @@ public sealed class IdentityTests
     }
 
     [Test]
-    public Task Entry_syntax_type_changes_identity() =>
-        AssertDimensionChangesIdentity(area => area.Entry = typeof(UsingDirectiveSyntax));
+    public async Task Different_subjects_in_the_same_host_have_different_identity()
+    {
+        TestAreaAttribute usingDirective =
+            CreateUnchangedArea(typeof(UsingDirectiveSyntax), typeof(CompilationUnitSyntax));
+
+        TestAreaAttribute externAlias =
+            CreateUnchangedArea(typeof(ExternAliasDirectiveSyntax), typeof(CompilationUnitSyntax));
+
+        await Assert.That(usingDirective.IsValid()).IsTrue();
+        await Assert.That(externAlias.IsValid()).IsTrue();
+        await Assert.That(usingDirective.GetIdentity()).IsNotEqualTo(externAlias.GetIdentity());
+    }
+
+    [Test]
+    public async Task The_same_subject_in_different_hosts_has_different_identity()
+    {
+        TestAreaAttribute rootUsing =
+            CreateUnchangedArea(typeof(UsingDirectiveSyntax), typeof(CompilationUnitSyntax));
+
+        TestAreaAttribute namespaceUsing =
+            CreateUnchangedArea(typeof(UsingDirectiveSyntax), typeof(NamespaceDeclarationSyntax));
+
+        await Assert.That(rootUsing.IsValid()).IsTrue();
+        await Assert.That(namespaceUsing.IsValid()).IsTrue();
+        await Assert.That(rootUsing.GetIdentity()).IsNotEqualTo(namespaceUsing.GetIdentity());
+    }
 
     [Test]
     public Task Trivia_roles_change_identity() =>
@@ -190,10 +212,6 @@ public sealed class IdentityTests
     [Test]
     public Task Invalid_settings_input_changes_identity_without_changing_effective_defaults() =>
         AssertDimensionChangesIdentity(area => area.Settings = SettingsInput.InvalidEndOfLine);
-
-    [Test]
-    public Task Non_syntax_entry_type_is_invalid() =>
-        AssertInvalidDimension(area => area.Entry = typeof(string));
 
     [Test]
     public Task Undefined_trivia_flag_is_invalid() =>
@@ -251,10 +269,10 @@ public sealed class IdentityTests
         await Assert.That(() => area.GetIdentity()).Throws<InvalidOperationException>();
     }
 
-    private static TestAreaAttribute CreateUnchangedArea() =>
+    private static TestAreaAttribute CreateUnchangedArea(Type? subject = null, Type? host = null) =>
         new(
-            typeof(ParameterListSyntax),
-            typeof(MethodDeclarationSyntax),
+            subject ?? typeof(ParameterListSyntax),
+            host ?? typeof(MethodDeclarationSyntax),
             AssertionKind.NoDiagnostic,
             Trigger.None,
             Layout.SingleLine,

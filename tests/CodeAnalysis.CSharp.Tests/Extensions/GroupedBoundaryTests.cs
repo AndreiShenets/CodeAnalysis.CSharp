@@ -14,7 +14,7 @@ public class GroupedBoundaryTests
 {
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(UsingDirectiveSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.DirectOperation,
         Trigger.None,
@@ -22,7 +22,6 @@ public class GroupedBoundaryTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
-        Entry = typeof(UsingDirectiveSyntax),
         Items = ItemCount.Single,
         Trivia = TriviaKind.LineComment,
         Gaps = Gap.WhitespaceOnlyLines
@@ -54,14 +53,13 @@ public class GroupedBoundaryTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(GlobalStatementSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.DirectOperation,
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(EmptyStatementSyntax),
         Items = ItemCount.Multiple
     )]
     public async Task ReformatBoundaries_merges_leading_and_trailing_edits_to_the_same_token()
@@ -100,14 +98,13 @@ public class GroupedBoundaryTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(UsingDirectiveSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.DirectOperation,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(UsingDirectiveSyntax),
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.MultilineComment,
         Gaps = Gap.MultipleBlankLines

@@ -69,8 +69,7 @@ public class HostTests
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Entry = typeof(MemberDeclarationSyntax)
+        WidthPosition.NotRelevant
     )]
     public Task No_diagnostic_or_fix_for_root_entries_beside_unfinished_member()
     {
@@ -100,8 +99,7 @@ public class HostTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Entry = typeof(UsingDirectiveSyntax),
-        // Malformed imports exercise parser-recovery safety, not accepted compiling multiline interiors.
+        // Parser recovery in imports exercises whole-root safety separately from an unfinished member.
         ExplicitUniqueAttribute = "Parser recovery in imports"
     )]
     public Task No_diagnostic_or_fix_for_parser_recovery_in_imports()
@@ -125,14 +123,13 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(UsingDirectiveSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(UsingDirectiveSyntax),
         Items = ItemCount.Single
     )]
     public Task Fix_root_placement_preserves_excluded_generic_using_descendants() =>
@@ -155,14 +152,13 @@ public class HostTests
     // Root-specific attribute claims also exercised by the retained, skipped AttributeList suites.
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Entry = typeof(AttributeListSyntax)
+        WidthPosition.NotRelevant
     )]
     public Task No_diagnostic_for_compilation_unit_attributes_sharing_multiline_member_start() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -180,14 +176,15 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Entry = typeof(UsingDirectiveSyntax)
+        // A preceding import's multiline interior is a different non-trigger from a following member's interior.
+        ExplicitUniqueAttribute = "Multiline import before attributes"
     )]
     public Task No_diagnostic_for_multiline_import_before_compact_attribute_sequence() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -200,14 +197,13 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(AttributeListSyntax),
         FinalNewline = FinalNewline.Absent
     )]
     public Task Fix_assembly_and_module_sequence_at_eof_without_final_newline() =>
@@ -228,14 +224,13 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(AttributeListSyntax),
         Trivia = TriviaKind.LineComment | TriviaKind.MultilineComment,
         Gaps = Gap.MultipleBlankLines
     )]
@@ -264,14 +259,13 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(AttributeListSyntax),
         Items = ItemCount.Multiple
     )]
     public Task Fix_first_attribute_and_later_member_preserving_compact_sequence() =>
@@ -289,14 +283,13 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(AttributeListSyntax),
         Items = ItemCount.Multiple
     )]
     public Task Fix_root_start_composes_authored_attribute_splitting() =>
@@ -318,14 +311,13 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.ChildExpansion,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(AttributeListSyntax),
         Items = ItemCount.Multiple
     )]
     public Task Fix_attribute_children_without_members() =>
@@ -346,14 +338,13 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Entry = typeof(AttributeListSyntax),
         Items = ItemCount.Multiple
     )]
     public Task No_diagnostic_for_compact_attributes_without_members() =>
@@ -365,14 +356,13 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(NamespaceDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(NamespaceDeclarationSyntax),
         Items = ItemCount.Multiple
     )]
     public Task Fix_root_placement_preserves_block_namespace_interiors() =>
@@ -398,14 +388,13 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(FileScopedNamespaceDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(FileScopedNamespaceDeclarationSyntax),
         Items = ItemCount.Single
     )]
     public Task Fix_file_scoped_namespace_start_preserves_namespace_interiors() =>
@@ -427,14 +416,13 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(UsingDirectiveSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(UsingDirectiveSyntax),
         Items = ItemCount.Multiple,
         // Unlike compact using variants, these directives have malformed formatting inside delegated children.
         ExplicitUniqueAttribute = "Multiline using interiors"
@@ -460,14 +448,13 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(GlobalStatementSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(GlobalStatementSyntax),
         Items = ItemCount.Multiple
     )]
     public Task Fix_top_level_wrappers_with_declarations_calls_and_control_flow() =>
@@ -489,14 +476,13 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(GlobalStatementSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.ChildExpansion,
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(GlobalStatementSyntax),
         Items = ItemCount.Multiple
     )]
     public Task Fix_top_level_wrappers_compose_local_function_and_nested_blocks() =>

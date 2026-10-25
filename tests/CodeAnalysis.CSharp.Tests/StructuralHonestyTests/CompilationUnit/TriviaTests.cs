@@ -592,14 +592,13 @@ public partial class TriviaTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(GlobalStatementSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(GlobalStatementSyntax),
         Trivia = TriviaKind.Literal
     )]
     public Task Fix_root_placement_preserves_delegated_literal_contents() =>
@@ -635,7 +634,7 @@ public partial class TriviaTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(GlobalStatementSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
@@ -643,7 +642,6 @@ public partial class TriviaTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
-        Entry = typeof(GlobalStatementSyntax),
         Trivia = TriviaKind.Literal,
         InputEndOfLine = InputLineEnding.Mixed
     )]
@@ -659,14 +657,13 @@ public partial class TriviaTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(NamespaceDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Entry = typeof(NamespaceDeclarationSyntax),
         Trivia = TriviaKind.MultilineComment
     )]
     public Task Fix_root_placement_preserves_delegated_namespace_comment_and_import_interiors() =>
@@ -715,7 +712,7 @@ public partial class TriviaTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(UsingDirectiveSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
@@ -723,7 +720,6 @@ public partial class TriviaTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
-        Entry = typeof(UsingDirectiveSyntax),
         Trivia = TriviaKind.Directive,
         Gaps = Gap.WhitespaceOnlyLines,
         InputEndOfLine = InputLineEnding.Mixed
@@ -739,7 +735,7 @@ public partial class TriviaTests
 
     [Test]
     [TestArea(
-        typeof(CompilationUnitSyntax),
+        typeof(UsingDirectiveSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
@@ -747,7 +743,6 @@ public partial class TriviaTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         EndOfLine = LineEnding.Lf,
-        Entry = typeof(UsingDirectiveSyntax),
         Trivia = TriviaKind.Directive,
         Gaps = Gap.NoBlankLines,
         InputEndOfLine = InputLineEnding.Cr
