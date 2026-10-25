@@ -11,6 +11,7 @@ Cross-cutting defaults only. Agents are not allowed to change this file without 
 ## Structural layout
 
 - Use structural baselines, never authored whitespace columns. Successive breaks and guarding trivia add no indentation levels.
+- **Invisible wrappers:** pass through the structural baseline unchanged and perform no independent formatting. Placement remains with the containing owner; interiors remain with their actual owners. Traversal reaches supported children without a wrapper formatter or diagnostic registration. Apply this rule to kinds explicitly identified as invisible wrappers by their contracts, not merely to unsupported kinds.
 - Attached blocks share the preceding component's structural baseline. Ordinary entries use baseline +1; closers use baseline. Apply the owning contract's offsets for continuations and sections.
 - Trailing comments stay with their token/entry, including openers. Standalone comments between entries accompany the following entry.
 - Remove only permitted structural gaps; preserve protected content, code/comment order, and contract-defined grouping.

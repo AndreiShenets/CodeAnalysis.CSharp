@@ -52,6 +52,9 @@ Indentation based on structural relationships rather than the width of preceding
 **Supported construct**:
 A syntax construct the formatter evaluates and can rewrite. An unsupported construct's own layout remains untouched; independently supported children follow their own formatting rules.
 
+**Invisible wrapper**:
+A structural container whose visible syntax belongs entirely to its contained construct, with no independent visible component or layout boundary.
+
 ### Blocks and their parts
 
 **Layout block**:
