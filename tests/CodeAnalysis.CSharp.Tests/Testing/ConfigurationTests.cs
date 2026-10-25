@@ -15,12 +15,12 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 public sealed class ConfigurationTests
 {
     [Test]
-    public void Effective_defaults_match_omitted_metadata_settings()
+    public async Task Effective_defaults_match_omitted_metadata_settings()
     {
         CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test = StructuralHonestyAnalyzer.CreateTest();
         TestAreaAttribute area = CreateArea(AssertionKind.NoDiagnostic);
 
-        FormattingOptions actual = FormatterTestMetadata.GetEffectiveOptions(test);
+        FormattingOptions actual = await FormatterTestMetadata.GetEffectiveOptionsAsync(test);
 
         area.ValidateAgainst(
             actual,
@@ -61,7 +61,7 @@ public sealed class ConfigurationTests
                 """.ReplaceLineEndings("\n")
             );
 
-        FormattingOptions actual = FormatterTestMetadata.GetEffectiveOptions(test);
+        FormattingOptions actual = await FormatterTestMetadata.GetEffectiveOptionsAsync(test);
 
         area.ValidateAgainst(
             actual,
@@ -98,7 +98,7 @@ public sealed class ConfigurationTests
                 """.ReplaceLineEndings("\n")
             );
 
-        FormattingOptions actual = FormatterTestMetadata.GetEffectiveOptions(test);
+        FormattingOptions actual = await FormatterTestMetadata.GetEffectiveOptionsAsync(test);
 
         area.ValidateAgainst(
             actual,
@@ -123,10 +123,10 @@ public sealed class ConfigurationTests
             )
         );
 
-        NotSupportedException exception =
-            Assert.Throws<NotSupportedException>(() => FormatterTestMetadata.GetEffectiveOptions(test));
+        NotSupportedException? exception =
+            await Assert.ThrowsAsync<NotSupportedException>(() => FormatterTestMetadata.GetEffectiveOptionsAsync(test));
 
-        await Assert.That(exception.Message).Contains("[Special.cs]");
+        await Assert.That(exception!.Message).Contains("[Special.cs]");
     }
 
     [Test]
@@ -153,7 +153,7 @@ public sealed class ConfigurationTests
             );
 
         await Assert.That(exception!.Message).Contains(nameof(Analyzer_verification_reports_the_test_and_mismatched_setting));
-        await Assert.That(exception!.Message).Contains(nameof(TestAreaAttribute.MaxLineLength));
+        await Assert.That(exception.Message).Contains(nameof(TestAreaAttribute.MaxLineLength));
     }
 
     [Test]
@@ -172,8 +172,8 @@ public sealed class ConfigurationTests
             );
 
         await Assert.That(exception!.Message).Contains(nameof(Fixer_verification_reports_missing_metadata));
-        await Assert.That(exception!.Message).Contains("TestArea");
-        await Assert.That(exception!.Message.ToLowerInvariant()).Contains("missing");
+        await Assert.That(exception.Message).Contains("TestArea");
+        await Assert.That(exception.Message.ToLowerInvariant()).Contains("missing");
     }
 
     [Test]
@@ -198,8 +198,8 @@ public sealed class ConfigurationTests
             );
 
         await Assert.That(exception!.Message).Contains(nameof(Analyzer_verification_reports_an_assertion_kind_mismatch));
-        await Assert.That(exception!.Message).Contains(nameof(AssertionKind.Diagnostic));
-        await Assert.That(exception!.Message).Contains(nameof(AssertionKind.NoDiagnostic));
+        await Assert.That(exception.Message).Contains(nameof(AssertionKind.Diagnostic));
+        await Assert.That(exception.Message).Contains(nameof(AssertionKind.NoDiagnostic));
     }
 
     [Test]

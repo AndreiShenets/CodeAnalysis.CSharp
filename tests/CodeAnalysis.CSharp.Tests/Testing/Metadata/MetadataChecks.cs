@@ -26,11 +26,11 @@ public sealed class MetadataChecks
             FormatterTestMetadata.Validate(typeof(MetadataChecks).Assembly.GetTypes(), exclusions);
 
         Console.WriteLine(
-            $"Metadata discovery: {report.ActiveTests.Length} active; "
-            + $"{report.SkippedTests.Length} skipped; {report.ExcludedTests.Length} infrastructure exclusions."
+            $"Metadata discovery: {report.ActiveTests.Count} active; "
+            + $"{report.SkippedTests.Count} skipped; {report.ExcludedTests.Count} infrastructure exclusions."
         );
 
-        if (report.ActiveTests.Length == 0)
+        if (report.ActiveTests.Count == 0)
         {
             Console.WriteLine("No active formatter cases; this scan provides no validated formatter coverage.");
         }

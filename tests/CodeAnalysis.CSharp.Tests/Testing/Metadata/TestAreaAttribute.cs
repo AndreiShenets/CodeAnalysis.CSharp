@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 
@@ -12,7 +14,6 @@ public enum ItemCount { Unspecified, Empty, Single, Multiple }
 public enum Indentation { Space, Tab }
 public enum LineEnding { Infer, Lf, CrLf, Cr }
 
-// API-only scaffold for human review of issue #257 tests; no validation is implemented.
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class TestAreaAttribute(
     Type subject,
@@ -38,11 +39,87 @@ public sealed class TestAreaAttribute(
     public LineEnding EndOfLine { get; set; } = LineEnding.Infer;
 
     public bool IsValid() =>
-        throw new NotImplementedException("Pending human review of issue #257 tests.");
+        typeof(SyntaxNode).IsAssignableFrom(Subject)
+        && typeof(SyntaxNode).IsAssignableFrom(Host)
+        && Enum.IsDefined(Assertion)
+        && Assertion != AssertionKind.Unspecified
+        && Enum.IsDefined(Trigger)
+        && Trigger != Trigger.Unspecified
+        && Enum.IsDefined(InitialLayout)
+        && InitialLayout != Layout.Unspecified
+        && Enum.IsDefined(Action)
+        && Action != ExpectedAction.Unspecified
+        && Enum.IsDefined(WidthPosition)
+        && WidthPosition != WidthPosition.Unspecified
+        && Enum.IsDefined(Items)
+        && Enum.IsDefined(IndentStyle)
+        && Enum.IsDefined(EndOfLine)
+        && MaxLineLength > 0
+        && IndentSize > 0;
 
-    public object GetIdentity() =>
-        throw new NotImplementedException("Pending human review of issue #257 tests.");
+    public object GetIdentity()
+    {
+        if (!IsValid())
+        {
+            throw new InvalidOperationException("Cannot create an identity from invalid TestArea metadata.");
+        }
 
-    internal void ValidateAgainst(FormattingOptions actual, AssertionKind assertion, string testName) =>
-        throw new NotImplementedException("Pending human review of issue #257 tests.");
+        return (
+            Subject,
+            Host,
+            Assertion,
+            Trigger,
+            InitialLayout,
+            Action,
+            WidthPosition,
+            Items,
+            MaxLineLength,
+            IndentStyle,
+            IndentSize,
+            EndOfLine
+        );
+    }
+
+    internal void ValidateAgainst(FormattingOptions actual, AssertionKind assertion, string testName)
+    {
+        if (!IsValid())
+        {
+            throw new InvalidOperationException($"Test '{testName}' has invalid TestArea metadata.");
+        }
+
+        ValidateValue(testName, nameof(Assertion), Assertion, assertion);
+        ValidateValue(testName, nameof(MaxLineLength), MaxLineLength, actual.MaxLineLength);
+        ValidateValue(testName, nameof(IndentStyle), IndentStyle, (Indentation)actual.IndentStyle);
+        ValidateValue(testName, nameof(IndentSize), IndentSize, actual.IndentSize);
+
+        string? declaredLineEnding =
+            EndOfLine switch
+            {
+                LineEnding.Infer => null,
+                LineEnding.Lf => "lf",
+                LineEnding.CrLf => "crlf",
+                LineEnding.Cr => "cr",
+                _ => throw new InvalidOperationException($"Test '{testName}' has invalid {nameof(EndOfLine)} metadata.")
+            };
+
+        ValidateValue(testName, nameof(EndOfLine), declaredLineEnding, actual.LineEnding);
+    }
+
+    private static void ValidateValue<TValue>(string testName, string property, TValue declared, TValue actual)
+    {
+        if (!EqualityComparer<TValue>.Default.Equals(declared, actual))
+        {
+            throw new InvalidOperationException(
+                $"Test '{testName}' has mismatched {property}: declared {DescribeValue(declared)}, actual {DescribeValue(actual)}."
+            );
+        }
+    }
+
+    private static string DescribeValue<TValue>(TValue value) =>
+        value switch
+        {
+            null => "null",
+            string text => $"\"{text.Replace("\r", "\\r").Replace("\n", "\\n")}\"",
+            _ => value.ToString() ?? string.Empty
+        };
 }
