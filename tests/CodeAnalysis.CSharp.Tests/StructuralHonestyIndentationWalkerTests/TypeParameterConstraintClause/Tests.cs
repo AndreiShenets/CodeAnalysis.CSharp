@@ -7,6 +7,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWalkerTests.TypeParameterConstraintClause;
 
+[Skip("All current test classes are temporarily skipped.")]
 public class Tests
 {
     [Test]

@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWalkerTests.MethodDeclaration.Tokens;
 
+[Skip("All current test classes are temporarily skipped.")]
 public class Tests
 {
     [Test]

@@ -8,7 +8,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 
 public sealed class MetadataChecks
 {
-    // Formatter Verify cases require metadata; utility unit tests are a separate suite.
+    // Formatter Verify cases require metadata. Extension units and per-kind walker tests do not use Verify.
     [Test]
     public async Task Active_formatter_cases_have_valid_unique_metadata()
     {
