@@ -1,19 +1,32 @@
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.CSharp.Testing;
 using Microsoft.CodeAnalysis.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.CompilationUnit;
 
-[Skip("All current test classes are temporarily skipped.")]
-public class TriviaTests
+public partial class TriviaTests
 {
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
+        Gaps = Gap.NoBlankLines
+    )]
     public Task No_diagnostic_for_zero_blank_lines_at_all_root_sections()
     {
         CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test = StructuralHonestyAnalyzer.CreateTest();
+
         test.TestState.AdditionalReferences.Add(
             MetadataReference.CreateFromFile(
                 typeof(StructuralHonestyAnalyzer).Assembly.Location,
@@ -34,9 +47,21 @@ public class TriviaTests
     }
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections | Boundary.EndOfFile,
+        Gaps = Gap.SingleBlankLine
+    )]
     public Task No_diagnostic_for_one_blank_line_at_all_root_sections_and_file_edges()
     {
         CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test = StructuralHonestyAnalyzer.CreateTest();
+
         test.TestState.AdditionalReferences.Add(
             MetadataReference.CreateFromFile(
                 typeof(StructuralHonestyAnalyzer).Assembly.Location,
@@ -65,6 +90,17 @@ public class TriviaTests
     }
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections | Boundary.EndOfFile,
+        Gaps = Gap.MultipleBlankLines
+    )]
     public Task Fix_preserves_multiple_blank_lines_at_all_root_sections_and_file_edges()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
@@ -128,6 +164,17 @@ public class TriviaTests
     }
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections | Boundary.EndOfFile,
+        Gaps = Gap.WhitespaceOnlyLines
+    )]
     public Task Fix_preserves_whitespace_only_lines_at_all_root_sections_and_file_edges()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
@@ -177,6 +224,18 @@ public class TriviaTests
     }
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections | Boundary.EndOfFile,
+        Trivia = TriviaKind.LineComment,
+        Gaps = Gap.MultipleBlankLines
+    )]
     public Task Fix_preserves_file_header_and_boundary_comment_grouping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -232,6 +291,18 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Boundaries = Boundary.FirstEntry | Boundary.BetweenSections,
+        Trivia = TriviaKind.BlockComment,
+        Gaps = Gap.SingleBlankLine
+    )]
     public Task Fix_leading_inline_block_comment_places_entry_below_without_removing_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -251,6 +322,18 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Boundaries = Boundary.FirstEntry | Boundary.BetweenSections,
+        Trivia = TriviaKind.BlockComment | TriviaKind.MultilineComment | TriviaKind.LineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
     public Task Fix_standalone_multiline_comment_sequences_shift_to_zero_with_saturation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -283,6 +366,20 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        EndOfLine = LineEnding.Lf,
+        Boundaries = Boundary.FirstEntry | Boundary.BetweenSections,
+        Trivia = TriviaKind.MultilineComment,
+        Gaps = Gap.WhitespaceOnlyLines,
+        InputEndOfLine = InputLineEnding.Mixed
+    )]
     public Task Fix_standalone_comment_preserves_mixed_internal_endings_blank_lines_and_nonleading_tabs() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -293,6 +390,17 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Boundaries = Boundary.FirstEntry | Boundary.BetweenSections,
+        Trivia = TriviaKind.MultilineComment
+    )]
     public Task No_diagnostic_for_zero_delta_standalone_comment_interiors() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -311,6 +419,19 @@ public class TriviaTests
         );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        IndentStyle = Indentation.Tab,
+        IndentSize = 3,
+        Boundaries = Boundary.FirstEntry | Boundary.BetweenSections,
+        Trivia = TriviaKind.MultilineComment
+    )]
     public Task Fix_tab_mode_comment_shifts_visual_columns_and_keeps_space_remainders() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -335,6 +456,17 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
+        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment
+    )]
     public Task Fix_trailing_line_and_block_comments_remain_with_preceding_entries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -354,6 +486,17 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
+        Trivia = TriviaKind.MultilineComment | TriviaKind.BlockComment
+    )]
     public Task Fix_trailing_multiline_comment_sequences_preserve_interiors_when_entries_move() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -373,6 +516,19 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        EndOfLine = LineEnding.Lf,
+        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
+        Trivia = TriviaKind.MultilineComment,
+        InputEndOfLine = InputLineEnding.Mixed
+    )]
     public Task Fix_explicit_boundary_eol_does_not_normalize_trailing_comment_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -383,6 +539,17 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries,
+        Trivia = TriviaKind.Documentation
+    )]
     public Task Fix_root_placement_preserves_documentation_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -416,6 +583,19 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        EndOfLine = LineEnding.Lf,
+        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries,
+        Trivia = TriviaKind.Documentation,
+        InputEndOfLine = InputLineEnding.Mixed
+    )]
     public Task Fix_explicit_eol_preserves_documentation_internal_endings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -426,6 +606,18 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Entry = typeof(GlobalStatementSyntax),
+        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.ChildInterior,
+        Trivia = TriviaKind.Literal
+    )]
     public Task Fix_root_placement_preserves_delegated_literal_contents() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -458,6 +650,20 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        EndOfLine = LineEnding.Lf,
+        Entry = typeof(GlobalStatementSyntax),
+        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.ChildInterior,
+        Trivia = TriviaKind.Literal,
+        InputEndOfLine = InputLineEnding.Mixed
+    )]
     public Task Fix_explicit_eol_preserves_delegated_literal_internal_endings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -469,6 +675,18 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Entry = typeof(NamespaceDeclarationSyntax),
+        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.ChildInterior,
+        Trivia = TriviaKind.MultilineComment
+    )]
     public Task Fix_root_placement_preserves_delegated_namespace_comment_and_import_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -491,6 +709,20 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        EndOfLine = LineEnding.Lf,
+        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections,
+        Trivia = TriviaKind.Directive,
+        Gaps = Gap.SingleBlankLine,
+        InputEndOfLine = InputLineEnding.Mixed
+    )]
     public Task Fix_lf_boundaries_preserve_directive_crlf_and_cr_bytes_and_adjacent_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -501,6 +733,21 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        EndOfLine = LineEnding.Lf,
+        Entry = typeof(UsingDirectiveSyntax),
+        Boundaries = Boundary.FirstEntry,
+        Trivia = TriviaKind.Directive,
+        Gaps = Gap.WhitespaceOnlyLines,
+        InputEndOfLine = InputLineEnding.Mixed
+    )]
     public Task Fix_lf_after_cr_directive_keeps_existing_blank_line_whitespace() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -511,6 +758,21 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        EndOfLine = LineEnding.Lf,
+        Entry = typeof(UsingDirectiveSyntax),
+        Boundaries = Boundary.FirstEntry,
+        Trivia = TriviaKind.Directive,
+        Gaps = Gap.NoBlankLines,
+        InputEndOfLine = InputLineEnding.Cr
+    )]
     public Task Fix_lf_after_cr_directive_does_not_introduce_absent_blank_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -521,6 +783,20 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        EndOfLine = LineEnding.Lf,
+        Boundaries = Boundary.FirstEntry,
+        Trivia = TriviaKind.Documentation,
+        Gaps = Gap.SingleBlankLine,
+        InputEndOfLine = InputLineEnding.Mixed
+    )]
     public Task Fix_lf_after_cr_documentation_preserves_its_terminator_and_blank_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -531,6 +807,20 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        EndOfLine = LineEnding.CrLf,
+        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections,
+        Trivia = TriviaKind.Directive,
+        Gaps = Gap.SingleBlankLine,
+        InputEndOfLine = InputLineEnding.Mixed
+    )]
     public Task Fix_crlf_boundaries_preserve_directive_lf_and_cr_bytes_and_adjacent_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -541,6 +831,20 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        EndOfLine = LineEnding.Cr,
+        Boundaries = Boundary.FirstEntry | Boundary.BetweenEntries | Boundary.BetweenSections,
+        Trivia = TriviaKind.Directive,
+        Gaps = Gap.SingleBlankLine,
+        InputEndOfLine = InputLineEnding.Mixed
+    )]
     public Task Fix_cr_boundaries_preserve_directive_lf_and_crlf_bytes_and_adjacent_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -551,6 +855,18 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
+        Trivia = TriviaKind.Directive | TriviaKind.DisabledText,
+        Branch = ConditionalBranch.First
+    )]
     public Task Fix_conditional_imports_with_symbol_preserves_disabled_text_and_grouping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -593,6 +909,18 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Boundaries = Boundary.BetweenEntries | Boundary.BetweenSections,
+        Trivia = TriviaKind.Directive | TriviaKind.DisabledText,
+        Branch = ConditionalBranch.Alternative
+    )]
     public Task Fix_conditional_imports_without_symbol_preserves_disabled_text_and_grouping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -635,6 +963,18 @@ public class TriviaTests
             );
 
     [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Boundaries = Boundary.BetweenSections | Boundary.EndOfFile,
+        Trivia = TriviaKind.Directive | TriviaKind.DisabledText,
+        Branch = ConditionalBranch.First
+    )]
     public Task No_diagnostic_for_directives_and_disabled_text_around_canonical_entries() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithPreprocessorSymbols("FIRST")

@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -69,6 +70,15 @@ public sealed class IdentityTests
         await Assert.That(area.IndentStyle).IsEqualTo((Indentation)FormattingOptions.DefaultIndentStyle);
         await Assert.That(area.IndentSize).IsEqualTo(FormattingOptions.DefaultIndentSize);
         await Assert.That(area.EndOfLine).IsEqualTo(LineEnding.Infer);
+        await Assert.That(area.Entry).IsNull();
+        await Assert.That(area.Boundaries).IsEqualTo(Boundary.None);
+        await Assert.That(area.Trivia).IsEqualTo(TriviaKind.None);
+        await Assert.That(area.Gaps).IsEqualTo(Gap.Unspecified);
+        await Assert.That(area.Source).IsEqualTo(SourceForm.Regular);
+        await Assert.That(area.InputEndOfLine).IsEqualTo(InputLineEnding.Unspecified);
+        await Assert.That(area.FinalNewline).IsEqualTo(FinalNewline.Unspecified);
+        await Assert.That(area.Branch).IsEqualTo(ConditionalBranch.Unspecified);
+        await Assert.That(area.Settings).IsEqualTo(SettingsInput.Default);
     }
 
     [Test]
@@ -91,7 +101,16 @@ public sealed class IdentityTests
                 MaxLineLength = FormattingOptions.DefaultMaxLineLength,
                 IndentStyle = (Indentation)FormattingOptions.DefaultIndentStyle,
                 IndentSize = FormattingOptions.DefaultIndentSize,
-                EndOfLine = LineEnding.Infer
+                EndOfLine = LineEnding.Infer,
+                Entry = null,
+                Boundaries = Boundary.None,
+                Trivia = TriviaKind.None,
+                Gaps = Gap.Unspecified,
+                Source = SourceForm.Regular,
+                InputEndOfLine = InputLineEnding.Unspecified,
+                FinalNewline = FinalNewline.Unspecified,
+                Branch = ConditionalBranch.Unspecified,
+                Settings = SettingsInput.Default
             };
 
         await Assert.That(omitted.GetIdentity()).IsEqualTo(explicitDefaults.GetIdentity());
@@ -116,6 +135,112 @@ public sealed class IdentityTests
         changed.MaxLineLength = 81;
 
         await Assert.That(baseline.GetIdentity()).IsNotEqualTo(changed.GetIdentity());
+    }
+
+    [Test]
+    public Task Entry_syntax_type_changes_identity() =>
+        AssertDimensionChangesIdentity(area => area.Entry = typeof(UsingDirectiveSyntax));
+
+    [Test]
+    public Task Owned_boundaries_change_identity() =>
+        AssertDimensionChangesIdentity(area => area.Boundaries = Boundary.FirstEntry | Boundary.EndOfFile);
+
+    [Test]
+    public Task Trivia_roles_change_identity() =>
+        AssertDimensionChangesIdentity(area => area.Trivia = TriviaKind.Directive | TriviaKind.DisabledText);
+
+    [Test]
+    public Task Gap_shape_changes_identity() =>
+        AssertDimensionChangesIdentity(area => area.Gaps = Gap.WhitespaceOnlyLines);
+
+    [Test]
+    public Task Source_form_changes_identity() =>
+        AssertDimensionChangesIdentity(area => area.Source = SourceForm.Script);
+
+    [Test]
+    public Task Input_line_ending_changes_identity() =>
+        AssertDimensionChangesIdentity(area => area.InputEndOfLine = InputLineEnding.Mixed);
+
+    [Test]
+    public Task Final_newline_presence_changes_identity() =>
+        AssertDimensionChangesIdentity(area => area.FinalNewline = FinalNewline.Present);
+
+    [Test]
+    public Task Active_conditional_branch_changes_identity() =>
+        AssertDimensionChangesIdentity(area => area.Branch = ConditionalBranch.Alternative);
+
+    [Test]
+    public Task Invalid_settings_input_changes_identity_without_changing_effective_defaults() =>
+        AssertDimensionChangesIdentity(area => area.Settings = SettingsInput.InvalidEndOfLine);
+
+    [Test]
+    public Task Non_syntax_entry_type_is_invalid() =>
+        AssertInvalidDimension(area => area.Entry = typeof(string));
+
+    [Test]
+    public Task Undefined_boundary_flag_is_invalid() =>
+        AssertInvalidDimension(area => area.Boundaries = (Boundary)64);
+
+    [Test]
+    public Task Undefined_trivia_flag_is_invalid() =>
+        AssertInvalidDimension(area => area.Trivia = (TriviaKind)128);
+
+    [Test]
+    public Task Undefined_gap_shape_is_invalid() =>
+        AssertInvalidDimension(area => area.Gaps = (Gap)999);
+
+    [Test]
+    public Task Undefined_source_form_is_invalid() =>
+        AssertInvalidDimension(area => area.Source = (SourceForm)999);
+
+    [Test]
+    public Task Undefined_input_line_ending_is_invalid() =>
+        AssertInvalidDimension(area => area.InputEndOfLine = (InputLineEnding)999);
+
+    [Test]
+    public Task Undefined_final_newline_presence_is_invalid() =>
+        AssertInvalidDimension(area => area.FinalNewline = (FinalNewline)999);
+
+    [Test]
+    public Task Undefined_conditional_branch_is_invalid() =>
+        AssertInvalidDimension(area => area.Branch = (ConditionalBranch)999);
+
+    [Test]
+    public Task Undefined_settings_input_is_invalid() =>
+        AssertInvalidDimension(area => area.Settings = (SettingsInput)999);
+
+    [Test]
+    public async Task Semantic_dimensions_do_not_bypass_effective_settings_validation()
+    {
+        TestAreaAttribute area = CreateUnchangedArea();
+        area.Entry = typeof(UsingDirectiveSyntax);
+        area.Boundaries = Boundary.FirstEntry | Boundary.EndOfFile;
+        area.Trivia = TriviaKind.Directive;
+        area.Settings = SettingsInput.InvalidNumeric;
+
+        FormattingOptions actual = new(80, IndentStyle.Space, 4, null);
+
+        await Assert.That(() => area.ValidateAgainst(actual, AssertionKind.NoDiagnostic, "SemanticDimensions"))
+            .Throws<InvalidOperationException>();
+    }
+
+    private static async Task AssertDimensionChangesIdentity(Action<TestAreaAttribute> change)
+    {
+        TestAreaAttribute baseline = CreateUnchangedArea();
+        TestAreaAttribute changed = CreateUnchangedArea();
+        change(changed);
+
+        await Assert.That(changed.IsValid()).IsTrue();
+        await Assert.That(baseline.GetIdentity()).IsNotEqualTo(changed.GetIdentity());
+    }
+
+    private static async Task AssertInvalidDimension(Action<TestAreaAttribute> change)
+    {
+        TestAreaAttribute area = CreateUnchangedArea();
+        change(area);
+
+        await Assert.That(area.IsValid()).IsFalse();
+        await Assert.That(() => area.GetIdentity()).Throws<InvalidOperationException>();
     }
 
     private static TestAreaAttribute CreateUnchangedArea() =>

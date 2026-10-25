@@ -24,6 +24,8 @@ Surface conflicts with existing expectations for review.
 - Successive breaks add no levels. Distinguish header continuation, entry nesting, and section baselines.
 - Trailing comments stay with their token/entry, including openers. Standalone comments between entries accompany the following entry.
 - Standalone closing-boundary comments: closer indentation in parameter/argument lists; entry indentation inside braced bodies.
+- When moving a standalone ordinary comment, shift subsequent nonblank lines by the first line's visual-column delta, saturating at column zero. Tabs count as `indent_size`; render whole tabs plus space remainders in tab mode. Preserve internal EOLs, blank-line contents, and text after indentation. A zero visual delta preserves interiors even when the exterior indentation style changes.
+- Adjacent comments sharing a line inherit that standalone comment's delta; a new line starts an independent sequence. Code-attached trailing comments retain their interiors when code moves. These shifts never apply inside delegated children, documentation, literals, or disabled text.
 
 ## Delimited lists
 
@@ -69,6 +71,14 @@ All joins below require whitespace-only separation; preserve already-inline spac
 - Move compact comment-free empty bodies intact. Keep multiline empty bodies multiline.
 - Remove beginning/end structural gaps; preserve inter-entry grouping. Gap cleanup stops at directive partitions.
 - Comment-only body: keep compact if it fits after required placement/indentation; otherwise move the closer to its own line, even if the comment remains overlong. Keep opener-attached comments attached; never split their text for width.
+
+## Unbraced file entries
+
+- Compilation-unit extern, using, and member starts use level 0 and separate code lines, regardless of width or child shape. Move only the entry's start boundary; supported children resolve their own interiors. Global statements are direct entries; namespace contents remain namespace-owned.
+- Place the first assembly/module attribute list below preceding imports. Subsequent lists and the first following member use the attribute exterior pattern, including accepted compact layouts; later members use ordinary entry separation.
+- Preserve root ordering, authored code-line separation, exact blank-line counts and whitespace-only lines, including file-header and section gaps. Introduce no section blank lines or joins. Root gaps are not braced-body structural gaps.
+- Preserve EOF trivia and final-newline presence, even with an explicit EOL setting. Empty and comment/directive-only files have no entry-placement action. Directives retain their bytes and terminating EOLs; owned boundary EOL normalization does not extend into child interiors or EOF.
+- Root placement precedes attribute width decisions. Beyond attribute cooperation, root entries have no width fallback; accept unavoidable overlength after supported child operations.
 
 ## Standalone punctuation
 
