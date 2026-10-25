@@ -3,6 +3,7 @@ using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.CSharp.Testing;
 using Microsoft.CodeAnalysis.Testing;
@@ -11,6 +12,74 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.GlobalS
 
 public class HostTests
 {
+    [Test]
+    [TestArea(
+        typeof(LocalFunctionStatementSyntax),
+        typeof(GlobalStatementSyntax),
+        AssertionKind.DirectOperation,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public async Task Regular_local_function_keeps_attributes_and_modifiers_on_the_statement()
+    {
+        CompilationUnitSyntax root =
+            SyntaxFactory.ParseCompilationUnit(
+                """
+                [System.Obsolete] static void Local() { }
+                Local();
+                """
+            );
+
+        GlobalStatementSyntax wrapper = (GlobalStatementSyntax)root.Members[0];
+        LocalFunctionStatementSyntax function = (LocalFunctionStatementSyntax)wrapper.Statement;
+
+        await Assert.That(root.ContainsDiagnostics).IsFalse();
+        await Assert.That(wrapper.AttributeLists.Count).IsEqualTo(0);
+        await Assert.That(wrapper.Modifiers.Count).IsEqualTo(0);
+        await Assert.That(function.AttributeLists.Count).IsEqualTo(1);
+        await Assert.That(function.Modifiers[0].Kind()).IsEqualTo(SyntaxKind.StaticKeyword);
+        await Assert.That(wrapper.ToFullString()).IsEqualTo(function.ToFullString());
+    }
+
+    [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.DirectOperation,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public async Task Script_fields_and_methods_are_direct_members_but_block_locals_remain_statements()
+    {
+        CompilationUnitSyntax root =
+            SyntaxFactory.ParseCompilationUnit(
+                """
+                int field = 1;
+                int Read() => field;
+                { int local = Read(); System.Console.WriteLine(local); }
+                """,
+                options: new CSharpParseOptions(kind: SourceCodeKind.Script)
+            );
+
+        GlobalStatementSyntax wrapper = (GlobalStatementSyntax)root.Members[2];
+        BlockSyntax block = (BlockSyntax)wrapper.Statement;
+
+        await Assert.That(root.ContainsDiagnostics).IsFalse();
+        await Assert.That(root.Members.Count).IsEqualTo(3);
+        await Assert.That(root.Members[0].Kind()).IsEqualTo(SyntaxKind.FieldDeclaration);
+        await Assert.That(root.Members[1].Kind()).IsEqualTo(SyntaxKind.MethodDeclaration);
+        await Assert.That(block.Statements[0].Kind()).IsEqualTo(SyntaxKind.LocalDeclarationStatement);
+        await Assert.That(wrapper.AttributeLists.Count).IsEqualTo(0);
+        await Assert.That(wrapper.Modifiers.Count).IsEqualTo(0);
+        await Assert.That(wrapper.ToFullString()).IsEqualTo(block.ToFullString());
+    }
+
     [Test]
     [TestArea(
         typeof(LocalFunctionStatementSyntax),

@@ -1,10 +1,13 @@
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.GlobalStatement;
 
@@ -32,10 +35,14 @@ public class OwnershipTests
 
         FormattingOptions options = new(120, IndentStyle.Space, 4, null);
 
+        FormatterTestMetadata.ValidateCurrentCase(options, AssertionKind.DirectOperation);
+        await AssertCompilesAsync(root);
+
         (CompilationUnitSyntax result, bool changed) =
             root.ReformatEntryStarts(options, SyntaxFactory.LineFeed, CancellationToken.None);
 
         await Assert.That(changed).IsTrue();
+        await AssertCompilesAsync(result);
 
         await Assert.That(result.ToFullString()).IsEqualTo(
             """
@@ -66,10 +73,14 @@ public class OwnershipTests
 
         FormattingOptions options = new(120, IndentStyle.Space, 4, null);
 
+        FormatterTestMetadata.ValidateCurrentCase(options, AssertionKind.DirectOperation);
+        await AssertCompilesAsync(root);
+
         (CompilationUnitSyntax result, bool changed) =
             root.ReformatEntryStarts(options, SyntaxFactory.LineFeed, CancellationToken.None);
 
         await Assert.That(changed).IsFalse();
+        await AssertCompilesAsync(result);
 
         await Assert.That(result.ToFullString()).IsEqualTo(
             """
@@ -103,10 +114,14 @@ public class OwnershipTests
         FormattingOptions options = new(120, IndentStyle.Space, 4, null);
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
+        FormatterTestMetadata.ValidateCurrentCase(options, AssertionKind.DirectOperation);
+        await AssertCompilesAsync(root);
+
         (BlockSyntax result, bool changed) =
             block.ReformatInterior(options, walker, SyntaxFactory.LineFeed, CancellationToken.None);
 
         await Assert.That(changed).IsTrue();
+        await AssertCompilesAsync(root.ReplaceNode(block, result));
 
         await Assert.That(result.ToFullString()).IsEqualTo(
             """
@@ -146,6 +161,9 @@ public class OwnershipTests
         BlockSyntax inner = (BlockSyntax)outer.Statements[0];
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
+        FormatterTestMetadata.ValidateCurrentCase(new FormattingOptions(120, IndentStyle.Space, 4, null), AssertionKind.DirectOperation);
+        await AssertCompilesAsync(root);
+
         await Assert.That(walker.GetIndentCount(wrapper)).IsEqualTo(0u);
         await Assert.That(walker.GetIndentCount(wrapper.GetFirstToken())).IsEqualTo(0u);
         await Assert.That(walker.GetIndentCount(wrapper.Statement)).IsEqualTo(0u);
@@ -158,5 +176,62 @@ public class OwnershipTests
         await Assert.That(walker.GetIndentCount(inner.CloseBraceToken)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(inner.Statements[0])).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(inner.Statements[0].GetFirstToken())).IsEqualTo(2u);
+    }
+
+    [Test]
+    [TestArea(
+        typeof(GlobalStatementSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.DirectOperation,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Below,
+        Items = ItemCount.Single
+    )]
+    public async Task Wrapper_traversal_preserves_authored_boundary_when_descendants_need_no_changes()
+    {
+        CompilationUnitSyntax root =
+            SyntaxFactory.ParseCompilationUnit(
+                """
+                    System.Console.WriteLine(1);
+                """
+            );
+
+        GlobalStatementSyntax wrapper = (GlobalStatementSyntax)root.Members[0];
+        FormattingOptions options = new(120, IndentStyle.Space, 4, null);
+        StructuralHonestySyntaxRewriter rewriter = new(root, options, CancellationToken.None);
+
+        FormatterTestMetadata.ValidateCurrentCase(options, AssertionKind.DirectOperation);
+        await AssertCompilesAsync(root);
+
+        SyntaxNode? result = rewriter.Visit(wrapper);
+
+        await Assert.That(StructuralHonesty.SupportedKinds.Contains(SyntaxKind.GlobalStatement)).IsFalse();
+        await Assert.That(wrapper.AttributeLists.Count).IsEqualTo(0);
+        await Assert.That(wrapper.Modifiers.Count).IsEqualTo(0);
+        await Assert.That(wrapper.ToFullString()).IsEqualTo(wrapper.Statement.ToFullString());
+        await Assert.That(rewriter.ChangesApplied).IsFalse();
+
+        await Assert.That(result!.ToFullString()).IsEqualTo(
+            """
+                System.Console.WriteLine(1);
+            """
+        );
+    }
+
+    private static async Task AssertCompilesAsync(CompilationUnitSyntax root)
+    {
+        CSharpCompilation compilation =
+            CSharpCompilation.Create(
+                "WrapperFixture",
+                [root.SyntaxTree],
+                await ReferenceAssemblies.Default.ResolveAsync(LanguageNames.CSharp, CancellationToken.None),
+                new CSharpCompilationOptions(OutputKind.ConsoleApplication)
+            );
+
+        await Assert.That(
+            string.Join("\n", compilation.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error))
+        ).IsEqualTo(string.Empty);
     }
 }

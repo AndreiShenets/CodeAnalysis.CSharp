@@ -16,7 +16,7 @@ public class WidthTests
         AssertionKind.Fix,
         Trigger.None,
         Layout.SingleLine,
-        ExpectedAction.Normalize,
+        ExpectedAction.NoAction,
         WidthPosition.Below,
         Items = ItemCount.Single,
         MaxLineLength = 31
@@ -42,7 +42,7 @@ public class WidthTests
         AssertionKind.Fix,
         Trigger.None,
         Layout.SingleLine,
-        ExpectedAction.Normalize,
+        ExpectedAction.NoAction,
         WidthPosition.At,
         Items = ItemCount.Single,
         MaxLineLength = 30

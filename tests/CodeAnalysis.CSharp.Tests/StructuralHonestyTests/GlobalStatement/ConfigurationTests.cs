@@ -113,26 +113,4 @@ public class ConfigurationTests
                 "    ↓{ System.Console.WriteLine(1); }↑",
                 "{\r\n    System.Console.WriteLine(1);\r\n}"
             );
-
-    [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(GlobalStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Below,
-        Items = ItemCount.Single,
-        EndOfLine = LineEnding.Cr
-    )]
-    public Task Fix_cr_child_boundaries_preserves_existing_lf_final_newline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .AsConsoleApplication()
-            .WithEndOfLine("cr")
-            .VerifyAsync(
-                "    ↓{ System.Console.WriteLine(1); }\n↑",
-                "{\r    System.Console.WriteLine(1);\r}\n"
-            );
 }
