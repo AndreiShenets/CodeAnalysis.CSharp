@@ -21,7 +21,7 @@ public class TriviaTests
         Gaps = Gap.MultipleBlankLines,
         FinalNewline = FinalNewline.Absent
     )]
-    public Task Fix_root_layout_preserves_file_header_and_eof_trivia() =>
+    public Task Fix_root_layout_aligns_eof_comments_preserving_file_edge_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -48,10 +48,10 @@ public class TriviaTests
                 class A { }
 
 
-                    /* final
-                  exact */
+                /* final
+                exact */
 
-                   // last
+                // last
                 """
             );
 }
