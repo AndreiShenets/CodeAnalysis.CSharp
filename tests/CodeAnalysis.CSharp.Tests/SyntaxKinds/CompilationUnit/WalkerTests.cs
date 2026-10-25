@@ -22,7 +22,8 @@ public class WalkerTests
                      class C { }
                        // EOF comment
                 """
-            ).GetCompilationUnitRoot();
+            )
+                .GetCompilationUnitRoot();
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
