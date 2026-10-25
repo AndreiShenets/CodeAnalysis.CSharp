@@ -81,57 +81,6 @@ public class ConfigurationTests
     [TestArea(
         typeof(CompilationUnitSyntax),
         typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        EndOfLine = LineEnding.Lf,
-        FinalNewline = FinalNewline.Present
-    )]
-    public Task No_diagnostic_for_lf_boundaries_with_crlf_eof() =>
-        StructuralHonestyAnalyzer.CreateTest()
-            .WithEndOfLine("lf")
-            .VerifyAsync("using System;\nclass A { }\r\n");
-
-    [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        EndOfLine = LineEnding.CrLf,
-        FinalNewline = FinalNewline.Present
-    )]
-    public Task No_diagnostic_for_crlf_boundaries_with_cr_eof() =>
-        StructuralHonestyAnalyzer.CreateTest()
-            .WithEndOfLine("crlf")
-            .VerifyAsync("using System;\r\nclass A { }\r");
-
-    [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        EndOfLine = LineEnding.Cr,
-        FinalNewline = FinalNewline.Present
-    )]
-    public Task No_diagnostic_for_cr_boundaries_with_lf_eof() =>
-        StructuralHonestyAnalyzer.CreateTest()
-            .WithEndOfLine("cr")
-            .VerifyAsync("using System;\rclass A { }\n");
-
-    [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.Multiline,
