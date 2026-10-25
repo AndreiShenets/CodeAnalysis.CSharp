@@ -39,6 +39,7 @@ public static partial class CSharpTestExtensions
             ParsedDiagnosticMarkup markup = DiagnosticMarkupParser.Parse(code);
 
             TAnalyzer analyzer = new();
+
             ImmutableDictionary<string, DiagnosticDescriptor> supportedDiagnostics =
                 analyzer.SupportedDiagnostics.ToImmutableDictionary(
                     static descriptor => descriptor.Id,
@@ -71,23 +72,26 @@ public static partial class CSharpTestExtensions
         public static CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> CreateTest() => new FormatterCodeFixTest<TAnalyzer, TFix>();
 
         public static Task VerifyAsync(string code, string fixedCode, CancellationToken cancellationToken = default) =>
-            CreateTest<TAnalyzer, TFix>()
-                .VerifyAsync(code, fixedCode, cancellationToken);
+            CreateTest<TAnalyzer, TFix>().VerifyAsync(code, fixedCode, cancellationToken);
     }
 
     extension<TAnalyzer>(CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> test)
         where TAnalyzer : DiagnosticAnalyzer, new()
     {
-        public Task VerifyAsync(string code, CancellationToken cancellationToken = default)
+        public async Task VerifyAsync(string code, CancellationToken cancellationToken = default)
         {
             (string source, IEnumerable<DiagnosticResult> expectedDiagnosticResults) = GetExpectedDiagnostics<TAnalyzer>(code);
 
             test.TestCode = source;
             test.ExpectedDiagnostics.AddRange(expectedDiagnosticResults);
 
-            FormatterVerification.Prepare(test, FormatterVerification.GetAssertion(test.TestState));
+            await FormatterVerification.PrepareAsync(
+                test,
+                FormatterVerification.GetAssertion(test.TestState),
+                cancellationToken
+            );
 
-            return test.RunAsync(cancellationToken);
+            await test.RunAsync(cancellationToken);
         }
     }
 
@@ -102,7 +106,7 @@ public static partial class CSharpTestExtensions
             return test;
         }
 
-        public Task VerifyAsync(string code, string fixedCode, CancellationToken cancellationToken = default)
+        public async Task VerifyAsync(string code, string fixedCode, CancellationToken cancellationToken = default)
         {
             (string source, IEnumerable<DiagnosticResult> expectedDiagnosticResults) = GetExpectedDiagnostics<TAnalyzer>(code);
 
@@ -115,9 +119,9 @@ public static partial class CSharpTestExtensions
                     ? AssertionKind.Fix
                     : FormatterVerification.GetAssertion(test.TestState);
 
-            FormatterVerification.Prepare(test, assertion);
+            await FormatterVerification.PrepareAsync(test, assertion, cancellationToken);
 
-            return test.RunAsync(cancellationToken);
+            await test.RunAsync(cancellationToken);
         }
     }
 }

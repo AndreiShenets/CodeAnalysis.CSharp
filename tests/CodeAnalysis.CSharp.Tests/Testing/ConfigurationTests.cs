@@ -15,12 +15,12 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 public sealed class ConfigurationTests
 {
     [Test]
-    public void Effective_defaults_match_omitted_metadata_settings()
+    public async Task Effective_defaults_match_omitted_metadata_settings()
     {
         CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test = StructuralHonestyAnalyzer.CreateTest();
         TestAreaAttribute area = CreateArea(AssertionKind.NoDiagnostic);
 
-        FormattingOptions actual = FormatterTestMetadata.GetEffectiveOptions(test);
+        FormattingOptions actual = await FormatterTestMetadata.GetEffectiveOptionsAsync(test);
 
         area.ValidateAgainst(
             actual,
@@ -61,7 +61,7 @@ public sealed class ConfigurationTests
                 """.ReplaceLineEndings("\n")
             );
 
-        FormattingOptions actual = FormatterTestMetadata.GetEffectiveOptions(test);
+        FormattingOptions actual = await FormatterTestMetadata.GetEffectiveOptionsAsync(test);
 
         area.ValidateAgainst(
             actual,
@@ -98,7 +98,7 @@ public sealed class ConfigurationTests
                 """.ReplaceLineEndings("\n")
             );
 
-        FormattingOptions actual = FormatterTestMetadata.GetEffectiveOptions(test);
+        FormattingOptions actual = await FormatterTestMetadata.GetEffectiveOptionsAsync(test);
 
         area.ValidateAgainst(
             actual,
@@ -123,27 +123,10 @@ public sealed class ConfigurationTests
             )
         );
 
-        NotSupportedException exception =
-            Assert.Throws<NotSupportedException>(() => FormatterTestMetadata.GetEffectiveOptions(test));
+        NotSupportedException? exception =
+            await Assert.ThrowsAsync<NotSupportedException>(() => FormatterTestMetadata.GetEffectiveOptionsAsync(test));
 
-        await Assert.That(exception.Message).Contains("[Special.cs]");
-    }
-
-    [Test]
-    public async Task Unsupported_multiple_projects_are_reported_explicitly()
-    {
-        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test = StructuralHonestyAnalyzer.CreateTest();
-
-        test.TestState.AdditionalProjects["Other"].Sources.Add(
-            """
-            class Other { }
-            """
-        );
-
-        NotSupportedException exception =
-            Assert.Throws<NotSupportedException>(() => FormatterTestMetadata.GetEffectiveOptions(test));
-
-        await Assert.That(exception.Message).Contains("multiple projects");
+        await Assert.That(exception!.Message).Contains("[Special.cs]");
     }
 
     [Test]

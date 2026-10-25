@@ -1,4 +1,7 @@
+using System.Collections.Immutable;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
@@ -10,7 +13,11 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 
 internal static class FormatterVerification
 {
-    internal static void Prepare(AnalyzerTest<DefaultVerifier> test, AssertionKind assertion)
+    internal static async Task PrepareAsync(
+        AnalyzerTest<DefaultVerifier> test,
+        AssertionKind assertion,
+        CancellationToken cancellationToken
+    )
     {
         if (test is IFormatterVerification verification)
         {
@@ -18,19 +25,17 @@ internal static class FormatterVerification
             return;
         }
 
-        // Existing callers can also supply a plain Roslyn builder to VerifyAsync.
-        test.SolutionTransforms.Add(
-            (solution, projectId) =>
-            {
-                Validate(solution.GetProject(projectId)!, assertion);
-                return solution;
-            }
-        );
+        // Plain Roslyn builders have no overridable async hook here. Read their configured
+        // project asynchronously before verification, using the same project-construction path.
+        FormattingOptions options = await FormatterTestConfiguration.ReadAsync(test, cancellationToken);
+
+        FormatterTestMetadata.ValidateCurrentCase(options, assertion);
     }
 
-    internal static void Validate(Project project, AssertionKind assertion)
+    internal static async Task ValidateAsync(Project project, AssertionKind assertion, CancellationToken cancellationToken)
     {
-        FormattingOptions options = FormatterTestConfiguration.Read(project);
+        FormattingOptions options = await FormatterTestConfiguration.ReadAsync(project, cancellationToken);
+
         FormatterTestMetadata.ValidateCurrentCase(options, assertion);
     }
 
@@ -63,13 +68,18 @@ internal sealed class FormatterAnalyzerTest<TAnalyzer> : CSharpAnalyzerTest<TAna
 {
     public AssertionKind? Assertion { get; set; }
 
-    protected override AnalyzerOptions GetAnalyzerOptions(Project project)
+    protected override async Task<(Compilation compilation, ImmutableArray<Diagnostic> generatorDiagnostics)> GetProjectCompilationAsync(
+        Project project,
+        IVerifier verifier,
+        CancellationToken cancellationToken
+    )
     {
         AssertionKind assertion =
             Assertion ?? FormatterVerification.GetAssertion(FormatterVerification.Evaluate<TAnalyzer>(this));
 
-        FormatterVerification.Validate(project, assertion);
-        return base.GetAnalyzerOptions(project);
+        await FormatterVerification.ValidateAsync(project, assertion, cancellationToken);
+
+        return await base.GetProjectCompilationAsync(project, verifier, cancellationToken);
     }
 }
 
@@ -80,7 +90,11 @@ internal sealed class FormatterCodeFixTest<TAnalyzer, TFix>
 {
     public AssertionKind? Assertion { get; set; }
 
-    protected override AnalyzerOptions GetAnalyzerOptions(Project project)
+    protected override async Task<(Compilation compilation, ImmutableArray<Diagnostic> generatorDiagnostics)> GetProjectCompilationAsync(
+        Project project,
+        IVerifier verifier,
+        CancellationToken cancellationToken
+    )
     {
         SolutionState initial = FormatterVerification.Evaluate<TAnalyzer>(this);
 
@@ -95,7 +109,8 @@ internal sealed class FormatterCodeFixTest<TAnalyzer, TFix>
                 ? AssertionKind.Fix
                 : FormatterVerification.GetAssertion(initial));
 
-        FormatterVerification.Validate(project, assertion);
-        return base.GetAnalyzerOptions(project);
+        await FormatterVerification.ValidateAsync(project, assertion, cancellationToken);
+
+        return await base.GetProjectCompilationAsync(project, verifier, cancellationToken);
     }
 }

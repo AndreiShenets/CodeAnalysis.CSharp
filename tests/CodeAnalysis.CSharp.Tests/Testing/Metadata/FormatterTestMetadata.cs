@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis.Testing;
 
@@ -80,8 +82,10 @@ internal static class FormatterTestMetadata
         return new FormatterMetadataReport([.. active], [.. skipped], [.. excluded], [.. errors]);
     }
 
-    internal static FormattingOptions GetEffectiveOptions(AnalyzerTest<DefaultVerifier> test) =>
-        FormatterTestConfiguration.Read(test);
+    internal static Task<FormattingOptions> GetEffectiveOptionsAsync(
+        AnalyzerTest<DefaultVerifier> test,
+        CancellationToken cancellationToken = default
+    ) => FormatterTestConfiguration.ReadAsync(test, cancellationToken);
 
     internal static void ValidateCurrentCase(FormattingOptions options, AssertionKind assertion)
     {

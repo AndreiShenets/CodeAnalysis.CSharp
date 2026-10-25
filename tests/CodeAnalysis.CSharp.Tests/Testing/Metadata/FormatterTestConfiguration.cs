@@ -14,18 +14,21 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 
 internal static class FormatterTestConfiguration
 {
-    internal static FormattingOptions Read(AnalyzerTest<DefaultVerifier> test)
+    internal static async Task<FormattingOptions> ReadAsync(
+        AnalyzerTest<DefaultVerifier> test,
+        CancellationToken cancellationToken
+    )
     {
         ConfigurationProbe probe = new(test);
 
-        probe.RunAsync().GetAwaiter().GetResult();
+        await probe.RunAsync(cancellationToken);
 
         return probe.Options!;
     }
 
     // Use Roslyn's actual per-tree options after solution transforms, then the production binder.
     // The single-area schema supports uniform builder settings; other scopes fail explicitly.
-    internal static FormattingOptions Read(Project project)
+    internal static async Task<FormattingOptions> ReadAsync(Project project, CancellationToken cancellationToken)
     {
         AnalyzerConfigDocument[] configurations = project.AnalyzerConfigDocuments.ToArray();
 
@@ -41,7 +44,7 @@ internal static class FormatterTestConfiguration
                 throw new NotSupportedException($"Unsupported TestArea configuration path: {configuration.FilePath}");
             }
 
-            SourceText content = configuration.GetTextAsync().GetAwaiter().GetResult();
+            SourceText content = await configuration.GetTextAsync(cancellationToken);
 
             foreach (TextLine line in content.Lines)
             {
@@ -54,8 +57,8 @@ internal static class FormatterTestConfiguration
             }
         }
 
-        SyntaxTree[] trees =
-            project.Documents.Select(document => document.GetSyntaxTreeAsync().GetAwaiter().GetResult()!).ToArray();
+        SyntaxTree?[] trees =
+            await Task.WhenAll(project.Documents.Select(document => document.GetSyntaxTreeAsync(cancellationToken)));
 
         // Configuration-helper tests can inspect a builder before supplying its fixture.
         if (trees.Length == 0)
@@ -64,7 +67,7 @@ internal static class FormatterTestConfiguration
         }
 
         FormattingOptions[] options =
-            trees.Select(tree => project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GetOptions(tree).ToFormattingOptions())
+            trees.Select(tree => project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GetOptions(tree!).ToFormattingOptions())
                 .Distinct()
                 .ToArray();
 
@@ -94,7 +97,7 @@ internal static class FormatterTestConfiguration
                     cancellationToken
                 );
 
-            Options = Read(project);
+            Options = await ReadAsync(project, cancellationToken);
         }
     }
 }
