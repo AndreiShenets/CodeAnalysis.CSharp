@@ -66,7 +66,7 @@ internal static class CompilationUnitSyntaxExtensions
     }
 
     /// <summary>
-    /// Adds a blank line between nonempty root sections and before each subsequent member.
+    /// Adds a blank line between nonempty root sections and around classes or multiline members.
     /// Examines only adjacent entry trivia after own-line placement; preserves larger gaps and comment order.
     /// </summary>
     /// <example>
@@ -97,12 +97,7 @@ internal static class CompilationUnitSyntaxExtensions
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (previous is not null
-                && (
-                    entry is MemberDeclarationSyntax
-                    || previous.RawKind != entry.RawKind
-                )
-            )
+            if (previous is not null && RequiresGap(previous, entry, cancellationToken))
             {
                 SyntaxToken last = previous.GetLastToken();
                 SyntaxToken first = entry.GetFirstToken();
@@ -157,4 +152,37 @@ internal static class CompilationUnitSyntaxExtensions
             ? (node, false)
             : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
     }
+
+    /// <summary>
+    /// Distinguishes section separation from member spacing. Imports and root attribute lists
+    /// stay grouped regardless of multiline shape; members require gaps around classes or multiline entries.
+    /// Observes only the two direct entries and their spans, excluding exterior trivia.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// // Before:
+    /// System.Console.WriteLine(1);
+    /// System.Console.WriteLine(2);
+    /// class C { }
+    /// // After:
+    /// System.Console.WriteLine(1);
+    /// System.Console.WriteLine(2);
+    ///
+    /// class C { }
+    /// </code>
+    /// The call/call boundary requires no gap; the call/class boundary does.
+    /// </example>
+    private static bool RequiresGap(SyntaxNode previous, SyntaxNode following, CancellationToken cancellationToken) =>
+        (previous, following) switch
+        {
+            (ExternAliasDirectiveSyntax, ExternAliasDirectiveSyntax) => false,
+            (UsingDirectiveSyntax, UsingDirectiveSyntax) => false,
+            (AttributeListSyntax, AttributeListSyntax) => false,
+            (MemberDeclarationSyntax, MemberDeclarationSyntax) =>
+                previous is ClassDeclarationSyntax
+                || following is ClassDeclarationSyntax
+                || previous.Span.IsMultiline(previous.SyntaxTree, cancellationToken)
+                || following.Span.IsMultiline(following.SyntaxTree, cancellationToken),
+            _ => true
+        };
 }
