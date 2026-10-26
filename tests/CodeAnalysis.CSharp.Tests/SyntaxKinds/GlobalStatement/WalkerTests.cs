@@ -1,24 +1,13 @@
 using System.Threading;
 using System.Threading.Tasks;
-using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWalkerTests.GlobalStatement;
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.SyntaxKinds.GlobalStatement;
 
-public class Tests
+public class WalkerTests
 {
     [Test]
-    [TestArea(
-        typeof(GlobalStatementSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.DirectOperation,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
     public async Task GetIndentCount_passes_root_baseline_through_wrapper_to_statement()
     {
         CompilationUnitSyntax root =

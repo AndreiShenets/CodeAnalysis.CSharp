@@ -21,7 +21,8 @@ public sealed class MetadataChecks
                 [typeof(IdentityTests)] = "Attribute identity and validity contract.",
                 [typeof(ConfigurationTests)] = "Builder configuration, effective-settings validation, and deliberate mismatch probes.",
                 [typeof(MetadataChecks)] = "The metadata gate itself.",
-                [typeof(SyntaxKinds.CompilationUnit.WalkerTests)] = "Structural indentation baselines, not formatter Verify cases."
+                [typeof(SyntaxKinds.CompilationUnit.WalkerTests)] = "Structural indentation baselines, not formatter Verify cases.",
+                [typeof(SyntaxKinds.GlobalStatement.WalkerTests)] = "Wrapper indentation baselines, not formatter Verify cases."
             };
 
         Type[] formatterTestTypes =
