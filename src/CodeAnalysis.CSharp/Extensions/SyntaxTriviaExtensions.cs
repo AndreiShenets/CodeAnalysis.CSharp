@@ -12,6 +12,120 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
 internal static class SyntaxTriviaExtensions
 {
+    /// <summary>
+    /// Ensures caller-required blank-line separation at an already broken entry boundary.
+    /// Leading comment groups stay with the following entry; their internal gaps do not satisfy separation.
+    /// Directives partition active trivia into independently separated groups. Directive bytes, disabled
+    /// text, adjacent directive sequences, comment text and larger authored gaps are preserved.
+    /// Only inserts EOL trivia; returns both sides for the caller to apply to its owned boundary.
+    /// </summary>
+    /// <example>
+    /// Applied to the A/B and B/C boundaries:
+    /// <code>
+    /// // Before:
+    /// class A { }
+    /// #region Types
+    /// // B's comment.
+    /// class B { }
+    /// #endregion
+    /// class C { }
+    /// // After:
+    /// class A { }
+    ///
+    /// #region Types
+    ///
+    /// // B's comment.
+    /// class B { }
+    ///
+    /// #endregion
+    ///
+    /// class C { }
+    /// </code>
+    /// Already separated groups remain unchanged. Disabled text between #else and #endif stays exact.
+    /// </example>
+    internal static (SyntaxTriviaList Trailing, SyntaxTriviaList Leading) EnsureBoundaryBlankLines(
+        this SyntaxToken previous,
+        SyntaxToken following,
+        SyntaxTrivia newLine,
+        CancellationToken cancellationToken
+    )
+    {
+        SyntaxTriviaList trailing = previous.TrailingTrivia;
+        SyntaxTriviaList leading = following.LeadingTrivia;
+        List<SyntaxTrivia> boundary = trailing.Concat(leading).ToList();
+        List<int> insertions = [];
+        bool gapRequired = true;
+        bool afterProtectedTrivia = false;
+        int runStart = 0;
+        int firstBreak = -1;
+        int breaks = 0;
+
+        for (int index = 0; index <= boundary.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            SyntaxTrivia trivia = index < boundary.Count ? boundary[index] : default;
+
+            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+            {
+                continue;
+            }
+
+            if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+            {
+                firstBreak = firstBreak < 0 ? index : firstBreak;
+                breaks++;
+                continue;
+            }
+
+            bool protectedContinuation =
+                trivia.IsKind(SyntaxKind.DisabledTextTrivia)
+                || (afterProtectedTrivia && trivia.IsDirective);
+
+            if (gapRequired && breaks > 0 && !protectedContinuation)
+            {
+                if (breaks < 2)
+                {
+                    insertions.Add(firstBreak >= 0 ? firstBreak + 1 : runStart);
+                }
+
+                gapRequired = false;
+            }
+
+            // A directive already contains its terminating EOL. Disabled text is opaque;
+            // wait for the next directive before resuming active-boundary separation.
+            if (trivia.IsDirective)
+            {
+                gapRequired = true;
+            }
+            else if (trivia.IsKind(SyntaxKind.DisabledTextTrivia))
+            {
+                gapRequired = false;
+            }
+
+            afterProtectedTrivia = trivia.IsDirective || trivia.IsKind(SyntaxKind.DisabledTextTrivia);
+            breaks = trivia.IsDirective ? 1 : 0;
+            firstBreak = -1;
+            runStart = index + 1;
+        }
+
+        // Apply right to left so all insertion positions refer to the original boundary snapshot.
+        for (int index = insertions.Count - 1; index >= 0; index--)
+        {
+            int position = insertions[index];
+
+            if (position <= previous.TrailingTrivia.Count)
+            {
+                trailing = trailing.Insert(position, newLine);
+            }
+            else
+            {
+                leading = leading.Insert(position - previous.TrailingTrivia.Count, newLine);
+            }
+        }
+
+        return (trailing, leading);
+    }
+
     extension(SyntaxTriviaList triviaList)
     {
         /// <summary>

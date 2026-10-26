@@ -68,7 +68,7 @@ public class TriviaTests
         Trivia = TriviaKind.Directive,
         Gaps = Gap.NoBlankLines
     )]
-    public Task Fix_places_class_gaps_outside_region_boundaries() =>
+    public Task Fix_places_class_gaps_on_both_sides_of_region_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓class A { }
@@ -81,7 +81,9 @@ public class TriviaTests
             class A { }
 
             #region Types
+            
             class B { }
+            
             #endregion
 
             class C { }
@@ -101,7 +103,7 @@ public class TriviaTests
         Gaps = Gap.NoBlankLines,
         Branch = ConditionalBranch.First
     )]
-    public Task Fix_places_class_gaps_outside_conditional_group_preserving_disabled_branch() =>
+    public Task Fix_separates_active_class_and_conditional_group_preserving_disabled_branch() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓class A { }
@@ -116,7 +118,9 @@ public class TriviaTests
             class A { }
 
             #if true
+            
             class B { }
+            
             #else
                 class Disabled { } class AlsoDisabled { }
             #endif
@@ -137,7 +141,7 @@ public class TriviaTests
         Trivia = TriviaKind.MultilineComment | TriviaKind.Directive | TriviaKind.LineComment,
         Gaps = Gap.NoBlankLines
     )]
-    public Task Fix_keeps_trailing_comment_before_gap_and_region_with_leading_comment() =>
+    public Task Fix_separates_region_boundaries_preserving_trailing_and_leading_comment_groups() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓class A { } /* trailing
@@ -153,8 +157,10 @@ public class TriviaTests
             exact */
 
             #region Types
+            
             // Class documentation.
             class B { }
+            
             #endregion
 
             class C { }
@@ -173,7 +179,7 @@ public class TriviaTests
         Trivia = TriviaKind.Directive,
         Gaps = Gap.NoBlankLines
     )]
-    public Task Fix_places_multiline_statement_gaps_outside_region_boundaries() =>
+    public Task Fix_places_multiline_statement_gaps_on_both_sides_of_region_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
@@ -191,10 +197,12 @@ public class TriviaTests
                 System.Console.WriteLine(1);
 
                 #region Work
+                
                 if (true)
                 {
                     System.Console.WriteLine(2);
                 }
+                
                 #endregion
 
                 System.Console.WriteLine(3);

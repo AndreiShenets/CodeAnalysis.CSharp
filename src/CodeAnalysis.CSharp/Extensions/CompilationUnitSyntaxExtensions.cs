@@ -3,7 +3,6 @@ using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -69,6 +68,7 @@ internal static class CompilationUnitSyntaxExtensions
     /// Adds a blank line between nonempty root sections and around classes or multiline members.
     /// Examines separation before the following entry's leading trivia group after own-line placement.
     /// Preserves larger gaps and comment order; gaps inside that group do not satisfy entry separation.
+    /// Shared trivia handling separates active groups across directive boundaries without changing disabled text.
     /// </summary>
     /// <example>
     /// <code>
@@ -102,54 +102,23 @@ internal static class CompilationUnitSyntaxExtensions
             {
                 SyntaxToken last = previous.GetLastToken();
                 SyntaxToken first = entry.GetFirstToken();
-                SyntaxTriviaList trailing = last.TrailingTrivia;
-                SyntaxTriviaList leading = first.LeadingTrivia;
-                int firstBreak = -1;
-                int breaks = 0;
-                bool hasBlankLine = false;
-                int index = 0;
+                (SyntaxTriviaList trailing, SyntaxTriviaList leading) =
+                    last.EnsureBoundaryBlankLines(first, newLine, cancellationToken);
 
-                foreach (SyntaxTrivia trivia in trailing.Concat(leading))
+                if (trailing.Count != last.TrailingTrivia.Count)
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
+                    SyntaxToken replacement =
+                        replacements.TryGetValue(last, out SyntaxToken existing) ? existing : last;
 
-                    if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
-                    {
-                        firstBreak = firstBreak < 0 ? index : firstBreak;
-                        hasBlankLine |= ++breaks >= 2;
-                    }
-                    else if (!trivia.IsKind(SyntaxKind.WhitespaceTrivia))
-                    {
-                        // Once the preceding line has ended, meaningful trivia begins the next
-                        // entry's leading group. Its internal gaps cannot separate the entries.
-                        if (firstBreak >= 0)
-                        {
-                            break;
-                        }
-
-                        breaks = trivia.IsDirective ? 1 : 0;
-                    }
-
-                    index++;
+                    replacements[last] = replacement.WithTrailingTrivia(trailing);
                 }
 
-                if (!hasBlankLine)
+                if (leading.Count != first.LeadingTrivia.Count)
                 {
-                    if (firstBreak >= 0 && firstBreak < trailing.Count)
-                    {
-                        SyntaxToken replacement =
-                            replacements.TryGetValue(last, out SyntaxToken existing) ? existing : last;
+                    SyntaxToken replacement =
+                        replacements.TryGetValue(first, out SyntaxToken existing) ? existing : first;
 
-                        replacements[last] = replacement.WithTrailingTrivia(trailing.Insert(firstBreak + 1, newLine));
-                    }
-                    else
-                    {
-                        SyntaxToken replacement =
-                            replacements.TryGetValue(first, out SyntaxToken existing) ? existing : first;
-
-                        int insertion = firstBreak < 0 ? 0 : firstBreak - trailing.Count + 1;
-                        replacements[first] = replacement.WithLeadingTrivia(leading.Insert(insertion, newLine));
-                    }
+                    replacements[first] = replacement.WithLeadingTrivia(leading);
                 }
             }
 
