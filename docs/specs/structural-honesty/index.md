@@ -43,7 +43,7 @@ Specify agreed behavior per Roslyn syntax kind. Each contract identifies its hos
 
 | Syntax kind | Spec |
 | --- | --- |
-| `CompilationUnit` | [Executable tests](../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/CompilationUnit/) — last approved checkpoint `922c9df` in [#307](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/307). Revised multiline-only member-spacing fixtures await test-diff review and implementation. Spec retired under [#271](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/271). |
+| `CompilationUnit` | [Executable tests](../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/CompilationUnit/) — last approved checkpoint `922c9df` in [#307](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/307). Revised spacing fixtures (multiline statements, always-separated classes, exempt using directives) await test-diff review and implementation. Spec retired under [#271](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/271). |
 | `MethodDeclaration` | [syntax/method-declaration.md](syntax/method-declaration.md) |
 | `LocalFunctionStatement` attribute-sequence placement | [syntax/local-function-statement.md](syntax/local-function-statement.md) |
 | `ConstructorDeclaration` | [syntax/constructor-declaration.md](syntax/constructor-declaration.md) |

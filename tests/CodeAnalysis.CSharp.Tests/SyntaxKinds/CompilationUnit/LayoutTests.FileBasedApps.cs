@@ -90,7 +90,9 @@ public partial class LayoutTests
             }
 
             System.Console.WriteLine(4);
+
             class A { }
+
             class B { }
             """
         );

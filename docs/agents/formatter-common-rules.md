@@ -15,7 +15,7 @@ Cross-cutting defaults only. Agents are not allowed to change this file without 
 - Attached blocks share the preceding component's structural baseline. Ordinary entries use baseline +1; closers use baseline. Apply the owning contract's offsets for continuations and sections.
 - Trailing comments stay with their token/entry, including openers. Standalone comments between entries accompany the following entry.
 - Remove only permitted structural gaps; preserve protected content, code/comment order, and contract-defined grouping.
-- **Statement/declaration spacing:** between adjacent statements or declarations, require at least one blank line when either entry is multiline. Consecutive single-line entries need only a line break; preserve authored larger gaps. This rule does not introduce gaps at file or container edges. Apply it to top-level statements as well as declarations; section boundaries retain their own rules.
+- **Statement/declaration spacing:** between adjacent statements or declarations, require at least one blank line when either entry is multiline or a class declaration. Classes require this separation even when single-line. Other consecutive single-line entries need only a line break; preserve authored larger gaps. Using directives do not require surrounding blank lines, even if multiline. This rule does not introduce gaps at file or container edges; section boundaries retain their own rules.
 
 ## Joining
 

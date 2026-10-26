@@ -91,7 +91,8 @@ public partial class LayoutTests
     }
 
     // Require line breaks within root groups and blank lines between groups.
-    // Within members, require blank lines around multiline entries; preserve existing larger gaps.
+    // Require blank lines around classes and multiline statements; using directives do not trigger them.
+    // Preserve existing larger gaps.
     [Test]
     [TestArea(
         typeof(CompilationUnitSyntax),
@@ -128,6 +129,7 @@ public partial class LayoutTests
             [module: System.Security.UnverifiableCode]
 
             class A { }
+
             class B { }
             """
         );
@@ -145,7 +147,7 @@ public partial class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.NoBlankLines
     )]
-    public Task Fix_adds_missing_blank_lines_between_root_groups_and_around_multiline_members()
+    public Task Fix_adds_section_and_class_gaps_without_separating_multiline_usings()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
             T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
@@ -158,7 +160,8 @@ public partial class LayoutTests
             """
             ↓extern alias First;
             extern alias Second;
-            using FirstNamespace = First::AndreiShenets.CodeAnalysis.CSharp;
+            using FirstNamespace =
+                First::AndreiShenets.CodeAnalysis.CSharp;
             using SecondNamespace = Second::AndreiShenets.CodeAnalysis.CSharp;
             [assembly: System.CLSCompliant(true)]
             [module: System.Security.UnverifiableCode]
@@ -172,7 +175,8 @@ public partial class LayoutTests
             extern alias First;
             extern alias Second;
 
-            using FirstNamespace = First::AndreiShenets.CodeAnalysis.CSharp;
+            using FirstNamespace =
+                First::AndreiShenets.CodeAnalysis.CSharp;
             using SecondNamespace = Second::AndreiShenets.CodeAnalysis.CSharp;
 
             [assembly: System.CLSCompliant(true)]
