@@ -67,7 +67,8 @@ internal static class CompilationUnitSyntaxExtensions
 
     /// <summary>
     /// Adds a blank line between nonempty root sections and around classes or multiline members.
-    /// Examines only adjacent entry trivia after own-line placement; preserves larger gaps and comment order.
+    /// Examines separation before the following entry's leading trivia group after own-line placement.
+    /// Preserves larger gaps and comment order; gaps inside that group do not satisfy entry separation.
     /// </summary>
     /// <example>
     /// <code>
@@ -119,6 +120,13 @@ internal static class CompilationUnitSyntaxExtensions
                     }
                     else if (!trivia.IsKind(SyntaxKind.WhitespaceTrivia))
                     {
+                        // Once the preceding line has ended, meaningful trivia begins the next
+                        // entry's leading group. Its internal gaps cannot separate the entries.
+                        if (firstBreak >= 0)
+                        {
+                            break;
+                        }
+
                         breaks = trivia.IsDirective ? 1 : 0;
                     }
 

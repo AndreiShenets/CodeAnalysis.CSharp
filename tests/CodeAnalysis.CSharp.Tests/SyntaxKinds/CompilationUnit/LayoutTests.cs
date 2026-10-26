@@ -167,9 +167,17 @@ public partial class LayoutTests
             [assembly: System.CLSCompliant(true)]
             [module: System.Security.UnverifiableCode]
             class A { }
+            // First before gap
+
+            /* center multiine
+
+            end */
+
+            // Last after gap
             class B
             {
-            }
+            } /* trailing 
+            trivia */
             class C { }↑
             """,
             """
@@ -186,9 +194,17 @@ public partial class LayoutTests
 
             class A { }
 
+            // First before gap
+
+            /* center multiine
+
+            end */
+
+            // Last after gap
             class B
             {
-            }
+            } /* trailing 
+            trivia */
 
             class C { }
             """
