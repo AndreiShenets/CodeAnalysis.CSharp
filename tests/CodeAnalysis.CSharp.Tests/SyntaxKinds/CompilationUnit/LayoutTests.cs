@@ -160,9 +160,10 @@ public partial class LayoutTests
             """
             ↓extern alias First;
             extern alias Second;
-            using FirstNamespace =
-                First::AndreiShenets.CodeAnalysis.CSharp;
-            using SecondNamespace = Second::AndreiShenets.CodeAnalysis.CSharp;
+            using FirstNamespace = First::AndreiShenets.CodeAnalysis.CSharp;
+            using SecondNamespace =
+                Second::AndreiShenets.CodeAnalysis.CSharp;
+            using ThirdNamespace = Second::AndreiShenets.CodeAnalysis.CSharp;
             [assembly: System.CLSCompliant(true)]
             [module: System.Security.UnverifiableCode]
             class A { }
@@ -175,9 +176,10 @@ public partial class LayoutTests
             extern alias First;
             extern alias Second;
 
-            using FirstNamespace =
-                First::AndreiShenets.CodeAnalysis.CSharp;
-            using SecondNamespace = Second::AndreiShenets.CodeAnalysis.CSharp;
+            using FirstNamespace = First::AndreiShenets.CodeAnalysis.CSharp;
+            using SecondNamespace =
+                Second::AndreiShenets.CodeAnalysis.CSharp;
+            using ThirdNamespace = Second::AndreiShenets.CodeAnalysis.CSharp;
 
             [assembly: System.CLSCompliant(true)]
             [module: System.Security.UnverifiableCode]
