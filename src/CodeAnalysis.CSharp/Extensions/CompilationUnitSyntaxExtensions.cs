@@ -181,8 +181,8 @@ internal static class CompilationUnitSyntaxExtensions
             (MemberDeclarationSyntax, MemberDeclarationSyntax) =>
                 previous is ClassDeclarationSyntax
                 || following is ClassDeclarationSyntax
-                || previous.Span.IsMultiline(previous.SyntaxTree, cancellationToken)
-                || following.Span.IsMultiline(following.SyntaxTree, cancellationToken),
+                || previous.HasMultilineSpan(cancellationToken)
+                || following.HasMultilineSpan(cancellationToken),
             _ => true
         };
 }
