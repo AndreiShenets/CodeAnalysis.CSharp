@@ -111,8 +111,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// </code></example>
     public override SyntaxNode? VisitCompilationUnit(CompilationUnitSyntax node)
     {
-        node = ApplyResult(node, node.ReformatLayout(_formattingOptions, _newLine, _cancellationToken));
-        return VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+        node =
+            ApplyResult(
+                node,
+                node.ReformatLayout(_formattingOptions, _newLine, _cancellationToken)
+            );
+
+        return base.VisitCompilationUnit(node);
     }
 
     public override SyntaxNode? VisitEnumDeclaration(EnumDeclarationSyntax node) =>
