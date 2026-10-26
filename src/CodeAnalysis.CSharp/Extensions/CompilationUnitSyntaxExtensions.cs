@@ -40,17 +40,23 @@ internal static class CompilationUnitSyntaxExtensions
         }
 
         (CompilationUnitSyntax result, bool changed) =
-            node.ReformatBoundaries(parts, BoundaryLayout.Grouped(0, true), options, newLine, cancellationToken);
+            node.ReformatBoundaries(
+                parts,
+                BoundaryLayout.Grouped(indentCount: 0, breakRequired: true),
+                options,
+                newLine,
+                cancellationToken
+            );
 
         (CompilationUnitSyntax spaced, bool gapsChanged) =
             result.ReformatSectionGaps(newLine, cancellationToken);
 
-        SyntaxToken previous = spaced.ChildNodes().LastOrDefault()?.GetLastToken() ?? default;
+        SyntaxToken previous = spaced.ChildNodes().LastOrDefault()?.GetLastToken() ?? default(SyntaxToken);
 
         (CompilationUnitSyntax formatted, bool eofChanged) =
             spaced.ReformatBoundaries(
                 [previous, spaced.EndOfFileToken],
-                BoundaryLayout.FileEnd(0),
+                BoundaryLayout.FileEnd(indentCount: 0),
                 options,
                 newLine,
                 cancellationToken
@@ -91,7 +97,12 @@ internal static class CompilationUnitSyntaxExtensions
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (previous is not null && (entry is MemberDeclarationSyntax || previous.RawKind != entry.RawKind))
+            if (previous is not null
+                && (
+                    entry is MemberDeclarationSyntax
+                    || previous.RawKind != entry.RawKind
+                )
+            )
             {
                 SyntaxToken last = previous.GetLastToken();
                 SyntaxToken first = entry.GetFirstToken();

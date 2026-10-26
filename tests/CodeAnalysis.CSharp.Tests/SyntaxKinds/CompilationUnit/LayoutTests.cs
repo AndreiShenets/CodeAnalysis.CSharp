@@ -90,8 +90,8 @@ public partial class LayoutTests
         );
     }
 
-    // Require line breaks within extern/using/attribute groups and blank lines between groups and members;
-    // preserve existing larger gaps.
+    // Require line breaks within root groups and blank lines between groups.
+    // Within members, require blank lines around multiline entries; preserve existing larger gaps.
     [Test]
     [TestArea(
         typeof(CompilationUnitSyntax),
@@ -128,7 +128,6 @@ public partial class LayoutTests
             [module: System.Security.UnverifiableCode]
 
             class A { }
-
             class B { }
             """
         );
@@ -146,7 +145,7 @@ public partial class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.NoBlankLines
     )]
-    public Task Fix_adds_missing_blank_lines_between_root_groups_and_members_on_separate_lines()
+    public Task Fix_adds_missing_blank_lines_between_root_groups_and_around_multiline_members()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
             T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations();
@@ -164,7 +163,10 @@ public partial class LayoutTests
             [assembly: System.CLSCompliant(true)]
             [module: System.Security.UnverifiableCode]
             class A { }
-            class B { }↑
+            class B
+            {
+            }
+            class C { }↑
             """,
             """
             extern alias First;
@@ -178,7 +180,11 @@ public partial class LayoutTests
 
             class A { }
 
-            class B { }
+            class B
+            {
+            }
+
+            class C { }
             """
         );
     }

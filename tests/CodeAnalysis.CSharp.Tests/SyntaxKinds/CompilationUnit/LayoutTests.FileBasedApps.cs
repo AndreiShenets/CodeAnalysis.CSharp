@@ -57,7 +57,12 @@ public partial class LayoutTests
             #:project ./Example/Example.csproj
             #:include  ./Example.cs
 
-                ↓extern alias First; extern alias Second; using FirstNamespace = First::AndreiShenets.CodeAnalysis.CSharp; using SecondNamespace = Second::AndreiShenets.CodeAnalysis.CSharp; [assembly: System.CLSCompliant(true)] [module: System.Security.UnverifiableCode] System.Console.WriteLine(1); System.Console.WriteLine(2); class A { } class B { }↑
+                ↓extern alias First; extern alias Second; using FirstNamespace = First::AndreiShenets.CodeAnalysis.CSharp; using SecondNamespace = Second::AndreiShenets.CodeAnalysis.CSharp; [assembly: System.CLSCompliant(true)] [module: System.Security.UnverifiableCode] System.Console.WriteLine(1); System.Console.WriteLine(2);
+            if (true)
+            {
+                System.Console.WriteLine(3);
+            }
+            System.Console.WriteLine(4); class A { } class B { }↑
             """,
             """
             #:sdk Microsoft.NET.Sdk
@@ -77,11 +82,15 @@ public partial class LayoutTests
             [module: System.Security.UnverifiableCode]
 
             System.Console.WriteLine(1);
-
             System.Console.WriteLine(2);
 
-            class A { }
+            if (true)
+            {
+                System.Console.WriteLine(3);
+            }
 
+            System.Console.WriteLine(4);
+            class A { }
             class B { }
             """
         );

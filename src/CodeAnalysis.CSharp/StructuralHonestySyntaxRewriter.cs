@@ -82,7 +82,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             for (int index = result.GetAttributeLists().Count - 1; index >= 0; index--)
             {
                 AttributeListSyntax list = result.GetAttributeLists()[index];
-                AttributeListSyntax formatted = (AttributeListSyntax)VisitAttributeList(list)!;
+                AttributeListSyntax formatted = (AttributeListSyntax)VisitAttributeList(list);
                 if (!ReferenceEquals(list, formatted))
                 {
                     result = ApplyResult(result, (result.ReplaceNode(list, formatted), true));
@@ -154,7 +154,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///     () => 0;
     /// ]]></code>
     /// Exterior correction must not hide the still-overlong field prefix from the attribute visitor.</example>
-    private SyntaxNode? VisitField(FieldDeclarationSyntax node)
+    private SyntaxNode VisitField(FieldDeclarationSyntax node)
     {
         FieldDeclarationSyntax visited = VisitAttributeHostChildren(node);
 
@@ -324,7 +324,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]
     /// struct S { }
     /// </code></example>
-    public override SyntaxNode? VisitAttributeList(AttributeListSyntax node)
+    public override SyntaxNode VisitAttributeList(AttributeListSyntax node)
     {
         AttributeListSyntax normalized = (AttributeListSyntax)VisitDeclarationChild(node);
         if (normalized.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
@@ -365,7 +365,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///     int i] =&gt; i;
     /// </code>
     /// Correcting the parameter's exterior indentation cannot hide the still-overlong indexer prefix.</example>
-    private SyntaxNode? VisitIndexer(IndexerDeclarationSyntax node)
+    private SyntaxNode VisitIndexer(IndexerDeclarationSyntax node)
     {
         IndexerDeclarationSyntax visited = VisitAttributeHostChildren(node);
 
@@ -402,7 +402,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// class C<T>
     ///     where T : class { }
     /// ]]></code></example>
-    private SyntaxNode? VisitClass(ClassDeclarationSyntax node)
+    private SyntaxNode VisitClass(ClassDeclarationSyntax node)
     {
         node = ReformatClassStructure(node);
         node = ReformatClassLists(node);
@@ -818,7 +818,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///     { }
     /// }
     /// </code></example>
-    private SyntaxNode? VisitConstructor(ConstructorDeclarationSyntax node)
+    private SyntaxNode VisitConstructor(ConstructorDeclarationSyntax node)
     {
         (SyntaxTriviaList leading, bool leadingChanged) =
             node.ReformatLeadingTrivia(
@@ -1518,7 +1518,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///     IFirst,
     ///     ISecond { }
     /// </code></example>
-    public override SyntaxNode? VisitBaseList(BaseListSyntax node) => ReformatBaseList(node, includeWidth: true);
+    public override SyntaxNode VisitBaseList(BaseListSyntax node) => ReformatBaseList(node, includeWidth: true);
 
     /// <summary>
     /// Composes only direct base entries, preserving the actual declaration context after each edit.
@@ -1651,7 +1651,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// class C(int value) : B // guard
     ///     (value) { }
     /// </code></example>
-    public override SyntaxNode? VisitPrimaryConstructorBaseType(PrimaryConstructorBaseTypeSyntax node) =>
+    public override SyntaxNode VisitPrimaryConstructorBaseType(PrimaryConstructorBaseTypeSyntax node) =>
         ReformatPrimaryBase(node, includeWidth: true);
 
     /// <summary>
@@ -2434,7 +2434,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         void Local<T>()
     ///             where T : class { }
     /// ]]></code></example>
-    private SyntaxNode? VisitLocalFunction(LocalFunctionStatementSyntax node)
+    private SyntaxNode VisitLocalFunction(LocalFunctionStatementSyntax node)
     {
         LocalFunctionStatementSyntax normalized = ReformatLocalFunctionStructure(node);
 
