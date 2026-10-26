@@ -23,7 +23,6 @@ public class TriviaTests
     )]
     public Task Fix_root_layout_aligns_eof_comments_preserving_file_edge_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
 

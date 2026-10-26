@@ -28,7 +28,7 @@ public partial class LayoutTests
     public Task Fix_all_file_based_app_root_child_groups_preserves_directive_header()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations().AsConsoleApplication();
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().AsConsoleApplication();
 
         // Exercise compiler trivia preservation; SDK package/project/include resolution is outside this test.
         test.SolutionTransforms.Add(

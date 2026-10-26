@@ -73,7 +73,8 @@ public class HostTests
     public Task No_diagnostic_or_fix_for_root_entries_beside_unfinished_member()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+                .WithFixIterations(incrementalIterations: 0, fixAllIterations: 0);
 
         test.CompilerDiagnostics = CompilerDiagnostics.None;
 

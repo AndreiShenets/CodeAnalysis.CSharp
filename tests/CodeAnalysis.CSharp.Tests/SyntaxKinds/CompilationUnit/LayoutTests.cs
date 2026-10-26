@@ -25,7 +25,7 @@ public partial class LayoutTests
     public Task Fix_preserves_multiple_blank_lines_at_all_root_sections_and_file_edges()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations();
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
 
         test.TestState.AdditionalReferences.Add(
             MetadataReference.CreateFromFile(
@@ -107,7 +107,7 @@ public partial class LayoutTests
     public Task Fix_all_root_child_groups_from_single_line()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations();
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
 
         test.TestState.AdditionalReferences.Add(
             MetadataReference.CreateFromFile(typeof(StructuralHonestyAnalyzer).Assembly.Location).WithAliases(["First", "Second"])
@@ -148,7 +148,7 @@ public partial class LayoutTests
     public Task Fix_adds_missing_blank_lines_between_root_groups_and_around_multiline_members()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest().WithFixIterations();
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
 
         test.TestState.AdditionalReferences.Add(
             MetadataReference.CreateFromFile(typeof(StructuralHonestyAnalyzer).Assembly.Location).WithAliases(["First", "Second"])
