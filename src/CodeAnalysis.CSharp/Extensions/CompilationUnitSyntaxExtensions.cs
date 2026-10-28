@@ -102,6 +102,7 @@ internal static class CompilationUnitSyntaxExtensions
             {
                 SyntaxToken last = previous.GetLastToken();
                 SyntaxToken first = entry.GetFirstToken();
+
                 (SyntaxTriviaList trailing, SyntaxTriviaList leading) =
                     last.EnsureBoundaryBlankLines(first, newLine, cancellationToken);
 
@@ -156,10 +157,8 @@ internal static class CompilationUnitSyntaxExtensions
             (UsingDirectiveSyntax, UsingDirectiveSyntax) => false,
             (AttributeListSyntax, AttributeListSyntax) => false,
             (MemberDeclarationSyntax, MemberDeclarationSyntax) =>
-                previous is ClassDeclarationSyntax
-                || following is ClassDeclarationSyntax
-                || previous.HasMultilineSpan(cancellationToken)
-                || following.HasMultilineSpan(cancellationToken),
+                previous.RequiresSurroundingBlankLines(cancellationToken)
+                || following.RequiresSurroundingBlankLines(cancellationToken),
             _ => true
         };
 }

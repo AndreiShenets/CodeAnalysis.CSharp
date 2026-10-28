@@ -812,8 +812,11 @@ internal static class SyntaxTriviaExtensions
                 int firstBreak = whitespaceRun.FindIndex(item => item.Trivia.IsKind(SyntaxKind.EndOfLineTrivia));
                 int lastBreak = whitespaceRun.FindLastIndex(item => item.Trivia.IsKind(SyntaxKind.EndOfLineTrivia));
 
-                // Keep a protected CR and the following LF as two physical line endings.
-                // Existing blank-line whitespace already separates them and must stay exact.
+                // CR followed immediately by LF is parsed as ONE line ending. A protected directive's
+                // CR cannot be normalized, so normalizing the next empty line to LF would erase it:
+                // "#nullable enable\r\r" -> "#nullable enable\r\n". A space retains both breaks.
+                // Only LF normalization can create this pair: CRLF starts with CR, and Infer leaves
+                // the original bytes intact. Existing blank-line whitespace already separates them.
                 if (atLineStart
                     && firstBreak == 0
                     && options.LineEnding == EndOfLine.Lf
