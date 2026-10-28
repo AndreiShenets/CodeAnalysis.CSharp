@@ -42,9 +42,9 @@ The five existing `StructuralHonestyTests/ClassDeclaration` suites remain skippe
 - #274 owns class section/layout decisions and class-specific calls in `VisitClassDeclaration`, `VisitClass`, `ReformatClassStructure` and `ReformatClassLists`.
 - #261 owns `AttributeListSyntaxExtensions` interior policy and attribute-list traversal/width changes. Its host cooperation may touch `AttributeHostSyntaxExtensions` and the shared `VisitAttributeHost` / `ReformatAttributeHost` paths in `StructuralHonestySyntaxRewriter.cs`.
 - This diff changes no production helper or rewriter. Coordinate those exact seams before implementation; retain immutable explicit context and actual-child-change reconciliation. No concrete #261 blocker is established by the prepared cases, so no child-first dependency is added.
-- Both sessions may add walker exclusions to `Testing/Metadata/MetadataChecks.cs`; preserve both entries when integrating.
+- `Testing/Metadata/MetadataChecks.cs` now discovers the structural-baseline exclusion for classes named `WalkerTests` under `SyntaxKinds.*`; sibling migrations need no per-kind entry. Exclusions retain their reason in the metadata report.
 - Native prerequisites #256/#257 are closed. #258 was closed by the maintainer as unnecessary; its historical edge/text is not an active gate and no enforcement framework is claimed.
 
 ## Approval boundary
 
-Review the actual new test files, including direct-operation cases and the explicit walker metadata exclusion. Passing tests establish current behavior, not human acceptance. The retained legacy inventory and broader #230 contract remain pending; this is an initial audited-scope test checkpoint, not completed migration or spec retirement. Production restructuring starts only after human authorization.
+Review the actual new test files, including direct-operation cases and the convention-based walker metadata exclusion. Passing tests establish current behavior, not human acceptance. The retained legacy inventory and broader #230 contract remain pending; this is an initial audited-scope test checkpoint, not completed migration or spec retirement. Production restructuring starts only after human authorization.

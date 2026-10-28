@@ -20,10 +20,7 @@ public sealed class MetadataChecks
                 [typeof(DiscoveryTests)] = "Metadata discovery and controlled missing/collision/skip probes.",
                 [typeof(IdentityTests)] = "Attribute identity and validity contract.",
                 [typeof(ConfigurationTests)] = "Builder configuration, effective-settings validation, and deliberate mismatch probes.",
-                [typeof(MetadataChecks)] = "The metadata gate itself.",
-                [typeof(SyntaxKinds.CompilationUnit.WalkerTests)] = "Structural indentation baselines, not formatter Verify cases.",
-                [typeof(SyntaxKinds.ClassDeclaration.WalkerTests)] = "Structural indentation baselines, not formatter Verify cases.",
-                [typeof(SyntaxKinds.GlobalStatement.WalkerTests)] = "Wrapper indentation baselines, not formatter Verify cases."
+                [typeof(MetadataChecks)] = "The metadata gate itself."
             };
 
         Type[] formatterTestTypes =
@@ -39,6 +36,17 @@ public sealed class MetadataChecks
                     )
                 )
                 .ToArray();
+
+        foreach (Type type in formatterTestTypes)
+        {
+            if (type.Name == "WalkerTests"
+                && type.Namespace is { } ns
+                && ns.StartsWith("AndreiShenets.CodeAnalysis.CSharp.Tests.SyntaxKinds.", StringComparison.Ordinal)
+            )
+            {
+                exclusions.Add(type, "Structural indentation baselines, not formatter Verify cases.");
+            }
+        }
 
         FormatterMetadataReport report = FormatterTestMetadata.Validate(formatterTestTypes, exclusions);
 
