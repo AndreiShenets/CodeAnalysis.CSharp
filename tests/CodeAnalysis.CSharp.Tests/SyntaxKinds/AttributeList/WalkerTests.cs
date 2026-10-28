@@ -5,10 +5,9 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWalkerTests.AttributeList;
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.SyntaxKinds.AttributeList;
 
-[Skip("All current test classes are temporarily skipped.")]
-public class Tests
+public class WalkerTests
 {
     [Test]
     public async Task GetIndentCount_for_inline_target_keeps_flat_entry_and_header_baselines()
@@ -146,7 +145,7 @@ public class Tests
             CSharpSyntaxTree.ParseText(
                 """
                 [assembly: System.CLSCompliant(true)]
-                [module: System.CLSCompliant(true)]
+                [module: System.Security.UnverifiableCode]
                 class C { }
                 """
             ).GetCompilationUnitRoot();
@@ -223,6 +222,7 @@ public class Tests
             list.WithCloseBracketToken(list.CloseBracketToken.WithLeadingTrivia(SyntaxFactory.Whitespace("    ")));
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
         walker.UpdateKey(list, replacement);
 
         await Assert.That(walker.GetIndentCount(replacement)).IsEqualTo(1u);
@@ -245,6 +245,7 @@ public class Tests
             );
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
         await Assert.That(walker.GetIndentCount(list.Parameters[0].AttributeLists[0])).IsEqualTo(1u);
 
         ParameterListSyntax replacement =
