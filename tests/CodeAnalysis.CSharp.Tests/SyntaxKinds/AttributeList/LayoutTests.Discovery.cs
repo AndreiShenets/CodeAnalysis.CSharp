@@ -8,7 +8,16 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.SyntaxKinds.AttributeList;
 public partial class LayoutTests
 {
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(EnumDeclarationSyntax), AssertionKind.Diagnostic, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Items = ItemCount.Single)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(EnumDeclarationSyntax),
+        AssertionKind.Diagnostic,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
     public Task Diagnostic_for_attributed_enum_requiring_list_and_exterior_formatting() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -18,7 +27,15 @@ public partial class LayoutTests
         );
 
     [Test]
-    [TestArea(typeof(EnumDeclarationSyntax), typeof(CompilationUnitSyntax), AssertionKind.NoDiagnostic, Trigger.None, Layout.Multiline, ExpectedAction.NoAction, WidthPosition.NotRelevant)]
+    [TestArea(
+        typeof(EnumDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant
+    )]
     public Task No_diagnostic_for_unattributed_enum_interior() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -29,7 +46,15 @@ public partial class LayoutTests
         );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(CompilationUnitSyntax), AssertionKind.Diagnostic, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Diagnostic,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
     public Task Diagnostic_for_multiline_assembly_attribute_argument() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -39,7 +64,16 @@ public partial class LayoutTests
         );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(EnumDeclarationSyntax), AssertionKind.Diagnostic, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Items = ItemCount.Multiple)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(EnumDeclarationSyntax),
+        AssertionKind.Diagnostic,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
     public Task Diagnostic_for_multiple_top_level_attributed_enums() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """

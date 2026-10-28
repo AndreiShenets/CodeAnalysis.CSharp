@@ -9,7 +9,17 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.SyntaxKinds.AttributeList;
 public partial class TriviaTests
 {
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(ClassDeclarationSyntax), AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Gaps = Gap.WhitespaceOnlyLines, Items = ItemCount.Multiple)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.WhitespaceOnlyLines,
+        Items = ItemCount.Multiple
+    )]
     public Task Fix_structural_gaps_preserves_exact_grouping_on_both_sides_of_commas() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -47,7 +57,17 @@ public partial class TriviaTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(ClassDeclarationSyntax), AssertionKind.NoDiagnostic, Trigger.None, Layout.Multiline, ExpectedAction.NoAction, WidthPosition.NotRelevant, Gaps = Gap.MultipleBlankLines, Items = ItemCount.Multiple)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.MultipleBlankLines,
+        Items = ItemCount.Multiple
+    )]
     public Task No_diagnostic_for_canonical_preserved_entry_grouping() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -66,8 +86,18 @@ public partial class TriviaTests
         );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(ClassDeclarationSyntax), AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Trivia = TriviaKind.LineComment, Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "Standalone trailing comma and closing guard use different baselines")]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment,
+        Gaps = Gap.SingleBlankLine,
+        ExplicitUniqueAttribute = "Standalone trailing comma and closing guard use different baselines"
+    )]
     public Task Fix_trailing_comma_guard_uses_entry_level_but_trims_closing_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -97,8 +127,17 @@ public partial class TriviaTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(ClassDeclarationSyntax), AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Trivia = TriviaKind.MultilineComment,
-        ExplicitUniqueAttribute = "Code-attached opener comment interior is opaque")]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.MultilineComment,
+        ExplicitUniqueAttribute = "Code-attached opener comment interior is opaque"
+    )]
     public Task Fix_opener_comments_keep_attachment_and_exact_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -118,7 +157,16 @@ public partial class TriviaTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(ClassDeclarationSyntax), AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Trivia = TriviaKind.BlockComment)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.BlockComment
+    )]
     public Task Fix_single_line_opener_comment_stays_with_opener() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -137,8 +185,18 @@ public partial class TriviaTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(ClassDeclarationSyntax), AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Trivia = TriviaKind.LineComment, Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "Opener comment stays above first entry")]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment,
+        Gaps = Gap.SingleBlankLine,
+        ExplicitUniqueAttribute = "Opener comment stays above first entry"
+    )]
     public Task Fix_opener_line_comment_trims_first_structural_gap() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -158,7 +216,17 @@ public partial class TriviaTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(CompilationUnitSyntax), AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Trivia = TriviaKind.LineComment | TriviaKind.BlockComment, Gaps = Gap.SingleBlankLine)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment,
+        Gaps = Gap.SingleBlankLine
+    )]
     public Task Fix_target_structural_gaps_and_owned_comments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -190,7 +258,17 @@ public partial class TriviaTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(ClassDeclarationSyntax), AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Trivia = TriviaKind.LineComment | TriviaKind.BlockComment, Gaps = Gap.MultipleBlankLines)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment,
+        Gaps = Gap.MultipleBlankLines
+    )]
     public Task Fix_interentry_comments_preserve_grouping_while_closing_comments_trim_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -230,7 +308,16 @@ public partial class TriviaTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(ClassDeclarationSyntax), AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Trivia = TriviaKind.Literal)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Literal
+    )]
     public Task Fix_multiline_argument_preserves_delegated_argument_and_literal_bytes() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -252,7 +339,16 @@ public partial class TriviaTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeTargetSpecifierSyntax), typeof(AttributeListSyntax), AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Trivia = TriviaKind.BlockComment)]
+    [TestArea(
+        typeof(AttributeTargetSpecifierSyntax),
+        typeof(AttributeListSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.BlockComment
+    )]
     public Task Fix_target_interior_remains_delegated() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -270,8 +366,17 @@ public partial class TriviaTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(CompilationUnitSyntax), AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Trivia = TriviaKind.MultilineComment,
-        ExplicitUniqueAttribute = "Opener comment detaches target: entries at B+2")]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.MultilineComment,
+        ExplicitUniqueAttribute = "Opener comment detaches target: entries at B+2"
+    )]
     public Task Fix_target_after_multiline_opener_comment_keeps_detached_entry_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -290,8 +395,17 @@ public partial class TriviaTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(CompilationUnitSyntax), AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Trivia = TriviaKind.MultilineComment,
-        ExplicitUniqueAttribute = "Inline target comment: entries at B+1")]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.MultilineComment,
+        ExplicitUniqueAttribute = "Inline target comment: entries at B+1"
+    )]
     public Task Fix_inline_target_trailing_comment_preserves_its_exact_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -309,8 +423,17 @@ public partial class TriviaTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(ClassDeclarationSyntax), AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Trivia = TriviaKind.MultilineComment,
-        ExplicitUniqueAttribute = "Closing guard uses B rather than entry baseline")]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.MultilineComment,
+        ExplicitUniqueAttribute = "Closing guard uses B rather than entry baseline"
+    )]
     public Task Fix_closing_comment_negative_delta_saturates_at_column_zero() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -336,7 +459,17 @@ public partial class TriviaTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(ClassDeclarationSyntax), AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Trivia = TriviaKind.MultilineComment, Gaps = Gap.SingleBlankLine)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.MultilineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
     public Task Fix_standalone_multiline_comments_shift_without_editing_blank_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -369,7 +502,17 @@ public partial class TriviaTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(ClassDeclarationSyntax), AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Trivia = TriviaKind.Directive | TriviaKind.DisabledText, Branch = ConditionalBranch.First)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Directive | TriviaKind.DisabledText,
+        Branch = ConditionalBranch.First
+    )]
     public Task Fix_directives_preserve_active_first_branch_and_disabled_text() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -405,7 +548,17 @@ public partial class TriviaTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(ClassDeclarationSyntax), AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Trivia = TriviaKind.Directive | TriviaKind.DisabledText, Branch = ConditionalBranch.Alternative)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Directive | TriviaKind.DisabledText,
+        Branch = ConditionalBranch.Alternative
+    )]
     public Task Fix_directives_preserve_active_second_branch_and_disabled_text() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()

@@ -9,7 +9,15 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.SyntaxKinds.AttributeList;
 public partial class LayoutTests
 {
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(StructDeclarationSyntax), AssertionKind.Fix, Trigger.Multiline, Layout.SingleLine, ExpectedAction.Normalize, WidthPosition.NotRelevant)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(StructDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
     public Task Fix_multiline_struct_separates_attribute_and_formats_supported_descendant() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -33,7 +41,16 @@ public partial class LayoutTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(MethodDeclarationSyntax), AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Trivia = TriviaKind.MultilineComment | TriviaKind.Literal)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.MultilineComment | TriviaKind.Literal
+    )]
     public Task Fix_preserves_argument_literal_and_code_attached_comment_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -66,7 +83,17 @@ public partial class LayoutTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeTargetSpecifierSyntax), typeof(AttributeListSyntax), AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant, Trivia = TriviaKind.MultilineComment, Gaps = Gap.SingleBlankLine)]
+    [TestArea(
+        typeof(AttributeTargetSpecifierSyntax),
+        typeof(AttributeListSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.MultilineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
     public Task Fix_preserves_multiline_target_identifier_colon_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -95,7 +122,15 @@ public partial class LayoutTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(StructDeclarationSyntax), AssertionKind.Fix, Trigger.ChildExpansion, Layout.Multiline, ExpectedAction.Normalize, WidthPosition.NotRelevant)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(StructDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
     public Task Fix_nameof_descendant_remains_reachable_through_attribute_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -116,7 +151,15 @@ public partial class LayoutTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeArgumentListSyntax), typeof(AttributeListSyntax), AssertionKind.NoDiagnostic, Trigger.None, Layout.Multiline, ExpectedAction.NoAction, WidthPosition.NotRelevant)]
+    [TestArea(
+        typeof(AttributeArgumentListSyntax),
+        typeof(AttributeListSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant
+    )]
     public Task No_diagnostic_for_opaque_attribute_argument_list() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -131,7 +174,15 @@ public partial class LayoutTests
         );
 
     [Test]
-    [TestArea(typeof(QualifiedNameSyntax), typeof(AttributeSyntax), AssertionKind.NoDiagnostic, Trigger.None, Layout.Multiline, ExpectedAction.NoAction, WidthPosition.NotRelevant)]
+    [TestArea(
+        typeof(QualifiedNameSyntax),
+        typeof(AttributeSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant
+    )]
     public Task No_diagnostic_for_opaque_attribute_name_interior() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """

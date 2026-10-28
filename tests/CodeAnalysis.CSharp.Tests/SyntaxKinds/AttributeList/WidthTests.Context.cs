@@ -9,7 +9,16 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.SyntaxKinds.AttributeList;
 public partial class WidthTests
 {
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(AccessorDeclarationSyntax), AssertionKind.NoDiagnostic, Trigger.None, Layout.SingleLine, ExpectedAction.NoAction, WidthPosition.Above, MaxLineLength = 40)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(AccessorDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        MaxLineLength = 40
+    )]
     public Task No_diagnostic_for_accessor_with_overlong_property_prefix() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(40)
@@ -23,7 +32,17 @@ public partial class WidthTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(ClassDeclarationSyntax), AssertionKind.NoDiagnostic, Trigger.None, Layout.SingleLine, ExpectedAction.NoAction, WidthPosition.At, MaxLineLength = 39, Trivia = TriviaKind.LineComment)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.At,
+        MaxLineLength = 39,
+        Trivia = TriviaKind.LineComment
+    )]
     public Task No_diagnostic_for_utf16_suffix_at_exact_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(39)
@@ -34,7 +53,17 @@ public partial class WidthTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(ClassDeclarationSyntax), AssertionKind.Fix, Trigger.OverWidth, Layout.SingleLine, ExpectedAction.Expand, WidthPosition.Above, MaxLineLength = 38, Trivia = TriviaKind.LineComment)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 38,
+        Trivia = TriviaKind.LineComment
+    )]
     public Task Fix_utf16_suffix_counts_surrogate_pair_as_two_units() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -50,7 +79,17 @@ public partial class WidthTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(ClassDeclarationSyntax), AssertionKind.NoDiagnostic, Trigger.None, Layout.Multiline, ExpectedAction.NoAction, WidthPosition.Above, MaxLineLength = 40, Trivia = TriviaKind.Literal)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Trivia = TriviaKind.Literal
+    )]
     public Task No_diagnostic_for_exhausted_later_line_inside_delegated_literal() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(40)

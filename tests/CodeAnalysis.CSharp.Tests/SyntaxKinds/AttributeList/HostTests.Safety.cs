@@ -11,7 +11,16 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.SyntaxKinds.AttributeList;
 public partial class HostTests
 {
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(CompilationUnitSyntax), AssertionKind.NoDiagnostic, Trigger.None, Layout.Multiline, ExpectedAction.NoAction, WidthPosition.NotRelevant, Trivia = TriviaKind.LineComment)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
+    )]
     public Task No_diagnostic_for_generated_compilation_unit_attributes() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -22,7 +31,16 @@ public partial class HostTests
         );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(FieldDeclarationSyntax), AssertionKind.NoDiagnostic, Trigger.None, Layout.Multiline, ExpectedAction.NoAction, WidthPosition.NotRelevant, Trivia = TriviaKind.LineComment)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(FieldDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
+    )]
     public Task No_diagnostic_for_generated_member_attribute_sequence() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -36,8 +54,16 @@ public partial class HostTests
         );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(CompilationUnitSyntax), AssertionKind.NoDiagnostic, Trigger.None, Layout.Multiline, ExpectedAction.NoAction, WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Unfinished sibling suppresses formatting")]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Unfinished sibling suppresses formatting"
+    )]
     public Task No_diagnostic_or_fix_for_attribute_beside_unfinished_sibling()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =

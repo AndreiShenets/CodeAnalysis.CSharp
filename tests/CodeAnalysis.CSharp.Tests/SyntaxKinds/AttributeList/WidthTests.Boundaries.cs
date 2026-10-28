@@ -9,7 +9,16 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.SyntaxKinds.AttributeList;
 public partial class WidthTests
 {
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(CompilationUnitSyntax), AssertionKind.NoDiagnostic, Trigger.None, Layout.SingleLine, ExpectedAction.NoAction, WidthPosition.Below, MaxLineLength = 38)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Below,
+        MaxLineLength = 38
+    )]
     public Task No_diagnostic_for_internal_line_one_below_width_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(38)
@@ -20,7 +29,16 @@ public partial class WidthTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(CompilationUnitSyntax), AssertionKind.NoDiagnostic, Trigger.None, Layout.SingleLine, ExpectedAction.NoAction, WidthPosition.At, MaxLineLength = 37)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.At,
+        MaxLineLength = 37
+    )]
     public Task No_diagnostic_for_internal_line_exactly_at_width_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(37)
@@ -31,7 +49,16 @@ public partial class WidthTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(CompilationUnitSyntax), AssertionKind.Fix, Trigger.OverWidth, Layout.SingleLine, ExpectedAction.Expand, WidthPosition.Above, MaxLineLength = 36)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 36
+    )]
     public Task Fix_internal_line_one_above_width_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -48,7 +75,17 @@ public partial class WidthTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(CompilationUnitSyntax), AssertionKind.NoDiagnostic, Trigger.None, Layout.SingleLine, ExpectedAction.NoAction, WidthPosition.At, MaxLineLength = 39, IndentSize = 3)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.At,
+        MaxLineLength = 39,
+        IndentSize = 3
+    )]
     public Task No_diagnostic_for_inline_tab_at_configured_width_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithIndentSize(3)
@@ -60,7 +97,17 @@ public partial class WidthTests
             );
 
     [Test]
-    [TestArea(typeof(AttributeListSyntax), typeof(CompilationUnitSyntax), AssertionKind.Fix, Trigger.OverWidth, Layout.SingleLine, ExpectedAction.Expand, WidthPosition.Above, MaxLineLength = 38, IndentSize = 3)]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 38,
+        IndentSize = 3
+    )]
     public Task Fix_inline_tab_one_above_configured_width_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
