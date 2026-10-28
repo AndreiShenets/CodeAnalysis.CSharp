@@ -1,0 +1,154 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.SyntaxKinds.ClassDeclaration;
+
+public class WidthTests
+{
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Below,
+        MaxLineLength = 28
+    )]
+    public Task No_diagnostic_one_column_below_limit() =>
+        StructuralHonestyAnalyzer.CreateTest().WithMaxLineLength(28).VerifyAsync(
+            """
+            class C<T> where T : class;
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.At,
+        MaxLineLength = 27
+    )]
+    public Task No_diagnostic_at_exact_limit() =>
+        StructuralHonestyAnalyzer.CreateTest().WithMaxLineLength(27).VerifyAsync(
+            """
+            class C<T> where T : class;
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 26
+    )]
+    public Task Fix_section_one_column_above_limit() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(26)
+            .VerifyAsync(
+                """
+                ↓class C<T> where T : class;↑
+                """,
+                """
+                class C<T>
+                    where T : class;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 35
+    )]
+    public Task Fix_primary_parameters_before_type_parameters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(35)
+            .VerifyAsync(
+                """
+                ↓class C<TValue>(int first, int second) where TValue : struct;↑
+                """,
+                """
+                class C<TValue>(
+                    int first,
+                    int second
+                )
+                    where TValue : struct;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 26,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_rightmost_clause_after_section_then_stop() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(26)
+            .VerifyAsync(
+                """
+                ↓class C<T, U> where T : class, new() where U : class, new();↑
+                """,
+                """
+                class C<T, U>
+                    where T : class, new()
+                    where U
+                        : class,
+                        new();
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(NamespaceDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 40
+    )]
+    public Task Fix_section_excludes_namespace_prefix_from_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                ↓namespace ExceptionallyLongNamespace { class C<T>
+                where T : class; }↑
+                """,
+                """
+                namespace ExceptionallyLongNamespace { class C<T>
+                    where T : class; }
+                """
+            );
+}
