@@ -157,8 +157,10 @@ internal static class CompilationUnitSyntaxExtensions
             (UsingDirectiveSyntax, UsingDirectiveSyntax) => false,
             (AttributeListSyntax, AttributeListSyntax) => false,
             (MemberDeclarationSyntax, MemberDeclarationSyntax) =>
-                previous.RequiresSurroundingBlankLines(cancellationToken)
-                || following.RequiresSurroundingBlankLines(cancellationToken),
+                previous is ClassDeclarationSyntax
+                || following is ClassDeclarationSyntax
+                || previous.HasMultilineSpan(cancellationToken)
+                || following.HasMultilineSpan(cancellationToken),
             _ => true
         };
 }
