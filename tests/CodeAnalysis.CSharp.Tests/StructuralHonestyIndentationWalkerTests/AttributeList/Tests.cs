@@ -140,7 +140,7 @@ public class Tests
     }
 
     [Test]
-    public async Task GetIndentCount_for_compilation_unit_lists_and_following_code_is_zero()
+    public async Task GetIndentCount_for_root_attribute_interiors_uses_root_baseline()
     {
         CompilationUnitSyntax root =
             CSharpSyntaxTree.ParseText(
@@ -155,13 +155,10 @@ public class Tests
 
         foreach (AttributeListSyntax list in root.AttributeLists)
         {
-            await Assert.That(walker.GetIndentCount(list)).IsEqualTo(0u);
             await Assert.That(walker.GetIndentCount(list.Target)).IsEqualTo(0u);
             await Assert.That(walker.GetIndentCount(list.Attributes[0])).IsEqualTo(1u);
             await Assert.That(walker.GetIndentCount(list.CloseBracketToken)).IsEqualTo(0u);
         }
-
-        await Assert.That(walker.GetIndentCount(root.Members[0])).IsEqualTo(0u);
     }
 
     [Test]

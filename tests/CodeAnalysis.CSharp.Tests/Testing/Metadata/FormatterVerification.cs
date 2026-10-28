@@ -92,6 +92,12 @@ internal sealed class FormatterCodeFixTest<TAnalyzer, TFix>
     where TAnalyzer : DiagnosticAnalyzer, new()
     where TFix : CodeFixProvider, new()
 {
+    public FormatterCodeFixTest()
+    {
+        NumberOfIncrementalIterations = 1;
+        NumberOfFixAllIterations = 1;
+    }
+
     public AssertionKind? Assertion { get; set; }
 
     protected override async Task<(Compilation compilation, ImmutableArray<Diagnostic> generatorDiagnostics)> GetProjectCompilationAsync(

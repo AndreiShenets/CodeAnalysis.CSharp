@@ -165,6 +165,60 @@ public sealed class DiscoveryTests
     }
 
     [Test]
+    public async Task Identical_explicit_unique_attributes_still_collide_and_name_both_tests()
+    {
+        Assembly fixture =
+            MetadataFixture.Compile(
+                """
+                using TUnit.Core;
+                using Microsoft.CodeAnalysis.CSharp.Syntax;
+                using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+
+                namespace Probe;
+
+                public class Cases
+                {
+                    [Test]
+                    [TestArea(
+                        typeof(CompilationUnitSyntax),
+                        typeof(CompilationUnitSyntax),
+                        AssertionKind.NoDiagnostic,
+                        Trigger.None,
+                        Layout.Multiline,
+                        ExpectedAction.NoAction,
+                        WidthPosition.NotRelevant,
+                        // Controlled duplicate of one generated-code recognition variant.
+                        ExplicitUniqueAttribute = "Generated header"
+                    )]
+                    public void First() { }
+
+                    [Test]
+                    [TestArea(
+                        typeof(CompilationUnitSyntax),
+                        typeof(CompilationUnitSyntax),
+                        AssertionKind.NoDiagnostic,
+                        Trigger.None,
+                        Layout.Multiline,
+                        ExpectedAction.NoAction,
+                        WidthPosition.NotRelevant,
+                        // Reusing the same variant must not bypass collision detection.
+                        ExplicitUniqueAttribute = "Generated header"
+                    )]
+                    public void Second() { }
+                }
+                """
+            );
+
+        FormatterMetadataReport report = FormatterTestMetadata.Validate(fixture.GetTypes());
+
+        await Assert.That(report.ActiveTests.Count).IsEqualTo(2);
+        await Assert.That(report.Errors.Count).IsEqualTo(1);
+        await Assert.That(report.Errors[0]).Contains("Same test area");
+        await Assert.That(report.Errors[0]).Contains("Probe.Cases.First");
+        await Assert.That(report.Errors[0]).Contains("Probe.Cases.Second");
+    }
+
+    [Test]
     public async Task Method_skip_is_reported_separately_and_does_not_require_metadata()
     {
         Assembly fixture =

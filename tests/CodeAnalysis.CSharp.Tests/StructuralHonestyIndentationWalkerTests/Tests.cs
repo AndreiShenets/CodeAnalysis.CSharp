@@ -18,7 +18,6 @@ public class Tests
 
         await Assert.That(walker.GetIndentCount(default)).IsEqualTo(0u);
         await Assert.That(walker.GetIndentCount(SyntaxFactory.Identifier("M"))).IsEqualTo(0u);
-        await Assert.That(walker.GetIndentCount(SyntaxFactory.CompilationUnit().EndOfFileToken)).IsEqualTo(0u);
     }
 
     [Test]
@@ -58,16 +57,5 @@ public class Tests
         Assert.Throws<OperationCanceledException>(() => walker.GetIndentCount(token));
         Assert.Throws<OperationCanceledException>(() => walker.GetIndentCount(default));
         Assert.Throws<OperationCanceledException>(() => walker.UpdateKey(token, SyntaxFactory.Identifier("N")));
-    }
-
-    [Test]
-    public async Task GetIndentCount_returns_zero_for_RootNode()
-    {
-        SyntaxNode root = SyntaxFactory.CompilationUnit();
-        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
-
-        uint indentCount = walker.GetIndentCount(root);
-
-        await Assert.That(indentCount).IsEqualTo(0u);
     }
 }

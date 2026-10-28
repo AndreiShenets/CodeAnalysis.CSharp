@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -9,8 +10,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 internal static class CompilationUnitSyntaxExtensions
 {
     /// <summary>
-    /// Places direct import and member starts at level zero while preserving root grouping and child interiors.
-    /// The attribute owner retains inter-list and final-list/first-member placement; EOF trivia is untouched.
+    /// Places every direct root entry at level zero, with minimum section/member gaps.
+    /// Preserves larger gaps and child interiors; standalone EOF comments use the root baseline.
     /// </summary>
     /// <example>With default options, root boundaries alone change:
     /// <code>
@@ -18,12 +19,12 @@ internal static class CompilationUnitSyntaxExtensions
     /// using System; class A { } class B { }
     /// // After:
     /// using System;
+    ///
     /// class A { }
+    ///
     /// class B { }
-    /// // Before and After (accepted compact attribute boundary, Changed = false):
-    /// [assembly: System.CLSCompliant(true)] class A { }
     /// </code></example>
-    internal static (CompilationUnitSyntax Node, bool Changed) ReformatEntryStarts(
+    internal static (CompilationUnitSyntax Node, bool Changed) ReformatLayout(
         this CompilationUnitSyntax node,
         FormattingOptions options,
         SyntaxTrivia newLine,
@@ -32,46 +33,134 @@ internal static class CompilationUnitSyntaxExtensions
     {
         // A missing preceding token represents the file edge, retaining its authored leading gaps.
         List<SyntaxNodeOrToken> parts = [default(SyntaxToken)];
-        foreach (ExternAliasDirectiveSyntax entry in node.Externs)
+        foreach (SyntaxNode entry in node.ChildNodes())
         {
             parts.Add(entry);
-        }
-
-        foreach (UsingDirectiveSyntax entry in node.Usings)
-        {
-            parts.Add(entry);
-        }
-
-        if (node.AttributeLists.Count > 0)
-        {
-            parts.Add(node.AttributeLists[0]);
-        }
-        else
-        {
-            foreach (MemberDeclarationSyntax entry in node.Members)
-            {
-                parts.Add(entry);
-            }
         }
 
         (CompilationUnitSyntax result, bool changed) =
-            node.ReformatBoundaries(parts, BoundaryLayout.Grouped(0, true), options, newLine, cancellationToken);
+            node.ReformatBoundaries(
+                parts,
+                BoundaryLayout.Grouped(indentCount: 0, breakRequired: true),
+                options,
+                newLine,
+                cancellationToken
+            );
 
-        if (node.AttributeLists.Count == 0)
-        {
-            return (result, changed);
-        }
+        (CompilationUnitSyntax spaced, bool gapsChanged) =
+            result.ReformatSectionGaps(newLine, cancellationToken);
 
-        // Start at the first member so the attribute sequence keeps its own final boundary.
-        parts.Clear();
-        foreach (MemberDeclarationSyntax entry in result.Members)
-        {
-            parts.Add(entry);
-        }
+        SyntaxToken previous = spaced.ChildNodes().LastOrDefault()?.GetLastToken() ?? default(SyntaxToken);
 
-        (CompilationUnitSyntax formatted, bool membersChanged) =
-            result.ReformatBoundaries(parts, BoundaryLayout.Grouped(0, true), options, newLine, cancellationToken);
+        (CompilationUnitSyntax formatted, bool eofChanged) =
+            spaced.ReformatBoundaries(
+                [previous, spaced.EndOfFileToken],
+                BoundaryLayout.FileEnd(indentCount: 0),
+                options,
+                newLine,
+                cancellationToken
+            );
 
-        return (formatted, changed || membersChanged);
+        return (formatted, changed || gapsChanged || eofChanged);
     }
+
+    /// <summary>
+    /// Adds a blank line between nonempty root sections and around classes or multiline members.
+    /// Examines separation before the following entry's leading trivia group after own-line placement.
+    /// Preserves larger gaps and comment order; gaps inside that group do not satisfy entry separation.
+    /// Shared trivia handling separates active groups across directive boundaries without changing disabled text.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// // Before:
+    /// using System;
+    /// class A { }
+    /// class B { }
+    /// // After:
+    /// using System;
+    ///
+    /// class A { }
+    ///
+    /// class B { }
+    /// </code>
+    /// Already blank-line-separated entries remain unchanged.
+    /// </example>
+    private static (CompilationUnitSyntax Node, bool Changed) ReformatSectionGaps(
+        this CompilationUnitSyntax node,
+        SyntaxTrivia newLine,
+        CancellationToken cancellationToken
+    )
+    {
+        Dictionary<SyntaxToken, SyntaxToken> replacements = [];
+        SyntaxNode? previous = null;
+
+        foreach (SyntaxNode entry in node.ChildNodes())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (previous is not null && RequiresGap(previous, entry, cancellationToken))
+            {
+                SyntaxToken last = previous.GetLastToken();
+                SyntaxToken first = entry.GetFirstToken();
+
+                (SyntaxTriviaList trailing, SyntaxTriviaList leading) =
+                    last.EnsureBoundaryBlankLines(first, newLine, cancellationToken);
+
+                if (trailing.Count != last.TrailingTrivia.Count)
+                {
+                    SyntaxToken replacement =
+                        replacements.TryGetValue(last, out SyntaxToken existing) ? existing : last;
+
+                    replacements[last] = replacement.WithTrailingTrivia(trailing);
+                }
+
+                if (leading.Count != first.LeadingTrivia.Count)
+                {
+                    SyntaxToken replacement =
+                        replacements.TryGetValue(first, out SyntaxToken existing) ? existing : first;
+
+                    replacements[first] = replacement.WithLeadingTrivia(leading);
+                }
+            }
+
+            previous = entry;
+        }
+
+        return replacements.Count == 0
+            ? (node, false)
+            : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
+    }
+
+    /// <summary>
+    /// Distinguishes section separation from member spacing. Imports and root attribute lists
+    /// stay grouped regardless of multiline shape; members require gaps around classes or multiline entries.
+    /// Observes only the two direct entries and their spans, excluding exterior trivia.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// // Before:
+    /// System.Console.WriteLine(1);
+    /// System.Console.WriteLine(2);
+    /// class C { }
+    /// // After:
+    /// System.Console.WriteLine(1);
+    /// System.Console.WriteLine(2);
+    ///
+    /// class C { }
+    /// </code>
+    /// The call/call boundary requires no gap; the call/class boundary does.
+    /// </example>
+    private static bool RequiresGap(SyntaxNode previous, SyntaxNode following, CancellationToken cancellationToken) =>
+        (previous, following) switch
+        {
+            (ExternAliasDirectiveSyntax, ExternAliasDirectiveSyntax) => false,
+            (UsingDirectiveSyntax, UsingDirectiveSyntax) => false,
+            (AttributeListSyntax, AttributeListSyntax) => false,
+            (MemberDeclarationSyntax, MemberDeclarationSyntax) =>
+                previous is ClassDeclarationSyntax
+                || following is ClassDeclarationSyntax
+                || previous.HasMultilineSpan(cancellationToken)
+                || following.HasMultilineSpan(cancellationToken),
+            _ => true
+        };
 }

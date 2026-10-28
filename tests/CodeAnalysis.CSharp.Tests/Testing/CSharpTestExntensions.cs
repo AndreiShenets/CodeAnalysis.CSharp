@@ -99,10 +99,13 @@ public static partial class CSharpTestExtensions
         where TAnalyzer : DiagnosticAnalyzer, new()
         where TFix : CodeFixProvider, new()
     {
-        public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithFixIterations(int incrementalIterations = 1)
+        public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithFixIterations(
+            int incrementalIterations = 1,
+            int fixAllIterations = 1
+        )
         {
             test.NumberOfIncrementalIterations = incrementalIterations;
-            test.NumberOfFixAllIterations = 1;
+            test.NumberOfFixAllIterations = fixAllIterations;
             return test;
         }
 

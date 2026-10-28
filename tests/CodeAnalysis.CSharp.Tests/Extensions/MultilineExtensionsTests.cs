@@ -8,7 +8,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions;
 
-[Skip("All current test classes are temporarily skipped.")]
 public sealed class MultilineExtensionsTests
 {
     [Test]

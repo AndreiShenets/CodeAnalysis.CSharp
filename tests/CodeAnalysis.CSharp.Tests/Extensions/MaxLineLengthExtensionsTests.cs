@@ -9,7 +9,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions;
 
-[Skip("All current test classes are temporarily skipped.")]
 public class MaxLineLengthExtensionsTests
 {
     [Test]
@@ -28,8 +27,8 @@ public class MaxLineLengthExtensionsTests
         MethodDeclarationSyntax corrected = original.WithLeadingTrivia(SyntaxFactory.Whitespace("        "));
         SyntaxToken expressionStart = corrected.ExpressionBody!.Expression.GetFirstToken();
 
-        await Assert.That(corrected.IsMaxLineLengthExceeded(new FormattingOptions(20, IndentStyle.Space, 4, null), expressionStart, CancellationToken.None)).IsTrue();
-        await Assert.That(corrected.IsMaxLineLengthExceeded(new FormattingOptions(21, IndentStyle.Space, 4, null), expressionStart, CancellationToken.None)).IsFalse();
+        await Assert.That(corrected.IsMaxLineLengthExceeded(new FormattingOptions(20, IndentStyle.Space, 4, EndOfLine.Infer), expressionStart, CancellationToken.None)).IsTrue();
+        await Assert.That(corrected.IsMaxLineLengthExceeded(new FormattingOptions(21, IndentStyle.Space, 4, EndOfLine.Infer), expressionStart, CancellationToken.None)).IsFalse();
     }
 
     [Test]
@@ -50,8 +49,8 @@ public class MaxLineLengthExtensionsTests
 
         SyntaxToken expressionStart = corrected.ExpressionBody!.Expression.GetFirstToken();
 
-        await Assert.That(corrected.IsMaxLineLengthExceeded(new FormattingOptions(4, IndentStyle.Space, 4, null), expressionStart, CancellationToken.None)).IsTrue();
-        await Assert.That(corrected.IsMaxLineLengthExceeded(new FormattingOptions(5, IndentStyle.Space, 4, null), expressionStart, CancellationToken.None)).IsFalse();
+        await Assert.That(corrected.IsMaxLineLengthExceeded(new FormattingOptions(4, IndentStyle.Space, 4, EndOfLine.Infer), expressionStart, CancellationToken.None)).IsTrue();
+        await Assert.That(corrected.IsMaxLineLengthExceeded(new FormattingOptions(5, IndentStyle.Space, 4, EndOfLine.Infer), expressionStart, CancellationToken.None)).IsFalse();
     }
 
     [Test]
@@ -70,10 +69,10 @@ public class MaxLineLengthExtensionsTests
 
         // Only "int M() => 0; " contributes, including the method's trailing space.
         await Assert.That(
-            method.IsMaxLineLengthExceeded(new FormattingOptions(13, IndentStyle.Space, 4, null), expressionStart, CancellationToken.None)
+            method.IsMaxLineLengthExceeded(new FormattingOptions(13, IndentStyle.Space, 4, EndOfLine.Infer), expressionStart, CancellationToken.None)
         ).IsTrue();
         await Assert.That(
-            method.IsMaxLineLengthExceeded(new FormattingOptions(14, IndentStyle.Space, 4, null), expressionStart, CancellationToken.None)
+            method.IsMaxLineLengthExceeded(new FormattingOptions(14, IndentStyle.Space, 4, EndOfLine.Infer), expressionStart, CancellationToken.None)
         ).IsFalse();
     }
 
@@ -93,8 +92,8 @@ public class MaxLineLengthExtensionsTests
 
         IdentifierNameSyntax node = SyntaxFactory.IdentifierName(token);
 
-        await Assert.That(node.IsMaxLineLengthExceeded(new FormattingOptions(19, IndentStyle.Space, 4, null), node.Identifier, CancellationToken.None)).IsTrue();
-        await Assert.That(node.IsMaxLineLengthExceeded(new FormattingOptions(20, IndentStyle.Space, 4, null), node.Identifier, CancellationToken.None)).IsFalse();
+        await Assert.That(node.IsMaxLineLengthExceeded(new FormattingOptions(19, IndentStyle.Space, 4, EndOfLine.Infer), node.Identifier, CancellationToken.None)).IsTrue();
+        await Assert.That(node.IsMaxLineLengthExceeded(new FormattingOptions(20, IndentStyle.Space, 4, EndOfLine.Infer), node.Identifier, CancellationToken.None)).IsFalse();
     }
 
     [Test]
@@ -114,8 +113,8 @@ public class MaxLineLengthExtensionsTests
 
         SyntaxToken literal = node.ExpressionBody!.Expression.GetFirstToken();
 
-        await Assert.That(node.IsMaxLineLengthExceeded(new FormattingOptions(14, IndentStyle.Space, 4, null), literal, CancellationToken.None)).IsTrue();
-        await Assert.That(node.IsMaxLineLengthExceeded(new FormattingOptions(15, IndentStyle.Space, 4, null), literal, CancellationToken.None)).IsFalse();
+        await Assert.That(node.IsMaxLineLengthExceeded(new FormattingOptions(14, IndentStyle.Space, 4, EndOfLine.Infer), literal, CancellationToken.None)).IsTrue();
+        await Assert.That(node.IsMaxLineLengthExceeded(new FormattingOptions(15, IndentStyle.Space, 4, EndOfLine.Infer), literal, CancellationToken.None)).IsFalse();
     }
 
     [Test]
@@ -127,8 +126,8 @@ public class MaxLineLengthExtensionsTests
 
         SyntaxToken closingBrace = ((ClassDeclarationSyntax)corrected.Members[0]).CloseBraceToken;
 
-        await Assert.That(corrected.IsMaxLineLengthExceeded(new FormattingOptions(19, IndentStyle.Space, 4, null), closingBrace, CancellationToken.None)).IsTrue();
-        await Assert.That(corrected.IsMaxLineLengthExceeded(new FormattingOptions(20, IndentStyle.Space, 4, null), closingBrace, CancellationToken.None)).IsFalse();
+        await Assert.That(corrected.IsMaxLineLengthExceeded(new FormattingOptions(19, IndentStyle.Space, 4, EndOfLine.Infer), closingBrace, CancellationToken.None)).IsTrue();
+        await Assert.That(corrected.IsMaxLineLengthExceeded(new FormattingOptions(20, IndentStyle.Space, 4, EndOfLine.Infer), closingBrace, CancellationToken.None)).IsFalse();
     }
 
     [Test]
@@ -142,10 +141,10 @@ public class MaxLineLengthExtensionsTests
 
         // The replacement contains " int M() => 0; "; exterior class/member tokens are not borrowed.
         await Assert.That(
-            replacement.IsMaxLineLengthExceeded(new FormattingOptions(14, IndentStyle.Space, 4, null), expressionStart, CancellationToken.None)
+            replacement.IsMaxLineLengthExceeded(new FormattingOptions(14, IndentStyle.Space, 4, EndOfLine.Infer), expressionStart, CancellationToken.None)
         ).IsTrue();
         await Assert.That(
-            replacement.IsMaxLineLengthExceeded(new FormattingOptions(15, IndentStyle.Space, 4, null), expressionStart, CancellationToken.None)
+            replacement.IsMaxLineLengthExceeded(new FormattingOptions(15, IndentStyle.Space, 4, EndOfLine.Infer), expressionStart, CancellationToken.None)
         ).IsFalse();
     }
 
@@ -165,7 +164,7 @@ public class MaxLineLengthExtensionsTests
         SyntaxToken expressionStart = replacement.ExpressionBody!.Expression.GetFirstToken();
 
         await Assert.That(
-            replacement.IsMaxLineLengthExceeded(new FormattingOptions(6, IndentStyle.Space, 4, null), expressionStart, CancellationToken.None)
+            replacement.IsMaxLineLengthExceeded(new FormattingOptions(6, IndentStyle.Space, 4, EndOfLine.Infer), expressionStart, CancellationToken.None)
         ).IsFalse();
     }
 
@@ -186,7 +185,7 @@ public class MaxLineLengthExtensionsTests
                 """
             );
 
-        await Assert.That(node.IsMaxLineLengthExceeded(new FormattingOptions(120, IndentStyle.Space, 4, null), node.GetLastToken(), CancellationToken.None)).IsFalse();
+        await Assert.That(node.IsMaxLineLengthExceeded(new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Infer), node.GetLastToken(), CancellationToken.None)).IsFalse();
     }
 
     [Test]
@@ -206,7 +205,7 @@ public class MaxLineLengthExtensionsTests
                 """
             );
 
-        await Assert.That(node.IsMaxLineLengthExceeded(new FormattingOptions(22, IndentStyle.Space, 4, null), node.GetLastToken(), CancellationToken.None)).IsFalse();
+        await Assert.That(node.IsMaxLineLengthExceeded(new FormattingOptions(22, IndentStyle.Space, 4, EndOfLine.Infer), node.GetLastToken(), CancellationToken.None)).IsFalse();
     }
 
     [Test]
@@ -226,6 +225,6 @@ public class MaxLineLengthExtensionsTests
                 """
             );
 
-        await Assert.That(node.IsMaxLineLengthExceeded(new FormattingOptions(21, IndentStyle.Space, 4, null), node.GetLastToken(), CancellationToken.None)).IsTrue();
+        await Assert.That(node.IsMaxLineLengthExceeded(new FormattingOptions(21, IndentStyle.Space, 4, EndOfLine.Infer), node.GetLastToken(), CancellationToken.None)).IsTrue();
     }
 }

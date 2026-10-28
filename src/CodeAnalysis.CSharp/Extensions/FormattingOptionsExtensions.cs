@@ -21,9 +21,9 @@ internal static class FormattingOptionsExtensions
     {
         return formattingOptions.LineEnding switch
         {
-            "lf" => "\n",
-            "cr" => "\r",
-            "crlf" => "\r\n",
+            EndOfLine.Lf => "\n",
+            EndOfLine.Cr => "\r",
+            EndOfLine.CrLf => "\r\n",
             _ => InferLineEnding(root.SyntaxTree, cancellationToken),
         };
     }

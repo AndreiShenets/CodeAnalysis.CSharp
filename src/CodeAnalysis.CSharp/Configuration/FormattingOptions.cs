@@ -17,9 +17,9 @@ internal sealed record FormattingOptions
 
     internal uint IndentSize { get; } = DefaultIndentSize;
 
-    internal string? LineEnding { get; }
+    internal EndOfLine LineEnding { get; }
 
-    internal FormattingOptions(uint maxLineLength, IndentStyle indentStyle, uint indentSize, string? lineEnding)
+    internal FormattingOptions(uint maxLineLength, IndentStyle indentStyle, uint indentSize, EndOfLine lineEnding)
     {
         MaxLineLength = maxLineLength;
         IndentStyle = indentStyle;
