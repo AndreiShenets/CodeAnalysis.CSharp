@@ -13,6 +13,7 @@
 ### Accepted CompilationUnit / AttributeList boundary
 
 - The root visitor applies `ReformatLayout`, then returns `base.VisitCompilationUnit(node)` (accepted at `3c19080`). Root layout owns direct-entry placement and gaps; ordinary traversal reaches child formatters.
+- AttributeList follows the same parent-first order: apply its pure formatter to establish list layout and trivia alignment, then call `base.VisitAttributeList` to visit individual attributes and supported descendants at those established baselines.
 - CompilationUnit does not compose attribute interiors, either in its visitor or its extension. AttributeList owns normalization followed by width measurement of its actual replacement. A root-placed list occupies its own line, so its syntax and exterior trivia supply the measurement scope.
 - Nonroot attribute-host migration is deferred. Keep its explicit legacy context-aware width scheduling and `_deferAttributeWidth` until those hosts migrate; those paths do not define the migrated root contract.
 

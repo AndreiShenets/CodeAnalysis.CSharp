@@ -296,7 +296,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Visits supported descendants, then applies the list-owned pure formatter after parent placement.
+    /// Applies the list-owned pure formatter after parent placement, then visits supported descendants.
     /// Root lists occupy their own lines; deferred nonroot hosts use their explicit legacy scheduling path.
     /// </summary>
     /// <example>At baseline 1 with default options and host placement already established:
@@ -327,19 +327,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// </code></example>
     public override SyntaxNode VisitAttributeList(AttributeListSyntax node)
     {
-        AttributeListSyntax visited = (AttributeListSyntax)base.VisitAttributeList(node)!;
+        node =
+            ApplyResult(
+                node,
+                node.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(node),
+                    _newLine,
+                    _cancellationToken
+                )
+            );
 
-        _indentationWalker.UpdateKey(node, visited);
-
-        return ApplyResult(
-            visited,
-            visited.Reformat(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(visited),
-                _newLine,
-                _cancellationToken
-            )
-        );
+        return base.VisitAttributeList(node)!;
     }
 
     // Deferred nonroot hosts explicitly schedule this legacy operation after host placement.
