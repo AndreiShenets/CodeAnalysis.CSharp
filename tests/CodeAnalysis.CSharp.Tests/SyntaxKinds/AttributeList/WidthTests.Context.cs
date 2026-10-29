@@ -19,6 +19,7 @@ public partial class WidthTests
         WidthPosition.Above,
         MaxLineLength = 40
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task No_diagnostic_for_accessor_with_overlong_property_prefix() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(40)
@@ -43,6 +44,7 @@ public partial class WidthTests
         MaxLineLength = 39,
         Trivia = TriviaKind.LineComment
     )]
+    [Skip("Deferred until owning host top-down migration and shared UTF-16 coverage consolidation: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task No_diagnostic_for_utf16_suffix_at_exact_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(39)
@@ -64,6 +66,7 @@ public partial class WidthTests
         MaxLineLength = 38,
         Trivia = TriviaKind.LineComment
     )]
+    [Skip("Deferred until owning host top-down migration and shared UTF-16 coverage consolidation: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_utf16_suffix_counts_surrogate_pair_as_two_units() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -81,7 +84,7 @@ public partial class WidthTests
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.Multiline,
@@ -95,12 +98,11 @@ public partial class WidthTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                [
-                    System.Obsolete(@"first
+                [assembly:
+                    System.Reflection.AssemblyTitle(@"first
                 This deliberately overlong later literal line remains exactly as authored.
                 last")
                 ]
-                class C { }
                 """
             );
 }

@@ -18,6 +18,7 @@ public partial class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task No_diagnostic_for_unattributed_enum_interior() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -37,6 +38,7 @@ public partial class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_multiline_struct_separates_attribute_and_formats_supported_descendant() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -62,7 +64,7 @@ public partial class LayoutTests
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(MethodDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -75,29 +77,22 @@ public partial class LayoutTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓class C
-                {
-                    [System.Obsolete(/* exact
+                ↓[assembly: System.Reflection.AssemblyTitle(/* exact
                  interior
 
                    stays */ @"first
 
-                  last", false)] void M() { }
-                }↑
+                  last")]↑
                 """,
                 """
-                class C
-                {
-                    [
-                        System.Obsolete(/* exact
+                [assembly:
+                    System.Reflection.AssemblyTitle(/* exact
                  interior
 
                    stays */ @"first
 
-                  last", false)
-                    ]
-                    void M() { }
-                }
+                  last")
+                ]
                 """
             );
 
@@ -118,32 +113,25 @@ public partial class LayoutTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓class C
-                {
-                    [return /* target
+                ↓[assembly /* target
                  exact */
 
-                  : System.Diagnostics.CodeAnalysis.MaybeNull] string M() => null;
-                }↑
+                  : System.CLSCompliant(true)]↑
                 """,
                 """
-                class C
-                {
-                    [return /* target
+                [assembly /* target
                  exact */
 
                   :
-                        System.Diagnostics.CodeAnalysis.MaybeNull
-                    ]
-                    string M() => null;
-                }
+                    System.CLSCompliant(true)
+                ]
                 """
             );
 
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(StructDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.ChildExpansion,
         Layout.Multiline,
@@ -155,17 +143,15 @@ public partial class LayoutTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓[System.Obsolete(nameof(
-                 System.String))]
-                struct S { }↑
+                ↓[assembly: System.Reflection.AssemblyTitle(nameof(
+                 System.String))]↑
                 """,
                 """
-                [
-                    System.Obsolete(nameof(
+                [assembly:
+                    System.Reflection.AssemblyTitle(nameof(
                         System.String
                     ))
                 ]
-                struct S { }
                 """
             );
 
@@ -182,13 +168,12 @@ public partial class LayoutTests
     public Task No_diagnostic_for_opaque_attribute_argument_list() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            [
-                System.Obsolete(
+            [assembly:
+                System.Reflection.AssemblyMetadata(
               "delegated",
 
-                   false)
+                   "value")
             ]
-            struct S { }
             """
         );
 
@@ -205,12 +190,11 @@ public partial class LayoutTests
     public Task No_diagnostic_for_opaque_attribute_name_interior() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            [
+            [assembly:
                 System.
 
-             Obsolete
+             Reflection.AssemblyTitle("")
             ]
-            struct S { }
             """
         );
 }

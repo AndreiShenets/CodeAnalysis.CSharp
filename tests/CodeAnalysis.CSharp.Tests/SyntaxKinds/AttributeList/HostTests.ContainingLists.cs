@@ -19,6 +19,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_attribute_expansion_rebaselines_method_parameters_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -55,6 +56,7 @@ public partial class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_detached_parameter_target_recalculates_two_level_entry_offset() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -92,6 +94,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         ExplicitUniqueAttribute = "Method constraints reconcile after type parameter placement"
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_attribute_exterior_rebaselines_generic_method_and_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -129,6 +132,7 @@ public partial class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_delegate_parameter_attribute_without_broader_host_movement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()

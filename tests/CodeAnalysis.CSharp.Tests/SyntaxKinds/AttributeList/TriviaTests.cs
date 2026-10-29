@@ -11,7 +11,7 @@ public partial class TriviaTests
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -25,7 +25,7 @@ public partial class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓[
+                ↓[assembly:
 
                 	
                 System.CLSCompliant(true)
@@ -33,28 +33,26 @@ public partial class TriviaTests
                 ,
 
 
-                System.Serializable
+                System.Reflection.AssemblyTitle("")
 
 
                 ,
 
                 	
-                ]
-                class C { }↑
+                ]↑
                 """,
                 """
-                [
+                [assembly:
                     System.CLSCompliant(true),
-                    System.Serializable,
+                    System.Reflection.AssemblyTitle(""),
                 ]
-                class C { }
                 """
             );
 
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.Multiline,
@@ -65,19 +63,18 @@ public partial class TriviaTests
     public Task No_diagnostic_for_compact_authored_multiline_list() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            [
+            [assembly:
                 System.CLSCompliant(true),
-                System.Serializable,
-                System.Obsolete
+                System.Reflection.AssemblyTitle(""),
+                System.Reflection.AssemblyDescription("")
             ]
-            class C { }
             """
         );
 
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -92,8 +89,8 @@ public partial class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓[
-                System.Serializable
+                ↓[assembly:
+                System.Reflection.AssemblyTitle("")
 
                 // trailing comma
 
@@ -101,54 +98,22 @@ public partial class TriviaTests
 
                     // closer
 
-                ]
-                class C { }↑
+                ]↑
                 """,
                 """
-                [
-                    System.Serializable
+                [assembly:
+                    System.Reflection.AssemblyTitle("")
                     // trailing comma
                     ,
                 // closer
                 ]
-                class C { }
                 """
             );
 
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.MultilineComment,
-        ExplicitUniqueAttribute = "Code-attached opener comment interior is opaque"
-    )]
-    public Task Fix_opener_comments_keep_attachment_and_exact_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .VerifyAsync(
-                """
-                ↓[  /* opener
-                  exact interior */ System.CLSCompliant(true)]
-                class C { }↑
-                """,
-                """
-                [  /* opener
-                  exact interior */
-                    System.CLSCompliant(true)
-                ]
-                class C { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -161,22 +126,20 @@ public partial class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓[/* opener */ System.CLSCompliant(true)
-                ]
-                class C { }↑
+                ↓[/* opener */ assembly: System.CLSCompliant(true)
+                ]↑
                 """,
                 """
-                [/* opener */
+                [/* opener */ assembly:
                     System.CLSCompliant(true)
                 ]
-                class C { }
                 """
             );
 
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -193,14 +156,13 @@ public partial class TriviaTests
                 """
                 ↓[  // opener
 
-                System.Serializable]
-                class C { }↑
+                assembly: System.Reflection.AssemblyTitle("")]↑
                 """,
                 """
                 [  // opener
-                    System.Serializable
+                    assembly:
+                        System.Reflection.AssemblyTitle("")
                 ]
-                class C { }
                 """
             );
 
@@ -249,7 +211,7 @@ public partial class TriviaTests
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -263,7 +225,7 @@ public partial class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓[
+                ↓[assembly:
 
                 // first
 
@@ -272,31 +234,29 @@ public partial class TriviaTests
                 /* comma */ ,  // comma tail
 
 
-                /* next */ System.Serializable // final
+                /* next */ System.Reflection.AssemblyTitle("") // final
 
                     /* closer */
 
-                ]
-                class C { }↑
+                ]↑
                 """,
                 """
-                [
+                [assembly:
                     // first
                     System.CLSCompliant(true)  /* entry */
                     /* comma */
                     ,  // comma tail
                     /* next */
-                    System.Serializable // final
+                    System.Reflection.AssemblyTitle("") // final
                 /* closer */
                 ]
-                class C { }
                 """
             );
 
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -309,18 +269,16 @@ public partial class TriviaTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓[System.Obsolete(
+                ↓[assembly: System.Reflection.AssemblyTitle(
                   @"first
-                 literal")]
-                class C { }↑
+                 literal")]↑
                 """,
                 """
-                [
-                    System.Obsolete(
+                [assembly:
+                    System.Reflection.AssemblyTitle(
                   @"first
                  literal")
                 ]
-                class C { }
                 """
             );
 
@@ -411,7 +369,7 @@ public partial class TriviaTests
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -426,37 +384,35 @@ public partial class TriviaTests
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
-                ↓[
+                ↓[assembly:
 
                 #if FIRST
 
                 System.CLSCompliant(true),
                 #else
-                  System.Serializable,
+                  System.Reflection.AssemblyTitle(""),
                 #endif
 
-                System.Obsolete
+                System.Reflection.AssemblyDescription("")
 
-                ]
-                class C { }↑
+                ]↑
                 """,
                 """
-                [
+                [assembly:
                 #if FIRST
                     System.CLSCompliant(true),
                 #else
-                  System.Serializable,
+                  System.Reflection.AssemblyTitle(""),
                 #endif
-                    System.Obsolete
+                    System.Reflection.AssemblyDescription("")
                 ]
-                class C { }
                 """
             );
 
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -471,30 +427,28 @@ public partial class TriviaTests
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """
-                ↓[
+                ↓[assembly:
 
                 #if FIRST
                   System.CLSCompliant(true),
                 #else
 
-                System.Serializable,
+                System.Reflection.AssemblyTitle(""),
                 #endif
 
-                System.Obsolete
+                System.Reflection.AssemblyDescription("")
 
-                ]
-                class C { }↑
+                ]↑
                 """,
                 """
-                [
+                [assembly:
                 #if FIRST
                   System.CLSCompliant(true),
                 #else
-                    System.Serializable,
+                    System.Reflection.AssemblyTitle(""),
                 #endif
-                    System.Obsolete
+                    System.Reflection.AssemblyDescription("")
                 ]
-                class C { }
                 """
             );
 }

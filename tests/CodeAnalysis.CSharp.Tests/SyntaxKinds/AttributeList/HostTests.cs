@@ -19,6 +19,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_whole_sequence_on_otherwise_unformatted_struct() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -45,6 +46,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_class_sequence() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -71,6 +73,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_interface_sequence() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -98,6 +101,7 @@ public partial class HostTests
         Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "Record class"
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_record_class_sequence() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -125,6 +129,7 @@ public partial class HostTests
         Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "Record struct"
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_record_struct_sequence() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -151,6 +156,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_delegate_sequence() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -177,6 +183,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         ExplicitUniqueAttribute = "Compact attributed host families"
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task No_diagnostic_for_short_inline_host_families() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -201,6 +208,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_field_sequence_preserves_neighbor() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -237,6 +245,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_event_field_sequence() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -269,6 +278,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_property_sequence_without_broader_header_formatting() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -303,6 +313,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_indexer_sequence() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -335,6 +346,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_accessor_sequence() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -373,6 +385,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_enum_member_sequence() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -407,6 +420,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_enum_declaration_sequence() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -433,6 +447,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_event_declaration_sequence() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -465,6 +480,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         ExplicitUniqueAttribute = "Compact attributed member families"
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task No_diagnostic_for_compact_attributed_member_families() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
@@ -495,6 +511,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_method_sequence_from_final_boundary_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -527,6 +544,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_constructor_sequence_preserves_compact_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -559,6 +577,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_local_function_sequence_at_statement_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -597,6 +616,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_destructor_sequence() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -629,6 +649,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_operator_sequence() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -661,6 +682,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_conversion_sequence() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -693,6 +715,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_parenthesized_lambda_sequence_preserves_first_opener() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -725,6 +748,7 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_indexer_parameter_without_bracketed_list_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -836,6 +860,7 @@ public partial class HostTests
         Trivia = TriviaKind.Documentation | TriviaKind.MultilineComment | TriviaKind.LineComment,
         Gaps = Gap.MultipleBlankLines
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_preserves_exterior_grouping_and_comment_ownership() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()

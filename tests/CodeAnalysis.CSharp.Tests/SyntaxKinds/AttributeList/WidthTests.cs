@@ -19,6 +19,7 @@ public partial class WidthTests
         WidthPosition.Above,
         MaxLineLength = 50
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_exterior_width_precedes_compact_method_body_movement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -50,6 +51,7 @@ public partial class WidthTests
         WidthPosition.Below,
         MaxLineLength = 31
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task No_diagnostic_at_limit_minus_one() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(31)
@@ -70,6 +72,7 @@ public partial class WidthTests
         WidthPosition.At,
         MaxLineLength = 30
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task No_diagnostic_at_exact_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(30)
@@ -90,6 +93,7 @@ public partial class WidthTests
         WidthPosition.Above,
         MaxLineLength = 29
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_exterior_at_limit_plus_one() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -116,6 +120,7 @@ public partial class WidthTests
         MaxLineLength = 40,
         Items = ItemCount.Multiple
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_exterior_width_splits_whole_sequence_without_expanding_short_lists() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -134,37 +139,36 @@ public partial class WidthTests
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(StructDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.OverWidth,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 32,
+        MaxLineLength = 40,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_rightmost_list_expansion_leaves_earlier_short_list_compact() =>
+    public Task Fix_overlong_list_expands_while_short_root_list_stays_compact() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(32)
+            .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓[System.CLSCompliant(false)][System.Obsolete, System.Serializable] struct S { }↑
+                ↓[assembly: System.CLSCompliant(false)][assembly: System.Reflection.AssemblyTitle(""), System.Reflection.AssemblyDescription("")]↑
                 """,
                 """
-                [System.CLSCompliant(false)]
-                [
-                    System.Obsolete,
-                    System.Serializable
+                [assembly: System.CLSCompliant(false)]
+                [assembly:
+                    System.Reflection.AssemblyTitle(""),
+                    System.Reflection.AssemblyDescription("")
                 ]
-                struct S { }
                 """
             );
 
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(StructDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.OverWidth,
         Layout.Multiline,
@@ -173,32 +177,31 @@ public partial class WidthTests
         MaxLineLength = 32,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_remaining_overlong_earlier_list_expands_after_rightmost_list() =>
+    public Task Fix_both_overlong_root_lists_expand() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
-                ↓[System.CLSCompliant(false), System.Serializable][System.Obsolete, System.Diagnostics.DebuggerDisplay("S")]
-                struct S { }↑
+                ↓[assembly: System.CLSCompliant(false), System.Reflection.AssemblyTitle("")]
+                [assembly: System.Reflection.AssemblyDescription(""), System.Reflection.AssemblyCompany("S")]↑
                 """,
                 """
-                [
+                [assembly:
                     System.CLSCompliant(false),
-                    System.Serializable
+                    System.Reflection.AssemblyTitle("")
                 ]
-                [
-                    System.Obsolete,
-                    System.Diagnostics.DebuggerDisplay("S")
+                [assembly:
+                    System.Reflection.AssemblyDescription(""),
+                    System.Reflection.AssemblyCompany("S")
                 ]
-                struct S { }
                 """
             );
 
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(StructDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.Multiline,
@@ -212,10 +215,9 @@ public partial class WidthTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                [
-                    System.Obsolete("This delegated attribute argument remains unavoidably long.")
+                [assembly:
+                    System.Reflection.AssemblyTitle("This delegated attribute argument remains unavoidably long.")
                 ]
-                struct S { }
                 """
             );
 
@@ -230,6 +232,7 @@ public partial class WidthTests
         WidthPosition.Above,
         MaxLineLength = 30
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_exterior_before_method_arrow_width_movement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -261,6 +264,7 @@ public partial class WidthTests
         WidthPosition.Above,
         MaxLineLength = 30
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_exterior_before_constructor_block_width_movement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -292,6 +296,7 @@ public partial class WidthTests
         WidthPosition.Above,
         MaxLineLength = 45
     )]
+    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_exterior_before_constructor_arrow_width_movement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()

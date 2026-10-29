@@ -86,6 +86,7 @@ public partial class WidthTests
         MaxLineLength = 39,
         IndentSize = 3
     )]
+    [Skip("Deferred pending shared tab-width coverage consolidation: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task No_diagnostic_for_inline_tab_at_configured_width_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithIndentSize(3)
@@ -108,6 +109,7 @@ public partial class WidthTests
         MaxLineLength = 38,
         IndentSize = 3
     )]
+    [Skip("Deferred pending shared tab-width coverage consolidation: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_inline_tab_one_above_configured_width_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()

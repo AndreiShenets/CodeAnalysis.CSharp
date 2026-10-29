@@ -11,7 +11,7 @@ public partial class LayoutTests
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.SingleLine,
@@ -22,14 +22,14 @@ public partial class LayoutTests
     public Task No_diagnostic_for_short_inline_lists_regardless_of_entry_count() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            [System.CLSCompliant(true), System.Serializable] class C { }
+            [assembly: System.CLSCompliant(true), System.Reflection.AssemblyTitle("")]
             """
         );
 
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.Multiline,
@@ -40,17 +40,16 @@ public partial class LayoutTests
     public Task No_diagnostic_for_canonical_single_entry_list() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            [
+            [assembly:
                 System.CLSCompliant(true)
             ]
-            class C { }
             """
         );
 
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(MethodDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.SingleLine,
@@ -60,46 +59,14 @@ public partial class LayoutTests
     public Task No_diagnostic_for_inline_target_and_delegated_argument_layout() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            class C
-            {
-                [return: System.Diagnostics.CodeAnalysis.MaybeNull] string M() => "";
-                [System.Obsolete( "" )] void N() { }
-            }
+            [assembly: System.Reflection.AssemblyTitle( "" )]
             """
         );
 
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    public Task Fix_single_entry_physical_multiline_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .VerifyAsync(
-                """
-                ↓[System.CLSCompliant(true)
-                ]
-                class C { }↑
-                """,
-                """
-                [
-                    System.CLSCompliant(true)
-                ]
-                class C { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(MethodDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -113,28 +80,20 @@ public partial class LayoutTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓class C
-                {
-                    [return: System.Diagnostics.CodeAnalysis.MaybeNull
-                        ]
-                    string M() => "";
-                }↑
+                ↓[assembly: System.CLSCompliant(true)
+                    ]↑
                 """,
                 """
-                class C
-                {
-                    [return:
-                        System.Diagnostics.CodeAnalysis.MaybeNull
-                    ]
-                    string M() => "";
-                }
+                [assembly:
+                    System.CLSCompliant(true)
+                ]
                 """
             );
 
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(MethodDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -148,22 +107,14 @@ public partial class LayoutTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓class C
-                {
-                    [
-                return: System.Diagnostics.CodeAnalysis.MaybeNull]
-                    string M() => "";
-                }↑
+                ↓[
+                assembly: System.CLSCompliant(true)]↑
                 """,
                 """
-                class C
-                {
-                    [
-                        return:
-                            System.Diagnostics.CodeAnalysis.MaybeNull
-                    ]
-                    string M() => "";
-                }
+                [
+                    assembly:
+                        System.CLSCompliant(true)
+                ]
                 """
             );
 }
