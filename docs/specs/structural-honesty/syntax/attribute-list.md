@@ -1,5 +1,9 @@
 # AttributeListSyntax
 
+## Migration Status
+
+The active CompilationUnit-hosted [executable tests](../../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/AttributeList/) were human-approved at `a50a4f6` in [#313](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/313). They are the detailed behavioral authority for that scope; implementation awaits human review. The common list rule remains in [shared guidance](../../../agents/formatter-common-rules.md). This document retains other-host and deferred interaction requirements under [#261](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261); skipped cases are not completed coverage.
+
 ## Syntax Kind And Owned Layout
 
 `SyntaxKind.AttributeList` (`AttributeListSyntax`): one bracketed list, its optional `AttributeTargetSpecifierSyntax` child, and its separated `AttributeSyntax` entries. The same internal contract and the [host-owned exterior placement](#host-owned-exterior-placement) below apply in every valid host, including hosts without broader formatting support.

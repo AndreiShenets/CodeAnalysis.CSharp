@@ -97,6 +97,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Establishes root entry starts before attribute width decisions and supported child visits.
     /// The root extension owns exterior placement; attribute-list and other child interiors retain their owners.
+    /// Reattaches normalized attributes before supplying the immutable root measurement context to their width operation.
     /// </summary>
     /// <example>With max_line_length = 49, separation avoids unnecessary attribute expansion:
     /// <code>
@@ -117,7 +118,31 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 node.ReformatLayout(_formattingOptions, _newLine, _cancellationToken)
             );
 
-        return base.VisitCompilationUnit(node);
+        for (int index = node.AttributeLists.Count - 1; index >= 0; index--)
+        {
+            node = VisitChild(node, node.AttributeLists[index], VisitDeclarationChild);
+            AttributeListSyntax list = node.AttributeLists[index];
+
+            (AttributeListSyntax formatted, bool changed) =
+                list.ReformatWidth(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(list),
+                    node,
+                    _newLine,
+                    _cancellationToken
+                );
+
+            node = ApplyResult(node, (node.ReplaceNode(list, formatted), changed));
+        }
+
+        CompilationUnitSyntax visited =
+            node.ReplaceNodes(
+                node.ChildNodes().Where(child => child is not AttributeListSyntax),
+                (child, _) => Visit(child)!
+            );
+
+        _indentationWalker.UpdateKey(node, visited);
+        return visited;
     }
 
     public override SyntaxNode? VisitEnumDeclaration(EnumDeclarationSyntax node) =>
@@ -295,8 +320,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Owns internal attribute-list width expansion at the host's scheduled step, after required normalization
+    /// Handles legacy non-root attribute-list width expansion at the host's scheduled step, after required normalization
     /// and earlier host width reductions. Measures the current host context; attribute arguments stay opaque.
+    /// Root attributes instead use the extension-owned width operation scheduled by VisitCompilationUnit.
     /// </summary>
     /// <example>At baseline 1 with default options and host placement already established:
     /// <code>
