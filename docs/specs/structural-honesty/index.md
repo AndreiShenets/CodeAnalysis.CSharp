@@ -44,6 +44,7 @@ Specify agreed behavior per Roslyn syntax kind. Each contract identifies its hos
 | Syntax kind | Spec |
 | --- | --- |
 | `CompilationUnit` | [Executable tests](../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/CompilationUnit/) — approved through `d47ac14` in [#307](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/307). Revised spacing (multiline statements, always-separated classes, exempt using directives) is implemented and awaits human implementation review. Spec retired under [#271](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/271). |
+| `NamespaceDeclaration` | [syntax/namespace-declaration.md](syntax/namespace-declaration.md) — agreed behavior from [#178](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/178); session completion pending |
 | `MethodDeclaration` | [syntax/method-declaration.md](syntax/method-declaration.md) |
 | `LocalFunctionStatement` attribute-sequence placement | [syntax/local-function-statement.md](syntax/local-function-statement.md) |
 | `ConstructorDeclaration` | [syntax/constructor-declaration.md](syntax/constructor-declaration.md) |
