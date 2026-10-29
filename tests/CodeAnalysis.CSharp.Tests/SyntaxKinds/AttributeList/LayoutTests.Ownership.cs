@@ -10,6 +10,25 @@ public partial class LayoutTests
 {
     [Test]
     [TestArea(
+        typeof(EnumDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant
+    )]
+    public Task No_diagnostic_for_unattributed_enum_interior() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            enum E {
+            First, Second
+                  }
+            """
+        );
+
+    [Test]
+    [TestArea(
         typeof(AttributeListSyntax),
         typeof(StructDeclarationSyntax),
         AssertionKind.Fix,
