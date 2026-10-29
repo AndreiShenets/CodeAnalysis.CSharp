@@ -97,7 +97,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Establishes root entry starts before attribute width decisions and supported child visits.
     /// The root extension owns exterior placement; attribute-list and other child interiors retain their owners.
-    /// Reattaches normalized attributes before supplying the immutable root measurement context to their width operation.
+    /// Composes root formatting through its pure extension after ordinary child traversal.
     /// </summary>
     /// <example>With max_line_length = 49, separation avoids unnecessary attribute expansion:
     /// <code>
@@ -118,31 +118,15 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 node.ReformatLayout(_formattingOptions, _newLine, _cancellationToken)
             );
 
-        for (int index = node.AttributeLists.Count - 1; index >= 0; index--)
-        {
-            node = VisitChild(node, node.AttributeLists[index], VisitDeclarationChild);
-            AttributeListSyntax list = node.AttributeLists[index];
+        CompilationUnitSyntax visited = VisitAttributeHostChildren(node);
 
-            (AttributeListSyntax formatted, bool changed) =
-                list.ReformatWidth(
-                    _formattingOptions,
-                    _indentationWalker.GetIndentCount(list),
-                    node,
-                    _newLine,
-                    _cancellationToken
-                );
-
-            node = ApplyResult(node, (node.ReplaceNode(list, formatted), changed));
-        }
-
-        CompilationUnitSyntax visited =
-            node.ReplaceNodes(
-                node.ChildNodes().Where(child => child is not AttributeListSyntax),
-                (child, _) => Visit(child)!
+        CompilationUnitSyntax result =
+            ApplyResult(
+                visited,
+                visited.Reformat(_formattingOptions, _newLine, _cancellationToken)
             );
 
-        _indentationWalker.UpdateKey(node, visited);
-        return visited;
+        return ReferenceEquals(result, visited) ? visited : VisitAttributeHostChildren(result);
     }
 
     public override SyntaxNode? VisitEnumDeclaration(EnumDeclarationSyntax node) =>
@@ -322,7 +306,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Handles legacy non-root attribute-list width expansion at the host's scheduled step, after required normalization
     /// and earlier host width reductions. Measures the current host context; attribute arguments stay opaque.
-    /// Root attributes instead use the extension-owned width operation scheduled by VisitCompilationUnit.
+    /// Root attributes instead use pure composition in the compilation-unit extension.
     /// </summary>
     /// <example>At baseline 1 with default options and host placement already established:
     /// <code>

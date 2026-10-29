@@ -3,8 +3,10 @@
 ## Ownership
 
 - Syntax-kind extensions own triggers, formatting decisions/action ordering, and edits for their node's own tokens/trivia and immediate-child placement. Direct list entries count as immediate children. Child interiors belong to their own formatters.
+- Formatting extensions are pure functions of the supplied syntax snapshot and explicit immutable inputs: return replacement syntax/change information without mutating external state. An owning extension may compose direct-child formatting through that child's pure operations; it must not implement the child's interior rules itself.
 - Extensions must not inspect ancestors or branch on parent types, inspect deeper descendant structure, visit children, or receive the rewriter, mutable traversal caches, or traversal callbacks.
 - The rewriter owns traversal/scheduling, neutral context, indentation/cache maintenance, immutable-replacement bookkeeping, and change tracking. Extensions accept explicit immutable inputs and return a node with a changed flag where useful.
+- Scheduling means visitor traversal and applying results, not syntax-specific formatting pipelines. Do not grow the rewriter with per-kind normalization/width-order loops or special child-exclusion traversal; keep that formatting composition in the owning pure extensions and reuse traversal plumbing.
 - Neither extensions nor the rewriter may inspect parents to make formatting decisions. Width-exceeded decisions and syntax-specific width-measurement policy belong in extensions; passing a precomputed trigger boolean from the rewriter does not satisfy the separation. Establish neutral inputs without relocating ancestor inspection.
 - Scheduling may differ by syntax kind. No universal pass count, convergence loop, phase protocol, or final context interface is preapproved.
 

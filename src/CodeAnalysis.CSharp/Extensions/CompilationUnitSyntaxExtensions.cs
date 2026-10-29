@@ -10,6 +10,65 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 internal static class CompilationUnitSyntaxExtensions
 {
     /// <summary>
+    /// Composes root placement and direct attribute-list operations after child normalization.
+    /// Lists own their interiors; this owner supplies the root baseline and immutable measurement context.
+    /// Normalizes all lists before applying width reductions right to left against each updated root.
+    /// </summary>
+    /// <example>With max_line_length = 49 and default indentation:
+    /// <code>
+    /// // Before:
+    /// using System; [assembly: System.CLSCompliant(true)] class A { }
+    /// // After:
+    /// using System;
+    ///
+    /// [assembly: System.CLSCompliant(true)]
+    ///
+    /// class A { }
+    /// </code>
+    /// The compact attribute fits after placement and remains unchanged internally.</example>
+    internal static (CompilationUnitSyntax Node, bool Changed) Reformat(
+        this CompilationUnitSyntax node,
+        FormattingOptions options,
+        SyntaxTrivia newLine,
+        CancellationToken cancellationToken
+    )
+    {
+        (CompilationUnitSyntax result, bool changed) = node.ReformatLayout(options, newLine, cancellationToken);
+
+        for (int index = 0; index < result.AttributeLists.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            AttributeListSyntax list = result.AttributeLists[index];
+
+            (AttributeListSyntax normalized, bool listChanged) =
+                list.Reformat(options, 0, false, newLine, cancellationToken);
+
+            if (listChanged)
+            {
+                result = result.ReplaceNode(list, normalized);
+                changed = true;
+            }
+        }
+
+        for (int index = result.AttributeLists.Count - 1; index >= 0; index--)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            AttributeListSyntax list = result.AttributeLists[index];
+
+            (AttributeListSyntax formatted, bool listChanged) =
+                list.ReformatWidth(options, 0, result, newLine, cancellationToken);
+
+            if (listChanged)
+            {
+                result = result.ReplaceNode(list, formatted);
+                changed = true;
+            }
+        }
+
+        return (result, changed);
+    }
+
+    /// <summary>
     /// Places every direct root entry at level zero, with minimum section/member gaps.
     /// Preserves larger gaps and child interiors; standalone EOF comments use the root baseline.
     /// </summary>
