@@ -8,14 +8,8 @@
 - The rewriter owns traversal/scheduling, neutral context, indentation/cache maintenance, immutable-replacement bookkeeping, and change tracking. Extensions accept explicit immutable inputs and return a node with a changed flag where useful.
 - Scheduling means visitor traversal and applying results, not syntax-specific formatting pipelines. Do not grow the rewriter with per-kind normalization/width-order loops or special child-exclusion traversal; keep each kind's formatting composition in its own pure extension and reuse traversal plumbing.
 - Neither extensions nor the rewriter may inspect parents to make formatting decisions. Width-exceeded decisions and syntax-specific width-measurement policy belong in extensions; passing a precomputed trigger boolean from the rewriter does not satisfy the separation. Establish neutral inputs without relocating ancestor inspection.
+- Establish owned layout and child-start baselines before ordinary child traversal. If actual child changes require a different order or reconciliation, explain the concrete dependency and obtain review before adding orchestration; keep each child's interior rules with its own formatter.
 - Scheduling may differ by syntax kind. No universal pass count, convergence loop, phase protocol, or final context interface is preapproved.
-
-### Accepted CompilationUnit / AttributeList boundary
-
-- The root visitor applies `ReformatLayout`, then returns `base.VisitCompilationUnit(node)` (accepted at `3c19080`). Root layout owns direct-entry placement and gaps; ordinary traversal reaches child formatters.
-- AttributeList follows the same parent-first order: apply its pure formatter to establish list layout and trivia alignment, then call `base.VisitAttributeList` to visit individual attributes and supported descendants at those established baselines.
-- CompilationUnit does not compose attribute interiors, either in its visitor or its extension. AttributeList owns normalization followed by width measurement of its actual replacement. A root-placed list occupies its own line, so its syntax and exterior trivia supply the measurement scope.
-- Nonroot attribute-host migration is deferred. Keep its explicit legacy context-aware width scheduling and `_deferAttributeWidth` until those hosts migrate; those paths do not define the migrated root contract.
 
 ## Implementation shape
 
@@ -36,3 +30,5 @@ Dependency/source checks must detect forbidden access, traversal dependencies, a
 Enforcement applies to explicitly migrated scope and grows with it. Discover which checks actually exist; report missing prerequisites rather than presenting planned checks as implemented. State coverage limits: text matching alone is incomplete, runtime cases do not prove all source constraints, and metadata checks do not enforce formatter ownership.
 
 Keep architecture failures separate from output failures. Neither legacy behavior nor an output test authorizes bypassing these principles. Present a concrete conflict to the human before changing a principle or adding an exception; record the exact approved scope. Legacy observation permissions are not renewed exceptions under this architecture.
+
+Review the complete visitor-to-extension call sequence, including indirect helper calls, against the agreed ownership and ordering. Moving a pipeline behind a helper or into a parent extension does not establish correct ownership; passing behavior tests does not establish it either. Keep kind-specific decisions and deferred legacy work in the migration issue/PR.

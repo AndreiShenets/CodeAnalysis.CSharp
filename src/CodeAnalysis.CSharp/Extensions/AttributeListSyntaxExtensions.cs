@@ -43,7 +43,8 @@ internal static class AttributeListSyntaxExtensions
                     normalized.SyntaxTree,
                     cancellationToken
                 )
-                || !normalized.IsMaxLineLengthExceeded(options, normalized.OpenBracketToken, cancellationToken))
+                || !normalized.IsMaxLineLengthExceeded(options, normalized.OpenBracketToken, cancellationToken)
+            )
             {
                 return (normalized, changed);
             }
@@ -110,7 +111,11 @@ internal static class AttributeListSyntaxExtensions
         {
             bool expanded =
                 expandForWidth
-                || !node.OpenBracketToken.Span.ConnectsOnTheSameLineWith(node.CloseBracketToken.Span, node.SyntaxTree, cancellationToken);
+                || !node.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
+                    node.CloseBracketToken.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                );
 
             (AttributeListSyntax result, bool changed) = Normalize(node, expanded);
 
