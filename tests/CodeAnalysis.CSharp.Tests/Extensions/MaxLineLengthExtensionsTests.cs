@@ -12,6 +12,31 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions;
 public class MaxLineLengthExtensionsTests
 {
     [Test]
+    [Arguments(2u, 11u)]
+    [Arguments(3u, 13u)]
+    [Arguments(4u, 15u)]
+    [Arguments(8u, 23u)]
+    public async Task Line_width_counts_each_tab_as_configured_size(uint indentSize, uint expectedWidth)
+    {
+        IdentifierNameSyntax node =
+            SyntaxFactory.IdentifierName(
+                SyntaxFactory.Identifier("value")
+                    .WithLeadingTrivia(SyntaxFactory.Whitespace(" \t"))
+                    .WithTrailingTrivia(SyntaxFactory.Whitespace("\t "))
+            );
+
+        FormattingOptions atLimit = new(expectedWidth, IndentStyle.Space, indentSize, EndOfLine.Infer);
+        FormattingOptions aboveLimit = new(expectedWidth - 1, IndentStyle.Space, indentSize, EndOfLine.Infer);
+
+        // Five identifier characters, two spaces, and a tab on each side of the token.
+        // Both measurement entrypoints must count fixed tab widths, not tab stops.
+        await Assert.That(node.Identifier.IsMaxLineLengthExceeded(atLimit, CancellationToken.None)).IsFalse();
+        await Assert.That(node.Identifier.IsMaxLineLengthExceeded(aboveLimit, CancellationToken.None)).IsTrue();
+        await Assert.That(node.IsMaxLineLengthExceeded(atLimit, node.Identifier, CancellationToken.None)).IsFalse();
+        await Assert.That(node.IsMaxLineLengthExceeded(aboveLimit, node.Identifier, CancellationToken.None)).IsTrue();
+    }
+
+    [Test]
     public async Task Scoped_line_width_uses_corrected_indentation()
     {
         MethodDeclarationSyntax original =
