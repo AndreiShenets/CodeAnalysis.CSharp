@@ -20,7 +20,7 @@ public partial class TriviaTests
         Gaps = Gap.WhitespaceOnlyLines,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_structural_gaps_preserves_exact_grouping_on_both_sides_of_commas() =>
+    public Task Fix_structural_gaps_and_whitespace_separated_commas_compact_multiline_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -44,13 +44,8 @@ public partial class TriviaTests
                 """,
                 """
                 [
-                    System.CLSCompliant(true)
-
-                    ,
-
-
-                    System.Serializable
-                    ,
+                    System.CLSCompliant(true),
+                    System.Serializable,
                 ]
                 class C { }
                 """
@@ -65,20 +60,14 @@ public partial class TriviaTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Gaps = Gap.MultipleBlankLines,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_canonical_preserved_entry_grouping() =>
+    public Task No_diagnostic_for_compact_authored_multiline_list() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             [
                 System.CLSCompliant(true),
-
-
-                System.Serializable
-
-                ,
-
+                System.Serializable,
                 System.Obsolete
             ]
             class C { }
@@ -269,7 +258,7 @@ public partial class TriviaTests
         Trivia = TriviaKind.LineComment | TriviaKind.BlockComment,
         Gaps = Gap.MultipleBlankLines
     )]
-    public Task Fix_interentry_comments_preserve_grouping_while_closing_comments_trim_gaps() =>
+    public Task Fix_interentry_comments_protect_comma_separation_but_not_blank_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -294,11 +283,8 @@ public partial class TriviaTests
                 [
                     // first
                     System.CLSCompliant(true)  /* entry */
-
                     /* comma */
                     ,  // comma tail
-
-
                     /* next */
                     System.Serializable // final
                 /* closer */
@@ -461,7 +447,6 @@ public partial class TriviaTests
                 #else
                   System.Serializable,
                 #endif
-
                     System.Obsolete
                 ]
                 class C { }
@@ -507,7 +492,6 @@ public partial class TriviaTests
                 #else
                     System.Serializable,
                 #endif
-
                     System.Obsolete
                 ]
                 class C { }

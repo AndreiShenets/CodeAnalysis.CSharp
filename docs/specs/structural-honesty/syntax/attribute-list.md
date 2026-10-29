@@ -10,7 +10,7 @@
 | Between a host's attribute lists; final list / first following non-attribute token | Attributed host owns exterior placement under this contract |
 | `[` / target or first attribute | Attribute list owns child-start placement and boundary trivia |
 | Target / first attribute | Attribute list owns the boundary; target identifier / colon interior remains delegated |
-| Attribute entry / comma; comma / next attribute | Attribute list owns boundary trivia, placement, and indentation; authored comma separation is preserved |
+| Attribute entry / comma; comma / next attribute | Attribute list owns boundary trivia, placement, indentation, and whitespace-only comma joining |
 | Last entry or trailing comma / `]` | Attribute list owns closing placement and boundary trivia |
 | Attribute names and argument-list interiors | Delegated; moving an entry changes only its start boundary |
 | Remaining host components and exterior trivia outside its attribute sequence | Their respective owners |
@@ -53,7 +53,7 @@ These are host-owned operations even when the rest of that host has no formatter
 - Every multiline list takes the [canonical boundaries](#canonical-boundaries), including a single-entry list. Preserve authored multiline shape even when it fits inline.
 - A single-line list remains compact unless effective overlength under [width processing](#parent-cooperation-and-width-processing), or a required owned-boundary correction, requires expansion. Entry count alone is not a trigger.
 - Exterior sequence splitting does not itself expand the interiors of otherwise short single-line lists.
-- Correct owned indentation, comment placement, structural gaps, and configured EOLs. Preserve horizontal whitespace at boundaries remaining inline. No boundary in this contract opts into joining.
+- Correct owned indentation, comment placement, structural gaps, and configured EOLs. Preserve already-inline horizontal whitespace. Separated entry/comma boundaries join with no separator under the [common list rule](../../../agents/formatter-common-rules.md#structural-layout).
 
 ## Canonical Boundaries
 
@@ -67,9 +67,9 @@ Keep the host-established `[` start. In an expanded list:
 
 Start each attribute on its own line, after the target when present, at the table's entry level. Preserve whether the target shares `[`'s line or is separated; do not introduce target detachment for width. Target identifier/colon interiors remain delegated even when multiline. Place `]` on its own code line at B, independent of target placement.
 
-Preserve whether a comma follows its preceding entry inline or starts on a later line. A standalone comma uses entry indentation, and the next attribute starts on its own line. Preserve existing trailing commas without adding or removing punctuation. A standalone trailing comma uses the same entry level before the separately placed `]`.
+Join each separated comma to its preceding entry with no separator across whitespace-only trivia. Preserve already-inline spacing. Non-whitespace trivia protects separation; a protected standalone comma uses entry indentation, and the next attribute starts on its own line. Preserve existing trailing commas without adding or removing punctuation. A protected standalone trailing comma uses the same entry level before the separately placed `]`. Retain authored multiline list shape after joining.
 
-Remove blank and whitespace-only structural lines after `[`, around a separated target, between target and first attribute, and before `]`, including permitted gaps around boundary comments/directives. Retain the final break between separated code parts. Preserve the exact number and placement of authored blank lines between attribute entries, including gaps on either side of a separated intervening comma. Gaps after the last attribute, including around a trailing comma, are closing structural gaps. Delegated interiors, comment contents, and disabled text are not removable structural gaps.
+Remove blank and whitespace-only structural lines at all owned interior boundaries: after `[`, around a separated target, between target and first attribute, between entries, around commas, and before `]`, including gaps around boundary comments/directives. Retain required breaks between separated code parts. Delegated interiors, comment contents, directive contents/EOLs, and disabled text are not removable structural gaps. Exterior grouping between distinct attribute lists remains preserved.
 
 ## Comments, Configuration, And Preservation
 
@@ -89,7 +89,7 @@ No attribute-specific configuration is introduced. Moving a list, target, entry,
 
 ## Parent Cooperation And Width Processing
 
-1. Apply available containing-parent placement, required joins under other owning contracts, and owned indentation/trivia normalization. Normalize already-multiline attribute lists and reconcile required exterior splitting and baselines before width-only decisions.
+1. Apply available containing-parent placement, required joins (including entry/comma joins), and owned indentation/trivia normalization. Normalize already-multiline attribute lists and reconcile required exterior splitting and baselines before width-only decisions.
 2. At an attributed host, apply width-triggered whole-sequence exterior splitting **before** its ordinary header/body width fallbacks. Recheck affected full lines after splitting. A sufficient split leaves the host header/body and short list interiors unchanged by width processing.
 3. Apply any still-required existing host width steps under their owning contracts. Required host or child changes must reconcile exterior splitting, structural baselines, and supported containing-list normalization before another width decision.
 4. Expand a still-single-line attribute list only if its relevant full line remains overlong and expansion is an applicable reduction. Use the same canonical boundaries; process eligible lists right-to-left, remeasuring and stopping when relevant lines fit. Preserve target placement and delegated attribute interiors.
@@ -109,7 +109,7 @@ Apply the [global test contract](../test-contract.md), including its boundary ma
 - Each ownership-table boundary: kind-only list interiors versus host exterior operations and composed results. Preserve first-list starts, list partition/order, unrelated host components, neighboring declarations, documentation, and exterior grouping.
 - One/multiple lists and one/multiple entries; accepted short inline layouts; authored partial multiline layouts; existing inter-list/final-header separation; internal child/comment/literal/target breaks that trigger both list and exterior shapes. No entry-count-only expansion or compact-list expansion merely because sibling lists split.
 - Untargeted, inline-target, and author-separated-target lists; return, assembly/module, and other valid targets; B + 1 versus B + 2 entries, flat sibling baselines, closing B, and recalculation after actual parent placement. Target identifier/colon and attribute name/argument interiors remain delegated.
-- Every internal gap class, exact inter-entry blank-line grouping, separated/trailing commas, grouping adjacent to separators, opener comments, target comments, standalone comma guards, closing comments, and exterior list/header comments. Preserve authored comma separation and target placement even at whitespace-only boundaries.
+- Every internal gap class, inter-entry gap removal, whitespace-only joining of separated/trailing commas, opener comments, target comments, standalone comma guards, closing comments, and exterior list/header comments. Preserve protected comma separation, authored multiline list shape, and target placement.
 - Width-driven exterior splitting before host body/header movement; a sufficient split leaves compact bodies and list interiors inline. Split the whole sequence, not merely enough suffix lists to fit. Remaining overlength expands eligible list interiors after parent cooperation, with right-to-left stopping and no ineffective repeated fixes.
 - Every attributed host family: authored and child-formatting-introduced multiline hosts, including applicable header-only, body-only, initializer-only, comment/literal-only, and terminator-only breaks. Cover compact counterparts, header/body shape unchanged by attribute-only expansion, and reconciliation after supported parameter, generic, constraint, initializer, block, and arrow changes. Compilation-unit coverage must distinguish sequence/following-token breaks from unrelated member-interior and using/extern breaks.
 - Parameters/type parameters: new internal attribute breaks trigger containing-list expansion, which changes H/B and requires child reindentation without bulk shifts. Include generic methods and non-method hosts, independent versus parent-requested discovery, and already-parent-placed fixtures for kind-only coverage.
@@ -295,9 +295,9 @@ class C
 }
 ```
 
-### Opener comments, entry grouping, and standalone commas
+### Opener comments, gap removal, and comma joining
 
-The host-established exterior placement is already split. Opener comment attachment takes precedence over first-entry attachment; entry grouping is retained while structural gaps are removed.
+The host-established exterior placement is already split. Opener comment attachment takes precedence over first-entry attachment; interior gaps are removed and whitespace-separated commas join their entries.
 
 Before:
 
@@ -321,10 +321,7 @@ After:
 class C
 {
     [/* compatibility */
-        System.Obsolete
-
-        ,
-
+        System.Obsolete,
         System.CLSCompliant(false)
     ]
     public void M() { }
