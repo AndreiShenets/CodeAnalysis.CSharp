@@ -11,9 +11,10 @@ internal static class AttributeListSyntaxExtensions
     extension(AttributeListSyntax node)
     {
         /// <summary>
-        /// Expands a still-compact list whose current physical line exceeds the configured width.
-        /// The immutable measurement context contains this list after required placement and normalization;
-        /// it supplies line text, not a host-specific trigger. Already multiline and exhausted lists stay unchanged.
+        /// Normalizes owned boundaries, then expands a still-compact list exceeding the configured width.
+        /// The host has placed the list on its own line. Measure the actual normalized replacement,
+        /// including exterior trivia; no surrounding host text is needed for this placed-list operation.
+        /// Already multiline and exhausted lists receive only required normalization.
         /// </summary>
         /// <example>With max_line_length = 40 after root placement:
         /// <code>
@@ -27,21 +28,31 @@ internal static class AttributeListSyntaxExtensions
         /// // Before and after (unchanged: the compact line fits):
         /// [assembly: System.CLSCompliant(true)]
         /// </code></example>
-        internal (AttributeListSyntax Node, bool Changed) ReformatWidth(
+        internal (AttributeListSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
             uint indentCount,
-            SyntaxNode measurementContext,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
-        ) =>
-            node.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
-                node.CloseBracketToken.Span,
-                node.SyntaxTree,
-                cancellationToken
-            )
-            && measurementContext.IsMaxLineLengthExceeded(options, node.OpenBracketToken, cancellationToken)
-                ? node.Reformat(options, indentCount, true, newLine, cancellationToken)
-                : (node, false);
+        )
+        {
+            (AttributeListSyntax normalized, bool changed) =
+                node.Reformat(options, indentCount, false, newLine, cancellationToken);
+
+            if (!normalized.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
+                    normalized.CloseBracketToken.Span,
+                    normalized.SyntaxTree,
+                    cancellationToken
+                )
+                || !normalized.IsMaxLineLengthExceeded(options, normalized.OpenBracketToken, cancellationToken))
+            {
+                return (normalized, changed);
+            }
+
+            (AttributeListSyntax result, bool widthChanged) =
+                normalized.Reformat(options, indentCount, true, newLine, cancellationToken);
+
+            return (result, changed || widthChanged);
+        }
 
         /// <summary>
         /// Normalizes only list-owned target, entry, comma, and closing boundaries at the supplied

@@ -78,11 +78,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         if (!_deferAttributeWidth)
         {
-            // Each child visitor owns its width decision in the latest host snapshot.
+            // Deferred hosts retain their legacy context-aware width scheduling.
             for (int index = result.GetAttributeLists().Count - 1; index >= 0; index--)
             {
                 AttributeListSyntax list = result.GetAttributeLists()[index];
-                AttributeListSyntax formatted = (AttributeListSyntax)VisitAttributeList(list);
+                AttributeListSyntax formatted = ReformatLegacyAttributeList(list);
                 if (!ReferenceEquals(list, formatted))
                 {
                     result = ApplyResult(result, (result.ReplaceNode(list, formatted), true));
@@ -97,7 +97,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Establishes root entry starts before attribute width decisions and supported child visits.
     /// The root extension owns exterior placement; attribute-list and other child interiors retain their owners.
-    /// Composes root formatting through its pure extension after ordinary child traversal.
+    /// Ordinary traversal reaches each child's formatter after root placement.
     /// </summary>
     /// <example>With max_line_length = 49, separation avoids unnecessary attribute expansion:
     /// <code>
@@ -118,15 +118,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 node.ReformatLayout(_formattingOptions, _newLine, _cancellationToken)
             );
 
-        CompilationUnitSyntax visited = VisitAttributeHostChildren(node);
-
-        CompilationUnitSyntax result =
-            ApplyResult(
-                visited,
-                visited.Reformat(_formattingOptions, _newLine, _cancellationToken)
-            );
-
-        return ReferenceEquals(result, visited) ? visited : VisitAttributeHostChildren(result);
+        return base.VisitCompilationUnit(node);
     }
 
     public override SyntaxNode? VisitEnumDeclaration(EnumDeclarationSyntax node) =>
@@ -304,9 +296,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Handles legacy non-root attribute-list width expansion at the host's scheduled step, after required normalization
-    /// and earlier host width reductions. Measures the current host context; attribute arguments stay opaque.
-    /// Root attributes instead use pure composition in the compilation-unit extension.
+    /// Visits supported descendants, then applies the list-owned pure formatter after parent placement.
+    /// Root lists occupy their own lines; deferred nonroot hosts use their explicit legacy scheduling path.
     /// </summary>
     /// <example>At baseline 1 with default options and host placement already established:
     /// <code>
@@ -336,17 +327,45 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// </code></example>
     public override SyntaxNode VisitAttributeList(AttributeListSyntax node)
     {
+        AttributeListSyntax visited = (AttributeListSyntax)base.VisitAttributeList(node)!;
+
+        _indentationWalker.UpdateKey(node, visited);
+
+        return ApplyResult(
+            visited,
+            visited.Reformat(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(visited),
+                _newLine,
+                _cancellationToken
+            )
+        );
+    }
+
+    // Deferred nonroot hosts explicitly schedule this legacy operation after host placement.
+    // It retains their authorized declaration/containing-line measurement context.
+    private AttributeListSyntax ReformatLegacyAttributeList(AttributeListSyntax node)
+    {
         AttributeListSyntax normalized = (AttributeListSyntax)VisitDeclarationChild(node);
+
         if (normalized.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
-                normalized.CloseBracketToken.Span, normalized.SyntaxTree, _cancellationToken)
+                normalized.CloseBracketToken.Span,
+                normalized.SyntaxTree,
+                _cancellationToken
+            )
             && (node.Parent ?? node).IsAttributeLineLengthExceeded(node, _formattingOptions, _cancellationToken))
         {
             normalized =
                 ApplyResult(
                     normalized,
                     normalized.Reformat(
-                        _formattingOptions, _indentationWalker.GetIndentCount(normalized), true, _newLine, _cancellationToken));
-
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(normalized),
+                        true,
+                        _newLine,
+                        _cancellationToken
+                    )
+                );
         }
 
         return normalized;
