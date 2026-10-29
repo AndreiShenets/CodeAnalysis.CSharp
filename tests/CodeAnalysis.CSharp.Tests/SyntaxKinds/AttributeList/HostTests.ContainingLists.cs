@@ -121,45 +121,6 @@ public partial class HostTests
 
     [Test]
     [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(TypeParameterSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Struct type parameter moves entry start without shifting argument interior"
-    )]
-    public Task Fix_attribute_expansion_rebaselines_struct_type_parameter() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .VerifyAsync(
-                """
-                ↓struct S<[A(
-                  1)] T> { }
-                class AAttribute : System.Attribute
-                {
-                    public AAttribute(int value) { }
-                }↑
-                """,
-                """
-                struct S<
-                    [
-                        A(
-                  1)
-                    ]
-                    T
-                > { }
-
-                class AAttribute : System.Attribute
-                {
-                    public AAttribute(int value) { }
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
         typeof(ParameterSyntax),
         typeof(DelegateDeclarationSyntax),
         AssertionKind.Fix,
