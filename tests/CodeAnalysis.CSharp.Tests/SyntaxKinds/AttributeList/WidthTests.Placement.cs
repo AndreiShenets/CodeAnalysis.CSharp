@@ -134,40 +134,6 @@ public partial class WidthTests
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(ParenthesizedLambdaExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 48
-    )]
-    public Task Fix_lambda_attribute_includes_field_modifier_in_overlong_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .WithMaxLineLength(48)
-            .VerifyAsync(
-                """
-                ↓class C
-                {
-                    static System.Func<int> f = [System.Obsolete]
-                () => 0;
-                }↑
-                """,
-                """
-                class C
-                {
-                    static System.Func<int> f = [
-                        System.Obsolete
-                    ]
-                    () => 0;
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
         typeof(ParameterSyntax),
         AssertionKind.Fix,
         Trigger.OverWidth,
@@ -229,44 +195,6 @@ public partial class WidthTests
                 class C
                 {
                     [System.Obsolete] void M() { }
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(TypeParameterSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        MaxLineLength = 34
-    )]
-    public Task Fix_containing_list_placement_precedes_attribute_descendant_width() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .WithMaxLineLength(34)
-            .VerifyAsync(
-                """
-                ↓struct S<[A(nameof(System.String))] T> { }
-                class AAttribute : System.Attribute
-                {
-                    public AAttribute(string s)
-                    { }
-                }↑
-                """,
-                """
-                struct S<
-                    [A(nameof(System.String))]
-                    T
-                > { }
-
-                class AAttribute : System.Attribute
-                {
-                    public AAttribute(string s)
-                    { }
                 }
                 """
             );

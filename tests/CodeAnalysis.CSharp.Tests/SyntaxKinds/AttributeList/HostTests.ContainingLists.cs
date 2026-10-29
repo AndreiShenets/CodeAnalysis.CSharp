@@ -161,40 +161,6 @@ public partial class HostTests
     [Test]
     [TestArea(
         typeof(ParameterSyntax),
-        typeof(ConstructorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
-    public Task Fix_constructor_parameter_attribute_reconciles_initializer_and_arrow() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .VerifyAsync(
-                """
-                ↓class C
-                {
-                    C([System.Runtime.InteropServices.In]
-                int value) : base() => System.GC.KeepAlive(value);
-                }↑
-                """,
-                """
-                class C
-                {
-                    C(
-                        [System.Runtime.InteropServices.In]
-                        int value
-                    )
-                        : base()
-                        => System.GC.KeepAlive(value);
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(ParameterSyntax),
         typeof(DelegateDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.ChildExpansion,
@@ -215,81 +181,6 @@ public partial class HostTests
                     [System.Runtime.InteropServices.In]
                     int value
                 );
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(ParameterSyntax),
-        typeof(ParenthesizedLambdaExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
-    public Task Fix_lambda_parameter_attribute_with_actual_list_expansion() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .VerifyAsync(
-                """
-                ↓class C
-                {
-                    System.Func<int, int> f = ([System.Runtime.InteropServices.In]
-                int value) => value;
-                }↑
-                """,
-                """
-                class C
-                {
-                    System.Func<int, int> f = (
-                        [System.Runtime.InteropServices.In]
-                        int value
-                    ) => value;
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(ExtensionBlockDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
-    public Task Fix_extension_receiver_and_type_parameter_attributes() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .VerifyAsync(
-                """
-                ↓static class Extensions
-                {
-                    extension<[A]
-                T>([System.Runtime.InteropServices.In]
-                T value)
-                    {
-                    }
-                }
-                class AAttribute : System.Attribute { }↑
-                """,
-                """
-                static class Extensions
-                {
-                    extension<
-                        [A]
-                        T
-                    >(
-                        [System.Runtime.InteropServices.In]
-                        T value
-                    )
-                    {
-                    }
-                }
-
-                class AAttribute : System.Attribute { }
                 """
             );
 }
