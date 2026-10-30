@@ -27,13 +27,7 @@ public sealed class MetadataChecks
             typeof(MetadataChecks).Assembly.GetTypes()
                 .Where(type =>
                     type.Namespace is not { } ns
-                    || (
-                        !ns.StartsWith("AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions", StringComparison.Ordinal)
-                        && !ns.StartsWith(
-                            "AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWalkerTests",
-                            StringComparison.Ordinal
-                        )
-                    )
+                    || !ns.StartsWith("AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions", StringComparison.Ordinal)
                 )
                 .ToArray();
 
