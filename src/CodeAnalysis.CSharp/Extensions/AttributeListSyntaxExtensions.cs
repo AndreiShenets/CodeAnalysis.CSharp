@@ -11,10 +11,56 @@ internal static class AttributeListSyntaxExtensions
     extension(AttributeListSyntax node)
     {
         /// <summary>
+        /// Normalizes owned boundaries, then expands a still-compact list exceeding the configured width.
+        /// The host has placed the list on its own line. Measure the actual normalized replacement,
+        /// including exterior trivia; no surrounding host text is needed for this placed-list operation.
+        /// Already multiline and exhausted lists receive only required normalization.
+        /// </summary>
+        /// <example>With max_line_length = 40 after root placement:
+        /// <code>
+        /// // Before:
+        /// [assembly: System.CLSCompliant(true), System.Reflection.AssemblyTitle("")]
+        /// // After:
+        /// [assembly:
+        ///     System.CLSCompliant(true),
+        ///     System.Reflection.AssemblyTitle("")
+        /// ]
+        /// // Before and after (unchanged: the compact line fits):
+        /// [assembly: System.CLSCompliant(true)]
+        /// </code></example>
+        internal (AttributeListSyntax Node, bool Changed) Reformat(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            (AttributeListSyntax normalized, bool changed) =
+                node.Reformat(options, indentCount, false, newLine, cancellationToken);
+
+            if (!normalized.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
+                    normalized.CloseBracketToken.Span,
+                    normalized.SyntaxTree,
+                    cancellationToken
+                )
+                || !normalized.IsMaxLineLengthExceeded(options, normalized.OpenBracketToken, cancellationToken)
+            )
+            {
+                return (normalized, changed);
+            }
+
+            (AttributeListSyntax result, bool widthChanged) =
+                normalized.Reformat(options, indentCount, true, newLine, cancellationToken);
+
+            return (result, changed || widthChanged);
+        }
+
+        /// <summary>
         /// Normalizes only list-owned target, entry, comma, and closing boundaries at the supplied
         /// opener baseline. Expands physical multiline lists or a caller-selected width fallback.
-        /// Preserves target/comma detachment, exact inter-entry grouping, punctuation, exterior trivia,
-        /// and delegated target/name/argument interiors. Moves only child start boundaries.
+        /// Removes owned interior blank lines and joins separated commas across whitespace only.
+        /// Preserves authored multiline shape, target detachment, inline spacing, punctuation, protected trivia,
+        /// exterior grouping, and delegated target/name/argument interiors. Moves only child start boundaries.
         /// </summary>
         /// <example>
         /// With default options and indentCount = 1; the host has already separated its header:
@@ -37,6 +83,24 @@ internal static class AttributeListSyntaxExtensions
         /// }
         /// ]]></code>
         /// </example>
+        /// <example>Comma joining retains multiline shape and respects comment barriers:
+        /// <code>
+        /// // Before:
+        /// [assembly: System.CLSCompliant(true)
+        ///
+        /// , System.Reflection.AssemblyTitle("")]
+        /// // After:
+        /// [assembly:
+        ///     System.CLSCompliant(true),
+        ///     System.Reflection.AssemblyTitle("")
+        /// ]
+        /// // Before and after (unchanged: the comment protects comma separation):
+        /// [assembly:
+        ///     System.CLSCompliant(true) // retained
+        ///     ,
+        ///     System.Reflection.AssemblyTitle("")
+        /// ]
+        /// </code></example>
         internal (AttributeListSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
             uint indentCount,
@@ -47,7 +111,11 @@ internal static class AttributeListSyntaxExtensions
         {
             bool expanded =
                 expandForWidth
-                || !node.OpenBracketToken.Span.ConnectsOnTheSameLineWith(node.CloseBracketToken.Span, node.SyntaxTree, cancellationToken);
+                || !node.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
+                    node.CloseBracketToken.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                );
 
             (AttributeListSyntax result, bool changed) = Normalize(node, expanded);
 
@@ -100,19 +168,20 @@ internal static class AttributeListSyntaxExtensions
                 }
 
                 SyntaxNodeOrTokenList parts = list.Attributes.GetWithSeparators();
+
                 for (int index = 0; index < parts.Count; index++)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     SyntaxNodeOrToken part = parts[index];
-                    // A trailing comma belongs to the closing structural gap, not entry grouping.
-                    bool preserveGrouping = index > 0 && (part.IsNode || index < parts.Count - 1);
                     bool required = multiline && part.IsNode;
-                    BoundaryLayout layout =
-                        preserveGrouping
-                            ? BoundaryLayout.Grouped(entryIndent, required)
-                            : BoundaryLayout.Structural(entryIndent, required);
 
-                    NormalizeBoundary(previous, part, layout);
+                    NormalizeBoundary(
+                        previous,
+                        part,
+                        BoundaryLayout.Structural(entryIndent, required),
+                        joinComma: part.IsToken
+                    );
+
                     previous = part.IsNode ? part.AsNode()!.GetLastToken() : part.AsToken();
                 }
 
@@ -122,27 +191,52 @@ internal static class AttributeListSyntaxExtensions
                     ? (list, false)
                     : (list.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
 
-                // Normalize a single boundary at entry level 1 with a required break:
+                // Normalize one owned boundary, merging its edges with adjacent edits. Comma joins
+                // use the original snapshot so non-whitespace trivia always protects separation.
+                // At entry level 1 with a required break:
                 // Before:
                 // [A, B]
                 // After this comma / entry boundary alone:
                 // [A,
                 //     B]
-                void NormalizeBoundary(SyntaxToken preceding, SyntaxNodeOrToken following, BoundaryLayout layout)
+                void NormalizeBoundary(
+                    SyntaxToken preceding,
+                    SyntaxNodeOrToken following,
+                    BoundaryLayout layout,
+                    bool joinComma = false
+                )
                 {
                     (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
                         preceding.ReformatBoundaryTrivia(following, layout, options, newLine, cancellationToken);
 
+                    if (joinComma)
+                    {
+                        (SyntaxTriviaList joinedTrailing, SyntaxTriviaList joinedLeading, bool joined) =
+                            preceding.JoinWhitespaceOnlyBoundary(following, default, cancellationToken);
+
+                        if (joined)
+                        {
+                            trailing = joinedTrailing;
+                            leading = joinedLeading;
+                            trailingChanged = true;
+                            leadingChanged = true;
+                        }
+                    }
+
                     if (trailingChanged)
                     {
-                        SyntaxToken current = replacements.TryGetValue(preceding, out SyntaxToken replacement) ? replacement : preceding;
+                        SyntaxToken current =
+                            replacements.TryGetValue(preceding, out SyntaxToken replacement) ? replacement : preceding;
+
                         replacements[preceding] = current.WithTrailingTrivia(trailing);
                     }
 
                     if (leadingChanged)
                     {
                         SyntaxToken first = following.IsNode ? following.AsNode()!.GetFirstToken() : following.AsToken();
-                        SyntaxToken current = replacements.TryGetValue(first, out SyntaxToken replacement) ? replacement : first;
+                        SyntaxToken current =
+                            replacements.TryGetValue(first, out SyntaxToken replacement) ? replacement : first;
+
                         replacements[first] = current.WithLeadingTrivia(leading);
                     }
                 }
