@@ -272,6 +272,21 @@ internal sealed class StructuralHonestyIndentationWalker
 
         return (part.Kind(), parent) switch
         {
+            (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.SemicolonToken, NamespaceDeclarationSyntax)
+                => (parent, 0, false),
+
+            (SyntaxKind.SemicolonToken, FileScopedNamespaceDeclarationSyntax)
+                => (parent, 0, false),
+
+            (_, BaseNamespaceDeclarationSyntax declaration) when part == declaration.Name
+                => (parent, isFirstCodeOnLine ? 1u : 0u, false),
+
+            (_, NamespaceDeclarationSyntax)
+                => (parent, 1, false),
+
+            (_, FileScopedNamespaceDeclarationSyntax)
+                => (parent, 0, false),
+
             // Scoped does not stack another continuation onto an already-continued statement header.
             (SyntaxKind.RefType, ScopedTypeSyntax) when isFirstCodeOnLine
                 => (parent, 0, true),

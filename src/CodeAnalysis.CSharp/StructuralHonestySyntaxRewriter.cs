@@ -16,6 +16,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private readonly CancellationToken _cancellationToken;
     private readonly StructuralHonestyIndentationWalker _indentationWalker;
     private bool _deferAttributeWidth;
+    private bool _normalizeNamespaceName;
 
     internal bool DoAnalysisOnly { get; set; }
     internal bool ChangesApplied { get; set; }
@@ -119,6 +120,109 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             );
 
         return base.VisitCompilationUnit(node);
+    }
+
+    /// <summary>
+    /// Establishes namespace-owned placement before name and entry interiors, then reconciles spacing after
+    /// actual child changes. Nested namespace expansion can make a previously compact member require sibling gaps.
+    /// </summary>
+    /// <example>With default options:
+    /// <code>
+    /// // Before:
+    /// namespace Outer { namespace Inner { struct S { } } }
+    /// // After:
+    /// namespace Outer
+    /// {
+    ///     namespace Inner
+    ///     {
+    ///         struct S { }
+    ///     }
+    /// }
+    /// </code></example>
+    public override SyntaxNode? VisitNamespaceDeclaration(NamespaceDeclarationSyntax node)
+    {
+        node = ReformatNamespace(node);
+        node = VisitChild(node, node.Name, VisitNamespaceName);
+
+        NamespaceDeclarationSyntax visited = (NamespaceDeclarationSyntax)base.VisitNamespaceDeclaration(node)!;
+
+        _indentationWalker.UpdateKey(node, visited);
+
+        return ReformatNamespace(visited);
+    }
+
+    public override SyntaxNode? VisitFileScopedNamespaceDeclaration(FileScopedNamespaceDeclarationSyntax node)
+    {
+        node = ReformatNamespace(node);
+        node = VisitChild(node, node.Name, VisitNamespaceName);
+
+        FileScopedNamespaceDeclarationSyntax visited =
+            (FileScopedNamespaceDeclarationSyntax)base.VisitFileScopedNamespaceDeclaration(node)!;
+
+        _indentationWalker.UpdateKey(node, visited);
+
+        return ReformatNamespace(visited);
+    }
+
+    private NamespaceDeclarationSyntax ReformatNamespace(NamespaceDeclarationSyntax node) =>
+        ApplyResult(
+            node,
+            node.ReformatLayout(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node),
+                _newLine,
+                _cancellationToken
+            )
+        );
+
+    private FileScopedNamespaceDeclarationSyntax ReformatNamespace(FileScopedNamespaceDeclarationSyntax node) =>
+        ApplyResult(
+            node,
+            node.ReformatLayout(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(node),
+                _newLine,
+                _cancellationToken
+            )
+        );
+
+    /// <summary>
+    /// Schedules ordinary traversal with qualified-name normalization enabled only for the selected namespace name.
+    /// Other qualified-name hosts retain their existing behavior; namespace extensions never edit name interiors.
+    /// </summary>
+    /// <example>For namespace N . S; visits the N . S name, not any using or member names.</example>
+    private SyntaxNode? VisitNamespaceName(SyntaxNode node)
+    {
+        bool previous = _normalizeNamespaceName;
+
+        try
+        {
+            _normalizeNamespaceName = true;
+            return Visit(node);
+        }
+        finally
+        {
+            _normalizeNamespaceName = previous;
+        }
+    }
+
+    public override SyntaxNode? VisitQualifiedName(QualifiedNameSyntax node)
+    {
+        if (_normalizeNamespaceName)
+        {
+            node =
+                ApplyResult(
+                    node,
+                    node.Reformat(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(node) + 1,
+                        _newLine,
+                        _cancellationToken
+                    )
+                );
+        }
+
+        return base.VisitQualifiedName(node);
     }
 
     public override SyntaxNode? VisitEnumDeclaration(EnumDeclarationSyntax node) =>

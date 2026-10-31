@@ -34,6 +34,8 @@ internal static class StructuralHonesty
             SyntaxKind.RefType,
             SyntaxKind.AttributeList,
             SyntaxKind.CompilationUnit,
+            SyntaxKind.NamespaceDeclaration,
+            SyntaxKind.FileScopedNamespaceDeclaration,
             SyntaxKind.EnumDeclaration,
             SyntaxKind.EnumMemberDeclaration,
             SyntaxKind.PropertyDeclaration,
