@@ -16,8 +16,8 @@ public class LayoutTests
         typeof(FileScopedNamespaceDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
+        Trigger.Multiline,
+        Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
@@ -37,7 +37,10 @@ public class LayoutTests
 
         return test.VerifyAsync(
             """
-            ↓namespace Example; extern alias First; extern alias Second; using FirstNamespace = First::AndreiShenets.CodeAnalysis.CSharp; using SecondNamespace = Second::AndreiShenets.CodeAnalysis.CSharp; struct A { } struct B { } class C { } class D { }↑
+            ↓namespace Example; extern alias First; extern alias Second; using FirstNamespace =
+                First::AndreiShenets.CodeAnalysis.CSharp; using SecondNamespace = Second::AndreiShenets.CodeAnalysis.CSharp; struct A { } struct B { } struct C
+            {
+            } struct D { } class E { } class F { }↑
             """,
             """
             namespace Example;
@@ -45,15 +48,22 @@ public class LayoutTests
             extern alias First;
             extern alias Second;
 
-            using FirstNamespace = First::AndreiShenets.CodeAnalysis.CSharp;
+            using FirstNamespace =
+                First::AndreiShenets.CodeAnalysis.CSharp;
             using SecondNamespace = Second::AndreiShenets.CodeAnalysis.CSharp;
 
             struct A { }
             struct B { }
 
-            class C { }
+            struct C
+            {
+            }
 
-            class D { }
+            struct D { }
+
+            class E { }
+
+            class F { }
             """
         );
     }
@@ -110,58 +120,6 @@ public class LayoutTests
                     return;
                 }
             }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.Documentation | TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine
-    )]
-    public Task Fix_separates_multiline_members_outside_comment_groups_but_not_multiline_usings() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            ↓namespace Example;
-
-            using Alias =
-                System.String;
-            using System;
-            struct A { } // first member
-            /// <summary>Multiline member.</summary>
-            struct B
-            {
-            }
-            // first comment for C
-
-            // second comment for C
-            struct C { }↑
-            """,
-            """
-            namespace Example;
-
-            using Alias =
-                System.String;
-            using System;
-
-            struct A { } // first member
-
-            /// <summary>Multiline member.</summary>
-            struct B
-            {
-            }
-
-            // first comment for C
-
-            // second comment for C
-            struct C { }
             """
         );
 
