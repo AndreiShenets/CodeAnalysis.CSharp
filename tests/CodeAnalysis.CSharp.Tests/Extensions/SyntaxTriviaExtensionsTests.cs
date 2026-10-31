@@ -725,6 +725,40 @@ public sealed class SyntaxTriviaExtensionsTests
     }
 
     [Test]
+    public async Task ReformatBoundaryTrivia_moves_code_below_trailing_multiline_comment_preserving_its_interior()
+    {
+        MethodDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    void M() /* header
+                  exact interior */ { }
+                }
+                """
+            );
+
+        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
+            node.ParameterList.CloseParenToken.ReformatBoundaryTrivia(
+                following: node.Body,
+                layout: BoundaryLayout.Structural(indentCount: 1, breakRequired: false),
+                options: new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Infer),
+                newLine: SyntaxFactory.LineFeed,
+                cancellationToken: CancellationToken.None
+            );
+
+        await Assert.That(trailing.ToFullString()).IsEqualTo(
+            """
+             /* header
+              exact interior */
+
+            """
+        );
+
+        await Assert.That(leading.ToFullString()).IsEqualTo("    ");
+    }
+
+    [Test]
     public async Task ReformatBoundaryTrivia_breaks_code_without_changing_inline_comment_spacing()
     {
         MethodDeclarationSyntax node =
