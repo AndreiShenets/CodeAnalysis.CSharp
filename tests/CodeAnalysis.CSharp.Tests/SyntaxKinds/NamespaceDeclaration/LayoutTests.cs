@@ -121,10 +121,9 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.Documentation | TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine
+        Gaps = Gap.NoBlankLines
     )]
-    public Task Fix_separates_multiline_members_outside_comment_groups_but_preserves_using_interiors() =>
+    public Task Fix_separates_multiline_members_but_preserves_using_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓namespace Example
@@ -132,14 +131,10 @@ public class LayoutTests
                 using Alias =
                     System.String;
                 using System;
-                struct A { } // first member
-                /// <summary>Multiline member.</summary>
+                struct A { }
                 struct B
                 {
                 }
-                // first comment for C
-
-                // second comment for C
                 struct C { }
             }↑
             """,
@@ -150,16 +145,12 @@ public class LayoutTests
                     System.String;
                 using System;
 
-                struct A { } // first member
+                struct A { }
 
-                /// <summary>Multiline member.</summary>
                 struct B
                 {
                 }
 
-                // first comment for C
-
-                // second comment for C
                 struct C { }
             }
             """
@@ -201,6 +192,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Empty,
+        Trivia = TriviaKind.BlockComment,
         Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_multiline_empty_body_and_standalone_semicolon_remove_structural_gaps_without_joining() =>
@@ -211,12 +203,13 @@ public class LayoutTests
 
                     }
 
-                    ;↑
+                    /* terminator */ ;↑
             """,
             """
             namespace Example
             {
             }
+            /* terminator */
             ;
             """
         );
@@ -270,6 +263,82 @@ public class LayoutTests
                 [System.Flags]
                 enum E { None = 0, First = 1 }
             }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(NamespaceDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty,
+        Trivia = TriviaKind.LineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_empty_body_comments_use_entry_baseline_and_keep_opener_attachment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            ↓namespace Example { // opener
+
+                    // interior
+
+                    }↑
+            """,
+            """
+            namespace Example
+            { // opener
+                // interior
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(NamespaceDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty,
+        Trivia = TriviaKind.MultilineComment
+    )]
+    public Task Fix_multiline_header_comment_moves_name_and_body_without_shifting_comment_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            ↓namespace /* header
+              exact interior */ Example { }↑
+            """,
+            """
+            namespace /* header
+              exact interior */
+                Example
+            { }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(NamespaceDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty,
+        Trivia = TriviaKind.MultilineComment
+    )]
+    public Task No_diagnostic_for_exterior_multiline_comment_after_compact_body() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            namespace Example { } /* exterior
+              exact interior */
             """
         );
 }

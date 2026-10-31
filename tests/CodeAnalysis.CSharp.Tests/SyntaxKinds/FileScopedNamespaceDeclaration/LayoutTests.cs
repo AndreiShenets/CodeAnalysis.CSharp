@@ -119,25 +119,27 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment,
+        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment,
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_indents_separated_name_dot_and_right_name_preserving_comment_attachment_and_authored_breaks() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            ↓namespace
+            ↓namespace // keyword comment
 
-                    Example
+                    /* name comment */ Example
                         .//Protective comment
                         Services
 
-                    ;↑
+                    /* terminator comment */ ;↑
             """,
             """
-            namespace
+            namespace // keyword comment
+                /* name comment */
                 Example
                     .//Protective comment
                     Services
+            /* terminator comment */
             ;
             """
         );
