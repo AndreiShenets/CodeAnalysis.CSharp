@@ -130,17 +130,27 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Gaps = Gap.NoBlankLines
+        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment,
+        Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_multiline_name_uses_host_relative_continuation_and_moves_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            ↓namespace Example.
-                     Services { }↑
+            ↓namespace // keyword comment
+
+                    /* name comment */ Example
+                        .//Protective comment
+                        Services
+
+                    /* body comment */ { }↑
             """,
             """
-            namespace Example.
-                Services
+            namespace // keyword comment
+                /* name comment */
+                Example
+                    .//Protective comment
+                    Services
+            /* body comment */
             { }
             """
         );
