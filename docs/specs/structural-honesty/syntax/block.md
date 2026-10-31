@@ -6,8 +6,6 @@
 
 The parent owns placement of the block child. The block owns its `{` and `}` tokens, its direct statements' start placement, and the trivia between them. Statement interiors remain delegated; independently supported nested blocks and other children format through their own visits. Parent context supplies the block's structural indentation baseline; it does not authorize rewriting the parent's boundaries.
 
-Placement ownership does not create a host-specific behavior choice: every host applies the [common braced-body placement rule](../../../agents/formatter-common-rules.md#structural-layout). A multiline preceding header, multiline body, nonempty statement body, or required comment separation puts the body below the header. Move compact empty braces intact; preserve authored body separation. There are no host exclusions from this rule. A directly nested block has no preceding header of its own; its containing block places it as a direct statement.
-
 Shared rules: [foundation](../foundation.md), [comments](../attachment-and-delimiters.md), [method context](method-declaration.md), [constructor context](constructor-declaration.md), and [test contract](../test-contract.md).
 
 ### Direct-child boundary contract
