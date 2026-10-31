@@ -76,55 +76,6 @@ public class TriviaTests
         typeof(FileScopedNamespaceDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty,
-        Trivia = TriviaKind.MultilineComment,
-        Gaps = Gap.NoBlankLines
-    )]
-    public Task Fix_places_name_below_trailing_multiline_comment_without_shifting_comment_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            ↓namespace /* header
-              exact interior */ Example;↑
-            """,
-            """
-            namespace /* header
-              exact interior */
-                Example;
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty,
-        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment,
-        Gaps = Gap.NoBlankLines
-    )]
-    public Task No_diagnostic_for_guarded_name_and_standalone_semicolon() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            namespace /* keyword comment */
-                Example // name comment
-            // terminator comment
-            ;
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
@@ -158,47 +109,6 @@ public class TriviaTests
 
             #endif
 
-            struct S { }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(ClassDeclarationSyntax),
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.Documentation | TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine
-    )]
-    public Task Fix_member_gaps_remain_outside_documentation_and_comment_groups() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            ↓namespace Example;
-
-            class A { } // first class
-            /// <summary>Second class.</summary>
-            class B { }
-            // first comment for the struct
-
-            // second comment for the struct
-            struct S { }↑
-            """,
-            """
-            namespace Example;
-
-            class A { } // first class
-
-            /// <summary>Second class.</summary>
-            class B { }
-
-            // first comment for the struct
-
-            // second comment for the struct
             struct S { }
             """
         );

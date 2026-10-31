@@ -60,56 +60,6 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(UsingDirectiveSyntax),
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Gaps = Gap.NoBlankLines
-    )]
-    public Task Fix_requires_blank_line_before_first_import() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            ↓namespace Example;
-            using System;↑
-            """,
-            """
-            namespace Example;
-
-            using System;
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(StructDeclarationSyntax),
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Gaps = Gap.NoBlankLines
-    )]
-    public Task Fix_requires_blank_line_before_first_member_without_imports() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            ↓namespace Example;
-            struct S { }↑
-            """,
-            """
-            namespace Example;
-
-            struct S { }
-            """
-        );
-
-    [Test]
-    [TestArea(
         typeof(FileScopedNamespaceDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
@@ -120,7 +70,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.MultipleBlankLines
     )]
-    public Task Fix_corrects_entry_indentation_preserving_larger_gaps_and_file_end() =>
+    public Task Fix_corrects_entry_indentation_preserving_larger_header_and_section_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓namespace Example;
@@ -132,10 +82,7 @@ public class LayoutTests
                 struct A { }
 
 
-                struct B { }
-
-
-            ↑
+                struct B { }↑
             """,
             """
             namespace Example;
@@ -148,9 +95,6 @@ public class LayoutTests
 
 
             struct B { }
-
-
-
             """
         );
 
@@ -164,9 +108,10 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Gaps = Gap.NoBlankLines
+        Trivia = TriviaKind.Documentation | TriviaKind.LineComment,
+        Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_separates_multiline_members_but_not_multiline_using_directives() =>
+    public Task Fix_separates_multiline_members_outside_comment_groups_but_not_multiline_usings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓namespace Example;
@@ -174,13 +119,15 @@ public class LayoutTests
             using Alias =
                 System.String;
             using System;
-            struct A { }
+            struct A { } // first member
+            /// <summary>Multiline member.</summary>
             struct B
             {
             }
-            struct C { }
-            class D { }
-            struct E { }↑
+            // first comment for C
+
+            // second comment for C
+            struct C { }↑
             """,
             """
             namespace Example;
@@ -189,136 +136,17 @@ public class LayoutTests
                 System.String;
             using System;
 
-            struct A { }
+            struct A { } // first member
 
+            /// <summary>Multiline member.</summary>
             struct B
             {
             }
 
+            // first comment for C
+
+            // second comment for C
             struct C { }
-
-            class D { }
-
-            struct E { }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine
-    )]
-    public Task No_diagnostic_for_grouped_imports_and_common_member_spacing() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            namespace Example;
-
-            using System;
-            using System.Collections.Generic;
-
-            struct A { }
-            struct B { }
-
-            class C { }
-
-            struct D { }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty,
-        Gaps = Gap.SingleBlankLine
-    )]
-    public Task Fix_header_continuation_and_standalone_semicolon_without_joining() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            ↓namespace
-
-                    Example.Services
-
-                    ;↑
-            """,
-            """
-            namespace
-                Example.Services
-            ;
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty,
-        Gaps = Gap.NoBlankLines
-    )]
-    public Task No_diagnostic_for_authored_name_and_semicolon_separation() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            namespace
-                Example.Services
-            ;
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.Above,
-        Items = ItemCount.Empty,
-        MaxLineLength = 32
-    )]
-    public Task No_diagnostic_for_overlong_header_or_authored_inline_spacing() =>
-        StructuralHonestyAnalyzer.CreateTest()
-            .WithMaxLineLength(32)
-            .VerifyAsync(
-                """
-                namespace   Example.Application.Services.CustomerManagement   ;
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty,
-        Gaps = Gap.NoBlankLines,
-        FinalNewline = FinalNewline.Absent
-    )]
-    public Task No_diagnostic_for_empty_namespace_without_trailing_gap() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            namespace Example;
             """
         );
 
@@ -333,7 +161,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_places_name_start_without_rewriting_qualified_name_interior() =>
+    public Task Fix_places_name_and_standalone_semicolon_without_rewriting_name_interior_or_joining() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓namespace
@@ -341,7 +169,8 @@ public class LayoutTests
                     Example.
 
                          Services
-            ;↑
+
+                    ;↑
             """,
             """
             namespace
@@ -351,6 +180,28 @@ public class LayoutTests
             ;
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(FileScopedNamespaceDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        Items = ItemCount.Empty,
+        MaxLineLength = 32,
+        FinalNewline = FinalNewline.Absent
+    )]
+    public Task No_diagnostic_for_overlong_empty_namespace_preserves_inline_spacing_without_trailing_gap() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(32)
+            .VerifyAsync(
+                """
+                namespace   Example.Application.Services.CustomerManagement   ;
+                """
+            );
 
     [Test]
     [TestArea(

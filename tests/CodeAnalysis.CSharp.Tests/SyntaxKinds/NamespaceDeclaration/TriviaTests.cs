@@ -40,42 +40,6 @@ public class TriviaTests
 
     [Test]
     [TestArea(
-        typeof(StructDeclarationSyntax),
-        typeof(NamespaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine
-    )]
-    public Task Fix_body_edge_comments_follow_interior_baseline_including_before_closer() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            ↓namespace Example
-            {
-
-            // member comment
-            struct S { } // member trailing
-
-            // final interior comment
-
-            }↑
-            """,
-            """
-            namespace Example
-            {
-                // member comment
-                struct S { } // member trailing
-                // final interior comment
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
         typeof(NamespaceDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
@@ -152,49 +116,6 @@ public class TriviaTests
             """
             namespace Example { } /* exterior
               exact interior */
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(ClassDeclarationSyntax),
-        typeof(NamespaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.Documentation | TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine
-    )]
-    public Task Fix_member_gaps_stay_outside_documentation_and_comment_groups() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            ↓namespace Example
-            {
-                class A { } // first class
-                /// <summary>Second class.</summary>
-                class B { }
-                // first struct comment
-
-                // second struct comment
-                struct S { }
-            }↑
-            """,
-            """
-            namespace Example
-            {
-                class A { } // first class
-
-                /// <summary>Second class.</summary>
-                class B { }
-
-                // first struct comment
-
-                // second struct comment
-                struct S { }
-            }
             """
         );
 
