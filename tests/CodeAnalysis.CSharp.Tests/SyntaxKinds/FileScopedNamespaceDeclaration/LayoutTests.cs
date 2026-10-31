@@ -90,9 +90,7 @@ public class LayoutTests
 
 
                     [System.Flags]
-            enum E {
-              None = 0, First = 1
-                     }
+            enum E { None = 0, First = 1 }
 
 
                     class C { }↑
@@ -105,9 +103,7 @@ public class LayoutTests
 
 
             [System.Flags]
-            enum E {
-              None = 0, First = 1
-                     }
+            enum E { None = 0, First = 1 }
 
 
             class C { }

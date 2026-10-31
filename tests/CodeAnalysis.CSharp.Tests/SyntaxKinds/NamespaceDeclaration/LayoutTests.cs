@@ -261,18 +261,14 @@ public class LayoutTests
             ↓namespace Example
             {
                     [System.Flags]
-            enum E {
-              None = 0, First = 1
-                     }
+            enum E { None = 0, First = 1 }
             }↑
             """,
             """
             namespace Example
             {
                 [System.Flags]
-                enum E {
-              None = 0, First = 1
-                     }
+                enum E { None = 0, First = 1 }
             }
             """
         );
