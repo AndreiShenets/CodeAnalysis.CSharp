@@ -725,7 +725,7 @@ public sealed class SyntaxTriviaExtensionsTests
     }
 
     [Test]
-    public async Task ReformatBoundaryTrivia_moves_code_below_trailing_multiline_comment_preserving_its_interior()
+    public async Task ReformatBoundaryTrivia_structural_layout_breaks_after_trailing_multiline_comment_preserving_its_interior()
     {
         MethodDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
