@@ -23,7 +23,8 @@ public sealed class MetadataChecks
                 [typeof(MetadataChecks)] = "The metadata gate itself.",
                 [typeof(SyntaxKinds.CompilationUnit.WalkerTests)] = "Structural indentation baselines, not formatter Verify cases.",
                 [typeof(SyntaxKinds.AttributeList.WalkerTests)] = "Structural indentation baselines, not formatter Verify cases.",
-                [typeof(SyntaxKinds.GlobalStatement.WalkerTests)] = "Wrapper indentation baselines, not formatter Verify cases."
+                [typeof(SyntaxKinds.GlobalStatement.WalkerTests)] = "Wrapper indentation baselines, not formatter Verify cases.",
+                [typeof(SyntaxKinds.FileScopedNamespaceDeclaration.WalkerTests)] = "Structural indentation baselines, not formatter Verify cases."
             };
 
         Type[] formatterTestTypes =
