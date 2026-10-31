@@ -55,7 +55,7 @@ Specify agreed behavior per Roslyn syntax kind. Each contract identifies its hos
 | `BaseList` across all valid hosts | [syntax/base-list.md](syntax/base-list.md) |
 | `PrimaryConstructorBaseType` across all valid hosts | [syntax/primary-constructor-base-type.md](syntax/primary-constructor-base-type.md) |
 | `BaseConstructorInitializer`, `ThisConstructorInitializer` | [syntax/constructor-initializer.md](syntax/constructor-initializer.md) |
-| `AttributeList` across all valid hosts, with host-owned exterior placement | [syntax/attribute-list.md](syntax/attribute-list.md) |
+| `AttributeList` | CompilationUnit-hosted scope: [executable tests](../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/AttributeList/), approved at `a50a4f6` in [#313](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/313); implementation awaits human review. Root/common-interior prose retired; [retained non-root requirements](syntax/attribute-list.md) cover deferred hosts and interactions under [#261](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261). |
 | `ParameterList` across all hosts | [syntax/parameter-list.md](syntax/parameter-list.md) |
 | `TypeParameterList` across all hosts | [syntax/type-parameter-list.md](syntax/type-parameter-list.md) |
 | `TypeArgumentList` across eligible ordinary-code hosts | [syntax/type-argument-list.md](syntax/type-argument-list.md) |
