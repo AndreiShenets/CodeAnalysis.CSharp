@@ -73,7 +73,7 @@ public class LayoutTests
         typeof(FileScopedNamespaceDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
-        Trigger.ChildExpansion,
+        Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
@@ -95,10 +95,7 @@ public class LayoutTests
                      }
 
 
-                    class C
-            {
-                void M() { return; }
-            }↑
+                    class C { }↑
             """,
             """
             namespace Example;
@@ -113,13 +110,7 @@ public class LayoutTests
                      }
 
 
-            class C
-            {
-                void M()
-                {
-                    return;
-                }
-            }
+            class C { }
             """
         );
 

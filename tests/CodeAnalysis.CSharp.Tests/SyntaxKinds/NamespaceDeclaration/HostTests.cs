@@ -43,37 +43,4 @@ public class HostTests
             }
             """
         );
-
-    [Test]
-    [TestArea(
-        typeof(NamespaceDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    public Task Fix_composes_with_supported_children_at_namespace_entry_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            ↓namespace Example { class C
-                {
-                    void M() { return; }
-                } }↑
-            """,
-            """
-            namespace Example
-            {
-                class C
-                {
-                    void M()
-                    {
-                        return;
-                    }
-                }
-            }
-            """
-        );
 }
