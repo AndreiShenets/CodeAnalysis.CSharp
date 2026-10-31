@@ -170,28 +170,29 @@ public class LayoutTests
         typeof(QualifiedNameSyntax),
         typeof(FileScopedNamespaceDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.None,
+        Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_places_name_and_standalone_semicolon_without_rewriting_name_interior_or_joining() =>
+    public Task Fix_indents_separated_name_dot_and_right_name_preserving_comment_attachment_and_authored_breaks() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓namespace
 
-                    Example.
-
-                         Services
+                    Example
+                        .//Protective comment
+                        Services
 
                     ;↑
             """,
             """
             namespace
-                Example.
-
-                         Services
+                Example
+                    .//Protective comment
+                    Services
             ;
             """
         );

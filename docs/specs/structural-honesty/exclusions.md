@@ -18,7 +18,7 @@ This protects their complete interiors, including descendant generic names and t
 
 ### Namespace declarations
 
-The formatter does not rewrite qualified names in namespace declarations.
+Qualified-name interior rewriting in namespace declarations is excluded except for the file-scoped continuation-indentation correction confirmed in [#179](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/179). That selected scope is being prepared in the [file-scoped namespace tests](../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/FileScopedNamespaceDeclaration/LayoutTests.cs), with actual test-diff review pending in [#316](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/316). Other qualified-name interior transformations and block-namespace behavior remain unchanged.
 
 ### Malformed or non-compiling code
 
