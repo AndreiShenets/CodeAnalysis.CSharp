@@ -63,7 +63,7 @@ public class LayoutTests
         typeof(FileScopedNamespaceDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
-        Trigger.None,
+        Trigger.ChildExpansion,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
@@ -79,10 +79,16 @@ public class LayoutTests
                 using System;
 
 
-                struct A { }
+                    [System.Flags]
+            enum E {
+              None = 0, First = 1
+                     }
 
 
-                struct B { }↑
+                    class C
+            {
+                void M() { return; }
+            }↑
             """,
             """
             namespace Example;
@@ -91,10 +97,19 @@ public class LayoutTests
             using System;
 
 
-            struct A { }
+            [System.Flags]
+            enum E {
+              None = 0, First = 1
+                     }
 
 
-            struct B { }
+            class C
+            {
+                void M()
+                {
+                    return;
+                }
+            }
             """
         );
 
@@ -202,69 +217,4 @@ public class LayoutTests
                 namespace   Example.Application.Services.CustomerManagement   ;
                 """
             );
-
-    [Test]
-    [TestArea(
-        typeof(EnumDeclarationSyntax),
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Gaps = Gap.NoBlankLines
-    )]
-    public Task Fix_places_attributed_member_start_without_shifting_delegated_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            ↓namespace Example;
-                    [System.Flags]
-            enum E {
-              None = 0, First = 1
-                     }↑
-            """,
-            """
-            namespace Example;
-
-            [System.Flags]
-            enum E {
-              None = 0, First = 1
-                     }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(FileScopedNamespaceDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Gaps = Gap.NoBlankLines
-    )]
-    public Task Fix_composes_with_supported_children_at_unindented_namespace_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            ↓namespace Example;
-                    class C
-            {
-                void M() { return; }
-            }↑
-            """,
-            """
-            namespace Example;
-
-            class C
-            {
-                void M()
-                {
-                    return;
-                }
-            }
-            """
-        );
 }
