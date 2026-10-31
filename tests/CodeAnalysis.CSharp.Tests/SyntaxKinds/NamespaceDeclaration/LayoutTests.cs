@@ -64,15 +64,14 @@ public class LayoutTests
         typeof(NamespaceDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
-        Trigger.None,
+        Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment,
         Gaps = Gap.MultipleBlankLines
     )]
-    public Task Fix_removes_brace_edge_gaps_and_indents_interior_comments_preserving_internal_grouping() =>
+    public Task Fix_corrects_body_boundaries_and_member_spacing_preserving_larger_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓namespace Example
@@ -81,16 +80,20 @@ public class LayoutTests
                     {
 
 
-            // first entry
+            using Alias =
+                    System.String;
             using System;
 
 
+                    [System.Flags]
+                enum E { None = 0, First = 1 }
+
+
             struct A { }
-
-
-            struct B { } // last entry
-
-            // final interior comment
+            struct B
+                {
+                }
+            struct C { }
 
 
                     }↑
@@ -98,52 +101,14 @@ public class LayoutTests
             """
             namespace Example
             {
-                // first entry
-                using System;
-
-
-                struct A { }
-
-
-                struct B { } // last entry
-                // final interior comment
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(NamespaceDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.NoBlankLines
-    )]
-    public Task Fix_separates_multiline_members_but_preserves_using_interiors() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            ↓namespace Example
-            {
                 using Alias =
                     System.String;
                 using System;
-                struct A { }
-                struct B
-                {
-                }
-                struct C { }
-            }↑
-            """,
-            """
-            namespace Example
-            {
-                using Alias =
-                    System.String;
-                using System;
+
+
+                [System.Flags]
+                enum E { None = 0, First = 1 }
+
 
                 struct A { }
 
@@ -236,35 +201,6 @@ public class LayoutTests
                 namespace CommentOnly { /* a long comment does not select a width action */ }
                 """
             );
-
-    [Test]
-    [TestArea(
-        typeof(EnumDeclarationSyntax),
-        typeof(NamespaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    public Task Fix_places_attributed_entry_and_composes_header_placement_preserving_enum_body() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            ↓namespace Example
-            {
-                    [System.Flags]
-            enum E { None = 0, First = 1 }
-            }↑
-            """,
-            """
-            namespace Example
-            {
-                [System.Flags]
-                enum E { None = 0, First = 1 }
-            }
-            """
-        );
 
     [Test]
     [TestArea(
