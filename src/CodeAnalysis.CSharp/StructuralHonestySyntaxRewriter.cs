@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
@@ -6,6 +7,7 @@ using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp;
 
@@ -17,8 +19,10 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private readonly StructuralHonestyIndentationWalker _indentationWalker;
     private bool _deferAttributeWidth;
 
-    internal bool DoAnalysisOnly { get; set; }
+    internal bool DoAnalysisOnly { get; init; }
     internal bool ChangesApplied { get; set; }
+    internal TextSpan? FilterSpan { get; init; }
+    internal List<SyntaxNode> DiagnosticOwners { get; } = [];
 
     internal StructuralHonestySyntaxRewriter(
         SyntaxNode root,
@@ -33,21 +37,51 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         _indentationWalker = new StructuralHonestyIndentationWalker(cancellationToken);
     }
 
+    /// <summary>
+    /// Analysis collects diagnostic owners at their original locations within FilterSpan and clears each
+    /// node's change flag before continuing, so child changes do not mark enclosing nodes.
+    /// Formatting returns rewritten syntax; nodes with parser diagnostics remain unchanged.
+    /// </summary>
+    /// <example>
+    /// An unchanged outer namespace containing two changed inner namespaces reports both inner nodes.
+    /// A changed outer namespace skips both inner branches and reports only itself.
+    /// </example>
     public override SyntaxNode? Visit(SyntaxNode? node)
     {
+        _cancellationToken.ThrowIfCancellationRequested();
+
         if (node is null || node.ContainsDiagnostics)
         {
             return node;
         }
 
-        // Analysis only needs to know whether at least one rewrite is required.
-        // Once that is known we can stop traversing the rest of the tree.
-        if (DoAnalysisOnly && ChangesApplied)
+        if (!DoAnalysisOnly)
+        {
+            // Rewrite path is always full-traversal
+            return base.Visit(node);
+        }
+
+        if (FilterSpan is not null && !node.FullSpan.IntersectsWith(FilterSpan.Value))
         {
             return node;
         }
 
-        return base.Visit(node);
+        // For analysis only we don't care about new nodes, only flags and diagnostic owners matter.
+        _ = base.Visit(node);
+
+        if (ChangesApplied
+            && (
+                FilterSpan is null
+                || node.Span.IntersectsWith(FilterSpan.Value)
+            )
+        )
+        {
+            DiagnosticOwners.Add(node);
+        }
+
+        ChangesApplied = false;
+
+        return node;
     }
 
     /// <summary>
@@ -78,7 +112,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         if (!_deferAttributeWidth)
         {
-            // Deferred hosts retain their legacy context-aware width scheduling.
+            // Measure attribute interiors after host placement unless the containing host schedules width.
             for (int index = result.GetAttributeLists().Count - 1; index >= 0; index--)
             {
                 AttributeListSyntax list = result.GetAttributeLists()[index];
@@ -97,7 +131,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Establishes root entry starts before attribute width decisions and supported child visits.
     /// The root extension owns exterior placement; attribute-list and other child interiors retain their owners.
-    /// Ordinary traversal reaches each child's formatter after root placement.
+    /// Ordinary traversal reaches each child's formatter after root placement, then root layout reconciles
+    /// gaps required by expanded children. Analysis checks only the original root layout.
     /// </summary>
     /// <example>With max_line_length = 49, separation avoids unnecessary attribute expansion:
     /// <code>
@@ -110,15 +145,114 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///
     /// class A { }
     /// </code></example>
-    public override SyntaxNode? VisitCompilationUnit(CompilationUnitSyntax node)
-    {
-        node =
-            ApplyResult(
-                node,
-                node.ReformatLayout(_formattingOptions, _newLine, _cancellationToken)
-            );
+    /// <example>Child expansion requires a root-owned gap:
+    /// <code>
+    /// // Before:
+    /// namespace N { struct A { } }
+    /// struct B { }
+    /// // After:
+    /// namespace N
+    /// {
+    ///     struct A { }
+    /// }
+    ///
+    /// struct B { }
+    /// </code></example>
+    public override SyntaxNode VisitCompilationUnit(CompilationUnitSyntax node) =>
+        VisitTwice(
+            node,
+            current => current.ReformatLayout(_formattingOptions, _newLine, _cancellationToken),
+            current => (CompilationUnitSyntax)base.VisitCompilationUnit(current)!
+        );
 
-        return base.VisitCompilationUnit(node);
+    /// <summary>
+    /// Establishes namespace-owned placement before name and entry interiors, then reconciles spacing after
+    /// actual child changes. Nested namespace expansion can make a previously compact member require sibling gaps.
+    /// </summary>
+    /// <example>With default options:
+    /// <code>
+    /// // Before:
+    /// namespace Outer { namespace Inner { struct S { } } }
+    /// // After:
+    /// namespace Outer
+    /// {
+    ///     namespace Inner
+    ///     {
+    ///         struct S { }
+    ///     }
+    /// }
+    /// </code></example>
+    public override SyntaxNode VisitNamespaceDeclaration(NamespaceDeclarationSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (NamespaceDeclarationSyntax)base.VisitNamespaceDeclaration(current)!
+        );
+
+    public override SyntaxNode VisitFileScopedNamespaceDeclaration(FileScopedNamespaceDeclarationSyntax node) =>
+        VisitTwice(
+            node,
+            current => current.ReformatLayout(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(current),
+                _newLine,
+                _cancellationToken
+            ),
+            current => (FileScopedNamespaceDeclarationSyntax)base.VisitFileScopedNamespaceDeclaration(current)!
+        );
+
+    /// <summary>
+    /// Formats owned layout before child traversal and reconciles it afterward, transferring indentation
+    /// context across replacements. Analysis stops at an owned change and never runs reconciliation.
+    /// The formatter receives each current snapshot; formatting decisions remain in syntax-kind extensions.
+    /// </summary>
+    /// <example>
+    /// For the compilation unit, calls its layout formatter, visits direct children, then calls its layout
+    /// formatter on the visited root. Analysis checks the original root, visiting children only when unchanged.
+    /// </example>
+    private TSyntaxNode VisitTwice<TSyntaxNode>(
+        TSyntaxNode node,
+        Func<TSyntaxNode, (TSyntaxNode NewNode, bool Changed)> format,
+        Func<TSyntaxNode, TSyntaxNode> visitBase
+    )
+        where TSyntaxNode : SyntaxNode
+    {
+        (TSyntaxNode newNode, bool changed) = format(node);
+
+        if (changed)
+        {
+            ChangesApplied = true;
+
+            if (DoAnalysisOnly)
+            {
+                return node;
+            }
+        }
+
+        _indentationWalker.UpdateKey(node, newNode);
+
+        TSyntaxNode visited = visitBase(newNode);
+
+        if (DoAnalysisOnly)
+        {
+            return node;
+        }
+
+        _indentationWalker.UpdateKey(newNode, visited);
+
+        (newNode, changed) = format(visited);
+
+        ChangesApplied |= changed;
+
+        _indentationWalker.UpdateKey(visited, newNode);
+
+        return newNode;
     }
 
     public override SyntaxNode? VisitEnumDeclaration(EnumDeclarationSyntax node) =>
@@ -296,8 +430,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Applies the list-owned pure formatter after parent placement, then visits supported descendants.
-    /// Root lists occupy their own lines; deferred nonroot hosts use their explicit legacy scheduling path.
+    /// Applies the list-owned pure formatter after parent placement, visits supported descendants,
+    /// then reconciles the list-owned layout against the visited snapshot.
     /// </summary>
     /// <example>At baseline 1 with default options and host placement already established:
     /// <code>
@@ -325,24 +459,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]
     /// struct S { }
     /// </code></example>
-    public override SyntaxNode VisitAttributeList(AttributeListSyntax node)
-    {
-        node =
-            ApplyResult(
-                node,
-                node.Reformat(
-                    _formattingOptions,
-                    _indentationWalker.GetIndentCount(node),
-                    _newLine,
-                    _cancellationToken
-                )
-            );
+    public override SyntaxNode VisitAttributeList(AttributeListSyntax node) =>
+        VisitTwice(
+            node,
+            current => current.Reformat(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(current),
+                _newLine,
+                _cancellationToken
+            ),
+            current => (AttributeListSyntax)base.VisitAttributeList(current)!
+        );
 
-        return base.VisitAttributeList(node)!;
-    }
-
-    // Deferred nonroot hosts explicitly schedule this legacy operation after host placement.
-    // It retains their authorized declaration/containing-line measurement context.
+    // Normalizes list boundaries and measures compact lists in their containing declaration's line context.
     private AttributeListSyntax ReformatLegacyAttributeList(AttributeListSyntax node)
     {
         AttributeListSyntax normalized = (AttributeListSyntax)VisitDeclarationChild(node);
@@ -370,7 +499,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return normalized;
     }
 
-    // Regardless of DoAnalysisOnly && ChangesApplied we don't go into trivia 
+    // Trivia normalization belongs to the explicit formatting operations, not ordinary traversal.
     public override SyntaxToken VisitToken(SyntaxToken token) => token;
 
     public override SyntaxNode? VisitIndexerDeclaration(IndexerDeclarationSyntax node) =>

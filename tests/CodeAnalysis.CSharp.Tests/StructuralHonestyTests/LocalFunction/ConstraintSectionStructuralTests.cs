@@ -28,7 +28,7 @@ public class ConstraintSectionStructuralTests
 
         await Assert.That(SyntaxKind.LocalFunctionStatement.IsSupportedKind()).IsTrue();
         await Assert.That(function.IsSupportedNode()).IsTrue();
-        await Assert.That(function.ConstraintClauses[0].HasSupportedAncestor()).IsTrue();
+        await Assert.That(function.ConstraintClauses[0].Parent.FindNearestSupportedAncestor()).IsEqualTo(function);
         await Assert.That(function.ReturnType.FindNearestSupportedAncestor()).IsEqualTo(function);
     }
 

@@ -44,6 +44,8 @@ Specify agreed behavior per Roslyn syntax kind. Each contract identifies its hos
 | Syntax kind | Spec |
 | --- | --- |
 | `CompilationUnit` | [Executable tests](../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/CompilationUnit/) — approved through `d47ac14` in [#307](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/307). Revised spacing (multiline statements, always-separated classes, exempt using directives) is implemented and awaits human implementation review. Spec retired under [#271](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/271). |
+| `NamespaceDeclaration` | [Executable tests](../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/NamespaceDeclaration/) — approved at `c32a309` in [#316](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/316), tracked in [#178](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/178). Implementation in progress; separate human implementation review remains required. |
+| `FileScopedNamespaceDeclaration` | [Executable tests](../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/FileScopedNamespaceDeclaration/) — approved at `c32a309` in [#316](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/316), tracked in [#179](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/179). Implementation in progress; separate human implementation review remains required. |
 | `MethodDeclaration` | [syntax/method-declaration.md](syntax/method-declaration.md) |
 | `LocalFunctionStatement` attribute-sequence placement | [syntax/local-function-statement.md](syntax/local-function-statement.md) |
 | `ConstructorDeclaration` | [syntax/constructor-declaration.md](syntax/constructor-declaration.md) |
