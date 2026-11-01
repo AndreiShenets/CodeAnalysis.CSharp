@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
@@ -73,7 +74,7 @@ internal static class NamespaceDeclarationSyntaxExtensions
         {
             (result, bool firstChanged) =
                 result.ReformatBoundaries(
-                    [result.OpenBraceToken, GetEntries(result)[0]],
+                    [result.OpenBraceToken, GetEntries(result).First()],
                     BoundaryLayout.BlockStart(indentCount + 1),
                     options,
                     newLine,
@@ -95,7 +96,10 @@ internal static class NamespaceDeclarationSyntaxExtensions
                 result.ReformatSectionGaps(GetEntries(result), newLine, cancellationToken);
         }
 
-        SyntaxToken previous = hasEntries ? GetEntries(result).Last().GetLastToken() : result.OpenBraceToken;
+        SyntaxToken previous =
+            hasEntries
+                ? GetEntries(result).Last().GetLastToken()
+                : result.OpenBraceToken;
 
         BoundaryLayout closingLayout =
             hasEntries
@@ -130,6 +134,6 @@ internal static class NamespaceDeclarationSyntaxExtensions
 
     /// <summary>Returns only the direct body entries, in section order; the namespace name is excluded.</summary>
     /// <example>namespace N { using System; struct S { } } returns [using System;, struct S { }].</example>
-    private static SyntaxNode[] GetEntries(NamespaceDeclarationSyntax node) =>
-        node.Externs.Cast<SyntaxNode>().Concat(node.Usings).Concat(node.Members).ToArray();
+    private static IEnumerable<SyntaxNode> GetEntries(NamespaceDeclarationSyntax node) =>
+        node.Externs.Cast<SyntaxNode>().Concat(node.Usings).Concat(node.Members);
 }

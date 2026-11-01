@@ -48,7 +48,7 @@ internal static class CompilationUnitSyntaxExtensions
             );
 
         (CompilationUnitSyntax spaced, bool gapsChanged) =
-            result.ReformatSectionGaps(result.ChildNodes().ToArray(), newLine, cancellationToken);
+            result.ReformatSectionGaps(result.ChildNodes(), newLine, cancellationToken);
 
         SyntaxToken previous = spaced.ChildNodes().LastOrDefault()?.GetLastToken() ?? default(SyntaxToken);
 

@@ -55,8 +55,7 @@ internal static class FileScopedNamespaceDeclarationSyntaxExtensions
                 cancellationToken
             );
 
-        List<SyntaxNodeOrToken> parts = [result.SemicolonToken];
-        parts.AddRange(GetEntries(result).Select(static entry => (SyntaxNodeOrToken)entry));
+        List<SyntaxNodeOrToken> parts = [result.SemicolonToken, .. GetEntries(result)];
 
         (result, bool entriesChanged) =
             result.ReformatBoundaries(
@@ -75,6 +74,6 @@ internal static class FileScopedNamespaceDeclarationSyntaxExtensions
 
     /// <summary>Returns only the direct namespace entries, excluding its name and header tokens.</summary>
     /// <example>namespace N; using System; class C { } returns [using System;, class C { }].</example>
-    private static SyntaxNode[] GetEntries(FileScopedNamespaceDeclarationSyntax node) =>
-        node.Externs.Cast<SyntaxNode>().Concat(node.Usings).Concat(node.Members).ToArray();
+    private static IEnumerable<SyntaxNode> GetEntries(FileScopedNamespaceDeclarationSyntax node) =>
+        node.Externs.Cast<SyntaxNode>().Concat(node.Usings).Concat(node.Members);
 }

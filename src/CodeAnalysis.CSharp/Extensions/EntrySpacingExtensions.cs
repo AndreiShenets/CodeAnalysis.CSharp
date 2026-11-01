@@ -31,7 +31,7 @@ internal static class EntrySpacingExtensions
     /// </example>
     internal static (TNode Node, bool Changed) ReformatSectionGaps<TNode>(
         this TNode node,
-        IReadOnlyList<SyntaxNode> entries,
+        IEnumerable<SyntaxNode> entries,
         SyntaxTrivia newLine,
         CancellationToken cancellationToken,
         SyntaxToken preceding = default
