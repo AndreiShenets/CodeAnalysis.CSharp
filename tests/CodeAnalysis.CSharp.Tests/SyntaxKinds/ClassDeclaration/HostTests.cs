@@ -28,10 +28,9 @@ public class HostTests
                 ↓class C
                 {
                 string text = "literal";
-
+                void M()
+                    { }
                 string P => text;
-
-                void M() { }
                 }↑
                 """,
                 """
@@ -39,9 +38,10 @@ public class HostTests
                 {
                     string text = "literal";
 
-                    string P => text;
+                    void M()
+                    { }
 
-                    void M() { }
+                    string P => text;
                 }
                 """
             );
