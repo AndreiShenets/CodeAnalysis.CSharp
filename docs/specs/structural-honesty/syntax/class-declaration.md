@@ -1,5 +1,11 @@
 # ClassDeclarationSyntax
 
+## Migration Status
+
+[Executable tests](../../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/ClassDeclaration/) approved at `c92d6fa` in [#312](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/312) govern the selected scope of [#274](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/274): class-owned header continuations and primary-parameter attachment, attribute/base/constraint placement, direct-member starts and spacing, structural baselines, and the covered attribute/section/base width stopping points. Child interiors retain their owners. Implementation requires separate human review.
+
+The prose below remains for **unmigrated interactions and mapped hosts**, including structs and records that reference these sections. It does not override the approved class fixtures or the [common defaults](../../../agents/formatter-common-rules.md). Broader class completion remains [#230](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/230); child-owned transformations remain with their syntax-kind tasks. The remaining width fallbacks, body/trivia variants and all-host coverage are not claimed complete by the selected test suite.
+
 ## Syntax Kind And Owned Layout
 
 `SyntaxKind.ClassDeclaration` (`ClassDeclarationSyntax`), including ordinary, generic, primary-constructor, partial, file-local, and nested classes wherever the source is valid. The [struct](struct-declaration.md), [record-class](record-declaration.md), and [record-struct](record-struct-declaration.md) contracts map the rules below to their own host boundaries and applicable components; independently specified children retain their all-host contracts.
@@ -64,7 +70,7 @@ For the class-owned braced interior, apply the [block canonical-shape and commen
 
 - Every direct member starts on its own line at D + 1; a member-bearing body's `}` starts on its own line at D.
 - An attributed member starts at its first `[`. Nested classes and every other member kind receive the same start placement; their own interiors remain delegated.
-- Preserve exact inter-member blank-line counts; impose no additional minimum separation by member kind. Remove structural gaps at the body's beginning/end using the referenced directive-partition and comment rules.
+- Apply the [common entry-spacing defaults](../../../agents/formatter-common-rules.md#structural-layout), preserving larger authored gaps. The approved class member fixture proves blank-line insertion around a multiline member. Remove structural gaps at the body's beginning/end using the referenced directive-partition and comment rules.
 - Compact comment-free empty braces stay compact, and authored multiline empty braces do not collapse. Comment-only bodies follow the referenced block rules after class-owned body placement; header relocation precedes body-internal width decisions.
 - Standalone interior comments use member indentation, including before `}`. Same-line trailing comments retain their attachment; documentation interiors and disabled text remain exact.
 

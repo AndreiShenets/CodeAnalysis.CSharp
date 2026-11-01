@@ -1,7 +1,10 @@
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -9,6 +12,356 @@ internal static class ClassDeclarationSyntaxExtensions
 {
     extension(ClassDeclarationSyntax node)
     {
+        /// <summary>
+        /// Formats class-owned header, attribute, constraint, body and member boundaries at the supplied baseline.
+        /// Joins primary parameters before classifying shape; places attributes before section and base-list width
+        /// steps. Direct-child interiors remain unchanged and are visited separately by their own formatters.
+        /// </summary>
+        /// <example>With baseline 0, max_line_length = 30 and default indentation:
+        /// <code><![CDATA[
+        /// // Before:
+        /// class C<T>(int value) : B(value), IMarker where T : class;
+        /// // After:
+        /// class C<T>(int value)
+        ///     : B(value), IMarker
+        ///     where T : class;
+        /// ]]></code></example>
+        internal (ClassDeclarationSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            (ClassDeclarationSyntax result, bool changed) =
+                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
+
+            (result, bool sectionChanged) =
+                result.ReformatConstraintSectionForWidth(
+                    result.ConstraintClauses,
+                    result.GetSectionIndentCount(indentCount, cancellationToken),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            (result, bool baseChanged) =
+                result.ReformatBasePlacement(options, indentCount, newLine, cancellationToken, forWidth: true);
+
+            bool reconciled = false;
+
+            if (sectionChanged || baseChanged)
+            {
+                (result, reconciled) =
+                    result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+            }
+
+            return (result, changed || sectionChanged || baseChanged || reconciled);
+        }
+
+        /// <summary>Applies required owned placement and attribute exterior width before ordinary header width steps.</summary>
+        /// <example>At baseline 0, a separated parameter opener rejoins before section classification:
+        /// <code><![CDATA[
+        /// // Before:
+        /// class C<T>
+        ///     (int value) where T : class;
+        /// // After:
+        /// class C<T>(int value) where T : class;
+        /// ]]></code></example>
+        private (ClassDeclarationSyntax Node, bool Changed) ReformatStructure(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            (ClassDeclarationSyntax result, bool headerChanged) =
+                node.ReformatHeader(options, indentCount, newLine, cancellationToken);
+
+            (result, bool baseChanged) =
+                result.ReformatBasePlacement(options, indentCount, newLine, cancellationToken);
+
+            (result, bool sectionChanged) =
+                result.ReformatConstraintSection(
+                    options,
+                    result.GetSectionIndentCount(indentCount, cancellationToken),
+                    newLine,
+                    cancellationToken
+                );
+
+            (result, bool bodyChanged) =
+                result.ReformatBody(options, indentCount, newLine, cancellationToken);
+
+            (result, bool attributesChanged) =
+                result.ReformatAttributeSequence(options, indentCount, newLine, cancellationToken);
+
+            return (result, headerChanged || baseChanged || sectionChanged || bodyChanged || attributesChanged);
+        }
+
+        /// <summary>
+        /// Joins whitespace-separated primary parameters and normalizes flat header continuations.
+        /// The containing owner places the first header token or attribute; list interiors remain delegated.
+        /// </summary>
+        /// <example>At baseline 0 with default indentation:
+        /// <code><![CDATA[
+        /// // Before:
+        /// class
+        /// C<T> // parameters
+        /// (int value);
+        /// // After:
+        /// class
+        ///     C<T> // parameters
+        ///     (int value);
+        /// ]]></code></example>
+        private (ClassDeclarationSyntax Node, bool Changed) ReformatHeader(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            bool joined = false;
+
+            if (node.ParameterList is { } parameters)
+            {
+                SyntaxToken previous = node.TypeParameterList?.GetLastToken() ?? node.Identifier;
+
+                (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool changed) =
+                    previous.JoinWhitespaceOnlyBoundary(parameters, default, cancellationToken);
+
+                if (changed)
+                {
+                    SyntaxToken opener = parameters.OpenParenToken;
+
+                    node =
+                        node.ReplaceTokens(
+                            [previous, opener],
+                            (original, _) =>
+                                original == previous
+                                    ? original.WithTrailingTrivia(trailing)
+                                    : original.WithLeadingTrivia(leading)
+                        );
+
+                    joined = true;
+                }
+            }
+
+            List<SyntaxNodeOrToken> parts = [.. node.Modifiers, node.Keyword, node.Identifier];
+
+            if (node.TypeParameterList is { } typeParameters)
+            {
+                parts.Add(typeParameters);
+            }
+
+            if (node.ParameterList is { } parameterList)
+            {
+                parts.Add(parameterList);
+            }
+
+            (ClassDeclarationSyntax result, bool boundariesChanged) =
+                node.ReformatBoundaries(
+                    parts,
+                    BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, joined || boundariesChanged);
+        }
+
+        /// <summary>
+        /// Places the whole base list after a multiline preceding header/list or an overlong shared line.
+        /// An authored trailing colon stays attached; entries and all child interiors remain base-list-owned.
+        /// </summary>
+        /// <example>At baseline 0 with default indentation:
+        /// <code><![CDATA[
+        /// // Before:
+        /// class C<T>(int value) : B<T, int>(value),
+        ///     IMarker;
+        /// // After:
+        /// class C<T>(int value)
+        ///     : B<T, int>(value),
+        ///     IMarker;
+        /// ]]></code></example>
+        private (ClassDeclarationSyntax Node, bool Changed) ReformatBasePlacement(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken,
+            bool forWidth = false
+        )
+        {
+            if (node.BaseList is not { } baseList)
+            {
+                return (node, false);
+            }
+
+            SyntaxNodeOrToken preceding = node.GetHeaderBeforeBase();
+
+            bool trailingColon =
+                preceding.Span.ConnectsOnTheSameLineWith(baseList.ColonToken.Span, node.SyntaxTree, cancellationToken)
+                && TextSpan.FromBounds(baseList.ColonToken.SpanStart, baseList.ColonToken.FullSpan.End)
+                    .IsMultiline(node.SyntaxTree, cancellationToken);
+
+            bool required =
+                !trailingColon
+                && (
+                    TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, preceding.Span.End)
+                        .IsMultiline(node.SyntaxTree, cancellationToken)
+                    || baseList.HasMultilineSpan(cancellationToken)
+                    || (forWidth && node.IsMaxLineLengthExceeded(options, baseList.ColonToken, cancellationToken))
+                );
+
+            return node.ReformatBoundaries(
+                [preceding, baseList],
+                BoundaryLayout.Structural(indentCount + 1, required),
+                options,
+                newLine,
+                cancellationToken
+            );
+        }
+
+        /// <summary>
+        /// Places braces and direct member starts, applying shared entry gaps without shifting member interiors.
+        /// Compact empty braces stay intact; present semicolons retain inline versus standalone placement.
+        /// </summary>
+        /// <example>At baseline 0 with default indentation:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        /// int value;
+        /// void M()
+        ///     { }
+        /// int P => value;
+        /// }
+        /// // After:
+        /// class C
+        /// {
+        ///     int value;
+        ///
+        ///     void M()
+        ///     { }
+        ///
+        ///     int P => value;
+        /// }
+        /// </code></example>
+        private (ClassDeclarationSyntax Node, bool Changed) ReformatBody(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            bool changed = false;
+
+            if (node.OpenBraceToken.RawKind != 0)
+            {
+                bool bodyMultiline =
+                    TextSpan.FromBounds(node.OpenBraceToken.SpanStart, node.CloseBraceToken.Span.End)
+                        .IsMultiline(node.SyntaxTree, cancellationToken);
+
+                bool headerMultiline =
+                    TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.GetLastHeaderPart().Span.End)
+                        .IsMultiline(node.SyntaxTree, cancellationToken);
+
+                (node, changed) =
+                    node.ReformatBoundaries(
+                        [node.GetLastHeaderPart(), node.OpenBraceToken],
+                        BoundaryLayout.Structural(indentCount, node.Members.Count > 0 || headerMultiline || bodyMultiline),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                if (node.Members.Count > 0)
+                {
+                    (node, bool firstChanged) =
+                        node.ReformatBoundaries(
+                            [node.OpenBraceToken, node.Members[0]],
+                            BoundaryLayout.BlockStart(indentCount + 1),
+                            options,
+                            newLine,
+                            cancellationToken
+                        );
+
+                    (node, bool membersChanged) =
+                        node.ReformatBoundaries(
+                            node.Members.Select(static member => (SyntaxNodeOrToken)member).ToArray(),
+                            BoundaryLayout.Grouped(indentCount + 1, breakRequired: true),
+                            options,
+                            newLine,
+                            cancellationToken
+                        );
+
+                    (node, bool gapsChanged) =
+                        node.ReformatSectionGaps(node.Members, newLine, cancellationToken);
+
+                    changed |= firstChanged || membersChanged || gapsChanged;
+                }
+
+                SyntaxNodeOrToken previous =
+                    node.Members.Count > 0 ? node.Members.Last() : node.OpenBraceToken;
+
+                BoundaryLayout closingLayout =
+                    node.Members.Count > 0
+                        ? BoundaryLayout.BlockEnd(indentCount, indentCount + 1)
+                        : BoundaryLayout.EmptyBlock(indentCount, indentCount + 1, bodyMultiline);
+
+                (node, bool closerChanged) =
+                    node.ReformatBoundaries(
+                        [previous, node.CloseBraceToken],
+                        closingLayout,
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                changed |= closerChanged;
+            }
+
+            if (node.SemicolonToken.RawKind != 0)
+            {
+                SyntaxNodeOrToken previous =
+                    node.CloseBraceToken.RawKind != 0 ? node.CloseBraceToken : node.GetLastHeaderPart();
+
+                (node, bool terminatorChanged) =
+                    node.ReformatBoundaries(
+                        [previous, node.SemicolonToken],
+                        BoundaryLayout.Structural(indentCount, breakRequired: false),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                changed |= terminatorChanged;
+            }
+
+            return (node, changed);
+        }
+
+        private SyntaxToken GetFirstHeaderToken() => node.Modifiers.Count > 0 ? node.Modifiers[0] : node.Keyword;
+
+        private SyntaxNodeOrToken GetHeaderBeforeBase() =>
+            node.ParameterList?.AsSyntaxNodeOrToken()
+            ?? node.TypeParameterList?.AsSyntaxNodeOrToken()
+            ?? node.Identifier;
+
+        private SyntaxNodeOrToken GetLastHeaderPart() =>
+            node.ConstraintClauses.Count > 0
+                ? node.ConstraintClauses.Last()
+                : node.BaseList?.AsSyntaxNodeOrToken() ?? node.GetHeaderBeforeBase();
+
+        /// <summary>Resolves the name-relative section baseline from this header's own token placement.</summary>
+        /// <example>At declaration baseline 1, inline class C uses section level 2; class followed by C on another line uses 3.</example>
+        private uint GetSectionIndentCount(uint indentCount, CancellationToken cancellationToken) =>
+            indentCount + (
+                node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
+                    ? 1u
+                    : 2u
+            );
+
         /// <summary>
         /// Places class constraint starts using the shared section contract and the class-name baseline.
         /// Observes the header span, excluding attributes; preserves base-list, body, and clause interiors.
@@ -30,11 +383,8 @@ internal static class ClassDeclarationSyntaxExtensions
         ) =>
             node.ReformatConstraintSection(
                 node.ConstraintClauses,
-                node.Modifiers.Count > 0 ? node.Modifiers[0] : node.Keyword,
-                node.BaseList?.AsSyntaxNodeOrToken()
-                    ?? node.ParameterList?.AsSyntaxNodeOrToken()
-                    ?? node.TypeParameterList?.AsSyntaxNodeOrToken()
-                    ?? node.Identifier,
+                node.GetFirstHeaderToken(),
+                node.BaseList?.AsSyntaxNodeOrToken() ?? node.GetHeaderBeforeBase(),
                 sectionIndentCount,
                 options,
                 newLine,
