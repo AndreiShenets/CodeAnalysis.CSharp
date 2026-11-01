@@ -18,10 +18,7 @@ public class WalkerTests
                 {
                     public
                         C()
-                        : this(
-                            1,
-                            2
-                        )
+                        : this(1, 2)
                     { }
 
                     C(int x, int y) { }

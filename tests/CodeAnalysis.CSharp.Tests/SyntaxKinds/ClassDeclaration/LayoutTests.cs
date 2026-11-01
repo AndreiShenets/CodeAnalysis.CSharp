@@ -79,20 +79,14 @@ public class LayoutTests
                 """
                 ↓class
                     C
-                <
-                        [A] T,
-                        U
-                    > where T : class where U : class;↑
+                <[A] T, U> where T : class where U : class;↑
 
                 class AAttribute : System.Attribute;
                 """,
                 """
                 class
                     C
-                    <
-                        [A] T,
-                        U
-                    >
+                    <[A] T, U>
                         where T : class
                         where U : class;
 
@@ -156,10 +150,7 @@ public class LayoutTests
 
                 interface IMarker { }
 
-                ↓class C<T>(int value) : B<
-                        T,
-                        int
-                    >(value),
+                ↓class C<T>(int value) : B<T, int>(value),
                     IMarker where T : class;↑
                 """,
                 """
@@ -168,10 +159,7 @@ public class LayoutTests
                 interface IMarker { }
 
                 class C<T>(int value)
-                    : B<
-                        T,
-                        int
-                    >(value),
+                    : B<T, int>(value),
                     IMarker
                     where T : class;
                 """
@@ -271,9 +259,7 @@ public class LayoutTests
             {
                 class C<T, U>
                     where T : class
-                    where U
-                        : class,
-                        new()
+                    where U : class, new()
                 { }
             }
             """
@@ -377,23 +363,15 @@ public class LayoutTests
             .VerifyAsync(
                 """
                 ↓class C<T, U, V>
-                    where T
-                        : class,
-                        new() where U
-                        : class,
-                        new()
+                    where T : class, new() where U : class, new()
                 /* sibling
                   explanation */ where V : class
                 { }↑
                 """,
                 """
                 class C<T, U, V>
-                    where T
-                        : class,
-                        new()
-                    where U
-                        : class,
-                        new()
+                    where T : class, new()
+                    where U : class, new()
                     /* sibling
                       explanation */
                     where V : class

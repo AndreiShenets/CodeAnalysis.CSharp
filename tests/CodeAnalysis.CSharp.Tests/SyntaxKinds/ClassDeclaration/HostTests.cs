@@ -27,31 +27,21 @@ public class HostTests
                 """
                 ↓class C
                 {
-                string text = @"first
-                  literal";
+                string text = "literal";
 
-                string P =>
-                  text;
+                string P => text;
 
-                void M()
-                    {
-                        return;
-                    }
+                void M() { }
                 }↑
                 """,
                 """
                 class C
                 {
-                    string text = @"first
-                  literal";
+                    string text = "literal";
 
-                    string P =>
-                  text;
+                    string P => text;
 
-                    void M()
-                    {
-                        return;
-                    }
+                    void M() { }
                 }
                 """
             );

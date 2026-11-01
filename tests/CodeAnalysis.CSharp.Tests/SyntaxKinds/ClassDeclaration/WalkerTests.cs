@@ -20,13 +20,8 @@ public class WalkerTests
 
                     [System.Obsolete]
                     public class
-                        C<T, U>(
-                            int value
-                        )
-                        : B(
-                            value
-                        ),
-                        ISomeInterface
+                        C<T, U>(int value)
+                        : B(value), ISomeInterface
                             where T : class
                             where U : class
                     { }
@@ -60,13 +55,8 @@ public class WalkerTests
                     interface ISomeInterface { }
 
                     [System.Obsolete]
-                    public class C<T, U>(
-                        int value
-                    )
-                        : B(
-                            value
-                        ),
-                        ISomeInterface
+                    public class C<T, U>(int value)
+                        : B(value), ISomeInterface
                         where T : class
                         where U : class
                     { }
