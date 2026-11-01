@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -288,7 +287,7 @@ internal static class ClassDeclarationSyntaxExtensions
 
                     (node, bool membersChanged) =
                         node.ReformatBoundaries(
-                            node.Members.Select(static member => (SyntaxNodeOrToken)member).ToArray(),
+                            node.Members,
                             BoundaryLayout.Grouped(indentCount + 1, breakRequired: true),
                             options,
                             newLine,

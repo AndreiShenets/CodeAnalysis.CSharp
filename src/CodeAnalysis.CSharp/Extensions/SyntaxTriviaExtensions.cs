@@ -256,30 +256,47 @@ internal static class SyntaxTriviaExtensions
 
             for (int index = 1; index < components.Count; index++)
             {
-                SyntaxNodeOrToken previous = components[index - 1];
-                SyntaxNodeOrToken following = components[index];
-                SyntaxToken previousToken = previous.IsToken ? previous.AsToken() : previous.AsNode()!.GetLastToken();
-                SyntaxToken followingToken = following.IsToken ? following.AsToken() : following.AsNode()!.GetFirstToken();
+                CollectBoundaryReplacements(
+                    components[index - 1],
+                    components[index],
+                    replacements,
+                    layout,
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+            }
 
-                (SyntaxTriviaList trailingTrivia, bool trailingChanged, SyntaxTriviaList leadingTrivia, bool leadingChanged) =
-                    previousToken.ReformatBoundaryTrivia(following, layout, options, newLine, cancellationToken);
+            return replacements.Count == 0
+                ? (node, false)
+                : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
+        }
 
-                // A single-token component can receive leading and trailing edits from different boundaries.
-                if (trailingChanged)
-                {
-                    SyntaxToken replacement =
-                        replacements.TryGetValue(previousToken, out SyntaxToken existing) ? existing : previousToken;
+        /// <summary>
+        /// Normalizes adjacent node-list boundaries without materializing a node-or-token collection.
+        /// Uses the same snapshot, ownership and trivia rules as the mixed-component overload.
+        /// </summary>
+        internal (TNode Node, bool Changed) ReformatBoundaries<TMember>(
+            SyntaxList<TMember> components,
+            BoundaryLayout layout,
+            FormattingOptions options,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) where TMember : SyntaxNode
+        {
+            Dictionary<SyntaxToken, SyntaxToken> replacements = [];
 
-                    replacements[previousToken] = replacement.WithTrailingTrivia(trailingTrivia);
-                }
-
-                if (leadingChanged)
-                {
-                    SyntaxToken replacement =
-                        replacements.TryGetValue(followingToken, out SyntaxToken existing) ? existing : followingToken;
-
-                    replacements[followingToken] = replacement.WithLeadingTrivia(leadingTrivia);
-                }
+            for (int index = 1; index < components.Count; index++)
+            {
+                CollectBoundaryReplacements(
+                    components[index - 1],
+                    components[index],
+                    replacements,
+                    layout,
+                    options,
+                    newLine,
+                    cancellationToken
+                );
             }
 
             return replacements.Count == 0
@@ -411,6 +428,44 @@ internal static class SyntaxTriviaExtensions
                     replacements[first] = current.WithLeadingTrivia(leading);
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Collects edits for one original-snapshot boundary, merging with edits from adjacent boundaries.
+    /// For a single-token middle component, its leading and trailing replacements both survive.
+    /// </summary>
+    private static void CollectBoundaryReplacements(
+        SyntaxNodeOrToken previous,
+        SyntaxNodeOrToken following,
+        Dictionary<SyntaxToken, SyntaxToken> replacements,
+        BoundaryLayout layout,
+        FormattingOptions options,
+        SyntaxTrivia newLine,
+        CancellationToken cancellationToken
+    )
+    {
+        SyntaxToken previousToken = previous.IsToken ? previous.AsToken() : previous.AsNode()!.GetLastToken();
+        SyntaxToken followingToken = following.IsToken ? following.AsToken() : following.AsNode()!.GetFirstToken();
+
+        (SyntaxTriviaList trailingTrivia, bool trailingChanged, SyntaxTriviaList leadingTrivia, bool leadingChanged) =
+            previousToken.ReformatBoundaryTrivia(following, layout, options, newLine, cancellationToken);
+
+        // A single-token component can receive leading and trailing edits from different boundaries.
+        if (trailingChanged)
+        {
+            SyntaxToken replacement =
+                replacements.TryGetValue(previousToken, out SyntaxToken existing) ? existing : previousToken;
+
+            replacements[previousToken] = replacement.WithTrailingTrivia(trailingTrivia);
+        }
+
+        if (leadingChanged)
+        {
+            SyntaxToken replacement =
+                replacements.TryGetValue(followingToken, out SyntaxToken existing) ? existing : followingToken;
+
+            replacements[followingToken] = replacement.WithLeadingTrivia(leadingTrivia);
         }
     }
 
