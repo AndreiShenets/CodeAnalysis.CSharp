@@ -54,7 +54,8 @@ public class ClassDeclarationSyntaxExtensionsTests
                  "exact")]
                 class C<T>(int first,
                  int second)
-                where T : class /* final */
+                where T : class,
+                new() /* final */
 
                   { int P =>
                 1; }
@@ -76,7 +77,8 @@ public class ClassDeclarationSyntaxExtensionsTests
              "exact")]
             class C<T>(int first,
              int second)
-                where T : class /* final */
+                where T : class,
+            new() /* final */
 
               { int P =>
             1; }
@@ -84,6 +86,7 @@ public class ClassDeclarationSyntaxExtensionsTests
         );
         await Assert.That(result.AttributeLists.ToFullString()).IsEqualTo(node.AttributeLists.ToFullString());
         await Assert.That(result.ParameterList!.ToFullString()).IsEqualTo(node.ParameterList!.ToFullString());
+        await Assert.That(result.ConstraintClauses[0].ToString()).IsEqualTo(node.ConstraintClauses[0].ToString());
         await Assert.That(result.Members.ToFullString()).IsEqualTo(node.Members.ToFullString());
     }
 

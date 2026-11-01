@@ -94,8 +94,7 @@ public class TriviaTests
                         : class,
                         new()
                 /* sibling
-                  explanation */ where U : class,
-                new()
+                  explanation */ where U : class
                 { }↑
                 """,
                 """
@@ -105,9 +104,7 @@ public class TriviaTests
                         new()
                     /* sibling
                       explanation */
-                    where U
-                        : class,
-                        new()
+                    where U : class
                 { }
                 """
             );

@@ -10,6 +10,33 @@ public class WidthTests
 {
     [Test]
     [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_attribute_exterior_width_before_class_section_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                ↓[System.Obsolete][System.CLSCompliant(false)] class C<T> where T : class { }↑
+                """,
+                """
+                [System.Obsolete]
+                [System.CLSCompliant(false)]
+                class C<T> where T : class { }
+                """
+            );
+
+    [Test]
+    [TestArea(
         typeof(ClassDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,

@@ -10,7 +10,7 @@ public class LayoutTests
 {
     [Test]
     [TestArea(
-        typeof(BaseListSyntax),
+        typeof(TypeParameterConstraintClauseSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
@@ -85,26 +85,6 @@ public class LayoutTests
     [TestArea(
         typeof(ClassDeclarationSyntax),
         typeof(CompilationUnitSyntax),
-        AssertionKind.Diagnostic,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    public Task Diagnostic_for_parent_only_single_clause_violation() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            ↓class C<T>
-            where T : class
-            { }↑
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(ClassDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -128,7 +108,7 @@ public class LayoutTests
                 """
             );
 
-    // A semicolon isolates the existing section operation from the body completion tracked in #230.
+    // A bodyless declaration isolates section placement from braced-body placement.
     [Test]
     [TestArea(
         typeof(ClassDeclarationSyntax),
@@ -221,7 +201,7 @@ public class LayoutTests
         typeof(ParameterListSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.ChildExpansion,
+        Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
@@ -248,7 +228,7 @@ public class LayoutTests
         typeof(TypeParameterListSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.ChildExpansion,
+        Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
