@@ -51,7 +51,7 @@ Follow the [initializer's flat component baselines](constructor-initializer.md#c
 
 ### Primary-base context
 
-Follow [primary-constructor base-type placement and joining](primary-constructor-base-type.md#joining-baselines-and-triggers). The entry owner supplies attached or protected-detached opener context; the argument list retains its own interior rules. In classes, respect the [class width sequence](class-declaration.md#processing-and-right-to-left-width) through base-list and primary-base owners. Other declaration hosts retain their own outer-boundary contracts. Recalculate list-relative offsets after actual entry movement or joining; base-list count and multiline-header triggers do not become argument-list triggers.
+Follow [primary-constructor base-type placement and joining](primary-constructor-base-type.md#joining-baselines-and-triggers). The entry owner supplies attached or protected-detached opener context; the argument list retains its own interior rules. In classes, respect the approved [class width stopping points](../../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/ClassDeclaration/WidthTests.cs); remaining class width cooperation is tracked in [#230](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/230) through base-list and primary-base owners. Other declaration hosts retain their own outer-boundary contracts. Recalculate list-relative offsets after actual entry movement or joining; base-list count and multiline-header triggers do not become argument-list triggers.
 
 ## Test Contract
 

@@ -49,7 +49,7 @@ Specify agreed behavior per Roslyn syntax kind. Each contract identifies its hos
 | `MethodDeclaration` | [syntax/method-declaration.md](syntax/method-declaration.md) |
 | `LocalFunctionStatement` attribute-sequence placement | [syntax/local-function-statement.md](syntax/local-function-statement.md) |
 | `ConstructorDeclaration` | [syntax/constructor-declaration.md](syntax/constructor-declaration.md) |
-| `ClassDeclaration` | [syntax/class-declaration.md](syntax/class-declaration.md) |
+| `ClassDeclaration` | [Executable tests](../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/ClassDeclaration/) — direct-child placement scope approved at `c92d6fa` in [#312](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/312), tracked in [#274](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/274). Implementation awaits separate human review. Spec deleted; broader completion remains [#230](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/230), and other syntax kinds retain their own contracts/tasks. |
 | `StructDeclaration` | [syntax/struct-declaration.md](syntax/struct-declaration.md) |
 | `RecordDeclaration` | [syntax/record-declaration.md](syntax/record-declaration.md) |
 | `RecordStructDeclaration` | [syntax/record-struct-declaration.md](syntax/record-struct-declaration.md) |
