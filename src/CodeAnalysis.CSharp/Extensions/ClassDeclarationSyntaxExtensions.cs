@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -288,7 +287,7 @@ internal static class ClassDeclarationSyntaxExtensions
 
                     (node, bool membersChanged) =
                         node.ReformatBoundaries(
-                            node.Members.Select(static member => (SyntaxNodeOrToken)member).ToArray(),
+                            node.Members,
                             BoundaryLayout.Grouped(indentCount + 1, breakRequired: true),
                             options,
                             newLine,
@@ -341,7 +340,10 @@ internal static class ClassDeclarationSyntaxExtensions
             return (node, changed);
         }
 
-        private SyntaxToken GetFirstHeaderToken() => node.Modifiers.Count > 0 ? node.Modifiers[0] : node.Keyword;
+        private SyntaxToken GetFirstHeaderToken() =>
+            node.Modifiers.Count > 0
+                ? node.Modifiers[0]
+                : node.Keyword;
 
         private SyntaxNodeOrToken GetHeaderBeforeBase() =>
             node.ParameterList?.AsSyntaxNodeOrToken()
@@ -356,10 +358,13 @@ internal static class ClassDeclarationSyntaxExtensions
         /// <summary>Resolves the name-relative section baseline from this header's own token placement.</summary>
         /// <example>At declaration baseline 1, inline class C uses section level 2; class followed by C on another line uses 3.</example>
         private uint GetSectionIndentCount(uint indentCount, CancellationToken cancellationToken) =>
-            indentCount + (
-                node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
-                    ? 1u
-                    : 2u
+            indentCount
+            + (
+                node.GetFirstHeaderToken()
+                    .Span
+                    .ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
+                        ? 1u
+                        : 2u
             );
 
         /// <summary>
