@@ -9,7 +9,7 @@
 - Scheduling means visitor traversal and applying results, not syntax-specific formatting pipelines. Do not grow the rewriter with per-kind normalization/width-order loops or special child-exclusion traversal; keep each kind's formatting composition in its own pure extension and reuse traversal plumbing.
 - Neither extensions nor the rewriter may inspect parents to make formatting decisions. Width-exceeded decisions and syntax-specific width-measurement policy belong in extensions; passing a precomputed trigger boolean from the rewriter does not satisfy the separation. Establish neutral inputs without relocating ancestor inspection.
 - Establish owned layout and child-start baselines before ordinary child traversal. If actual child changes require a different order or reconciliation, explain the concrete dependency and obtain review before adding orchestration; keep each child's interior rules with its own formatter.
-- Scheduling may differ by syntax kind. No universal pass count, convergence loop, phase protocol, or final context interface is preapproved.
+- Newly migrated formatting owners default to the rewriter's shared `VisitTwice` schedule: format owned layout, visit children, then reconcile owned layout. Analysis skips reconciliation and stops below a changed owner. Invisible wrappers remain traversal-only; leave unapproved legacy visitors unchanged. Different schedules require a concrete kind-specific reason; this does not authorize convergence loops, a phase protocol, or a final context interface.
 
 ## Implementation shape
 
@@ -18,6 +18,8 @@
 - Preserve readable existing code where it meets the design; migration is not a mandate to rewrite functioning logic. Consult the retained [implementation notes](../specs/formatter-implementation.md#shared-mechanisms) when working on existing mechanisms, within these ownership constraints.
 
 ## Operation documentation
+
+Write comments as production-ready explanations of intentional current behavior. Omit migration status, implementation history, review checkpoints, and temporary-work narration; keep that context in issues or design documents instead.
 
 Keep operation-specific explanations in useful example-first XML comments on syntax-related methods, including private helpers. Explain purpose, observation/edit boundaries, non-obvious preservation, and required context/options. Trivial wrappers and configuration/test plumbing need no boilerplate.
 

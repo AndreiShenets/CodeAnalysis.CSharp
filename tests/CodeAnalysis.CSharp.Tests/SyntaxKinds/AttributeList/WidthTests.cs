@@ -183,8 +183,8 @@ public partial class WidthTests
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
-                ↓[assembly: System.CLSCompliant(false), System.Reflection.AssemblyTitle("")]
-                [assembly: System.Reflection.AssemblyDescription(""), System.Reflection.AssemblyCompany("S")]↑
+                ↓[assembly: System.CLSCompliant(false), System.Reflection.AssemblyTitle("")]↑
+                ↓[assembly: System.Reflection.AssemblyDescription(""), System.Reflection.AssemblyCompany("S")]↑
                 """,
                 """
                 [assembly:
