@@ -137,18 +137,24 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 40
     )]
-    public Task Fix_section_excludes_namespace_prefix_from_width() =>
+    public Task Fix_section_ignores_overlong_namespace_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓namespace ExceptionallyLongNamespace { class C<T>
-                where T : class; }↑
+                namespace ExceptionallyLongNamespaceWhoseNameExceedsTheLimit
+                {
+                    ↓class C<T>
+                where T : class;↑
+                }
                 """,
                 """
-                namespace ExceptionallyLongNamespace { class C<T>
-                    where T : class; }
+                namespace ExceptionallyLongNamespaceWhoseNameExceedsTheLimit
+                {
+                    class C<T>
+                        where T : class;
+                }
                 """
             );
 }

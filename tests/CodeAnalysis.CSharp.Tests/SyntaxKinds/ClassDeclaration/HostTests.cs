@@ -23,12 +23,12 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓namespace N;
+                namespace N;
 
-                file partial class C<T>
-                where T : class;
+                ↓file partial class C<T>
+                where T : class;↑
 
-                file partial class C<T>;↑
+                file partial class C<T>;
                 """,
                 """
                 namespace N;
@@ -55,11 +55,11 @@ public class HostTests
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓class Outer
+                class Outer
                 {
-                    public class
-                        C<T, U> where T : class where U : class;
-                }↑
+                    ↓public class
+                        C<T, U> where T : class where U : class;↑
+                }
                 """,
                 """
                 class Outer
@@ -107,8 +107,8 @@ public class HostTests
             .VerifyAsync(
                 """
                 ↓[System.Obsolete(
-                "unchanged")]
-                class C<T> where T : class { }↑
+                "unchanged")]↑
+                class C<T> where T : class { }
                 """,
                 """
                 [
