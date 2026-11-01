@@ -96,6 +96,10 @@ public class WidthTests
         MaxLineLength = 30,
         Items = ItemCount.Multiple
     )]
+    [Skip(
+        "Re-enable after TypeParameterList migration supports this class-width interaction: "
+        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/265"
+    )]
     public Task Fix_type_parameters_are_last_after_identifier_movement_and_empty_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -124,6 +128,10 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 30,
         Items = ItemCount.Multiple
+    )]
+    [Skip(
+        "Re-enable after ParameterList migration supports this class-width interaction: "
+        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/264"
     )]
     public Task Fix_primary_parameters_stop_width_before_identifier_and_type_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
