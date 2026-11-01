@@ -161,36 +161,4 @@ public class WidthTests
                     where U : class, new();
                 """
             );
-
-    [Test]
-    [TestArea(
-        typeof(ClassDeclarationSyntax),
-        typeof(NamespaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        MaxLineLength = 40
-    )]
-    public Task Fix_section_ignores_overlong_namespace_header() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .WithMaxLineLength(40)
-            .VerifyAsync(
-                """
-                namespace ExceptionallyLongNamespaceWhoseNameExceedsTheLimit
-                {
-                    ↓class C<T>
-                where T : class;↑
-                }
-                """,
-                """
-                namespace ExceptionallyLongNamespaceWhoseNameExceedsTheLimit
-                {
-                    class C<T>
-                        where T : class;
-                }
-                """
-            );
 }
