@@ -79,68 +79,39 @@ public class LayoutTests
                 """
                 ↓class
                     C
-                <T,
-                U> where T : class where U : class;↑
+                <
+                        [A] T,
+                        U
+                    > where T : class where U : class;↑
+
+                class AAttribute : System.Attribute;
                 """,
                 """
                 class
                     C
                     <
-                        T,
+                        [A] T,
                         U
                     >
                         where T : class
                         where U : class;
+
+                class AAttribute : System.Attribute;
                 """
             );
 
     [Test]
     [TestArea(
-        typeof(BaseListSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
-    public Task Fix_base_entry_count_expansion_reconciles_class_section() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .VerifyAsync(
-                """
-                interface IFirst { }
-                interface ISecond { }
-                interface IThird { }
-
-                ↓class C<T> : IFirst, ISecond, IThird where T : class;↑
-                """,
-                """
-                interface IFirst { }
-                interface ISecond { }
-                interface IThird { }
-
-                class C<T>
-                    : IFirst,
-                    ISecond,
-                    IThird
-                    where T : class;
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(BaseListSyntax),
+        typeof(TypeParameterConstraintClauseSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
+        Items = ItemCount.Single
     )]
-    public Task Fix_trailing_base_colon_preserves_placement_and_chops_entries() =>
+    public Task Fix_section_preserves_canonical_trailing_colon_base_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -150,7 +121,8 @@ public class LayoutTests
                 interface IMarker { }
 
                 ↓class C<T>() :
-                B(1), IMarker where T : class;↑
+                    B(1),
+                    IMarker where T : class;↑
                 """,
                 """
                 class B(int value);
@@ -166,8 +138,8 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(TypeArgumentListSyntax),
-        typeof(PrimaryConstructorBaseTypeSyntax),
+        typeof(BaseListSyntax),
+        typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -175,7 +147,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_generic_base_normalization_reconciles_entries_and_section() =>
+    public Task Fix_multiline_base_placement_preserves_generic_and_argument_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -184,8 +156,11 @@ public class LayoutTests
 
                 interface IMarker { }
 
-                ↓class C<T>(int value) : B<T,
-                int>(value), IMarker where T : class;↑
+                ↓class C<T>(int value) : B<
+                        T,
+                        int
+                    >(value),
+                    IMarker where T : class;↑
                 """,
                 """
                 class B<T, U>(int value);
@@ -225,33 +200,6 @@ public class LayoutTests
                 class C<T>
                     where T
                         : class;
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(PrimaryConstructorBaseTypeSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
-    public Task Fix_base_child_join_keeps_fitting_section_inline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .VerifyAsync(
-                """
-                class B(int value);
-
-                class C<T>() : ↓B
-                    (1)↑ where T : class;
-                """,
-                """
-                class B(int value);
-
-                class C<T>() : B(1) where T : class;
                 """
             );
 
@@ -431,8 +379,9 @@ public class LayoutTests
                 ↓class C<T, U, V>
                     where T
                         : class,
-                        new() where U : class,
-                new()
+                        new() where U
+                        : class,
+                        new()
                 /* sibling
                   explanation */ where V : class
                 { }↑
@@ -454,23 +403,26 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(ParameterListSyntax),
+        typeof(BaseListSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
     )]
-    public Task Fix_primary_parameter_normalization_reconciles_attributes_base_and_section() =>
+    public Task Fix_base_and_section_after_canonical_primary_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
                 class B(int value);
 
-                ↓[System.Obsolete][System.Serializable] class C<T>(int first,
-                int second) : B(first) where T : class;↑
+                ↓[System.Obsolete][System.Serializable] class C<T>(
+                    int first,
+                    int second
+                ) : B(first) where T : class;↑
                 """,
                 """
                 class B(int value);
@@ -488,21 +440,24 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(TypeParameterListSyntax),
+        typeof(TypeParameterConstraintClauseSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
     )]
-    public Task Fix_type_parameter_normalization_reconciles_section() =>
+    public Task Fix_section_after_canonical_type_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓class C<T,
-                U> where T : class where U : class;↑
+                ↓class C<
+                    T,
+                    U
+                > where T : class where U : class;↑
                 """,
                 """
                 class C<

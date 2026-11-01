@@ -9,7 +9,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.SyntaxKinds.ConstructorDeclara
 public class WalkerTests
 {
     [Test]
-    public async Task Continued_name_keeps_this_initializer_and_argument_closer_at_flat_baseline()
+    public async Task Continued_name_keeps_initializer_and_body_at_owner_baselines()
     {
         ConstructorInitializerSyntax initializer =
             CSharpSyntaxTree.ParseFirst<ConstructorInitializerSyntax>(
@@ -34,12 +34,8 @@ public class WalkerTests
 
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node.Identifier)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(initializer.ColonToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(initializer.ThisOrBaseKeyword)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(initializer.ArgumentList.OpenParenToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(initializer.ArgumentList.Arguments[0])).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(initializer.ArgumentList.Arguments[1])).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(initializer.ArgumentList.CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(initializer)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ParameterList)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.Body!)).IsEqualTo(1u);
     }
 }

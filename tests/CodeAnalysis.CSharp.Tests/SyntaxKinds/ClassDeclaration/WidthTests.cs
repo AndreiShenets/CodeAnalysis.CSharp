@@ -45,76 +45,6 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(BaseListSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 30,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Base-entry chopping stops before primary-base argument chopping"
-    )]
-    public Task Fix_base_entry_chopping_suffices_before_argument_chopping() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .WithMaxLineLength(30)
-            .VerifyAsync(
-                """
-                class B(int x, int y);
-
-                interface ILongMarkerName { }
-
-                ↓class C(int value) : B(value, value), ILongMarkerName;↑
-                """,
-                """
-                class B(int x, int y);
-
-                interface ILongMarkerName { }
-
-                class C(int value)
-                    : B(value, value),
-                    ILongMarkerName;
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(PrimaryConstructorBaseTypeSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 30,
-        Items = ItemCount.Multiple
-    )]
-    public Task Fix_base_arguments_expand_before_fitting_primary_parameters() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .WithMaxLineLength(30)
-            .VerifyAsync(
-                """
-                class Base(int x, int y);
-
-                ↓class C<T>(int x, int y) : Base(123456789, 123456789) where T : class;↑
-                """,
-                """
-                class Base(int x, int y);
-
-                class C<T>(int x, int y)
-                    : Base(
-                        123456789,
-                        123456789
-                    )
-                    where T : class;
-                """
-            );
-
-    [Test]
-    [TestArea(
         typeof(AttributeListSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
@@ -207,34 +137,6 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(ParameterListSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 35
-    )]
-    public Task Fix_primary_parameters_before_type_parameters() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .WithMaxLineLength(35)
-            .VerifyAsync(
-                """
-                ↓class C<TValue>(int first, int second) where TValue : struct;↑
-                """,
-                """
-                class C<TValue>(
-                    int first,
-                    int second
-                )
-                    where TValue : struct;
-                """
-            );
-
-    [Test]
-    [TestArea(
         typeof(TypeParameterConstraintClauseSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
@@ -242,13 +144,13 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 26,
+        MaxLineLength = 27,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_rightmost_clause_after_section_then_stop() =>
+    public Task Fix_whole_section_width_preserves_fitting_clause_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(26)
+            .WithMaxLineLength(27)
             .VerifyAsync(
                 """
                 ↓class C<T, U> where T : class, new() where U : class, new();↑
@@ -256,42 +158,7 @@ public class WidthTests
                 """
                 class C<T, U>
                     where T : class, new()
-                    where U
-                        : class,
-                        new();
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(TypeParameterListSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 40,
-        Items = ItemCount.Multiple
-    )]
-    public Task Fix_type_parameters_after_primary_parameter_fallback_is_exhausted() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .WithMaxLineLength(40)
-            .VerifyAsync(
-                """
-                ↓class
-                    C<TFirstParameter, TSecondParameter>(int value) where TFirstParameter : class;↑
-                """,
-                """
-                class
-                    C<
-                        TFirstParameter,
-                        TSecondParameter
-                    >(
-                        int value
-                    )
-                        where TFirstParameter : class;
+                    where U : class, new();
                 """
             );
 

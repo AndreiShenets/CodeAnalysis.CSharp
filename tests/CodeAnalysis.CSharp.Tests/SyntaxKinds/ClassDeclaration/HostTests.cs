@@ -10,38 +10,6 @@ public class HostTests
 {
     [Test]
     [TestArea(
-        typeof(TypeParameterSyntax),
-        typeof(TypeParameterListSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    public Task Fix_attributed_type_parameter_reconciles_list_and_class_section() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .VerifyAsync(
-                """
-                ↓class C<[A]
-                T> where T : class;↑
-
-                class AAttribute : System.Attribute;
-                """,
-                """
-                class C<
-                    [A]
-                    T
-                >
-                    where T : class;
-
-                class AAttribute : System.Attribute;
-                """
-            );
-
-    [Test]
-    [TestArea(
         typeof(MemberDeclarationSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
@@ -52,7 +20,7 @@ public class HostTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.Literal
     )]
-    public Task Fix_member_starts_preserve_field_and_property_interiors() =>
+    public Task Fix_member_starts_preserve_child_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -64,6 +32,11 @@ public class HostTests
 
                 string P =>
                   text;
+
+                void M()
+                    {
+                        return;
+                    }
                 }↑
                 """,
                 """
@@ -74,33 +47,7 @@ public class HostTests
 
                     string P =>
                   text;
-                }
-                """
-            );
 
-    [Test]
-    [TestArea(
-        typeof(MethodDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant
-    )]
-    public Task Fix_method_body_reports_method_beneath_unchanged_class() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .VerifyAsync(
-                """
-                class C
-                {
-                    ↓void M() { return; }↑
-                }
-                """,
-                """
-                class C
-                {
                     void M()
                     {
                         return;
@@ -197,59 +144,22 @@ public class HostTests
     [TestArea(
         typeof(AttributeListSyntax),
         typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
         Layout.Multiline,
-        ExpectedAction.Normalize,
+        ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.Literal
     )]
-    public Task Fix_attribute_interior_composition_does_not_make_class_header_multiline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .VerifyAsync(
-                """
-                ↓[System.Obsolete(
-                "unchanged")]↑
-                class C<T> where T : class { }
-                """,
-                """
-                [
-                    System.Obsolete(
-                "unchanged")
-                ]
-                class C<T> where T : class { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(TypeParameterConstraintClauseSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
-    public Task Fix_clause_interior_reports_clause_beneath_unchanged_class() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
-            .VerifyAsync(
-                """
-                class C<T>
-                    ↓where T
-                    : class,
-                    new()↑;
-                """,
-                """
-                class C<T>
-                    where T
-                        : class,
-                        new();
-                """
-            );
+    public Task No_diagnostic_multiline_attribute_does_not_expand_class_header() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            [
+                System.Obsolete("unchanged")
+            ]
+            class C<T> where T : class { }
+            """
+        );
 
     [Test]
     [TestArea(

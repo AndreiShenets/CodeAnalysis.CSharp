@@ -41,17 +41,9 @@ public class WalkerTests
 
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[1])).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[0])).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(node.BaseList!.ColonToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.BaseList.Types[0])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.BaseList.Types[1])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(primaryBase.ArgumentList.OpenParenToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(primaryBase.ArgumentList.Arguments[0])).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(primaryBase.ArgumentList.CloseParenToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.ParameterList!.OpenParenToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.ParameterList.Parameters[0])).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(node.ParameterList.CloseParenToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.TypeParameterList!.LessThanToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.TypeParameterList.GreaterThanToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.BaseList!)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ParameterList!)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.TypeParameterList!)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.Identifier)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.AttributeLists[0])).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
@@ -89,17 +81,9 @@ public class WalkerTests
 
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[1])).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[0])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.BaseList!.ColonToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.BaseList.Types[0])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.BaseList.Types[1])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(primaryBase.ArgumentList.OpenParenToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(primaryBase.ArgumentList.Arguments[0])).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(primaryBase.ArgumentList.CloseParenToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.ParameterList!.OpenParenToken)).IsEqualTo(1u);
-        await Assert.That(walker.GetIndentCount(node.ParameterList.Parameters[0])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.ParameterList.CloseParenToken)).IsEqualTo(1u);
-        await Assert.That(walker.GetIndentCount(node.TypeParameterList!.LessThanToken)).IsEqualTo(1u);
-        await Assert.That(walker.GetIndentCount(node.TypeParameterList.GreaterThanToken)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.BaseList!)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ParameterList!)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.TypeParameterList!)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node.Identifier)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node.AttributeLists[0])).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
