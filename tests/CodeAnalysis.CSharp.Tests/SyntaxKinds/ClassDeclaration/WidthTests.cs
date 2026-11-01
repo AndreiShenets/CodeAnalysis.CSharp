@@ -47,11 +47,13 @@ public class WidthTests
         MaxLineLength = 28
     )]
     public Task No_diagnostic_one_column_below_limit() =>
-        StructuralHonestyAnalyzer.CreateTest().WithMaxLineLength(28).VerifyAsync(
-            """
-            class C<T> where T : class;
-            """
-        );
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(28)
+            .VerifyAsync(
+                """
+                class C<T> where T : class;
+                """
+            );
 
     [Test]
     [TestArea(
@@ -65,11 +67,13 @@ public class WidthTests
         MaxLineLength = 27
     )]
     public Task No_diagnostic_at_exact_limit() =>
-        StructuralHonestyAnalyzer.CreateTest().WithMaxLineLength(27).VerifyAsync(
-            """
-            class C<T> where T : class;
-            """
-        );
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(27)
+            .VerifyAsync(
+                """
+                class C<T> where T : class;
+                """
+            );
 
     [Test]
     [TestArea(
@@ -150,6 +154,39 @@ public class WidthTests
                     where U
                         : class,
                         new();
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_type_parameters_after_primary_parameter_fallback_is_exhausted() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                ↓class
+                    C<TFirstParameter, TSecondParameter>(int value) where TFirstParameter : class;↑
+                """,
+                """
+                class
+                    C<
+                        TFirstParameter,
+                        TSecondParameter
+                    >(
+                        int value
+                    )
+                        where TFirstParameter : class;
                 """
             );
 

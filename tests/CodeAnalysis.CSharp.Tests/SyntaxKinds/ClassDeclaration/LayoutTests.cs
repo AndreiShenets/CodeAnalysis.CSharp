@@ -10,6 +10,59 @@ public class LayoutTests
 {
     [Test]
     [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_multiline_clause_alone_expands_section() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C<T> where T
+                        : class;↑
+                """,
+                """
+                class C<T>
+                    where T
+                        : class;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(PrimaryConstructorBaseTypeSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_base_child_join_keeps_fitting_section_inline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class B(int value);
+
+                class C<T>() : ↓B
+                    (1)↑ where T : class;
+                """,
+                """
+                class B(int value);
+
+                class C<T>() : B(1) where T : class;
+                """
+            );
+
+    [Test]
+    [TestArea(
         typeof(TypeParameterConstraintClauseSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,

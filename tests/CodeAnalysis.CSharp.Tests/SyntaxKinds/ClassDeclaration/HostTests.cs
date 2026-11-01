@@ -97,7 +97,7 @@ public class HostTests
         typeof(AttributeListSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.ChildExpansion,
+        Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
@@ -118,6 +118,35 @@ public class HostTests
                 "unchanged")
                 ]
                 class C<T> where T : class { }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_clause_interior_reports_clause_beneath_unchanged_class() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C<T>
+                    ↓where T
+                    : class,
+                    new()↑;
+                """,
+                """
+                class C<T>
+                    where T
+                        : class,
+                        new();
                 """
             );
 
