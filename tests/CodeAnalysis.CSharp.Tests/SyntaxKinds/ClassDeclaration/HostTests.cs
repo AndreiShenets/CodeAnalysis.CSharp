@@ -50,7 +50,7 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_nested_continued_name_uses_name_relative_section_baseline() =>
+    public Task Fix_nested_continued_name_and_constraints_use_structural_baselines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -58,7 +58,9 @@ public class HostTests
                 class Outer
                 {
                     ↓public class
-                        C<T, U> where T : class where U : class;↑
+                    C<T, U>
+                    where T : class
+                    where U : class;↑
                 }
                 """,
                 """
