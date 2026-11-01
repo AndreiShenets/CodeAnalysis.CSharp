@@ -13,8 +13,8 @@ internal static class ClassDeclarationSyntaxExtensions
     {
         /// <summary>
         /// Formats class-owned header, attribute, constraint, body and member boundaries at the supplied baseline.
-        /// Joins primary parameters before classifying shape; places attributes before section and base-list width
-        /// steps. Direct-child interiors remain unchanged and are visited separately by their own formatters.
+        /// Joins primary parameters before classifying shape; places attributes before body, section, base-list and
+        /// identifier width steps. Direct-child interiors remain unchanged and are visited separately by their own formatters.
         /// </summary>
         /// <example>With baseline 0, max_line_length = 30 and default indentation:
         /// <code><![CDATA[
@@ -35,6 +35,14 @@ internal static class ClassDeclarationSyntaxExtensions
             (ClassDeclarationSyntax result, bool changed) =
                 node.ReformatStructure(options, indentCount, newLine, cancellationToken);
 
+            (result, bool bodyChanged) =
+                result.ReformatBodyForWidth(options, indentCount, newLine, cancellationToken);
+
+            if (bodyChanged)
+            {
+                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+            }
+
             (result, bool sectionChanged) =
                 result.ReformatConstraintSectionForWidth(
                     result.ConstraintClauses,
@@ -47,15 +55,95 @@ internal static class ClassDeclarationSyntaxExtensions
             (result, bool baseChanged) =
                 result.ReformatBasePlacement(options, indentCount, newLine, cancellationToken, forWidth: true);
 
+            (result, bool identifierChanged) =
+                result.ReformatIdentifierForWidth(options, indentCount, newLine, cancellationToken);
+
             bool reconciled = false;
 
-            if (sectionChanged || baseChanged)
+            if (sectionChanged || baseChanged || identifierChanged)
             {
                 (result, reconciled) =
                     result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
-            return (result, changed || sectionChanged || baseChanged || reconciled);
+            return (result, changed || bodyChanged || sectionChanged || baseChanged || identifierChanged || reconciled);
+        }
+
+        /// <summary>
+        /// Moves an inline braced body below an overlong header line before earlier header parts are expanded.
+        /// Changes only the header/opener boundary, preserving compact braces and all body interiors.
+        /// Semicolon-only forms and already-separated bodies are unchanged.
+        /// </summary>
+        /// <example>At baseline 0 and max_line_length = 29:
+        /// <code><![CDATA[
+        /// // Before:
+        /// class C<T> where T : class { }
+        /// // After:
+        /// class C<T> where T : class
+        /// { }
+        /// ]]></code></example>
+        private (ClassDeclarationSyntax Node, bool Changed) ReformatBodyForWidth(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            if (node.OpenBraceToken.RawKind == 0
+                || !node.GetLastHeaderPart().Span.ConnectsOnTheSameLineWith(
+                    node.OpenBraceToken.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                )
+                || !node.IsMaxLineLengthExceeded(options, node.OpenBraceToken, cancellationToken)
+            )
+            {
+                return (node, false);
+            }
+
+            return node.ReformatBoundaries(
+                [node.GetLastHeaderPart(), node.OpenBraceToken],
+                BoundaryLayout.Structural(indentCount, breakRequired: true),
+                options,
+                newLine,
+                cancellationToken
+            );
+        }
+
+        /// <summary>
+        /// Moves an inline identifier component to the flat header continuation when its line still exceeds width.
+        /// Preserves following-list attachment and interiors; the caller reconciles name-relative constraints.
+        /// An already-separated identifier remains unchanged even when its own text is unavoidably overlong.
+        /// </summary>
+        /// <example>At baseline 0 and max_line_length = 28:
+        /// <code><![CDATA[
+        /// // Before:
+        /// public partial class LongName<T>;
+        /// // After:
+        /// public partial class
+        ///     LongName<T>;
+        /// ]]></code></example>
+        private (ClassDeclarationSyntax Node, bool Changed) ReformatIdentifierForWidth(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            if (!node.Keyword.Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
+                || !node.IsMaxLineLengthExceeded(options, node.Identifier, cancellationToken)
+            )
+            {
+                return (node, false);
+            }
+
+            return node.ReformatBoundaries(
+                [node.Keyword, node.Identifier],
+                BoundaryLayout.Structural(indentCount + 1, breakRequired: true),
+                options,
+                newLine,
+                cancellationToken
+            );
         }
 
         /// <summary>Applies required owned placement and attribute exterior width before ordinary header width steps.</summary>
