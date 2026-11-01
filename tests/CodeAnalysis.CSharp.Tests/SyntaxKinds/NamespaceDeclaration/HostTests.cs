@@ -13,6 +13,44 @@ public class HostTests
         typeof(NamespaceDeclarationSyntax),
         typeof(NamespaceDeclarationSyntax),
         AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_child_expansion_reconciles_parent_spacing_without_broadening_diagnostics() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                namespace Outer
+                {
+                    ↓namespace First { struct A { } }↑
+                    ↓namespace Second { struct B { } }↑
+                }
+                """,
+                """
+                namespace Outer
+                {
+                    namespace First
+                    {
+                        struct A { }
+                    }
+
+                    namespace Second
+                    {
+                        struct B { }
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(NamespaceDeclarationSyntax),
+        typeof(NamespaceDeclarationSyntax),
+        AssertionKind.Fix,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,

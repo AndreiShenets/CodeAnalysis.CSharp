@@ -112,8 +112,8 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(QualifiedNameSyntax),
         typeof(FileScopedNamespaceDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -122,14 +122,14 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment | TriviaKind.BlockComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_indents_separated_name_dot_and_right_name_preserving_comment_attachment_and_authored_breaks() =>
+    public Task Fix_places_separated_name_and_semicolon_preserving_name_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓namespace // keyword comment
 
                     /* name comment */ Example
-                        .//Protective comment
-                        Services
+                    .//Protective comment
+                    Services
 
                     /* terminator comment */ ;↑
             """,

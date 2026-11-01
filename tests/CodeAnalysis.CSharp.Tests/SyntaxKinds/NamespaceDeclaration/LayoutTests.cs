@@ -123,8 +123,8 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(QualifiedNameSyntax),
         typeof(NamespaceDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -133,14 +133,14 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment | TriviaKind.BlockComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_multiline_name_uses_host_relative_continuation_and_moves_body() =>
+    public Task Fix_places_separated_name_and_body_preserving_name_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓namespace // keyword comment
 
                     /* name comment */ Example
-                        .//Protective comment
-                        Services
+                    .//Protective comment
+                    Services
 
                     /* body comment */ { }↑
             """,

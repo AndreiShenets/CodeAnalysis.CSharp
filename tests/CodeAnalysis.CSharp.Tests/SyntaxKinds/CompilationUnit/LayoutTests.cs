@@ -16,6 +16,35 @@ public partial class LayoutTests
         typeof(CompilationUnitSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_child_expansion_reconciles_root_spacing_without_broadening_diagnostics() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓namespace N { struct A { } }↑
+                struct B { }
+                """,
+                """
+                namespace N
+                {
+                    struct A { }
+                }
+
+                struct B { }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.Normalize,
