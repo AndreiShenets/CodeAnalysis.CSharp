@@ -52,7 +52,7 @@ internal static class SyntaxTriviaExtensions
     {
         SyntaxTriviaList trailing = previous.TrailingTrivia;
         SyntaxTriviaList leading = following.LeadingTrivia;
-        List<SyntaxTrivia> boundary = trailing.Concat(leading).ToList();
+        int boundaryCount = trailing.Count + leading.Count;
         List<int> insertions = [];
         bool gapRequired = true;
         bool afterProtectedTrivia = false;
@@ -60,10 +60,12 @@ internal static class SyntaxTriviaExtensions
         int firstBreak = -1;
         int breaks = 0;
 
-        for (int index = 0; index <= boundary.Count; index++)
+        for (int index = 0; index <= boundaryCount; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            SyntaxTrivia trivia = index < boundary.Count ? boundary[index] : default;
+
+            SyntaxTrivia trivia =
+                index < boundaryCount ? GetBoundaryTrivia(trailing, leading, index) : default;
 
             if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
             {
@@ -297,6 +299,50 @@ internal static class SyntaxTriviaExtensions
                     newLine,
                     cancellationToken
                 );
+            }
+
+            return replacements.Count == 0
+                ? (node, false)
+                : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
+        }
+
+        /// <summary>
+        /// Normalizes adjacent nodes from a sequence without materializing a node-or-token collection.
+        /// Enumerates the original snapshot once and applies the collected replacements afterward.
+        /// </summary>
+        internal (TNode Node, bool Changed) ReformatBoundaries(
+            IEnumerable<SyntaxNode> components,
+            BoundaryLayout layout,
+            FormattingOptions options,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            using IEnumerator<SyntaxNode> enumerator = components.GetEnumerator();
+
+            if (!enumerator.MoveNext())
+            {
+                return (node, false);
+            }
+
+            Dictionary<SyntaxToken, SyntaxToken> replacements = [];
+            SyntaxNode previous = enumerator.Current;
+
+            while (enumerator.MoveNext())
+            {
+                SyntaxNode following = enumerator.Current;
+
+                CollectBoundaryReplacements(
+                    previous,
+                    following,
+                    replacements,
+                    layout,
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+                previous = following;
             }
 
             return replacements.Count == 0
@@ -665,11 +711,23 @@ internal static class SyntaxTriviaExtensions
             SyntaxTriviaList trailingTrivia = token.TrailingTrivia;
             SyntaxTriviaList leadingTrivia = following.GetLeadingTrivia();
 
-            // A plain list preserves the trivia's source positions. Combining them into a new
-            // SyntaxTriviaList would reparent them, invalidating the spans used below.
-            List<SyntaxTrivia> boundary = trailingTrivia.Concat(leadingTrivia).ToList();
-            int firstDirective = boundary.FindIndex(trivia => trivia.IsDirective);
-            int lastDirective = boundary.FindLastIndex(trivia => trivia.IsDirective);
+            // Index the original lists directly: combining them into a new SyntaxTriviaList
+            // would reparent the trivia, invalidating the spans used below.
+            int boundaryCount = trailingTrivia.Count + leadingTrivia.Count;
+            int firstDirective = -1;
+            int lastDirective = -1;
+
+            for (int index = 0; index < boundaryCount; index++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (GetBoundaryTrivia(trailingTrivia, leadingTrivia, index).IsDirective)
+                {
+                    firstDirective = firstDirective < 0 ? index : firstDirective;
+                    lastDirective = index;
+                }
+            }
+
             string indentation = options.GetIndentation(layout.CodeIndent);
             string commentIndentation = options.GetIndentation(layout.CommentIndent);
             bool newLineRequired = layout.BreakRequired;
@@ -689,10 +747,10 @@ internal static class SyntaxTriviaExtensions
             // meaningful trivia. Structural gaps are distinct from lines inside comment contents.
             // The scan and later comparisons touch only this boundary's trivia, never the
             // following child's subtree. Separate owners can recompute against the current boundary.
-            for (int index = 0; index < boundary.Count; index++)
+            for (int index = 0; index < boundaryCount; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                SyntaxTrivia trivia = boundary[index];
+                SyntaxTrivia trivia = GetBoundaryTrivia(trailingTrivia, leadingTrivia, index);
 
                 if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
                 {
@@ -807,7 +865,7 @@ internal static class SyntaxTriviaExtensions
             }
             else if (newLineRequired || lineBreak)
             {
-                if (!EmitPreservedBreaks(boundary.Count) && !atLineStart)
+                if (!EmitPreservedBreaks(boundaryCount) && !atLineStart)
                 {
                     finalSeparatorResult.Add(boundaryLineEnding ?? newLine);
                 }
@@ -831,8 +889,10 @@ internal static class SyntaxTriviaExtensions
             // not repeated subtree scans or whole-boundary string allocations.
             if (
                 !HasTriviaChanges(
-                    boundary,
-                    trailingResult.Concat(leadingResult).ToList(),
+                    trailingTrivia,
+                    leadingTrivia,
+                    trailingResult,
+                    leadingResult,
                     sourceText,
                     cancellationToken
                 )
@@ -849,7 +909,7 @@ internal static class SyntaxTriviaExtensions
             );
 
             // Appends the captured whitespace run through its last EOL when grouping must be preserved.
-            // position is the next trivia's boundary index (or boundary.Count before the following token);
+            // position is the next trivia's boundary index (or boundaryCount before the following token);
             // it selects whether the run is inside a protected directive partition.
             // Keeps each emitted trivia's trailing/leading ownership, applying configured EOLs only.
             // Leaves the final indentation prefix to the caller and does not clear the buffered run.
@@ -982,8 +1042,8 @@ internal static class SyntaxTriviaExtensions
     /// </code>
     /// </example>
     private static bool HasTriviaChanges(
-        IReadOnlyList<SyntaxTrivia> original,
-        IReadOnlyList<SyntaxTrivia> normalized,
+        SyntaxTriviaList original,
+        List<SyntaxTrivia> normalized,
         SourceText sourceText,
         CancellationToken cancellationToken
     )
@@ -996,43 +1056,101 @@ internal static class SyntaxTriviaExtensions
         for (int index = 0; index < original.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            SyntaxTrivia current = original[index];
-            SyntaxTrivia expected = normalized[index];
 
-            // Preserved comments/directives/disabled text still refer to their original trivia;
-            // comparing that identity avoids scanning or allocating their contents.
-            if (current == expected)
-            {
-                continue;
-            }
-
-            if (current.RawKind != expected.RawKind || current.FullSpan.Length != expected.FullSpan.Length)
+            if (HasTriviaChange(original[index], normalized[index], sourceText))
             {
                 return true;
             }
+        }
 
-            if (current.Kind() is not (SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia))
+        return false;
+    }
+
+    /// <summary>
+    /// Compares a complete boundary without materializing either joined sequence.
+    /// Moving unchanged trivia between trailing and leading ownership is not a formatting change.
+    /// </summary>
+    private static bool HasTriviaChanges(
+        SyntaxTriviaList originalTrailing,
+        SyntaxTriviaList originalLeading,
+        List<SyntaxTrivia> normalizedTrailing,
+        List<SyntaxTrivia> normalizedLeading,
+        SourceText sourceText,
+        CancellationToken cancellationToken
+    )
+    {
+        int count = originalTrailing.Count + originalLeading.Count;
+
+        if (count != normalizedTrailing.Count + normalizedLeading.Count)
+        {
+            return true;
+        }
+
+        for (int index = 0; index < count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            SyntaxTrivia current = GetBoundaryTrivia(originalTrailing, originalLeading, index);
+
+            SyntaxTrivia expected =
+                index < normalizedTrailing.Count
+                    ? normalizedTrailing[index]
+                    : normalizedLeading[index - normalizedTrailing.Count];
+
+            if (HasTriviaChange(current, expected, sourceText))
             {
                 return true;
             }
+        }
 
-            // Replacement whitespace cannot be compared by identity. Equal kind/length can still
-            // hide tabs versus spaces or LF versus CR, so inspect only these whitespace characters.
-            // Generated indentation can contain tabs plus a space remainder. Inspect only this
-            // whitespace trivia's exact text; never serialize the owning node or boundary.
-            string? replacementText = expected.SyntaxTree is null ? expected.ToFullString() : null;
+        return false;
+    }
 
-            for (int character = 0; character < current.FullSpan.Length; character++)
+    private static SyntaxTrivia GetBoundaryTrivia(SyntaxTriviaList trailing, SyntaxTriviaList leading, int index) =>
+        index < trailing.Count ? trailing[index] : leading[index - trailing.Count];
+
+    /// <summary>
+    /// Compares trivia identity first, then kind/length and exact whitespace bytes.
+    /// Equal-length CR/LF or tab/space substitutions count as changes; reused comments need no text scan.
+    /// </summary>
+    private static bool HasTriviaChange(
+        SyntaxTrivia current,
+        SyntaxTrivia expected,
+        SourceText sourceText
+    )
+    {
+        // Preserved comments/directives/disabled text still refer to their original trivia;
+        // comparing that identity avoids scanning or allocating their contents.
+        if (current == expected)
+        {
+            return false;
+        }
+
+        if (current.RawKind != expected.RawKind || current.FullSpan.Length != expected.FullSpan.Length)
+        {
+            return true;
+        }
+
+        if (current.Kind() is not (SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia))
+        {
+            return true;
+        }
+
+        // Replacement whitespace cannot be compared by identity. Equal kind/length can still
+        // hide tabs versus spaces or LF versus CR, so inspect only these whitespace characters.
+        // Generated indentation can contain tabs plus a space remainder. Inspect only this
+        // whitespace trivia's exact text; never serialize the owning node or boundary.
+        string? replacementText = expected.SyntaxTree is null ? expected.ToFullString() : null;
+
+        for (int character = 0; character < current.FullSpan.Length; character++)
+        {
+            char expectedCharacter =
+                expected.SyntaxTree is not null
+                    ? sourceText[expected.FullSpan.Start + character]
+                    : replacementText![character];
+
+            if (sourceText[current.FullSpan.Start + character] != expectedCharacter)
             {
-                char expectedCharacter =
-                    expected.SyntaxTree is not null
-                        ? sourceText[expected.FullSpan.Start + character]
-                        : replacementText![character];
-
-                if (sourceText[current.FullSpan.Start + character] != expectedCharacter)
-                {
-                    return true;
-                }
+                return true;
             }
         }
 

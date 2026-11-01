@@ -83,7 +83,7 @@ internal static class NamespaceDeclarationSyntaxExtensions
 
             (result, entriesChanged) =
                 result.ReformatBoundaries(
-                    GetEntries(result).Select(static entry => (SyntaxNodeOrToken)entry).ToArray(),
+                    GetEntries(result),
                     BoundaryLayout.Grouped(indentCount + 1, breakRequired: true),
                     options,
                     newLine,
