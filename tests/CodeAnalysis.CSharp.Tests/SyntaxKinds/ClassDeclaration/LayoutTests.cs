@@ -10,6 +10,200 @@ public class LayoutTests
 {
     [Test]
     [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_primary_parameter_join_removes_header_multiline_trigger() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C<T>
+                    (int value) where T : class;↑
+                """,
+                """
+                class C<T>(int value) where T : class;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_protected_primary_parameter_opener_uses_flat_header_continuation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class
+                    C<T> // primary parameters
+                (int value) where T : class;↑
+                """,
+                """
+                class
+                    C<T> // primary parameters
+                    (int value)
+                        where T : class;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_detached_type_parameter_opener_keeps_flat_header_continuation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class
+                    C
+                <T,
+                U> where T : class where U : class;↑
+                """,
+                """
+                class
+                    C
+                    <
+                        T,
+                        U
+                    >
+                        where T : class
+                        where U : class;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(BaseListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_base_entry_count_expansion_reconciles_class_section() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                interface IFirst { }
+                interface ISecond { }
+                interface IThird { }
+
+                ↓class C<T> : IFirst, ISecond, IThird where T : class;↑
+                """,
+                """
+                interface IFirst { }
+                interface ISecond { }
+                interface IThird { }
+
+                class C<T>
+                    : IFirst,
+                    ISecond,
+                    IThird
+                    where T : class;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(BaseListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_trailing_base_colon_preserves_placement_and_chops_entries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class B(int value);
+
+                interface IMarker { }
+
+                ↓class C<T>() :
+                B(1), IMarker where T : class;↑
+                """,
+                """
+                class B(int value);
+
+                interface IMarker { }
+
+                class C<T>() :
+                    B(1),
+                    IMarker
+                    where T : class;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeArgumentListSyntax),
+        typeof(PrimaryConstructorBaseTypeSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_generic_base_normalization_reconciles_entries_and_section() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class B<T, U>(int value);
+
+                interface IMarker { }
+
+                ↓class C<T>(int value) : B<T,
+                int>(value), IMarker where T : class;↑
+                """,
+                """
+                class B<T, U>(int value);
+
+                interface IMarker { }
+
+                class C<T>(int value)
+                    : B<
+                        T,
+                        int
+                    >(value),
+                    IMarker
+                    where T : class;
+                """
+            );
+
+    [Test]
+    [TestArea(
         typeof(ClassDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
@@ -101,7 +295,10 @@ public class LayoutTests
     public Task No_diagnostic_for_fitting_inline_sections() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            class C<T> where T : class, System.IDisposable, new() { }
+            interface IFirst { }
+            interface ISecond { }
+
+            class C<T> : IFirst, ISecond where T : class, System.IDisposable, new() { }
 
             class D<T, U> where T : class where U : struct { }
 
@@ -265,19 +462,26 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_primary_parameter_normalization_reconciles_section() =>
+    public Task Fix_primary_parameter_normalization_reconciles_attributes_base_and_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓class C<T>(int first,
-                int second) where T : class;↑
+                class B(int value);
+
+                ↓[System.Obsolete][System.Serializable] class C<T>(int first,
+                int second) : B(first) where T : class;↑
                 """,
                 """
+                class B(int value);
+
+                [System.Obsolete]
+                [System.Serializable]
                 class C<T>(
                     int first,
                     int second
                 )
+                    : B(first)
                     where T : class;
                 """
             );

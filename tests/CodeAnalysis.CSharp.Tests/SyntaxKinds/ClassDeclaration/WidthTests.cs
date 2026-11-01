@@ -18,7 +18,7 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 30,
-        Items = ItemCount.Single
+        Items = ItemCount.Multiple
     )]
     public Task Fix_base_placement_suffices_after_constraint_section_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -28,14 +28,54 @@ public class WidthTests
                 """
                 class B(int value);
 
-                ↓class C<T>(int value) : B(value) where T : class;↑
+                interface IMarker { }
+
+                ↓class C<T>(int value) : B(value), IMarker where T : class;↑
                 """,
                 """
                 class B(int value);
 
+                interface IMarker { }
+
                 class C<T>(int value)
-                    : B(value)
+                    : B(value), IMarker
                     where T : class;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(BaseListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "Base-entry chopping stops before primary-base argument chopping"
+    )]
+    public Task Fix_base_entry_chopping_suffices_before_argument_chopping() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class B(int x, int y);
+
+                interface ILongMarkerName { }
+
+                ↓class C(int value) : B(value, value), ILongMarkerName;↑
+                """,
+                """
+                class B(int x, int y);
+
+                interface ILongMarkerName { }
+
+                class C(int value)
+                    : B(value, value),
+                    ILongMarkerName;
                 """
             );
 

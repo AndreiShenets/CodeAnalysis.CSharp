@@ -10,6 +10,107 @@ public class HostTests
 {
     [Test]
     [TestArea(
+        typeof(TypeParameterSyntax),
+        typeof(TypeParameterListSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_attributed_type_parameter_reconciles_list_and_class_section() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C<[A]
+                T> where T : class;↑
+
+                class AAttribute : System.Attribute;
+                """,
+                """
+                class C<
+                    [A]
+                    T
+                >
+                    where T : class;
+
+                class AAttribute : System.Attribute;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(MemberDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.Literal
+    )]
+    public Task Fix_member_starts_preserve_field_and_property_interiors() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓class C
+                {
+                string text = @"first
+                  literal";
+
+                string P =>
+                  text;
+                }↑
+                """,
+                """
+                class C
+                {
+                    string text = @"first
+                  literal";
+
+                    string P =>
+                  text;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_method_body_reports_method_beneath_unchanged_class() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M() { return; }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        return;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
         typeof(ClassDeclarationSyntax),
         typeof(FileScopedNamespaceDeclarationSyntax),
         AssertionKind.Fix,

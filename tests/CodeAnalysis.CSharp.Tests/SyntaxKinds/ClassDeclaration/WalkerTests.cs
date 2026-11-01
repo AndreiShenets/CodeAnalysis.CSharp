@@ -20,9 +20,11 @@ public class WalkerTests
 
                     [System.Obsolete]
                     public class
-                        C<T, U>()
+                        C<T, U>(
+                            int value
+                        )
                         : B(
-                            1
+                            value
                         ),
                         ISomeInterface
                             where T : class
@@ -45,6 +47,11 @@ public class WalkerTests
         await Assert.That(walker.GetIndentCount(primaryBase.ArgumentList.OpenParenToken)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(primaryBase.ArgumentList.Arguments[0])).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(primaryBase.ArgumentList.CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ParameterList!.OpenParenToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ParameterList.Parameters[0])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.ParameterList.CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.TypeParameterList!.LessThanToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.TypeParameterList.GreaterThanToken)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.Identifier)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.AttributeLists[0])).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
@@ -61,9 +68,11 @@ public class WalkerTests
                     interface ISomeInterface { }
 
                     [System.Obsolete]
-                    public class C<T, U>()
+                    public class C<T, U>(
+                        int value
+                    )
                         : B(
-                            1
+                            value
                         ),
                         ISomeInterface
                         where T : class
@@ -86,6 +95,11 @@ public class WalkerTests
         await Assert.That(walker.GetIndentCount(primaryBase.ArgumentList.OpenParenToken)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(primaryBase.ArgumentList.Arguments[0])).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(primaryBase.ArgumentList.CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ParameterList!.OpenParenToken)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.ParameterList.Parameters[0])).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.ParameterList.CloseParenToken)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.TypeParameterList!.LessThanToken)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.TypeParameterList.GreaterThanToken)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node.Identifier)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node.AttributeLists[0])).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node)).IsEqualTo(1u);
