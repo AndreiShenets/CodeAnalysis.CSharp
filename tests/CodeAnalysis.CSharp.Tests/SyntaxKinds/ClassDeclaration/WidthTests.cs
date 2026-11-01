@@ -10,6 +10,71 @@ public class WidthTests
 {
     [Test]
     [TestArea(
+        typeof(BaseListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_base_placement_suffices_after_constraint_section_placement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class B(int value);
+
+                ↓class C<T>(int value) : B(value) where T : class;↑
+                """,
+                """
+                class B(int value);
+
+                class C<T>(int value)
+                    : B(value)
+                    where T : class;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(PrimaryConstructorBaseTypeSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_base_arguments_expand_before_fitting_primary_parameters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class Base(int x, int y);
+
+                ↓class C<T>(int x, int y) : Base(123456789, 123456789) where T : class;↑
+                """,
+                """
+                class Base(int x, int y);
+
+                class C<T>(int x, int y)
+                    : Base(
+                        123456789,
+                        123456789
+                    )
+                    where T : class;
+                """
+            );
+
+    [Test]
+    [TestArea(
         typeof(AttributeListSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
