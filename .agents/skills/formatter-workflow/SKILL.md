@@ -48,7 +48,7 @@ Co-locate migrated syntax-kind tests under `tests/CodeAnalysis.CSharp.Tests/Synt
 
 **Pause for human review of the actual test diff.** Prepared tests are not approved tests. Approved, committed tests identify the resumable checkpoint; respect no-commit instructions. Continue when implementation is authorized by the human's request. An unmerged tests PR or open dependency ticket does not block an explicit implementation request.
 
-After approval, account for requirements in reviewed tests, common guidance, or explicit linked unresolved work, then **delete the migrated syntax kind's spec file**. Replace its index entry and incoming links with the executable contract or the owning unresolved task. Preserve requirements needed by unmigrated kinds in their own contracts/tasks; cross-kind references are not a reason to retain the migrated spec. Do not replace deletion with a status banner, shortened spec, or relocated copy. Record the approved commit. Implementation then follows that contract; newly exposed expectation gaps return to test review.
+After approval, record the approved commit and **delete the migrated syntax kind's spec file**. Approved tests are its executable contract; completed migration leaves no syntax-kind specs. Implementation follows that contract; newly exposed expectation gaps return to test review.
 
 ## 4. Implement the reviewed scope
 
@@ -57,8 +57,6 @@ Read `docs/agents/formatter-architecture.md`. Check the intended visitor/extensi
 If implementation exposes a need for new or changed tests, return to step 3 and obtain review before continuing the implementation that depends on them. This includes helper and ownership tests. Apply the same checkpoint when delegating: an implementation brief must not authorize unreviewed test additions.
 
 Discover which metadata and architecture checks are integrated and which gates the human requires for this delivery. Report missing required checks as linked prerequisites; respect explicit decisions to use manual review or defer enforcement. Run available behavior, metadata, and architecture checks separately, including affected helpers/migrated consumers. Verify required fix stability and compilation through existing helpers; use their fix-iteration configuration for one-fix requirements. Remove completed-scope blanket skips; deferred cases need specific linked reasons. Fix failing agreed requirements rather than weakening checks.
-
-Before implementation handoff, verify that the migrated spec is deleted and its incoming links resolve to the approved tests, common guidance, or owning unresolved tasks.
 
 **Pause for human review of the actual implementation diff and check results, separately from test review.** New behavior questions return to step 2; changed expectations return to test review.
 
