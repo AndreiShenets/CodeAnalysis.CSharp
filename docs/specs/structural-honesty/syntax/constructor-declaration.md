@@ -15,7 +15,7 @@
 | Expression body | Clause start placement; arrow/expression boundary belongs to [arrow clause](arrow-expression-clause.md) |
 | Terminating semicolon | Inline or standalone placement and boundary trivia, for expression-bodied and semicolon-only constructors |
 
-Primary-constructor type headers belong to their declaration kinds, including the [class contract](class-declaration.md); primary-base opener placement belongs to [primary-constructor base type](primary-constructor-base-type.md), and argument-list interiors follow the [argument-list contract](argument-list.md). Destructor declarations have their own syntax kind. Independently supported children keep their own contracts. A constructor does not acquire a return type, type parameters, or constraint clauses.
+Primary-constructor type headers belong to their declaration kinds, including the approved [class tests](../../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/ClassDeclaration/); primary-base opener placement belongs to [primary-constructor base type](primary-constructor-base-type.md), and argument-list interiors follow the [argument-list contract](argument-list.md). Destructor declarations have their own syntax kind. Independently supported children keep their own contracts. A constructor does not acquire a return type, type parameters, or constraint clauses.
 
 ## Terms And Shared Rules
 
