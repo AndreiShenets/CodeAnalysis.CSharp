@@ -1,12 +1,10 @@
 using System.Collections.Immutable;
-using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Rules;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
-using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp;
 
@@ -35,8 +33,10 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
         // both definitions and implementations, otherwise the same definition could be reported twice.
         context.RegisterSyntaxNodeAction(
             static context => AnalyzePartialConstructorDefinitions(context),
-            SyntaxKind.StructDeclaration, SyntaxKind.RecordDeclaration,
-            SyntaxKind.RecordStructDeclaration, SyntaxKind.InterfaceDeclaration
+            SyntaxKind.StructDeclaration,
+            SyntaxKind.RecordDeclaration,
+            SyntaxKind.RecordStructDeclaration,
+            SyntaxKind.InterfaceDeclaration
         );
     }
 
@@ -74,9 +74,9 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
     /// </summary>
     /// <remarks>
     /// Rejects unsupported kinds and syntax trees containing parser diagnostics, then uses the shared analysis core.
-    /// Reports only when normalization would change this node or an independently supported descendant.
-    /// A supported ancestor absorbs descendant diagnostics; an existing containing ASCA0001 tree diagnostic also
-    /// suppresses reporting. Ancestor inspection selects diagnostic ownership only, not formatting context or edits.
+    /// Reports only when analysis identifies modifications to the supplied node. A supported ancestor absorbs
+    /// its diagnostic only when analysis also identifies modifications to that ancestor. Ancestor inspection
+    /// selects diagnostic ownership only, not formatting context or edits.
     /// </remarks>
     /// <example>
     /// For this struct, the containing-type callback supplies context.Node = struct C and node = its partial defining constructor.
@@ -90,7 +90,7 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
     /// }
     /// </code>
     /// With the standalone semicolon at declaration indentation, that definition requires no diagnostic.
-    /// A parameter-list node inside the constructor is absorbed by the supported constructor ancestor.
+    /// A parameter-list diagnostic is absorbed only when constructor analysis also requires modifications.
     /// </example>
     private static void AnalyzeNode(SyntaxNodeAnalysisContext context, SyntaxNode node)
     {
@@ -111,22 +111,7 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (HasAbsorbingSupportedAncestor(node))
-        {
-            return;
-        }
-
-        TextSpan span = node.Span;
-
-        bool absorbingDiagnosticExists =
-            node.SyntaxTree.GetDiagnostics()
-                .Any(
-                    d =>
-                        d.Id == DiagnosticRules.StructurallyHonestLayout.Id
-                        && d.Location.SourceSpan.Contains(span)
-                );
-
-        if (absorbingDiagnosticExists)
+        if (HasAbsorbingSupportedAncestor(node, configOptions, cancellationToken))
         {
             return;
         }
@@ -139,13 +124,34 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
         );
     }
 
+    /// <summary>
+    /// Suppresses a descendant diagnostic only when a supported ancestor's analysis also requires modifications.
+    /// Being supported alone is insufficient; this query does not depend on callback order or previously reported diagnostics.
+    /// </summary>
+    /// <example>
+    /// For the inner namespace, returns false when only its layout needs correction:
+    /// <code>
+    /// namespace Outer
+    /// {
+    ///     namespace Inner { struct S { } }
+    /// }
+    /// </code>
+    /// Returns true when the outer namespace also requires its own body/entry placement:
+    /// <code>
+    /// namespace Outer { namespace Inner { struct S { } } }
+    /// </code>
+    /// </example>
     private static bool HasAbsorbingSupportedAncestor(
-        SyntaxNode node
+        SyntaxNode node,
+        AnalyzerConfigOptions configOptions,
+        CancellationToken cancellationToken
     )
     {
         for (SyntaxNode? ancestor = node.Parent; ancestor is not null; ancestor = ancestor.Parent)
         {
-            if (ancestor.IsSupportedNode())
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (ancestor.IsSupportedNode() && ancestor.Analyze(configOptions, cancellationToken))
             {
                 return true;
             }

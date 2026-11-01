@@ -11,6 +11,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp;
 
 internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 {
+    private readonly SyntaxNode _targetNode;
     private readonly SyntaxTrivia _newLine;
     private readonly FormattingOptions _formattingOptions;
     private readonly CancellationToken _cancellationToken;
@@ -20,13 +21,16 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     internal bool DoAnalysisOnly { get; set; }
     internal bool ChangesApplied { get; set; }
+    internal bool TargetNodeChanged { get; set; }
 
     internal StructuralHonestySyntaxRewriter(
         SyntaxNode root,
+        SyntaxNode targetNode,
         FormattingOptions formattingOptions,
         CancellationToken cancellationToken
     )
     {
+        _targetNode = targetNode;
         _newLine = formattingOptions.CreateEndOfLineTrivia(root, cancellationToken);
         _formattingOptions = formattingOptions;
         _cancellationToken = cancellationToken;
@@ -139,7 +143,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///     }
     /// }
     /// </code></example>
-    public override SyntaxNode? VisitNamespaceDeclaration(NamespaceDeclarationSyntax node)
+    public override SyntaxNode VisitNamespaceDeclaration(NamespaceDeclarationSyntax node)
     {
         node = ReformatNamespace(node);
         node = VisitChild(node, node.Name, VisitNamespaceName);
@@ -151,7 +155,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return ReformatNamespace(visited);
     }
 
-    public override SyntaxNode? VisitFileScopedNamespaceDeclaration(FileScopedNamespaceDeclarationSyntax node)
+    public override SyntaxNode VisitFileScopedNamespaceDeclaration(FileScopedNamespaceDeclarationSyntax node)
     {
         node = ReformatNamespace(node);
         node = VisitChild(node, node.Name, VisitNamespaceName);
@@ -3331,6 +3335,12 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         _indentationWalker.UpdateKey(node, result.Node);
         ChangesApplied = true;
+
+        if (ReferenceEquals(_targetNode, node))
+        {
+            TargetNodeChanged = true;
+        }
+
         return result.Node;
     }
 

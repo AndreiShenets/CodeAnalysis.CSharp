@@ -128,7 +128,7 @@ internal static class StructuralHonesty
 
         _ = rewriter.Visit(node);
 
-        return rewriter.ChangesApplied;
+        return rewriter.ChangesApplied && rewriter.TargetNodeChanged;
     }
 
     /// <summary>
@@ -170,7 +170,7 @@ internal static class StructuralHonesty
     )
     {
         FormattingOptions formattingOptions = options.ToFormattingOptions();
-        return new StructuralHonestySyntaxRewriter(node.SyntaxTree.GetRoot(), formattingOptions, cancellationToken);
+        return new StructuralHonestySyntaxRewriter(node.SyntaxTree.GetRoot(), node, formattingOptions, cancellationToken);
     }
 
     internal static bool IsSupportedKind(this SyntaxKind kind) => SupportedKinds.Contains(kind);
