@@ -1106,7 +1106,9 @@ internal static class SyntaxTriviaExtensions
     }
 
     private static SyntaxTrivia GetBoundaryTrivia(SyntaxTriviaList trailing, SyntaxTriviaList leading, int index) =>
-        index < trailing.Count ? trailing[index] : leading[index - trailing.Count];
+        index < trailing.Count
+            ? trailing[index]
+            : leading[index - trailing.Count];
 
     /// <summary>
     /// Compares trivia identity first, then kind/length and exact whitespace bytes.
