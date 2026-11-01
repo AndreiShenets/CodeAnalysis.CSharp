@@ -170,28 +170,34 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.MultilineComment
     )]
-    public Task Fix_sibling_start_on_canonical_constraint_continuation() =>
+    public Task Fix_sibling_starts_and_guarding_comment_use_section_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓class C<T, U>
+                ↓class C<T, U, V>
                     where T
                         : class,
                         new() where U : class,
                 new()
+                /* sibling
+                  explanation */ where V : class
                 { }↑
                 """,
                 """
-                class C<T, U>
+                class C<T, U, V>
                     where T
                         : class,
                         new()
                     where U
                         : class,
                         new()
+                    /* sibling
+                      explanation */
+                    where V : class
                 { }
                 """
             );
