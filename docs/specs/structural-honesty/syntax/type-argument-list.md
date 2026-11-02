@@ -23,7 +23,7 @@ Shared rules: [foundation](../foundation.md), [attachment and delimiters](../att
 
 Let **B** be the expected structural level of `<`, supplied by [generic-name attachment](generic-name.md#attachment-and-baselines). Entries and standalone commas use **B + 1**; `>` uses **B**. Recalculate these offsets after actual parent movement or joining. Neither authored whitespace, the horizontal delimiter column, nor a descendant's closing-token line establishes B. Moving an entry changes its start only, never its descendant lines as a unit.
 
-For lists containing supplied types, inherit the type-parameter list's [accepted multiline shape](type-parameter-list.md#accepted-layouts-and-triggers), [canonical interior boundaries](type-parameter-list.md#canonical-boundaries), and [comment/directive profile](type-parameter-list.md#comments-and-directives), substituting type arguments for type parameters. Apply these differences:
+For lists containing supplied types, inherit the type-parameter list's reviewed [multiline shape, canonical interior boundaries, and comment/directive profile](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterList/LayoutTests.cs), substituting type arguments for type parameters. Shared preservation, boundary joining, and structural gaps remain defined by the [common rules](../../../../.agents/skills/formatter-workflow/references/common-rules.md). Apply these differences:
 
 - Opener attachment belongs to the generic-name contract; preserving a detached declaration type-parameter opener does not apply here.
 - Width follows this contract's processing order, not the declaration type-parameter final-fallback precondition.
