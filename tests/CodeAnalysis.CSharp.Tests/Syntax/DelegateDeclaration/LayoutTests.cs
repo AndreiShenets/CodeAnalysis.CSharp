@@ -160,21 +160,65 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_multiline_return_type_places_section_without_rewriting_type_interior() =>
+    public Task Fix_multiline_return_type_separates_type_and_name_before_section_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
                 ↓delegate System.Collections.Generic.IEnumerable<
-                    T
-                > D<T>() where T : class;↑
+                        T
+                    > D<T>() where T : class;↑
                 """,
                 """
-                delegate System.Collections.Generic.IEnumerable<
-                    T
-                > D<T>()
+                delegate
+                    System.Collections.Generic.IEnumerable<
+                        T
+                    >
+                    D<T>()
                         where T : class;
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(QualifiedNameSyntax),
+        typeof(DelegateDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant
+    )]
+    public Task No_diagnostic_for_multiline_return_type_and_name_at_same_continuation_level() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            delegate
+                System.Collections.Generic.Dictionary<
+                    int,
+                    string
+                >
+                D<T, U>();
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(QualifiedNameSyntax),
+        typeof(DelegateDeclarationSyntax),
+        AssertionKind.Diagnostic,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Diagnostic_for_multiline_return_type_without_other_header_violations() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            ↓delegate System.Collections.Generic.Dictionary<
+                    int,
+                    string
+                > D<T, U>();↑
+            """
+        );
 
     [Test]
     [TestArea(
