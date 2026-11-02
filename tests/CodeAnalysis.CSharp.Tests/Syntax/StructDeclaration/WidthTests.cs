@@ -255,10 +255,6 @@ public class WidthTests
         MaxLineLength = 30,
         Items = ItemCount.Multiple
     )]
-    [Skip(
-        "Re-enable after TypeParameterList refinement supports expansion after identifier movement: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/265"
-    )]
     public Task Fix_type_parameters_are_last_after_identifier_movement_and_empty_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(30)
