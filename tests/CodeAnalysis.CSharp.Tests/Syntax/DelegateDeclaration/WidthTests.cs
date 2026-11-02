@@ -230,10 +230,6 @@ public class WidthTests
         MaxLineLength = 30,
         Items = ItemCount.Multiple
     )]
-    [Skip(
-        "Re-enable when TypeParameterList migration supports delegate width cooperation: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/265"
-    )]
     public Task Fix_generic_splitting_is_last_and_keeps_prior_identifier_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(30)
