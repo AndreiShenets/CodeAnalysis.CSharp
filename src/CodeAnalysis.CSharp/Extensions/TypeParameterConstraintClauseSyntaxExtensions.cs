@@ -196,6 +196,7 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
                 if (leadingChanged)
                 {
                     SyntaxToken token = following.IsNode ? following.AsNode()!.GetFirstToken() : following.AsToken();
+
                     SyntaxToken current =
                         replacements.TryGetValue(token, out SyntaxToken replacement) ? replacement : token;
 
