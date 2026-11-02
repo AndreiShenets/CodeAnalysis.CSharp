@@ -20,7 +20,6 @@ public class HostTests
     )]
     public Task Fix_nested_continued_name_uses_structural_constraint_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface Outer
@@ -56,7 +55,6 @@ public class HostTests
     )]
     public Task Fix_file_local_partial_interface_in_file_scoped_namespace() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 namespace N;
@@ -91,7 +89,6 @@ public class HostTests
     )]
     public Task Fix_member_starts_insert_required_gaps_and_preserve_child_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I
@@ -181,7 +178,6 @@ public class HostTests
     )]
     public Task Fix_body_expansion_separates_attribute_sequence_without_changing_list_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[System.Obsolete][System.CLSCompliant(false)] interface I { void M(); }↑
