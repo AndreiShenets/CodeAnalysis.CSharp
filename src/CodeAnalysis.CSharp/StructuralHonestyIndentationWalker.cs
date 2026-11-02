@@ -22,7 +22,6 @@ internal sealed class StructuralHonestyIndentationWalker
     private readonly CancellationToken _cancellationToken;
 
     private readonly Dictionary<SyntaxNodeOrToken, uint> _stateCache = new(SyntaxPartComparer.Instance);
-    private readonly Dictionary<SyntaxNodeOrToken, uint> _continuationCache = new(SyntaxPartComparer.Instance);
 
     internal StructuralHonestyIndentationWalker(CancellationToken cancellationToken)
     {
@@ -30,8 +29,8 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
-    /// Associates a replacement with the original part's start and continuation levels,
-    /// resolving both relationships before the original enclosing context is lost.
+    /// Associates a replacement node or token with the original part's indentation level,
+    /// resolving the original level first if it is not already cached.
     /// </summary>
     /// <remarks>
     /// Call after a rewrite that preserves the part's indentation baseline and before querying the
@@ -42,15 +41,11 @@ internal sealed class StructuralHonestyIndentationWalker
     /// </remarks>
     internal void UpdateKey(SyntaxNodeOrToken oldPart, SyntaxNodeOrToken newPart)
     {
-        uint start = GetIndentCount(oldPart);
-        uint continuation = GetIndentCount(oldPart, continuation: true);
-
-        _stateCache[newPart] = start;
-        _continuationCache[newPart] = continuation;
+        _stateCache[newPart] = GetIndentCount(oldPart);
     }
 
     /// <summary>
-    /// Returns a node or token's structural indentation level, resolving source-and-offset
+    /// Returns a node or token's structural indentation baseline, resolving source-and-offset
     /// relationships up to a cached part or the root and caching the resulting levels.
     /// </summary>
     /// <remarks>
@@ -58,33 +53,33 @@ internal sealed class StructuralHonestyIndentationWalker
     /// The result depends on syntax relationships and which tokens are line-leading, not on the
     /// number of spaces or tabs currently present. Supply a part with its enclosing context intact,
     /// or preserve that context with <see cref="UpdateKey"/> when replacing an ancestor.
+    /// Base lists use their declaration name as the anchor; query the colon token for its visible start.
     /// An uncached parentless part or a default part starts at level zero.
     /// </remarks>
     /// <param name="part">The current syntax part or its context-preserving replacement.</param>
-    /// <param name="continuation">True resolves the part's continuation relation rather than its current start.</param>
     /// <returns>The number of indentation levels to render using the formatting options.</returns>
     /// <example>
-    /// For each base list, the current start and continuation levels differ:
+    /// The list anchor and its colon's visible start can differ:
     /// <code>
-    /// class C : object { } // start 0, continuation 1
+    /// class C : object { } // list 0, colon 0
     /// class
-    ///     D : object { }   // start 1, continuation 2
+    ///     D
+    ///         : object { } // list 1, colon 2
     /// </code></example>
-    internal uint GetIndentCount(SyntaxNodeOrToken part, bool continuation = false)
+    internal uint GetIndentCount(SyntaxNodeOrToken part)
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        if ((continuation ? _continuationCache : _stateCache).TryGetValue(part, out uint indent))
+        if (_stateCache.TryGetValue(part, out uint indent))
         {
             return indent;
         }
 
         Stack<(SyntaxNodeOrToken Part, uint Offset, bool Continuation)> unresolvedPath = new();
         SyntaxNodeOrToken current = part;
+        bool continuation = false;
 
-        while (current.RawKind != 0
-            && !(continuation ? _continuationCache : _stateCache).TryGetValue(current, out indent)
-        )
+        while (current.RawKind != 0 && (continuation || !_stateCache.TryGetValue(current, out indent)))
         {
             _cancellationToken.ThrowIfCancellationRequested();
 
@@ -104,8 +99,12 @@ internal sealed class StructuralHonestyIndentationWalker
 
             indent += offset;
 
-            // A part's continuation can differ from its start, notably for an inline base-list colon.
-            (resolvedContinuation ? _continuationCache : _stateCache)[resolved] = indent;
+            // Continuation is a relation to resolve, not the part's current indentation.
+            // Only resolved part starts may populate the scalar cache.
+            if (!resolvedContinuation)
+            {
+                _stateCache[resolved] = indent;
+            }
         }
 
         return indent;
@@ -139,6 +138,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// preceding direct header component's start, not a closing line inside that component.
     /// Attribute lists inherit the host start; entries and commas use B + 1, or B + 2 when
     /// the target starts below the opener. Closers return to B, never a preceding entry's level.
+    /// A base list is anchored to its declaration name, independently of its colon's placement.
     /// An inline base-list colon inherits the preceding direct header component's start.
     /// Separated base entries and commas use one level beyond the declaration name;
     /// inline entries inherit their preceding colon or entry's structural start.
@@ -263,8 +263,6 @@ internal sealed class StructuralHonestyIndentationWalker
         {
             return (part.Kind(), parent) switch
             {
-                (SyntaxKind.BaseList, BaseTypeDeclarationSyntax declaration)
-                    => (declaration.Identifier, 1, false),
                 (SyntaxKind.RefType or SyntaxKind.ScopedType or SyntaxKind.VariableDeclaration, not null)
                     => (parent, 0, true),
                 _ => (part, 1, false)
@@ -274,6 +272,20 @@ internal sealed class StructuralHonestyIndentationWalker
         if (parent is null)
         {
             return (default(SyntaxNodeOrToken), 0, false);
+        }
+
+        // The colon shares the list's first token, but not necessarily its name-relative anchor.
+        if (part.IsKind(SyntaxKind.ColonToken) && parent is BaseListSyntax baseList)
+        {
+            return IsFirstCodeOnLine(part)
+                ? (parent, 1u, false)
+                : (
+                    baseList.Parent is BaseTypeDeclarationSyntax declaration
+                        ? GetPrecedingDirectComponent(declaration, baseList)
+                        : parent,
+                    0u,
+                    false
+                );
         }
 
         // Resolve a shared beginning through the parent, never back through its own first token.
@@ -339,12 +351,12 @@ internal sealed class StructuralHonestyIndentationWalker
                     ? (constructor, 1u, false)
                     : (GetPrecedingDirectComponent(parent, part), 0u, false),
 
-            (SyntaxKind.BaseList, BaseTypeDeclarationSyntax)
-                => isFirstCodeOnLine ? (part, 0u, true) : (GetPrecedingDirectComponent(parent, part), 0u, false),
+            (SyntaxKind.BaseList, BaseTypeDeclarationSyntax declaration)
+                => (declaration.Identifier, 0, false),
 
             (_, BaseListSyntax)
                 => isFirstCodeOnLine
-                    ? (parent, 0u, true)
+                    ? (parent, 1u, false)
                     : (GetPrecedingDirectComponent(parent, part), 0u, false),
 
             (SyntaxKind.CloseParenToken, ArgumentListSyntax) => (parent, 0, false),

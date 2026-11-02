@@ -14,10 +14,10 @@ internal static class BaseListSyntaxExtensions
         /// <summary>
         /// Normalizes owned boundaries before width measurement. Chops more than two direct entries,
         /// a local span longer than 50 characters, authored multiline lists, or a remaining overlong compact pair.
-        /// The supplied continuation and colon placement describe the current host layout; exterior boundaries
-        /// and entry interiors remain unchanged.
+        /// The supplied baseline is the declaration-name anchor; separated entries use one additional level.
+        /// Colon placement describes the current host layout; exterior boundaries and entry interiors remain unchanged.
         /// </summary>
-        /// <example>At continuation level 1 with default options:
+        /// <example>At name baseline 0 with default options:
         /// <code>
         /// // Before:
         /// interface I
@@ -35,12 +35,14 @@ internal static class BaseListSyntaxExtensions
         /// </code></example>
         internal (BaseListSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint continuationIndentCount,
+            uint indentCount,
             bool leadingColon,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint continuationIndentCount = indentCount + 1;
+
             (BaseListSyntax normalized, bool changed) =
                 node.Normalize(options, continuationIndentCount, leadingColon, false, newLine, cancellationToken);
 
