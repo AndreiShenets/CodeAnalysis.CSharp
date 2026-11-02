@@ -18,7 +18,8 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.Literal
+        Trivia = TriviaKind.Literal | TriviaKind.Documentation | TriviaKind.LineComment,
+        Gaps = Gap.NoBlankLines
     )]
     public Task Fix_member_starts_preserve_child_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -29,8 +30,13 @@ public class HostTests
                 {
                 string text = "literal";
                 void M()
-                    { }
-                string P => text;
+                    { } // trailing
+                // property
+                /// <summary>Preserved documentation.</summary>
+                [System.Obsolete] string P => text;
+
+
+                int other;
                 }↑
                 """,
                 """
@@ -39,9 +45,14 @@ public class HostTests
                     string text = "literal";
 
                     void M()
-                    { }
+                    { } // trailing
 
-                    string P => text;
+                    // property
+                    /// <summary>Preserved documentation.</summary>
+                    [System.Obsolete] string P => text;
+
+
+                    int other;
                 }
                 """
             );
