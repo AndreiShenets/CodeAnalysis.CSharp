@@ -253,20 +253,42 @@ public class LayoutTests
             .VerifyAsync(
                 """
                 interface I
-                    ↓: System.Collections.Generic.IEnumerable<
+                    ↓: System.IDisposable, System.Collections.Generic.IEnumerable<
                         int
-                    >, System.IDisposable↑
+                    >↑
                 { }
                 """,
                 """
                 interface I
-                    : System.Collections.Generic.IEnumerable<
+                    : System.IDisposable,
+                    System.Collections.Generic.IEnumerable<
                         int
-                    >,
-                    System.IDisposable
+                    >
                 { }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(BaseListSyntax),
+        typeof(InterfaceDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.MultilineComment
+    )]
+    public Task No_diagnostic_for_multiline_final_entry_exterior_comment_without_entry_chopping() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            interface I
+                : System.IDisposable, System.ICloneable /* exterior
+             unchanged */
+            { }
+            """
+        );
 
     [Test]
     [TestArea(
