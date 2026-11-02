@@ -117,6 +117,7 @@ internal static class BaseListSyntaxExtensions
         )
         {
             (node, bool joined) = node.JoinFirstBaseType(leadingColon, cancellationToken);
+
             bool expanded =
                 expandForWidth
                 || node.Types.Count > 2
@@ -131,6 +132,7 @@ internal static class BaseListSyntaxExtensions
             foreach (SyntaxNodeOrToken part in node.Types.GetWithSeparators())
             {
                 cancellationToken.ThrowIfCancellationRequested();
+
                 (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
                     previous.ReformatBoundaryTrivia(
                         part,
@@ -165,6 +167,7 @@ internal static class BaseListSyntaxExtensions
                 if (leadingChanged)
                 {
                     SyntaxToken token = part.IsNode ? part.AsNode()!.GetFirstToken() : part.AsToken();
+
                     SyntaxToken current =
                         replacements.TryGetValue(token, out SyntaxToken replacement) ? replacement : token;
 
