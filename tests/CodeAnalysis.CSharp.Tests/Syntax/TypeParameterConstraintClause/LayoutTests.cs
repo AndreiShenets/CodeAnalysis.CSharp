@@ -47,7 +47,8 @@ public class LayoutTests
                 """
                 class C<T>
                     ↓where T : class
-                , System.IDisposable, new()↑
+                , System.IDisposable,
+                new()↑
                 { }
                 """,
                 """
