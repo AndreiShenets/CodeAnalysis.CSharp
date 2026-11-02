@@ -71,7 +71,8 @@ public class WidthTests
         ExpectedAction.Normalize,
         WidthPosition.At,
         Items = ItemCount.Multiple,
-        MaxLineLength = 43
+        MaxLineLength = 43,
+        Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_join_and_entry_indentation_precede_width_so_fitting_pair_stays_intact() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -80,6 +81,7 @@ public class WidthTests
                 """
                 interface I
                     ↓:
+
                                     System.IDisposable, System.ICloneable↑
                 { }
                 """,

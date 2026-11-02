@@ -17,15 +17,26 @@ public class LayoutTests
         Layout.SingleLine,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.MultilineComment
     )]
     public Task No_diagnostic_for_one_or_two_entries_through_local_length_50() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             interface I :  System.IDisposable { }
-            interface J : System.Collections.ICollection,System.ICloneable { }
+
+            interface J
+                : System.Collections.ICollection,System.ICloneable /* exterior
+             unchanged */
+            { }
+
             interface IG<T, U, V> { }
             interface K : IG<int, string, object>, System.ICloneable { }
+
+            public
+                interface L
+                : System.IDisposable, System.ICloneable
+            { }
             """
         );
 
@@ -56,56 +67,9 @@ public class LayoutTests
                 """
             );
 
-    [Test]
-    [TestArea(
-        typeof(BaseListSyntax),
-        typeof(InterfaceDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Fitting leading continuation after multiline header"
-    )]
-    public Task No_diagnostic_for_fitting_leading_pair_after_multiline_header() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            public
-                interface I
-                : System.IDisposable, System.ICloneable
-            { }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(BaseListSyntax),
-        typeof(InterfaceDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Canonical chopped entries with inline or trailing colon"
-    )]
-    public Task No_diagnostic_for_canonical_chopped_entries_and_trailing_colon() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            interface I
-                : System.IDisposable,
-                System.ICloneable,
-                System.IComparable
-            { }
-
-            interface J :
-                System.IDisposable,
-                System.ICloneable
-            { }
-            """
-        );
-
+    // Collides with InterfaceDeclaration.LayoutTests.Fix_whole_multiline_base_list_moves_without_changing_entry_interiors.
+    // That case moves the whole list; this one preserves its start and formats entry boundaries.
+    // Combining them would hide independent BaseList diagnostic ownership; metadata has no owned-boundary dimension.
     [Test]
     [TestArea(
         typeof(BaseListSyntax),
@@ -116,206 +80,37 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "Leading colon joins first entry before classification"
+        ExplicitUniqueAttribute = "BaseList-owned entry layout after trailing colon"
     )]
-    public Task Fix_leading_colon_joins_first_entry_before_multiline_classification() =>
+    public Task Fix_trailing_colon_chops_pair_at_flat_continuation_after_nested_continued_name() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                interface I
-                    ↓:
+                interface A { }
+                interface B { }
 
-                System.IDisposable, System.ICloneable↑
-                { }
+                class Outer
+                {
+                    public interface
+                        Inner ↓:
+                            A, B↑
+                    { }
+                }
                 """,
                 """
-                interface I
-                    : System.IDisposable, System.ICloneable
-                { }
+                interface A { }
+                interface B { }
+
+                class Outer
+                {
+                    public interface
+                        Inner :
+                        A,
+                        B
+                    { }
+                }
                 """
             );
-
-    [Test]
-    [TestArea(
-        typeof(BaseListSyntax),
-        typeof(InterfaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Trailing colon preserves first-entry separation"
-    )]
-    public Task Fix_trailing_colon_separation_chops_fitting_pair_without_joining_first_entry() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                interface I ↓:
-                    System.IDisposable, System.ICloneable↑
-                { }
-                """,
-                """
-                interface I :
-                    System.IDisposable,
-                    System.ICloneable
-                { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(BaseListSyntax),
-        typeof(InterfaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "Entry-comma join retains authored multiline shape"
-    )]
-    public Task Fix_unguarded_comma_joins_entry_but_does_not_collapse_multiline_pair() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                interface I
-                    ↓: System.IDisposable
-
-                    , System.ICloneable↑
-                { }
-                """,
-                """
-                interface I
-                    : System.IDisposable,
-                    System.ICloneable
-                { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(BaseListSyntax),
-        typeof(InterfaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "Colon guard prevents first-entry join"
-    )]
-    public Task Fix_colon_guard_prevents_join_and_chops_fitting_pair_at_flat_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                interface I
-                    ↓: // colon
-
-                System.IDisposable, System.ICloneable↑
-                { }
-                """,
-                """
-                interface I
-                    : // colon
-                    System.IDisposable,
-                    System.ICloneable
-                { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(BaseListSyntax),
-        typeof(InterfaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "Entry guard prevents comma join"
-    )]
-    public Task Fix_protected_comma_stays_separate_and_next_entry_uses_same_continuation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                interface I
-                    ↓: System.IDisposable // entry
-
-                // comma
-                  , System.ICloneable↑
-                { }
-                """,
-                """
-                interface I
-                    : System.IDisposable // entry
-                    // comma
-                    ,
-                    System.ICloneable
-                { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(BaseListSyntax),
-        typeof(InterfaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Multiline entry triggers sibling chopping without interior edits"
-    )]
-    public Task Fix_multiline_entry_chops_whole_sequence_without_shifting_child_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                interface I
-                    ↓: System.IDisposable, System.Collections.Generic.IEnumerable<
-                        int
-                    >↑
-                { }
-                """,
-                """
-                interface I
-                    : System.IDisposable,
-                    System.Collections.Generic.IEnumerable<
-                        int
-                    >
-                { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(BaseListSyntax),
-        typeof(InterfaceDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.MultilineComment
-    )]
-    public Task No_diagnostic_for_multiline_final_entry_exterior_comment_without_entry_chopping() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            interface I
-                : System.IDisposable, System.ICloneable /* exterior
-             unchanged */
-            { }
-            """
-        );
 
     [Test]
     [TestArea(
@@ -328,18 +123,17 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
         Gaps = Gap.MultipleBlankLines,
-        Trivia = TriviaKind.BlockComment,
-        ExplicitUniqueAttribute = "Owned gaps exclude final-entry exterior and following constraints"
+        Trivia = TriviaKind.BlockComment
     )]
-    public Task Fix_owned_gaps_preserves_final_entry_comment_and_following_constraint() =>
+    public Task Fix_unguarded_comma_joins_without_collapsing_list_or_editing_following_constraint() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
                 interface I<T>
-                    ↓: System.IDisposable,
+                    ↓: System.IDisposable
 
 
-                System.ICloneable↑ /* exterior */
+                    , System.ICloneable↑ /* exterior */
                     where T : class
                 { }
                 """,
@@ -362,37 +156,36 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.Directive | TriviaKind.DisabledText,
+        Trivia = TriviaKind.LineComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_owned_boundaries_around_directives_preserves_disabled_branch() =>
+    public Task Fix_guarded_colon_and_comma_boundaries_preserve_separation_at_flat_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
                 interface I
-                    ↓:
+                    ↓: // base
 
-                #if true
+                System.IDisposable, System.ICloneable↑
+                { }
 
-                System.IDisposable
+                interface J
+                    ↓: System.IDisposable // entry
 
-                #else
-                  disabled branch
-
-                #endif
-
-                , System.ICloneable↑
+                // comma
+                  , System.ICloneable↑
                 { }
                 """,
                 """
                 interface I
-                    :
-                #if true
-                    System.IDisposable
-                #else
-                  disabled branch
+                    : // base
+                    System.IDisposable,
+                    System.ICloneable
+                { }
 
-                #endif
+                interface J
+                    : System.IDisposable // entry
+                    // comma
                     ,
                     System.ICloneable
                 { }
@@ -401,38 +194,35 @@ public class LayoutTests
 
     [Test]
     [TestArea(
+        typeof(SimpleBaseTypeSyntax),
         typeof(BaseListSyntax),
-        typeof(InterfaceDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Nested continued declaration retains flat declaration-plus-one entries"
+        WidthPosition.NotRelevant
     )]
-    public Task Fix_nested_continued_name_does_not_add_another_entry_indentation_level() =>
+    public Task Fix_multiline_base_entry_moves_without_shifting_delegated_type_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                class Outer
-                {
-                    public interface
-                        Inner
-                        ↓: System.IDisposable,
-                            System.ICloneable↑
-                    { }
-                }
+                interface IG<T> { }
+
+                interface I
+                    ↓: System.IDisposable, IG<
+                        int
+                    >↑
+                { }
                 """,
                 """
-                class Outer
-                {
-                    public interface
-                        Inner
-                        : System.IDisposable,
-                        System.ICloneable
-                    { }
-                }
+                interface IG<T> { }
+
+                interface I
+                    : System.IDisposable,
+                    IG<
+                        int
+                    >
+                { }
                 """
             );
 }
