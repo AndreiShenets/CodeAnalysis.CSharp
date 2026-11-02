@@ -119,25 +119,34 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.MultilineComment,
+        Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_sibling_after_constraint_continuation_uses_section_baseline() =>
+    public Task Fix_siblings_and_guarding_comment_after_constraint_continuation_use_section_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓interface I<T, U>
+                ↓interface I<T, U, V>
+
                     where T
                         : class,
                         new() where U : class
+
+                /* sibling
+                  explanation */ where V : class
                 { }↑
                 """,
                 """
-                interface I<T, U>
+                interface I<T, U, V>
                     where T
                         : class,
                         new()
                     where U : class
+                    /* sibling
+                      explanation */
+                    where V : class
                 { }
                 """
             );
@@ -150,7 +159,8 @@ public class LayoutTests
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
+        WidthPosition.NotRelevant,
+        Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_flat_header_continuations_rebase_constraints_and_preserve_standalone_terminator() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -158,9 +168,18 @@ public class LayoutTests
             .VerifyAsync(
                 """
                 ↓public
+
                 partial
                 interface
-                I<T> : System.IDisposable where T : class { }
+                I<T>
+
+
+                  : System.IDisposable
+
+                where T : class
+
+
+                  { }
                     ;↑
                 """,
                 """
@@ -397,6 +416,40 @@ public class LayoutTests
                 """
                 interface I
                 {
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(InterfaceDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty,
+        Trivia = TriviaKind.LineComment | TriviaKind.MultilineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_comment_only_body_uses_member_baseline_for_comments_and_declaration_baseline_for_closer() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓interface I { // opener
+
+                /* body
+                  exact */
+
+                  }↑
+                """,
+                """
+                interface I
+                { // opener
+                    /* body
+                      exact */
                 }
                 """
             );
