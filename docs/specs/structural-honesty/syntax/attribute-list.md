@@ -8,7 +8,7 @@ This document retains only requirements for deferred non-root hosts and their in
 
 Applicable hosts include valid attributed declarations and members (including enum members and accessors), local functions, parameters, type parameters, and parenthesized lambdas. Include otherwise unformatted hosts such as indexer parameters, and extension type parameters and receivers. Parser acceptance alone does not establish a valid attributed host; retain the shared compiling-source boundary.
 
-Use the [common defaults](../../../agents/formatter-common-rules.md), the formatter skill's [architecture reference](../../../../.agents/skills/formatter-workflow/references/architecture.md), and [glossary](../../../../GLOSSARY.md). Retained behavioral requirements do not authorize legacy parent inspection or descendant previews.
+Use the formatter skill's [common defaults](../../../../.agents/skills/formatter-workflow/references/common-rules.md) and [architecture reference](../../../../.agents/skills/formatter-workflow/references/architecture.md), and the [glossary](../../../../GLOSSARY.md). Retained behavioral requirements do not authorize legacy parent inspection or descendant previews.
 
 ## Canonical Boundaries
 
@@ -18,7 +18,7 @@ Common list-interior behavior is owned by the approved tests, not repeated here:
 | --- | --- |
 | Compact acceptance, authored multiline shape, inline/detached targets and closing baseline | [LayoutTests.cs](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/AttributeList/LayoutTests.cs) |
 | Target/name/argument ownership and supported descendant traversal | [LayoutTests.Ownership.cs](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/AttributeList/LayoutTests.Ownership.cs) |
-| Interior gap removal, guarded comma joining, comments, directives, disabled text and trailing commas | [TriviaTests.cs](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/AttributeList/TriviaTests.cs), [common list rule](../../../agents/formatter-common-rules.md#structural-layout) |
+| Interior gap removal, guarded comma joining, comments, directives, disabled text and trailing commas | [TriviaTests.cs](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/AttributeList/TriviaTests.cs), [common list rule](../../../../.agents/skills/formatter-workflow/references/common-rules.md#structural-layout) |
 | Interior width expansion, retained compact neighbors, exhaustion | Active cases in [WidthTests.cs](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/AttributeList/WidthTests.cs), [WidthTests.Boundaries.cs](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/AttributeList/WidthTests.Boundaries.cs), [WidthTests.Context.cs](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/AttributeList/WidthTests.Context.cs) |
 | Root target/entry baselines and replacement context | Active cases in [WalkerTests.cs](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/AttributeList/WalkerTests.cs) |
 | Generic width/configuration/trivia mechanics | [Shared extension tests](../../../../tests/CodeAnalysis.CSharp.Tests/Extensions/) |

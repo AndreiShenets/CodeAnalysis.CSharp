@@ -15,7 +15,7 @@ The formatter skill's [architecture reference](../../../.agents/skills/formatter
 | Human-reviewed executable tests | Primary detailed behavioral contract for their explicitly migrated scope |
 | [Syntax specs](#syntax-specs) | Retained requirements for unmigrated syntax kinds, hosts, and interactions |
 | [Shared rules](#shared-rules) | Retained cross-cutting requirements where referenced by unmigrated scope |
-| [Common defaults](../../agents/formatter-common-rules.md) | Agreed cross-cutting defaults; syntax-specific rules remain in their owning contracts |
+| [Common defaults](../../../.agents/skills/formatter-workflow/references/common-rules.md) | Agreed cross-cutting defaults; syntax-specific rules remain in their owning contracts |
 | [Domain glossary](../../../GLOSSARY.md) | Agreed terminology, maintained through domain-modeling |
 | Architecture decisions, when present under `docs/adr/` | Decision history and rationale |
 | [Original article](https://github.com/AndreiShenets/AndreiShenets/blob/main/code-style-holy-wars/README.md) | Motivation and visual-design principles, not an exhaustive formatting contract |

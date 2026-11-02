@@ -24,7 +24,7 @@ This solution provides a set of an opinionated C# Analyzers and Formatters for R
 
 ### [Formatter workflow](.agents/skills/formatter-workflow/SKILL.md)
 
-Before defining or testing behavior, read [common rules and patterns](docs/agents/formatter-common-rules.md). Before implementation or review, read the skill's [architecture reference](.agents/skills/formatter-workflow/references/architecture.md). Discover formatting operations in `src/CodeAnalysis.CSharp/Extensions/`, syntax-class suites in `tests/CodeAnalysis.CSharp.Tests/Syntax/`, and shared-helper tests in `tests/CodeAnalysis.CSharp.Tests/Extensions/`. For unmigrated requirements, follow [source authority](docs/specs/structural-honesty/index.md#sources-and-status).
+Before defining or testing behavior, read the skill's [common rules and patterns](.agents/skills/formatter-workflow/references/common-rules.md). Before implementation or review, read its [architecture reference](.agents/skills/formatter-workflow/references/architecture.md). Discover formatting operations in `src/CodeAnalysis.CSharp/Extensions/`, syntax-class suites in `tests/CodeAnalysis.CSharp.Tests/Syntax/`, and shared-helper tests in `tests/CodeAnalysis.CSharp.Tests/Extensions/`. For unmigrated requirements, follow [source authority](docs/specs/structural-honesty/index.md#sources-and-status).
 
 ### Issue tracker
 

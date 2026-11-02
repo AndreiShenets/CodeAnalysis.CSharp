@@ -52,11 +52,7 @@ The formatter evaluates supported constructs using the following trigger sources
 
 The formatter does not introduce separate item-count triggers for generic comma-separated block families unless a family spec explicitly says otherwise.
 
-Line-length limits apply to the entire relevant source line, including leading whitespace, preceding text, preserved inline spacing, and trailing text/comments. Equality with the limit is accepted. Each tab contributes the effective configured `indent_size` to line length, regardless of its position or `indent_style`; all other characters are measured in UTF-16 code units. Each tab has this fixed width rather than advancing to a tab stop. Re-evaluate affected lines after owned indentation/line-placement changes and after each width-reduction step.
-
-Measurement context and rewrite scope are distinct: use the owning contract's relevant full-line context to choose the rightmost eligible transformation, then change only that transformation's owned boundaries. The [observation restrictions](#rewrite-ownership-and-contextual-observation) still apply; full-line measurement does not authorize compensating for missing parent placement, including declaration separation.
-
-For declaration-owned width decisions, bound the relevant line by the declaration's first and last tokens, including their trivia. Include current header, child, and body text within that context; exclude enclosing-declaration prefixes and following declarations. This applies equally to attached and detached declarations. Parent-owned declaration separation runs before child formatting when implemented; its absence must not cause additional child wrapping. Do not recover exterior text through ancestor traversal, earlier snapshots, or syntax-tree reattachment to compensate for that absence.
+Apply the formatter skill's [width-context rules](../../../.agents/skills/formatter-workflow/references/implementation-notes.md#width-context) for full-line measurement, tab/UTF-16 width, and declaration measurement bounds. Measurement context does not expand rewrite ownership or authorize compensation for missing parent placement.
 
 ## Rewrite Order
 
