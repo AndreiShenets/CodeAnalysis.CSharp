@@ -112,7 +112,7 @@ public class HostTests
         Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "Delimiter-span normalization independent of struct header placement"
     )]
-    public Task Fix_struct_list() =>
+    public Task Fix_struct_list_normalizes_owned_delimiter_span() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -421,44 +421,45 @@ public class HostTests
     [Test]
     [TestArea(
         typeof(TypeParameterListSyntax),
-        typeof(ClassDeclarationSyntax),
+        typeof(MethodDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Trivia = TriviaKind.Literal,
-        ExplicitUniqueAttribute = "Preformatted multiline entry attribute triggers list shape without subtree shifting"
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "Attached opener inherits separately continued explicit-interface identifier, not qualifier baseline"
     )]
-    public Task Fix_attribute_span_preserves_preformatted_child_interior() =>
+    public Task Fix_explicit_interface_method_list_inherits_identifier_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                class C↓<[
-                        A("unchanged")
-                    ]
-                    T>↑
-                { }
-
-                class AAttribute : System.Attribute
+                interface I
                 {
-                    public AAttribute(string value)
+                    void M<T, U>();
+                }
+
+                class C : I
+                {
+                    void I.
+                        M↓<T,
+                U>↑()
                     { }
                 }
                 """,
                 """
-                class C<
-                    [
-                        A("unchanged")
-                    ]
-                    T
-                >
-                { }
-
-                class AAttribute : System.Attribute
+                interface I
                 {
-                    public AAttribute(string value)
+                    void M<T, U>();
+                }
+
+                class C : I
+                {
+                    void I.
+                        M<
+                            T,
+                            U
+                        >()
                     { }
                 }
                 """

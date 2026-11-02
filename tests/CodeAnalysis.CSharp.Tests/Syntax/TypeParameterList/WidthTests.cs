@@ -11,6 +11,79 @@ public class WidthTests
     [Test]
     [TestArea(
         typeof(TypeParameterListSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 20,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_single_entry_final_fallback_preserves_unavoidable_prefix_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void
+                        MethodWithAnUnavoidableLongName↓<T>↑()
+                    { }
+                }
+                """,
+                """
+                class C
+                {
+                    void
+                        MethodWithAnUnavoidableLongName<
+                            T
+                        >()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterListSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_normalizes_multiline_list_before_width_and_reconciles_constraints_and_arrow() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M<T, U,
+                V>() where T : class => System.Console.WriteLine(0);↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M<
+                        T,
+                        U,
+                        V
+                    >()
+                        where T : class
+                        => System.Console.WriteLine(0);
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterListSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,

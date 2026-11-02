@@ -12,6 +12,51 @@ public class LayoutTests
     [TestArea(
         typeof(TypeParameterListSyntax),
         typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.Literal
+    )]
+    public Task Fix_attribute_span_preserves_preformatted_child_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C↓<[
+                        A("unchanged")
+                    ]
+                    T>↑
+                { }
+
+                class AAttribute : System.Attribute
+                {
+                    public AAttribute(string value)
+                    { }
+                }
+                """,
+                """
+                class C<
+                    [
+                        A("unchanged")
+                    ]
+                    T
+                >
+                { }
+
+                class AAttribute : System.Attribute
+                {
+                    public AAttribute(string value)
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterListSyntax),
+        typeof(ClassDeclarationSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.SingleLine,
