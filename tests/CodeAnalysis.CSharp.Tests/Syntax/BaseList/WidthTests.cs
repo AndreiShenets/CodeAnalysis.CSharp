@@ -31,6 +31,9 @@ public class WidthTests
                 """
             );
 
+    // Collides with InterfaceDeclaration.WidthTests.Fix_section_placement_stops_before_base_list_movement.
+    // That case moves constraints and leaves base entries intact; this one chops entries in an already-placed list.
+    // Combining them would hide independent BaseList diagnostic ownership; metadata has no owned-boundary dimension.
     [Test]
     [TestArea(
         typeof(BaseListSyntax),
@@ -42,7 +45,7 @@ public class WidthTests
         WidthPosition.Above,
         Items = ItemCount.Multiple,
         MaxLineLength = 42,
-        ExplicitUniqueAttribute = "Entry chopping after whole-list placement"
+        ExplicitUniqueAttribute = "BaseList-owned width chopping"
     )]
     public Task Fix_pair_one_above_width_limit_chops_after_already_placed_colon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
