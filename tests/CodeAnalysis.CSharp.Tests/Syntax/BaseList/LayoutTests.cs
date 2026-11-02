@@ -19,15 +19,42 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_fitting_one_or_two_entries_and_authored_inline_spacing() =>
+    public Task No_diagnostic_for_one_or_two_entries_through_local_length_50() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             interface I :  System.IDisposable { }
-            interface J : System.IDisposable ,  System.ICloneable { }
+            interface J : System.Collections.ICollection,System.ICloneable { }
             interface IG<T, U, V> { }
             interface K : IG<int, string, object>, System.ICloneable { }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(BaseListSyntax),
+        typeof(InterfaceDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_two_entries_at_local_length_51_without_line_width_pressure() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                interface I
+                    ↓: System.Collections.ICollection, System.ICloneable↑
+                { }
+                """,
+                """
+                interface I
+                    : System.Collections.ICollection,
+                    System.ICloneable
+                { }
+                """
+            );
 
     [Test]
     [TestArea(
