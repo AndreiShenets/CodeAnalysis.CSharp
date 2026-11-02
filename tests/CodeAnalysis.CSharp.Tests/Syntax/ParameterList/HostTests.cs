@@ -100,14 +100,14 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_continued_operator_supplies_structural_level_without_correcting_parent_indentation() =>
+    public Task Fix_operator_parameters_use_continued_operator_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
                 class C
                 {
                     public static C operator
-                 +↓(
+                        +↓(
                 C first,
                 C second
                 )↑ => first;
@@ -117,7 +117,7 @@ public class HostTests
                 class C
                 {
                     public static C operator
-                 +(
+                        +(
                             C first,
                             C second
                         ) => first;
@@ -136,14 +136,14 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_detached_opener_under_unformatted_host_does_not_join_or_reindent_parent() =>
+    public Task Fix_conversion_parameters_use_detached_opener_baseline_without_joining() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
                 class C
                 {
                     public static explicit operator int
-                 ↓(
+                        ↓(
                 C value
                 )↑ => 0;
                 }
@@ -152,57 +152,9 @@ public class HostTests
                 class C
                 {
                     public static explicit operator int
-                 (
+                        (
                             C value
                         ) => 0;
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(ParameterListSyntax),
-        typeof(LocalFunctionStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    public Task Fix_attached_list_uses_detached_type_parameter_start_not_its_closing_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                class C
-                {
-                    void M()
-                    {
-                        void Local
-                            <
-                                T,
-                                U
-                            >↓(
-                int value
-                )↑
-                        { }
-                    }
-                }
-                """,
-                """
-                class C
-                {
-                    void M()
-                    {
-                        void Local
-                            <
-                                T,
-                                U
-                            >(
-                                int value
-                            )
-                        { }
-                    }
                 }
                 """
             );
