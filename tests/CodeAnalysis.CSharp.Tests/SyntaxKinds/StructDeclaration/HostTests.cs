@@ -209,32 +209,6 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(ConstructorDeclarationSyntax),
-        typeof(StructDeclarationSyntax),
-        AssertionKind.Diagnostic,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
-    [Skip(
-        "Re-enable when ConstructorDeclaration migration supports partial-constructor definition diagnostics in structs: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/272"
-    )]
-    public Task Diagnostic_for_partial_constructor_definition_in_struct() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            ↓partial struct S
-            {
-                public partial S()
-                    ;
-                public partial S() { }
-            }↑
-            """
-        );
-
-    [Test]
-    [TestArea(
         typeof(MethodDeclarationSyntax),
         typeof(StructDeclarationSyntax),
         AssertionKind.Fix,
