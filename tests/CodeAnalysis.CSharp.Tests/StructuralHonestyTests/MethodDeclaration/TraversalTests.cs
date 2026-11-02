@@ -2,7 +2,7 @@ using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
-namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.TypeParameterConstraintClause;
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodDeclaration;
 
 public class TraversalTests
 {

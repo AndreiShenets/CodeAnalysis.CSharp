@@ -20,6 +20,7 @@ public class MaxLineLengthExtensionsTests
                     .WithTrailingTrivia(SyntaxFactory.Space, SyntaxFactory.Comment("/* 😀 */"))
             );
 
+        // The emoji is one Unicode code point but two UTF-16 chars; the existing width rule counts chars.
         FormattingOptions atLimit = new(14, IndentStyle.Space, 4, EndOfLine.Infer);
         FormattingOptions aboveLimit = new(13, IndentStyle.Space, 4, EndOfLine.Infer);
 
