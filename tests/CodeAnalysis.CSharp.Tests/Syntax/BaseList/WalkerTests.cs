@@ -4,10 +4,9 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWalkerTests.BaseList;
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.BaseList;
 
-[Skip("All current test classes are temporarily skipped.")]
-public class Tests
+public class WalkerTests
 {
     [Test]
     public async Task Separated_entries_and_commas_use_flat_declaration_continuation_after_continued_name()
@@ -254,11 +253,15 @@ public class Tests
             );
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
         await Assert.That(walker.GetIndentCount(declaration.BaseList!.Types[0])).IsEqualTo(1u);
 
         ClassDeclarationSyntax replacement =
-            declaration.WithBaseList(declaration.BaseList.WithColonToken(
-                declaration.BaseList.ColonToken.WithLeadingTrivia(SyntaxFactory.EndOfLine("\n"))));
+            declaration.WithBaseList(
+                declaration.BaseList.WithColonToken(
+                    declaration.BaseList.ColonToken.WithLeadingTrivia(SyntaxFactory.EndOfLine("\n"))
+                )
+            );
 
         walker.UpdateKey(declaration, replacement);
 

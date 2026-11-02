@@ -232,10 +232,6 @@ public class WidthTests
         MaxLineLength = 30,
         Items = ItemCount.Multiple
     )]
-    [Skip(
-        "Re-enable when BaseList migration supports width-driven entry chopping after declaration-owned list placement: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/270"
-    )]
     public Task Fix_base_entry_chopping_follows_whole_list_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(30)
