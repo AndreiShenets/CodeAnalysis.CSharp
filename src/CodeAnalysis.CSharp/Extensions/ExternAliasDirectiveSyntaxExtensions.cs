@@ -1,0 +1,80 @@
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class ExternAliasDirectiveSyntaxExtensions
+{
+    /// <summary>
+    /// Normalizes authored keyword and identifier continuations at the directive baseline +1,
+    /// then places a protected standalone semicolon at the directive baseline.
+    /// Joins a separated semicolon across whitespace only, preserving inline spacing and exterior trivia.
+    /// No width-driven separation is selected. The containing owner supplies the directive's start level.
+    /// </summary>
+    /// <example>With indentCount = 0, default options and a metadata reference aliased as Library:
+    /// <code>
+    /// // Before:
+    /// extern
+    /// alias
+    /// Library
+    ///     ;
+    /// // After:
+    /// extern
+    ///     alias
+    ///     Library;
+    /// // Before (a comment protects the semicolon):
+    /// extern alias Library // reference
+    /// ;
+    /// // After (unchanged):
+    /// extern alias Library // reference
+    /// ;
+    /// </code></example>
+    internal static (ExternAliasDirectiveSyntax Node, bool Changed) ReformatLayout(
+        this ExternAliasDirectiveSyntax node,
+        FormattingOptions options,
+        uint indentCount,
+        SyntaxTrivia newLine,
+        CancellationToken cancellationToken
+    )
+    {
+        SyntaxToken identifier = node.Identifier;
+        SyntaxToken semicolon = node.SemicolonToken;
+
+        (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
+            identifier.JoinWhitespaceOnlyBoundary(semicolon, default, cancellationToken);
+
+        if (joined)
+        {
+            node =
+                node.ReplaceTokens(
+                    [identifier, semicolon],
+                    (original, _) =>
+                        original == identifier
+                            ? original.WithTrailingTrivia(trailing)
+                            : original.WithLeadingTrivia(leading)
+                );
+        }
+
+        (ExternAliasDirectiveSyntax result, bool headerChanged) =
+            node.ReformatBoundaries(
+                [node.ExternKeyword, node.AliasKeyword, node.Identifier],
+                BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
+                options,
+                newLine,
+                cancellationToken
+            );
+
+        (result, bool terminatorChanged) =
+            result.ReformatBoundaries(
+                [result.Identifier, result.SemicolonToken],
+                BoundaryLayout.Structural(indentCount, breakRequired: false),
+                options,
+                newLine,
+                cancellationToken
+            );
+
+        return (result, joined || headerChanged || terminatorChanged);
+    }
+}

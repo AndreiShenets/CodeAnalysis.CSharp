@@ -207,6 +207,30 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (FileScopedNamespaceDeclarationSyntax)base.VisitFileScopedNamespaceDeclaration(current)!
         );
 
+    public override SyntaxNode VisitUsingDirective(UsingDirectiveSyntax node) =>
+        VisitTwice(
+            node,
+            current => current.ReformatLayout(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(current),
+                _newLine,
+                _cancellationToken
+            ),
+            current => (UsingDirectiveSyntax)base.VisitUsingDirective(current)!
+        );
+
+    public override SyntaxNode VisitExternAliasDirective(ExternAliasDirectiveSyntax node) =>
+        VisitTwice(
+            node,
+            current => current.ReformatLayout(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(current),
+                _newLine,
+                _cancellationToken
+            ),
+            current => (ExternAliasDirectiveSyntax)base.VisitExternAliasDirective(current)!
+        );
+
     /// <summary>
     /// Formats owned layout before child traversal and reconciles it afterward, transferring indentation
     /// context across replacements. Analysis stops at an owned change and never runs reconciliation.
