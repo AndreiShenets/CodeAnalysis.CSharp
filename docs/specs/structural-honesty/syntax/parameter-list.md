@@ -1,5 +1,7 @@
 # ParameterListSyntax
 
+Migration [#264](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/264): the [human-agreed empty-list correction](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/264#issuecomment-6582648826) is reflected below. [Prepared executable tests](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/LayoutTests.cs) in [PR #332](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/332) still await human test-diff review; the migration is not complete.
+
 ## Syntax Kind And Owned Layout
 
 `SyntaxKind.ParameterList` (`ParameterListSyntax`): parenthesized parameter lists, with the same internal rules for every host.
@@ -44,9 +46,9 @@ Measure every whole source line intersecting the opening-through-closing-parenth
 
 ### Empty lists
 
-An empty list retains its authored single-line or multiline shape. Preserve whitespace inside a single-line empty list. In a multiline empty list, place `)` at the opener's expected structural baseline and remove structural blank lines without joining the parentheses. Width alone does not expand an empty list.
+Select the complete `(` / `)` interior of an empty `ParameterListSyntax` for the [shared empty-list joining pattern](../../../../.agents/skills/formatter-workflow/references/common-rules.md#joining), in every host. A whitespace-only multiline interior joins with no separator. Preserve whitespace inside an already-single-line empty list. Width alone does not expand an empty list.
 
-A parameterless list containing a comment likewise preserves its single-line or multiline shape while correcting owned indentation and structural gaps. Preserve directives and disabled text.
+A comment, directive, disabled text, or other non-whitespace trivia protects the empty interior from joining. Retain its authored single-line or multiline shape while correcting owned indentation and structural gaps; a retained multiline closer uses the opener's expected structural baseline. Preserve directives and disabled text. Opener placement relative to preceding code remains parent-owned. Other list syntax classes follow their own empty-list contracts.
 
 ## Canonical Boundaries
 
@@ -118,7 +120,7 @@ Apply the [global test contract](../test-contract.md). All conditional categorie
 - The same internal rules across all hosts, including independently formatted lists under parents whose own layout is unsupported.
 - Opening parenthesis attached to preceding code, on a continuation containing other header tokens, and first on its own line; parameter and closing-parenthesis indentation follows its resolved structural level. Cover parent indentation correction and required joining before list normalization, protected detachment in method, constructor, class, struct, and record headers, unchanged detachment in other hosts, and the same relative levels rendered with configured spaces or tabs.
 - Zero, one, and multiple parameters; short single-line and authored multiline lists; partial chopping normalized to one parameter per line; no count-only expansion.
-- Empty-list single-line spacing and authored multiline forms preserved; structural gaps removed without joining parentheses; comment-containing and directive-containing parameterless lists preserved appropriately.
+- Empty-list single-line spacing preserved; whitespace-only multiline interiors joined without a separator; comment-containing and directive-containing parameterless lists protected from joining and normalized at owned boundaries.
 - No inter-parameter grouping blank lines; structural gaps around comments removed, with standalone comments shifted by the shared indentation rule.
 - Standalone commas retain their line placement at whitespace-only and comment/directive boundaries; guarding standalone comments align with commas using shared comment indentation, with the next parameter on a separate line. Cover inline block-comment preservation, with surrounding inline spacing covered incidentally in structural fixtures.
 - Every comment-table position, mixed comment sequences, opener-attached comments, authored trailing-comment spacing, and closing-comment indentation.
@@ -350,7 +352,7 @@ class C
 }
 ```
 
-### Multiline empty list retains a code-line boundary
+### Whitespace-only multiline empty list joins its parentheses
 
 Before:
 
@@ -369,8 +371,7 @@ After:
 ```csharp
 class C
 {
-    void M(
-    )
+    void M()
     { }
 }
 ```

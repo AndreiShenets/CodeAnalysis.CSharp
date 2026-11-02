@@ -18,13 +18,14 @@ Cross-cutting defaults only. Agents are not allowed to change this file without 
 - **Compact expansion threshold:** where compact nonempty layouts are permitted, expand with chopping when both the direct-entry count exceeds its threshold and the local construct length exceeds its threshold. Exceeding either threshold alone does not require expansion. Maximum line width is an independent trigger. Preserve authored multiline layouts and chop their entries rather than joining them back.
 - Trailing comments stay with their token/entry, including openers. Standalone comments between entries accompany the following entry.
 - Remove only permitted structural gaps; preserve protected content, code/comment order, and contract-defined grouping.
-- **Comma-separated lists:** remove blank and whitespace-only lines at owned interior boundaries, including around boundary comments/directives. Select the preceding-entry/comma boundary for [whitespace-only joining](#joining) with no separator. Preserve trailing commas and delegated interiors. Keep authored multiline lists multiline, with entries on separate lines. This does not remove exterior grouping between distinct lists.
+- **Comma-separated lists:** remove blank and whitespace-only lines at owned interior boundaries, including around boundary comments/directives. Select the preceding-entry/comma boundary for [whitespace-only joining](#joining) with no separator. Preserve trailing commas and delegated interiors. Keep authored multiline nonempty lists multiline, with entries on separate lines; empty lists follow their owning contract. This does not remove exterior grouping between distinct lists.
 - **Statement/declaration spacing:** between adjacent statements or declarations, require at least one blank line when either entry is multiline or a class declaration. Classes require this separation even when single-line. Other consecutive single-line entries need only a line break; preserve authored larger gaps. Using directives do not require surrounding blank lines, even if multiline. This rule does not introduce gaps at file or container edges; section boundaries retain their own rules.
 - **Spacing through trivia:** required entry gaps precede leading-comment groups and follow trailing comments; gaps within a comment group do not satisfy entry separation. For region and conditional groups, retain required gaps outside the group and between active entries and bordering directives. Preserve disabled branches exactly.
 
 ## Joining
 
 - Join only explicitly selected whitespace-only boundaries using their specified separator. Non-whitespace trivia protects separation.
+- **Empty-list joining:** for a list explicitly selected by its owning contract, join a multiline empty interior with no separator under the whitespace-only rule above. Preserve already-inline spacing. Other list kinds keep their own empty-layout rules.
 - Apply eligible joins before multiline classification and width decisions. Reconcile required joins and changed baselines after child moves.
 
 ## Width

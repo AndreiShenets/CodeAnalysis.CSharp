@@ -57,7 +57,7 @@ Specify agreed behavior and support per Roslyn syntax kind. Kinds represented by
 | `PrimaryConstructorBaseType` across all valid hosts | [syntax/primary-constructor-base-type.md](syntax/primary-constructor-base-type.md) |
 | `BaseConstructorInitializer`, `ThisConstructorInitializer` | [syntax/constructor-initializer.md](syntax/constructor-initializer.md) |
 | `AttributeList` | CompilationUnit-hosted scope: [executable tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/AttributeList/), approved at `a50a4f6` in [#313](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/313); implementation awaits human review. Root/common-interior prose retired; [retained non-root requirements](syntax/attribute-list.md) cover deferred hosts and interactions under [#261](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261). |
-| `ParameterList` across all hosts | [syntax/parameter-list.md](syntax/parameter-list.md) |
+| `ParameterList` across all hosts | [Retained contract](syntax/parameter-list.md), including the explicitly selected [empty-interior join](syntax/parameter-list.md#empty-lists). [Prepared tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/) in [#332](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/332) await human test-diff review under [#264](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/264); migration is not complete. |
 | `TypeParameterList` across all hosts | [syntax/type-parameter-list.md](syntax/type-parameter-list.md) |
 | `TypeArgumentList` across eligible ordinary-code hosts | [syntax/type-argument-list.md](syntax/type-argument-list.md) |
 | `GenericName` identifier/type-argument attachment | [syntax/generic-name.md](syntax/generic-name.md) |
@@ -66,7 +66,7 @@ Specify agreed behavior and support per Roslyn syntax kind. Kinds represented by
 | `TypeParameterConstraintClause` across all hosts | [syntax/type-parameter-constraint-clause.md](syntax/type-parameter-constraint-clause.md), with parent-owned [constraint-section placement](constraint-sections.md) |
 | `ExplicitInterfaceSpecifier` across all hosts, with host-owned following-token cooperation | [syntax/explicit-interface-specifier.md](syntax/explicit-interface-specifier.md) |
 | `RefType` across all hosts | [syntax/ref-type.md](syntax/ref-type.md) |
-| `ArgumentList` across all hosts | [syntax/argument-list.md](syntax/argument-list.md) |
+| `ArgumentList` across all hosts | [Retained contract](syntax/argument-list.md), with its own unchanged [empty-list profile](syntax/argument-list.md#empty-lists). Migration [#259](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/259) does not automatically inherit ParameterList's empty-interior joining selection. |
 | `ArrowExpressionClause` in methods and constructors | [syntax/arrow-expression-clause.md](syntax/arrow-expression-clause.md) |
 | `Block` across all hosts | [syntax/block.md](syntax/block.md) |
 

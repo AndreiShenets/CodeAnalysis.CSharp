@@ -52,8 +52,8 @@ Examples:
 - [Type-parameter lists](syntax/type-parameter-list.md) use the same internal contract across all hosts. Their owning contract defines attached/detached opener baselines, entry/closing-delimiter indentation, and final width-fallback cooperation; whole-list start placement remains parent-owned.
 - [Type-argument lists](syntax/type-argument-list.md) use their ordinary or omitted-only profile. [Generic names](syntax/generic-name.md#attachment-and-baselines) own identifier/`<` joining and attached or protected-detached opener baselines; declaration type-parameter detachment rules do not transfer to that boundary.
 - [Attribute lists](syntax/attribute-list.md#canonical-boundaries) use their own all-host delimiter, target, entry, comma, and grouping rules. Placing an attributed parameter or type-parameter entry does not transfer its internal attribute boundaries to the containing list.
-- Already-compact empty blocks stay compact unless internal comments trigger expansion under the owning contract. Authored multiline empty blocks are not collapsed.
-- Empty [parameter lists](syntax/parameter-list.md) retain their authored single-line or multiline shape and do not expand for width alone. Structural gaps may be removed without joining parentheses; directives and disabled text remain protected.
+- Already-compact empty blocks stay compact unless internal comments trigger expansion under the owning contract. Authored multiline empty layouts retain their shape except at explicitly selected [empty-list joining boundaries](../../../.agents/skills/formatter-workflow/references/common-rules.md#joining).
+- Empty [parameter lists](syntax/parameter-list.md#empty-lists) and [argument lists](syntax/argument-list.md#empty-lists) follow their separate owning contracts for interior joining, preservation, and width. A selection for one syntax class does not select another.
 - Single-entry blocks expand when the single entry becomes multiline.
 
 ## Split Forms

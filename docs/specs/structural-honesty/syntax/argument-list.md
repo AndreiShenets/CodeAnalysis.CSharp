@@ -15,7 +15,7 @@ Hosts include invocation expressions (ordinary, member/conditional-access, deleg
 | Last entry / `)` | List-owned closing placement and boundary trivia |
 | Following code and exterior trivia after `)` | Parent-owned |
 
-Shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md). Inherit the parameter list's [triggers and empty-list rules](parameter-list.md#accepted-layouts-and-triggers), [internal boundaries](parameter-list.md#canonical-boundaries), and [comment table](parameter-list.md#comments-and-directives), substituting arguments for parameters and using the opener baseline below.
+Shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md). Inherit the parameter list's [nonempty-list triggers](parameter-list.md#accepted-layouts-and-triggers), [internal boundaries](parameter-list.md#canonical-boundaries), and [comment table](parameter-list.md#comments-and-directives), substituting arguments for parameters and using the opener baseline below. Empty argument lists follow the [local profile](#empty-lists), not ParameterList's empty-interior joining selection.
 
 Named-argument prefixes, `ref`/`in`/`out` syntax, declarations inside arguments, expression syntax, and descendant literal/comment contents are argument interiors. Moving an argument changes its start boundary, not its descendant indentation. Independently supported descendants retain their own formatting contracts.
 
@@ -24,6 +24,12 @@ Named-argument prefixes, `ref`/`in`/`out` syntax, declarations inside arguments,
 Apply the inherited list triggers. Multiline content outside the opening-through-closing-parenthesis span alone does not expand a short list.
 
 Measure complete current source lines intersecting that span, including prefixes, suffixes, and comments after available parent placement, required joining, and indentation normalization. Equality fits; tabs and UTF-16 width follow the foundation. Incorrect owned indentation, EOLs, structural gaps, and comment placement independently require correction.
+
+### Empty lists
+
+An empty `ArgumentListSyntax` retains its authored single-line or multiline shape. Preserve whitespace inside a single-line empty list. In a multiline empty list, place `)` at the opener's expected structural baseline and remove structural blank lines without joining the parentheses. Width alone does not expand an empty list. Comment-containing empty lists retain their shape while correcting owned boundaries; directives and disabled text remain protected.
+
+This preserves the existing ArgumentList contract during [migration #259](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/259). Any selection of the [shared empty-list joining pattern](../../../../.agents/skills/formatter-workflow/references/common-rules.md#joining) requires its own behavior and test review.
 
 ## Canonical Boundaries
 
