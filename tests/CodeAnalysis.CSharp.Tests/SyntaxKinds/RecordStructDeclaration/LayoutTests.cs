@@ -18,8 +18,7 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.BlockComment,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Trivia = TriviaKind.BlockComment
     )]
     public Task No_diagnostic_for_fitting_body_and_readonly_positional_sections() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -40,8 +39,7 @@ public class LayoutTests
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        WidthPosition.NotRelevant
     )]
     public Task Fix_authored_modifier_and_keyword_breaks_use_flat_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -71,8 +69,7 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Single
     )]
     public Task Fix_positional_parameter_join_removes_header_multiline_trigger() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -98,8 +95,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single,
-        Trivia = TriviaKind.LineComment,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Trivia = TriviaKind.LineComment
     )]
     public Task Fix_protected_positional_opener_and_name_relative_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -127,8 +123,7 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_detached_type_parameter_opener_keeps_flat_header_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -157,8 +152,7 @@ public class LayoutTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_three_clauses_expand_section_and_move_compact_body_intact() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -185,8 +179,7 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_mixed_sibling_starts_expand_whole_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -212,8 +205,7 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Single
     )]
     public Task Fix_single_clause_start_through_record_struct_host() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -238,8 +230,7 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Single
     )]
     public Task Fix_multiline_clause_alone_expands_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -265,8 +256,7 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_multiline_interface_list_placement_preserves_entry_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -299,8 +289,7 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Single
     )]
     public Task Fix_base_section_and_attributes_after_canonical_positional_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -340,8 +329,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.BlockComment,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Trivia = TriviaKind.BlockComment
     )]
     public Task Fix_section_after_canonical_type_parameters_and_trailing_colon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -380,8 +368,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Empty,
         Trivia = TriviaKind.LineComment | TriviaKind.MultilineComment | TriviaKind.Documentation,
-        Gaps = Gap.MultipleBlankLines,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_comment_only_body_and_guarded_standalone_terminator() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -423,8 +410,7 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Trivia = TriviaKind.LineComment
     )]
     public Task Fix_body_and_semicolon_boundaries_after_final_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

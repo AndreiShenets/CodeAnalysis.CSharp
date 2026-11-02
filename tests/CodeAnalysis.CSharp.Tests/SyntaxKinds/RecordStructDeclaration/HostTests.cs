@@ -19,8 +19,7 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.Literal | TriviaKind.Documentation | TriviaKind.LineComment,
-        Gaps = Gap.NoBlankLines,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Gaps = Gap.NoBlankLines
     )]
     public Task Fix_member_starts_and_required_gaps_preserve_child_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -65,8 +64,7 @@ public class HostTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_inline_explicit_members_and_optional_post_brace_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -92,8 +90,7 @@ public class HostTests
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        WidthPosition.NotRelevant
     )]
     public Task Fix_file_local_readonly_partial_section_in_file_scoped_namespace() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -125,8 +122,7 @@ public class HostTests
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        WidthPosition.NotRelevant
     )]
     public Task Fix_nested_continued_name_uses_structural_not_authored_baselines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -168,8 +164,7 @@ public class HostTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single,
-        Trivia = TriviaKind.Literal,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Trivia = TriviaKind.Literal
     )]
     public Task No_diagnostic_multiline_attribute_does_not_expand_header_or_synthesized_members() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -190,8 +185,7 @@ public class HostTests
         Layout.SingleLine,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Multiple
     )]
     public Task No_diagnostic_for_compact_attributes_and_preserved_body_terminator_forms() =>
         StructuralHonestyAnalyzer.VerifyAsync(

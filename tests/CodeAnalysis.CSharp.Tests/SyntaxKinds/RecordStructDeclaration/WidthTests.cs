@@ -17,8 +17,7 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.NoAction,
         WidthPosition.Below,
-        MaxLineLength = 45,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        MaxLineLength = 45
     )]
     public Task No_diagnostic_one_column_below_section_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
@@ -38,8 +37,7 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.NoAction,
         WidthPosition.At,
-        MaxLineLength = 44,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        MaxLineLength = 44
     )]
     public Task No_diagnostic_at_exact_section_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
@@ -59,8 +57,7 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 43,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        MaxLineLength = 43
     )]
     public Task Fix_one_column_above_limit_moves_section_before_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -85,8 +82,7 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 37,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        MaxLineLength = 37
     )]
     public Task Fix_body_width_stops_before_section_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -111,8 +107,7 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.NoAction,
         WidthPosition.At,
-        MaxLineLength = 38,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        MaxLineLength = 38
     )]
     public Task No_diagnostic_for_compact_body_at_exact_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
@@ -132,8 +127,7 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 40,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        MaxLineLength = 40
     )]
     public Task Fix_identifier_width_keeps_keyword_pair_and_rebases_constraints_not_bases() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -164,8 +158,7 @@ public class WidthTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.Above,
-        MaxLineLength = 24,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        MaxLineLength = 24
     )]
     public Task No_diagnostic_for_exhausted_prefix_and_identifier_width() =>
         StructuralHonestyAnalyzer.CreateTest()
@@ -187,8 +180,7 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 40,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_two_interface_entries_stop_width_before_positional_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -221,8 +213,7 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 36,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_required_interface_count_chopping_survives_width_stopping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -258,8 +249,7 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 36,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Single
     )]
     public Task Fix_base_placement_suffices_after_constraint_section_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -290,8 +280,7 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 40,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_only_overlong_clause_after_body_and_whole_section_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -322,8 +311,7 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 40,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_attribute_exterior_width_precedes_record_header_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -350,8 +338,7 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 38,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_positional_parameters_after_interface_entries_without_primary_base_stage() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -387,8 +374,7 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 38,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Multiple
     )]
     [Skip(
         "Re-enable when TypeParameterList migration supports record-struct identifier movement and rebasing: "
@@ -421,8 +407,7 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 38,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Multiple
     )]
     [Skip(
         "Re-enable when ParameterList migration supports stopping width before record-struct identifier movement: "
@@ -454,8 +439,7 @@ public class WidthTests
         ExpectedAction.Normalize,
         WidthPosition.Above,
         MaxLineLength = 27,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Items = ItemCount.Single
     )]
     public Task Fix_section_indentation_before_width_preserves_fitting_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -482,8 +466,7 @@ public class WidthTests
         ExpectedAction.NoAction,
         WidthPosition.Above,
         MaxLineLength = 38,
-        Trivia = TriviaKind.LineComment,
-        ExplicitUniqueAttribute = "RecordStructDeclaration"
+        Trivia = TriviaKind.LineComment
     )]
     public Task No_diagnostic_for_overlong_body_and_detached_comments() =>
         StructuralHonestyAnalyzer.CreateTest()
