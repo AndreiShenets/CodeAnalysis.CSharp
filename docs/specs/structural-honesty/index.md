@@ -63,7 +63,7 @@ Specify agreed behavior and support per Roslyn syntax kind. Kinds represented by
 | `GenericName` identifier/type-argument attachment | [syntax/generic-name.md](syntax/generic-name.md) |
 | `InvocationExpression` supplied-type-argument cooperation | [syntax/invocation-expression.md](syntax/invocation-expression.md) |
 | `ObjectCreationExpression` supplied-type-argument cooperation | [syntax/object-creation-expression.md](syntax/object-creation-expression.md) |
-| `TypeParameterConstraintClause` across all hosts | [syntax/type-parameter-constraint-clause.md](syntax/type-parameter-constraint-clause.md), with parent-owned [constraint-section placement](constraint-sections.md) |
+| `TypeParameterConstraintClause` across all hosts | [Executable tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterConstraintClause/) — approved at `743df81` in [#333](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/333), tracked in [#266](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/266). Clause-owned boundaries and width are the reviewed scope; implementation awaits separate human review. Parent-owned [constraint-section placement](constraint-sections.md) remains binding; deferred method width/cooperation cases are retained under [#273](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273). |
 | `ExplicitInterfaceSpecifier` across all hosts, with host-owned following-token cooperation | [syntax/explicit-interface-specifier.md](syntax/explicit-interface-specifier.md) |
 | `RefType` across all hosts | [syntax/ref-type.md](syntax/ref-type.md) |
 | `ArgumentList` across all hosts | [syntax/argument-list.md](syntax/argument-list.md) |
