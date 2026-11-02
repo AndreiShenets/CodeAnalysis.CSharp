@@ -10,6 +10,124 @@ public class LayoutTests
 {
     [Test]
     [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(DelegateDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.LineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_comment_guarded_parameter_opener_uses_flat_header_continuation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                ↓delegate void
+                    D<T> // parameters
+
+                  (T value) where T : class;↑
+                """,
+                """
+                delegate void
+                    D<T> // parameters
+                    (T value)
+                        where T : class;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(DelegateDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.MultilineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_header_comments_follow_components_and_terminator_comments_use_declaration_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                ↓delegate /* keyword
+                 exact */ void
+
+                  /* name
+                   detail */ D<T>()
+                where T : class
+
+                      /* terminator
+                       detail */ ;↑
+                """,
+                """
+                delegate /* keyword
+                 exact */
+                    void
+                    /* name
+                     detail */
+                    D<T>()
+                        where T : class
+                /* terminator
+                 detail */
+                ;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(DelegateDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.MultilineComment
+    )]
+    public Task Fix_semicolon_after_trailing_multiline_comment_separates_attributes() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                ↓[System.Obsolete] delegate void D() /* trailing
+                  exact */ ;↑
+                """,
+                """
+                [System.Obsolete]
+                delegate void D() /* trailing
+                  exact */
+                ;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(DelegateDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Documentation | TriviaKind.MultilineComment | TriviaKind.BlockComment
+    )]
+    public Task No_diagnostic_for_exterior_documentation_and_trailing_comment_breaks() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            /// <summary>
+            /// Exact documentation.
+            /// </summary>
+            [System.Obsolete] delegate void D() /* inline */ ; /* exterior
+              exact */
+            """
+        );
+
+    [Test]
+    [TestArea(
         typeof(TypeParameterConstraintClauseSyntax),
         typeof(DelegateDeclarationSyntax),
         AssertionKind.Fix,
@@ -220,20 +338,24 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
+        Trivia = TriviaKind.MultilineComment | TriviaKind.BlockComment,
         Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_mixed_section_starts_and_gaps_preserve_clause_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                ↓delegate void D<T, U>() where T : class
+                ↓delegate void D<T, U>() where T : class /* trailing
+                 exact */
 
 
-                        where U : class, new();↑
+                        /* sibling */ where U : class, new();↑
                 """,
                 """
                 delegate void D<T, U>()
-                    where T : class
+                    where T : class /* trailing
+                 exact */
+                    /* sibling */
                     where U : class, new();
                 """
             );
