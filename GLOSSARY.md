@@ -29,6 +29,9 @@ A list layout transformation that places each entry on its own line. Chopping ca
 **Trigger**:
 A condition that requires a layout block to take its canonical shape: exceeding the line length, containing a multiline part, meeting a family-specific expansion condition such as the chain expansion threshold, or violating indentation, line-ending, or comment-placement rules.
 
+**Compact expansion threshold**:
+A construct-specific length threshold that combines with an entry-count condition to require expansion of a single-line layout. It is distinct from the maximum source-line length; exceeding either the local length or entry count alone need not trigger expansion.
+
 **Author-selected line break**:
 A separation of code components onto different physical source lines, introduced by the author as a layout choice. It is distinct from a structural blank line or an incorrect continuation indentation.
 

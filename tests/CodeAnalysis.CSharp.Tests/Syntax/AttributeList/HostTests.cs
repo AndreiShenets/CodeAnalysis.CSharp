@@ -420,7 +420,6 @@ public partial class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_enum_declaration_sequence() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
