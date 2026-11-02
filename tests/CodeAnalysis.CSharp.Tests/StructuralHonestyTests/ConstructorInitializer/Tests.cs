@@ -27,7 +27,6 @@ public class Tests
     [Test]
     public Task Fix_multiline_signature_preserves_short_this_argument_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -54,7 +53,6 @@ public class Tests
     [Test]
     public Task Fix_leading_colon_protected_keyword_and_standalone_comment_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -90,7 +88,6 @@ public class Tests
     [Test]
     public Task Fix_keyword_multiline_comment_preserves_exact_attached_interior_and_protected_opener() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C : System.Exception
@@ -114,7 +111,6 @@ public class Tests
     [Test]
     public Task Fix_tabs_and_custom_size_keep_continued_name_initializer_and_body_flat() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentStyle("tab")
             .WithIndentSize(3)
             .VerifyAsync(
@@ -139,7 +135,6 @@ public class Tests
     [Test]
     public Task Fix_keyword_indentation_before_argument_width_preserves_short_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
@@ -163,7 +158,6 @@ public class Tests
     [Test]
     public Task Fix_width_separates_initializer_before_parameter_chopping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -185,7 +179,6 @@ public class Tests
     [Test]
     public Task Fix_trailing_colon_and_protected_argument_opener() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -211,7 +204,6 @@ public class Tests
     [Test]
     public Task Fix_continued_name_keeps_initializer_at_flat_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C

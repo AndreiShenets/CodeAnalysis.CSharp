@@ -40,7 +40,6 @@ public class LayoutTests
     )]
     public Task Fix_authored_multiline_body_chops_without_collapsing_or_adding_trailing_comma() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓enum E
@@ -93,7 +92,6 @@ public class LayoutTests
     )]
     public Task Fix_header_continuations_body_and_standalone_semicolon_use_structural_baselines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓public
@@ -128,7 +126,6 @@ public class LayoutTests
     )]
     public Task Fix_continued_header_places_underlying_type_at_flat_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓enum
@@ -158,7 +155,6 @@ public class LayoutTests
     )]
     public Task Fix_trailing_underlying_type_colon_preserves_separation_and_removes_body_gap() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓enum E :
@@ -189,7 +185,6 @@ public class LayoutTests
     )]
     public Task Fix_empty_multiline_body_removes_structural_gaps_without_joining_braces() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓enum E
@@ -221,7 +216,6 @@ public class LayoutTests
     )]
     public Task Fix_list_gaps_and_comma_join_preserve_multiline_value_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓enum E

@@ -21,7 +21,6 @@ public class LayoutTests
     )]
     public Task Fix_primary_parameter_join_removes_header_multiline_trigger() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<T>
@@ -46,7 +45,6 @@ public class LayoutTests
     )]
     public Task Fix_protected_primary_parameter_opener_uses_flat_header_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class
@@ -74,7 +72,6 @@ public class LayoutTests
     )]
     public Task Fix_detached_type_parameter_opener_keeps_flat_header_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class
@@ -107,7 +104,6 @@ public class LayoutTests
     )]
     public Task Fix_section_preserves_canonical_trailing_colon_base_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 class B(int value);
@@ -143,7 +139,6 @@ public class LayoutTests
     )]
     public Task Fix_multiline_base_placement_preserves_generic_and_argument_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 class B<T, U>(int value);
@@ -178,7 +173,6 @@ public class LayoutTests
     )]
     public Task Fix_multiline_clause_alone_expands_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<T> where T
@@ -203,7 +197,6 @@ public class LayoutTests
     )]
     public Task Fix_section_after_canonical_base_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<T>
@@ -278,7 +271,6 @@ public class LayoutTests
     )]
     public Task Fix_single_clause_start_through_class_host() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<T>
@@ -306,7 +298,6 @@ public class LayoutTests
     )]
     public Task Fix_three_fitting_clauses_as_one_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<T, U, V> where T : class where U : class where V : class;↑
@@ -332,7 +323,6 @@ public class LayoutTests
     )]
     public Task Fix_mixed_clause_starts_expand_the_whole_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<T, U> where T : class
@@ -359,7 +349,6 @@ public class LayoutTests
     )]
     public Task Fix_sibling_starts_and_guarding_comment_use_section_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<T, U, V>
@@ -392,7 +381,6 @@ public class LayoutTests
     )]
     public Task Fix_base_and_section_after_canonical_primary_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 class B(int value);
@@ -429,7 +417,6 @@ public class LayoutTests
     )]
     public Task Fix_section_after_canonical_type_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<

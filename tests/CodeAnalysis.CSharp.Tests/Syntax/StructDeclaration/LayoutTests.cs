@@ -21,7 +21,6 @@ public class LayoutTests
     )]
     public Task Fix_primary_parameter_join_removes_header_multiline_trigger() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓struct S<T>
@@ -46,7 +45,6 @@ public class LayoutTests
     )]
     public Task Fix_protected_primary_parameter_opener_uses_flat_header_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓struct
@@ -74,7 +72,6 @@ public class LayoutTests
     )]
     public Task Fix_detached_type_parameter_opener_keeps_flat_header_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓struct
@@ -107,7 +104,6 @@ public class LayoutTests
     )]
     public Task Fix_section_preserves_canonical_trailing_colon_interface_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 interface IFirst { }
@@ -141,7 +137,6 @@ public class LayoutTests
     )]
     public Task Fix_multiline_interface_placement_preserves_generic_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 interface IGeneric<T, U> { }
@@ -174,7 +169,6 @@ public class LayoutTests
     )]
     public Task Fix_multiline_clause_alone_expands_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓struct S<T> where T
@@ -224,7 +218,6 @@ public class LayoutTests
     )]
     public Task Fix_single_clause_start_through_struct_host() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓struct S<T>
@@ -251,7 +244,6 @@ public class LayoutTests
     )]
     public Task Fix_three_fitting_clauses_as_one_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓struct S<T, U, V> where T : class where U : struct where V : class;↑
@@ -277,7 +269,6 @@ public class LayoutTests
     )]
     public Task Fix_mixed_clause_starts_expand_the_whole_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓struct S<T, U> where T : class
@@ -303,7 +294,6 @@ public class LayoutTests
     )]
     public Task Fix_interface_and_section_after_canonical_primary_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 interface IMarker { }
@@ -340,7 +330,6 @@ public class LayoutTests
     )]
     public Task Fix_section_after_canonical_type_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓struct S<
@@ -370,7 +359,6 @@ public class LayoutTests
     )]
     public Task Fix_readonly_ref_prefix_and_standalone_terminator_use_structural_baselines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓public readonly ref
@@ -399,7 +387,6 @@ public class LayoutTests
     )]
     public Task Fix_member_bearing_body_and_inline_post_brace_terminator() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓struct Pair { public int First; public int Second; };↑
@@ -427,7 +414,6 @@ public class LayoutTests
     )]
     public Task Fix_empty_multiline_body_removes_structural_gaps_without_collapsing_braces() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓struct S
@@ -459,7 +445,6 @@ public class LayoutTests
     )]
     public Task Fix_comment_only_body_places_closer_at_declaration_and_comments_at_member_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓struct S { // opener

@@ -10,7 +10,6 @@ public class Tests
     [Test]
     public Task Fix_joins_separated_type_and_nonempty_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B(int value) { }
@@ -42,7 +41,6 @@ public class Tests
     [Test]
     public Task Fix_joins_empty_arguments_across_blank_and_whitespace_only_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B { }
@@ -65,7 +63,6 @@ public class Tests
     [Test]
     public Task Fix_joins_record_class_primary_base_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓record class B(int Value);
@@ -83,7 +80,6 @@ public class Tests
     [Test]
     public Task Fix_joins_implicit_record_class_empty_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓record B;
@@ -142,7 +138,6 @@ public class Tests
     [Test]
     public Task Fix_protected_opener_uses_entry_continuation_after_nested_continued_name() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B(int value) { }

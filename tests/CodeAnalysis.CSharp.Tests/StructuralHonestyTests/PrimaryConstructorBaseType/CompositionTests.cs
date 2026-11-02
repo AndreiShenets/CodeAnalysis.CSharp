@@ -10,7 +10,6 @@ public class CompositionTests
     [Test]
     public Task Fix_join_reconciles_attached_argument_and_closer_baselines_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B(int first, int second) { }
@@ -35,7 +34,6 @@ public class CompositionTests
     [Test]
     public Task Fix_protected_detached_multiline_arguments_use_opener_relative_offsets() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B(int first, int second) { }
@@ -60,7 +58,6 @@ public class CompositionTests
     [Test]
     public Task Fix_protected_compact_list_normalizes_opener_without_chopping_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B(int first, int second) { }
@@ -81,7 +78,6 @@ public class CompositionTests
     [Test]
     public Task Fix_delegated_generic_type_interior_preserved_and_attached_list_uses_type_start() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B<T>(int value) { }
@@ -110,7 +106,6 @@ public class CompositionTests
     [Test]
     public Task Fix_join_preserves_argument_literal_and_attached_comment_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B(string text) { }
@@ -138,7 +133,6 @@ public class CompositionTests
     [Test]
     public Task Fix_authored_empty_multiline_list_remains_multiline_after_joining() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B { }
@@ -161,7 +155,6 @@ public class CompositionTests
     [Test]
     public Task Fix_join_before_width_preserves_fitting_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

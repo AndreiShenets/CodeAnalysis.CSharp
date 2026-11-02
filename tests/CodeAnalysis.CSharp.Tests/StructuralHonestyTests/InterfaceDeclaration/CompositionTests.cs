@@ -10,7 +10,6 @@ public class CompositionTests
     [Test]
     public Task Fix_attribute_exterior_width_reconciles_type_parameters_without_nameof_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(55)
             .VerifyAsync(
                 """
@@ -38,7 +37,6 @@ public class CompositionTests
     [Test]
     public Task Fix_detached_type_parameter_list_keeps_section_at_name_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I
@@ -59,7 +57,6 @@ public class CompositionTests
     [Test]
     public Task Fix_variant_multiline_list_and_constrained_member_compose_under_interface_root() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<in T,
@@ -89,7 +86,6 @@ public class CompositionTests
     [Test]
     public Task Fix_unconstrained_interface_retains_supported_member_traversal() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I
@@ -114,7 +110,6 @@ public class CompositionTests
     [Test]
     public Task Fix_nested_interface_formatting_composes_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface Outer
@@ -137,7 +132,6 @@ public class CompositionTests
     [Test]
     public Task Fix_type_parameter_attribute_descendant_retains_traversal() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<[A(nameof(
@@ -169,7 +163,6 @@ public class CompositionTests
     [Test]
     public Task Fix_section_preserves_documentation_attributes_and_unrelated_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 /// <summary>Exact exterior.</summary>
@@ -205,7 +198,6 @@ public class CompositionTests
     [Test]
     public Task Fix_multiline_attribute_preserves_delegated_arguments_and_inline_interface_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[System.Obsolete(
@@ -225,7 +217,6 @@ public class CompositionTests
     [Test]
     public Task Fix_member_normalization_removes_section_width_pressure() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """

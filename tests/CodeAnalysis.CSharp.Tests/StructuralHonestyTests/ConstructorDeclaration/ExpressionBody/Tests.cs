@@ -10,7 +10,6 @@ public class Tests
     [Test]
     public Task Fix_leading_arrow_joins_separated_constructor_expression() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -32,7 +31,6 @@ public class Tests
     [Test]
     public Task Fix_static_constructor_leading_arrow_joins_across_blank_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -56,7 +54,6 @@ public class Tests
     [Test]
     public Task Fix_separated_initializer_moves_arrow_and_joins_expression() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -79,7 +76,6 @@ public class Tests
     [Test]
     public Task Fix_initializer_width_reapplies_join_after_requiring_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -103,7 +99,6 @@ public class Tests
     [Test]
     public Task Fix_leading_arrow_join_composes_multiline_argument_normalization() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -129,7 +124,6 @@ public class Tests
     [Test]
     public Task Fix_required_leading_arrow_preserves_directive_barrier_with_first_branch_active() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
@@ -166,7 +160,6 @@ public class Tests
     [Test]
     public Task Fix_required_leading_arrow_preserves_directive_barrier_with_second_branch_active() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -219,7 +212,6 @@ public class Tests
     [Test]
     public Task Fix_trailing_colon_initializer_requires_leading_attached_arrow_pair() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -241,7 +233,6 @@ public class Tests
     [Test]
     public Task Fix_static_constructor_continued_header_and_standalone_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -267,7 +258,6 @@ public class Tests
     [Test]
     public Task Fix_partial_expression_implementation_with_attributes() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓partial class C
@@ -292,7 +282,6 @@ public class Tests
     [Test]
     public Task Fix_header_and_arrow_multiline_comments_preserve_attached_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -321,7 +310,6 @@ public class Tests
     [Test]
     public Task Fix_leading_arrow_comment_and_expression_guard_use_separate_baselines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentSize(2)
             .VerifyAsync(
                 """
@@ -350,7 +338,6 @@ public class Tests
     [Test]
     public Task Fix_expression_arguments_expand_after_body_separation_with_unavoidable_prefix_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
@@ -374,7 +361,6 @@ public class Tests
     [Test]
     public Task Fix_expression_width_uses_trailing_arrow_before_parameter_chopping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(36)
             .VerifyAsync(
                 """
@@ -395,7 +381,6 @@ public class Tests
     [Test]
     public Task Fix_separated_initializer_requires_leading_arrow_and_nested_protected_expression() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C

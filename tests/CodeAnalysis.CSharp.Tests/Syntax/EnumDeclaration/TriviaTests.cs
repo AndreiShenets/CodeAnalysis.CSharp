@@ -23,7 +23,6 @@ public class TriviaTests
     )]
     public Task Fix_guarded_comma_and_entry_comments_preserve_order_and_remove_list_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓enum E
@@ -68,7 +67,6 @@ public class TriviaTests
     )]
     public Task Fix_active_member_boundaries_preserve_directives_and_disabled_branch() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓enum E
@@ -114,7 +112,6 @@ public class TriviaTests
     )]
     public Task Fix_comment_only_body_uses_entry_baseline_and_keeps_comment_contents() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓enum E { // opener

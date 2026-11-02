@@ -24,7 +24,6 @@ public partial class LayoutTests
     )]
     public Task Fix_child_expansion_reconciles_root_spacing_without_broadening_diagnostics() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓namespace N { struct A { } }↑

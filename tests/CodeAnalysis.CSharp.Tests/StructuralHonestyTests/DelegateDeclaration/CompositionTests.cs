@@ -11,7 +11,6 @@ public class CompositionTests
     [Skip("Delegate width cooperation with a containing declaration's same-line prefix needs specification under scoped ownership. Revisit expected output and remove this skip when specified; do not borrow an earlier syntax snapshot.")]
     public Task Fix_full_line_prefix_survives_required_parameter_normalization_before_generic_fallback() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -33,7 +32,6 @@ public class CompositionTests
     [Test]
     public Task Fix_root_separation_removes_suffix_pressure_before_clause_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -50,7 +48,6 @@ public class CompositionTests
     [Test]
     public Task Fix_root_separation_removes_suffix_pressure_before_parameter_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -66,7 +63,6 @@ public class CompositionTests
     [Skip("Delegate width cooperation with a containing declaration's same-line prefix needs specification under scoped ownership. Revisit expected output and remove this skip when specified; do not borrow an earlier syntax snapshot.")]
     public Task Fix_full_line_external_prefix_survives_required_section_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -84,7 +80,6 @@ public class CompositionTests
     [Test]
     public Task Fix_nested_continued_name_uses_structural_section_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓namespace N
@@ -116,7 +111,6 @@ public class CompositionTests
     [Test]
     public Task Fix_multiline_return_type_preserves_opaque_interior_and_header_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate System.Collections.Generic.IEnumerable<
@@ -134,7 +128,6 @@ public class CompositionTests
     [Test]
     public Task Fix_multiline_constraint_preserves_individual_type_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U>() where T : System.Collections.Generic.IEnumerable<
@@ -156,7 +149,6 @@ public class CompositionTests
     [Test]
     public Task Fix_required_lists_and_variant_parameters_before_section_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -180,7 +172,6 @@ public class CompositionTests
     [Test]
     public Task Fix_detached_openers_remain_detached_with_flat_continuation_baselines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D
@@ -206,7 +197,6 @@ public class CompositionTests
     [Test]
     public Task Fix_multiline_attribute_preserves_inline_delegate_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[System.Obsolete(
@@ -225,7 +215,6 @@ public class CompositionTests
     [Test]
     public Task Fix_section_separates_attribute_and_preserves_documentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 /// <summary>Delegate documentation.</summary>
@@ -247,7 +236,6 @@ public class CompositionTests
     [Test]
     public Task Fix_clause_owned_join_settles_before_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -266,7 +254,6 @@ public class CompositionTests
     [Test]
     public Task Fix_ref_child_normalization_precedes_section_classification() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate ref /* return
@@ -283,7 +270,6 @@ public class CompositionTests
     [Test]
     public Task Fix_unconstrained_delegate_traverses_parameter_and_type_parameter_attributes() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<[A(nameof(
@@ -322,7 +308,6 @@ public class CompositionTests
     [Test]
     public Task Fix_actual_parameter_child_expansion_reconciles_list_and_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """

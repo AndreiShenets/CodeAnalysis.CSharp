@@ -10,7 +10,6 @@ public class WidthTests
     [Test]
     public Task Fix_root_separation_preserves_fitting_interface_with_overlong_exterior_declarations() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -25,7 +24,6 @@ public class WidthTests
     [Test]
     public Task Fix_section_normalization_ignores_following_declaration_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
@@ -57,7 +55,6 @@ public class WidthTests
     [Test]
     public Task Fix_section_width_counts_nonleading_tab_at_custom_size() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentStyle("tab")
             .WithIndentSize(3)
             .WithMaxLineLength(35)
@@ -94,7 +91,6 @@ public class WidthTests
     [Test]
     public Task Fix_inline_section_one_above_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(33)
             .VerifyAsync(
                 """
@@ -109,7 +105,6 @@ public class WidthTests
     [Test]
     public Task Fix_rightmost_clause_expands_before_type_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(49)
             .VerifyAsync(
                 """
@@ -128,7 +123,6 @@ public class WidthTests
     [Test]
     public Task Fix_continues_left_to_other_overlong_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -150,7 +144,6 @@ public class WidthTests
     [Test]
     public Task Fix_type_parameter_fallback_follows_settled_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -169,7 +162,6 @@ public class WidthTests
     [Test]
     public Task Fix_type_parameter_fallback_skips_absent_parameter_and_constraint_steps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -186,7 +178,6 @@ public class WidthTests
     [Test]
     public Task Fix_inherited_interface_suffix_keeps_type_parameters_inline_after_section_moves() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
@@ -201,7 +192,6 @@ public class WidthTests
     [Test]
     public Task Fix_corrects_indentation_before_clause_width_is_measured() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
@@ -217,7 +207,6 @@ public class WidthTests
     [Test]
     public Task Fix_final_exterior_comment_contributes_width_without_being_rewritten() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """

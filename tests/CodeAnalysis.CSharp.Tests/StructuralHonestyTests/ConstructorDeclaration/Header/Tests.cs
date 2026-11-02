@@ -10,7 +10,6 @@ public class Tests
     [Test]
     public Task Fix_parameter_width_includes_bodyless_semicolon_comment_suffix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
@@ -45,7 +44,6 @@ public class Tests
     [Test]
     public Task Fix_static_constructor_width_skips_initializer_and_empty_lists() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(12)
             .VerifyAsync(
                 """
@@ -67,7 +65,6 @@ public class Tests
     [Test]
     public Task Fix_multiple_modifier_continuations_share_one_level_and_preserve_inline_spacing() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -107,7 +104,6 @@ public class Tests
     [Test]
     public Task Fix_partial_defining_constructor_when_implementation_already_fits() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓partial class C
@@ -131,7 +127,6 @@ public class Tests
     [Test]
     public Task Fix_partial_defining_and_implementing_constructor_headers() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓partial class C
@@ -159,7 +154,6 @@ public class Tests
     [Test]
     public Task Fix_extern_partial_implementation_and_defining_semicolons() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓partial class C
@@ -186,7 +180,6 @@ public class Tests
     [Test]
     public Task Fix_struct_and_interface_static_constructors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓struct S
@@ -224,7 +217,6 @@ public class Tests
     [Test]
     public Task Fix_record_copy_and_primary_type_secondary_constructors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓record R(int Value)
@@ -278,7 +270,6 @@ public class Tests
     [Test]
     public Task Fix_protected_parameter_opener_and_header_comment_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -311,7 +302,6 @@ public class Tests
     [Test]
     public Task Fix_name_width_skips_empty_list_in_bodyless_constructor() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -346,7 +336,6 @@ public class Tests
     [Test]
     public Task Fix_width_chops_parameters_then_moves_name_recalculating_list_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(24)
             .VerifyAsync(
                 """
@@ -372,7 +361,6 @@ public class Tests
     [Test]
     public Task Fix_parameter_width_then_initializer_and_arrow_placement_in_one_application() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(36)
             .VerifyAsync(
                 """
@@ -402,7 +390,6 @@ public class Tests
     [Test]
     public Task Fix_extern_header_and_guarded_standalone_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -430,7 +417,6 @@ public class Tests
     [Test]
     public Task Fix_continued_name_parameters_and_compact_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C

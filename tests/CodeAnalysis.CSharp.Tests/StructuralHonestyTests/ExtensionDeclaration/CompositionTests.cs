@@ -10,7 +10,6 @@ public class CompositionTests
     [Test]
     public Task Fix_multiline_receiver_places_section_without_moving_body_boundary() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓static class Extensions
@@ -33,7 +32,6 @@ public class CompositionTests
     [Test]
     public Task Fix_three_clauses_expand_by_count_without_expanding_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓static class Extensions
@@ -55,7 +53,6 @@ public class CompositionTests
     [Test]
     public Task Fix_authored_sibling_break_expands_whole_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓static class Extensions
@@ -77,7 +74,6 @@ public class CompositionTests
     [Test]
     public Task Fix_sibling_after_canonical_continuation_uses_common_section_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓static class Extensions
@@ -106,7 +102,6 @@ public class CompositionTests
     [Test]
     public Task Fix_detached_generic_list_and_attached_receiver_keep_section_at_declaration_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓static class Extensions
@@ -138,7 +133,6 @@ public class CompositionTests
     [Test]
     public Task Fix_detached_receiver_in_nested_namespace_preserves_opener_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓namespace N
@@ -169,7 +163,6 @@ public class CompositionTests
     [Test]
     public Task Fix_multiline_type_parameters_expand_section_with_inline_receiver() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓namespace N;
@@ -196,7 +189,6 @@ public class CompositionTests
     [Test]
     public Task Fix_clause_owned_joins_and_guarded_constraints_use_placed_section_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓static class Extensions

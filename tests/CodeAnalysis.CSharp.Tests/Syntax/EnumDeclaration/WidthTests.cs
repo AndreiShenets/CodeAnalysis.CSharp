@@ -42,7 +42,6 @@ public class WidthTests
     )]
     public Task Fix_four_members_at_fifty_one_characters_chops_even_below_maximum_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓enum ExactlyFiftyCharactersLongNameX { A, B, C, D }↑
@@ -72,7 +71,6 @@ public class WidthTests
     )]
     public Task Fix_internal_comment_and_optional_semicolon_count_toward_local_threshold() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓enum E /*012345678901234567890123*/ { A, B, C, D };↑
@@ -102,7 +100,6 @@ public class WidthTests
     )]
     public Task Fix_same_line_leading_attribute_counts_toward_local_threshold() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[System.Flags] public enum LongNameEnum { A, B, C, D } // choices↑
@@ -194,7 +191,6 @@ public class WidthTests
     )]
     public Task Fix_maximum_width_chops_even_when_count_and_local_length_are_small() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(14)
             .VerifyAsync(
                 """
@@ -223,7 +219,6 @@ public class WidthTests
     )]
     public Task Fix_underlying_type_width_after_body_stops_before_identifier_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
@@ -252,7 +247,6 @@ public class WidthTests
     )]
     public Task Fix_identifier_width_after_body_and_underlying_type_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(15)
             .VerifyAsync(
                 """
@@ -308,7 +302,6 @@ public class WidthTests
     )]
     public Task Fix_trailing_comment_counts_toward_maximum_line_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -337,7 +330,6 @@ public class WidthTests
     )]
     public Task Fix_attribute_exterior_width_stops_before_compact_body_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
