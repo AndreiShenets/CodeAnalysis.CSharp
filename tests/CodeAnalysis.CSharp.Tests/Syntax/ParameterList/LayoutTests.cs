@@ -148,7 +148,7 @@ public class LayoutTests
         Trivia = TriviaKind.BlockComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_parameterless_comment_list_aligns_comment_with_closer_without_collapsing() =>
+    public Task Fix_guarded_empty_list_aligns_comment_with_closer_without_joining() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -177,7 +177,7 @@ public class LayoutTests
         Items = ItemCount.Empty,
         Gaps = Gap.MultipleBlankLines
     )]
-    public Task Fix_empty_multiline_list_trims_gaps_without_joining_parentheses() =>
+    public Task Fix_whitespace_only_empty_list_joins_parentheses() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -192,8 +192,7 @@ public class LayoutTests
                 """
                 class C
                 {
-                    ~C(
-                    ) { }
+                    ~C() { }
                 }
                 """
             );
