@@ -181,9 +181,10 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Empty,
-        Gaps = Gap.MultipleBlankLines
+        Gaps = Gap.MultipleBlankLines,
+        Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_empty_multiline_body_removes_structural_gaps_without_joining_braces() =>
+    public Task Fix_empty_multiline_body_places_braces_and_body_comment_at_owned_baselines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -192,12 +193,14 @@ public class LayoutTests
 
                     {
 
+                // body
 
                     }↑
                 """,
                 """
                 enum E
                 {
+                    // body
                 }
                 """
             );

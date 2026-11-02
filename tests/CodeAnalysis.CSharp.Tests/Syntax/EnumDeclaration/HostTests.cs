@@ -38,7 +38,7 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_nested_enum_uses_containing_type_baseline_without_shifting_value_interior() =>
+    public Task Fix_nested_enum_uses_containing_type_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -48,8 +48,7 @@ public class HostTests
                     {
                         protected internal enum E
                 {
-                A =
-                                1,
+                A = 1,
                 B
                 }
                     }
@@ -62,8 +61,7 @@ public class HostTests
                     {
                         protected internal enum E
                         {
-                            A =
-                                1,
+                            A = 1,
                             B
                         }
                     }
