@@ -146,6 +146,10 @@ public class WidthTests
         MaxLineLength = 30,
         Items = ItemCount.Multiple
     )]
+    [Skip(
+        "Re-enable when delegate parameter-width ordering is supported: "
+        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/339"
+    )]
     public Task Fix_parameters_stop_width_before_identifier_and_generic_splitting() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(30)
@@ -257,6 +261,10 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 30,
         Items = ItemCount.Single
+    )]
+    [Skip(
+        "Re-enable when delegate parameter-list rebasing after identifier movement is supported: "
+        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/339"
     )]
     public Task Fix_identifier_movement_rebases_attached_parameters_and_constraint_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

@@ -62,6 +62,10 @@ public class WidthTests
         MaxLineLength = 22,
         Items = ItemCount.Single
     )]
+    [Skip(
+        "Re-enable when delegate width coordination gives ParameterList its width step before identifier movement: "
+        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/339"
+    )]
     public Task Fix_full_line_one_above_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(22)

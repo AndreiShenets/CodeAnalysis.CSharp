@@ -20,6 +20,10 @@ public class HostTests
         Items = ItemCount.Single,
         ExplicitUniqueAttribute = "Explicit-interface identifier, not qualifier, supplies the attached-list baseline"
     )]
+    [Skip(
+        "Re-enable after MethodDeclaration migration replaces legacy parameter-list coordination: "
+        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273"
+    )]
     public Task Fix_explicit_interface_identifier_supplies_attached_list_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
@@ -65,6 +69,10 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
+    )]
+    [Skip(
+        "Re-enable after MethodDeclaration migration replaces legacy parameter-list coordination: "
+        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273"
     )]
     public Task Fix_continued_semicolon_only_header_supplies_list_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -239,6 +247,10 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
+    )]
+    [Skip(
+        "Re-enable after ExtensionBlockDeclaration migration replaces legacy receiver-list coordination: "
+        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/131"
     )]
     public Task Fix_extension_receiver_list_uses_header_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

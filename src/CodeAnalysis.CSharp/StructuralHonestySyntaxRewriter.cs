@@ -1152,63 +1152,17 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return base.VisitTypeParameterList(normalized);
     }
 
-    /// <summary>
-    /// Normalizes list-owned boundaries in the established opener context. Direct declaration hosts supply bounded
-    /// current lines; other hosts retain independent full-line measurement. Hosts select when this width step runs.
-    /// </summary>
-    /// <example>At max_line_length 30, this remains unchanged because M's own line fits:
-    /// <code>
-    /// class C
-    /// {
-    ///     void M(int value) { } int extraordinarilyLongField;
-    /// }
-    /// </code>
-    /// An overlong attached comment on a bodyless declaration still contributes to list width.</example>
-    public override SyntaxNode? VisitParameterList(ParameterListSyntax node)
-    {
-        node = (ParameterListSyntax)VisitDeclarationChild(node);
-        uint indentCount = _indentationWalker.GetIndentCount(node);
-
-        (ParameterListSyntax normalized, bool changed) =
-            node.Reformat(
+    public override SyntaxNode VisitParameterList(ParameterListSyntax node) =>
+        VisitTwice(
+            node,
+            current => current.Reformat(
                 _formattingOptions,
-                indentCount,
-                false,
+                _indentationWalker.GetIndentCount(current),
                 _newLine,
                 _cancellationToken
-            );
-
-        ChangesApplied |= changed;
-        if (normalized.Parameters.Count > 0
-            && normalized.OpenParenToken.Span.ConnectsOnTheSameLineWith(
-                normalized.CloseParenToken.Span,
-                normalized.SyntaxTree,
-                _cancellationToken
-            )
-            && (
-                node.Parent is MemberDeclarationSyntax or LocalFunctionStatementSyntax
-                    ? node.Parent.IsMaxLineLengthExceeded(
-                        _formattingOptions, node.OpenParenToken, _cancellationToken)
-                    : normalized.OpenParenToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
-            )
-        )
-        {
-            (normalized, changed) =
-                normalized.Reformat(
-                    _formattingOptions,
-                    indentCount,
-                    true,
-                    _newLine,
-                    _cancellationToken
-                );
-
-            ChangesApplied |= changed;
-        }
-
-        _indentationWalker.UpdateKey(node, normalized);
-
-        return base.VisitParameterList(normalized);
-    }
+            ),
+            current => (ParameterListSyntax)base.VisitParameterList(current)!
+        );
 
     /// <summary>Normalizes initializer-owned boundaries while preserving its constructor's flat continuation baseline.</summary>
     /// <example>At declaration level 1 with default options:
