@@ -26,7 +26,7 @@ Do not introduce a type/opener split for width or a count trigger. The primary-b
 
 ## Parent Cooperation And Width
 
-Apply the class cooperation below equally to record classes through their [host mapping](record-declaration.md); the corresponding declaration owns outer placement and requests.
+Apply the class cooperation below equally to record classes through their [reviewed executable contract](../../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/RecordDeclaration/); the corresponding declaration owns outer placement and requests.
 
 1. Apply available parent placement and required joins. Normalize already-triggered argument-list layout through its owner; reconcile entry placement, opener attachment, and changed baselines before width decisions.
 2. Complete earlier eligible parent width steps. Class cooperation beyond the approved [placement tests](../../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/ClassDeclaration/) is tracked in [#230](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/230): the class requests base-list operations through the [base list](base-list.md#parent-cooperation-and-width-processing), which requests primary-base argument processing through this entry owner. The class and base list must not reach through this node into argument-list interiors.

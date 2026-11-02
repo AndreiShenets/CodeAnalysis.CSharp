@@ -2,7 +2,7 @@
 
 ## Scope And Inherited Contract
 
-`SyntaxKind.RecordStructDeclaration` (`RecordDeclarationSyntax`): `record struct` declarations, including non-positional, positional, generic, partial, file-local, nested, and `readonly` forms in every valid combination and containing construct. Record classes follow their [own host mapping](record-declaration.md).
+`SyntaxKind.RecordStructDeclaration` (`RecordDeclarationSyntax`): `record struct` declarations, including non-positional, positional, generic, partial, file-local, nested, and `readonly` forms in every valid combination and containing construct. Record classes follow their [reviewed executable contract](../../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/RecordDeclaration/).
 
 The role mapping below retains this kind's requirements under [#277](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/277). The approved [class tests](../../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/ClassDeclaration/) illustrate shared placement patterns; they do not approve or complete the record-struct migration. The [foundation](../foundation.md), [attachment and comment rules](../attachment-and-delimiters.md), and [global test contract](../test-contract.md) remain binding.
 
