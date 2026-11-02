@@ -62,7 +62,7 @@ internal static class TypeParameterListSyntaxExtensions
         /// Normalizes entry, comma, and closer boundaries at the supplied opener baseline.
         /// Preserves physical multiline shape, removes owned gaps and joins whitespace-only entry/comma breaks.
         /// Opener placement, exterior trivia, protected comma separation and entry interiors remain unchanged.
-        /// Width is left to the host's later scheduled visit.
+        /// Establishes required layout before the final width measurement.
         /// </summary>
         /// <example>
         /// With default options and indentCount = 0 (parent placement already established):
@@ -79,7 +79,7 @@ internal static class TypeParameterListSyntaxExtensions
         /// { }
         /// ]]></code>
         /// </example>
-        internal (TypeParameterListSyntax Node, bool Changed) ReformatLayout(
+        private (TypeParameterListSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
