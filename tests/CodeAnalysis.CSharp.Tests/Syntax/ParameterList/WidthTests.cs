@@ -11,6 +11,33 @@ public class WidthTests
     [Test]
     [TestArea(
         typeof(ParameterListSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Below,
+        MaxLineLength = 45,
+        Items = ItemCount.Single
+    )]
+    public Task No_diagnostic_for_method_list_with_same_line_neighbor_in_unformatted_extension_body() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(45)
+            .VerifyAsync(
+                """
+                static class Extensions
+                {
+                    extension(string value)
+                    {
+                        public void M(int number) { } public int ExtremelyLongPropertyName => 0;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
         typeof(DelegateDeclarationSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,

@@ -17,6 +17,53 @@ public class HostTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "Explicit-interface identifier, not qualifier, supplies the attached-list baseline"
+    )]
+    public Task Fix_explicit_interface_identifier_supplies_attached_list_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                interface I
+                {
+                    void M(int value);
+                }
+
+                class C : I
+                {
+                    void I.
+                        M↓(
+                int value
+                )↑
+                    { }
+                }
+                """,
+                """
+                interface I
+                {
+                    void M(int value);
+                }
+
+                class C : I
+                {
+                    void I.
+                        M(
+                            int value
+                        )
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
     public Task Fix_continued_semicolon_only_header_supplies_list_baseline() =>
