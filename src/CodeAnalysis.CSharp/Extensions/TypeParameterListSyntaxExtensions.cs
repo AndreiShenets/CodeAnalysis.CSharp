@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -11,9 +12,57 @@ internal static class TypeParameterListSyntaxExtensions
     extension(TypeParameterListSyntax node)
     {
         /// <summary>
+        /// Normalizes list-owned layout, then applies the final width fallback to a still-inline list.
+        /// The host has established placement and completed its earlier width reductions. Measurement reads
+        /// the current opener line, including its available prefix, suffix and trivia; entry interiors stay opaque.
+        /// </summary>
+        /// <example>At max_line_length = 11 with default indentation after host placement:
+        /// <code>
+        /// // Before:
+        /// class
+        ///     C&lt;T, U&gt;;
+        /// // After:
+        /// class
+        ///     C&lt;
+        ///         T,
+        ///         U
+        ///     &gt;;
+        /// // Before and after (unchanged: equality fits at max_line_length = 12):
+        /// class
+        ///     C&lt;T, U&gt;;
+        /// </code></example>
+        internal (TypeParameterListSyntax Node, bool Changed) Reformat(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            (TypeParameterListSyntax normalized, bool changed) =
+                node.ReformatLayout(options, indentCount, newLine, cancellationToken);
+
+            if (!normalized.LessThanToken.Span.ConnectsOnTheSameLineWith(
+                    normalized.GreaterThanToken.Span,
+                    normalized.SyntaxTree,
+                    cancellationToken
+                )
+                || !normalized.LessThanToken.IsMaxLineLengthExceeded(options, cancellationToken)
+            )
+            {
+                return (normalized, changed);
+            }
+
+            (TypeParameterListSyntax result, bool widthChanged) =
+                normalized.Normalize(options, indentCount, true, newLine, cancellationToken);
+
+            return (result, changed || widthChanged);
+        }
+
+        /// <summary>
         /// Normalizes entry, comma, and closer boundaries at the supplied opener baseline.
-        /// Expands physical multiline lists or a caller-requested final width fallback.
-        /// Preserves opener placement, exterior trivia, standalone commas, and entry interiors.
+        /// Preserves physical multiline shape, removes owned gaps and joins whitespace-only entry/comma breaks.
+        /// Opener placement, exterior trivia, protected comma separation and entry interiors remain unchanged.
+        /// Establishes required layout before the final width measurement.
         /// </summary>
         /// <example>
         /// With default options and indentCount = 0 (parent placement already established):
@@ -30,7 +79,39 @@ internal static class TypeParameterListSyntaxExtensions
         /// { }
         /// ]]></code>
         /// </example>
-        internal (TypeParameterListSyntax Node, bool Changed) Reformat(
+        private (TypeParameterListSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.Normalize(options, indentCount, false, newLine, cancellationToken);
+
+        /// <summary>
+        /// Applies owned boundary normalization to one immutable snapshot, retaining its authored multiline trigger
+        /// even when joining a comma removes the only original break. Non-whitespace trivia guards comma joining.
+        /// </summary>
+        /// <example>At baseline 0 with default options:
+        /// <code>
+        /// // Before:
+        /// class C&lt;T
+        /// , U&gt;
+        /// { }
+        /// // After:
+        /// class C&lt;
+        ///     T,
+        ///     U
+        /// &gt;
+        /// { }
+        /// // Before and after (unchanged: a comment protects the comma boundary):
+        /// class C&lt;
+        ///     T // retained
+        ///     ,
+        ///     U
+        /// &gt;
+        /// { }
+        /// </code></example>
+        private (TypeParameterListSyntax Node, bool Changed) Normalize(
             FormattingOptions options,
             uint indentCount,
             bool expandForWidth,
@@ -40,7 +121,11 @@ internal static class TypeParameterListSyntaxExtensions
         {
             bool expanded =
                 expandForWidth
-                || !node.LessThanToken.Span.ConnectsOnTheSameLineWith(node.GreaterThanToken.Span, node.SyntaxTree, cancellationToken);
+                || !node.LessThanToken.Span.ConnectsOnTheSameLineWith(
+                    node.GreaterThanToken.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                );
 
             Dictionary<SyntaxToken, SyntaxToken> replacements = [];
             SyntaxToken previous = node.LessThanToken;
@@ -60,14 +145,39 @@ internal static class TypeParameterListSyntaxExtensions
                 ? (node, false)
                 : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
 
-            // Collect only the two trivia edges at this boundary, preserving entry interiors.
-            // A required comma / entry break at level 1 with default options:
-            // Before:
-            // class C<T, U> { }
-            // After this boundary alone (other boundaries are separate calls):
-            // class C<T,
-            //     U> { }
-            void NormalizeBoundary(SyntaxToken preceding, SyntaxNodeOrToken following, uint indentation, bool required)
+            /// <summary>
+            /// Applies the selected layout to this boundary's two trivia edges, merging adjacent token edits.
+            /// Entry/comma boundaries additionally join across whitespace only; protected trivia prevents joining.
+            /// </summary>
+            /// <example>At entry level 1 with default options:
+            /// <code>
+            /// // Before:
+            /// class C&lt;
+            ///     T
+            ///     ,
+            ///     U
+            /// &gt;
+            /// { }
+            /// // After the entry/comma boundary:
+            /// class C&lt;
+            ///     T,
+            ///     U
+            /// &gt;
+            /// { }
+            /// // Before and after (unchanged: the comment protects separation):
+            /// class C&lt;
+            ///     T // retained
+            ///     ,
+            ///     U
+            /// &gt;
+            /// { }
+            /// </code></example>
+            void NormalizeBoundary(
+                SyntaxToken preceding,
+                SyntaxNodeOrToken following,
+                uint indentation,
+                bool required
+            )
             {
                 (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
                     preceding.ReformatBoundaryTrivia(
@@ -78,16 +188,35 @@ internal static class TypeParameterListSyntaxExtensions
                         cancellationToken
                     );
 
+                if (following.IsKind(SyntaxKind.CommaToken))
+                {
+                    (SyntaxTriviaList joinedTrailing, SyntaxTriviaList joinedLeading, bool joined) =
+                        preceding.JoinWhitespaceOnlyBoundary(following, default, cancellationToken);
+
+                    if (joined)
+                    {
+                        trailing = joinedTrailing;
+                        leading = joinedLeading;
+                        trailingChanged = true;
+                        leadingChanged = true;
+                    }
+                }
+
                 if (trailingChanged)
                 {
-                    SyntaxToken current = replacements.TryGetValue(preceding, out SyntaxToken replacement) ? replacement : preceding;
+                    SyntaxToken current =
+                        replacements.TryGetValue(preceding, out SyntaxToken replacement) ? replacement : preceding;
+
                     replacements[preceding] = current.WithTrailingTrivia(trailing);
                 }
 
                 if (leadingChanged)
                 {
                     SyntaxToken first = following.IsNode ? following.AsNode()!.GetFirstToken() : following.AsToken();
-                    SyntaxToken current = replacements.TryGetValue(first, out SyntaxToken replacement) ? replacement : first;
+
+                    SyntaxToken current =
+                        replacements.TryGetValue(first, out SyntaxToken replacement) ? replacement : first;
+
                     replacements[first] = current.WithLeadingTrivia(leading);
                 }
             }
