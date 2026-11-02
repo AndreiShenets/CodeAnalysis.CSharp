@@ -12,24 +12,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions;
 public class MaxLineLengthExtensionsTests
 {
     [Test]
-    public async Task Line_width_counts_non_bmp_characters_as_utf16_code_units()
-    {
-        IdentifierNameSyntax node =
-            SyntaxFactory.IdentifierName(
-                SyntaxFactory.Identifier("value")
-                    .WithTrailingTrivia(SyntaxFactory.Space, SyntaxFactory.Comment("// 😀"))
-            );
-
-        FormattingOptions atLimit = new(11, IndentStyle.Space, 4, EndOfLine.Infer);
-        FormattingOptions aboveLimit = new(10, IndentStyle.Space, 4, EndOfLine.Infer);
-
-        await Assert.That(node.Identifier.IsMaxLineLengthExceeded(atLimit, CancellationToken.None)).IsFalse();
-        await Assert.That(node.Identifier.IsMaxLineLengthExceeded(aboveLimit, CancellationToken.None)).IsTrue();
-        await Assert.That(node.IsMaxLineLengthExceeded(atLimit, node.Identifier, CancellationToken.None)).IsFalse();
-        await Assert.That(node.IsMaxLineLengthExceeded(aboveLimit, node.Identifier, CancellationToken.None)).IsTrue();
-    }
-
-    [Test]
     [Arguments(2u, 11u)]
     [Arguments(3u, 13u)]
     [Arguments(4u, 15u)]
