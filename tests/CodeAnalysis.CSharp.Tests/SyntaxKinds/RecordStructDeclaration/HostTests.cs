@@ -10,9 +10,16 @@ public class HostTests
 {
     [Test]
     [TestArea(
-        typeof(MemberDeclarationSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize,
-        WidthPosition.NotRelevant, Items = ItemCount.Multiple, Trivia = TriviaKind.Literal,
+        typeof(MemberDeclarationSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.Literal | TriviaKind.Documentation | TriviaKind.LineComment,
+        Gaps = Gap.NoBlankLines,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_member_starts_and_required_gaps_preserve_child_interiors() =>
@@ -24,8 +31,12 @@ public class HostTests
                 {
                 const string text = "literal";
                 void M()
-                    { }
-                string P => text;
+                    { } // trailing
+                /// <summary>Exact documentation.</summary>
+                [System.Obsolete] string P => text;
+
+
+                int other;
                 }↑
                 """,
                 """
@@ -34,9 +45,13 @@ public class HostTests
                     const string text = "literal";
 
                     void M()
-                    { }
+                    { } // trailing
 
-                    string P => text;
+                    /// <summary>Exact documentation.</summary>
+                    [System.Obsolete] string P => text;
+
+
+                    int other;
                 }
                 """
             );

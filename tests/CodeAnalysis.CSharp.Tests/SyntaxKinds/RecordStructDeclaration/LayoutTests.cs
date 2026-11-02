@@ -305,4 +305,84 @@ public class LayoutTests
                     where U : struct;
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty,
+        Trivia = TriviaKind.LineComment | TriviaKind.MultilineComment | TriviaKind.Documentation,
+        Gaps = Gap.MultipleBlankLines,
+        ExplicitUniqueAttribute = "RecordStructDeclaration"
+    )]
+    public Task Fix_comment_only_body_and_guarded_standalone_terminator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                /// <summary>Exact record documentation.</summary>
+                ↓record struct R(int Value)
+
+
+                  { // opener
+
+                /* body
+                  detail */
+
+                  }
+
+                  // terminator
+                  ;↑
+                """,
+                """
+                /// <summary>Exact record documentation.</summary>
+                record struct R(int Value)
+                { // opener
+                    /* body
+                      detail */
+                }
+                // terminator
+                ;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment,
+        ExplicitUniqueAttribute = "RecordStructDeclaration"
+    )]
+    public Task Fix_body_and_semicolon_boundaries_after_final_clause() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓record struct R<T>
+                where T : class // final clause
+
+                  // body guard
+
+                  { }
+
+                  ;↑
+                """,
+                """
+                record struct R<T>
+                    where T : class // final clause
+                // body guard
+                { }
+                ;
+                """
+            );
 }
