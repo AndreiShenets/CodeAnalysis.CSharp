@@ -326,6 +326,39 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.MultilineComment
+    )]
+    public Task Fix_sibling_starts_and_guarding_comment_use_section_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                ↓struct S<T, U, V>
+                    where T : class, new() where U : class, new()
+                /* sibling
+                  explanation */ where V : class
+                { }↑
+                """,
+                """
+                struct S<T, U, V>
+                    where T : class, new()
+                    where U : class, new()
+                    /* sibling
+                      explanation */
+                    where V : class
+                { }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(StructDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
     public Task Fix_section_after_canonical_type_parameters() =>

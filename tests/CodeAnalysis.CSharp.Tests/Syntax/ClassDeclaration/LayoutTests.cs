@@ -433,4 +433,120 @@ public class LayoutTests
                     where U : class;
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_public_partial_prefix_and_standalone_terminator_use_structural_baselines() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                ↓public partial
+                class C<T> where T : class { }
+                    ;↑
+                """,
+                """
+                public partial
+                    class C<T>
+                        where T : class
+                { }
+                ;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_member_bearing_body_and_inline_post_brace_terminator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                ↓class Pair { public int First; public int Second; };↑
+                """,
+                """
+                class Pair
+                {
+                    public int First;
+                    public int Second;
+                };
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty,
+        Gaps = Gap.MultipleBlankLines
+    )]
+    public Task Fix_empty_multiline_body_removes_structural_gaps_without_collapsing_braces() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                ↓class C
+
+                  {
+
+
+                  }↑
+                """,
+                """
+                class C
+                {
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty,
+        Trivia = TriviaKind.LineComment | TriviaKind.MultilineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_comment_only_body_places_closer_at_declaration_and_comments_at_member_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                ↓class C { // opener
+
+                /* body
+                  exact */
+
+                  }↑
+                """,
+                """
+                class C
+                { // opener
+                    /* body
+                      exact */
+                }
+                """
+            );
 }
