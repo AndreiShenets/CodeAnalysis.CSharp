@@ -1267,10 +1267,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Normalizes clause-owned boundaries across all hosts without traversing opaque constraints.
-    /// Parent-owned starts and exterior trivia remain unchanged.
-    /// The host settles section placement and earlier width steps before visiting its clauses.
-    /// Each clause checks its own current line within the direct host's measurement bounds.
+    /// Applies clause-owned layout before ordinary child traversal and reconciles it afterward.
+    /// Hosts establish section placement; the clause extension owns normalization and width decisions.
     /// </summary>
     /// <example>With default options and parent-established baseline 1:
     /// <code><![CDATA[
@@ -1286,35 +1284,22 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         new()
     /// { }
     /// ]]></code></example>
-    public override SyntaxNode? VisitTypeParameterConstraintClause(TypeParameterConstraintClauseSyntax node)
-    {
-        TypeParameterConstraintClauseSyntax normalized = NormalizeConstraintClause(node);
-
-        // Required normalization cannot turn a multiline clause into a single-line clause.
-        // A remaining single-line clause therefore uses its unchanged token in the current host snapshot.
-        if (!normalized.Span.IsMultiline(normalized.SyntaxTree, _cancellationToken)
-            && (node.Parent ?? node).IsMaxLineLengthExceeded(_formattingOptions, node.WhereKeyword, _cancellationToken)
-        )
-        {
-            (normalized, bool changed) =
-                normalized.Reformat(
+    public override SyntaxNode VisitTypeParameterConstraintClause(TypeParameterConstraintClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(node),
-                    true,
+                    _indentationWalker.GetIndentCount(current),
                     _newLine,
                     _cancellationToken
-                );
-
-            ChangesApplied |= changed;
-        }
-
-        _indentationWalker.UpdateKey(node, normalized);
-        return normalized;
-    }
+                ),
+            current => (TypeParameterConstraintClauseSyntax)base.VisitTypeParameterConstraintClause(current)!
+        );
 
     /// <summary>
     /// Applies required clause layout before the host decides section/body placement, without a width fallback.
-    /// Preserves clause starts, exterior trivia, and opaque interiors; the ordinary visitor owns width decisions.
+    /// Preserves clause starts, exterior trivia, and opaque interiors; the clause extension owns width decisions.
     /// </summary>
     /// <example>At clause baseline 1 with default options:
     /// <code><![CDATA[
@@ -1341,10 +1326,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private TypeParameterConstraintClauseSyntax NormalizeConstraintClause(TypeParameterConstraintClauseSyntax node)
     {
         (TypeParameterConstraintClauseSyntax normalized, bool changed) =
-            node.Reformat(
+            node.ReformatStructure(
                 _formattingOptions,
                 _indentationWalker.GetIndentCount(node),
-                false,
                 _newLine,
                 _cancellationToken
             );

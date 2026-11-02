@@ -8,7 +8,7 @@ Apply this parent-owned contract to methods, local functions, classes, structs, 
 | --- | --- |
 | Last preceding header component / first `where` | Host's constraint-section operation |
 | Last constraint token / next `where` | Host's constraint-section operation |
-| Each clause's internal boundaries | [Constraint clause](syntax/type-parameter-constraint-clause.md) |
+| Each clause's internal boundaries | [Reviewed constraint-clause tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterConstraintClause/) |
 | After the final clause, other header boundaries, and child interiors | Their respective host or child contracts |
 
 The section operation changes only clause-start boundaries. It preserves clause order, individual constraint interiors, and all other host boundaries. Method body/arrow reconciliation follows the [method contract](syntax/method-declaration.md); other hosts acquire section placement, not method body placement.
@@ -20,7 +20,7 @@ Apply eligible clause-owned joins before classifying the section. Chop the whole
 - The preceding header spans multiple physical lines from its first non-attribute token through its last token before the section.
 - The section contains more than two clauses.
 - Any `where` starts on a different line from its preceding code token.
-- Any clause is multiline under its [owning contract](syntax/type-parameter-constraint-clause.md#accepted-layouts-and-triggers).
+- Any clause is multiline under its [reviewed contract](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterConstraintClause/LayoutTests.cs).
 - The eligible section-width step requires chopping and placement.
 
 Otherwise, one or two fitting clauses may remain inline. Count clauses, not individual constraints. Chopping and placing the section does not require expanding fitting single-line clause interiors.
