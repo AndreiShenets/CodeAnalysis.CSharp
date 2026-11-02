@@ -18,21 +18,27 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Attached opener uses preceding identifier baseline, not multiline return-type closer column"
+        ExplicitUniqueAttribute = "Continued delegate name supplies the list baseline after a preformatted multiline return type"
     )]
-    public Task Fix_attached_list_ignores_delegated_return_type_closer_indentation() =>
+    public Task Fix_list_after_multiline_return_type_uses_continued_delegate_name_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                delegate System.Collections.Generic.Dictionary<
-                 int,
-                          string> D↓<T,
+                delegate
+                    System.Collections.Generic.Dictionary<
+                        int,
+                        string
+                    >
+                    D↓<T,
                 U>↑();
                 """,
                 """
-                delegate System.Collections.Generic.Dictionary<
-                 int,
-                          string> D<
+                delegate
+                    System.Collections.Generic.Dictionary<
+                        int,
+                        string
+                    >
+                    D<
                         T,
                         U
                     >();
