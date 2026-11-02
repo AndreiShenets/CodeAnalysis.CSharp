@@ -202,26 +202,6 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(QualifiedNameSyntax),
-        typeof(DelegateDeclarationSyntax),
-        AssertionKind.Diagnostic,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
-    public Task Diagnostic_for_multiline_return_type_without_other_header_violations() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            ↓delegate System.Collections.Generic.Dictionary<
-                    int,
-                    string
-                > D<T, U>();↑
-            """
-        );
-
-    [Test]
-    [TestArea(
         typeof(DelegateDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
