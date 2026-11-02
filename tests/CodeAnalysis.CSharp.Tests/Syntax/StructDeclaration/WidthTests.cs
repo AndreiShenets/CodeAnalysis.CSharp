@@ -410,10 +410,6 @@ public class WidthTests
         MaxLineLength = 58,
         Items = ItemCount.Multiple
     )]
-    [Skip(
-        "Re-enable after TypeParameterConstraintClause refinement supports selective clause expansion: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/266"
-    )]
     public Task Fix_only_overlong_clause_expands_before_interface_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(58)

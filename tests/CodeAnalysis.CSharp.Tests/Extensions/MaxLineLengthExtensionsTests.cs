@@ -12,6 +12,25 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions;
 public class MaxLineLengthExtensionsTests
 {
     [Test]
+    public async Task Full_line_width_counts_a_non_bmp_character_as_two_utf16_units()
+    {
+        IdentifierNameSyntax node =
+            SyntaxFactory.IdentifierName(
+                SyntaxFactory.Identifier("value")
+                    .WithTrailingTrivia(SyntaxFactory.Space, SyntaxFactory.Comment("/* 😀 */"))
+            );
+
+        // The emoji is one Unicode code point but two UTF-16 chars; the existing width rule counts chars.
+        FormattingOptions atLimit = new(14, IndentStyle.Space, 4, EndOfLine.Infer);
+        FormattingOptions aboveLimit = new(13, IndentStyle.Space, 4, EndOfLine.Infer);
+
+        await Assert.That(node.Identifier.IsMaxLineLengthExceeded(atLimit, CancellationToken.None)).IsFalse();
+        await Assert.That(node.Identifier.IsMaxLineLengthExceeded(aboveLimit, CancellationToken.None)).IsTrue();
+        await Assert.That(node.IsMaxLineLengthExceeded(atLimit, node.Identifier, CancellationToken.None)).IsFalse();
+        await Assert.That(node.IsMaxLineLengthExceeded(aboveLimit, node.Identifier, CancellationToken.None)).IsTrue();
+    }
+
+    [Test]
     [Arguments(2u, 11u)]
     [Arguments(3u, 13u)]
     [Arguments(4u, 15u)]

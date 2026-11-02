@@ -27,7 +27,7 @@ The [all-host constraint-section contract](constraint-sections.md) authorizes pa
 
 The [attribute-list contract](syntax/attribute-list.md) applies internally in every valid host and authorizes [host-owned exterior placement](syntax/attribute-list.md#host-owned-exterior-placement) even when the host's other formatting is unspecified or unimplemented. The containing parent owns the first list's start; the attribute host owns inter-list and final-list / following-code boundaries. This authorization does not extend to other host boundaries or attribute-entry interiors.
 
-[Generic-name attachment](syntax/generic-name.md) and [type-argument formatting](syntax/type-argument-list.md) apply through otherwise unformatted parents. Their [direct-owner cooperation](syntax/type-argument-list.md#owner-to-owner-cooperation) authorizes actual child requests and reconciliation, including value-argument-before-type-argument width scheduling in calls. This does not enable other enclosing-kind boundaries; excluded using and documentation interiors remain protected.
+[Generic-name attachment](syntax/generic-name.md) and [type-argument formatting](syntax/type-argument-list.md) apply through otherwise unformatted parents. Their [direct-owner cooperation](syntax/type-argument-list.md#owner-to-owner-cooperation) authorizes actual child requests and reconciliation, including value-argument-before-type-argument width scheduling in calls. This does not enable other enclosing-kind boundaries; excluded using-directive child interiors and documentation interiors remain protected.
 
 ### Rewrite ownership and contextual observation
 
@@ -105,7 +105,7 @@ Each owning syntax contract explicitly selects the boundaries that join. At a se
 | --- | --- | --- |
 | Leading `=>` / expression | One space | [Arrow clause](syntax/arrow-expression-clause.md#canonical-shape) in methods and constructors |
 | Leading initializer `:` / `base` or `this` | One space | [Constructor declaration and initializer](syntax/constructor-declaration.md) |
-| Leading constraint-clause `:` / first constraint | One space | [Type-parameter constraint clause](syntax/type-parameter-constraint-clause.md#canonical-boundaries) |
+| Leading constraint-clause `:` / first constraint | One space | [Reviewed constraint-clause layout tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterConstraintClause/LayoutTests.cs) |
 | Leading base-list `:` / first base entry | One space | [Base list](syntax/base-list.md#baselines-and-leading-part-placement) |
 | Method name, or its type-parameter child, / parameter `(` | No space | [Method declaration](syntax/method-declaration.md#header) |
 | Constructor name / parameter `(` | No space | [Constructor declaration](syntax/constructor-declaration.md) |
