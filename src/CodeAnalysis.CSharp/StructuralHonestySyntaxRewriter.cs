@@ -40,8 +40,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Analysis collects diagnostic owners at their original locations within FilterSpan and clears each
     /// node's change flag before continuing, so child changes do not mark enclosing nodes.
-    /// A pending owner change stops child visits, including visits requested by legacy coordination callbacks,
-    /// so diagnostics cannot be collected from replacement syntax trees.
     /// Formatting returns rewritten syntax; nodes with parser diagnostics remain unchanged.
     /// </summary>
     /// <example>
@@ -52,7 +50,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        if (node is null || node.ContainsDiagnostics || (DoAnalysisOnly && ChangesApplied))
+        if (node is null || node.ContainsDiagnostics)
         {
             return node;
         }
@@ -671,7 +669,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// The extension's section stays inline when the resulting header line fits.</example>
     private ExtensionBlockDeclarationSyntax VisitExtensionChildren(ExtensionBlockDeclarationSyntax node) =>
         node.ReplaceNodes(
-            node.ChildNodes().Where(child => DoAnalysisOnly || child is not TypeParameterConstraintClauseSyntax),
+            node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
             (child, _) => VisitDeclarationChild(child)
         );
 
@@ -1343,7 +1341,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Normalizes only the host's direct clauses at their established starts before host width processing.
     /// Retains the host baseline and leaves other children to their ordinary traversal.
-    /// Analysis leaves clauses to ordinary traversal of the original tree, preserving their diagnostic ownership.
     /// </summary>
     /// <example>With default options and section baseline 1:
     /// <code><![CDATA[
@@ -1361,11 +1358,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]]></code></example>
     private TNode NormalizeConstraintClauses<TNode>(TNode node) where TNode : SyntaxNode
     {
-        if (DoAnalysisOnly)
-        {
-            return node;
-        }
-
         bool changed = false;
         TNode normalized =
             node.ReplaceNodes(
@@ -1425,7 +1417,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// Visits direct clauses right to left after host placement; each clause visitor decides its own expansion.
     /// After an edit, the host callback settles actual section/body placement before visiting the next sibling.
     /// Reconciliation preserves clause count/order and does not initiate another clause-width pass.
-    /// Analysis uses ordinary child traversal instead, avoiding duplicate diagnostics and rewritten clause locations.
     /// </summary>
     /// <example>At max_line_length = 35, with section placement established:
     /// <code><![CDATA[
@@ -1442,11 +1433,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]]></code></example>
     private TNode VisitConstraintClauses<TNode>(TNode node, Func<TNode, TNode> reconcile) where TNode : SyntaxNode
     {
-        if (DoAnalysisOnly)
-        {
-            return node;
-        }
-
         for (int index = node.ChildNodes().OfType<TypeParameterConstraintClauseSyntax>().Count() - 1; index >= 0; index--)
         {
             // Fetch each sibling from the latest host snapshot, after any preceding reconciliation.
@@ -1816,7 +1802,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Visits method children without repeating the coordinated clauses' or lists' independent width decisions.
     /// List descendants, including attributes, still use ordinary traversal; nested declarations keep their own phases.
-    /// Analysis includes clauses here because coordinated clause rewriting is disabled in that mode.
     /// </summary>
     /// <example>With max_line_length = 40, the method and its lists remain unchanged:
     /// <code><![CDATA[
@@ -1828,7 +1813,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// Width beyond the method's own terminator belongs to the containing declaration.</example>
     private MethodDeclarationSyntax VisitMethodChildren(MethodDeclarationSyntax node) =>
         node.ReplaceNodes(
-            node.ChildNodes().Where(child => DoAnalysisOnly || child is not TypeParameterConstraintClauseSyntax),
+            node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
             (child, _) => VisitDeclarationChild(child)
         );
 
@@ -2063,7 +2048,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Traverses local-function children while the host schedules direct-list and clause width processing.
     /// Supported descendants still run their own visitors, including nested constrained and unconstrained functions.
-    /// Analysis includes clauses here rather than traversing them through the rewriting pipeline.
     /// </summary>
     /// <example>At max_line_length = 38, this placed section fits and the lists stay inline:
     /// <code><![CDATA[
@@ -2072,7 +2056,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]]></code></example>
     private LocalFunctionStatementSyntax VisitLocalFunctionChildren(LocalFunctionStatementSyntax node) =>
         node.ReplaceNodes(
-            node.ChildNodes().Where(child => DoAnalysisOnly || child is not TypeParameterConstraintClauseSyntax),
+            node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
             (child, _) => VisitDeclarationChild(child)
         );
 
