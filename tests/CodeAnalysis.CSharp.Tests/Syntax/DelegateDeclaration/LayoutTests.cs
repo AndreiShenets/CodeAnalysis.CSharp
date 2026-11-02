@@ -10,6 +10,58 @@ public class LayoutTests
 {
     [Test]
     [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(DelegateDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_single_clause_start_is_discovered_by_delegate() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓delegate void D<T>()
+                where T : class;↑
+                """,
+                """
+                delegate void D<T>()
+                    where T : class;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(QualifiedNameSyntax),
+        typeof(DelegateDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_multiline_return_type_places_section_without_rewriting_type_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓delegate System.Collections.Generic.IEnumerable<
+                    T
+                > D<T>() where T : class;↑
+                """,
+                """
+                delegate System.Collections.Generic.IEnumerable<
+                    T
+                > D<T>()
+                        where T : class;
+                """
+            );
+
+    [Test]
+    [TestArea(
         typeof(DelegateDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
@@ -17,14 +69,15 @@ public class LayoutTests
         Layout.SingleLine,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.BlockComment
     )]
     public Task No_diagnostic_for_inline_headers_spacing_and_fitting_constraint_sections() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             delegate  void  D( int value ) ;
             delegate void E<T>() where T : class, System.IDisposable, new();
-            delegate U F<in T, out U>(T value) where T : class where U : class;
+            delegate U F<in T, out U>(T value) /* header */ where T : class /* sibling */ where U : class;
             """
         );
 

@@ -137,7 +137,7 @@ public class TriviaTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment,
+        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment | TriviaKind.MultilineComment,
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_section_boundary_comments_preserve_attachment_and_remove_gaps() =>
@@ -149,14 +149,16 @@ public class TriviaTests
 
                 // first
 
-                where T : class /* trailing */
+                where T : class /* trailing
+                 exact */
 
                 /* second */ where U : class;↑
                 """,
                 """
                 delegate void D<T, U>() // header
                     // first
-                    where T : class /* trailing */
+                    where T : class /* trailing
+                 exact */
                     /* second */
                     where U : class;
                 """
