@@ -10,7 +10,6 @@ public class CompositionTests
     [Test]
     public Task Fix_required_parameter_layout_precedes_type_parameter_descendant_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -31,7 +30,6 @@ public class CompositionTests
     [Test]
     public Task Fix_nested_continued_name_uses_structural_section_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class Outer
@@ -54,7 +52,6 @@ public class CompositionTests
     [Test]
     public Task Fix_observes_multiline_base_list_without_reformatting_it() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B<T> { }
@@ -79,7 +76,6 @@ public class CompositionTests
     [Test]
     public Task Fix_primary_constructor_and_base_list_header_composition() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B { public B(int value) { } }
@@ -99,7 +95,6 @@ public class CompositionTests
     [Test]
     public Task Fix_detached_primary_constructor_opener_remains_detached() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<T>
@@ -115,7 +110,6 @@ public class CompositionTests
     [Test]
     public Task Fix_type_parameter_normalization_precedes_section_and_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
@@ -135,7 +129,6 @@ public class CompositionTests
     [Test]
     public Task Fix_delegated_multiline_constraint_preserves_interior_and_aligns_sibling() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<T, U> where T : System.Collections.Generic.IEnumerable<
@@ -157,7 +150,6 @@ public class CompositionTests
     [Test]
     public Task Fix_clause_joining_and_placement_preserve_exterior_body_boundary() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<T> where T
@@ -176,7 +168,6 @@ public class CompositionTests
     [Test]
     public Task Fix_supported_descendants_remain_reachable_under_unconstrained_class() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C

@@ -20,7 +20,6 @@ public class TriviaTests
     [Test]
     public Task Fix_ordinary_breaks_at_both_clause_start_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U>()
@@ -37,7 +36,6 @@ public class TriviaTests
     [Test]
     public Task Fix_one_blank_line_at_both_clause_start_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U>()
@@ -56,7 +54,6 @@ public class TriviaTests
     [Test]
     public Task Fix_multiple_blank_lines_at_both_clause_start_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U>()
@@ -77,7 +74,6 @@ public class TriviaTests
     [Test]
     public Task Fix_whitespace_only_lines_at_both_clause_start_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U>()
@@ -104,7 +100,6 @@ public class TriviaTests
     [Test]
     public Task Fix_line_comments_keep_attachment_and_remove_structural_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U>()  // header
@@ -123,7 +118,6 @@ public class TriviaTests
     [Test]
     public Task Fix_inline_block_comments_stay_with_preceding_tokens_when_section_expands() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U, V>() /* header */ where T : class /* first */ where U : class /* second */ where V : class;↑
@@ -139,7 +133,6 @@ public class TriviaTests
     [Test]
     public Task Fix_trailing_multiline_comments_preserve_interiors_and_separate_following_clauses() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U>() /* header
@@ -158,7 +151,6 @@ public class TriviaTests
     [Test]
     public Task Fix_standalone_line_comments_align_with_following_clauses() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U>()
@@ -183,7 +175,6 @@ public class TriviaTests
     [Test]
     public Task Fix_standalone_block_comments_separate_following_clauses() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U>()
@@ -202,7 +193,6 @@ public class TriviaTests
     [Test]
     public Task Fix_comment_sequences_preserve_grouping_and_shift_standalone_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U>() /* trailing
@@ -237,7 +227,6 @@ public class TriviaTests
     [Test]
     public Task Fix_standalone_comment_negative_delta_saturates_at_zero() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U>()
@@ -280,7 +269,6 @@ public class TriviaTests
     [Test]
     public Task Fix_directives_preserve_indentation_and_remove_adjacent_gaps_at_both_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U>()
@@ -310,7 +298,6 @@ public class TriviaTests
     [Test]
     public Task Fix_conditional_header_and_sibling_boundaries_with_symbol_preserve_disabled_text() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithPreprocessorSymbols("REFERENCE")
             .VerifyAsync(
                 """
@@ -355,7 +342,6 @@ public class TriviaTests
     [Test]
     public Task Fix_conditional_header_and_sibling_boundaries_without_symbol_preserve_disabled_text() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """
@@ -402,7 +388,6 @@ public class TriviaTests
     [Test]
     public Task Fix_section_starts_preserves_final_clause_exterior_and_standalone_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U>()
@@ -444,7 +429,6 @@ public class TriviaTests
     [Test]
     public Task Fix_preserves_documentation_attributes_and_neighboring_declarations() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void Before();

@@ -10,7 +10,6 @@ public class Tests
     [Test]
     public Task Fix_parent_only_single_clause_section_indentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓static class Extensions

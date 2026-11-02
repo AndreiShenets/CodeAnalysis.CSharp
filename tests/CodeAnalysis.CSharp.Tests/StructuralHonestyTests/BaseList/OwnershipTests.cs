@@ -21,7 +21,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_multiline_generic_type_chops_base_sequence_preserving_delegated_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IGeneric<T> { }
@@ -51,7 +50,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_moving_generic_entry_does_not_shift_descendant_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -84,7 +82,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_simple_qualified_type_interior_retains_authored_breaks_and_comments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓namespace N
@@ -129,7 +126,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_base_boundaries_preserves_documentation_attributes_body_and_sibling_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -183,7 +179,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_internal_boundaries_preserves_trivia_before_parent_owned_colon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -214,7 +209,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_base_entries_does_not_rewrite_following_canonical_constraint_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -240,7 +234,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_record_entries_preserves_final_terminator_and_exterior_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -270,7 +263,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_owned_eol_does_not_normalize_generic_type_or_final_exterior_endings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "↓interface IG<T> { }\r\ninterface ISecond { }\r\nclass C\r\n    : IG<\r\n int\r >,\r\nISecond\r\n\r\n  { }↑",

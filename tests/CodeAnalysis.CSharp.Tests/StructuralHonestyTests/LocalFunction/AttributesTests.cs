@@ -24,7 +24,6 @@ public class AttributesTests
     [Test]
     public Task Fix_local_multiline_attribute_preserves_compact_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -69,7 +68,6 @@ public class AttributesTests
     [Test]
     public Task Fix_separates_local_header_preserving_attribute_grouping_and_inline_body_start() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -104,7 +102,6 @@ public class AttributesTests
     [Test]
     public Task Fix_separates_local_attributes_after_child_body_formatting_preserving_attached_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -132,7 +129,6 @@ public class AttributesTests
     [Test]
     public Task Fix_separates_static_local_expression_body_without_enabling_arrow_formatting() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -160,7 +156,6 @@ public class AttributesTests
     [Test]
     public Task Fix_constructor_block_composes_local_attributes_and_host_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -189,7 +184,6 @@ public class AttributesTests
     [Test]
     public Task Fix_aligns_local_header_across_directive_without_changing_directive_or_body_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -241,7 +235,6 @@ public class AttributesTests
     [Test]
     public Task Fix_separates_local_attributes_after_parameter_width_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """

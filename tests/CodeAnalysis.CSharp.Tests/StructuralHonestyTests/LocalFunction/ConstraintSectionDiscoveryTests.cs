@@ -11,7 +11,6 @@ public class ConstraintSectionDiscoveryTests
     public Task Fix_top_level_section_move_ignores_exterior_prefix_before_parameter_fallback() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .AsConsoleApplication()
-            .WithFixIterations()
             .WithMaxLineLength(38)
             .VerifyAsync(
                 """
@@ -28,7 +27,6 @@ public class ConstraintSectionDiscoveryTests
     public Task Fix_root_separation_keeps_top_level_section_fitting_before_following_statement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .AsConsoleApplication()
-            .WithFixIterations()
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
@@ -44,7 +42,6 @@ public class ConstraintSectionDiscoveryTests
     public Task Fix_root_separation_keeps_top_level_section_fitting_after_preceding_statement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .AsConsoleApplication()
-            .WithFixIterations()
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
@@ -71,7 +68,6 @@ public class ConstraintSectionDiscoveryTests
     public Task Fix_top_level_local_discovers_and_corrects_its_own_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .AsConsoleApplication()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓void Local<T>()

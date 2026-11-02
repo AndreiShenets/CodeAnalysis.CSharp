@@ -10,7 +10,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_invalid_indent_style_uses_spaces_with_custom_size() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentStyle("invalid")
             .WithIndentSize(2)
             .VerifyAsync(
@@ -70,7 +69,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_clause_one_above_width_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
@@ -90,7 +88,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_section_placement_removes_prefix_pressure_preserving_base_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -113,7 +110,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_full_line_suffix_pressure_preserves_parent_owned_trailing_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -132,7 +128,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_section_placement_removes_single_constraint_prefix_pressure() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(39)
             .VerifyAsync(
                 """
@@ -155,7 +150,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_root_separation_preserves_fitting_clause_with_following_declaration() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
@@ -172,7 +166,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_two_space_owned_indentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentSize(2)
             .VerifyAsync(
                 """
@@ -197,7 +190,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_tab_style_replaces_equal_width_spaces_at_owned_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentStyle("tab")
             .WithIndentSize(3)
             .VerifyAsync(
@@ -224,7 +216,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_space_style_replaces_tabs_at_owned_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<T>
@@ -272,7 +263,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_nondefault_tab_width_and_mixed_inline_whitespace() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentStyle("tab")
             .WithIndentSize(3)
             .WithMaxLineLength(26)
@@ -306,7 +296,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_utf16_surrogate_pair_suffix_one_above_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(34)
             .VerifyAsync(
                 """
@@ -326,7 +315,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_explicit_lf_owned_endings_keeps_delegated_and_exterior_endings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "↓class C<T>\r\n    where T : class,\r\nnew\r(\r\n)\r\n{ }↑",
@@ -336,7 +324,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_explicit_crlf_owned_endings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
                 "↓class C<T>\n    where T\n        : class,\n        new()\n{ }↑",
@@ -346,7 +333,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_explicit_cr_owned_endings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("cr")
             .VerifyAsync(
                 "↓class C<T>\n    where T : class,\r\nnew()\n{ }↑",
@@ -356,7 +342,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_inferred_crlf_endings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 "↓class C<T>\r\n    where T : class,\r\nnew()\r\n{ }↑",
                 "class C<T>\r\n    where T\r\n        : class,\r\n        new()\r\n{ }"
@@ -365,7 +350,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_invalid_eol_setting_infers_cr_endings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("invalid")
             .VerifyAsync(
                 "↓class C<T>\r    where T : class,\rnew()\r{ }↑",
@@ -375,7 +359,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_standalone_comment_tab_remainder_and_nonleading_tab_preservation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentStyle("tab")
             .WithIndentSize(3)
             .VerifyAsync(
@@ -403,7 +386,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_zero_visual_comment_delta_changes_only_exterior_style() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentStyle("tab")
             .WithIndentSize(3)
             .VerifyAsync(

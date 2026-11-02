@@ -13,7 +13,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_implicit_creation_preserves_standalone_comma_and_exterior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -43,7 +42,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_implicit_creation_preserves_detached_opener() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -67,7 +65,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_primary_base_preserves_header_and_compact_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B(int first, int second) { }
@@ -88,7 +85,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_primary_base_list_inherits_continued_type_start() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B(int value) { }
@@ -108,7 +104,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_conditional_member_invocation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -137,7 +132,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_delegate_invocation_and_conditional_invoke() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -173,8 +167,7 @@ public class AdditionalHostTests
     public Task Fix_function_pointer_invocation()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-                .WithFixIterations();
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
 
         test.SolutionTransforms.Add(
             (solution, projectId) =>
@@ -215,7 +208,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_dynamic_invocation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -244,7 +236,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_generic_invocation_uses_name_start_not_type_argument_closer() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -279,7 +270,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_nested_invocation_and_creation_lists_compose_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -313,7 +303,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_nested_implicit_creation_list_compose_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -346,7 +335,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_nested_nameof_preserves_attribute_argument_list_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[System.Obsolete(
@@ -374,7 +362,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_nested_invocation_preserves_bracketed_argument_list_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -405,7 +392,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_nested_invocation_preserves_omitted_creation_argument_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -447,7 +433,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_empty_implicit_creation_preserves_multiline_shape() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -472,7 +457,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_implicit_creation_expands_for_full_line_prefix_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(48)
             .VerifyAsync(
                 """
@@ -495,7 +479,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_primary_base_expands_for_exterior_comment_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """
@@ -513,7 +496,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_primary_base_composes_opener_join_with_argument_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B(int value) { }
@@ -532,7 +514,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_primary_base_preserves_protected_detached_opener() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B(int value) { }
@@ -552,7 +533,6 @@ public class AdditionalHostTests
     [Test]
     public Task Fix_parenthesized_invoked_expression_inherits_start_not_closer_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C

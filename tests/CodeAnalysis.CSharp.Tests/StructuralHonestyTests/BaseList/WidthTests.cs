@@ -10,7 +10,6 @@ public class WidthTests
     [Test]
     public Task Fix_width_counts_tabs_with_custom_size() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentStyle("tab")
             .WithIndentSize(2)
             .WithMaxLineLength(30)
@@ -35,7 +34,6 @@ public class WidthTests
     [Test]
     public Task Fix_width_includes_current_declaration_prefix_and_suffix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
@@ -94,7 +92,6 @@ public class WidthTests
     [Test]
     public Task Fix_one_above_width_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
@@ -117,7 +114,6 @@ public class WidthTests
     [Test]
     public Task Fix_entry_chopping_suffices_without_argument_chopping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
@@ -140,7 +136,6 @@ public class WidthTests
     [Test]
     public Task Fix_argument_width_before_primary_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -164,7 +159,6 @@ public class WidthTests
     [Test]
     public Task Fix_constraint_section_suffices_before_base_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
@@ -183,7 +177,6 @@ public class WidthTests
     [Test]
     public Task Fix_join_and_indent_before_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(33)
             .VerifyAsync(
                 """

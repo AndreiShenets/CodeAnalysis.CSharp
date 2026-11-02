@@ -10,7 +10,6 @@ public class TriviaTests
     [Test]
     public Task Fix_colon_line_comment_guards_join_and_chops_fitting_pair() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -35,7 +34,6 @@ public class TriviaTests
     [Test]
     public Task Fix_separated_single_line_block_comment_prevents_leading_join() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -71,7 +69,6 @@ public class TriviaTests
     [Test]
     public Task Fix_multiline_colon_comment_separates_code_below_mixed_comment_sequence() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -96,7 +93,6 @@ public class TriviaTests
     [Test]
     public Task Fix_standalone_first_entry_comment_moves_code_below_final_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -124,7 +120,6 @@ public class TriviaTests
     [Test]
     public Task Fix_standalone_line_comments_follow_entries_without_accumulating_levels() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -155,7 +150,6 @@ public class TriviaTests
     [Test]
     public Task Fix_owned_gaps_preserves_standalone_comma_and_code_line_separation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -191,7 +185,6 @@ public class TriviaTests
     [Test]
     public Task Fix_standalone_comma_with_inline_next_entry_requires_separate_entry_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -211,7 +204,6 @@ public class TriviaTests
     [Test]
     public Task Fix_standalone_comment_guarding_comma_uses_entry_baseline_and_saturates_delta() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -239,7 +231,6 @@ public class TriviaTests
     [Test]
     public Task Fix_standalone_line_comment_guards_comma_without_becoming_entry_trailing_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -265,7 +256,6 @@ public class TriviaTests
     [Test]
     public Task Fix_entry_trailing_multiline_comment_preserves_interior_and_separates_comma() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -288,7 +278,6 @@ public class TriviaTests
     [Test]
     public Task Fix_comma_trailing_multiline_comment_separates_next_entry() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -310,7 +299,6 @@ public class TriviaTests
     [Test]
     public Task Fix_moving_entry_keeps_attached_comment_interior_bytes() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }

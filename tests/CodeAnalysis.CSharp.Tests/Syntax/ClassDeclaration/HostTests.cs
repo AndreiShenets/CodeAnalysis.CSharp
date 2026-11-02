@@ -18,19 +18,24 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.Literal
+        Trivia = TriviaKind.Literal | TriviaKind.Documentation | TriviaKind.LineComment,
+        Gaps = Gap.NoBlankLines
     )]
     public Task Fix_member_starts_preserve_child_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
                 {
                 string text = "literal";
                 void M()
-                    { }
-                string P => text;
+                    { } // trailing
+                // property
+                /// <summary>Preserved documentation.</summary>
+                [System.Obsolete] string P => text;
+
+
+                int other;
                 }↑
                 """,
                 """
@@ -39,9 +44,14 @@ public class HostTests
                     string text = "literal";
 
                     void M()
-                    { }
+                    { } // trailing
 
-                    string P => text;
+                    // property
+                    /// <summary>Preserved documentation.</summary>
+                    [System.Obsolete] string P => text;
+
+
+                    int other;
                 }
                 """
             );
@@ -58,7 +68,6 @@ public class HostTests
     )]
     public Task Fix_file_local_partial_class_section_in_file_scoped_namespace() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 namespace N;
@@ -90,7 +99,6 @@ public class HostTests
     )]
     public Task Fix_nested_continued_name_and_constraints_use_structural_baselines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 class Outer
@@ -164,7 +172,6 @@ public class HostTests
     )]
     public Task Fix_section_expansion_splits_whole_attribute_sequence_without_expanding_lists() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[System.Obsolete][System.CLSCompliant(false)] class C<T, U, V> where T : class where U : class where V : class;↑

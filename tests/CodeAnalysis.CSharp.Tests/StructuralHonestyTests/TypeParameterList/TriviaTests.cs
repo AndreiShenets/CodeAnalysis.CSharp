@@ -10,7 +10,6 @@ public class TriviaTests
     [Test]
     public Task Fix_structural_gaps_and_whitespace_only_standalone_commas() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<
@@ -42,7 +41,6 @@ public class TriviaTests
     [Test]
     public Task Fix_opener_line_comment_stays_attached_with_authored_spacing() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<  // opener
@@ -62,7 +60,6 @@ public class TriviaTests
     [Test]
     public Task Fix_opener_block_comment_physical_span_triggers_canonical_shape() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C< /* opener
@@ -81,7 +78,6 @@ public class TriviaTests
     [Test]
     public Task Fix_opener_single_line_block_comment_retains_token_ownership() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<   /* opener */ T,
@@ -100,7 +96,6 @@ public class TriviaTests
     [Test]
     public Task Fix_entry_comma_and_final_trailing_comments_keep_ownership() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<
@@ -123,7 +118,6 @@ public class TriviaTests
     [Test]
     public Task Fix_standalone_comments_before_entries_and_closer() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<
@@ -154,7 +148,6 @@ public class TriviaTests
     [Test]
     public Task Fix_standalone_comment_guards_comma_and_preserves_next_entry_separation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<
@@ -178,7 +171,6 @@ public class TriviaTests
     [Test]
     public Task Fix_positive_comment_delta_preserves_adjacent_sequence_and_blank_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<
@@ -204,7 +196,6 @@ public class TriviaTests
     [Test]
     public Task Fix_negative_comment_delta_saturates_at_column_zero() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<
@@ -229,7 +220,6 @@ public class TriviaTests
     [Test]
     public Task Fix_moved_code_attached_comment_keeps_exact_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<T /* trailing
@@ -254,7 +244,6 @@ public class TriviaTests
     [Test]
     public Task Fix_comment_indentation_preserves_internal_mixed_endings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "↓class C<\n/* first\r\n  text\r end */ T\n>\n{ }↑",
@@ -264,7 +253,6 @@ public class TriviaTests
     [Test]
     public Task Fix_directives_and_disabled_text_with_first_branch_active() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
@@ -298,7 +286,6 @@ public class TriviaTests
     [Test]
     public Task Fix_directives_and_disabled_text_with_second_branch_active() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """
@@ -333,7 +320,6 @@ public class TriviaTests
     [Test]
     public Task Fix_mixed_comments_directives_and_comma_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C< // opener
@@ -375,7 +361,6 @@ public class TriviaTests
     [Test]
     public Task Fix_directive_bytes_and_all_terminating_endings_remain_exact() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "↓class C<\n\n  #nullable enable  \r\n\n T,\n \t#pragma warning disable CS0618  \r\n\n U,\n  #pragma warning restore CS0618 \r V\n  #nullable restore \n\n >\n{ }↑",

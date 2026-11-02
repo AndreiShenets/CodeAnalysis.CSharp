@@ -10,7 +10,6 @@ public class TriviaTests
     [Test]
     public Task Fix_one_blank_line_at_both_section_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓static class Extensions
@@ -39,7 +38,6 @@ public class TriviaTests
     [Test]
     public Task Fix_multiple_blank_and_whitespace_only_lines_at_both_section_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓static class Extensions
@@ -74,7 +72,6 @@ public class TriviaTests
     [Test]
     public Task Fix_trailing_line_comments_at_both_section_boundaries_keep_ownership() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓static class Extensions
@@ -103,7 +100,6 @@ public class TriviaTests
     [Test]
     public Task Fix_standalone_multiline_comments_at_both_section_boundaries_shift_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓static class Extensions
@@ -144,7 +140,6 @@ public class TriviaTests
     [Test]
     public Task Fix_conditional_section_with_symbol_preserves_disabled_text() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithPreprocessorSymbols("REFERENCE")
             .VerifyAsync(
                 """
@@ -186,7 +181,6 @@ public class TriviaTests
     [Test]
     public Task Fix_conditional_section_without_symbol_preserves_disabled_text() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """
@@ -229,7 +223,6 @@ public class TriviaTests
     [Test]
     public Task Fix_configured_eol_preserves_exact_directive_terminators_at_both_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
                 "↓static class Extensions\n{\n    extension<T, U>((T, U) value)\n\n \t#region Constraints  \rwhere T : class\n\n \t#endregion  \nwhere U : class\n  { }\n}↑",
@@ -239,7 +232,6 @@ public class TriviaTests
     [Test]
     public Task Fix_trailing_multiline_comment_sequences_preserve_interiors_and_separate_clauses() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓static class Extensions

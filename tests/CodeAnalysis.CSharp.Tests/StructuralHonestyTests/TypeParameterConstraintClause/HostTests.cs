@@ -10,7 +10,6 @@ public class HostTests
     [Test]
     public Task Fix_struct_clause_preserves_body_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓struct S<T>
@@ -28,7 +27,6 @@ public class HostTests
     [Test]
     public Task Fix_interface_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<T>
@@ -48,7 +46,6 @@ public class HostTests
     [Test]
     public Task Fix_record_class_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓record class R<T>
@@ -66,7 +63,6 @@ public class HostTests
     [Test]
     public Task Fix_record_struct_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓record struct R<T>
@@ -84,7 +80,6 @@ public class HostTests
     [Test]
     public Task Fix_record_clause_in_nested_namespace() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓namespace N
@@ -108,7 +103,6 @@ public class HostTests
     [Test]
     public Task Fix_delegate_clause_preserves_standalone_terminator() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T>()
@@ -130,7 +124,6 @@ public class HostTests
     [Test]
     public Task Fix_extension_block_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓static class Extensions
@@ -160,7 +153,6 @@ public class HostTests
     [Test]
     public Task Fix_local_function_clause_preserves_established_section_and_body_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -190,7 +182,6 @@ public class HostTests
     [Test]
     public Task Fix_abstract_method_clause_and_first_header_token_terminator() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -215,7 +206,6 @@ public class HostTests
     [Test]
     public Task Fix_partial_semicolon_only_method_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓partial class C
@@ -238,7 +228,6 @@ public class HostTests
     [Test]
     public Task Fix_extern_semicolon_only_method_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
