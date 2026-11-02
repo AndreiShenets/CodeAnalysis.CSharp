@@ -78,8 +78,8 @@ public class WidthTests
                         int x,
                         int y
                     )
-                    : IFirstLongMarker,
-                    ISecondLongMarker
+                        : IFirstLongMarker,
+                        ISecondLongMarker
                         where T : class
                 { }
                 """
@@ -127,8 +127,8 @@ public class WidthTests
                         int x,
                         int y
                     )
-                    : IFirstLongMarker,
-                    ISecondLongMarker
+                        : IFirstLongMarker,
+                        ISecondLongMarker
                         where T : class
                         where U : class
                 { }
@@ -224,7 +224,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 29
     )]
-    public Task Fix_identifier_width_preserves_generics_and_rebases_constraints_not_interfaces() =>
+    public Task Fix_identifier_width_preserves_generics_and_rebases_interfaces_and_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(29)
             .VerifyAsync(
@@ -238,7 +238,7 @@ public class WidthTests
 
                 public partial struct
                     LongName<T>
-                    : IMarker
+                        : IMarker
                         where T : class;
                 """
             );

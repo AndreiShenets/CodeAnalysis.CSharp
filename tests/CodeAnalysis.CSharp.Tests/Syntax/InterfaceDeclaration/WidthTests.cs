@@ -258,7 +258,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 32
     )]
-    public Task Fix_identifier_movement_rebases_constraints_but_not_base_list() =>
+    public Task Fix_identifier_movement_rebases_base_list_and_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(32)
             .VerifyAsync(
@@ -268,7 +268,7 @@ public class WidthTests
                 """
                 public partial interface
                     LongName<T>
-                    : System.IDisposable
+                        : System.IDisposable
                         where T : class;
                 """
             );

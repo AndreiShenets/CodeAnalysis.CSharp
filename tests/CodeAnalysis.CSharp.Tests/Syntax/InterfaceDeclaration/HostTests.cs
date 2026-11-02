@@ -18,7 +18,7 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_nested_continued_name_uses_structural_constraint_baseline() =>
+    public Task Fix_nested_continued_name_rebases_base_and_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -35,7 +35,7 @@ public class HostTests
                 {
                     public interface
                         Inner<T, U>
-                        : System.IDisposable
+                            : System.IDisposable
                             where T : class
                             where U : class
                     { }

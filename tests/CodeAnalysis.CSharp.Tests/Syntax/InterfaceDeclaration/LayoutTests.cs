@@ -158,7 +158,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Gaps = Gap.MultipleBlankLines
     )]
-    public Task Fix_flat_header_continuations_rebase_constraints_and_preserve_standalone_terminator() =>
+    public Task Fix_header_continuations_rebase_base_and_constraints_and_preserve_standalone_terminator() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -182,7 +182,7 @@ public class LayoutTests
                     partial
                     interface
                     I<T>
-                    : System.IDisposable
+                        : System.IDisposable
                         where T : class
                 { }
                 ;

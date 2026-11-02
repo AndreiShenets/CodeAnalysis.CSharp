@@ -9,7 +9,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.BaseList;
 public class WalkerTests
 {
     [Test]
-    public async Task Separated_entries_and_commas_use_flat_declaration_continuation_after_continued_name()
+    public async Task Separated_entries_and_commas_use_continued_name_plus_one()
     {
         BaseListSyntax list =
             CSharpSyntaxTree.ParseFirst<BaseListSyntax>(
@@ -30,11 +30,11 @@ public class WalkerTests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(list.Types[1])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(list.Types.GetSeparator(0))).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(list.Types[0])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(list.ColonToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(list)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(list.Types[1])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(list.Types.GetSeparator(0))).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(list.Types[0])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(list.ColonToken)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(list)).IsEqualTo(3u);
     }
 
     [Test]
@@ -135,7 +135,7 @@ public class WalkerTests
     }
 
     [Test]
-    public async Task Separated_colon_and_entries_ignore_multiline_primary_parameter_closer()
+    public async Task Separated_colon_and_entries_follow_name_not_multiline_primary_parameter_closer()
     {
         BaseListSyntax list =
             CSharpSyntaxTree.ParseFirst<BaseListSyntax>(
@@ -158,10 +158,10 @@ public class WalkerTests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(list.Types.GetSeparator(0))).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(list.Types[1])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(list.Types[0])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(list.ColonToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(list.Types.GetSeparator(0))).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(list.Types[1])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(list.Types[0])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(list.ColonToken)).IsEqualTo(3u);
     }
 
     [Test]
@@ -194,49 +194,66 @@ public class WalkerTests
     [Arguments<string>("record")]
     [Arguments<string>("record class")]
     [Arguments<string>("record struct")]
-    public async Task Separated_starts_use_flat_continuation_in_every_type_declaration_host(string kind)
+    public async Task Both_colon_positions_use_name_relative_continuations_in_every_type_declaration_host(string kind)
     {
-        BaseListSyntax list =
-            CSharpSyntaxTree.ParseFirst<BaseListSyntax>(
+        NamespaceDeclarationSyntax host =
+            CSharpSyntaxTree.ParseFirst<NamespaceDeclarationSyntax>(
                 $$"""
                 interface IMarker { }
                 namespace N
                 {
                     {{kind}}
                         C
-                : IMarker
+                            : IMarker
+                    { }
+
+                    {{kind}}
+                        D :
+                            IMarker
                     { }
                 }
                 """
             );
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+        BaseListSyntax leading = ((BaseTypeDeclarationSyntax)host.Members[0]).BaseList!;
+        BaseListSyntax trailing = ((BaseTypeDeclarationSyntax)host.Members[1]).BaseList!;
 
-        await Assert.That(walker.GetIndentCount(list.Types[0])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(list.ColonToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(leading.Types[0])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(leading.ColonToken)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(trailing.Types[0])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(trailing.ColonToken)).IsEqualTo(2u);
     }
 
     [Test]
-    public async Task Enum_underlying_type_uses_declaration_continuation_without_stacking_after_colon()
+    public async Task Enum_underlying_type_uses_name_relative_continuation_for_both_colon_positions()
     {
-        BaseListSyntax list =
-            CSharpSyntaxTree.ParseFirst<BaseListSyntax>(
+        NamespaceDeclarationSyntax host =
+            CSharpSyntaxTree.ParseFirst<NamespaceDeclarationSyntax>(
                 """
                 namespace N
                 {
                     enum
                         E
-                :
-                byte
+                            : byte
+                    { Value }
+
+                    enum
+                        F :
+                            byte
                     { Value }
                 }
                 """
             );
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+        BaseListSyntax leading = ((EnumDeclarationSyntax)host.Members[0]).BaseList!;
+        BaseListSyntax trailing = ((EnumDeclarationSyntax)host.Members[1]).BaseList!;
 
-        await Assert.That(walker.GetIndentCount(list.Types[0])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(list.ColonToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(leading.Types[0])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(leading.ColonToken)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(trailing.Types[0])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(trailing.ColonToken)).IsEqualTo(2u);
     }
 
     [Test]

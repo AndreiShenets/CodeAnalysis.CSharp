@@ -9,7 +9,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.StructDeclaration;
 public class WalkerTests
 {
     [Test]
-    public async Task Leading_name_keeps_interface_and_constraint_baselines_distinct()
+    public async Task Leading_name_aligns_interface_and_constraint_continuations()
     {
         StructDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<StructDeclarationSyntax>(
@@ -21,7 +21,7 @@ public class WalkerTests
                     [System.Obsolete]
                     public readonly ref struct
                         S<T, U>(int value)
-                        : IMarker
+                            : IMarker
                             where T : class
                             where U : class
                     { }
@@ -33,7 +33,7 @@ public class WalkerTests
 
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[1])).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[0])).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(node.BaseList)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.BaseList)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ParameterList)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.TypeParameterList)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.Identifier)).IsEqualTo(2u);

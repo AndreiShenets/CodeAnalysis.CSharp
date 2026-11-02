@@ -35,7 +35,7 @@ public class LayoutTests
 
             public
                 interface L
-                : System.IDisposable, System.ICloneable
+                    : System.IDisposable, System.ICloneable
             { }
             """
         );
@@ -80,9 +80,9 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "BaseList-owned entry layout after trailing colon"
+        ExplicitUniqueAttribute = "BaseList-owned entry layout after continued name"
     )]
-    public Task Fix_trailing_colon_chops_pair_at_flat_continuation_after_nested_continued_name() =>
+    public Task Fix_continued_name_rebases_entries_for_both_colon_positions() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -95,6 +95,12 @@ public class LayoutTests
                         Inner ↓:
                             A, B↑
                     { }
+
+                    public interface
+                        Leading
+                            ↓: A,
+                        B↑
+                    { }
                 }
                 """,
                 """
@@ -105,8 +111,14 @@ public class LayoutTests
                 {
                     public interface
                         Inner :
-                        A,
-                        B
+                            A,
+                            B
+                    { }
+
+                    public interface
+                        Leading
+                            : A,
+                            B
                     { }
                 }
                 """
