@@ -17,18 +17,155 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 30
+        MaxLineLength = 57
+    )]
+    public Task Fix_constraint_section_stops_width_before_base_placement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(57)
+            .VerifyAsync(
+                """
+                public record B(int Value);
+                interface IMarker { }
+
+                ↓[System.Obsolete][System.Serializable] public partial record C<T>(int Value) : B(Value), IMarker where T : class { }↑
+                """,
+                """
+                public record B(int Value);
+                interface IMarker { }
+
+                [System.Obsolete]
+                [System.Serializable]
+                public partial record C<T>(int Value) : B(Value), IMarker
+                    where T : class
+                { }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 37
+    )]
+    [Skip(
+        "Re-enable after ParameterList migration supports identifier movement after positional parameters: "
+        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/264"
+    )]
+    public Task Fix_identifier_after_positional_parameters_preserves_generics_and_rebases_constraints() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(37)
+            .VerifyAsync(
+                """
+                public record B(int X, int Y);
+                interface IFirstLongMarker { }
+
+                ↓[System.Obsolete][System.Serializable] public partial record class LongName<T>(int X, int Y) : B(X + Y + X + Y + X, X + Y + X + Y + X), IFirstLongMarker where T : class { }↑
+                """,
+                """
+                public record B(int X, int Y);
+                interface IFirstLongMarker { }
+
+                [System.Obsolete]
+                [System.Serializable]
+                public partial record class
+                    LongName<T>(
+                        int X,
+                        int Y
+                    )
+                    : B(
+                        X + Y + X + Y + X,
+                        X + Y + X + Y + X
+                    ),
+                    IFirstLongMarker
+                        where T : class
+                { }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 32,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_type_parameters_are_last_after_full_header_width_reductions() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(32)
+            .VerifyAsync(
+                """
+                public record B(int X, int Y);
+                interface IFirstLongMarker { }
+
+                ↓[System.Obsolete][System.Serializable] public partial record class VeryLongDeclarationName<T, U>(int X, int Y) : B(X + Y + X + Y + X, X + Y + X + Y + X), IFirstLongMarker where T : class where U : class { }↑
+                """,
+                """
+                public record B(int X, int Y);
+                interface IFirstLongMarker { }
+
+                [System.Obsolete]
+                [System.Serializable]
+                public partial record class
+                    VeryLongDeclarationName<
+                        T,
+                        U
+                    >(
+                        int X,
+                        int Y
+                    )
+                    : B(
+                        X + Y + X + Y + X,
+                        X + Y + X + Y + X
+                    ),
+                    IFirstLongMarker
+                        where T : class
+                        where U : class
+                { }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 73
     )]
     public Task Fix_body_width_stops_before_constraint_section_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(30)
+            .WithMaxLineLength(73)
             .VerifyAsync(
                 """
-                ↓record C<T> where T : class { }↑
+                public record B(int Value);
+                interface IMarker { }
+
+                ↓[System.Obsolete][System.Serializable] public partial record C<T>(int Value) : B(Value), IMarker where T : class { }↑
                 """,
                 """
-                record C<T> where T : class
+                public record B(int Value);
+                interface IMarker { }
+
+                [System.Obsolete]
+                [System.Serializable]
+                public partial record C<T>(int Value) : B(Value), IMarker where T : class
                 { }
                 """
             );
@@ -128,10 +265,6 @@ public class WidthTests
         MaxLineLength = 37,
         Items = ItemCount.Multiple
     )]
-    [Skip(
-        "Re-enable after TypeParameterList migration supports this shared record width interaction: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/265"
-    )]
     public Task Fix_type_parameters_are_last_after_identifier_movement_and_empty_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -171,13 +304,28 @@ public class WidthTests
             .WithMaxLineLength(37)
             .VerifyAsync(
                 """
-                ↓public partial record class C<T>(int First, int Second);↑
+                public record B(int X, int Y);
+                interface IFirstLongMarker { }
+
+                ↓[System.Obsolete][System.Serializable] public partial record class C<T>(int X, int Y) : B(X + Y + X + Y + X, X + Y + X + Y + X), IFirstLongMarker where T : class { }↑
                 """,
                 """
+                public record B(int X, int Y);
+                interface IFirstLongMarker { }
+
+                [System.Obsolete]
+                [System.Serializable]
                 public partial record class C<T>(
-                    int First,
-                    int Second
-                );
+                    int X,
+                    int Y
+                )
+                    : B(
+                        X + Y + X + Y + X,
+                        X + Y + X + Y + X
+                    ),
+                    IFirstLongMarker
+                    where T : class
+                { }
                 """
             );
 
@@ -190,27 +338,31 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 37,
+        MaxLineLength = 46,
         Items = ItemCount.Multiple
     )]
     public Task Fix_two_base_entries_stop_width_before_arguments_and_positional_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(37)
+            .WithMaxLineLength(46)
             .VerifyAsync(
                 """
-                record B(int First, int Second);
+                public record B(int X, int Y);
                 interface IFirstLongMarker { }
 
-                ↓record C<T>(int First, int Second) : B(First, Second), IFirstLongMarker;↑
+                ↓[System.Obsolete][System.Serializable] public partial record class C<T>(int X, int Y) : B(X + Y + X, X + Y + X), IFirstLongMarker where T : class { }↑
                 """,
                 """
-                record B(int First, int Second);
+                public record B(int X, int Y);
                 interface IFirstLongMarker { }
 
-                record C<T>(int First, int Second)
-                    : B(First, Second),
-                    IFirstLongMarker;
+                [System.Obsolete]
+                [System.Serializable]
+                public partial record class C<T>(int X, int Y)
+                    : B(X + Y + X, X + Y + X),
+                    IFirstLongMarker
+                    where T : class
+                { }
                 """
             );
 
@@ -223,27 +375,34 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 36,
+        MaxLineLength = 46,
         Items = ItemCount.Multiple
     )]
     public Task Fix_primary_base_arguments_stop_width_before_positional_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(36)
+            .WithMaxLineLength(46)
             .VerifyAsync(
                 """
-                record B(int First, int Second);
+                public record B(int X, int Y);
+                interface IFirstLongMarker { }
 
-                ↓record C<T>(int First, int Second) : B(First + Second, First + Second);↑
+                ↓[System.Obsolete][System.Serializable] public partial record class C<T>(int X, int Y) : B(X + Y + X + Y + X + Y, X + Y + X + Y + X + Y), IFirstLongMarker where T : class { }↑
                 """,
                 """
-                record B(int First, int Second);
+                public record B(int X, int Y);
+                interface IFirstLongMarker { }
 
-                record C<T>(int First, int Second)
+                [System.Obsolete]
+                [System.Serializable]
+                public partial record class C<T>(int X, int Y)
                     : B(
-                        First + Second,
-                        First + Second
-                    );
+                        X + Y + X + Y + X + Y,
+                        X + Y + X + Y + X + Y
+                    ),
+                    IFirstLongMarker
+                    where T : class
+                { }
                 """
             );
 
@@ -292,23 +451,31 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 45,
+        MaxLineLength = 60,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_only_overlong_clause_expands_after_body_and_section_placement() =>
+    public Task Fix_only_overlong_clause_expands_before_base_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(45)
+            .WithMaxLineLength(60)
             .VerifyAsync(
                 """
-                ↓record C<T, U>(int Value) where T : class, new() where U : class, System.IDisposable, new() { }↑
+                public record B(int Value);
+                interface IMarker { }
+
+                ↓[System.Obsolete][System.Serializable] public partial record C<T, U>(int Value) : B(Value), IMarker where T : class, new() where U : class, System.Collections.Generic.IEnumerable<T>, new() { }↑
                 """,
                 """
-                record C<T, U>(int Value)
+                public record B(int Value);
+                interface IMarker { }
+
+                [System.Obsolete]
+                [System.Serializable]
+                public partial record C<T, U>(int Value) : B(Value), IMarker
                     where T : class, new()
                     where U
                         : class,
-                        System.IDisposable,
+                        System.Collections.Generic.IEnumerable<T>,
                         new()
                 { }
                 """
@@ -369,27 +536,30 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 31,
+        MaxLineLength = 37,
         Items = ItemCount.Multiple
     )]
     public Task Fix_base_placement_suffices_after_constraint_section_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(31)
+            .WithMaxLineLength(37)
             .VerifyAsync(
                 """
-                record B(int Value);
+                public record B(int Value);
                 interface IMarker { }
 
-                ↓record C<T>(int Value) : B(Value), IMarker where T : class;↑
+                ↓[System.Obsolete][System.Serializable] public partial record C<T>(int Value) : B(Value), IMarker where T : class { }↑
                 """,
                 """
-                record B(int Value);
+                public record B(int Value);
                 interface IMarker { }
 
-                record C<T>(int Value)
+                [System.Obsolete]
+                [System.Serializable]
+                public partial record C<T>(int Value)
                     : B(Value), IMarker
-                    where T : class;
+                    where T : class
+                { }
                 """
             );
 
@@ -402,21 +572,27 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 41,
+        MaxLineLength = 77,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_attribute_exterior_width_before_record_section_width() =>
+    public Task Fix_attribute_exterior_width_stops_before_body_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(41)
+            .WithMaxLineLength(77)
             .VerifyAsync(
                 """
-                ↓[System.Obsolete][System.CLSCompliant(false)] record C<T> where T : class { }↑
+                public record B(int Value);
+                interface IMarker { }
+
+                ↓[System.Obsolete][System.Serializable] public partial record C<T>(int Value) : B(Value), IMarker where T : class { }↑
                 """,
                 """
+                public record B(int Value);
+                interface IMarker { }
+
                 [System.Obsolete]
-                [System.CLSCompliant(false)]
-                record C<T> where T : class { }
+                [System.Serializable]
+                public partial record C<T>(int Value) : B(Value), IMarker where T : class { }
                 """
             );
 
@@ -521,27 +697,31 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 40,
+        MaxLineLength = 42,
         Items = ItemCount.Multiple
     )]
     public Task Fix_interface_entries_stop_width_before_positional_parameters_without_primary_base_stage() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(40)
+            .WithMaxLineLength(42)
             .VerifyAsync(
                 """
-                interface IFirstLongMarker { }
-                interface ISecondLongMarker { }
+                interface IFirstLongerMarker { }
+                interface ISecondLongerMarker { }
 
-                ↓record struct R<T>(T Value) : IFirstLongMarker, ISecondLongMarker;↑
+                ↓[System.Obsolete][System.Serializable] public partial record struct R<T>(T Value) : IFirstLongerMarker, ISecondLongerMarker where T : class { }↑
                 """,
                 """
-                interface IFirstLongMarker { }
-                interface ISecondLongMarker { }
+                interface IFirstLongerMarker { }
+                interface ISecondLongerMarker { }
 
-                record struct R<T>(T Value)
-                    : IFirstLongMarker,
-                    ISecondLongMarker;
+                [System.Obsolete]
+                [System.Serializable]
+                public partial record struct R<T>(T Value)
+                    : IFirstLongerMarker,
+                    ISecondLongerMarker
+                    where T : class
+                { }
                 """
             );
 
@@ -554,7 +734,7 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 38,
+        MaxLineLength = 40,
         Items = ItemCount.Multiple
     )]
     [Skip(
@@ -564,24 +744,28 @@ public class WidthTests
     public Task Fix_positional_parameters_after_interface_entries_without_primary_base_stage() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(38)
+            .WithMaxLineLength(40)
             .VerifyAsync(
                 """
                 interface IFirstLongMarker { }
                 interface ISecondLongMarker { }
 
-                ↓record struct R<T>(T FirstValue, T SecondValue) : IFirstLongMarker, ISecondLongMarker;↑
+                ↓[System.Obsolete][System.Serializable] public partial record struct R<T>(T FirstValue, T SecondValue) : IFirstLongMarker, ISecondLongMarker where T : class { }↑
                 """,
                 """
                 interface IFirstLongMarker { }
                 interface ISecondLongMarker { }
 
-                record struct R<T>(
+                [System.Obsolete]
+                [System.Serializable]
+                public partial record struct R<T>(
                     T FirstValue,
                     T SecondValue
                 )
                     : IFirstLongMarker,
-                    ISecondLongMarker;
+                    ISecondLongMarker
+                    where T : class
+                { }
                 """
             );
 

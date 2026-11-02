@@ -17,18 +17,176 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 30
+        MaxLineLength = 55
+    )]
+    public Task Fix_constraint_section_stops_width_before_interface_placement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(55)
+            .VerifyAsync(
+                """
+                interface IFirst { }
+                interface ISecond { }
+
+                ↓[System.Obsolete][System.Serializable] public partial struct S<T>(int value) : IFirst, ISecond where T : class { }↑
+                """,
+                """
+                interface IFirst { }
+                interface ISecond { }
+
+                [System.Obsolete]
+                [System.Serializable]
+                public partial struct S<T>(int value) : IFirst, ISecond
+                    where T : class
+                { }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(StructDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 31
+    )]
+    [Skip(
+        "Re-enable after ParameterList migration supports identifier movement after primary parameters: "
+        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/264"
+    )]
+    public Task Fix_identifier_after_primary_parameters_preserves_generics_and_rebases_constraints() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(31)
+            .VerifyAsync(
+                """
+                interface IFirstLongMarker { }
+                interface ISecondLongMarker { }
+
+                ↓[System.Obsolete][System.Serializable] public partial struct LongName<T>(int x, int y) : IFirstLongMarker, ISecondLongMarker where T : class { }↑
+                """,
+                """
+                interface IFirstLongMarker { }
+                interface ISecondLongMarker { }
+
+                [System.Obsolete]
+                [System.Serializable]
+                public partial struct
+                    LongName<T>(
+                        int x,
+                        int y
+                    )
+                    : IFirstLongMarker,
+                    ISecondLongMarker
+                        where T : class
+                { }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterListSyntax),
+        typeof(StructDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 32,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_type_parameters_are_last_after_full_header_width_reductions() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(32)
+            .VerifyAsync(
+                """
+                interface IFirstLongMarker { }
+                interface ISecondLongMarker { }
+
+                ↓[System.Obsolete][System.Serializable] public partial struct VeryLongDeclarationName<T, U>(int x, int y) : IFirstLongMarker, ISecondLongMarker where T : class where U : class { }↑
+                """,
+                """
+                interface IFirstLongMarker { }
+                interface ISecondLongMarker { }
+
+                [System.Obsolete]
+                [System.Serializable]
+                public partial struct
+                    VeryLongDeclarationName<
+                        T,
+                        U
+                    >(
+                        int x,
+                        int y
+                    )
+                    : IFirstLongMarker,
+                    ISecondLongMarker
+                        where T : class
+                        where U : class
+                { }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(StructDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 27,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_section_indentation_before_width_preserves_fitting_clause() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(27)
+            .VerifyAsync(
+                """
+                ↓struct S<T>
+                            where T : class, new();↑
+                """,
+                """
+                struct S<T>
+                    where T : class, new();
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(StructDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 71
     )]
     public Task Fix_body_width_stops_before_constraint_section_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(30)
+            .WithMaxLineLength(71)
             .VerifyAsync(
                 """
-                ↓struct S<T> where T : class { }↑
+                interface IFirst { }
+                interface ISecond { }
+
+                ↓[System.Obsolete][System.Serializable] public partial struct S<T>(int value) : IFirst, ISecond where T : class { }↑
                 """,
                 """
-                struct S<T> where T : class
+                interface IFirst { }
+                interface ISecond { }
+
+                [System.Obsolete]
+                [System.Serializable]
+                public partial struct S<T>(int value) : IFirst, ISecond where T : class
                 { }
                 """
             );
@@ -96,10 +254,6 @@ public class WidthTests
         MaxLineLength = 30,
         Items = ItemCount.Multiple
     )]
-    [Skip(
-        "Re-enable after TypeParameterList migration supports this struct-width interaction: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/265"
-    )]
     public Task Fix_type_parameters_are_last_after_identifier_movement_and_empty_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
@@ -139,13 +293,25 @@ public class WidthTests
             .WithMaxLineLength(31)
             .VerifyAsync(
                 """
-                ↓public partial struct S<T>(int first, int second);↑
+                interface IFirstLongMarker { }
+                interface ISecondLongMarker { }
+
+                ↓[System.Obsolete][System.Serializable] public partial struct S<T>(int x, int y) : IFirstLongMarker, ISecondLongMarker where T : class { }↑
                 """,
                 """
+                interface IFirstLongMarker { }
+                interface ISecondLongMarker { }
+
+                [System.Obsolete]
+                [System.Serializable]
                 public partial struct S<T>(
-                    int first,
-                    int second
-                );
+                    int x,
+                    int y
+                )
+                    : IFirstLongMarker,
+                    ISecondLongMarker
+                    where T : class
+                { }
                 """
             );
 
@@ -158,27 +324,31 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 37,
+        MaxLineLength = 40,
         Items = ItemCount.Multiple
     )]
     public Task Fix_two_interface_entries_stop_width_before_primary_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(37)
+            .WithMaxLineLength(40)
             .VerifyAsync(
                 """
                 interface IFirstLongMarker { }
                 interface ISecondLongMarker { }
 
-                ↓struct S<T>(int first, int second) : IFirstLongMarker, ISecondLongMarker;↑
+                ↓[System.Obsolete][System.Serializable] public partial struct S<T>(int x, int y) : IFirstLongMarker, ISecondLongMarker where T : class { }↑
                 """,
                 """
                 interface IFirstLongMarker { }
                 interface ISecondLongMarker { }
 
-                struct S<T>(int first, int second)
+                [System.Obsolete]
+                [System.Serializable]
+                public partial struct S<T>(int x, int y)
                     : IFirstLongMarker,
-                    ISecondLongMarker;
+                    ISecondLongMarker
+                    where T : class
+                { }
                 """
             );
 
@@ -227,23 +397,31 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 45,
+        MaxLineLength = 58,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_only_overlong_clause_expands_after_body_and_section_placement() =>
+    public Task Fix_only_overlong_clause_expands_before_interface_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(45)
+            .WithMaxLineLength(58)
             .VerifyAsync(
                 """
-                ↓struct S<T, U>(int value) where T : class, new() where U : class, System.IDisposable, new() { }↑
+                interface IFirst { }
+                interface ISecond { }
+
+                ↓[System.Obsolete][System.Serializable] public partial struct S<T, U>(int value) : IFirst, ISecond where T : class, new() where U : class, System.Collections.Generic.IEnumerable<T>, new() { }↑
                 """,
                 """
-                struct S<T, U>(int value)
+                interface IFirst { }
+                interface ISecond { }
+
+                [System.Obsolete]
+                [System.Serializable]
+                public partial struct S<T, U>(int value) : IFirst, ISecond
                     where T : class, new()
                     where U
                         : class,
-                        System.IDisposable,
+                        System.Collections.Generic.IEnumerable<T>,
                         new()
                 { }
                 """
@@ -304,27 +482,30 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 31,
+        MaxLineLength = 37,
         Items = ItemCount.Multiple
     )]
     public Task Fix_interface_placement_suffices_after_constraint_section_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(31)
+            .WithMaxLineLength(37)
             .VerifyAsync(
                 """
                 interface IFirst { }
                 interface ISecond { }
 
-                ↓struct S<T>(int value) : IFirst, ISecond where T : class;↑
+                ↓[System.Obsolete][System.Serializable] public partial struct S<T>(int value) : IFirst, ISecond where T : class { }↑
                 """,
                 """
                 interface IFirst { }
                 interface ISecond { }
 
-                struct S<T>(int value)
+                [System.Obsolete]
+                [System.Serializable]
+                public partial struct S<T>(int value)
                     : IFirst, ISecond
-                    where T : class;
+                    where T : class
+                { }
                 """
             );
 
@@ -337,21 +518,27 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 40,
+        MaxLineLength = 75,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_attribute_exterior_width_before_struct_section_width() =>
+    public Task Fix_attribute_exterior_width_stops_before_body_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(40)
+            .WithMaxLineLength(75)
             .VerifyAsync(
                 """
-                ↓[System.Obsolete][System.CLSCompliant(false)] struct S<T> where T : class { }↑
+                interface IFirst { }
+                interface ISecond { }
+
+                ↓[System.Obsolete][System.Serializable] public partial struct S<T>(int value) : IFirst, ISecond where T : class { }↑
                 """,
                 """
+                interface IFirst { }
+                interface ISecond { }
+
                 [System.Obsolete]
-                [System.CLSCompliant(false)]
-                struct S<T> where T : class { }
+                [System.Serializable]
+                public partial struct S<T>(int value) : IFirst, ISecond where T : class { }
                 """
             );
 
