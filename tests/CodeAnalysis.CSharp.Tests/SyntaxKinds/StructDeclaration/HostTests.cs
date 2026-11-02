@@ -229,10 +229,10 @@ public class HostTests
                 """
                 ↓struct Outer<T> where T : class
                 {
-                    struct Inner<U>
+                            struct Inner<U>
                 where U : class
                     {
-                        void M() { return; }
+                            void M() { return; }
                     }
                 }↑
                 """,
