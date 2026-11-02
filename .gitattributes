@@ -4,9 +4,6 @@
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/ArgumentList/AllHostConfigurationTests.cs whitespace=-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/ConstructorDeclaration/ConfigurationTests.cs whitespace=-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/ConstructorInitializer/Tests.cs whitespace=-space-before-tab
-tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/InterfaceDeclaration/ConfigurationTests.cs whitespace=-space-before-tab
-tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/InterfaceDeclaration/TriviaTests.cs whitespace=-blank-at-eol,-space-before-tab
-tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/InterfaceDeclaration/WidthTests.cs whitespace=-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/LocalFunction/ConstraintSectionConfigurationTests.cs whitespace=-space-before-tab
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/LocalFunction/ConstraintSectionTriviaTests.cs whitespace=-blank-at-eol
 tests/CodeAnalysis.CSharp.Tests/StructuralHonestyTests/MethodDeclaration/SemicolonOnly/Tests.cs whitespace=-blank-at-eol,-space-before-tab
