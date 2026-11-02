@@ -1497,133 +1497,34 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return resultChanged ? base.VisitArgumentList(result) : visited;
     }
 
-    /// <summary>Runs base-list joins, required child reconciliation, entry chopping, then direct-owner argument width requests.</summary>
-    /// <example>With default options at declaration level zero:
-    /// <code>
-    /// // Before:
-    /// class C :
-    ///     IFirst, ISecond { }
-    /// // After (parent boundaries retained):
-    /// class C :
-    ///     IFirst,
-    ///     ISecond { }
-    /// </code></example>
-    public override SyntaxNode VisitBaseList(BaseListSyntax node) => ReformatBaseList(node, includeWidth: true);
-
     /// <summary>
-    /// Composes only direct base entries, preserving the actual declaration context after each edit.
-    /// Joins precede multiline classification; argument width waits until entry chopping has been reconciled.
-    /// The declaration schedules this operation after its available earlier width steps.
+    /// Schedules owned base-list layout around ordinary child traversal. Captures structural continuation
+    /// and code-line placement before immutable replacements detach the list from its formatting host.
+    /// Analysis stops below a changed owner; child interiors remain with their visitors.
     /// </summary>
-    /// <example>At a parent-established leading colon with default options:
+    /// <example>At a parent-established leading colon:
     /// <code>
     /// // Before:
-    /// class C(int value)
-    ///     : B
-    ///         (value), IMarker { }
+    /// interface I
+    ///     : System.IDisposable, System.ICloneable, System.IComparable
+    /// { }
     /// // After:
-    /// class C(int value)
-    ///     : B(value), IMarker { }
-    /// </code>
-    /// The child join removes the multiline trigger before the base list chooses its shape.</example>
-    private BaseListSyntax ReformatBaseList(BaseListSyntax node, bool includeWidth)
-    {
-        uint continuation = _indentationWalker.GetIndentCount(node.Parent) + 1;
-        bool leading =
-            !node.ColonToken.GetPreviousToken().Span.ConnectsOnTheSameLineWith(
-                node.ColonToken.Span, node.SyntaxTree, _cancellationToken
-            );
-
-        node = ApplyBaseListResult(node, node.JoinFirstBaseType(leading, _cancellationToken));
-        node = VisitBaseEntries(node, includeWidth: false);
-        node = Normalize(node, expandForWidth: false);
-        node = VisitBaseEntries(node, includeWidth: false);
-
-        if (includeWidth)
-        {
-            if ((node.Parent ?? node).IsMaxLineLengthExceeded(_formattingOptions, node.ColonToken, _cancellationToken))
-            {
-                node = Normalize(node, expandForWidth: true);
-            }
-
-            node = VisitBaseEntries(node, includeWidth: true);
-            node = Normalize(node, expandForWidth: false);
-            node = VisitBaseEntries(node, includeWidth: false);
-        }
-
-        return node;
-
-        BaseListSyntax Normalize(BaseListSyntax current, bool expandForWidth) =>
-            ApplyBaseListResult(
-                current,
-                current.Reformat(_formattingOptions, continuation, leading, expandForWidth, _newLine, _cancellationToken)
-            );
-    }
-
-    /// <summary>Visits each direct entry through its owner; the base list never inspects argument interiors.</summary>
-    /// <example>With includeWidth = false and entry level 1:
-    /// <code>
-    /// // Before:
-    /// class C(int value)
-    ///     : B(value,
-    /// value) { }
-    /// // After:
-    /// class C(int value)
-    ///     : B(
-    ///         value,
-    ///         value
-    ///     ) { }
+    /// interface I
+    ///     : System.IDisposable,
+    ///     System.ICloneable,
+    ///     System.IComparable
+    /// { }
     /// </code></example>
-    private BaseListSyntax VisitBaseEntries(BaseListSyntax node, bool includeWidth)
+    public override SyntaxNode VisitBaseList(BaseListSyntax node)
     {
-        for (int index = 0; index < node.Types.Count; index++)
-        {
-            BaseTypeSyntax entry = node.Types[index];
-            BaseTypeSyntax visited =
-                entry is PrimaryConstructorBaseTypeSyntax primary
-                    ? ReformatPrimaryBase(primary, includeWidth)
-                    : (BaseTypeSyntax)Visit(entry)!;
+        uint continuation = _indentationWalker.GetIndentCount(node, continuation: true);
+        bool leading = _indentationWalker.IsFirstCodeOnLine(node);
 
-            if (!ReferenceEquals(entry, visited))
-            {
-                node = ApplyBaseListResult(node, (node.WithTypes(node.Types.Replace(entry, visited)), true));
-            }
-        }
-
-        return node;
-    }
-
-    /// <summary>
-    /// Applies actual base-list edits in its direct declaration context so moved entries resolve D + 1,
-    /// independently of an inline colon's inherited component baseline. Preserves the declaration's baseline.
-    /// </summary>
-    /// <example>Applying a base-list chopping result at declaration level zero:
-    /// <code>
-    /// // Before:
-    /// class
-    ///     C : IFirst, ISecond, IThird { }
-    /// // After:
-    /// class
-    ///     C : IFirst,
-    ///     ISecond,
-    ///     IThird { }
-    /// </code>
-    /// All separated entries use level 1, independently of the continued name.</example>
-    private BaseListSyntax ApplyBaseListResult(BaseListSyntax node, (BaseListSyntax Node, bool Changed) result)
-    {
-        if (!result.Changed)
-        {
-            return node;
-        }
-
-        if (node.Parent is BaseTypeDeclarationSyntax declaration)
-        {
-            // Retain only the current direct host snapshot, not an earlier tree or an ancestor preview.
-            BaseTypeDeclarationSyntax updated = ApplyResult(declaration, (declaration.WithBaseList(result.Node), true));
-            return updated.BaseList!;
-        }
-
-        return ApplyResult(node, result);
+        return VisitTwice(
+            node,
+            current => current.ReformatLayout(_formattingOptions, continuation, leading, _newLine, _cancellationToken),
+            current => (BaseListSyntax)base.VisitBaseList(current)!
+        );
     }
 
     /// <summary>Normalizes the primary-base attachment before delegating argument interiors to their direct owner.</summary>
@@ -1825,7 +1726,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         return node switch
         {
-            BaseListSyntax bases => ReformatBaseList(bases, includeWidth: false),
             AttributeListSyntax attributes =>
                 VisitDeclarationChild(
                     attributes,

@@ -315,7 +315,7 @@ internal static class RecordDeclarationSyntaxExtensions
 
             return node.ReformatBoundaries(
                 [preceding, baseList],
-                BoundaryLayout.Structural(indentCount + 1, required),
+                BoundaryLayout.Structural(node.GetSectionIndentCount(indentCount, cancellationToken), required),
                 options,
                 newLine,
                 cancellationToken

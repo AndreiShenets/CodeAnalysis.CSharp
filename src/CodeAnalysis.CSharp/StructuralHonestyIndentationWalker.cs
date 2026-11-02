@@ -22,6 +22,7 @@ internal sealed class StructuralHonestyIndentationWalker
     private readonly CancellationToken _cancellationToken;
 
     private readonly Dictionary<SyntaxNodeOrToken, uint> _stateCache = new(SyntaxPartComparer.Instance);
+    private readonly Dictionary<SyntaxNodeOrToken, uint> _continuationCache = new(SyntaxPartComparer.Instance);
 
     internal StructuralHonestyIndentationWalker(CancellationToken cancellationToken)
     {
@@ -29,8 +30,8 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
-    /// Associates a replacement node or token with the original part's indentation level,
-    /// resolving the original level first if it is not already cached.
+    /// Associates a replacement with the original part's start and continuation levels,
+    /// resolving both relationships before the original enclosing context is lost.
     /// </summary>
     /// <remarks>
     /// Call after a rewrite that preserves the part's indentation baseline and before querying the
@@ -41,7 +42,11 @@ internal sealed class StructuralHonestyIndentationWalker
     /// </remarks>
     internal void UpdateKey(SyntaxNodeOrToken oldPart, SyntaxNodeOrToken newPart)
     {
-        _stateCache[newPart] = GetIndentCount(oldPart);
+        uint start = GetIndentCount(oldPart);
+        uint continuation = GetIndentCount(oldPart, continuation: true);
+
+        _stateCache[newPart] = start;
+        _continuationCache[newPart] = continuation;
     }
 
     /// <summary>
@@ -55,21 +60,31 @@ internal sealed class StructuralHonestyIndentationWalker
     /// or preserve that context with <see cref="UpdateKey"/> when replacing an ancestor.
     /// An uncached parentless part or a default part starts at level zero.
     /// </remarks>
+    /// <param name="part">The current syntax part or its context-preserving replacement.</param>
+    /// <param name="continuation">True resolves the part's continuation relation rather than its current start.</param>
     /// <returns>The number of indentation levels to render using the formatting options.</returns>
-    internal uint GetIndentCount(SyntaxNodeOrToken part)
+    /// <example>
+    /// For each base list, the current start and continuation levels differ:
+    /// <code>
+    /// class C : object { } // start 0, continuation 1
+    /// class
+    ///     D : object { }   // start 1, continuation 2
+    /// </code></example>
+    internal uint GetIndentCount(SyntaxNodeOrToken part, bool continuation = false)
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        if (_stateCache.TryGetValue(part, out uint indent))
+        if ((continuation ? _continuationCache : _stateCache).TryGetValue(part, out uint indent))
         {
             return indent;
         }
 
         Stack<(SyntaxNodeOrToken Part, uint Offset, bool Continuation)> unresolvedPath = new();
         SyntaxNodeOrToken current = part;
-        bool continuation = false;
 
-        while (current.RawKind != 0 && (continuation || !_stateCache.TryGetValue(current, out indent)))
+        while (current.RawKind != 0
+            && !(continuation ? _continuationCache : _stateCache).TryGetValue(current, out indent)
+        )
         {
             _cancellationToken.ThrowIfCancellationRequested();
 
@@ -88,12 +103,9 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxNodeOrToken resolved, uint offset, bool resolvedContinuation) = unresolvedPath.Pop();
 
             indent += offset;
-            // Continuation is a relation to resolve, not the part's current indentation.
-            // Only resolved part starts may populate the scalar cache.
-            if (!resolvedContinuation)
-            {
-                _stateCache[resolved] = indent;
-            }
+
+            // A part's continuation can differ from its start, notably for an inline base-list colon.
+            (resolvedContinuation ? _continuationCache : _stateCache)[resolved] = indent;
         }
 
         return indent;
@@ -128,7 +140,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Attribute lists inherit the host start; entries and commas use B + 1, or B + 2 when
     /// the target starts below the opener. Closers return to B, never a preceding entry's level.
     /// An inline base-list colon inherits the preceding direct header component's start.
-    /// Separated base entries and commas use the declaration's flat continuation level;
+    /// Separated base entries and commas use one level beyond the declaration name;
     /// inline entries inherit their preceding colon or entry's structural start.
     /// A primary-base argument opener inherits the entry type's start when attached,
     /// or its ordinary continuation level when detached, never the type's last-token level.
@@ -198,16 +210,16 @@ internal sealed class StructuralHonestyIndentationWalker
     /// ]]></code>
     /// </example>
     /// <example>
-    /// Here the nested declaration starts at level 1; its leading colon, both entries,
-    /// and standalone comma resolve to level 2, independently of the continued name:
+    /// Here the nested declaration starts at level 1 and its name at level 2; its leading colon,
+    /// both entries and standalone comma resolve to level 3 without accumulating further breaks:
     /// <code><![CDATA[
     /// class Outer
     /// {
     ///     interface
     ///         I
-    ///         : System.IDisposable
-    ///         ,
-    ///         System.ICloneable { }
+    ///             : System.IDisposable
+    ///             ,
+    ///             System.ICloneable { }
     /// }
     /// ]]></code>
     /// </example>
@@ -251,6 +263,8 @@ internal sealed class StructuralHonestyIndentationWalker
         {
             return (part.Kind(), parent) switch
             {
+                (SyntaxKind.BaseList, BaseTypeDeclarationSyntax declaration)
+                    => (declaration.Identifier, 1, false),
                 (SyntaxKind.RefType or SyntaxKind.ScopedType or SyntaxKind.VariableDeclaration, not null)
                     => (parent, 0, true),
                 _ => (part, 1, false)
@@ -326,11 +340,11 @@ internal sealed class StructuralHonestyIndentationWalker
                     : (GetPrecedingDirectComponent(parent, part), 0u, false),
 
             (SyntaxKind.BaseList, BaseTypeDeclarationSyntax)
-                => isFirstCodeOnLine ? (parent, 1u, false) : (GetPrecedingDirectComponent(parent, part), 0u, false),
+                => isFirstCodeOnLine ? (part, 0u, true) : (GetPrecedingDirectComponent(parent, part), 0u, false),
 
-            (_, BaseListSyntax { Parent: BaseTypeDeclarationSyntax declaration })
+            (_, BaseListSyntax)
                 => isFirstCodeOnLine
-                    ? (declaration, 1u, false)
+                    ? (parent, 0u, true)
                     : (GetPrecedingDirectComponent(parent, part), 0u, false),
 
             (SyntaxKind.CloseParenToken, ArgumentListSyntax) => (parent, 0, false),
@@ -396,7 +410,7 @@ internal sealed class StructuralHonestyIndentationWalker
                 or OperatorDeclarationSyntax
                 or ConversionOperatorDeclarationSyntax
             )
-            or (SyntaxKind.IdentifierToken, TypeDeclarationSyntax)
+            or (SyntaxKind.IdentifierToken, BaseTypeDeclarationSyntax)
                 => (
                     Source: parent,
                     Offset:
@@ -485,7 +499,14 @@ internal sealed class StructuralHonestyIndentationWalker
     private static SyntaxToken GetFirstToken(SyntaxNodeOrToken part)
         => part.IsNode ? part.AsNode()!.GetFirstToken() : part.AsToken();
 
-    private bool IsFirstCodeOnLine(SyntaxNodeOrToken part)
+    /// <summary>Reports code-line placement independently of indentation columns and comment prefixes.</summary>
+    /// <example>
+    /// <code>
+    /// class C : object { } // false for the colon
+    /// class D
+    ///     : object { }     // true for the colon
+    /// </code></example>
+    internal bool IsFirstCodeOnLine(SyntaxNodeOrToken part)
     {
         SyntaxToken first = GetFirstToken(part);
         SyntaxToken previous = first.GetPreviousToken();
