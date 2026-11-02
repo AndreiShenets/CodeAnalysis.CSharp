@@ -23,7 +23,6 @@ public class TriviaTests
     )]
     public Task Fix_comment_guarded_parameter_opener_uses_flat_header_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void
@@ -73,7 +72,6 @@ public class TriviaTests
     )]
     public Task Fix_header_comments_follow_components_and_terminator_comments_use_declaration_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate /* keyword
@@ -113,7 +111,6 @@ public class TriviaTests
     )]
     public Task Fix_semicolon_after_trailing_multiline_comment_separates_attributes() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[System.Obsolete] delegate void D() /* trailing
@@ -142,7 +139,6 @@ public class TriviaTests
     )]
     public Task Fix_section_boundary_comments_preserve_attachment_and_remove_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U>() // header
@@ -179,7 +175,6 @@ public class TriviaTests
     )]
     public Task Fix_directive_guarded_opener_and_semicolon_preserve_disabled_branch() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
@@ -229,7 +224,6 @@ public class TriviaTests
     )]
     public Task Fix_alternative_directive_branch_preserves_disabled_parameter_text() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """

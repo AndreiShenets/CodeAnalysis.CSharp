@@ -21,7 +21,6 @@ public class LayoutTests
     )]
     public Task Fix_single_clause_start_is_discovered_by_delegate() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T>()
@@ -45,7 +44,6 @@ public class LayoutTests
     )]
     public Task Fix_multiline_return_type_places_section_without_rewriting_type_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate System.Collections.Generic.IEnumerable<
@@ -117,7 +115,6 @@ public class LayoutTests
     )]
     public Task Fix_header_continuations_gaps_and_parameter_attachment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓public
@@ -150,7 +147,6 @@ public class LayoutTests
     )]
     public Task Fix_join_removes_only_multiline_trigger_before_attribute_and_section_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[System.Obsolete] delegate void D<T>
@@ -175,7 +171,6 @@ public class LayoutTests
     )]
     public Task Fix_detached_generic_opener_preserves_list_interior_and_rejoins_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate U D
@@ -203,7 +198,6 @@ public class LayoutTests
     )]
     public Task Fix_three_fitting_clauses_expand_as_one_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U, V>() where T : class where U : class where V : class;↑
@@ -230,7 +224,6 @@ public class LayoutTests
     )]
     public Task Fix_mixed_section_starts_and_gaps_preserve_clause_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U>() where T : class
@@ -258,7 +251,6 @@ public class LayoutTests
     )]
     public Task Fix_multiline_clause_separates_sibling_from_its_last_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate void D<T, U>()
@@ -288,7 +280,6 @@ public class LayoutTests
     )]
     public Task Fix_canonical_parameter_child_triggers_section_and_attribute_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[System.Obsolete] delegate void D<T>(
@@ -318,7 +309,6 @@ public class LayoutTests
     )]
     public Task Fix_standalone_semicolon_is_declaration_aligned_and_separates_attributes() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[System.Obsolete] public delegate void D()
@@ -344,7 +334,6 @@ public class LayoutTests
     )]
     public Task Fix_header_around_independently_formatted_parameter_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate
@@ -372,7 +361,6 @@ public class LayoutTests
     )]
     public Task Fix_parameter_child_expansion_reconciles_constraint_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """
