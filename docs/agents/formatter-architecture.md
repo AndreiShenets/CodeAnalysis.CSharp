@@ -2,18 +2,20 @@
 
 ## Ownership
 
-- Syntax-kind extensions own triggers, formatting decisions/action ordering, and edits for their node's own tokens/trivia and immediate-child placement. Direct list entries count as immediate children. Child interiors belong to their own formatters.
-- Formatting extensions are pure functions of the supplied syntax snapshot and explicit immutable inputs: return replacement syntax/change information without mutating external state. Each syntax kind owns its interior normalization/width pipeline.
+- Syntax-class extensions own triggers, formatting decisions/action ordering, and edits for their node's own tokens/trivia and immediate-child placement. Direct list entries count as immediate children. Child interiors belong to their own formatters.
+- Formatting extensions are pure functions of the supplied syntax snapshot and explicit immutable inputs: return replacement syntax/change information without mutating external state. Each syntax-class formatter owns its interior normalization/width pipeline.
 - Extensions must not inspect ancestors or branch on parent types, inspect deeper descendant structure, visit children, or receive the rewriter, mutable traversal caches, or traversal callbacks.
 - The rewriter owns traversal/scheduling, neutral context, indentation/cache maintenance, immutable-replacement bookkeeping, and change tracking. Extensions accept explicit immutable inputs and return a node with a changed flag where useful.
-- Scheduling means visitor traversal and applying results, not syntax-specific formatting pipelines. Do not grow the rewriter with per-kind normalization/width-order loops or special child-exclusion traversal; keep each kind's formatting composition in its own pure extension and reuse traversal plumbing.
+- Scheduling means visitor traversal and applying results, not syntax-specific formatting pipelines. Do not grow the rewriter with per-kind normalization/width-order loops or special child-exclusion traversal; keep each syntax class's formatting composition in its own pure extension and reuse traversal plumbing.
 - Neither extensions nor the rewriter may inspect parents to make formatting decisions. Width-exceeded decisions and syntax-specific width-measurement policy belong in extensions; passing a precomputed trigger boolean from the rewriter does not satisfy the separation. Establish neutral inputs without relocating ancestor inspection.
 - Establish owned layout and child-start baselines before ordinary child traversal. If actual child changes require a different order or reconciliation, explain the concrete dependency and obtain review before adding orchestration; keep each child's interior rules with its own formatter.
 - Newly migrated formatting owners default to the rewriter's shared `VisitTwice` schedule: format owned layout, visit children, then reconcile owned layout. Analysis skips reconciliation and stops below a changed owner. Invisible wrappers remain traversal-only; leave unapproved legacy visitors unchanged. Different schedules require a concrete kind-specific reason; this does not authorize convergence loops, a phase protocol, or a final context interface.
 
 ## Implementation shape
 
-- Start with one file per syntax kind under `src/CodeAnalysis.CSharp/Extensions/`, with the formatting entry point and its local helpers together. Split only for an actual readability need.
+- **Syntax-class grouping:** behavior and support are defined per `SyntaxKind`; implementation, test organization, and delivery are grouped by concrete Roslyn `*Syntax` class. Cover kinds represented by the same class together with one formatter and one suite: `RecordDeclarationSyntax`, for example, represents both `RecordDeclaration` and `RecordStructDeclaration`.
+- Cover shared behavior once, with representative coverage for each supported kind and cases for distinct kind-specific behavior or registration/dispatch. Record deferred or unsupported scope explicitly. Sharing a base class alone does not combine different concrete syntax classes.
+- Start with one extension file per concrete syntax class under `src/CodeAnalysis.CSharp/Extensions/`, with the formatting entry point and its local helpers together. Split only for an actual readability need.
 - Discover and reuse existing shared operations before adding another. Shared mechanics do not determine which syntax boundaries are eligible for them. Extend helpers for concrete behavior, with focused coverage and affected-caller verification. Similar short local logic alone does not require extraction.
 - Preserve readable existing code where it meets the design; migration is not a mandate to rewrite functioning logic. Consult the retained [implementation notes](../specs/formatter-implementation.md#shared-mechanisms) when working on existing mechanisms, within these ownership constraints.
 
