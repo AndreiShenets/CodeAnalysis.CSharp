@@ -128,6 +128,40 @@ public class WidthTests
     [Test]
     [TestArea(
         typeof(BaseListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple,
+        MaxLineLength = 32
+    )]
+    public Task Fix_leading_colon_join_counts_exterior_record_terminator_in_one_fix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(32)
+            .VerifyAsync(
+                """
+                interface ILongMarkerA { }
+                interface ILongMarkerB { }
+
+                record R
+                    ↓:
+                    ILongMarkerA, ILongMarkerB↑;
+                """,
+                """
+                interface ILongMarkerA { }
+                interface ILongMarkerB { }
+
+                record R
+                    : ILongMarkerA,
+                    ILongMarkerB;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(BaseListSyntax),
         typeof(InterfaceDeclarationSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
