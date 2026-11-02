@@ -22,13 +22,13 @@ public class HostTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                ↓interface Outer
+                interface Outer
                 {
-                    public interface
+                    ↓public interface
                     Inner<T, U> : System.IDisposable
                     where T : class
-                    where U : class { }
-                }↑
+                    where U : class { }↑
+                }
                 """,
                 """
                 interface Outer
