@@ -272,6 +272,12 @@ internal sealed class StructuralHonestyIndentationWalker
 
         return (part.Kind(), parent) switch
         {
+            (
+                SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.SemicolonToken,
+                RecordDeclarationSyntax
+            )
+                => (parent, 0, false),
+
             (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.SemicolonToken, NamespaceDeclarationSyntax)
                 => (parent, 0, false),
 
