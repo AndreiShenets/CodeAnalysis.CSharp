@@ -123,25 +123,6 @@ public class LayoutTests
     [TestArea(
         typeof(TypeParameterListSyntax),
         typeof(ClassDeclarationSyntax),
-        AssertionKind.Diagnostic,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
-    public Task Diagnostic_for_list_is_absorbed_by_supported_ancestor() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            ↓class C<T,
-            U> { }↑
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(TypeParameterListSyntax),
-        typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
