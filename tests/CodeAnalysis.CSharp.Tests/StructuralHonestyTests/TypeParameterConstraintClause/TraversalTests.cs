@@ -10,7 +10,6 @@ public class TraversalTests
     [Test]
     public Task Fix_nested_local_function_retains_independent_list_width_decision() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(44)
             .VerifyAsync(
                 """
@@ -39,7 +38,6 @@ public class TraversalTests
     [Test]
     public Task Fix_type_parameter_attribute_descendants_remain_reachable() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -78,7 +76,6 @@ public class TraversalTests
     [Test]
     public Task Fix_parameter_attribute_descendants_remain_reachable() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C

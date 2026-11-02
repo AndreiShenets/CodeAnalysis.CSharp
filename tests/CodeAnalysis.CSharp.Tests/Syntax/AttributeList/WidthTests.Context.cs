@@ -69,7 +69,6 @@ public partial class WidthTests
     [Skip("Deferred until owning host top-down migration and shared UTF-16 coverage consolidation: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_utf16_suffix_counts_surrogate_pair_as_two_units() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(38)
             .VerifyAsync(
                 """

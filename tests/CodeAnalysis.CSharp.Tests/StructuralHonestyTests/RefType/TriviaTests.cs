@@ -62,7 +62,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_indentation_at_both_boundaries_without_joining() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -85,7 +84,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_one_blank_line_at_both_boundaries_without_joining() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -110,7 +108,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_multiple_blank_lines_at_both_boundaries_without_joining() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -138,7 +135,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_whitespace_only_lines_at_both_boundaries_without_joining() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -163,7 +159,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_ref_only_keyword_type_gap_without_joining() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -186,7 +181,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_trailing_line_comments_at_both_boundaries_preserves_attachment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -224,7 +218,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_trailing_multiline_comments_introduces_only_required_breaks() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -249,7 +242,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_trailing_multiline_comment_after_ref_preserves_inline_keyword_type_boundary() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -271,7 +263,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_trailing_multiline_comment_after_readonly_preserves_inline_ref_boundary() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -293,7 +284,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_standalone_line_comments_at_both_boundaries_removes_surrounding_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -324,7 +314,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_standalone_block_comments_sharing_final_lines_with_following_parts() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -349,7 +338,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_standalone_multiline_comments_shifts_positive_visual_delta_at_both_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -382,7 +370,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_standalone_multiline_comments_shifts_negative_delta_and_saturates_at_column_zero() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -417,7 +404,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_standalone_comment_indentation_preserves_nonleading_tabs() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -446,7 +432,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_adjacent_standalone_comment_sequences_share_delta_but_new_lines_restart_it() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -479,7 +464,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_explicit_break_between_comments_indents_sequences_independently_at_both_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -516,7 +500,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_mixed_trailing_and_standalone_comment_sequences_preserves_ownership() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -547,7 +530,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_moved_readonly_retains_exact_trailing_multiline_comment_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -595,7 +577,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_preserves_mixed_comment_endings_and_blank_lines_at_both_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "↓abstract class C\n{\n    public abstract ref\r\n/* first\r\n  nested\r\n\r \t\n\tkey\tvalue */ readonly\r/* second\n  nested\r\n\r \t\n key\tvalue */ int M();\n}↑",
@@ -605,7 +586,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_preserves_mixed_trailing_comment_endings_and_blank_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
                 "↓abstract class C\n{\n    public abstract ref /* first\n  nested\r\n\r \t\n\tkey\tvalue */ readonly /* second\r\n\r \t\n key\tvalue */ int M();\n}↑",
@@ -615,7 +595,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_preserves_directives_and_disabled_text_after_ref_with_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("crlf")
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
@@ -626,7 +605,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_preserves_directives_and_disabled_text_after_ref_without_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("crlf")
             .WithPreprocessorSymbols()
             .VerifyAsync(
@@ -637,7 +615,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_preserves_directives_and_disabled_text_before_type_with_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
@@ -648,7 +625,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_preserves_directives_and_disabled_text_before_type_without_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols()
             .VerifyAsync(
@@ -659,7 +635,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_trims_gaps_around_directives_at_both_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -690,7 +665,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_mixed_lf_crlf_cr_directive_endings_at_each_owned_boundary_with_lf_configuration() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "↓abstract class C\n{\n    public abstract ref\r\n\n \t#pragma warning disable CS0618  // LF\n\n  #pragma warning disable CS0612  // CRLF\r\n\r\n #pragma warning restore CS0618  // CR\r\r\nreadonly\r\n\n \t#pragma warning disable CS0618  // LF\n\n  #pragma warning disable CS0612  // CRLF\r\n\r\n #pragma warning restore CS0618  // CR\r\r\nint M();\n}↑",
@@ -700,7 +674,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_mixed_lf_crlf_cr_directive_endings_at_each_owned_boundary_with_crlf_configuration() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
                 "↓abstract class C\n{\n    public abstract ref\n\n \t#pragma warning disable CS0618  // LF\n\n  #pragma warning disable CS0612  // CRLF\r\n\r\n #pragma warning restore CS0618  // CR\r\r\nreadonly\n\n \t#pragma warning disable CS0618  // LF\n\n  #pragma warning disable CS0612  // CRLF\r\n\r\n #pragma warning restore CS0618  // CR\r\r\nint M();\n}↑",
@@ -728,7 +701,6 @@ public sealed class TriviaTests
     [Test]
     public Task Fix_ref_boundaries_and_attribute_host_start_preserve_delegated_exterior_trivia_and_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C

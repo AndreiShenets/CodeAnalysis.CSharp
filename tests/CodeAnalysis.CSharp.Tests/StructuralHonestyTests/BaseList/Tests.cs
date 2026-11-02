@@ -10,7 +10,6 @@ public class Tests
     [Test]
     public Task Fix_record_primary_join_precedes_attribute_and_constraint_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓record B(int Value);
@@ -26,7 +25,6 @@ public class Tests
     [Test]
     public Task Fix_primary_join_removes_header_multiline_trigger_before_constraint_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B(int value) { }
@@ -42,7 +40,6 @@ public class Tests
     [Test]
     public Task Fix_primary_base_join_precedes_base_list_classification() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IMarker { }
@@ -64,7 +61,6 @@ public class Tests
     [Test]
     public Task Fix_composes_base_entries_and_primary_arguments_after_entry_movement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IMarker { }
@@ -90,7 +86,6 @@ public class Tests
     [Test]
     public Task Fix_width_chops_two_entries_at_parent_retained_start() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -113,7 +108,6 @@ public class Tests
     [Test]
     public Task Fix_joins_leading_colon_before_multiline_classification() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -136,7 +130,6 @@ public class Tests
     [Test]
     public Task Fix_trailing_colon_separation_chops_fitting_pair() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }

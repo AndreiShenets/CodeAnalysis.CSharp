@@ -65,7 +65,6 @@ public class Tests
     [Test]
     public Task Fix_single_entry_physical_multiline_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<T
@@ -83,7 +82,6 @@ public class Tests
     [Test]
     public Task Fix_normalizes_partial_type_parameter_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<T,

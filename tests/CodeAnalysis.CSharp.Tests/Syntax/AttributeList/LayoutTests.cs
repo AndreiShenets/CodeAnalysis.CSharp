@@ -77,7 +77,6 @@ public partial class LayoutTests
     )]
     public Task Fix_inline_target_keeps_one_entry_level() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[assembly: System.CLSCompliant(true)
@@ -104,7 +103,6 @@ public partial class LayoutTests
     )]
     public Task Fix_detached_target_keeps_two_entry_levels() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[

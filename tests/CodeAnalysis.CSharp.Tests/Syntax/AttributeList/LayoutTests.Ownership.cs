@@ -41,7 +41,6 @@ public partial class LayoutTests
     [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
     public Task Fix_multiline_struct_separates_attribute_and_formats_supported_descendant() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[System.Obsolete] struct S
@@ -74,7 +73,6 @@ public partial class LayoutTests
     )]
     public Task Fix_preserves_argument_literal_and_code_attached_comment_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[assembly: System.Reflection.AssemblyTitle(/* exact
@@ -110,7 +108,6 @@ public partial class LayoutTests
     )]
     public Task Fix_preserves_multiline_target_identifier_colon_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[assembly /* target
@@ -140,7 +137,6 @@ public partial class LayoutTests
     )]
     public Task Fix_nameof_descendant_remains_reachable_through_attribute_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[assembly: System.Reflection.AssemblyTitle(nameof(

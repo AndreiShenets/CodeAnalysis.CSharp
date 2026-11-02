@@ -10,7 +10,6 @@ public class Tests
     [Test]
     public Task Fix_argument_directive_eols_and_comma_closer_gaps_with_second_branch_active() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "↓class C : System.Exception\r\n{\r\n    C()\r\n        : base(\r\n\r\n  #if FIRST  \r\n\r\n \"first\"\r\n\r\n  #else  \r\r\n    \"second\" /* untouched */\r\n\r\n  #endif\n\r\n  #pragma warning disable CS0618  \r\n\r\n ,\r\n\r\n null\r\n\r\n  #pragma warning restore CS0618  \r\r\n )\r\n    { }\r\n}↑",
@@ -20,7 +19,6 @@ public class Tests
     [Test]
     public Task Fix_argument_directive_eols_and_comma_closer_gaps_with_first_branch_active() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
@@ -31,7 +29,6 @@ public class Tests
     [Test]
     public Task Fix_conditional_argument_second_branch_preserves_disabled_first_branch() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C : System.Exception
@@ -74,7 +71,6 @@ public class Tests
     [Test]
     public Task Fix_conditional_argument_first_branch_preserves_disabled_second_branch() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
@@ -131,7 +127,6 @@ public class Tests
     [Test]
     public Task Fix_raw_literal_argument_start_preserves_literal_indentation_and_blank_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """"
                 ↓class C : System.Exception
@@ -162,7 +157,6 @@ public class Tests
     [Test]
     public Task Fix_tab_inside_literal_uses_configured_width_without_changing_token() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentSize(2)
             .WithMaxLineLength(16)
             .VerifyAsync(
@@ -189,7 +183,6 @@ public class Tests
     [Test]
     public Task Fix_protected_detached_argument_opener_keeps_initializer_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C : System.Exception
@@ -219,7 +212,6 @@ public class Tests
     [Test]
     public Task Fix_argument_width_then_parameter_width_stops_before_name_movement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(33)
             .VerifyAsync(
                 """
@@ -264,7 +256,6 @@ public class Tests
     [Test]
     public Task Fix_argument_comments_standalone_comma_and_closer_use_list_baselines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C : System.Exception
@@ -302,7 +293,6 @@ public class Tests
     [Test]
     public Task Fix_multiline_empty_list_removes_gaps_without_collapsing_shape() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -329,7 +319,6 @@ public class Tests
     [Test]
     public Task Fix_named_ref_in_and_out_arguments_preserve_argument_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B
@@ -363,7 +352,6 @@ public class Tests
     [Test]
     public Task Fix_multiline_verbatim_literal_is_opaque_after_argument_start() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C : System.Exception
@@ -390,7 +378,6 @@ public class Tests
     [Test]
     public Task Fix_primary_base_creation_and_invocation_hosts_route_to_their_supported_owner() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B
@@ -467,7 +454,6 @@ public class Tests
     [Test]
     public Task Fix_one_above_initializer_argument_width_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(23)
             .VerifyAsync(
                 """
@@ -493,7 +479,6 @@ public class Tests
     [Test]
     public Task Fix_utf16_surrogate_pair_contributes_two_columns() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(19)
             .VerifyAsync(
                 """
@@ -519,7 +504,6 @@ public class Tests
     [Test]
     public Task Fix_full_line_comment_suffix_chops_once_despite_unavoidable_overlength() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
@@ -545,7 +529,6 @@ public class Tests
     [Test]
     public Task Fix_width_chops_initializer_arguments_before_short_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
@@ -570,7 +553,6 @@ public class Tests
     [Test]
     public Task Fix_initializer_argument_boundaries_after_parent_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C : System.Exception

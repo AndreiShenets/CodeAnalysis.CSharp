@@ -10,7 +10,6 @@ public class DirectiveTests
     [Test]
     public Task Fix_colon_boundary_keeps_exact_directives_and_disabled_text_with_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
@@ -21,7 +20,6 @@ public class DirectiveTests
     [Test]
     public Task Fix_colon_boundary_keeps_exact_directives_and_disabled_text_without_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("crlf")
             .WithPreprocessorSymbols()
             .VerifyAsync(
@@ -32,7 +30,6 @@ public class DirectiveTests
     [Test]
     public Task Fix_inter_entry_boundary_removes_gaps_around_directives_with_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("cr")
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
@@ -43,7 +40,6 @@ public class DirectiveTests
     [Test]
     public Task Fix_inter_entry_boundary_removes_gaps_around_directives_without_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols()
             .VerifyAsync(

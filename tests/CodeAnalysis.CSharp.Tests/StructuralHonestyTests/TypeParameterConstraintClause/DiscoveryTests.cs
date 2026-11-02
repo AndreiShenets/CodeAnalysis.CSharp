@@ -23,7 +23,6 @@ public class DiscoveryTests
     [Test]
     public Task Fix_sibling_clauses_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<T, U>

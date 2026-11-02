@@ -22,7 +22,6 @@ public partial class TriviaTests
     )]
     public Task Fix_structural_gaps_and_whitespace_separated_commas_compact_multiline_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[assembly:
@@ -86,7 +85,6 @@ public partial class TriviaTests
     )]
     public Task Fix_trailing_comma_guard_uses_entry_level_but_trims_closing_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[assembly:
@@ -123,7 +121,6 @@ public partial class TriviaTests
     )]
     public Task Fix_single_line_opener_comment_stays_with_opener() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[/* opener */ assembly: System.CLSCompliant(true)
@@ -151,7 +148,6 @@ public partial class TriviaTests
     )]
     public Task Fix_opener_line_comment_trims_first_structural_gap() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[  // opener
@@ -180,7 +176,6 @@ public partial class TriviaTests
     )]
     public Task Fix_target_structural_gaps_and_owned_comments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[
@@ -222,7 +217,6 @@ public partial class TriviaTests
     )]
     public Task Fix_interentry_comments_protect_comma_separation_but_not_blank_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[assembly:
@@ -266,7 +260,6 @@ public partial class TriviaTests
     )]
     public Task Fix_multiline_argument_preserves_delegated_argument_and_literal_bytes() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[assembly: System.Reflection.AssemblyTitle(
@@ -295,7 +288,6 @@ public partial class TriviaTests
     )]
     public Task Fix_target_interior_remains_delegated() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[assembly
@@ -323,7 +315,6 @@ public partial class TriviaTests
     )]
     public Task Fix_target_after_multiline_opener_comment_keeps_detached_entry_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[ /* opener
@@ -352,7 +343,6 @@ public partial class TriviaTests
     )]
     public Task Fix_inline_target_trailing_comment_preserves_its_exact_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[assembly: /* target
@@ -380,7 +370,6 @@ public partial class TriviaTests
     )]
     public Task Fix_directives_preserve_active_first_branch_and_disabled_text() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
@@ -423,7 +412,6 @@ public partial class TriviaTests
     )]
     public Task Fix_directives_preserve_active_second_branch_and_disabled_text() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """

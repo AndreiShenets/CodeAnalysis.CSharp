@@ -10,7 +10,6 @@ public class Tests
     [Test]
     public Task Fix_inline_clause_measuring_full_line_prefix_and_suffix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
@@ -32,7 +31,6 @@ public class Tests
     [Test]
     public Task Fix_joins_leading_colon_across_blank_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<T>
@@ -55,7 +53,6 @@ public class Tests
     [Test]
     public Task Fix_multiline_clause_normalization() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<T>

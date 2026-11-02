@@ -10,7 +10,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_nested_generic_interior_and_parent_exterior_remain_exact() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -53,7 +52,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_tuple_start_preserves_multiline_element_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -82,7 +80,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_qualified_type_start_preserves_multiline_qualification_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -107,7 +104,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_array_type_start_preserves_multiple_rank_specifiers() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -138,7 +134,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_nullable_type_start_preserves_trailing_multiline_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -216,7 +211,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_owned_eols_preserves_delegated_and_exterior_eols() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "↓class C\r\n{\r\n    delegate\r\n ref\r\nreadonly\r\nSystem.Collections.Generic.List<\r\n int\r\n >\r\n D();\r\n}↑",
@@ -226,7 +220,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_generic_type_start_preserves_irregular_delegated_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -259,7 +252,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_tuple_type_start_preserves_irregular_delegated_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -288,7 +280,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_qualified_type_start_preserves_name_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -313,7 +304,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_array_type_start_preserves_rank_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -340,7 +330,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_nullable_type_start_preserves_child_boundary_and_comments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -367,7 +356,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_generic_type_start_preserves_delegated_directives_with_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
@@ -378,7 +366,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_generic_type_start_preserves_delegated_directives_without_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("crlf")
             .WithPreprocessorSymbols()
             .VerifyAsync(

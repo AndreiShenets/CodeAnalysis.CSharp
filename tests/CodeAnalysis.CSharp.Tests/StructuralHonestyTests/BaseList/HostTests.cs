@@ -85,7 +85,6 @@ public class HostTests
     [Test]
     public Task Fix_three_entries_in_class() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -108,7 +107,6 @@ public class HostTests
     [Test]
     public Task Fix_three_entries_in_struct() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -133,7 +131,6 @@ public class HostTests
     [Test]
     public Task Fix_three_entries_in_interface() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -158,7 +155,6 @@ public class HostTests
     [Test]
     public Task Fix_three_entries_in_record_class() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -179,7 +175,6 @@ public class HostTests
     [Test]
     public Task Fix_three_entries_in_record_struct() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -202,7 +197,6 @@ public class HostTests
     [Test]
     public Task Fix_enum_integral_entry_indentation_without_outer_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓enum E :
@@ -222,7 +216,6 @@ public class HostTests
     [Test]
     public Task Fix_enum_leading_colon_joins_single_integral_entry() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓enum E
@@ -241,7 +234,6 @@ public class HostTests
     [Test]
     public Task Fix_partial_chopping_after_first_entry_chops_remaining_pair() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -265,7 +257,6 @@ public class HostTests
     [Test]
     public Task Fix_partial_chopping_before_final_entry_chops_initial_pair() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -289,7 +280,6 @@ public class HostTests
     [Test]
     public Task Fix_leading_join_removes_multiline_trigger_for_fitting_pair() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -326,7 +316,6 @@ public class HostTests
     [Test]
     public Task Fix_nested_entries_use_declaration_plus_one_not_continued_name_plus_one() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }
@@ -359,7 +348,6 @@ public class HostTests
     [Test]
     public Task Fix_primary_parameter_closer_does_not_deepen_base_entries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface IFirst { }

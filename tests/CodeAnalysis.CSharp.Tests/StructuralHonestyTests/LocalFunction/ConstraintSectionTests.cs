@@ -66,7 +66,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_parent_only_single_clause_indentation_under_method() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -93,7 +92,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_parent_only_section_under_accessor_block_is_discoverable_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -128,7 +126,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_more_than_two_clauses_expands_section_without_splitting_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -156,7 +153,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_authored_sibling_break_expands_whole_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -184,7 +180,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_sibling_on_canonical_constraint_continuation_uses_shared_section_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -219,7 +214,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_continued_name_sets_section_and_clause_baselines_without_reformatting_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -251,7 +245,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_section_width_precedes_clause_and_list_expansion_and_stops_at_equality() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(38)
             .VerifyAsync(
                 """
@@ -278,7 +271,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_parameter_fallback_precedes_type_parameters_and_reconciles_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(38)
             .VerifyAsync(
                 """
@@ -308,7 +300,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_type_parameter_final_fallback_retains_parameter_chop_without_method_header_moves() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(38)
             .VerifyAsync(
                 """
@@ -341,7 +332,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_clause_width_one_beyond_limit_expands_only_after_section_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(37)
             .VerifyAsync(
                 """
@@ -370,7 +360,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_section_width_stops_when_clause_line_is_one_below_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(39)
             .VerifyAsync(
                 """
@@ -397,7 +386,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_whole_section_moves_even_when_only_rightmost_clause_movement_would_fit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """
@@ -425,7 +413,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_rightmost_clause_expands_without_chopping_fitting_parameters_or_left_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
@@ -456,7 +443,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_clause_width_continues_left_when_both_section_lines_remain_overlong() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
@@ -508,7 +494,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_empty_parameters_are_skipped_before_type_parameter_final_fallback() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(38)
             .VerifyAsync(
                 """
@@ -539,7 +524,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_authored_parameter_break_places_section_after_required_child_normalization() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -570,7 +554,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_detached_type_and_parameter_openers_keep_flat_header_baselines_without_joining() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -609,7 +592,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_constraint_descendant_closing_line_does_not_supply_sibling_section_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -644,7 +626,6 @@ public class ConstraintSectionTests
     [Test]
     public Task Fix_clause_join_and_flat_direct_parts_use_settled_section_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C

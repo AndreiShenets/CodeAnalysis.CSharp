@@ -50,7 +50,6 @@ public class Tests
     [Test]
     public Task Fix_three_short_clauses_expand_as_one_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<T, U, V> where T : class where U : struct where V : class { }↑
@@ -66,7 +65,6 @@ public class Tests
     [Test]
     public Task Fix_mixed_inline_and_separated_clauses_expand_together() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<T, U> where T : class
@@ -82,7 +80,6 @@ public class Tests
     [Test]
     public Task Fix_sibling_attached_to_canonical_continuation_uses_section_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<T, U>
@@ -107,7 +104,6 @@ public class Tests
     [Test]
     public Task Fix_nested_continued_name_sets_shared_clause_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class Outer
@@ -135,7 +131,6 @@ public class Tests
     [Test]
     public Task Fix_continued_header_uses_name_baseline_without_rewriting_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓public
@@ -151,7 +146,6 @@ public class Tests
     [Test]
     public Task Fix_multiline_inherited_interface_header_composes_base_list_and_preserves_type_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<T> : System.Collections.Generic.IEnumerable<
@@ -172,7 +166,6 @@ public class Tests
     [Test]
     public Task Fix_delegated_multiline_constraint_preserves_its_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<T, U> where T : System.Collections.Generic.IEnumerable<
@@ -194,7 +187,6 @@ public class Tests
     [Test]
     public Task Fix_section_width_stops_before_clause_and_type_parameter_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -210,7 +202,6 @@ public class Tests
     [Test]
     public Task Fix_single_clause_start_is_discovered_by_interface_host() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<T>

@@ -10,7 +10,6 @@ public class TriviaTests
     [Test]
     public Task Fix_one_blank_line_at_header_and_sibling_starts() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<T, U>
@@ -31,7 +30,6 @@ public class TriviaTests
     [Test]
     public Task Fix_multiple_blank_lines_at_header_and_sibling_starts() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<T, U>
@@ -54,7 +52,6 @@ public class TriviaTests
     [Test]
     public Task Fix_whitespace_only_lines_at_header_and_sibling_starts() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<T, U>
@@ -83,7 +80,6 @@ public class TriviaTests
     [Test]
     public Task Fix_line_comments_stay_with_header_and_preceding_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<T, U>  // header
@@ -104,7 +100,6 @@ public class TriviaTests
     [Test]
     public Task Fix_trailing_block_comments_stay_with_preceding_code_when_section_expands() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<T, U> /* header */ where T : class /* sibling */
@@ -120,7 +115,6 @@ public class TriviaTests
     [Test]
     public Task Fix_trailing_multiline_comment_sequences_keep_interiors_at_both_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<T, U> /* header
@@ -139,7 +133,6 @@ public class TriviaTests
     [Test]
     public Task Fix_mixed_trailing_and_standalone_comment_ownership_at_both_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<T, U> /* header */ // trailing
@@ -172,7 +165,6 @@ public class TriviaTests
     [Test]
     public Task Fix_standalone_comment_negative_delta_saturates_at_zero_at_both_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<T, U>
@@ -217,7 +209,6 @@ public class TriviaTests
     [Test]
     public Task Fix_directives_at_both_boundaries_keep_exact_text_and_remove_adjacent_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<T, U>
@@ -246,7 +237,6 @@ public class TriviaTests
     [Test]
     public Task Fix_conditional_sections_with_symbol_preserve_disabled_text_at_both_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
@@ -292,7 +282,6 @@ public class TriviaTests
     [Test]
     public Task Fix_conditional_sections_without_symbol_preserve_disabled_text_at_both_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """
@@ -340,7 +329,6 @@ public class TriviaTests
     [Test]
     public Task Fix_section_starts_preserves_leading_trivia_and_final_clause_exterior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 /// <summary>Keep documentation.</summary>

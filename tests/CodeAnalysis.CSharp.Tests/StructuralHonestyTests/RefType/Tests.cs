@@ -10,7 +10,6 @@ public class Tests
     [Test]
     public Task Fix_normalizes_ref_type_before_method_width_fallbacks() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
@@ -36,7 +35,6 @@ public class Tests
     [Test]
     public Task Fix_semicolon_only_method_header_and_ref_type_compose() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
