@@ -1798,8 +1798,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Schedules record-class-owned layout around ordinary child traversal; analysis stops below a changed owner.
-    /// Record structs retain their independent attribute and constraint scheduling.
+    /// Schedules owned layout around ordinary child traversal for both RecordDeclaration and RecordStructDeclaration.
+    /// Analysis stops below a changed owner; child interiors remain with their own formatters.
     /// </summary>
     /// <example>
     /// <code><![CDATA[
@@ -1811,169 +1811,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///     public int Other;
     /// };
     /// ]]></code></example>
-    public override SyntaxNode VisitRecordDeclaration(RecordDeclarationSyntax node)
-    {
-        if (node.IsKind(SyntaxKind.RecordDeclaration))
-        {
-            return VisitTwice(
-                node,
-                current =>
-                    current.ReformatClassLayout(
-                        _formattingOptions,
-                        _indentationWalker.GetIndentCount(current),
-                        _newLine,
-                        _cancellationToken
-                    ),
-                current => (RecordDeclarationSyntax)base.VisitRecordDeclaration(current)!
-            );
-        }
-
-        node = VisitChild(node, node.BaseList, VisitDeclarationChild);
-        return VisitAttributeHost(ReformatAttributeHost(node), VisitRecord)!;
-    }
-
-    /// <summary>
-    /// Places record-struct constraint sections without acquiring other record header/body rules.
-    /// Completes supported children before width, then requests section, clause, base-list, positional-list, and generic-list steps.
-    /// Width is bounded by the record declaration; containing and neighboring declarations own their separation.
-    /// </summary>
-    /// <example>With default options:
-    /// <code><![CDATA[
-    /// // Before:
-    /// record struct C<T>
-    /// where T : class;
-    /// // After:
-    /// record struct C<T>
-    ///     where T : class;
-    /// ]]></code></example>
-    private SyntaxNode VisitRecord(RecordDeclarationSyntax node)
-    {
-        RecordDeclarationSyntax normalized = ReformatRecordStructure(node);
-        _indentationWalker.UpdateKey(node, normalized);
-
-        RecordDeclarationSyntax visited = VisitRecordChildren(normalized);
-        _indentationWalker.UpdateKey(normalized, visited);
-
-        // Actual member edits can remove shared-line width pressure. Complete them before
-        // selecting section/list fallbacks, then reconcile the actual header shape.
-        RecordDeclarationSyntax result = ReformatRecordStructure(visited);
-        result =
-            VisitConstraintSection(
-                result,
-                result.ConstraintClauses,
-                _indentationWalker.GetIndentCount(result.Identifier) + 1,
-                ReformatRecordStructure
-            );
-
-        result = VisitChild(result, result.BaseList, Visit);
-        result = ReformatRecordStructure(result);
-        result = VisitChild(result, result.ParameterList, Visit);
-        result = ReformatRecordStructure(result);
-        result = VisitChild(result, result.TypeParameterList, Visit);
-        result = ReformatRecordStructure(result);
-
-        return ReferenceEquals(result, visited) ? visited : VisitRecordChildren(result);
-    }
-
-    /// <summary>
-    /// Visits supported record-struct children without repeating independent clause/list width decisions.
-    /// Members and list-entry descendants still use ordinary traversal; unsupported interiors retain their layout.
-    /// </summary>
-    /// <example>With default options, the record struct absorbs the method's correction:
-    /// <code>
-    /// // Before:
-    /// record struct C { void M() { return; } }
-    /// // After:
-    /// record struct C { void M()
-    /// {
-    ///     return;
-    /// } }
-    /// </code>
-    /// Record brace and member-start placement remain unchanged.</example>
-    private RecordDeclarationSyntax VisitRecordChildren(RecordDeclarationSyntax node)
-    {
-        RecordDeclarationSyntax visited =
-            node.ReplaceNodes(
-                node.ChildNodes().Where(static child => child is not TypeParameterConstraintClauseSyntax),
-                (child, _) => VisitDeclarationChild(child)
-            );
-
-        _indentationWalker.UpdateKey(node, visited);
-        return visited;
-    }
-
-    /// <summary>
-    /// Applies clause-owned joins, record-struct-owned section starts, then required clause normalization at settled baselines.
-    /// Only these owners' boundaries change; other record-struct header/body layout stays untouched.
-    /// </summary>
-    /// <example>With default options:
-    /// <code><![CDATA[
-    /// // Before:
-    /// record struct C<T, U> where T : class,
-    /// new() where U : class;
-    /// // After:
-    /// record struct C<T, U>
-    ///     where T
-    ///         : class,
-    ///         new()
-    ///     where U : class;
-    /// ]]></code></example>
-    /// <example>A comment protects the colon/constraint separation; required layout is already satisfied:
-    /// <code><![CDATA[
-    /// // Before:
-    /// record struct C<T>
-    ///     where T
-    ///         : // constraint
-    ///         class;
-    /// // After (unchanged; the join reports Changed = false):
-    /// record struct C<T>
-    ///     where T
-    ///         : // constraint
-    ///         class;
-    /// ]]></code></example>
-    private RecordDeclarationSyntax ReformatRecordStructure(RecordDeclarationSyntax node)
-    {
-        bool joinsChanged = false;
-        RecordDeclarationSyntax joined =
-            node.ReplaceNodes(
-                node.ConstraintClauses,
-                (clause, _) =>
-                {
-                    (TypeParameterConstraintClauseSyntax result, bool changed) = clause.JoinFirstConstraint(_cancellationToken);
-                    joinsChanged |= changed;
-                    return result;
-                }
-            );
-
-        node = ApplyRecordResult(node, (joined, joinsChanged));
-        node =
-            ApplyRecordResult(
-                node,
-                node.ReformatConstraintSection(
+    public override SyntaxNode VisitRecordDeclaration(RecordDeclarationSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(node.Identifier),
+                    _indentationWalker.GetIndentCount(current),
                     _newLine,
                     _cancellationToken
-                )
-            );
-
-        return NormalizeConstraintClauses(node);
-    }
-
-    private RecordDeclarationSyntax ApplyRecordResult(
-        RecordDeclarationSyntax node,
-        (RecordDeclarationSyntax Node, bool Changed) result
-    )
-    {
-        if (!result.Changed)
-        {
-            return node;
-        }
-
-        _indentationWalker.UpdateKey(node, result.Node);
-        ChangesApplied = true;
-        return result.Node;
-    }
+                ),
+            current => (RecordDeclarationSyntax)base.VisitRecordDeclaration(current)!
+        );
 
     // As for constructors, normalize attributes before the method corrects leading indentation and measures width.
     public override SyntaxNode VisitMethodDeclaration(MethodDeclarationSyntax node) =>

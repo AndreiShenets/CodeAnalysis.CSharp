@@ -274,9 +274,8 @@ internal sealed class StructuralHonestyIndentationWalker
         {
             (
                 SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.SemicolonToken,
-                RecordDeclarationSyntax record
+                RecordDeclarationSyntax
             )
-                when record.IsKind(SyntaxKind.RecordDeclaration)
                 => (parent, 0, false),
 
             (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.SemicolonToken, NamespaceDeclarationSyntax)

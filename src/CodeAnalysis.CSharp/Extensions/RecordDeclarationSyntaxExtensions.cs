@@ -12,10 +12,10 @@ internal static class RecordDeclarationSyntaxExtensions
     extension(RecordDeclarationSyntax node)
     {
         /// <summary>
-        /// Formats record-class-owned header, attribute, constraint, body and member boundaries at the supplied baseline.
+        /// Formats record-owned header, attribute, constraint, body and member boundaries at the supplied baseline.
         /// Joins positional parameters before classifying shape; places attributes before body, section, base-list and
-        /// identifier width steps. Preserves the optional class keyword and all direct-child interiors.
-        /// Record structs use their separate formatting path.
+        /// identifier width steps. Preserves record/class/struct spelling and all direct-child interiors.
+        /// Covers both RecordDeclaration and RecordStructDeclaration through their shared syntax class.
         /// </summary>
         /// <example>With baseline 0, max_line_length = 31 and default indentation:
         /// <code><![CDATA[
@@ -26,7 +26,7 @@ internal static class RecordDeclarationSyntaxExtensions
         ///     : B(Value), IMarker
         ///     where T : class;
         /// ]]></code></example>
-        internal (RecordDeclarationSyntax Node, bool Changed) ReformatClassLayout(
+        internal (RecordDeclarationSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
@@ -34,37 +34,37 @@ internal static class RecordDeclarationSyntaxExtensions
         )
         {
             (RecordDeclarationSyntax result, bool changed) =
-                node.ReformatClassStructure(options, indentCount, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
 
             (result, bool bodyChanged) =
-                result.ReformatClassBodyForWidth(options, indentCount, newLine, cancellationToken);
+                result.ReformatBodyForWidth(options, indentCount, newLine, cancellationToken);
 
             if (bodyChanged)
             {
-                (result, _) = result.ReformatClassStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
             (result, bool sectionChanged) =
                 result.ReformatConstraintSectionForWidth(
                     result.ConstraintClauses,
-                    result.GetClassSectionIndentCount(indentCount, cancellationToken),
+                    result.GetSectionIndentCount(indentCount, cancellationToken),
                     options,
                     newLine,
                     cancellationToken
                 );
 
             (result, bool baseChanged) =
-                result.ReformatClassBasePlacement(options, indentCount, newLine, cancellationToken, forWidth: true);
+                result.ReformatBasePlacement(options, indentCount, newLine, cancellationToken, forWidth: true);
 
             (result, bool identifierChanged) =
-                result.ReformatClassIdentifierForWidth(options, indentCount, newLine, cancellationToken);
+                result.ReformatIdentifierForWidth(options, indentCount, newLine, cancellationToken);
 
             bool reconciled = false;
 
             if (sectionChanged || baseChanged || identifierChanged)
             {
                 (result, reconciled) =
-                    result.ReformatClassStructure(options, indentCount, newLine, cancellationToken);
+                    result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
             return (result, changed || bodyChanged || sectionChanged || baseChanged || identifierChanged || reconciled);
@@ -82,7 +82,7 @@ internal static class RecordDeclarationSyntaxExtensions
         /// record C<T> where T : class
         /// { }
         /// ]]></code></example>
-        private (RecordDeclarationSyntax Node, bool Changed) ReformatClassBodyForWidth(
+        private (RecordDeclarationSyntax Node, bool Changed) ReformatBodyForWidth(
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
@@ -90,7 +90,7 @@ internal static class RecordDeclarationSyntaxExtensions
         )
         {
             if (node.OpenBraceToken.RawKind == 0
-                || !node.GetLastClassHeaderPart().Span.ConnectsOnTheSameLineWith(
+                || !node.GetLastHeaderPart().Span.ConnectsOnTheSameLineWith(
                     node.OpenBraceToken.Span,
                     node.SyntaxTree,
                     cancellationToken
@@ -102,7 +102,7 @@ internal static class RecordDeclarationSyntaxExtensions
             }
 
             return node.ReformatBoundaries(
-                [node.GetLastClassHeaderPart(), node.OpenBraceToken],
+                [node.GetLastHeaderPart(), node.OpenBraceToken],
                 BoundaryLayout.Structural(indentCount, breakRequired: true),
                 options,
                 newLine,
@@ -111,7 +111,7 @@ internal static class RecordDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Moves an overlong inline identifier below the complete record or record-class prefix.
+        /// Moves an overlong inline identifier below the complete record, record-class or record-struct prefix.
         /// Does not split the prefix or change attached-list interiors. An already-separated name is unchanged;
         /// the caller reconciles name-relative constraints after a move.
         /// </summary>
@@ -123,14 +123,14 @@ internal static class RecordDeclarationSyntaxExtensions
         /// public partial record class
         ///     LongName<T>;
         /// ]]></code></example>
-        private (RecordDeclarationSyntax Node, bool Changed) ReformatClassIdentifierForWidth(
+        private (RecordDeclarationSyntax Node, bool Changed) ReformatIdentifierForWidth(
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
-            SyntaxToken prefix = node.GetLastClassPrefixToken();
+            SyntaxToken prefix = node.GetLastPrefixToken();
 
             if (!prefix.Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
                 || !node.IsMaxLineLengthExceeded(options, node.Identifier, cancellationToken)
@@ -157,7 +157,7 @@ internal static class RecordDeclarationSyntaxExtensions
         /// // After:
         /// record class C<T>(int Value) where T : class;
         /// ]]></code></example>
-        private (RecordDeclarationSyntax Node, bool Changed) ReformatClassStructure(
+        private (RecordDeclarationSyntax Node, bool Changed) ReformatStructure(
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
@@ -165,24 +165,24 @@ internal static class RecordDeclarationSyntaxExtensions
         )
         {
             (RecordDeclarationSyntax result, bool headerChanged) =
-                node.ReformatClassHeader(options, indentCount, newLine, cancellationToken);
+                node.ReformatHeader(options, indentCount, newLine, cancellationToken);
 
             (result, bool baseChanged) =
-                result.ReformatClassBasePlacement(options, indentCount, newLine, cancellationToken);
+                result.ReformatBasePlacement(options, indentCount, newLine, cancellationToken);
 
             (result, bool sectionChanged) =
                 result.ReformatConstraintSection(
                     result.ConstraintClauses,
-                    result.GetFirstClassHeaderToken(),
-                    result.BaseList?.AsSyntaxNodeOrToken() ?? result.GetClassHeaderBeforeBase(),
-                    result.GetClassSectionIndentCount(indentCount, cancellationToken),
+                    result.GetFirstHeaderToken(),
+                    result.BaseList?.AsSyntaxNodeOrToken() ?? result.GetHeaderBeforeBase(),
+                    result.GetSectionIndentCount(indentCount, cancellationToken),
                     options,
                     newLine,
                     cancellationToken
                 );
 
             (result, bool bodyChanged) =
-                result.ReformatClassBody(options, indentCount, newLine, cancellationToken);
+                result.ReformatBody(options, indentCount, newLine, cancellationToken);
 
             (result, bool attributesChanged) =
                 result.ReformatAttributeSequence(options, indentCount, newLine, cancellationToken);
@@ -192,7 +192,7 @@ internal static class RecordDeclarationSyntaxExtensions
 
         /// <summary>
         /// Joins whitespace-separated positional parameters and normalizes flat header continuations,
-        /// including an authored break between record and class. The containing owner places the first header token
+        /// including an authored break before class or struct. The containing owner places the first header token
         /// or attribute; list interiors and an authored identifier/type-parameter break remain unchanged.
         /// </summary>
         /// <example>At baseline 0 with default indentation:
@@ -206,7 +206,7 @@ internal static class RecordDeclarationSyntaxExtensions
         ///     class C<T> // positional parameters
         ///     (int Value);
         /// ]]></code></example>
-        private (RecordDeclarationSyntax Node, bool Changed) ReformatClassHeader(
+        private (RecordDeclarationSyntax Node, bool Changed) ReformatHeader(
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
@@ -284,7 +284,7 @@ internal static class RecordDeclarationSyntaxExtensions
         ///     : B<T, int>(Value),
         ///     IMarker;
         /// ]]></code></example>
-        private (RecordDeclarationSyntax Node, bool Changed) ReformatClassBasePlacement(
+        private (RecordDeclarationSyntax Node, bool Changed) ReformatBasePlacement(
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
@@ -297,7 +297,7 @@ internal static class RecordDeclarationSyntaxExtensions
                 return (node, false);
             }
 
-            SyntaxNodeOrToken preceding = node.GetClassHeaderBeforeBase();
+            SyntaxNodeOrToken preceding = node.GetHeaderBeforeBase();
 
             bool trailingColon =
                 preceding.Span.ConnectsOnTheSameLineWith(baseList.ColonToken.Span, node.SyntaxTree, cancellationToken)
@@ -307,7 +307,7 @@ internal static class RecordDeclarationSyntaxExtensions
             bool required =
                 !trailingColon
                 && (
-                    TextSpan.FromBounds(node.GetFirstClassHeaderToken().SpanStart, preceding.Span.End)
+                    TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, preceding.Span.End)
                         .IsMultiline(node.SyntaxTree, cancellationToken)
                     || baseList.HasMultilineSpan(cancellationToken)
                     || (forWidth && node.IsMaxLineLengthExceeded(options, baseList.ColonToken, cancellationToken))
@@ -337,7 +337,7 @@ internal static class RecordDeclarationSyntaxExtensions
         ///     public int Other;
         /// };
         /// </code></example>
-        private (RecordDeclarationSyntax Node, bool Changed) ReformatClassBody(
+        private (RecordDeclarationSyntax Node, bool Changed) ReformatBody(
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
@@ -353,12 +353,12 @@ internal static class RecordDeclarationSyntaxExtensions
                         .IsMultiline(node.SyntaxTree, cancellationToken);
 
                 bool headerMultiline =
-                    TextSpan.FromBounds(node.GetFirstClassHeaderToken().SpanStart, node.GetLastClassHeaderPart().Span.End)
+                    TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.GetLastHeaderPart().Span.End)
                         .IsMultiline(node.SyntaxTree, cancellationToken);
 
                 (node, changed) =
                     node.ReformatBoundaries(
-                        [node.GetLastClassHeaderPart(), node.OpenBraceToken],
+                        [node.GetLastHeaderPart(), node.OpenBraceToken],
                         BoundaryLayout.Structural(indentCount, node.Members.Count > 0 || headerMultiline || bodyMultiline),
                         options,
                         newLine,
@@ -414,7 +414,7 @@ internal static class RecordDeclarationSyntaxExtensions
             if (node.SemicolonToken.RawKind != 0)
             {
                 SyntaxNodeOrToken previous =
-                    node.CloseBraceToken.RawKind != 0 ? node.CloseBraceToken : node.GetLastClassHeaderPart();
+                    node.CloseBraceToken.RawKind != 0 ? node.CloseBraceToken : node.GetLastHeaderPart();
 
                 (node, bool terminatorChanged) =
                     node.ReformatBoundaries(
@@ -431,74 +431,37 @@ internal static class RecordDeclarationSyntaxExtensions
             return (node, changed);
         }
 
-        private SyntaxToken GetFirstClassHeaderToken() =>
+        private SyntaxToken GetFirstHeaderToken() =>
             node.Modifiers.Count > 0
                 ? node.Modifiers[0]
                 : node.Keyword;
 
-        private SyntaxToken GetLastClassPrefixToken() =>
+        private SyntaxToken GetLastPrefixToken() =>
             node.ClassOrStructKeyword.RawKind != 0
                 ? node.ClassOrStructKeyword
                 : node.Keyword;
 
-        private SyntaxNodeOrToken GetClassHeaderBeforeBase() =>
+        private SyntaxNodeOrToken GetHeaderBeforeBase() =>
             node.ParameterList?.AsSyntaxNodeOrToken()
             ?? node.TypeParameterList?.AsSyntaxNodeOrToken()
             ?? node.Identifier;
 
-        private SyntaxNodeOrToken GetLastClassHeaderPart() =>
+        private SyntaxNodeOrToken GetLastHeaderPart() =>
             node.ConstraintClauses.Count > 0
                 ? node.ConstraintClauses.Last()
-                : node.BaseList?.AsSyntaxNodeOrToken() ?? node.GetClassHeaderBeforeBase();
+                : node.BaseList?.AsSyntaxNodeOrToken() ?? node.GetHeaderBeforeBase();
 
         /// <summary>Resolves the name-relative section baseline from the header's own token placement.</summary>
         /// <example>At declaration level 1, inline record C uses section level 2;
         /// record followed by class C on a continuation uses section level 3.</example>
-        private uint GetClassSectionIndentCount(uint indentCount, CancellationToken cancellationToken) =>
+        private uint GetSectionIndentCount(uint indentCount, CancellationToken cancellationToken) =>
             indentCount
             + (
-                node.GetFirstClassHeaderToken()
+                node.GetFirstHeaderToken()
                     .Span
                     .ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
                         ? 1u
                         : 2u
-            );
-
-        /// <summary>
-        /// Places record constraint starts using the shared section contract and the supplied name baseline.
-        /// Preserves other header boundaries, clause interiors, members, and final-clause exterior trivia.
-        /// The caller settles clause-owned joins before this operation.
-        /// </summary>
-        /// <example>With name baseline 0 and default options:
-        /// <code><![CDATA[
-        /// // Before:
-        /// record struct R<T>
-        /// where T : class;
-        /// // After:
-        /// record struct R<T>
-        ///     where T : class;
-        /// ]]></code></example>
-        internal (RecordDeclarationSyntax Node, bool Changed) ReformatConstraintSection(
-            FormattingOptions options,
-            uint nameIndentCount,
-            SyntaxTrivia newLine,
-            CancellationToken cancellationToken
-        ) =>
-            node.ReformatConstraintSection(
-                node.ConstraintClauses,
-                firstHeaderToken:
-                    node.Modifiers.Count > 0
-                        ? node.Modifiers[0]
-                        : node.Keyword,
-                precedingHeader:
-                    (SyntaxNode?)node.BaseList
-                        ?? (SyntaxNode?)node.ParameterList
-                        ?? (SyntaxNode?)node.TypeParameterList
-                        ?? (SyntaxNodeOrToken)node.Identifier,
-                nameIndentCount + 1,
-                options,
-                newLine,
-                cancellationToken
             );
     }
 }
