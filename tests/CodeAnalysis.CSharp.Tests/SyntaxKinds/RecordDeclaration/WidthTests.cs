@@ -285,13 +285,13 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 46,
+        MaxLineLength = 45,
         Items = ItemCount.Multiple
     )]
     public Task Fix_only_overlong_clause_expands_after_body_and_section_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
-            .WithMaxLineLength(46)
+            .WithMaxLineLength(45)
             .VerifyAsync(
                 """
                 ↓record C<T, U>(int Value) where T : class, new() where U : class, System.IDisposable, new() { }↑
