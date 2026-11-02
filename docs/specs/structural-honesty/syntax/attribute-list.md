@@ -8,7 +8,7 @@ This document retains only requirements for deferred non-root hosts and their in
 
 Applicable hosts include valid attributed declarations and members (including enum members and accessors), local functions, parameters, type parameters, and parenthesized lambdas. Include otherwise unformatted hosts such as indexer parameters, and extension type parameters and receivers. Parser acceptance alone does not establish a valid attributed host; retain the shared compiling-source boundary.
 
-Use the [common defaults](../../../agents/formatter-common-rules.md), [architecture guidance](../../../agents/formatter-architecture.md), and [glossary](../../../../GLOSSARY.md). Retained behavioral requirements do not authorize legacy parent inspection or descendant previews.
+Use the [common defaults](../../../agents/formatter-common-rules.md), the formatter skill's [architecture reference](../../../../.agents/skills/formatter-workflow/references/architecture.md), and [glossary](../../../../GLOSSARY.md). Retained behavioral requirements do not authorize legacy parent inspection or descendant previews.
 
 ## Canonical Boundaries
 

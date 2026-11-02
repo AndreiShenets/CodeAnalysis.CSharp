@@ -1,6 +1,6 @@
 # Formatter Implementation Notes
 
-Use the [formatter workflow](../../.agents/skills/formatter-workflow/SKILL.md) for behavior discussion, test preparation, implementation, and review. [Architecture guidance](../agents/formatter-architecture.md) owns implementation constraints and operation-documentation conventions; [common defaults](../agents/formatter-common-rules.md) own reusable rules. [Source authority](structural-honesty/index.md#sources-and-status) scopes retained specs to unmigrated requirements.
+Use the [formatter workflow](../../.agents/skills/formatter-workflow/SKILL.md) for behavior discussion, test preparation, implementation, and review. The skill's [architecture reference](../../.agents/skills/formatter-workflow/references/architecture.md) owns implementation constraints and operation-documentation conventions; [common defaults](../agents/formatter-common-rules.md) own reusable rules. [Source authority](structural-honesty/index.md#sources-and-status) scopes retained specs to unmigrated requirements.
 
 The notes below preserve existing mechanism guidance for migration. They prescribe neither a universal schedule nor exceptions to the architecture. Reconcile conflicts with the human before dependent implementation.
 

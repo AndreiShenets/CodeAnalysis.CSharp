@@ -8,7 +8,7 @@ Human-reviewed executable tests are the primary detailed behavioral contract for
 
 Syntax specs and referenced shared rules retain unmigrated behavioral requirements. Before retiring any requirement, record its reviewed test/guidance home or explicit linked unresolved work in the migration issue/PR, and update the affected navigation. Shared requirements still used by unmigrated kinds remain accounted for. Surface disagreements for human reconciliation rather than silently choosing behavior from tests or implementation.
 
-The [architecture guidance](../../agents/formatter-architecture.md) governs implementation ownership; older contextual-observation permissions do not authorize parent-based decisions or deeper-child inspection. Preserve their behavioral requirements for reconciliation during migration, not their rejected implementation shortcuts.
+The formatter skill's [architecture reference](../../../.agents/skills/formatter-workflow/references/architecture.md) governs implementation ownership; older contextual-observation permissions do not authorize parent-based decisions or deeper-child inspection. Preserve their behavioral requirements for reconciliation during migration, not their rejected implementation shortcuts.
 
 | Source | Authority |
 | --- | --- |
@@ -39,7 +39,7 @@ Other confirmed rules are stated in the syntax and shared contracts below, inclu
 
 ## Syntax Specs
 
-Specify agreed behavior and support per Roslyn syntax kind. Kinds represented by one concrete syntax class share implementation and executable test suites under [syntax-class grouping](../../agents/formatter-architecture.md#implementation-shape); each kind's requirements and migration status remain explicit. Each contract identifies its host scope, owned boundaries, delegated interiors, and approved contextual cooperation. Shared mechanics are referenced; local exceptions are explicit.
+Specify agreed behavior and support per Roslyn syntax kind. Kinds represented by one concrete syntax class share implementation and executable test suites under [syntax-class grouping](../../../.agents/skills/formatter-workflow/references/architecture.md#implementation-shape); each kind's requirements and migration status remain explicit. Each contract identifies its host scope, owned boundaries, delegated interiors, and approved contextual cooperation. Shared mechanics are referenced; local exceptions are explicit.
 
 | Syntax kind | Spec |
 | --- | --- |
