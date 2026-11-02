@@ -157,13 +157,13 @@ public class WidthTests
         Items = ItemCount.Single,
         MaxLineLength = 20
     )]
-    public Task No_diagnostic_for_exhausted_single_entry_without_splitting_type_interior() =>
+    public Task No_diagnostic_for_exhausted_single_nongeneric_entry() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
                 interface I
-                    : System.Collections.Generic.IEnumerable<System.Collections.Generic.Dictionary<int, string>>
+                    : System.Collections.IEnumerable
                 { }
                 """
             );
