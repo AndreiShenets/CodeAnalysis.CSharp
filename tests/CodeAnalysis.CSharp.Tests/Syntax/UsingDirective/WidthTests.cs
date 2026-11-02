@@ -84,21 +84,23 @@ public class WidthTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.Above,
-        MaxLineLength = 43,
+        MaxLineLength = 41,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_semicolon_joins_before_alias_width_measurement() =>
+    public Task Fix_semicolon_joins_before_continued_alias_width_measurement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(43)
+            .WithMaxLineLength(41)
             .VerifyAsync(
                 """
-                ↓using Name = System.Collections.Specialized
+                ↓using
+                    Name = System.Collections.Specialized
 
                         ;↑
                 """,
                 """
-                using Name =
-                    System.Collections.Specialized;
+                using
+                    Name =
+                        System.Collections.Specialized;
                 """
             );
 

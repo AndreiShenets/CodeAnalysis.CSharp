@@ -22,7 +22,7 @@ public class HostTests
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_nested_namespace_placement_precedes_flat_continuations_and_guarded_terminators() =>
+    public Task Fix_nested_namespace_placement_precedes_header_and_alias_target_continuations() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             namespace Outer
@@ -44,7 +44,7 @@ public class HostTests
                         System.Collections;
                     using
                         Text =
-                        System.String
+                            System.String
                     // terminator
                     ;
                 }
@@ -91,7 +91,7 @@ public class HostTests
 
             using unsafe
                 Pointer =
-                int*;
+                    int*;
             """
         );
     }

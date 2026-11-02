@@ -67,7 +67,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Gaps = Gap.MultipleBlankLines
     )]
-    public Task Fix_authored_direct_components_use_one_continuation_and_join_unprotected_semicolons()
+    public Task Fix_authored_headers_and_alias_targets_use_structural_continuations_and_join_semicolons()
     {
         CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
             T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
@@ -110,7 +110,7 @@ public class LayoutTests
                 System.Math;
             using
                 Text =
-                System.String;
+                    System.String;
             """
         );
     }
@@ -165,7 +165,7 @@ public class LayoutTests
             using
                 Items
                         =
-                System.Collections.Generic.List<
+                    System.Collections.Generic.List<
             int
             >;
             """
