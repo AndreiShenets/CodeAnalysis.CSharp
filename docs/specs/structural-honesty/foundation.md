@@ -82,7 +82,7 @@ The [method](syntax/method-declaration.md#triggers-and-right-to-left-width-proce
 
 ## Block Model
 
-Apply the [attached-block rules](attachment-and-delimiters.md#attached-block-rules). Compact member bodies move intact; their header cannot trigger interior expansion. [Blocks](syntax/block.md#accepted-layouts-triggers-and-canonical-shape) and [parameter lists](syntax/parameter-list.md#empty-lists) specify their empty-interior rules.
+Apply the [attached-block rules](attachment-and-delimiters.md#attached-block-rules). Compact member bodies move intact; their header cannot trigger interior expansion. [Blocks](syntax/block.md#accepted-layouts-triggers-and-canonical-shape) and [parameter-list tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/LayoutTests.cs) specify their empty-interior rules.
 
 ## Indentation And Whitespace
 
@@ -111,7 +111,7 @@ Each owning syntax contract explicitly selects the boundaries that join. At a se
 | Constructor name / parameter `(` | No space | [Constructor declaration](syntax/constructor-declaration.md) |
 | Class name, or its type-parameter child, / primary-parameter `(` | No space | [Class declaration tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ClassDeclaration/LayoutTests.cs) |
 | Struct or record name, or its type-parameter child, / primary-parameter `(` | No space | [Struct declaration tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/StructDeclaration/LayoutTests.cs) and [shared record tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/RecordDeclaration/LayoutTests.cs) |
-| Empty parameter-list `(` / `)` interior, in every host | No space | [ParameterList empty-list selection](syntax/parameter-list.md#empty-lists); other list classes retain their own profiles |
+| Empty parameter-list `(` / `)` interior, in every host | No space | [ParameterList executable contract](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/LayoutTests.cs); other list classes retain their own profiles |
 | Initializer `base` or `this` / argument `(` | No space | [Constructor declaration and initializer](syntax/constructor-declaration.md) |
 | Primary-base type / argument `(` | No space | [Primary-constructor base type](syntax/primary-constructor-base-type.md#joining-baselines-and-triggers) |
 | Generic-name identifier / type-argument `<` | No space | [Generic name](syntax/generic-name.md#attachment-and-baselines) |
