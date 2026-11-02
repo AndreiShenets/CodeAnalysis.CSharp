@@ -101,7 +101,7 @@ public class WidthTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                ↓[System.Flags] public enum LongNameEnum { A, B, C, D } // choices↑
+                ↓[System.Flags] public enum LongNameEnum { A, B, C, D }↑ // choices
                 """,
                 """
                 [System.Flags]
@@ -304,7 +304,7 @@ public class WidthTests
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                ↓enum E { A, B } // Available choices for callers↑
+                ↓enum E { A, B }↑ // Available choices for callers
                 """,
                 """
                 enum E

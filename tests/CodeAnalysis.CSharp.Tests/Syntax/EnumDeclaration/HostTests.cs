@@ -42,17 +42,17 @@ public class HostTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                ↓namespace N
+                namespace N
                 {
                     class C
                     {
-                        protected internal enum E
+                        ↓protected internal enum E
                 {
                 A = 1,
                 B
-                }
-                    }
                 }↑
+                    }
+                }
                 """,
                 """
                 namespace N
