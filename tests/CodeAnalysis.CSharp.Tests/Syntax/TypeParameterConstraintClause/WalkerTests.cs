@@ -5,10 +5,9 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWalkerTests.TypeParameterConstraintClause;
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.TypeParameterConstraintClause;
 
-[Skip("All current test classes are temporarily skipped.")]
-public class Tests
+public class WalkerTests
 {
     [Test]
     public async Task UpdateKey_preserves_detached_clause_context_for_direct_parts()
@@ -62,6 +61,7 @@ public class Tests
             method.WithReturnType(method.ReturnType.WithTrailingTrivia(SyntaxFactory.LineFeed));
 
         walker.UpdateKey(method, replacement);
+
         TypeParameterConstraintClauseSyntax clause = replacement.ConstraintClauses[0];
 
         await Assert.That(walker.GetIndentCount(clause)).IsEqualTo(3u);

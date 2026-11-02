@@ -113,10 +113,6 @@ public class WidthTests
         MaxLineLength = 40,
         Items = ItemCount.Multiple
     )]
-    [Skip(
-        "Re-enable when TypeParameterConstraintClause migration supports delegate width cooperation: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/266"
-    )]
     public Task Fix_rightmost_clause_width_keeps_fitting_left_clause_and_parameters_inline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(40)
