@@ -454,4 +454,62 @@ public class LayoutTests
                 ;
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_comment_only_body_keeps_opener_comment_and_indents_closing_comment_inside() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓record class C { // opener
+
+                // before closer
+                    }↑
+                """,
+                """
+                record class C
+                { // opener
+                    // before closer
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.BlockComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_guarded_positional_semicolon_uses_declaration_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .VerifyAsync(
+                """
+                ↓record C(int Value)
+
+                    /* terminator */ ;↑
+                """,
+                """
+                record C(int Value)
+                /* terminator */
+                ;
+                """
+            );
 }
