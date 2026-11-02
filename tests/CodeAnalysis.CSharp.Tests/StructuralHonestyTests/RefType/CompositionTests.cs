@@ -10,7 +10,6 @@ public class CompositionTests
     [Test]
     public Task Fix_composed_authored_ref_return_type_start_and_expression_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -34,7 +33,6 @@ public class CompositionTests
     [Test]
     public Task Fix_composed_authored_ref_readonly_return_type_start_and_internal_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -60,7 +58,6 @@ public class CompositionTests
     [Test]
     public Task Fix_composed_return_type_start_and_child_gaps_preserves_comment_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -93,7 +90,6 @@ public class CompositionTests
     [Test]
     public Task Fix_composed_child_gaps_with_already_correct_return_type_start() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -142,7 +138,6 @@ public class CompositionTests
     [Test]
     public Task Fix_composed_width_moves_whole_ref_type_and_normalizes_child_gap() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
@@ -169,7 +164,6 @@ public class CompositionTests
     [Test]
     public Task Fix_composed_width_moves_whole_ref_readonly_type_preserving_delegated_name() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
@@ -201,7 +195,6 @@ public class CompositionTests
     [Test]
     public Task Fix_composed_attributes_constraints_and_expression_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -232,7 +225,6 @@ public class CompositionTests
     [Test]
     public Task Fix_composed_declaration_leading_ref_attributes_and_block_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -260,7 +252,6 @@ public class CompositionTests
     [Test]
     public Task Fix_composed_trailing_arrow_keeps_ref_expression_at_method_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -284,7 +275,6 @@ public class CompositionTests
     [Test]
     public Task Fix_composed_leading_arrow_joins_only_its_owned_whitespace_boundary() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -315,7 +305,6 @@ public class CompositionTests
     [Test]
     public Task Fix_composed_required_leading_arrow_preserves_expression_comment_barrier() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -342,7 +331,6 @@ public class CompositionTests
     [Test]
     public Task Fix_composed_width_uses_increased_internal_indentation_before_name_movement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
@@ -368,7 +356,6 @@ public class CompositionTests
     [Test]
     public Task Fix_composed_width_stops_after_deindenting_underlying_type_start() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
@@ -393,7 +380,6 @@ public class CompositionTests
     [Test]
     public Task Fix_composed_whole_return_type_movement_does_not_accumulate_internal_levels() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
@@ -421,7 +407,6 @@ public class CompositionTests
     [Test]
     public Task Fix_composed_parameter_chopping_reconciles_ref_header_constraints_and_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """

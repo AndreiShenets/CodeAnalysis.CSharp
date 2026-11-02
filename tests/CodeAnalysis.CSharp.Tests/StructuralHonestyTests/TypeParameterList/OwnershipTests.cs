@@ -10,7 +10,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_attribute_interior_triggers_expansion_without_subtree_shift() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<[A(
@@ -44,7 +43,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_delegated_variance_comment_break_triggers_expansion_without_interior_edits() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I<in /* delegated
@@ -67,7 +65,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_composes_attribute_boundaries_preserving_exterior_grouping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C<[A]
@@ -137,7 +134,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_class_normalizes_section_gap_preserving_documentation_attributes_and_siblings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 /// <summary>Preserved documentation.</summary>
@@ -169,7 +165,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_preserves_detached_opener_gap_and_protective_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -194,7 +189,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_uses_structural_level_beneath_irregular_parent_indentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class Outer
@@ -243,7 +237,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_attached_list_does_not_use_multiline_return_type_closer_column() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate System.Collections.Generic.Dictionary<
@@ -264,7 +257,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_declared_attribute_boundaries_outside_delimiters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[System.Obsolete(

@@ -47,7 +47,6 @@ public class Tests
     [Test]
     public Task Fix_separates_semicolon_after_nested_wrapped_header_constraint_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class Outer
@@ -97,7 +96,6 @@ public class Tests
     [Test]
     public Task Fix_separates_extern_semicolon_and_inline_attribute() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -134,7 +132,6 @@ public class Tests
     [Test]
     public Task Fix_separates_partial_semicolon_from_multiline_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓partial class C
@@ -169,7 +166,6 @@ public class Tests
     [Test]
     public Task Fix_separates_attribute_when_standalone_semicolon_is_only_multiline_trigger() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I
@@ -191,7 +187,6 @@ public class Tests
     [Test]
     public Task Fix_separates_semicolon_at_nested_tab_baseline_and_aligns_standalone_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentStyle("tab")
             .WithIndentSize(2)
             .VerifyAsync(
@@ -226,7 +221,6 @@ public class Tests
     [Test]
     public Task Fix_separates_semicolon_from_constraint_comment_using_tabs() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentStyle("tab")
             .WithIndentSize(2)
             .VerifyAsync(
@@ -252,7 +246,6 @@ public class Tests
     [Test]
     public Task Fix_separates_semicolon_at_nested_custom_space_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentSize(2)
             .VerifyAsync(
                 """
@@ -281,7 +274,6 @@ public class Tests
     [Test]
     public Task Fix_separates_semicolon_from_trailing_multiline_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -318,7 +310,6 @@ public class Tests
     [Test]
     public Task Fix_interface_header_without_modifiers_and_standalone_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I
@@ -344,7 +335,6 @@ public class Tests
     [Test]
     public Task Fix_partial_header_gaps_and_indentation_preserves_detached_parameter_opener() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓partial class C
@@ -375,7 +365,6 @@ public class Tests
     [Test]
     public Task Fix_extern_attribute_separation_and_header_continuations() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -404,7 +393,6 @@ public class Tests
     [Test]
     public Task Fix_separates_attribute_after_constraint_count_makes_header_multiline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I
@@ -427,7 +415,6 @@ public class Tests
     [Test]
     public Task Fix_multiline_attribute_preserves_exterior_trivia_and_inline_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I
@@ -481,7 +468,6 @@ public class Tests
     [Test]
     public Task Fix_expands_constraints_below_continued_name_and_keeps_semicolon_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -507,7 +493,6 @@ public class Tests
     [Test]
     public Task Fix_expands_mixed_constraint_section_and_retains_inline_last_constraint_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I
@@ -530,7 +515,6 @@ public class Tests
     [Test]
     public Task Fix_preserves_comment_barrier_before_detached_parameter_opener() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I
@@ -556,7 +540,6 @@ public class Tests
     [Test]
     public Task Fix_aligns_guarding_multiline_comment_and_preserves_header_trailing_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -589,7 +572,6 @@ public class Tests
     [Test]
     public Task Fix_preserves_trailing_multiline_comment_before_standalone_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓interface I
@@ -613,7 +595,6 @@ public class Tests
     [Test]
     public Task Fix_uses_configured_eols_without_changing_directive_terminators() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "↓interface I\n{\n    int M()\r\n\r\n  #pragma warning disable CS0618  \r\n\r\n            ;\n}↑",
@@ -623,7 +604,6 @@ public class Tests
     [Test]
     public Task Fix_uses_nested_tab_declaration_baseline_for_guarding_comment_and_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentStyle("tab")
             .WithIndentSize(2)
             .VerifyAsync(
@@ -659,7 +639,6 @@ public class Tests
     [Test]
     public Task Fix_parameter_chopping_satisfies_width_before_name_movement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -682,7 +661,6 @@ public class Tests
     [Test]
     public Task Fix_moves_name_then_return_type_when_empty_parameters_cannot_reduce_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """

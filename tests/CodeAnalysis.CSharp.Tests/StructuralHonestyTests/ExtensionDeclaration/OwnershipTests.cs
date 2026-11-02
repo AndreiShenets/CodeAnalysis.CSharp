@@ -10,7 +10,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_section_and_clauses_preserve_opaque_constraint_interiors_and_final_exterior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓static class Extensions
@@ -48,7 +47,6 @@ public class OwnershipTests
     [Test]
     public Task Fix_section_preserves_documentation_exterior_gaps_and_other_header_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓static class Extensions

@@ -13,7 +13,6 @@ public class HostTests
     [Test]
     public Task Fix_body_bearing_methods_in_both_forms() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -54,7 +53,6 @@ public class HostTests
     [Test]
     public Task Fix_semicolon_only_method_headers_compose_with_ref_type_normalization() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓abstract class C
@@ -99,7 +97,6 @@ public class HostTests
     [Test]
     public Task Fix_local_function_returns_in_both_forms() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -132,7 +129,6 @@ public class HostTests
     [Test]
     public Task Fix_delegate_returns_in_both_forms() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -159,7 +155,6 @@ public class HostTests
     [Test]
     public Task Fix_property_types_in_both_forms() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -186,7 +181,6 @@ public class HostTests
     [Test]
     public Task Fix_indexer_types_in_both_forms() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -213,7 +207,6 @@ public class HostTests
     [Test]
     public Task Fix_explicit_lambda_returns_in_both_forms() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓delegate ref int D();
@@ -252,7 +245,6 @@ public class HostTests
     [Test]
     public Task Fix_ref_fields_in_both_forms() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓ref struct C
@@ -279,7 +271,6 @@ public class HostTests
     [Test]
     public Task Fix_ref_locals_in_both_forms() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -314,7 +305,6 @@ public class HostTests
     [Test]
     public Task Fix_for_initializer_types_in_both_forms() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -349,7 +339,6 @@ public class HostTests
     [Test]
     public Task Fix_foreach_types_in_both_forms() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -400,7 +389,6 @@ public class HostTests
     [Test]
     public Task Fix_scoped_locals_in_both_forms() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -438,7 +426,6 @@ public class HostTests
     public Task Fix_top_level_scoped_locals_in_both_forms() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .AsConsoleApplication()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓int value = 0;
@@ -464,7 +451,6 @@ public class HostTests
     public Task Fix_top_level_local_functions_in_both_forms() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .AsConsoleApplication()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓static ref
@@ -485,7 +471,6 @@ public class HostTests
     [Test]
     public Task Fix_nested_hosts_without_accumulating_header_continuations() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓namespace N
@@ -595,7 +580,6 @@ public class HostTests
     [Test]
     public Task Fix_unsupported_delegate_exterior_remains_exact() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C

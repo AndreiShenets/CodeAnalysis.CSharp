@@ -10,7 +10,6 @@ public class TriviaTests
     [Test]
     public Task Fix_trailing_line_comment_guards_compact_nonempty_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B(int value) { }
@@ -33,7 +32,6 @@ public class TriviaTests
     [Test]
     public Task Fix_standalone_comment_precedes_protected_opener_at_entry_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B { }
@@ -58,7 +56,6 @@ public class TriviaTests
     [Test]
     public Task Fix_multiline_trailing_guard_separates_following_code_preserving_comment_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B(int value) { }
@@ -80,7 +77,6 @@ public class TriviaTests
     [Test]
     public Task Fix_mixed_trailing_and_standalone_guards_removes_only_boundary_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B(int value) { }
@@ -114,7 +110,6 @@ public class TriviaTests
     [Test]
     public Task Fix_directive_barrier_preserves_exact_directives_and_disabled_text_with_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
@@ -125,7 +120,6 @@ public class TriviaTests
     [Test]
     public Task Fix_directive_barrier_preserves_exact_directives_and_disabled_text_without_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols()
             .VerifyAsync(

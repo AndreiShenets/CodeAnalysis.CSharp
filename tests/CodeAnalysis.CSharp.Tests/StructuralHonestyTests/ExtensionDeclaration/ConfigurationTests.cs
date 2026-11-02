@@ -39,7 +39,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_utf16_comment_suffix_one_above_width_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(49)
             .VerifyAsync(
                 """
@@ -62,7 +61,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_two_space_section_and_clause_indentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentSize(2)
             .VerifyAsync(
                 """
@@ -90,7 +88,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_custom_tab_size_replaces_equal_visual_width_section_spaces() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentStyle("tab")
             .WithIndentSize(3)
             .VerifyAsync(
@@ -121,7 +118,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_explicit_lf_section_endings_preserves_final_exterior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "↓static class Extensions\r\n{\r\n    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)\r\nwhere T : class\r\nwhere U : class\r\n\r\n  { }\r\n}↑",
@@ -131,7 +127,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_explicit_crlf_section_endings_preserves_final_exterior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("crlf")
             .VerifyAsync(
                 "↓static class Extensions\n{\n    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)\nwhere T : class\nwhere U : class\n\n  { }\n}↑",
@@ -141,7 +136,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_explicit_cr_section_endings_preserves_final_exterior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("cr")
             .VerifyAsync(
                 "↓static class Extensions\n{\n    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)\nwhere T : class\nwhere U : class\n\n  { }\n}↑",
@@ -151,7 +145,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_infers_lf_for_section_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 "↓static class Extensions\n{\n    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value) where T : class\nwhere U : class\n    { }\n}↑",
                 "static class Extensions\n{\n    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)\n        where T : class\n        where U : class\n    { }\n}"
@@ -160,7 +153,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_infers_crlf_for_section_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 "↓static class Extensions\r\n{\r\n    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value) where T : class\r\nwhere U : class\r\n    { }\r\n}↑",
                 "static class Extensions\r\n{\r\n    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value)\r\n        where T : class\r\n        where U : class\r\n    { }\r\n}"
@@ -169,7 +161,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_invalid_eol_configuration_infers_cr_for_section_boundaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithEndOfLine("invalid")
             .VerifyAsync(
                 "↓static class Extensions\r{\r    extension<T, U>(System.Collections.Generic.KeyValuePair<T, U> value) where T : class\rwhere U : class\r    { }\r}↑",
@@ -195,7 +186,6 @@ public class ConfigurationTests
     [Test]
     public Task Fix_custom_tabs_in_full_line_width_one_above_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentStyle("tab")
             .WithIndentSize(3)
             .WithMaxLineLength(41)

@@ -10,7 +10,6 @@ public class ConstraintSectionTraversalTests
     [Test]
     public Task Fix_parameter_attribute_descendants_compose_with_local_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -54,7 +53,6 @@ public class ConstraintSectionTraversalTests
     [Test]
     public Task Fix_body_child_and_attributes_remove_section_width_pressure_before_fallback() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """
@@ -83,7 +81,6 @@ public class ConstraintSectionTraversalTests
     [Test]
     public Task Fix_nested_constrained_and_unconstrained_locals_keep_independent_phases() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -121,7 +118,6 @@ public class ConstraintSectionTraversalTests
     [Test]
     public Task Fix_return_child_normalization_precedes_local_list_width_fallbacks() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """
@@ -153,7 +149,6 @@ public class ConstraintSectionTraversalTests
     [Test]
     public Task Fix_type_parameter_attribute_descendants_compose_with_local_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C

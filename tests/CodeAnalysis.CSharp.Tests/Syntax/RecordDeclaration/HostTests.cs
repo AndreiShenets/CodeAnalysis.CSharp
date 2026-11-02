@@ -66,7 +66,6 @@ public class HostTests
     )]
     public Task Fix_member_starts_insert_required_gaps_and_preserve_child_interiors_and_authored_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓record C
@@ -112,7 +111,6 @@ public class HostTests
     )]
     public Task Fix_file_local_partial_record_section_in_file_scoped_namespace() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 namespace N;
@@ -144,7 +142,6 @@ public class HostTests
     )]
     public Task Fix_nested_continued_name_and_constraints_use_structural_baselines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 namespace N
@@ -225,7 +222,6 @@ public class HostTests
     )]
     public Task Fix_section_expansion_splits_attribute_sequence_without_expanding_lists() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓[System.Obsolete][System.CLSCompliant(false)] record C<T, U, V> where T : class where U : class where V : class;↑

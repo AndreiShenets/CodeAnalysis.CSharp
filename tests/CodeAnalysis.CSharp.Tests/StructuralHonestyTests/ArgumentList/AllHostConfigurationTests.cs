@@ -32,7 +32,6 @@ public class AllHostConfigurationTests
     [Test]
     public Task Fix_invocation_full_line_one_above_width_limit_counts_utf16() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .AsConsoleApplication()
             .WithMaxLineLength(30)
             .VerifyAsync(
@@ -49,7 +48,6 @@ public class AllHostConfigurationTests
     [Test]
     public Task Fix_invocation_tab_literal_width_uses_custom_size_and_tab_indentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .AsConsoleApplication()
             .WithIndentStyle("tab")
             .WithIndentSize(3)
@@ -68,7 +66,6 @@ public class AllHostConfigurationTests
     [Test]
     public Task Fix_creation_expands_for_unavoidable_exterior_prefix_and_suffix_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -103,7 +100,6 @@ public class AllHostConfigurationTests
     [Test]
     public Task Fix_empty_invocation_list_preserves_shape_and_removes_comment_adjacent_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .AsConsoleApplication()
             .VerifyAsync(
                 """
@@ -123,7 +119,6 @@ public class AllHostConfigurationTests
     [Test]
     public Task Fix_invocation_directives_preserve_crlf_and_disabled_text_under_configured_lf() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .AsConsoleApplication()
             .WithEndOfLine("lf")
             .WithPreprocessorSymbols("FIRST")
@@ -135,7 +130,6 @@ public class AllHostConfigurationTests
     [Test]
     public Task Fix_invocation_directives_preserve_disabled_first_branch_under_configured_lf() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .AsConsoleApplication()
             .WithEndOfLine("lf")
             .VerifyAsync(

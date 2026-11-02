@@ -28,7 +28,6 @@ public class ConstraintSectionTriviaTests
     [Test]
     public Task Fix_section_comments_preserve_attachment_and_final_exterior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -62,7 +61,6 @@ public class ConstraintSectionTriviaTests
     [Test]
     public Task Fix_directives_at_header_and_sibling_boundaries_preserve_disabled_text_with_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithPreprocessorSymbols("FIRST")
             .VerifyAsync(
                 """
@@ -121,7 +119,6 @@ public class ConstraintSectionTriviaTests
     [Test]
     public Task Fix_directives_at_header_and_sibling_boundaries_preserve_disabled_text_without_symbol() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithPreprocessorSymbols()
             .VerifyAsync(
                 """
@@ -182,7 +179,6 @@ public class ConstraintSectionTriviaTests
     [Test]
     public Task Fix_structural_section_gaps_preserves_arrow_and_semicolon_exterior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -225,7 +221,6 @@ public class ConstraintSectionTriviaTests
     [Test]
     public Task Fix_section_preserves_opaque_multiline_type_and_constructor_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -270,7 +265,6 @@ public class ConstraintSectionTriviaTests
     [Test]
     public Task Fix_sibling_standalone_comment_moves_with_section_not_previous_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C

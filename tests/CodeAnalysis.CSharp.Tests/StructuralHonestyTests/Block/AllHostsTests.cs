@@ -10,7 +10,6 @@ public class AllHostsTests
     [Test]
     public Task Fix_deep_lambda_block_keeps_innermost_block_compact_at_settled_width_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(31)
             .VerifyAsync(
                 """
@@ -35,7 +34,6 @@ public class AllHostsTests
     [Test]
     public Task Fix_nested_lambda_block_after_method_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
@@ -60,7 +58,6 @@ public class AllHostsTests
     [Skip("Width coordination between a method body and a following field is unspecified. Revisit expected output and remove this skip when specified.")]
     public Task Fix_later_field_block_measures_completed_method_body_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(45)
             .VerifyAsync(
                 """
@@ -83,7 +80,6 @@ public class AllHostsTests
     [Skip("Width coordination between if/else blocks is unspecified. Revisit expected output and remove this skip when specified.")]
     public Task Fix_else_comment_block_measures_completed_if_block_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
@@ -111,7 +107,6 @@ public class AllHostsTests
     [Skip("Width coordination between adjacent field declarations is unspecified. Revisit expected output and remove this skip when specified.")]
     public Task Fix_later_member_block_measures_completed_exterior_prefix_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(55)
             .VerifyAsync(
                 """
@@ -164,7 +159,6 @@ public class AllHostsTests
     [Skip("Formatting of comma-separated field declarations and their block width coordination is unspecified. Revisit expected output and remove this skip when specified.")]
     public Task Fix_later_field_lambda_block_measures_completed_sibling_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -185,7 +179,6 @@ public class AllHostsTests
     [Test]
     public Task Fix_nested_comment_block_with_method_and_outer_block_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -213,7 +206,6 @@ public class AllHostsTests
     [Skip("Lambda/method width cooperation needs specification under scoped ownership. Revisit expected output and remove this skip when specified; do not preview ancestors.")]
     public Task Fix_lambda_comment_block_after_method_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -235,7 +227,6 @@ public class AllHostsTests
     [Test]
     public Task Fix_static_constructor_destructor_and_operator_blocks() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -269,7 +260,6 @@ public class AllHostsTests
     [Test]
     public Task Fix_property_indexer_and_event_accessor_blocks() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -318,7 +308,6 @@ public class AllHostsTests
     [Test]
     public Task Fix_control_flow_blocks_preserves_host_headers_and_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -390,7 +379,6 @@ public class AllHostsTests
     [Test]
     public Task Fix_supported_lists_remain_reachable_through_unsupported_intermediaries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -432,7 +420,6 @@ public class AllHostsTests
     public Task Fix_top_level_nested_blocks_and_local_function() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .AsConsoleApplication()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓{ { System.Console.WriteLine(1); } void Local() { return; } }↑
@@ -452,7 +439,6 @@ public class AllHostsTests
     [Test]
     public Task Fix_simple_lambda_and_anonymous_method_blocks_inside_field_initializers() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -502,7 +488,6 @@ public class AllHostsTests
     [Test]
     public Task Fix_nested_comment_and_argument_boundaries_use_custom_indentation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentSize(2)
             .VerifyAsync(
                 """
@@ -543,7 +528,6 @@ public class AllHostsTests
     [Skip("If-header/block width cooperation needs specification under scoped ownership. Revisit expected output and remove this skip when specified.")]
     public Task Fix_nested_comment_only_width_uses_its_own_host_context() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -567,7 +551,6 @@ public class AllHostsTests
     [Test]
     public Task Fix_outer_placement_keeps_nested_comment_block_compact_when_line_fits() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
@@ -590,7 +573,6 @@ public class AllHostsTests
     [Test]
     public Task Fix_constructor_list_does_not_expand_comment_block_after_sibling_normalization() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
@@ -615,7 +597,6 @@ public class AllHostsTests
     [Test]
     public Task Fix_expression_body_with_compact_lambda_block_is_stable_after_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -650,7 +631,6 @@ public class AllHostsTests
     [Test]
     public Task Fix_constructor_block_internals_composes_host_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C

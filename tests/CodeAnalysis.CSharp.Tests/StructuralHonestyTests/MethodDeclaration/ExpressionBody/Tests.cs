@@ -10,7 +10,6 @@ public class Tests
     [Test]
     public Task Fix_moves_multiline_expression_below_trailing_arrow_and_normalizes_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -34,7 +33,6 @@ public class Tests
     [Test]
     public Task Fix_parameter_chopping_requires_constraint_expansion_and_leading_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -61,7 +59,6 @@ public class Tests
     [Test]
     public Task Fix_expression_movement_satisfies_width_without_parameter_chopping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
@@ -1413,7 +1410,6 @@ public class Tests
     [Test]
     public Task Fix_when_max_line_length_exceeded_and_expression_body_has_trailing_multiline_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -1437,7 +1433,6 @@ public class Tests
     [Test]
     public Task Fix_when_max_line_length_exceeded_and_expression_body_has_trailing_multiline_comment_with_single_type_parameter_constraint_on_same_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -1462,7 +1457,6 @@ public class Tests
     [Test]
     public Task Fix_when_max_line_length_exceeded_and_expression_body_has_trailing_multiline_comment_with_single_type_parameter_constraint_on_new_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -1488,7 +1482,6 @@ public class Tests
     [Test]
     public Task Fix_when_max_line_length_exceeded_and_expression_body_has_trailing_multiline_comment_with_two_type_parameter_constraints_on_same_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -1514,7 +1507,6 @@ public class Tests
     [Test]
     public Task Fix_when_max_line_length_exceeded_and_expression_body_has_trailing_multiline_comment_with_two_type_parameter_constraints_on_new_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(50)
             .VerifyAsync(
                 """
@@ -1542,7 +1534,6 @@ public class Tests
     [Test]
     public Task Fix_when_expression_body_multiline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -1574,7 +1565,6 @@ public class Tests
     [Test]
     public Task Fix_when_expression_body_multiline_with_single_type_parameter_constraint_on_same_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -1606,7 +1596,6 @@ public class Tests
     [Test]
     public Task Fix_when_expression_body_multiline_with_single_type_parameter_constraint_on_new_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -2151,7 +2140,6 @@ public class Tests
     [Test]
     public Task Fix_composed_multiline_list_boundaries_and_expression_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -2773,7 +2761,6 @@ public class Tests
     [Test]
     public Task Fix_arguments_at_accepted_expression_start() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -2815,7 +2802,6 @@ public class Tests
     [Test]
     public Task Fix_documented_attribute_preserves_inline_expression_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -3197,7 +3183,6 @@ public class Tests
     [Test]
     public Task Fix_when_multiline_comment_before_semicolon_requires_expression_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -3220,7 +3205,6 @@ public class Tests
     [Test]
     public Task Fix_separates_semicolon_below_multiline_comment_after_leading_arrow_expression() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -3244,7 +3228,6 @@ public class Tests
     [Test]
     public Task Fix_separates_semicolon_without_joining_authored_trailing_arrow_expression() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -3268,7 +3251,6 @@ public class Tests
     [Test]
     public Task Fix_aligns_comment_separated_semicolon_after_nested_wrapped_header_and_guarded_expression() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentSize(2)
             .VerifyAsync(
                 """
@@ -3305,7 +3287,6 @@ public class Tests
     [Test]
     public Task Fix_moves_expression_but_preserves_already_separated_comment_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -3486,7 +3467,6 @@ public class Tests
     [Test]
     public Task Fix_uses_nested_two_space_header_baseline_for_semicolon_after_multiline_expression() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithIndentSize(2)
             .VerifyAsync(
                 """
@@ -4514,7 +4494,6 @@ public class Tests
     [Test]
     public Task Fix_inline_clause_with_multiline_constraint_interior_and_trailing_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C

@@ -10,7 +10,6 @@ public class Tests
     [Test]
     public Task Fix_multiline_attribute_preserves_single_line_constructor_bodies() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -53,7 +52,6 @@ public class Tests
     [Test]
     public Task Fix_header_only_multiline_preserves_attribute_order_interiors_and_grouping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -90,7 +88,6 @@ public class Tests
     [Test]
     public Task Fix_multiline_expression_composes_attribute_separation_and_argument_normalization() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -115,7 +112,6 @@ public class Tests
     [Test]
     public Task Fix_parameter_width_reconciles_attributes_in_extern_declaration() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(44)
             .VerifyAsync(
                 """
@@ -136,7 +132,6 @@ public class Tests
     [Test]
     public Task Fix_attribute_boundary_comments_and_directive_remain_in_order() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -166,7 +161,6 @@ public class Tests
     [Test]
     public Task Fix_argument_comment_normalization_separates_attributes_before_header_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(42)
             .VerifyAsync(
                 """
@@ -194,7 +188,6 @@ public class Tests
     [Test]
     public Task Fix_initializer_child_block_expansion_reconciles_attributes_lists_and_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class B
@@ -228,7 +221,6 @@ public class Tests
     [Test]
     public Task Fix_authored_attribute_separation_keeps_single_line_constructor_at_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C
@@ -249,7 +241,6 @@ public class Tests
     [Test]
     public Task Fix_block_expansion_separates_attributes_before_width_fallbacks() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
@@ -275,7 +266,6 @@ public class Tests
     [Test]
     public Task Fix_body_only_multiline_separates_attributes_at_declaration_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .VerifyAsync(
                 """
                 ↓class C

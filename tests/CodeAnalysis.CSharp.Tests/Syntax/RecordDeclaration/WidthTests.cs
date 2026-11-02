@@ -21,7 +21,6 @@ public class WidthTests
     )]
     public Task Fix_constraint_section_stops_width_before_base_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(57)
             .VerifyAsync(
                 """
@@ -61,7 +60,6 @@ public class WidthTests
     )]
     public Task Fix_identifier_after_positional_parameters_preserves_generics_and_rebases_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(37)
             .VerifyAsync(
                 """
@@ -112,7 +110,6 @@ public class WidthTests
     )]
     public Task Fix_type_parameters_are_last_after_full_header_width_reductions() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
@@ -159,7 +156,6 @@ public class WidthTests
     )]
     public Task Fix_body_width_stops_before_constraint_section_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(73)
             .VerifyAsync(
                 """
@@ -212,7 +208,6 @@ public class WidthTests
     )]
     public Task Fix_identifier_moves_after_complete_record_prefix_and_rebases_only_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(35)
             .VerifyAsync(
                 """
@@ -250,7 +245,6 @@ public class WidthTests
     )]
     public Task Fix_identifier_width_never_splits_modifiers_or_record_class_keywords() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(10)
             .VerifyAsync(
                 """
@@ -280,7 +274,6 @@ public class WidthTests
     )]
     public Task Fix_type_parameters_are_last_after_identifier_movement_and_empty_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(37)
             .VerifyAsync(
                 """
@@ -315,7 +308,6 @@ public class WidthTests
     )]
     public Task Fix_positional_parameters_stop_width_before_identifier_and_type_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(37)
             .VerifyAsync(
                 """
@@ -362,7 +354,6 @@ public class WidthTests
     )]
     public Task Fix_two_base_entries_stop_width_before_arguments_and_positional_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(46)
             .VerifyAsync(
                 """
@@ -404,7 +395,6 @@ public class WidthTests
     )]
     public Task Fix_primary_base_arguments_stop_width_before_positional_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(46)
             .VerifyAsync(
                 """
@@ -448,7 +438,6 @@ public class WidthTests
     )]
     public Task Fix_required_base_count_chopping_survives_width_stopping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(29)
             .VerifyAsync(
                 """
@@ -488,7 +477,6 @@ public class WidthTests
     )]
     public Task Fix_only_overlong_clause_expands_before_base_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(60)
             .VerifyAsync(
                 """
@@ -573,7 +561,6 @@ public class WidthTests
     )]
     public Task Fix_base_placement_suffices_after_constraint_section_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(37)
             .VerifyAsync(
                 """
@@ -609,7 +596,6 @@ public class WidthTests
     )]
     public Task Fix_attribute_exterior_width_stops_before_body_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(77)
             .VerifyAsync(
                 """
@@ -681,7 +667,6 @@ public class WidthTests
     )]
     public Task Fix_section_one_column_above_limit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(27)
             .VerifyAsync(
                 """
@@ -707,7 +692,6 @@ public class WidthTests
     )]
     public Task Fix_whole_section_width_preserves_fitting_clause_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(28)
             .VerifyAsync(
                 """
@@ -738,7 +722,6 @@ public class WidthTests
     )]
     public Task Fix_interface_entries_stop_width_before_positional_parameters_without_primary_base_stage() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(42)
             .VerifyAsync(
                 """
@@ -780,7 +763,6 @@ public class WidthTests
     )]
     public Task Fix_positional_parameters_after_interface_entries_without_primary_base_stage() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
@@ -820,7 +802,6 @@ public class WidthTests
     )]
     public Task Fix_section_indentation_before_width_preserves_fitting_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithFixIterations()
             .WithMaxLineLength(27)
             .VerifyAsync(
                 """
