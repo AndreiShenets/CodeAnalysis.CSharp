@@ -19,27 +19,29 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_three_short_entries_chop_without_width_pressure_in_class() =>
+    public Task Fix_three_short_entries_chop_without_expanding_primary_base_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
                 interface A { }
                 interface B { }
-                interface D { }
 
-                class C
-                    ↓: A, B, D↑
+                class Parent(int x, int y, int z) { }
+
+                class C()
+                    ↓: Parent(1,  2, 3), A, B↑
                 { }
                 """,
                 """
                 interface A { }
                 interface B { }
-                interface D { }
 
-                class C
-                    : A,
-                    B,
-                    D
+                class Parent(int x, int y, int z) { }
+
+                class C()
+                    : Parent(1,  2, 3),
+                    A,
+                    B
                 { }
                 """
             );
@@ -154,45 +156,6 @@ public class HostTests
 
                 enum F :
                     ulong
-                { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(BaseListSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.EntryCount,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Primary-base arguments remain delegated during entry movement"
-    )]
-    public Task Fix_primary_base_entry_movement_keeps_argument_interior_and_count_policy() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                interface A { }
-                interface B { }
-
-                class Parent(int x, int y, int z) { }
-
-                class C()
-                    ↓: Parent(1,  2, 3), A, B↑
-                { }
-                """,
-                """
-                interface A { }
-                interface B { }
-
-                class Parent(int x, int y, int z) { }
-
-                class C()
-                    : Parent(1,  2, 3),
-                    A,
-                    B
                 { }
                 """
             );
