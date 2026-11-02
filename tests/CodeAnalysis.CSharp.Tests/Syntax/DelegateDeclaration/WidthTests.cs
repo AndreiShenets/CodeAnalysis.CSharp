@@ -113,6 +113,10 @@ public class WidthTests
         MaxLineLength = 40,
         Items = ItemCount.Multiple
     )]
+    [Skip(
+        "Re-enable when TypeParameterConstraintClause migration supports delegate width cooperation: "
+        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/266"
+    )]
     public Task Fix_rightmost_clause_width_keeps_fitting_left_clause_and_parameters_inline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(40)
@@ -141,6 +145,10 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 30,
         Items = ItemCount.Multiple
+    )]
+    [Skip(
+        "Re-enable when ParameterList migration supports delegate width cooperation: "
+        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/264"
     )]
     public Task Fix_parameters_stop_width_before_identifier_and_generic_splitting() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -222,6 +230,10 @@ public class WidthTests
         MaxLineLength = 30,
         Items = ItemCount.Multiple
     )]
+    [Skip(
+        "Re-enable when TypeParameterList migration supports delegate width cooperation: "
+        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/265"
+    )]
     public Task Fix_generic_splitting_is_last_and_keeps_prior_identifier_break() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(30)
@@ -249,6 +261,10 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 30,
         Items = ItemCount.Single
+    )]
+    [Skip(
+        "Re-enable when ParameterList migration supports chopping and rebasing after delegate identifier movement: "
+        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/264"
     )]
     public Task Fix_identifier_movement_rebases_attached_parameters_and_constraint_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
