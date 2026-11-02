@@ -10,9 +10,15 @@ public class LayoutTests
 {
     [Test]
     [TestArea(
-        typeof(RecordDeclarationSyntax), typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic, Trigger.None, Layout.SingleLine, ExpectedAction.NoAction,
-        WidthPosition.NotRelevant, Items = ItemCount.Multiple, Trivia = TriviaKind.BlockComment,
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.BlockComment,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task No_diagnostic_for_fitting_body_and_readonly_positional_sections() =>
@@ -28,9 +34,14 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(RecordDeclarationSyntax), typeof(CompilationUnitSyntax),
-        AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize,
-        WidthPosition.NotRelevant, ExplicitUniqueAttribute = "RecordStructDeclaration"
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_authored_modifier_and_keyword_breaks_use_flat_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -53,9 +64,14 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(ParameterListSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize,
-        WidthPosition.NotRelevant, Items = ItemCount.Single,
+        typeof(ParameterListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_positional_parameter_join_removes_header_multiline_trigger() =>
@@ -74,9 +90,15 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(ParameterListSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize,
-        WidthPosition.NotRelevant, Items = ItemCount.Single, Trivia = TriviaKind.LineComment,
+        typeof(ParameterListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.LineComment,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_protected_positional_opener_and_name_relative_constraints() =>
@@ -98,9 +120,14 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(TypeParameterListSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize,
-        WidthPosition.NotRelevant, Items = ItemCount.Multiple,
+        typeof(TypeParameterListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_detached_type_parameter_opener_keeps_flat_header_continuation() =>
@@ -123,9 +150,14 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(RecordDeclarationSyntax), typeof(CompilationUnitSyntax),
-        AssertionKind.Fix, Trigger.None, Layout.SingleLine, ExpectedAction.Expand,
-        WidthPosition.NotRelevant, Items = ItemCount.Multiple,
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_three_clauses_expand_section_and_move_compact_body_intact() =>
@@ -146,9 +178,14 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(TypeParameterConstraintClauseSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize,
-        WidthPosition.NotRelevant, Items = ItemCount.Multiple,
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_mixed_sibling_starts_expand_whole_section() =>
@@ -168,9 +205,14 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(TypeParameterConstraintClauseSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize,
-        WidthPosition.NotRelevant, Items = ItemCount.Single,
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_single_clause_start_through_record_struct_host() =>
@@ -189,9 +231,14 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(RecordDeclarationSyntax), typeof(CompilationUnitSyntax),
-        AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Expand,
-        WidthPosition.NotRelevant, Items = ItemCount.Single,
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_multiline_clause_alone_expands_section() =>
@@ -211,9 +258,14 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(BaseListSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize,
-        WidthPosition.NotRelevant, Items = ItemCount.Multiple,
+        typeof(BaseListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_multiline_interface_list_placement_preserves_entry_interiors() =>
@@ -240,9 +292,14 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(BaseListSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize,
-        WidthPosition.NotRelevant, Items = ItemCount.Single,
+        typeof(BaseListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_base_section_and_attributes_after_canonical_positional_parameters() =>
@@ -275,9 +332,15 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(TypeParameterConstraintClauseSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize,
-        WidthPosition.NotRelevant, Items = ItemCount.Multiple, Trivia = TriviaKind.BlockComment,
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.BlockComment,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_section_after_canonical_type_parameters_and_trailing_colon() =>

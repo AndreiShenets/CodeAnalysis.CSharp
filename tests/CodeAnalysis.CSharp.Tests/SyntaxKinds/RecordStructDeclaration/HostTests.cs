@@ -58,9 +58,14 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(MemberDeclarationSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.None, Layout.SingleLine, ExpectedAction.Expand,
-        WidthPosition.NotRelevant, Items = ItemCount.Multiple,
+        typeof(MemberDeclarationSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_inline_explicit_members_and_optional_post_brace_semicolon() =>
@@ -81,9 +86,14 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(RecordDeclarationSyntax), typeof(FileScopedNamespaceDeclarationSyntax),
-        AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize,
-        WidthPosition.NotRelevant, ExplicitUniqueAttribute = "RecordStructDeclaration"
+        typeof(RecordDeclarationSyntax),
+        typeof(FileScopedNamespaceDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_file_local_readonly_partial_section_in_file_scoped_namespace() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -109,9 +119,14 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(RecordDeclarationSyntax), typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix, Trigger.Multiline, Layout.Multiline, ExpectedAction.Normalize,
-        WidthPosition.NotRelevant, ExplicitUniqueAttribute = "RecordStructDeclaration"
+        typeof(RecordDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_nested_continued_name_uses_structural_not_authored_baselines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -145,9 +160,15 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(AttributeListSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.NoDiagnostic, Trigger.None, Layout.Multiline, ExpectedAction.NoAction,
-        WidthPosition.NotRelevant, Items = ItemCount.Single, Trivia = TriviaKind.Literal,
+        typeof(AttributeListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.Literal,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task No_diagnostic_multiline_attribute_does_not_expand_header_or_synthesized_members() =>
@@ -162,9 +183,14 @@ public class HostTests
 
     [Test]
     [TestArea(
-        typeof(AttributeListSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.NoDiagnostic, Trigger.None, Layout.SingleLine, ExpectedAction.NoAction,
-        WidthPosition.NotRelevant, Items = ItemCount.Multiple,
+        typeof(AttributeListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task No_diagnostic_for_compact_attributes_and_preserved_body_terminator_forms() =>

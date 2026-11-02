@@ -10,9 +10,15 @@ public class WidthTests
 {
     [Test]
     [TestArea(
-        typeof(RecordDeclarationSyntax), typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic, Trigger.None, Layout.SingleLine, ExpectedAction.NoAction,
-        WidthPosition.Below, MaxLineLength = 45, ExplicitUniqueAttribute = "RecordStructDeclaration"
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Below,
+        MaxLineLength = 45,
+        ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task No_diagnostic_one_column_below_section_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
@@ -25,9 +31,15 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(RecordDeclarationSyntax), typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic, Trigger.None, Layout.SingleLine, ExpectedAction.NoAction,
-        WidthPosition.At, MaxLineLength = 44, ExplicitUniqueAttribute = "RecordStructDeclaration"
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.At,
+        MaxLineLength = 44,
+        ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task No_diagnostic_at_exact_section_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
@@ -40,9 +52,15 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(RecordDeclarationSyntax), typeof(CompilationUnitSyntax),
-        AssertionKind.Fix, Trigger.OverWidth, Layout.SingleLine, ExpectedAction.Expand,
-        WidthPosition.Above, MaxLineLength = 43, ExplicitUniqueAttribute = "RecordStructDeclaration"
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 43,
+        ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_one_column_above_limit_moves_section_before_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -60,9 +78,15 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(RecordDeclarationSyntax), typeof(CompilationUnitSyntax),
-        AssertionKind.Fix, Trigger.OverWidth, Layout.SingleLine, ExpectedAction.Expand,
-        WidthPosition.Above, MaxLineLength = 37, ExplicitUniqueAttribute = "RecordStructDeclaration"
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 37,
+        ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_body_width_stops_before_section_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -80,9 +104,15 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(RecordDeclarationSyntax), typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic, Trigger.None, Layout.SingleLine, ExpectedAction.NoAction,
-        WidthPosition.At, MaxLineLength = 38, ExplicitUniqueAttribute = "RecordStructDeclaration"
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.At,
+        MaxLineLength = 38,
+        ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task No_diagnostic_for_compact_body_at_exact_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
@@ -95,9 +125,15 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(RecordDeclarationSyntax), typeof(CompilationUnitSyntax),
-        AssertionKind.Fix, Trigger.OverWidth, Layout.SingleLine, ExpectedAction.Expand,
-        WidthPosition.Above, MaxLineLength = 40, ExplicitUniqueAttribute = "RecordStructDeclaration"
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_identifier_width_keeps_keyword_pair_and_rebases_constraints_not_bases() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -121,9 +157,15 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(RecordDeclarationSyntax), typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic, Trigger.None, Layout.Multiline, ExpectedAction.NoAction,
-        WidthPosition.Above, MaxLineLength = 24, ExplicitUniqueAttribute = "RecordStructDeclaration"
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        MaxLineLength = 24,
+        ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task No_diagnostic_for_exhausted_prefix_and_identifier_width() =>
         StructuralHonestyAnalyzer.CreateTest()
@@ -137,9 +179,15 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(BaseListSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.OverWidth, Layout.SingleLine, ExpectedAction.Expand,
-        WidthPosition.Above, MaxLineLength = 40, Items = ItemCount.Multiple,
+        typeof(BaseListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_two_interface_entries_stop_width_before_positional_parameters() =>
@@ -165,9 +213,15 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(BaseListSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.ChildExpansion, Layout.SingleLine, ExpectedAction.Expand,
-        WidthPosition.Above, MaxLineLength = 36, Items = ItemCount.Multiple,
+        typeof(BaseListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 36,
+        Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_required_interface_count_chopping_survives_width_stopping() =>
@@ -196,9 +250,15 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(BaseListSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.OverWidth, Layout.SingleLine, ExpectedAction.Expand,
-        WidthPosition.Above, MaxLineLength = 36, Items = ItemCount.Single,
+        typeof(BaseListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 36,
+        Items = ItemCount.Single,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_base_placement_suffices_after_constraint_section_placement() =>
@@ -222,9 +282,15 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(TypeParameterConstraintClauseSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.OverWidth, Layout.SingleLine, ExpectedAction.Expand,
-        WidthPosition.Above, MaxLineLength = 40, Items = ItemCount.Multiple,
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_only_overlong_clause_after_body_and_whole_section_placement() =>
@@ -248,9 +314,15 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(AttributeListSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.OverWidth, Layout.SingleLine, ExpectedAction.Expand,
-        WidthPosition.Above, MaxLineLength = 40, Items = ItemCount.Multiple,
+        typeof(AttributeListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_attribute_exterior_width_precedes_record_header_width() =>
@@ -270,9 +342,15 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(ParameterListSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.OverWidth, Layout.SingleLine, ExpectedAction.Expand,
-        WidthPosition.Above, MaxLineLength = 38, Items = ItemCount.Multiple,
+        typeof(ParameterListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 38,
+        Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_positional_parameters_after_interface_entries_without_primary_base_stage() =>
@@ -301,9 +379,15 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(TypeParameterListSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.OverWidth, Layout.SingleLine, ExpectedAction.Expand,
-        WidthPosition.Above, MaxLineLength = 38, Items = ItemCount.Multiple,
+        typeof(TypeParameterListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 38,
+        Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     [Skip(
@@ -329,9 +413,15 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(ParameterListSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.OverWidth, Layout.SingleLine, ExpectedAction.Expand,
-        WidthPosition.Above, MaxLineLength = 38, Items = ItemCount.Multiple,
+        typeof(ParameterListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 38,
+        Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     [Skip(
@@ -356,9 +446,15 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(TypeParameterConstraintClauseSyntax), typeof(RecordDeclarationSyntax),
-        AssertionKind.Fix, Trigger.OverWidth, Layout.Multiline, ExpectedAction.Normalize,
-        WidthPosition.Above, MaxLineLength = 27, Items = ItemCount.Single,
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 27,
+        Items = ItemCount.Single,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task Fix_section_indentation_before_width_preserves_fitting_clause() =>
@@ -378,9 +474,15 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(RecordDeclarationSyntax), typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic, Trigger.None, Layout.Multiline, ExpectedAction.NoAction,
-        WidthPosition.Above, MaxLineLength = 38, Trivia = TriviaKind.LineComment,
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        MaxLineLength = 38,
+        Trivia = TriviaKind.LineComment,
         ExplicitUniqueAttribute = "RecordStructDeclaration"
     )]
     public Task No_diagnostic_for_overlong_body_and_detached_comments() =>
