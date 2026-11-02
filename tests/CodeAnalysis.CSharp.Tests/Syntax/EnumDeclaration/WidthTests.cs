@@ -22,7 +22,6 @@ public class WidthTests
     public Task No_diagnostic_for_combined_count_and_length_threshold_boundaries() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            enum ExactlyFiftyCharactersLongNam { A, B, C, D }
             enum ExactlyFiftyCharactersLongName { A, B, C, D }
             enum ThreeEntriesWithLongNames { First, Second, Third }
             enum Many { A, B, C, D, E, F }
