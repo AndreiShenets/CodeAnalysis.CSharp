@@ -8,7 +8,7 @@ Use the [glossary's host, attached block, and leading part](../../../GLOSSARY.md
 
 Hosts own outer placement. Examples include assignments, member headers, lambdas, anonymous methods, and statement headers (`if`, `for`, `catch`, `switch`). The owning syntax contract defines the placed construct's indentation.
 
-Declaration hosts place constraint-clause starts under [constraint sections](constraint-sections.md), independently of their other header/body formatting. Internal boundaries belong to the [constraint clause](syntax/type-parameter-constraint-clause.md).
+Declaration hosts place constraint-clause starts under [constraint sections](constraint-sections.md), independently of their other header/body formatting. Internal boundaries belong to the [reviewed constraint-clause contract](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterConstraintClause/).
 
 Every valid attribute host applies [host-owned exterior attribute placement](syntax/attribute-list.md#host-owned-exterior-placement), even without broader host formatting. The containing parent places the first `[`, while the attribute host owns inter-list and final-list / following-code boundaries. Attribute-list interiors follow their [own canonical boundaries](syntax/attribute-list.md#canonical-boundaries), with [parent cooperation](syntax/attribute-list.md#parent-cooperation-and-width-processing) governing shape, baselines, and width order.
 
@@ -28,7 +28,7 @@ Examples:
 - `=>` when it leads an expression body on the next line
 - `:` when it leads a constructor initializer on the next line
 - `:` when it leads a [base list](syntax/base-list.md)
-- `:` when it leads the constraints of a multiline [type-parameter constraint clause](syntax/type-parameter-constraint-clause.md)
+- `:` when it leads the constraints of a multiline [type-parameter constraint clause](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterConstraintClause/LayoutTests.cs)
 - `await`
 - `return`
 - `yield return`

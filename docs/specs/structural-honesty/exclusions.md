@@ -6,15 +6,14 @@ Explicit exclusions from structural-honesty formatting.
 
 ### Using directives
 
-The formatter does not rewrite:
+Directive-owned keyword, direct-child-start and semicolon boundaries follow the approved [UsingDirective tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/UsingDirective/) under [#232](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/232), approved at `442e050` in [#334](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/334). This applies to ordinary, global, static, alias and applicable unsafe forms.
 
-- `using ...;`
-- `using static ...;`
-- `global using ...;`
-- `global using static ...;`
-- `using Alias = ...;`
+The formatter does not rewrite interiors of these delegated children:
 
-This protects their complete interiors, including descendant generic names and type-argument lists; independently supported children do not bypass this exclusion.
+- `Alias` (`NameEqualsSyntax`), including the alias name / equals boundary; its own work remains [#330](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/330).
+- `NamespaceOrType`, including qualified names, alias-qualified names, generic names, type-argument lists and other alias-target type interiors.
+
+Direct-child placement may change exterior trivia without shifting descendant lines. Independently supported descendants do not bypass these interior exclusions.
 
 ### Namespace declarations
 

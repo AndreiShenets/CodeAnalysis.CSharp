@@ -12,6 +12,51 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
     extension(TypeParameterConstraintClauseSyntax node)
     {
         /// <summary>
+        /// Settles clause-owned boundaries before expanding a remaining single-line clause for full-line width.
+        /// The host has established clause placement and completed its earlier width reductions.
+        /// Constraint interiors and both exterior boundaries remain unchanged.
+        /// </summary>
+        /// <example>At baseline 1 and max_line_length = 25:
+        /// <code><![CDATA[
+        /// // Before:
+        /// class C<T>
+        ///     where T : class, new()
+        /// { }
+        /// // After:
+        /// class C<T>
+        ///     where T
+        ///         : class,
+        ///         new()
+        /// { }
+        /// // Before and after (unchanged at max_line_length = 26):
+        /// class C<T>
+        ///     where T : class, new()
+        /// { }
+        /// ]]></code></example>
+        internal (TypeParameterConstraintClauseSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            (TypeParameterConstraintClauseSyntax normalized, bool changed) =
+                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
+
+            if (normalized.Span.IsMultiline(normalized.SyntaxTree, cancellationToken)
+                || !normalized.WhereKeyword.IsMaxLineLengthExceeded(options, cancellationToken)
+            )
+            {
+                return (normalized, changed);
+            }
+
+            (TypeParameterConstraintClauseSyntax result, bool expanded) =
+                normalized.ReformatCore(options, indentCount, true, newLine, cancellationToken);
+
+            return (result, changed || expanded);
+        }
+
+        /// <summary>
         /// Normalizes direct prefix, constraint, and comma boundaries one level beyond where.
         /// Preserves parent-owned clause placement, exterior trivia, and opaque constraint interiors.
         /// </summary>
@@ -41,7 +86,41 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
         ///         class
         /// { }
         /// ]]></code></example>
-        internal (TypeParameterConstraintClauseSyntax Node, bool Changed) Reformat(
+        internal (TypeParameterConstraintClauseSyntax Node, bool Changed) ReformatStructure(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.ReformatCore(options, indentCount, false, newLine, cancellationToken);
+
+        /// <summary>
+        /// Applies structural normalization or the clause's selected width expansion, joining only eligible boundaries.
+        /// Detached commas join their preceding constraints across whitespace; protective trivia retains separation.
+        /// </summary>
+        /// <example>At baseline 1 with default options:
+        /// <code><![CDATA[
+        /// // Before:
+        /// class C<T>
+        ///     where T
+        ///         : class
+        ///         , new()
+        /// { }
+        /// // After:
+        /// class C<T>
+        ///     where T
+        ///         : class,
+        ///         new()
+        /// { }
+        /// // Before and after (unchanged: the comment protects comma separation):
+        /// class C<T>
+        ///     where T
+        ///         : class // guard
+        ///         ,
+        ///         new()
+        /// { }
+        /// ]]></code></example>
+        private (TypeParameterConstraintClauseSyntax Node, bool Changed) ReformatCore(
             FormattingOptions options,
             uint indentCount,
             bool expandForWidth,
@@ -61,7 +140,7 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
             foreach (SyntaxNodeOrToken part in node.Constraints.GetWithSeparators())
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                NormalizeBoundary(previous, part, expanded && part.IsNode && !first);
+                NormalizeBoundary(previous, part, expanded && part.IsNode && !first, joinComma: part.IsToken);
                 previous = part.IsNode ? part.AsNode()!.GetLastToken() : part.AsToken();
                 first = false;
             }
@@ -76,7 +155,12 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
             return (node, joined || replacements.Count > 0 || rejoined);
 
             // Only boundary edges move; a constraint's descendant lines never shift with its start.
-            void NormalizeBoundary(SyntaxToken preceding, SyntaxNodeOrToken following, bool required)
+            void NormalizeBoundary(
+                SyntaxToken preceding,
+                SyntaxNodeOrToken following,
+                bool required,
+                bool joinComma = false
+            )
             {
                 (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
                     preceding.ReformatBoundaryTrivia(
@@ -87,16 +171,35 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
                         cancellationToken
                     );
 
+                if (joinComma)
+                {
+                    (SyntaxTriviaList joinedTrailing, SyntaxTriviaList joinedLeading, bool boundaryJoined) =
+                        preceding.JoinWhitespaceOnlyBoundary(following, default, cancellationToken);
+
+                    if (boundaryJoined)
+                    {
+                        trailing = joinedTrailing;
+                        leading = joinedLeading;
+                        trailingChanged = true;
+                        leadingChanged = true;
+                    }
+                }
+
                 if (trailingChanged)
                 {
-                    SyntaxToken current = replacements.TryGetValue(preceding, out SyntaxToken replacement) ? replacement : preceding;
+                    SyntaxToken current =
+                        replacements.TryGetValue(preceding, out SyntaxToken replacement) ? replacement : preceding;
+
                     replacements[preceding] = current.WithTrailingTrivia(trailing);
                 }
 
                 if (leadingChanged)
                 {
                     SyntaxToken token = following.IsNode ? following.AsNode()!.GetFirstToken() : following.AsToken();
-                    SyntaxToken current = replacements.TryGetValue(token, out SyntaxToken replacement) ? replacement : token;
+
+                    SyntaxToken current =
+                        replacements.TryGetValue(token, out SyntaxToken replacement) ? replacement : token;
+
                     replacements[token] = current.WithLeadingTrivia(leading);
                 }
             }
