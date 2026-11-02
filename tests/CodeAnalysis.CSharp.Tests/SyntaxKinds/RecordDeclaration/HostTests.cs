@@ -76,7 +76,7 @@ public class HostTests
                     { } // trailing
                 // property
                 /// <summary>Preserved documentation.</summary>
-                string P => text;
+                [System.Obsolete] string P => text;
 
 
                 int other;
@@ -92,7 +92,7 @@ public class HostTests
 
                     // property
                     /// <summary>Preserved documentation.</summary>
-                    string P => text;
+                    [System.Obsolete] string P => text;
 
 
                     int other;
@@ -151,10 +151,10 @@ public class HostTests
                 {
                     record Outer
                     {
-                        ↓public record class
+                        ↓public readonly record struct
                         C<T, U>
                         where T : class
-                        where U : class;↑
+                        where U : struct;↑
                     }
                 }
                 """,
@@ -163,10 +163,10 @@ public class HostTests
                 {
                     record Outer
                     {
-                        public record class
+                        public readonly record struct
                             C<T, U>
                                 where T : class
-                                where U : class;
+                                where U : struct;
                     }
                 }
                 """
@@ -199,6 +199,7 @@ public class HostTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
         Trivia = TriviaKind.Literal
     )]
     public Task No_diagnostic_multiline_attribute_does_not_expand_record_header() =>
@@ -207,7 +208,7 @@ public class HostTests
             [
                 System.Obsolete("unchanged")
             ]
-            record class C<T> where T : class { }
+            readonly record struct C<T>(T Value) where T : class { };
             """
         );
 

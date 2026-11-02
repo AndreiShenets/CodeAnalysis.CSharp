@@ -48,7 +48,7 @@ public class WalkerTests
     }
 
     [Test]
-    public async Task Continued_record_class_prefix_keeps_one_flat_header_baseline()
+    public async Task Continued_record_struct_prefix_keeps_one_flat_header_baseline()
     {
         RecordDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<RecordDeclarationSyntax>(
@@ -58,9 +58,9 @@ public class WalkerTests
                     interface IMarker { }
 
                     public
-                        partial
+                        readonly
                         record
-                        class C<T, U>(int Value)
+                        struct C<T, U>(int Value)
                         : IMarker
                             where T : class
                             where U : class;
@@ -70,6 +70,7 @@ public class WalkerTests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
+        await Assert.That(node.Kind()).IsEqualTo(SyntaxKind.RecordStructDeclaration);
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[1])).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[0])).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.BaseList)).IsEqualTo(2u);
