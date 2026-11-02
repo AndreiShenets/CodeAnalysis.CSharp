@@ -10,6 +10,29 @@ internal static class MaxLineLengthExtensions
     extension(SyntaxToken token)
     {
         /// <summary>
+        /// Tests the first physical line of an inclusive token range against a supplied length limit.
+        /// Excludes the first token's leading trivia and the last token's trailing trivia; equality fits.
+        /// </summary>
+        /// <remarks>
+        /// Both tokens must belong to the same snapshot, with the last token reachable from the first.
+        /// Reads current token text and interior trivia. Tabs count as IndentSize; other characters count
+        /// as UTF-16 units. A physical line break stops measurement before the end of the range.
+        /// </remarks>
+        /// <example><code>
+        ///     enum E { A, B, C, D } // choices
+        /// // Range: enum keyword through closing brace. Length: 21, excluding indentation and comment.
+        /// // limit = 20: true; limit = 21: false.
+        /// </code></example>
+        internal bool IsLineLengthExceeded(
+            SyntaxToken last,
+            uint limit,
+            uint indentSize,
+            CancellationToken cancellationToken
+        ) =>
+            MeasureLineWidth(token, backwards: false, last, indentSize, cancellationToken, includeBoundaryTrivia: false)
+            > limit;
+
+        /// <summary>
         /// Tests the full physical line containing the token's start in the current syntax snapshot.
         /// Scans to line breaks or the available tree edges; equality with the limit fits.
         /// </summary>
@@ -84,6 +107,9 @@ internal static class MaxLineLengthExtensions
     /// </param>
     /// <param name="indentSize">The fixed visual width of each tab.</param>
     /// <param name="cancellationToken">Cancels measurement between tokens and while scanning their text/trivia.</param>
+    /// <param name="includeBoundaryTrivia">
+    /// Whether to include the terminal token's exterior trivia: leading for a backward scan, trailing for a forward scan.
+    /// </param>
     /// <remarks>
     /// The target's text belongs only to the forward scan, even when the target is also the backward boundary.
     /// Adding both results measures the line without counting any text twice. With an explicit boundary,
@@ -115,7 +141,8 @@ internal static class MaxLineLengthExtensions
         bool backwards,
         SyntaxToken boundary,
         uint indentSize,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool includeBoundaryTrivia = true
     )
     {
         long width = 0;
@@ -131,10 +158,12 @@ internal static class MaxLineLengthExtensions
                 backwards
                     ? (!first && AddTriviaWidth(token.TrailingTrivia, true, indentSize, ref width, cancellationToken))
                         || (!first && AddTextWidth(token.Text, true, indentSize, ref width, cancellationToken))
-                        || AddTriviaWidth(token.LeadingTrivia, true, indentSize, ref width, cancellationToken)
+                        || ((includeBoundaryTrivia || token != boundary)
+                            && AddTriviaWidth(token.LeadingTrivia, true, indentSize, ref width, cancellationToken))
                     : (!first && AddTriviaWidth(token.LeadingTrivia, false, indentSize, ref width, cancellationToken))
                         || AddTextWidth(token.Text, false, indentSize, ref width, cancellationToken)
-                        || AddTriviaWidth(token.TrailingTrivia, false, indentSize, ref width, cancellationToken);
+                        || ((includeBoundaryTrivia || token != boundary)
+                            && AddTriviaWidth(token.TrailingTrivia, false, indentSize, ref width, cancellationToken));
 
             if (lineEnded || token == boundary)
             {
