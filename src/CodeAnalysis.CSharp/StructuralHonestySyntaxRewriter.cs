@@ -207,6 +207,30 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (FileScopedNamespaceDeclarationSyntax)base.VisitFileScopedNamespaceDeclaration(current)!
         );
 
+    public override SyntaxNode VisitUsingDirective(UsingDirectiveSyntax node) =>
+        VisitTwice(
+            node,
+            current => current.ReformatLayout(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(current),
+                _newLine,
+                _cancellationToken
+            ),
+            current => (UsingDirectiveSyntax)base.VisitUsingDirective(current)!
+        );
+
+    public override SyntaxNode VisitExternAliasDirective(ExternAliasDirectiveSyntax node) =>
+        VisitTwice(
+            node,
+            current => current.ReformatLayout(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(current),
+                _newLine,
+                _cancellationToken
+            ),
+            current => (ExternAliasDirectiveSyntax)base.VisitExternAliasDirective(current)!
+        );
+
     /// <summary>
     /// Formats owned layout before child traversal and reconciles it afterward, transferring indentation
     /// context across replacements. Analysis stops at an owned change and never runs reconciliation.
@@ -1106,7 +1130,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Normalizes list-owned boundaries after parent placement, preserving entry interiors.
-    /// Hosts complete earlier width steps before visiting this child; width stays within the current declaration.
+    /// Hosts complete earlier width steps before visiting this child; its extension measures the current opener line.
     /// </summary>
     /// <example>
     /// With default options and parent placement already established:
@@ -1123,34 +1147,17 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// { }
     /// ]]></code>
     /// </example>
-    public override SyntaxNode? VisitTypeParameterList(TypeParameterListSyntax node)
-    {
-        node = (TypeParameterListSyntax)VisitDeclarationChild(node);
-        uint indentCount = _indentationWalker.GetIndentCount(node);
-        (TypeParameterListSyntax normalized, bool changed) =
-            node.Reformat(_formattingOptions, indentCount, false, _newLine, _cancellationToken);
-
-        ChangesApplied |= changed;
-        // Required normalization preserves single-line lists, so their original token still identifies the current host line.
-        if (normalized.LessThanToken
-                .Span
-                .ConnectsOnTheSameLineWith(
-                    normalized.GreaterThanToken.Span,
-                    normalized.SyntaxTree,
-                    _cancellationToken
-                )
-            && (node.Parent ?? node).IsMaxLineLengthExceeded(_formattingOptions, node.LessThanToken, _cancellationToken)
-        )
-        {
-            (normalized, changed) =
-                normalized.Reformat(_formattingOptions, indentCount, true, _newLine, _cancellationToken);
-
-            ChangesApplied |= changed;
-        }
-
-        _indentationWalker.UpdateKey(node, normalized);
-        return base.VisitTypeParameterList(normalized);
-    }
+    public override SyntaxNode VisitTypeParameterList(TypeParameterListSyntax node) =>
+        VisitTwice(
+            node,
+            current => current.Reformat(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(current),
+                _newLine,
+                _cancellationToken
+            ),
+            current => (TypeParameterListSyntax)base.VisitTypeParameterList(current)!
+        );
 
     public override SyntaxNode VisitParameterList(ParameterListSyntax node) =>
         VisitTwice(
@@ -1197,10 +1204,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Normalizes clause-owned boundaries across all hosts without traversing opaque constraints.
-    /// Parent-owned starts and exterior trivia remain unchanged.
-    /// The host settles section placement and earlier width steps before visiting its clauses.
-    /// Each clause checks its own current line within the direct host's measurement bounds.
+    /// Applies clause-owned layout before ordinary child traversal and reconciles it afterward.
+    /// Hosts establish section placement; the clause extension owns normalization and width decisions.
     /// </summary>
     /// <example>With default options and parent-established baseline 1:
     /// <code><![CDATA[
@@ -1216,35 +1221,22 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///         new()
     /// { }
     /// ]]></code></example>
-    public override SyntaxNode? VisitTypeParameterConstraintClause(TypeParameterConstraintClauseSyntax node)
-    {
-        TypeParameterConstraintClauseSyntax normalized = NormalizeConstraintClause(node);
-
-        // Required normalization cannot turn a multiline clause into a single-line clause.
-        // A remaining single-line clause therefore uses its unchanged token in the current host snapshot.
-        if (!normalized.Span.IsMultiline(normalized.SyntaxTree, _cancellationToken)
-            && (node.Parent ?? node).IsMaxLineLengthExceeded(_formattingOptions, node.WhereKeyword, _cancellationToken)
-        )
-        {
-            (normalized, bool changed) =
-                normalized.Reformat(
+    public override SyntaxNode VisitTypeParameterConstraintClause(TypeParameterConstraintClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(node),
-                    true,
+                    _indentationWalker.GetIndentCount(current),
                     _newLine,
                     _cancellationToken
-                );
-
-            ChangesApplied |= changed;
-        }
-
-        _indentationWalker.UpdateKey(node, normalized);
-        return normalized;
-    }
+                ),
+            current => (TypeParameterConstraintClauseSyntax)base.VisitTypeParameterConstraintClause(current)!
+        );
 
     /// <summary>
     /// Applies required clause layout before the host decides section/body placement, without a width fallback.
-    /// Preserves clause starts, exterior trivia, and opaque interiors; the ordinary visitor owns width decisions.
+    /// Preserves clause starts, exterior trivia, and opaque interiors; the clause extension owns width decisions.
     /// </summary>
     /// <example>At clause baseline 1 with default options:
     /// <code><![CDATA[
@@ -1271,10 +1263,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     private TypeParameterConstraintClauseSyntax NormalizeConstraintClause(TypeParameterConstraintClauseSyntax node)
     {
         (TypeParameterConstraintClauseSyntax normalized, bool changed) =
-            node.Reformat(
+            node.ReformatStructure(
                 _formattingOptions,
                 _indentationWalker.GetIndentCount(node),
-                false,
                 _newLine,
                 _cancellationToken
             );
@@ -1796,19 +1787,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                         _formattingOptions, _indentationWalker.GetIndentCount(current), false, _newLine, _cancellationToken),
                     base.VisitAttributeList
                 ),
-            TypeParameterListSyntax typeParameters =>
-                VisitDeclarationChild(
-                    typeParameters,
-                    current =>
-                        current.Reformat(
-                            _formattingOptions,
-                            _indentationWalker.GetIndentCount(current),
-                            false,
-                            _newLine,
-                            _cancellationToken
-                        ),
-                    base.VisitTypeParameterList
-                ),
             ParameterListSyntax parameters =>
                 VisitDeclarationChild(
                     parameters,
@@ -1905,7 +1883,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         ChangesApplied |= changed;
         _indentationWalker.UpdateKey(node, normalized);
         bool deferWidth = _deferAttributeWidth;
-        bool containingAttributes = node is ParameterListSyntax or TypeParameterListSyntax;
+        bool containingAttributes = node is ParameterListSyntax;
         TNode visited;
         try
         {

@@ -122,6 +122,7 @@ internal static class DelegateDeclarationSyntaxExtensions
         /// <summary>
         /// Joins the parameter opener across whitespace only, preserving protected detachment and generic-opener breaks.
         /// Normalizes direct header boundaries at one flat continuation level without shifting child interiors.
+        /// A multiline return type requires separation from both the delegate keyword and the identifier.
         /// </summary>
         /// <example>At declaration baseline 0 with default options:
         /// <code><![CDATA[
@@ -132,6 +133,16 @@ internal static class DelegateDeclarationSyntaxExtensions
         /// // After:
         /// delegate
         ///     void D<T>(T value);
+        /// // Before (return-type interior already formatted at its continuation baseline):
+        /// delegate System.Collections.Generic.IEnumerable<
+        ///         T
+        ///     > D<T>();
+        /// // After:
+        /// delegate
+        ///     System.Collections.Generic.IEnumerable<
+        ///         T
+        ///     >
+        ///     D<T>();
         /// // Before (a comment protects the opener):
         /// delegate void D<T> // parameters
         ///     (T value);
@@ -184,7 +195,21 @@ internal static class DelegateDeclarationSyntaxExtensions
                     cancellationToken
                 );
 
-            return (result, joined || boundariesChanged);
+            bool returnTypeChanged = false;
+
+            if (result.ReturnType.Span.IsMultiline(result.SyntaxTree, cancellationToken))
+            {
+                (result, returnTypeChanged) =
+                    result.ReformatBoundaries(
+                        [result.DelegateKeyword, result.ReturnType, result.Identifier],
+                        BoundaryLayout.Structural(indentCount + 1, breakRequired: true),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+            }
+
+            return (result, joined || boundariesChanged || returnTypeChanged);
         }
 
         /// <summary>

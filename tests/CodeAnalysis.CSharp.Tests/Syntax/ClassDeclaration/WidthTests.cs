@@ -271,10 +271,6 @@ public class WidthTests
         MaxLineLength = 30,
         Items = ItemCount.Multiple
     )]
-    [Skip(
-        "Re-enable after TypeParameterList refinement supports expansion after identifier movement: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/265"
-    )]
     public Task Fix_type_parameters_are_last_after_identifier_movement_and_empty_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(30)
@@ -479,10 +475,6 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 59,
         Items = ItemCount.Multiple
-    )]
-    [Skip(
-        "Re-enable after TypeParameterConstraintClause refinement supports selective clause expansion: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/266"
     )]
     public Task Fix_only_overlong_clause_expands_before_base_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

@@ -38,6 +38,8 @@ internal static class StructuralHonesty
             SyntaxKind.CompilationUnit,
             SyntaxKind.NamespaceDeclaration,
             SyntaxKind.FileScopedNamespaceDeclaration,
+            SyntaxKind.UsingDirective,
+            SyntaxKind.ExternAliasDirective,
             SyntaxKind.EnumDeclaration,
             SyntaxKind.EnumMemberDeclaration,
             SyntaxKind.PropertyDeclaration,
