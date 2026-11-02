@@ -145,13 +145,33 @@ internal static class TypeParameterListSyntaxExtensions
                 ? (node, false)
                 : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
 
-            // Collect only the two trivia edges at this boundary, preserving entry interiors.
-            // A required comma / entry break at level 1 with default options:
-            // Before:
-            // class C<T, U> { }
-            // After this boundary alone (other boundaries are separate calls):
-            // class C<T,
-            //     U> { }
+            /// <summary>
+            /// Applies the selected layout to this boundary's two trivia edges, merging adjacent token edits.
+            /// Entry/comma boundaries additionally join across whitespace only; protected trivia prevents joining.
+            /// </summary>
+            /// <example>At entry level 1 with default options:
+            /// <code>
+            /// // Before:
+            /// class C&lt;
+            ///     T
+            ///     ,
+            ///     U
+            /// &gt;
+            /// { }
+            /// // After the entry/comma boundary:
+            /// class C&lt;
+            ///     T,
+            ///     U
+            /// &gt;
+            /// { }
+            /// // Before and after (unchanged: the comment protects separation):
+            /// class C&lt;
+            ///     T // retained
+            ///     ,
+            ///     U
+            /// &gt;
+            /// { }
+            /// </code></example>
             void NormalizeBoundary(
                 SyntaxToken preceding,
                 SyntaxNodeOrToken following,
@@ -193,6 +213,7 @@ internal static class TypeParameterListSyntaxExtensions
                 if (leadingChanged)
                 {
                     SyntaxToken first = following.IsNode ? following.AsNode()!.GetFirstToken() : following.AsToken();
+
                     SyntaxToken current =
                         replacements.TryGetValue(first, out SyntaxToken replacement) ? replacement : first;
 
