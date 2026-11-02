@@ -1797,33 +1797,53 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return NormalizeConstraintClauses(node);
     }
 
-    /// <summary>Settles base-child joins before record attribute and constraint placement classify the header.</summary>
+    /// <summary>
+    /// Schedules record-class-owned layout around ordinary child traversal; analysis stops below a changed owner.
+    /// Record structs retain their independent attribute and constraint scheduling.
+    /// </summary>
     /// <example>
     /// <code><![CDATA[
     /// // Before:
-    /// record C<T>() : B
-    ///     (1) where T : class;
+    /// record class C(int Value) { public int Other; };
     /// // After:
-    /// record C<T>() : B(1) where T : class;
+    /// record class C(int Value)
+    /// {
+    ///     public int Other;
+    /// };
     /// ]]></code></example>
     public override SyntaxNode VisitRecordDeclaration(RecordDeclarationSyntax node)
     {
+        if (node.IsKind(SyntaxKind.RecordDeclaration))
+        {
+            return VisitTwice(
+                node,
+                current =>
+                    current.ReformatClassLayout(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(current),
+                        _newLine,
+                        _cancellationToken
+                    ),
+                current => (RecordDeclarationSyntax)base.VisitRecordDeclaration(current)!
+            );
+        }
+
         node = VisitChild(node, node.BaseList, VisitDeclarationChild);
         return VisitAttributeHost(ReformatAttributeHost(node), VisitRecord)!;
     }
 
     /// <summary>
-    /// Places record-class and record-struct constraint sections without acquiring other record header/body rules.
+    /// Places record-struct constraint sections without acquiring other record header/body rules.
     /// Completes supported children before width, then requests section, clause, base-list, positional-list, and generic-list steps.
     /// Width is bounded by the record declaration; containing and neighboring declarations own their separation.
     /// </summary>
     /// <example>With default options:
     /// <code><![CDATA[
     /// // Before:
-    /// record C<T>
+    /// record struct C<T>
     /// where T : class;
     /// // After:
-    /// record C<T>
+    /// record struct C<T>
     ///     where T : class;
     /// ]]></code></example>
     private SyntaxNode VisitRecord(RecordDeclarationSyntax node)
@@ -1856,15 +1876,15 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Visits supported record children without repeating independent clause/list width decisions.
+    /// Visits supported record-struct children without repeating independent clause/list width decisions.
     /// Members and list-entry descendants still use ordinary traversal; unsupported interiors retain their layout.
     /// </summary>
-    /// <example>With default options, the record absorbs the method's correction:
+    /// <example>With default options, the record struct absorbs the method's correction:
     /// <code>
     /// // Before:
-    /// record C { void M() { return; } }
+    /// record struct C { void M() { return; } }
     /// // After:
-    /// record C { void M()
+    /// record struct C { void M()
     /// {
     ///     return;
     /// } }
@@ -1883,16 +1903,16 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Applies clause-owned joins, record-owned section starts, then required clause normalization at settled baselines.
-    /// Only these owners' boundaries change; other record header/body layout stays untouched.
+    /// Applies clause-owned joins, record-struct-owned section starts, then required clause normalization at settled baselines.
+    /// Only these owners' boundaries change; other record-struct header/body layout stays untouched.
     /// </summary>
     /// <example>With default options:
     /// <code><![CDATA[
     /// // Before:
-    /// record C<T, U> where T : class,
+    /// record struct C<T, U> where T : class,
     /// new() where U : class;
     /// // After:
-    /// record C<T, U>
+    /// record struct C<T, U>
     ///     where T
     ///         : class,
     ///         new()
@@ -1901,12 +1921,12 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <example>A comment protects the colon/constraint separation; required layout is already satisfied:
     /// <code><![CDATA[
     /// // Before:
-    /// record C<T>
+    /// record struct C<T>
     ///     where T
     ///         : // constraint
     ///         class;
     /// // After (unchanged; the join reports Changed = false):
-    /// record C<T>
+    /// record struct C<T>
     ///     where T
     ///         : // constraint
     ///         class;
