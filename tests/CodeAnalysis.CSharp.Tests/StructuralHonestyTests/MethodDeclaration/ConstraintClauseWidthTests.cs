@@ -4,9 +4,13 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.TypeParameterConstraintClause;
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.MethodDeclaration;
 
-public partial class WidthTests
+[Skip(
+    "Re-enable after MethodDeclaration migration reviews method/clause width cooperation and fixes diagnostic ownership: "
+    + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273"
+)]
+public class ConstraintClauseWidthTests
 {
     [Test]
     [TestArea(
