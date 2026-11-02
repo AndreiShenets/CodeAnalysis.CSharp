@@ -4,7 +4,10 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.DelegateDeclaration;
 
-[Skip("All current test classes are temporarily skipped.")]
+[Skip(
+    "Legacy configuration permutations pending shared-helper coverage reconciliation under "
+    + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/35; update superseded expectations before re-enabling."
+)]
 public class ConfigurationTests
 {
     [Test]

@@ -4,7 +4,10 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.DelegateDeclaration;
 
-[Skip("All current test classes are temporarily skipped.")]
+[Skip(
+    "Legacy child-composition coverage pending owner-scoped reconciliation under "
+    + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/35; update superseded expectations before re-enabling."
+)]
 public class CompositionTests
 {
     [Test]

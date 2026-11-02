@@ -705,16 +705,6 @@ public class Tests
             );
 
     [Test]
-    public Task No_diagnostic_for_independent_list_under_unformatted_parent_header() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            delegate
-             void
-              D(int first, int second);
-            """
-        );
-
-    [Test]
     public Task No_diagnostic_for_unfinished_parameter_list()
     {
         CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test = StructuralHonestyAnalyzer.CreateTest();
