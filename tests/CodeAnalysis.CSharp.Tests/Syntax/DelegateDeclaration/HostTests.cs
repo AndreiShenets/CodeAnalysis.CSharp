@@ -24,16 +24,16 @@ public class HostTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                ↓namespace N
+                namespace N
                 {
                     class C
                     {
-                        public delegate void
+                        ↓public delegate void
                   D<T, U>() where T : class where U : class
 
-                                  ;
+                                  ;↑
                     }
-                }↑
+                }
                 """,
                 """
                 namespace N
