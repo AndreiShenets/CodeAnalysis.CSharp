@@ -50,7 +50,7 @@ Specify agreed behavior per Roslyn syntax kind. Each contract identifies its hos
 | `LocalFunctionStatement` attribute-sequence placement | [syntax/local-function-statement.md](syntax/local-function-statement.md) |
 | `ConstructorDeclaration` | [syntax/constructor-declaration.md](syntax/constructor-declaration.md) |
 | `ClassDeclaration` | [Executable tests](../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/ClassDeclaration/) — direct-child placement scope approved at `c92d6fa` in [#312](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/312), tracked in [#274](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/274). Implementation awaits separate human review. Spec deleted; broader completion remains [#230](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/230), and other syntax kinds retain their own contracts/tasks. |
-| `StructDeclaration` | [syntax/struct-declaration.md](syntax/struct-declaration.md) |
+| `StructDeclaration` | [Executable tests](../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/StructDeclaration/) — owner-only scope approved at `1145955` in [#319](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/319), tracked in [#275](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/275). Implementation awaits separate human review. Spec deleted; broader completion remains [#236](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/236), and child interiors retain their owning tasks. |
 | `RecordDeclaration` | [syntax/record-declaration.md](syntax/record-declaration.md) |
 | `RecordStructDeclaration` | [syntax/record-struct-declaration.md](syntax/record-struct-declaration.md) |
 | `BaseList` across all valid hosts | [syntax/base-list.md](syntax/base-list.md) |
