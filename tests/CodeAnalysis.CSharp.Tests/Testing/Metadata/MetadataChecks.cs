@@ -8,7 +8,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 
 public sealed class MetadataChecks
 {
-    // Formatter Verify cases require metadata. Extension units and per-kind walker tests do not use Verify.
+    // Formatter Verify cases require metadata. Extension units and syntax-class walker tests do not use Verify.
     [Test]
     public async Task Active_formatter_cases_have_valid_unique_metadata()
     {
@@ -36,7 +36,7 @@ public sealed class MetadataChecks
         {
             if (type.Name == "WalkerTests"
                 && type.Namespace is { } ns
-                && ns.StartsWith("AndreiShenets.CodeAnalysis.CSharp.Tests.SyntaxKinds.", StringComparison.Ordinal)
+                && ns.StartsWith("AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.", StringComparison.Ordinal)
             )
             {
                 exclusions.Add(type, "Structural indentation baselines, not formatter Verify cases.");

@@ -1,6 +1,6 @@
 # Foundation
 
-Retained requirements follow [source authority](index.md#sources-and-status). For implementation, apply the [formatter architecture](../../agents/formatter-architecture.md); historical observation permissions below do not authorize ancestor-based decisions or deeper-child inspection. Reconcile the required behavior within those constraints during migration.
+Retained requirements follow [source authority](index.md#sources-and-status). For implementation, apply the skill's [architecture reference](../../../.agents/skills/formatter-workflow/references/architecture.md); historical observation permissions below do not authorize ancestor-based decisions or deeper-child inspection. Reconcile the required behavior within those constraints during migration.
 
 ## Contract
 
@@ -31,7 +31,7 @@ The [attribute-list contract](syntax/attribute-list.md) applies internally in ev
 
 ### Rewrite ownership and contextual observation
 
-- Each syntax-kind formatter handles its node's own tokens/trivia and the boundaries of direct children exposed by its syntax properties. Syntax-list entries are direct children; a list wrapper is not an intervening node. Child interiors belong to their own syntax-kind formatters.
+- Each syntax-class formatter handles its node's own tokens/trivia and the boundaries of direct children exposed by its syntax properties. Syntax-list entries are direct children; a list wrapper is not an intervening node. Child interiors belong to their own syntax-class formatters.
 - Ancestor/sibling observation, deeper descendant inspection, and cross-kind contextual cooperation require an explicit exception in the owning contract defining the permitted observation or operation. A general requirement to classify multiline shape or measure line length is not blanket permission to traverse outside the formatter's scope.
 - Missing ancestor or sibling formatting does not expand a formatter's responsibility. Format within the current construct's contract without simulating missing ancestor formatting or introducing compensating child transformations. Declaration separation belongs to the containing construct: a neighboring class member left on the same line must not trigger method-header or method-body wrapping.
 - Moving a child changes its owned start boundary, not every line in its subtree. Do not shift descendant indentation as a unit. Child formatters handle their own direct children when visited.
@@ -52,11 +52,7 @@ The formatter evaluates supported constructs using the following trigger sources
 
 The formatter does not introduce separate item-count triggers for generic comma-separated block families unless a family spec explicitly says otherwise.
 
-Line-length limits apply to the entire relevant source line, including leading whitespace, preceding text, preserved inline spacing, and trailing text/comments. Equality with the limit is accepted. Each tab contributes the effective configured `indent_size` to line length, regardless of its position or `indent_style`; all other characters are measured in UTF-16 code units. Each tab has this fixed width rather than advancing to a tab stop. Re-evaluate affected lines after owned indentation/line-placement changes and after each width-reduction step.
-
-Measurement context and rewrite scope are distinct: use the owning contract's relevant full-line context to choose the rightmost eligible transformation, then change only that transformation's owned boundaries. The [observation restrictions](#rewrite-ownership-and-contextual-observation) still apply; full-line measurement does not authorize compensating for missing parent placement, including declaration separation.
-
-For declaration-owned width decisions, bound the relevant line by the declaration's first and last tokens, including their trivia. Include current header, child, and body text within that context; exclude enclosing-declaration prefixes and following declarations. This applies equally to attached and detached declarations. Parent-owned declaration separation runs before child formatting when implemented; its absence must not cause additional child wrapping. Do not recover exterior text through ancestor traversal, earlier snapshots, or syntax-tree reattachment to compensate for that absence.
+Apply the formatter skill's [width-context rules](../../../.agents/skills/formatter-workflow/references/implementation-notes.md#width-context) for full-line measurement, tab/UTF-16 width, and declaration measurement bounds. Measurement context does not expand rewrite ownership or authorize compensation for missing parent placement.
 
 ## Rewrite Order
 
@@ -82,7 +78,7 @@ This order governs width-reduction choices within a construct's structural scope
 
 [Attribute exterior placement and parent cooperation](syntax/attribute-list.md#parent-cooperation-and-width-processing) precede ordinary host header/body width fallbacks. Normalize authored multiline children and reconcile parent shape and structural baselines before width-only attribute-interior expansion; remeasure after exterior separation before applying remaining host width steps. Each owner changes only its own boundaries, without ancestor/child previews or subtree shifts.
 
-The [method](syntax/method-declaration.md#triggers-and-right-to-left-width-processing) and [constructor](syntax/constructor-declaration.md#triggers-and-right-to-left-width-processing) contracts enumerate their width steps. The approved [class](../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/ClassDeclaration/WidthTests.cs) and [struct width tests](../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/StructDeclaration/WidthTests.cs) govern their migrated scopes; remaining class and struct width work belongs to [#230](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/230) and [#236](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/236), respectively. The approved [record-class width tests](../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/RecordDeclaration/WidthTests.cs) govern their selected scope, with deferred work recorded in [#276](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/276) and [#237](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/237). [Record structs](syntax/record-struct-declaration.md) retain their own width requirements and component mappings.
+The [method](syntax/method-declaration.md#triggers-and-right-to-left-width-processing) and [constructor](syntax/constructor-declaration.md#triggers-and-right-to-left-width-processing) contracts enumerate their width steps. The approved [class](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ClassDeclaration/WidthTests.cs) and [struct width tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/StructDeclaration/WidthTests.cs) govern their migrated scopes; remaining class and struct width work belongs to [#230](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/230) and [#236](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/236), respectively. The approved [record-class width tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/RecordDeclaration/WidthTests.cs) govern their selected scope, with deferred work recorded in [#276](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/276) and [#237](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/237). [Record structs](syntax/record-struct-declaration.md) retain their own width requirements and component mappings.
 
 ## Block Model
 
@@ -113,8 +109,8 @@ Each owning syntax contract explicitly selects the boundaries that join. At a se
 | Leading base-list `:` / first base entry | One space | [Base list](syntax/base-list.md#baselines-and-leading-part-placement) |
 | Method name, or its type-parameter child, / parameter `(` | No space | [Method declaration](syntax/method-declaration.md#header) |
 | Constructor name / parameter `(` | No space | [Constructor declaration](syntax/constructor-declaration.md) |
-| Class name, or its type-parameter child, / primary-parameter `(` | No space | [Class declaration tests](../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/ClassDeclaration/LayoutTests.cs) |
-| Struct or record name, or its type-parameter child, / primary-parameter `(` | No space | [Struct declaration tests](../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/StructDeclaration/LayoutTests.cs), [record class](../../../tests/CodeAnalysis.CSharp.Tests/SyntaxKinds/RecordDeclaration/LayoutTests.cs), and [record struct](syntax/record-struct-declaration.md) mappings |
+| Class name, or its type-parameter child, / primary-parameter `(` | No space | [Class declaration tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ClassDeclaration/LayoutTests.cs) |
+| Struct or record name, or its type-parameter child, / primary-parameter `(` | No space | [Struct declaration tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/StructDeclaration/LayoutTests.cs), [record class](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/RecordDeclaration/LayoutTests.cs), and [record struct](syntax/record-struct-declaration.md) mappings |
 | Initializer `base` or `this` / argument `(` | No space | [Constructor declaration and initializer](syntax/constructor-declaration.md) |
 | Primary-base type / argument `(` | No space | [Primary-constructor base type](syntax/primary-constructor-base-type.md#joining-baselines-and-triggers) |
 | Generic-name identifier / type-argument `<` | No space | [Generic name](syntax/generic-name.md#attachment-and-baselines) |

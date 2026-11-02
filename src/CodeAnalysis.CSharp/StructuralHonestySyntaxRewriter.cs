@@ -210,7 +210,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Formats owned layout before child traversal and reconciles it afterward, transferring indentation
     /// context across replacements. Analysis stops at an owned change and never runs reconciliation.
-    /// The formatter receives each current snapshot; formatting decisions remain in syntax-kind extensions.
+    /// The formatter receives each current snapshot; formatting decisions remain in syntax-class extensions.
     /// </summary>
     /// <example>
     /// For the compilation unit, calls its layout formatter, visits direct children, then calls its layout
