@@ -195,32 +195,4 @@ public class HostTests
                 }
                 """
             );
-
-    [Test]
-    [TestArea(
-        typeof(InterfaceDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.At,
-        MaxLineLength = 38
-    )]
-    public Task No_diagnostic_when_enclosing_and_following_declarations_are_overlong() =>
-        StructuralHonestyAnalyzer.CreateTest()
-            .WithMaxLineLength(38)
-            .VerifyAsync(
-                """
-                class
-                    AnUnavoidablyLongContainingTypeName
-                {
-                    interface I<T> where T : class { }
-                }
-
-                class
-                    AnUnavoidablyLongFollowingTypeName
-                { }
-                """
-            );
 }

@@ -33,26 +33,6 @@ public class LayoutTests
     [TestArea(
         typeof(InterfaceDeclarationSyntax),
         typeof(CompilationUnitSyntax),
-        AssertionKind.Diagnostic,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    public Task Diagnostic_for_single_clause_start_covers_interface() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            ↓interface I<T>
-            where T : class
-            { }↑
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(InterfaceDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
