@@ -21,13 +21,13 @@ Use native child issues/dependencies when separate steps help; ask about the bre
 
 ## 2. Settle expected behavior
 
-Read the [common rules](references/common-rules.md). Before syntax-specific grilling, map the syntax class and its represented kinds to agreed patterns in that guidance and reviewed tests. Compare structural roles, triggers, accepted layouts, indentation, joining, width order, preservation, and ownership rather than visual similarity alone.
+Read the [common rules](references/common-rules.md) and applicable [pattern bindings](references/pattern-bindings.md). Before syntax-specific grilling, map the syntax class and its represented kinds to agreed patterns in that guidance and reviewed tests. Compare structural roles, triggers, accepted layouts, indentation, joining, width order, preservation, and ownership rather than visual similarity alone.
 
 Present a compact mapping with source references, representative complete Before/After examples, and kind-specific differences. Treat direct applications of agreed patterns as pre-agreed defaults: state the inherited rules and proceed without reconfirming each one. Use `grilling` only for new patterns, ambiguous mappings, conflicting requirements, or proposed exceptions; group related differences into one pattern-level decision. Distinguish current-kind output from composed output. Use `domain-modeling` for terminology/glossary work.
 
 Keep temporary decisions/open questions in the issue when tracked. Reconcile existing specs, tests, and output: reviewed tests replace requirements only for the migrated scope. Account for every existing requirement before retirement; unmigrated requirements remain in force.
 
-During discussion and review, propose uncertain generalizations to the human. Record agreed cross-cutting defaults immediately in the [common rules](references/common-rules.md); keep syntax-specific triggers, boundaries, offsets, mappings, and exceptions in the owning behavioral contracts. Detailed cases belong in reviewed tests. During migration, preserve each retiring requirement in its appropriate durable home.
+During discussion and review, propose uncertain generalizations to the human. Record agreed syntax-neutral patterns in the [common rules](references/common-rules.md), and their syntax applicability, parameters, and exceptions in [pattern bindings](references/pattern-bindings.md). Keep other syntax-specific behavior in the owning behavioral contracts and detailed cases in reviewed tests. During migration, preserve each retiring requirement in its appropriate durable home.
 
 **Proceed when:** expected outputs for the selected scope are agreed; deferred behavior has explicit scope and linked work.
 
