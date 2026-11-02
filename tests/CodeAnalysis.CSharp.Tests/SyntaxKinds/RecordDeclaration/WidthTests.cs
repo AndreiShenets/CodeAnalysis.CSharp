@@ -64,7 +64,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 35
     )]
-    public Task Fix_identifier_moves_after_complete_record_class_prefix_and_rebases_only_constraints() =>
+    public Task Fix_identifier_moves_after_complete_record_prefix_and_rebases_only_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .WithMaxLineLength(35)
@@ -73,12 +73,19 @@ public class WidthTests
                 interface IMarker { }
 
                 ↓public partial record class LongName<T> : IMarker where T : class;↑
+
+                ↓public readonly partial record struct LongValue<T> : IMarker where T : class;↑
                 """,
                 """
                 interface IMarker { }
 
                 public partial record class
                     LongName<T>
+                    : IMarker
+                        where T : class;
+
+                public readonly partial record struct
+                    LongValue<T>
                     : IMarker
                         where T : class;
                 """
@@ -122,7 +129,7 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     [Skip(
-        "Re-enable after TypeParameterList migration supports this record-class width interaction: "
+        "Re-enable after TypeParameterList migration supports this shared record width interaction: "
         + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/265"
     )]
     public Task Fix_type_parameters_are_last_after_identifier_movement_and_empty_parameters() =>
@@ -155,7 +162,7 @@ public class WidthTests
         Items = ItemCount.Multiple
     )]
     [Skip(
-        "Re-enable after ParameterList migration supports this record-class width interaction: "
+        "Re-enable after ParameterList migration supports this shared record width interaction: "
         + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/264"
     )]
     public Task Fix_positional_parameters_stop_width_before_identifier_and_type_parameters() =>
@@ -502,6 +509,106 @@ public class WidthTests
                 record C<T, U>
                     where T : class, new()
                     where U : class, new();
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(BaseListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_interface_entries_stop_width_before_positional_parameters_without_primary_base_stage() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                interface IFirstLongMarker { }
+                interface ISecondLongMarker { }
+
+                ↓record struct R<T>(T Value) : IFirstLongMarker, ISecondLongMarker;↑
+                """,
+                """
+                interface IFirstLongMarker { }
+                interface ISecondLongMarker { }
+
+                record struct R<T>(T Value)
+                    : IFirstLongMarker,
+                    ISecondLongMarker;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 38,
+        Items = ItemCount.Multiple
+    )]
+    [Skip(
+        "Re-enable when ParameterList migration supports positional width after record-struct interface entries, "
+        + "before identifier movement: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/264"
+    )]
+    public Task Fix_positional_parameters_after_interface_entries_without_primary_base_stage() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(38)
+            .VerifyAsync(
+                """
+                interface IFirstLongMarker { }
+                interface ISecondLongMarker { }
+
+                ↓record struct R<T>(T FirstValue, T SecondValue) : IFirstLongMarker, ISecondLongMarker;↑
+                """,
+                """
+                interface IFirstLongMarker { }
+                interface ISecondLongMarker { }
+
+                record struct R<T>(
+                    T FirstValue,
+                    T SecondValue
+                )
+                    : IFirstLongMarker,
+                    ISecondLongMarker;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 27,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_section_indentation_before_width_preserves_fitting_clause() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithFixIterations()
+            .WithMaxLineLength(27)
+            .VerifyAsync(
+                """
+                ↓record struct R<T>
+                            where T : class, new();↑
+                """,
+                """
+                record struct R<T>
+                    where T : class, new();
                 """
             );
 }

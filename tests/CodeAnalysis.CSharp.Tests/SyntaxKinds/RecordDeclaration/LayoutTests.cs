@@ -54,6 +54,10 @@ public class LayoutTests
             record class S(int Value);
             record G<T> : IMarker where T : class, System.IDisposable, new() { }
             record class H<T, U>(int Value) where T : class where U : struct { };
+            readonly partial record struct Value<T, U>(T Item) : IMarker where T : class where U : struct;
+            readonly partial record struct Value<T, U>;
+            record struct Empty;
+            record struct Braced(int Item) { };
             """
         );
 
@@ -153,7 +157,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_authored_modifier_and_record_class_breaks_use_one_continuation_level() =>
+    public Task Fix_authored_modifier_and_record_keyword_breaks_use_one_continuation_level() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
@@ -162,6 +166,12 @@ public class LayoutTests
                 partial
                 record
                 class C<T> where T : class;↑
+
+                ↓public
+
+                readonly partial record
+                struct
+                Point(int X);↑
                 """,
                 """
                 public
@@ -169,6 +179,11 @@ public class LayoutTests
                     record
                     class C<T>
                         where T : class;
+
+                public
+                    readonly partial record
+                    struct
+                    Point(int X);
                 """
             );
 
@@ -250,18 +265,19 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_three_fitting_clauses_as_one_section() =>
+    public Task Fix_three_fitting_clauses_expand_section_and_move_compact_body_intact() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓record C<T, U, V> where T : class where U : class where V : class;↑
+                ↓record struct R<T, U, V> where T : class where U : struct where V : class  { };↑
                 """,
                 """
-                record C<T, U, V>
+                record struct R<T, U, V>
                     where T : class
-                    where U : class
-                    where V : class;
+                    where U : struct
+                    where V : class
+                { };
                 """
             );
 
@@ -387,26 +403,27 @@ public class LayoutTests
 
     [Test]
     [TestArea(
+        typeof(MemberDeclarationSyntax),
         typeof(RecordDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single
+        Items = ItemCount.Multiple
     )]
-    public Task Fix_explicit_member_moves_body_without_synthesized_member_expansion() =>
+    public Task Fix_explicit_member_starts_move_body_without_synthesized_member_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithFixIterations()
             .VerifyAsync(
                 """
-                ↓record class Counter(int Value) { public int Other; };↑
+                ↓record class Counter(int Value) { public int Other; public int Last; };↑
                 """,
                 """
                 record class Counter(int Value)
                 {
                     public int Other;
+                    public int Last;
                 };
                 """
             );
@@ -421,6 +438,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Empty,
+        Trivia = TriviaKind.LineComment,
         Gaps = Gap.MultipleBlankLines
     )]
     public Task Fix_empty_body_and_standalone_terminator_keep_authored_forms() =>
@@ -429,14 +447,16 @@ public class LayoutTests
             .VerifyAsync(
                 """
                 ↓record C<T>
-                    where T : class
+                    where T : class // final clause
 
+
+                    // body guard
 
                     { }
 
                     ;↑
 
-                ↓record class D(int Value)
+                ↓readonly record struct D(int Value)
                 {
 
                 }
@@ -444,11 +464,12 @@ public class LayoutTests
                 """,
                 """
                 record C<T>
-                    where T : class
+                    where T : class // final clause
+                // body guard
                 { }
                 ;
 
-                record class D(int Value)
+                readonly record struct D(int Value)
                 {
                 }
                 ;
