@@ -449,7 +449,8 @@ public class WidthTests
                 """
                 class C
                 {
-                    ↓public static System.Int32 M<T, U>() => 0;↑
+                    ↓public static System.Int32 M<T, U>() =>
+                        0;↑
                 }
                 """,
                 """

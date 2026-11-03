@@ -74,7 +74,7 @@ Specify agreed behavior and support per Roslyn syntax kind. Kinds represented by
 | `ArrowExpressionClause` in methods and constructors | [syntax/arrow-expression-clause.md](syntax/arrow-expression-clause.md) |
 | `Block` across all hosts | [syntax/block.md](syntax/block.md) |
 
-MethodDeclaration's ownership correction in [#345](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/345) removes all calls to child-interior formatters. Its approved owner suite passes; restored integration fixtures are active, not all delivered: two arrow-interior cases await [#260](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/260), and parameter-before-name width ordering remains unresolved in [#273](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273). Expectations and skips are unchanged; passing them through parent-driven child formatting is not an acceptable solution.
+MethodDeclaration's ownership correction in [#345](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/345) removes all calls to child-interior formatters. Its approved owner suite passes. Two revised integration fixtures now start with preformatted arrow interiors and await human test-diff review; they no longer require [#260](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/260) actions. Expected outputs and skips are unchanged. Parameter-before-name width ordering remains unresolved in [#273](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273); changing its traversal schedule requires architecture review rather than parent-driven child formatting.
 
 ## Shared Rules
 
