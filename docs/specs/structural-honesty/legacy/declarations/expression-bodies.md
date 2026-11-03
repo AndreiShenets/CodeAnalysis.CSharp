@@ -26,7 +26,7 @@ This spec covers expression-bodied declarations and function-like inline bodies.
 
 Only one exception shape is allowed in MVP: the indented-own-line `=>` form.
 
-> Superseded for methods: see the [reviewed method tests](../../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/MethodDeclaration/) for owned clause placement and the [arrow contract](../../syntax/arrow-expression-clause.md) for arrow/expression boundaries.
+> Superseded for methods: see the [reviewed method tests](../../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/MethodDeclaration/) for owned clause placement and the [arrow tests](../../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArrowExpressionClause/) for arrow/expression boundaries.
 
 ## Examples
 

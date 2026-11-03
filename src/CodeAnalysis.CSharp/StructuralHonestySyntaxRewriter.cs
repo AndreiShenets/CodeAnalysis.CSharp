@@ -789,34 +789,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         return result.Node;
     }
 
-    public override SyntaxNode? VisitBlock(BlockSyntax node)
-    {
-        (BlockSyntax normalized, bool changed) =
-            node.ReformatInterior(_formattingOptions, _indentationWalker, _newLine, _cancellationToken);
-
-        ChangesApplied |= changed;
-        _indentationWalker.UpdateKey(node, normalized);
-
-        if (normalized.IsCompactCommentOnly(_cancellationToken)
-            && normalized.IsMaxLineLengthExceeded(_formattingOptions, normalized.OpenBraceToken, _cancellationToken)
-        )
-        {
-            (BlockSyntax expanded, bool expandedChanged) =
-                normalized.ReformatInterior(
+    public override SyntaxNode VisitBlock(BlockSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker,
+                    _indentationWalker.GetIndentCount(current),
                     _newLine,
-                    _cancellationToken,
-                    expandForWidth: true
-                );
-
-            ChangesApplied |= expandedChanged;
-            _indentationWalker.UpdateKey(normalized, expanded);
-            normalized = expanded;
-        }
-
-        return base.VisitBlock(normalized);
-    }
+                    _cancellationToken
+                ),
+            current => (BlockSyntax)base.VisitBlock(current)!
+        );
 
     public override SyntaxNode VisitConstructorDeclaration(ConstructorDeclarationSyntax node) =>
         VisitTwice(
@@ -1270,6 +1254,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _cancellationToken
                 ),
             current => (RecordDeclarationSyntax)base.VisitRecordDeclaration(current)!
+        );
+
+    public override SyntaxNode VisitArrowExpressionClause(ArrowExpressionClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ArrowExpressionClauseSyntax)base.VisitArrowExpressionClause(current)!
         );
 
     public override SyntaxNode VisitMethodDeclaration(MethodDeclarationSyntax node) =>
