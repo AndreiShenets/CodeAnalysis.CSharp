@@ -11,6 +11,84 @@ internal static class ArrowExpressionClauseSyntaxExtensions
     extension(ArrowExpressionClauseSyntax clause)
     {
         /// <summary>
+        /// Formats only the arrow/expression boundary after the host establishes clause placement.
+        /// Joins a leading arrow across whitespace, supplies missing inline separation, and normalizes
+        /// expression starts before checking multiline shape and full-line width in the current context.
+        /// Child interiors and both host-owned exterior boundaries remain unchanged.
+        /// </summary>
+        /// <example>With default indentation and max_line_length = 16:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     int M() =&gt; 0;
+        /// }
+        /// // After:
+        /// class C
+        /// {
+        ///     int M() =&gt;
+        ///         0;
+        /// }
+        /// // Before and after (unchanged: an authored leading arrow retains its inline expression):
+        /// class C
+        /// {
+        ///     int M()
+        ///         =&gt; 123456789;
+        /// }
+        /// </code></example>
+        internal (ArrowExpressionClauseSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            bool leadingArrow = indentationWalker.IsLeading(clause);
+            uint continuationIndentCount = indentationWalker.GetIndentCount(clause) + (leadingArrow ? 0u : 1u);
+
+            (ArrowExpressionClauseSyntax result, bool changed) =
+                clause.Reformat(options, continuationIndentCount, leadingArrow, false, newLine, cancellationToken);
+
+            (result, bool spacingChanged) = result.EnsureExpressionSeparation();
+
+            bool expanded = false;
+
+            if (!leadingArrow
+                && (
+                    result.HasMultilineSpan(cancellationToken)
+                    || indentationWalker.IsMaxLineLengthExceeded(clause, result, options)
+                )
+            )
+            {
+                (result, expanded) =
+                    result.Reformat(options, continuationIndentCount, false, true, newLine, cancellationToken);
+
+            }
+
+            return (result, changed || spacingChanged || expanded);
+        }
+
+        /// <summary>
+        /// Inserts one space only when no trivia separates the arrow and expression.
+        /// Existing whitespace and all other trivia are preserved; this does not normalize spacing before the arrow.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// // Before:
+        /// int P =&gt;0;
+        /// // After:
+        /// int P =&gt; 0;
+        /// // Before and after (unchanged: a comment protects the boundary):
+        /// int P =&gt;/* value */0;
+        /// // Before and after (unchanged: existing whitespace is retained):
+        /// int P =&gt;  0;
+        /// </code></example>
+        private (ArrowExpressionClauseSyntax Node, bool Changed) EnsureExpressionSeparation() =>
+            clause.ArrowToken.HasTrailingTrivia || clause.Expression.HasLeadingTrivia
+                ? (clause, false)
+                : (clause.WithArrowToken(clause.ArrowToken.WithTrailingTrivia(SyntaxFactory.Space)), true);
+
+        /// <summary>
         /// Joins a line-leading expression to its arrow with one space when only whitespace separates them.
         /// Leaves inline spacing and comment/directive barriers unchanged; the caller supplies a leading-arrow clause.
         /// </summary>
