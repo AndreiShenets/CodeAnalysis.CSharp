@@ -98,6 +98,10 @@ internal readonly struct BoundaryLayout
     internal static BoundaryLayout Attached(uint indentCount, bool breakRequired) =>
         new(BoundaryKind.Attached, indentCount, indentCount, breakRequired);
 
+    /// <summary>Retains code placement and gap policy while selecting a distinct standalone-comment baseline.</summary>
+    internal BoundaryLayout WithCommentIndent(uint indentCount) =>
+        new(_kind, CodeIndent, indentCount, BreakRequired);
+
     /// <summary>
     /// Places the first statement below the opening brace. Remove brace-adjacent gaps,
     /// preserving grouping beyond the first directive; comments use statement indentation.

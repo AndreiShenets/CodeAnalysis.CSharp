@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -9,9 +10,51 @@ internal static class ArgumentListSyntaxExtensions
 {
     extension(ArgumentListSyntax node)
     {
-        /// <summary>Normalizes argument, comma and closer boundaries using the host-established opener baseline.</summary>
-        /// <remarks>Applies in every host. Preserves opener placement, argument interiors and standalone commas.
-        /// Empty lists retain their authored shape; nonempty lists expand for multiline shape or requested width.</remarks>
+        /// <summary>
+        /// Joins selected whitespace-only boundaries and normalizes owned layout before measuring list width.
+        /// Chops nonempty lists for authored multiline shape or an overlong current opener line.
+        /// </summary>
+        /// <remarks>Preserves parent-owned placement, argument interiors and already-inline spacing.</remarks>
+        /// <example>With default indentation and max_line_length = 27:
+        /// <code>
+        /// // Before:
+        /// System.Console.WriteLine(1);
+        /// // After:
+        /// System.Console.WriteLine(
+        ///     1
+        /// );
+        /// </code></example>
+        internal (ArgumentListSyntax Node, bool Changed) Reformat(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            (ArgumentListSyntax result, bool normalized) =
+                node.Reformat(options, indentCount, false, newLine, cancellationToken);
+
+            bool widthChanged = false;
+
+            if (!result.ContainsDiagnostics
+                && result.Arguments.Count > 0
+                && !result.IsMultiline(cancellationToken)
+                && result.OpenParenToken.IsMaxLineLengthExceeded(options, cancellationToken)
+            )
+            {
+                (result, widthChanged) =
+                    result.Reformat(options, indentCount, true, newLine, cancellationToken);
+            }
+
+            return (result, normalized || widthChanged);
+        }
+
+        /// <summary>
+        /// Normalizes argument, comma and closer boundaries at the supplied opener baseline, with optional chopping.
+        /// A caller coordinating width separately can normalize without expanding a compact nonempty list.
+        /// </summary>
+        /// <remarks>Preserves opener placement and argument interiors. Comments protect separated commas and empty
+        /// interiors from joining; standalone closer comments use the interior level while the closer returns to baseline.</remarks>
         /// <example>At opener level 2 with four spaces:
         /// <code>
         /// // Before:
@@ -36,24 +79,93 @@ internal static class ArgumentListSyntaxExtensions
                 return (node, false);
             }
 
-            bool expanded =
-                !node.OpenParenToken.Span.ConnectsOnTheSameLineWith(
-                    node.CloseParenToken.Span,
-                    node.SyntaxTree,
-                    cancellationToken
-                )
-                || (expandForWidth && node.Arguments.Count > 0);
+            bool expanded = node.IsMultiline(cancellationToken) || (expandForWidth && node.Arguments.Count > 0);
 
-            return node.ReformatSeparatedListBoundaries(
-                node.OpenParenToken,
-                node.Arguments.GetWithSeparators(),
-                node.CloseParenToken,
-                options,
-                indentCount,
-                expanded,
-                newLine,
+            (ArgumentListSyntax result, bool joined) = node.JoinOwnedBoundaries(cancellationToken);
+
+            if (result.Arguments.Count == 0)
+            {
+                expanded = result.IsMultiline(cancellationToken);
+            }
+
+            (result, bool normalized) =
+                result.ReformatSeparatedListBoundaries(
+                    result.OpenParenToken,
+                    result.Arguments.GetWithSeparators(),
+                    result.CloseParenToken,
+                    options,
+                    indentCount,
+                    expanded,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, joined || normalized);
+        }
+
+        /// <summary>
+        /// Selects argument/comma boundaries and empty interiors for whitespace-only joining without separators.
+        /// Changes boundary trivia only; non-whitespace guards and delegated interiors remain untouched.
+        /// </summary>
+        /// <example>Before normalization, with any indentation options:
+        /// <code>
+        /// // Before:
+        /// System.Math.Max(
+        ///     1
+        ///     , 2
+        /// );
+        /// // After this operation only:
+        /// System.Math.Max(
+        ///     1, 2
+        /// );
+        /// // Before:
+        /// System.Console.WriteLine(
+        /// );
+        /// // After:
+        /// System.Console.WriteLine();
+        /// // Before and after (unchanged: the comment protects the empty interior):
+        /// System.Console.WriteLine(
+        ///     // reserved
+        /// );
+        /// </code></example>
+        private (ArgumentListSyntax Node, bool Changed) JoinOwnedBoundaries(CancellationToken cancellationToken)
+        {
+            Dictionary<SyntaxToken, SyntaxToken> replacements = [];
+
+            if (node.Arguments.Count == 0)
+            {
+                Join(node.OpenParenToken, node.CloseParenToken);
+            }
+            else
+            {
+                for (int index = 0; index < node.Arguments.SeparatorCount; index++)
+                {
+                    Join(node.Arguments[index].GetLastToken(), node.Arguments.GetSeparator(index));
+                }
+            }
+
+            return replacements.Count == 0
+                ? (node, false)
+                : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
+
+            void Join(SyntaxToken previous, SyntaxToken following)
+            {
+                (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool changed) =
+                    previous.JoinWhitespaceOnlyBoundary(following, default, cancellationToken);
+
+                if (changed)
+                {
+                    replacements[previous] = previous.WithTrailingTrivia(trailing);
+                    replacements[following] = following.WithLeadingTrivia(leading);
+                }
+            }
+        }
+
+        private bool IsMultiline(CancellationToken cancellationToken) =>
+            !node.OpenParenToken.Span.ConnectsOnTheSameLineWith(
+                node.CloseParenToken.Span,
+                node.SyntaxTree,
                 cancellationToken
             );
-        }
     }
 }

@@ -53,7 +53,7 @@ Examples:
 - [Type-argument lists](syntax/type-argument-list.md) use their ordinary or omitted-only profile. [Generic names](syntax/generic-name.md#attachment-and-baselines) own identifier/`<` joining and attached or protected-detached opener baselines; declaration type-parameter detachment rules do not transfer to that boundary.
 - [Attribute lists](syntax/attribute-list.md#canonical-boundaries) use their own all-host delimiter, target, entry, comma, and grouping rules. Placing an attributed parameter or type-parameter entry does not transfer its internal attribute boundaries to the containing list.
 - Already-compact empty blocks stay compact unless internal comments trigger expansion under the owning contract. Authored multiline empty layouts retain their shape except at explicitly selected [empty-list joining boundaries](../../../.agents/skills/formatter-workflow/references/common-rules.md#joining).
-- Empty [parameter lists](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/LayoutTests.cs) and [argument lists](syntax/argument-list.md#empty-lists) follow their separate owning contracts for interior joining, preservation, and width. A selection for one syntax class does not select another.
+- Empty [parameter lists](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/LayoutTests.cs) and [argument lists](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArgumentList/LayoutTests.cs) select shared whitespace-only empty-interior joining through their reviewed owning contracts. Other syntax classes retain their own selections.
 - Single-entry blocks expand when the single entry becomes multiline.
 
 ## Split Forms

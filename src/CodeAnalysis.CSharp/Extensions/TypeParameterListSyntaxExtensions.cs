@@ -182,7 +182,7 @@ internal static class TypeParameterListSyntaxExtensions
                 (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
                     preceding.ReformatBoundaryTrivia(
                         following,
-                        BoundaryLayout.Attached(indentation, required),
+                        BoundaryLayout.Attached(indentation, required).WithCommentIndent(indentCount + 1),
                         options,
                         newLine,
                         cancellationToken
