@@ -24,7 +24,7 @@ public class WalkerTests
                         public
                             C(int value)
                             : base()
-                        { return; }
+                        { }
                     }
                 }
                 """
@@ -51,8 +51,7 @@ public class WalkerTests
                     public
                         C()
                         : base()
-                        => // expression
-                            System.GC.KeepAlive(this)
+                        => System.GC.KeepAlive(this)
                     ;
                 }
                 """

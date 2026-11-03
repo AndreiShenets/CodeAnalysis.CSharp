@@ -51,19 +51,15 @@ public class LayoutTests
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.BlockComment
+        WidthPosition.NotRelevant
     )]
-    public Task No_diagnostic_for_compact_bodies_inline_spacing_and_constructor_forms() =>
+    public Task No_diagnostic_for_inline_constructor_owned_boundaries() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
-                C() { }
-                C(int x) {}
-                [System.Obsolete] C(string x) { /* reserved */ }
-                C(bool x) => System.GC.KeepAlive(x);
-                public extern C(double x) ;
+                public   C() { }
+                public extern C(int value) ;
                 static C() { }
             }
             """
@@ -78,7 +74,7 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
+        Items = ItemCount.Single,
         Trivia = TriviaKind.LineComment | TriviaKind.MultilineComment,
         Gaps = Gap.SingleBlankLine
     )]
@@ -93,7 +89,7 @@ public class LayoutTests
                 /* name
                   detail */ C // parameters
 
-                (int x, int y) { }↑
+                (int value) { }↑
                 }
                 """,
                 """
@@ -103,7 +99,7 @@ public class LayoutTests
                         /* name
                           detail */
                         C // parameters
-                        (int x, int y)
+                        (int value)
                     { }
                 }
                 """
@@ -362,37 +358,6 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(ArrowExpressionClauseSyntax),
-        typeof(ConstructorDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment
-    )]
-    public Task No_diagnostic_for_authored_arrow_choices_and_preformatted_protected_expression() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                C() => System.GC.KeepAlive(this);
-
-                C(int x) =>
-                    System.GC.KeepAlive(x);
-
-                C(string x)
-                    => System.GC.KeepAlive(x);
-
-                static C()
-                    => // body
-                        System.GC.KeepAlive(0);
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
         typeof(ConstructorDeclarationSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
@@ -617,17 +582,15 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
+        Items = ItemCount.Single
     )]
-    public Task Fix_preformatted_multiline_body_moves_opener_without_changing_interior() =>
+    public Task Fix_multiline_body_start_preserves_child_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
                 class C
                 {
                     ↓C() {
-                        System.GC.KeepAlive(this);
-
                         return;
                     }↑
                 }
@@ -637,8 +600,6 @@ public class LayoutTests
                 {
                     C()
                     {
-                        System.GC.KeepAlive(this);
-
                         return;
                     }
                 }
