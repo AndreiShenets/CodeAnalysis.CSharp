@@ -130,7 +130,7 @@ public class LayoutTests
                     // fourth
                     int fourth /* trailing
                  unchanged */
-                // closer
+                    // closer
                 );
                 """
             );
@@ -148,7 +148,7 @@ public class LayoutTests
         Trivia = TriviaKind.BlockComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_guarded_empty_list_aligns_comment_with_closer_without_joining() =>
+    public Task Fix_guarded_empty_list_indents_comment_inside_without_joining() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -160,7 +160,7 @@ public class LayoutTests
                 """,
                 """
                 delegate void D(
-                /* reserved */
+                    /* reserved */
                 );
                 """
             );

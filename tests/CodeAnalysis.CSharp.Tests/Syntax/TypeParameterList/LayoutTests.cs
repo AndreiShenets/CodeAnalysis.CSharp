@@ -253,7 +253,7 @@ public class LayoutTests
                     , // separator
                     /* second */
                     U   // last
-                // closer
+                    // closer
                 >
                 { }
                 """
@@ -328,7 +328,7 @@ public class LayoutTests
                     ,
                     U
                 #endregion
-                /* closer */
+                    /* closer */
                 >
                 { }
                 """

@@ -41,7 +41,7 @@ Apply the shared comma-separated-list boundaries at **B**: expanded argument sta
 
 ## Comments And Directives
 
-Apply the shared [comment ownership](../attachment-and-delimiters.md#comment-ownership) and [directive rules](../foundation.md#comments-and-directives). Same-line opener comments stay with `(`; entry/comma trailing comments stay with their token. Standalone comments before or between arguments accompany the following argument at **B + 1**, as do guards before standalone commas. Standalone comments after the last argument, or in an empty multiline list, accompany `)` at **B**. Preserve comment order and code-attached interiors.
+Apply the shared [comment ownership](../attachment-and-delimiters.md#comment-ownership) and [directive rules](../foundation.md#comments-and-directives). Same-line opener comments stay with `(`; entry/comma trailing comments stay with their token. Standalone comments before or between arguments accompany the following argument at **B + 1**, as do guards before standalone commas. Standalone comments after the last argument, or in a protected empty multiline list, remain attached to `)` but use **B + 1** under the common list-closer rule; `)` itself stays at **B**. Preserve comment order and code-attached interiors.
 
 ## Parent Cooperation And Width
 
