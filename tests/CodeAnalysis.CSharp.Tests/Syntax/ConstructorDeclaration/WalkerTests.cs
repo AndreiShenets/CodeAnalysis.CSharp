@@ -6,10 +6,9 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWalkerTests.ConstructorDeclaration;
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ConstructorDeclaration;
 
-[Skip("All current test classes are temporarily skipped.")]
-public class Tests
+public class WalkerTests
 {
     [Test]
     public async Task Continued_name_does_not_change_block_or_terminator_baseline()
@@ -84,7 +83,9 @@ public class Tests
                 """
             ).GetRoot();
 
-        ConstructorDeclarationSyntax[] constructors = root.DescendantNodes().OfType<ConstructorDeclarationSyntax>().ToArray();
+        ConstructorDeclarationSyntax[] constructors =
+            root.DescendantNodes().OfType<ConstructorDeclarationSyntax>().ToArray();
+
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(constructors.Length).IsEqualTo(2);

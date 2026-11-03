@@ -4,7 +4,7 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.ConstructorDeclaration;
 
-[Skip("All current test classes are temporarily skipped.")]
+[Skip("Legacy cross-owner configuration composition retained for #267/#268/#259/#260; re-enable after those interactions are reviewed. Generic setting/EOL/trivia mechanics use the existing binder and shared-extension suites.")]
 public class ConfigurationTests
 {
     [Test]
