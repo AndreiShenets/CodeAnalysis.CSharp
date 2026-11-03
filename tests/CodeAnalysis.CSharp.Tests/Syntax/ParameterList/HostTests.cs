@@ -118,7 +118,8 @@ public class HostTests
                         +↓(
                 C first,
                 C second
-                )↑ => first;
+                )↑ =>
+                        first;
                 }
                 """,
                 """
@@ -128,7 +129,8 @@ public class HostTests
                         +(
                             C first,
                             C second
-                        ) => first;
+                        ) =>
+                        first;
                 }
                 """
             );
@@ -153,7 +155,8 @@ public class HostTests
                     public static explicit operator int
                         ↓(
                 C value
-                )↑ => 0;
+                )↑ =>
+                        0;
                 }
                 """,
                 """
@@ -162,7 +165,8 @@ public class HostTests
                     public static explicit operator int
                         (
                             C value
-                        ) => 0;
+                        ) =>
+                        0;
                 }
                 """
             );
