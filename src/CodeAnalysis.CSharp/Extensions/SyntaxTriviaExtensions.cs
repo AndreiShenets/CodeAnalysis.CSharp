@@ -357,7 +357,8 @@ internal static class SyntaxTriviaExtensions
         /// <remarks>
         /// The caller supplies a valid node, its opener and closer, and its direct entries/separators from that same
         /// snapshot. The caller owns host eligibility and the expansion decision. Entries use baseline +1 and the
-        /// closer uses baseline; expansion requests breaks before entries and the closer, not before separators.
+        /// closer uses baseline; standalone interior comments use baseline +1 even before the closer.
+        /// Expansion requests breaks before entries and the closer, not before separators.
         /// Preserves opener placement, exterior trivia, entry interiors, inline spacing and authored standalone commas.
         /// Shared boundary normalization preserves comments, directive formatting/EOLs and disabled text; no joining
         /// or descendant traversal occurs here.
@@ -455,7 +456,8 @@ internal static class SyntaxTriviaExtensions
                 (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
                     preceding.ReformatBoundaryTrivia(
                         following,
-                        BoundaryLayout.Attached(indentCount: indentation, breakRequired: required),
+                        BoundaryLayout.Attached(indentCount: indentation, breakRequired: required)
+                            .WithCommentIndent(indentCount + 1),
                         options,
                         newLine,
                         cancellationToken

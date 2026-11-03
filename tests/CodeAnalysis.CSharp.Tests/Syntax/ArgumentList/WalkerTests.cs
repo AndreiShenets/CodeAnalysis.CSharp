@@ -4,10 +4,9 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWalkerTests.ArgumentList;
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ArgumentList;
 
-[Skip("All current test classes are temporarily skipped.")]
-public class Tests
+public class WalkerTests
 {
     [Test]
     public async Task Creation_list_inherits_continued_type_start_not_generic_closing_line()
@@ -73,13 +72,13 @@ public class Tests
         ArgumentListSyntax arguments =
             CSharpSyntaxTree.ParseFirst<ArgumentListSyntax>(
                 """
-                class C
+                class C : System.Exception
                 {
                     C()
                         : base(
-                1
+                "message"
                 ,
-                2
+                null
                 ) { }
                 }
                 """
@@ -101,19 +100,23 @@ public class Tests
         ConstructorDeclarationSyntax constructor =
             CSharpSyntaxTree.ParseFirst<ConstructorDeclarationSyntax>(
                 """
-                class C
+                class C : System.Exception
                 {
-                    C() : base(1) { }
+                    C() : base("message") { }
                 }
                 """
             );
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
         await Assert.That(walker.GetIndentCount(constructor.Initializer!.ArgumentList)).IsEqualTo(1u);
 
         ConstructorDeclarationSyntax replacement =
-            constructor.WithInitializer(constructor.Initializer.WithColonToken(
-                constructor.Initializer.ColonToken.WithLeadingTrivia(SyntaxFactory.EndOfLine("\n"))));
+            constructor.WithInitializer(
+                constructor.Initializer.WithColonToken(
+                    constructor.Initializer.ColonToken.WithLeadingTrivia(SyntaxFactory.EndOfLine("\n"))
+                )
+            );
 
         walker.UpdateKey(constructor, replacement);
 

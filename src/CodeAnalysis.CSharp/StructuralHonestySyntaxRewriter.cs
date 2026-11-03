@@ -1067,9 +1067,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Formats list-owned boundaries in every host while preserving parent-owned placement and traversing children.
-    /// Uses the actual constructor's bounded full-line context when available; the host schedules this width step.
-    /// Reconciles list expansion after actual descendant edits, then revisits children at their new baselines.
+    /// Schedules argument-list-owned layout around ordinary child traversal. The extension owns joining,
+    /// normalization and width; shared bookkeeping preserves structural context across replacements.
+    /// Analysis stops below a changed list and reports its original source location.
     /// </summary>
     /// <example>After constructor placement at level 1, with default options:
     /// <code>
@@ -1087,48 +1087,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///     { }
     /// </code>
     /// The same list boundaries normalize in invocations and creation expressions; parent placement stays unchanged.</example>
-    public override SyntaxNode? VisitArgumentList(ArgumentListSyntax node)
-    {
-        uint indent = _indentationWalker.GetIndentCount(node);
-        (ArgumentListSyntax normalized, bool changed) =
-            node.Reformat(_formattingOptions, indent, false, _newLine, _cancellationToken);
-
-        ChangesApplied |= changed;
-        if (normalized.Arguments.Count > 0
-            && normalized.OpenParenToken.Span.ConnectsOnTheSameLineWith(
-                normalized.CloseParenToken.Span,
-                normalized.SyntaxTree,
-                _cancellationToken
-            )
-            && (
-                normalized.Parent?.Parent is ConstructorDeclarationSyntax constructor
-                    ? constructor.IsMaxLineLengthExceeded(
-                        _formattingOptions,
-                        normalized.OpenParenToken,
-                        _cancellationToken
-                    )
-                    : normalized.OpenParenToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
-            ))
-        {
-            (normalized, changed) =
-                normalized.Reformat(_formattingOptions, indent, true, _newLine, _cancellationToken);
-
-            ChangesApplied |= changed;
-        }
-
-        _indentationWalker.UpdateKey(node, normalized);
-        ArgumentListSyntax visited = (ArgumentListSyntax)base.VisitArgumentList(normalized)!;
-        _indentationWalker.UpdateKey(normalized, visited);
-
-        // A nested list or block can introduce the list's first line break. Normalize this owner's
-        // boundaries only after that edit, then let children resolve their resulting structural levels.
-        (ArgumentListSyntax result, bool resultChanged) =
-            visited.Reformat(_formattingOptions, indent, false, _newLine, _cancellationToken);
-
-        ChangesApplied |= resultChanged;
-        _indentationWalker.UpdateKey(visited, result);
-        return resultChanged ? base.VisitArgumentList(result) : visited;
-    }
+    public override SyntaxNode VisitArgumentList(ArgumentListSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ArgumentListSyntax)base.VisitArgumentList(current)!
+        );
 
     /// <summary>
     /// Schedules owned base-list layout around ordinary child traversal. Shared replacement bookkeeping
@@ -1264,7 +1234,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Formats method-owned placement before children, then reconciles attributes and body placement if their actual
-    /// edits make the declaration multiline. Resulting body moves precede child indentation reconciliation.
+    /// edits make the declaration multiline. Initial placement changes and independently reported clause diagnostics
+    /// stop ordinary child traversal; analysis skips post-child reconciliation. Resulting body moves precede child
+    /// indentation reconciliation.
     /// </summary>
     /// <example>
     /// With default options, child block expansion also requires attribute and expression placement:
@@ -1287,8 +1259,20 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// </example>
     private SyntaxNode VisitMethod(MethodDeclarationSyntax node)
     {
+        int diagnosticCount = DiagnosticOwners.Count;
         MethodDeclarationSyntax normalized = ReformatMethod(node);
+
+        if (DoAnalysisOnly && (ChangesApplied || DiagnosticOwners.Count != diagnosticCount))
+        {
+            return node;
+        }
+
         MethodDeclarationSyntax visited = VisitMethodChildren(normalized);
+
+        if (DoAnalysisOnly)
+        {
+            return node;
+        }
 
         // Reconcile this owner's boundaries after actual child formatting, never a preview.
         _indentationWalker.UpdateKey(normalized, visited);
@@ -1709,8 +1693,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
 
     /// <summary>
-    /// Establishes method-owned placement, normalizes lists, clauses and the ref-type child, then reconciles
-    /// method structure before right-to-left width processing. Width sees actual child edits, not previews.
+    /// Establishes method-owned placement and required header-child normalization, then visits an expression body
+    /// before earlier method-width fallbacks. The clause owns its interior and width; analysis stops after its
+    /// original diagnostic rather than revisiting it through a replacement declaration.
     /// </summary>
     /// <example>
     /// With max_line_length = 35, ref-comment normalization shortens the name's line before width fallbacks:
@@ -1735,6 +1720,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// </example>
     private MethodDeclarationSyntax ReformatMethod(MethodDeclarationSyntax node)
     {
+        int diagnosticCount = DiagnosticOwners.Count;
+
         (SyntaxTriviaList leadingTrivia, bool leadingTriviaChanged) =
             node.ReformatLeadingTrivia(
                 _formattingOptions,
@@ -1753,9 +1740,29 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         }
 
         node = ReformatMethodStructure(node);
+
+        if (DoAnalysisOnly && (ChangesApplied || DiagnosticOwners.Count != diagnosticCount))
+        {
+            return node;
+        }
+
         node = VisitChild(node, node.TypeParameterList, VisitDeclarationChild);
         node = VisitChild(node, node.ParameterList, VisitDeclarationChild);
         node = ReformatMethodRefType(node);
+        node = ReformatMethodStructure(node);
+
+        if (DoAnalysisOnly && (ChangesApplied || DiagnosticOwners.Count != diagnosticCount))
+        {
+            return node;
+        }
+
+        node = VisitChild(node, node.ExpressionBody, Visit);
+
+        if (DoAnalysisOnly && (ChangesApplied || DiagnosticOwners.Count != diagnosticCount))
+        {
+            return node;
+        }
+
         node = ReformatMethodStructure(node);
         return ReformatMethodWidth(node);
     }
@@ -1896,10 +1903,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 leadingArrowToken = true;
             }
 
-            bool expressionMoveRequired =
-                !leadingArrowToken
-                && node.HasMultilineHeaderOrBody(_cancellationToken);
-
             // The method places the clause before the clause normalizes its expression boundary.
             if (arrowMoveRequired)
             {
@@ -1920,7 +1923,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 }
             }
 
-            node = ReformatExpression(node, leadingArrowToken, expressionMoveRequired);
             node = ReformatExpressionBodyBoundary(node, newLineRequired: leadingArrowToken);
 
             (MethodDeclarationSyntax normalizedSemicolon, bool semicolonChanged) =
@@ -1938,19 +1940,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 ChangesApplied = true;
             }
 
-            // Measure after owned boundaries settle, including the semicolon and full-line comments.
             node = ReformatMethodAttributes(node);
-            // A leading arrow already supplies the body continuation; never split its inline pair for width.
-            if (!leadingArrowToken
-                && node.IsMaxLineLengthExceeded(
-                    _formattingOptions,
-                    node.ExpressionBody!.Expression.GetFirstToken(),
-                    _cancellationToken
-                )
-            )
-            {
-                node = ReformatExpression(node, leadingArrowToken: false, newLineRequired: true);
-            }
         }
         else
         {
@@ -2154,34 +2144,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         if (bodyChanged)
         {
             newNode = node.WithBody(newBody);
-            _indentationWalker.UpdateKey(node, newNode);
-            node = newNode;
-            ChangesApplied = true;
-        }
-
-        return node;
-    }
-
-    private MethodDeclarationSyntax ReformatExpression(
-        MethodDeclarationSyntax node,
-        bool leadingArrowToken,
-        bool newLineRequired
-    )
-    {
-        (ArrowExpressionClauseSyntax newBody, bool changed) =
-            node.ExpressionBody!.Reformat(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(node) + 1,
-                leadingArrowToken,
-                newLineRequired,
-                _newLine,
-                _cancellationToken
-            );
-
-        if (changed)
-        {
-            MethodDeclarationSyntax newNode = node.WithExpressionBody(newBody);
-
             _indentationWalker.UpdateKey(node, newNode);
             node = newNode;
             ChangesApplied = true;

@@ -81,9 +81,9 @@ public partial class TriviaTests
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.LineComment,
         Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "Standalone trailing comma and closing guard use different baselines"
+        ExplicitUniqueAttribute = "Standalone trailing comma and closing-delimiter guard"
     )]
-    public Task Fix_trailing_comma_guard_uses_entry_level_but_trims_closing_gaps() =>
+    public Task Fix_trailing_comma_and_closer_comments_use_interior_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -103,7 +103,7 @@ public partial class TriviaTests
                     System.Reflection.AssemblyTitle("")
                     // trailing comma
                     ,
-                // closer
+                    // closer
                 ]
                 """
             );
@@ -198,7 +198,7 @@ public partial class TriviaTests
                     assembly:  /* target */
                         // first
                         System.CLSCompliant(true)
-                // closer
+                    // closer
                 ]
                 """
             );
@@ -242,7 +242,7 @@ public partial class TriviaTests
                     ,  // comma tail
                     /* next */
                     System.Reflection.AssemblyTitle("") // final
-                /* closer */
+                    /* closer */
                 ]
                 """
             );
