@@ -38,13 +38,13 @@ internal static class ArrowExpressionClauseSyntaxExtensions
         /// </code></example>
         internal (ArrowExpressionClauseSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            StructuralHonestyIndentationWalker indentation,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
-            bool leadingArrow = indentation.IsLeading(clause);
-            uint continuationIndentCount = indentation.GetIndentCount(clause) + (leadingArrow ? 0u : 1u);
+            bool leadingArrow = indentationWalker.IsLeading(clause);
+            uint continuationIndentCount = indentationWalker.GetIndentCount(clause) + (leadingArrow ? 0u : 1u);
 
             (ArrowExpressionClauseSyntax result, bool changed) =
                 clause.Reformat(options, continuationIndentCount, leadingArrow, false, newLine, cancellationToken);
@@ -56,7 +56,7 @@ internal static class ArrowExpressionClauseSyntaxExtensions
             if (!leadingArrow
                 && (
                     result.HasMultilineSpan(cancellationToken)
-                    || indentation.IsMaxLineLengthExceeded(clause, result, options)
+                    || indentationWalker.IsMaxLineLengthExceeded(clause, result, options)
                 )
             )
             {
