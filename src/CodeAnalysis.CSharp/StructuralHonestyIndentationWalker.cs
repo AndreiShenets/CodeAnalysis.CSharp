@@ -178,8 +178,6 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <summary>
     /// Identifies the node or token whose expected level supplies this part's baseline and the
     /// whole-level offset to add. A default source denotes the root's zero baseline.
-    /// Separated ref-type parts resolve one level beyond their formatting host, skipping type/declaration wrappers
-    /// rather than accumulating indentation from each wrapper's current start.
     /// Attached argument lists inherit the preceding direct component's start, including a continued creation type.
     /// Argument-list closers return to that baseline and standalone commas use one additional level.
     /// Type-parameter entries and commas use one level beyond the list start even when inline;
@@ -195,16 +193,6 @@ internal sealed class StructuralHonestyIndentationWalker
     /// A primary-base argument opener inherits the entry type's start when attached,
     /// or its ordinary continuation level when detached, never the type's last-token level.
     /// </summary>
-    /// <example>
-    /// In this level-2 statement, scoped, ref, readonly, and int all resolve to level 3:
-    /// <code>
-    /// for (
-    ///     scoped
-    ///     ref
-    ///     readonly
-    ///     int alias = ref value; false;) { }
-    /// </code>
-    /// </example>
     /// <example>
     /// In this level-1 member, the attached list and angle brackets resolve to level 2;
     /// T, U, and the comma resolve to level 3 regardless of their authored whitespace:
@@ -318,21 +306,6 @@ internal sealed class StructuralHonestyIndentationWalker
         }
 
         bool isFirstCodeOnLine = IsFirstCodeOnLine(part);
-        SyntaxNode continuationSource = parent;
-
-        if (isFirstCodeOnLine
-            && (part.Kind(), parent) is (SyntaxKind.RefType, ScopedTypeSyntax) or (_, RefTypeSyntax)
-        )
-        {
-            // Placement wrappers add no levels; a detached wrapper remains the available baseline.
-            while (continuationSource is RefTypeSyntax or ScopedTypeSyntax or VariableDeclarationSyntax
-                && continuationSource.Parent is { } host
-            )
-            {
-                _cancellationToken.ThrowIfCancellationRequested();
-                continuationSource = host;
-            }
-        }
 
         return (part.Kind(), parent) switch
         {
@@ -356,12 +329,6 @@ internal sealed class StructuralHonestyIndentationWalker
 
             (_, FileScopedNamespaceDeclarationSyntax)
                 => (parent, 0),
-
-            (SyntaxKind.RefType, ScopedTypeSyntax) or (_, RefTypeSyntax) when isFirstCodeOnLine
-                => (continuationSource, 1),
-
-            (_, RefTypeSyntax)
-                => (GetPrecedingDirectComponent(parent, part), 0),
 
             // Direct statement starts have a structural level even before the block moves them.
             // In particular a nested block is a statement here, not a host's body at offset zero.
