@@ -89,14 +89,15 @@ public class WidthTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_shared_suffix_width_under_unformatted_host_is_stable_despite_unavoidable_comment() =>
+    public Task Fix_shared_suffix_width_with_preplaced_leading_arrow_is_stable_despite_unavoidable_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
                 class C
                 {
-                    public static C operator +↓(C x, C y)↑ => x; // This explanation remains longer than the configured maximum.
+                    public static C operator +↓(C x, C y)↑ // This explanation remains longer than the configured maximum.
+                        => x;
                 }
                 """,
                 """
@@ -105,7 +106,8 @@ public class WidthTests
                     public static C operator +(
                         C x,
                         C y
-                    ) => x; // This explanation remains longer than the configured maximum.
+                    ) // This explanation remains longer than the configured maximum.
+                        => x;
                 }
                 """
             );
