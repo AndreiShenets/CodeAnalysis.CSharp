@@ -109,28 +109,32 @@ public partial class WidthTests
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.OverWidth,
-        Layout.SingleLine,
+        Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.Above,
-        MaxLineLength = 25,
-        Items = ItemCount.Empty
+        MaxLineLength = 30,
+        Items = ItemCount.Single
     )]
-    public Task Fix_name_movement_stops_before_return_type_movement() =>
+    public Task Fix_name_width_move_rebases_clause_start_but_not_arrow_or_standalone_semicolon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(25)
+            .WithMaxLineLength(30)
             .VerifyAsync(
                 """
                 class C
                 {
-                    ↓public static void M() { }↑
+                    ↓public static T LongMethodName<T>() where T : class
+                        => null
+                        ;↑
                 }
                 """,
                 """
                 class C
                 {
-                    public static void
-                        M()
-                    { }
+                    public static T
+                        LongMethodName<T>()
+                            where T : class
+                        => null
+                    ;
                 }
                 """
             );
