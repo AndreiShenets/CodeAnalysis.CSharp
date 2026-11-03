@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Block;
 
-[Skip("All current test classes are temporarily skipped.")]
+[Skip("#262: retained historical fixtures pending owner-only consolidation and human test review; selected Block coverage lives in Syntax/Block.")]
 public class Tests
 {
     [Test]

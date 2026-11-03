@@ -82,7 +82,7 @@ The [method contract](syntax/method-declaration.md#triggers-and-right-to-left-wi
 
 ## Block Model
 
-Apply the [attached-block rules](attachment-and-delimiters.md#attached-block-rules). Compact member bodies move intact; their header cannot trigger interior expansion. [Blocks](syntax/block.md#accepted-layouts-triggers-and-canonical-shape) and [parameter-list tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/LayoutTests.cs) specify their empty-interior rules.
+Apply the [attached-block rules](attachment-and-delimiters.md#attached-block-rules). Compact member bodies move intact; their header cannot trigger interior expansion. [Block tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/Block/LayoutTests.cs) and [parameter-list tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/LayoutTests.cs) specify their empty-interior rules.
 
 ## Indentation And Whitespace
 
@@ -90,7 +90,7 @@ Apply the [attached-block rules](attachment-and-delimiters.md#attached-block-rul
 - Ordinary continuation parts at the same structural level use one shared continuation indentation. Successive line breaks do not accumulate indentation.
 - Extra indentation comes from nested structure or an explicit section rule. Declaration and child contracts define their baselines, including [all-host constraint sections](constraint-sections.md#placement), [method bodies](syntax/method-declaration.md#header-extent-and-indentation), and [constructor-owned body placement](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ConstructorDeclaration/LayoutTests.cs).
 - Preserve authored code-line boundaries, even when the code would fit inline, except at opted-in [joining boundaries](#whitespace-only-boundary-joining). Remove intervening blank or whitespace-only lines within headers and at structural body boundaries, but retain a break between previously separated code parts at other boundaries. The owning kind must enumerate its boundaries.
-- Preserve the exact number of authored blank lines between statements. Spacing between declarations belongs to their containing construct, not to either declaration.
+- Apply the [common statement/declaration spacing rule](../../../.agents/skills/formatter-workflow/references/common-rules.md#structural-layout): require a blank line when either adjacent entry is multiline, preserving larger authored gaps. Spacing between declarations belongs to their containing construct, not to either declaration.
 - These are general defaults, applied only at boundaries owned by a supported kind. They do not authorize normalization inside unsupported/delegated children.
 - Preserve horizontal whitespace between parts remaining on the same physical line, including tabs, attachment boundaries, punctuation, and comment prefixes. Missing or excess inline spaces are not formatting violations except for syntax-owned exceptions: [arrow-clause tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArrowExpressionClause/LayoutTests.cs) require one space at an otherwise trivia-free arrow/expression boundary. Existing whitespace and other trivia remain unchanged by that spacing operation. When a boundary requires a new line, replace its horizontal whitespace with the required line break and indentation rather than retaining trailing whitespace.
 - Preserve same-line trailing-comment spacing, including after an opening delimiter. Comment ownership and required standalone placement still apply; they do not impose a count of inline spaces.
