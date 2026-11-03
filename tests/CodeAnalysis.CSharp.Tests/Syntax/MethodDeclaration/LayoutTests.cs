@@ -477,7 +477,7 @@ public class LayoutTests
         typeof(ArrowExpressionClauseSyntax),
         typeof(MethodDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.EntryCount,
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
