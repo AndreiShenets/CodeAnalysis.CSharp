@@ -53,8 +53,12 @@ public class HostTests
                 partial C(int value)
                         ;↑
 
+                    public partial C(int value) { }
+
+                    public partial C(string value);
+
                     ↓public partial
-                C(int value) { }↑
+                C(string value) { }↑
                 }
                 """,
                 """
@@ -64,8 +68,12 @@ public class HostTests
                         partial C(int value)
                     ;
 
+                    public partial C(int value) { }
+
+                    public partial C(string value);
+
                     public partial
-                        C(int value)
+                        C(string value)
                     { }
                 }
                 """

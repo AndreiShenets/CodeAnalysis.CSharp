@@ -61,7 +61,7 @@ public class LayoutTests
             {
                 C() { }
                 C(int x) {}
-                C(string x) { /* reserved */ }
+                [System.Obsolete] C(string x) { /* reserved */ }
                 C(bool x) => System.GC.KeepAlive(x);
                 public extern C(double x) ;
                 static C() { }
@@ -224,7 +224,9 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Empty
+        Items = ItemCount.Empty,
+        Trivia = TriviaKind.BlockComment,
+        Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_continued_name_separates_initializer_at_flat_continuation_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -234,6 +236,11 @@ public class LayoutTests
                 {
                     ↓public
                         C() : base() { }↑
+
+                    ↓public C(int value)
+
+                 /* initializer */ : base()
+                    { }↑
                 }
                 """,
                 """
@@ -241,6 +248,11 @@ public class LayoutTests
                 {
                     public
                         C()
+                        : base()
+                    { }
+
+                    public C(int value)
+                        /* initializer */
                         : base()
                     { }
                 }
@@ -322,7 +334,8 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Trivia = TriviaKind.BlockComment
+        Trivia = TriviaKind.BlockComment,
+        Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_trailing_colon_also_requires_leading_arrow_at_declaration_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -331,7 +344,9 @@ public class LayoutTests
                 class C
                 {
                     ↓public C() :
-                        base() /* initializer */ => System.GC.KeepAlive(this);↑
+                        base() /* initializer */
+
+                 /* clause */ => System.GC.KeepAlive(this);↑
                 }
                 """,
                 """
@@ -339,6 +354,7 @@ public class LayoutTests
                 {
                     public C() :
                         base() /* initializer */
+                        /* clause */
                         => System.GC.KeepAlive(this);
                 }
                 """
@@ -564,7 +580,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_authored_attribute_separation_keeps_single_line_constructor_at_baseline() =>
+    public Task Fix_authored_and_multiline_attribute_separation_keep_single_line_bodies_inline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -572,6 +588,10 @@ public class LayoutTests
                 {
                     ↓[System.Obsolete]
                             C() { }↑
+
+                    ↓[
+                        System.Obsolete
+                    ] C(int value) { }↑
                 }
                 """,
                 """
@@ -579,6 +599,11 @@ public class LayoutTests
                 {
                     [System.Obsolete]
                     C() { }
+
+                    [
+                        System.Obsolete
+                    ]
+                    C(int value) { }
                 }
                 """
             );

@@ -295,6 +295,37 @@ public class WidthTests
 
     [Test]
     [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ConstructorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_exterior_attribute_width_keeps_short_compact_body_inline_after_remeasurement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓[System.Obsolete] public C() { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    [System.Obsolete]
+                    public C() { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
         typeof(ParameterListSyntax),
         typeof(ConstructorDeclarationSyntax),
         AssertionKind.Fix,
