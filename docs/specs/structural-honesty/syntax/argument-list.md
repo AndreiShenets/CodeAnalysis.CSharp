@@ -15,7 +15,7 @@ Hosts include invocation expressions (ordinary, member/conditional-access, deleg
 | Last entry / `)` | List-owned closing placement and boundary trivia |
 | Following code and exterior trivia after `)` | Parent-owned |
 
-Shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md). Apply the [common comma-separated-list rules](../../../../.agents/skills/formatter-workflow/references/common-rules.md#structural-layout) at the opener baseline below. Empty argument lists follow the [local profile](#empty-lists), not the [ParameterList executable contract's](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/LayoutTests.cs) empty-interior joining selection.
+Shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md). Apply the [common comma-separated-list rules](../../../../.agents/skills/formatter-workflow/references/common-rules.md#structural-layout) at the opener baseline below. Empty argument lists select the [shared empty-list joining pattern](../../../../.agents/skills/formatter-workflow/references/common-rules.md#joining) under the [local profile](#empty-lists), matching the [ParameterList executable contract's](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/LayoutTests.cs) selection.
 
 Named-argument prefixes, `ref`/`in`/`out` syntax, declarations inside arguments, expression syntax, and descendant literal/comment contents are argument interiors. Moving an argument changes its start boundary, not its descendant indentation. Independently supported descendants retain their own formatting contracts.
 
@@ -27,9 +27,9 @@ Measure complete current source lines intersecting that span, including prefixes
 
 ### Empty lists
 
-An empty `ArgumentListSyntax` retains its authored single-line or multiline shape. Preserve whitespace inside a single-line empty list. In a multiline empty list, place `)` at the opener's expected structural baseline and remove structural blank lines without joining the parentheses. Width alone does not expand an empty list. Comment-containing empty lists retain their shape while correcting owned boundaries; directives and disabled text remain protected.
+For an empty `ArgumentListSyntax` in every host, join multiline `(` / `)` with no separator only when the complete interior consists of whitespace and EOL trivia, removing intervening structural gaps. Preserve already-inline spacing. Any comment, directive, disabled text, or other non-whitespace trivia protects the interior from joining. In protected multiline lists, place `)` at the opener's expected structural baseline and remove permitted structural blank lines while preserving protected content. Width alone does not expand an empty list. Placement of `(` relative to the preceding component remains parent-owned.
 
-This preserves the existing ArgumentList contract during [migration #259](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/259). Any selection of the [shared empty-list joining pattern](../../../../.agents/skills/formatter-workflow/references/common-rules.md#joining) requires its own behavior and test review.
+The human [selected this rule during migration #259](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/259#issuecomment-6612263607), superseding the earlier unconditional preservation of authored multiline empty lists. The [prepared ArgumentList tests](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArgumentList/LayoutTests.cs) capture joining, protected multiline shape, and inline-spacing preservation; actual test-diff review and dependent implementation remain separate checkpoints.
 
 ## Canonical Boundaries
 

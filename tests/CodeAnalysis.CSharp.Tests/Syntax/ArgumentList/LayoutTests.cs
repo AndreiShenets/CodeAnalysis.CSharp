@@ -42,7 +42,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_authored_multiline_nonempty_and_empty_lists() =>
+    public Task No_diagnostic_for_authored_multiline_nonempty_list() =>
         StructuralHonestyAnalyzer.CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
@@ -50,9 +50,6 @@ public class LayoutTests
                 System.Console.WriteLine(
                     "{0}",
                     1
-                );
-
-                System.Console.WriteLine(
                 );
                 """
             );
@@ -156,7 +153,7 @@ public class LayoutTests
         Items = ItemCount.Empty,
         Gaps = Gap.MultipleBlankLines
     )]
-    public Task Fix_whitespace_only_empty_list_removes_gaps_without_joining_parentheses() =>
+    public Task Fix_whitespace_only_empty_list_joins_parentheses() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
@@ -167,8 +164,7 @@ public class LayoutTests
                     )↑;
                 """,
                 """
-                System.Console.WriteLine(
-                );
+                System.Console.WriteLine();
                 """
             );
 
@@ -185,7 +181,7 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_empty_creation_aligns_interior_comment_with_closer() =>
+    public Task Fix_guarded_empty_list_aligns_comment_with_closer_without_joining() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
