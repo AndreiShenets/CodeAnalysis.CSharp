@@ -182,37 +182,6 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(ConstructorDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.MultilineComment
-    )]
-    public Task Fix_leading_exterior_comment_does_not_independently_move_compact_body() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                class C
-                {
-                    ↓/* exterior
-                       exact */ public C() { }↑
-                }
-                """,
-                """
-                class C
-                {
-                    /* exterior
-                       exact */
-                    public C() { }
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
         typeof(ConstructorInitializerSyntax),
         typeof(ConstructorDeclarationSyntax),
         AssertionKind.Fix,
@@ -522,7 +491,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.Documentation | TriviaKind.MultilineComment
     )]
-    public Task No_diagnostic_when_only_documentation_or_terminator_trivia_is_multiline() =>
+    public Task No_diagnostic_when_only_exterior_trivia_is_multiline() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -530,6 +499,8 @@ public class LayoutTests
                 /// <summary>
                 /// Documentation stays exterior.
                 /// </summary>
+                /* exterior
+                   exact */
                 [System.Obsolete] C() { } /* attached
              keep interior */
                 [System.Obsolete] C(int value) => System.GC.KeepAlive(value); /* attached

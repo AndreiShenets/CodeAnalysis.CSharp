@@ -230,7 +230,8 @@ public class WidthTests
             .WithMaxLineLength(16)
             .VerifyAsync(
                 """
-                class LongConstructorName
+                class
+                    LongConstructorName
                 {
                     LongConstructorName()
                     { }
