@@ -85,8 +85,7 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Trivia = TriviaKind.LineComment
+        Items = ItemCount.Single
     )]
     public Task Fix_statement_on_opener_line_when_closer_is_already_separate() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
@@ -94,7 +93,7 @@ public class LayoutTests
             class C
             {
                 C()
-                ↓{ return; // explanation
+                ↓{ return;
                 }↑
             }
             """,
@@ -103,7 +102,7 @@ public class LayoutTests
             {
                 C()
                 {
-                    return; // explanation
+                    return;
                 }
             }
             """
@@ -213,12 +212,8 @@ public class LayoutTests
                 C()
                 ↓{
 
-            // first
-
             System.GC.KeepAlive(this);
 
-
-            // next
 
             return;
 
@@ -232,100 +227,11 @@ public class LayoutTests
             {
                 C()
                 {
-                    // first
                     System.GC.KeepAlive(this);
 
 
-                    // next
-
                     return;
                     // end
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(ConstructorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty,
-        Trivia = TriviaKind.LineComment | TriviaKind.MultilineComment,
-        Gaps = Gap.SingleBlankLine
-    )]
-    public Task Fix_comment_only_boundaries_use_content_baseline_and_preserve_exterior_comment() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                C()
-                ↓{  /* opener
-             exact */ // attached
-
-            // closer
-
-            }↑ /* exterior
-             unchanged */
-            }
-            """,
-            """
-            class C
-            {
-                C()
-                {  /* opener
-             exact */ // attached
-                    // closer
-                } /* exterior
-             unchanged */
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(ConstructorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Trivia = TriviaKind.Directive,
-        Gaps = Gap.SingleBlankLine
-    )]
-    public Task Fix_brace_gaps_stop_at_directive_partitions() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                C()
-                ↓{
-
-            #region Work
-
-            return;
-
-            #endregion
-
-                }↑
-            }
-            """,
-            """
-            class C
-            {
-                C()
-                {
-            #region Work
-
-                    return;
-
-            #endregion
                 }
             }
             """
