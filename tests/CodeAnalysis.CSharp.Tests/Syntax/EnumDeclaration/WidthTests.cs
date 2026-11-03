@@ -254,7 +254,7 @@ public class WidthTests
                 """
                 public enum
                     LongName
-                    : byte
+                        : byte
                 {
                     A
                 }

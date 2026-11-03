@@ -158,7 +158,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Gaps = Gap.MultipleBlankLines
     )]
-    public Task Fix_flat_header_continuations_rebase_constraints_and_preserve_standalone_terminator() =>
+    public Task Fix_header_continuations_rebase_base_and_constraints_and_preserve_standalone_terminator() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -182,7 +182,7 @@ public class LayoutTests
                     partial
                     interface
                     I<T>
-                    : System.IDisposable
+                        : System.IDisposable
                         where T : class
                 { }
                 ;
@@ -287,15 +287,11 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    [Skip(
-        "Re-enable when BaseList migration supports count-driven entry chopping and original-source diagnostic ownership: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/270"
-    )]
     public Task Fix_base_count_expansion_reconciles_whole_list_and_body_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                ↓interface I : System.IDisposable, System.ICloneable, System.IComparable { }↑
+                interface I ↓: System.IDisposable, System.ICloneable, System.IComparable↑ { }
                 """,
                 """
                 interface I

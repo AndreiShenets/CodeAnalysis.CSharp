@@ -12,8 +12,61 @@ internal static class BaseListSyntaxExtensions
     extension(BaseListSyntax node)
     {
         /// <summary>
-        /// Normalizes colon/entry/comma boundaries at the declaration's flat continuation level.
-        /// Preserves the colon start, final exterior trivia, standalone commas, and entry interiors.
+        /// Normalizes owned boundaries before width measurement. Chops more than two direct entries,
+        /// a local span longer than 50 characters, authored multiline lists, or a remaining overlong compact pair.
+        /// Walker queries supply the list's current start, contextual leading placement, and normalized line width.
+        /// Width measurement retains available parent-owned text such as a record's semicolon. Separated entries align
+        /// with a leading colon or use one additional level after an inline colon.
+        /// Exterior boundaries and entry interiors remain unchanged.
+        /// </summary>
+        /// <example>At list baseline 1 with a leading colon and default options:
+        /// <code>
+        /// // Before:
+        /// interface I
+        ///     : System.Collections.ICollection, System.ICloneable
+        /// { }
+        /// // After:
+        /// interface I
+        ///     : System.Collections.ICollection,
+        ///     System.ICloneable
+        /// { }
+        /// // Before and after (unchanged: the local span is exactly 50 characters):
+        /// interface J
+        ///     : System.Collections.ICollection,System.ICloneable
+        /// { }
+        /// </code></example>
+        internal (BaseListSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+            bool leadingColon = indentationWalker.IsLeading(node);
+            uint continuationIndentCount = indentCount + (leadingColon ? 0u : 1u);
+
+            (BaseListSyntax normalized, bool changed) =
+                node.Normalize(options, continuationIndentCount, leadingColon, false, newLine, cancellationToken);
+
+            if (normalized.Types.Count < 2
+                || normalized.Span.IsMultiline(normalized.SyntaxTree, cancellationToken)
+                || !indentationWalker.IsMaxLineLengthExceeded(node, normalized, options)
+            )
+            {
+                return (normalized, changed);
+            }
+
+            (BaseListSyntax result, bool expanded) =
+                normalized.Normalize(options, continuationIndentCount, leadingColon, true, newLine, cancellationToken);
+
+            return (result, changed || expanded);
+        }
+
+        /// <summary>
+        /// Normalizes colon/entry/comma boundaries at the selected entry level.
+        /// Joins unguarded entry/comma boundaries while retaining authored multiline shape.
+        /// Preserves the colon start, final exterior trivia, protected comma separation, and entry interiors.
         /// </summary>
         /// <example>At declaration level zero with default options:
         /// <code>
@@ -40,7 +93,26 @@ internal static class BaseListSyntaxExtensions
         ///     : // guard
         ///     IFirst { }
         /// </code></example>
-        internal (BaseListSyntax Node, bool Changed) Reformat(
+        /// <example>Comma joining preserves the authored multiline list:
+        /// <code>
+        /// // Before:
+        /// interface I
+        ///     : System.IDisposable
+        ///     , System.ICloneable
+        /// { }
+        /// // After:
+        /// interface I
+        ///     : System.IDisposable,
+        ///     System.ICloneable
+        /// { }
+        /// // Before and after (unchanged: the trailing comment protects comma separation):
+        /// interface J
+        ///     : System.IDisposable // guard
+        ///     ,
+        ///     System.ICloneable
+        /// { }
+        /// </code></example>
+        private (BaseListSyntax Node, bool Changed) Normalize(
             FormattingOptions options,
             uint continuationIndentCount,
             bool leadingColon,
@@ -50,7 +122,13 @@ internal static class BaseListSyntaxExtensions
         )
         {
             (node, bool joined) = node.JoinFirstBaseType(leadingColon, cancellationToken);
-            bool expanded = expandForWidth || node.Types.Count > 2 || node.Span.IsMultiline(node.SyntaxTree, cancellationToken);
+
+            bool expanded =
+                expandForWidth
+                || node.Types.Count > 2
+                || (node.Types.Count > 1 && node.Span.Length > 50)
+                || node.Span.IsMultiline(node.SyntaxTree, cancellationToken);
+
             Dictionary<SyntaxToken, SyntaxToken> replacements = [];
             SyntaxToken previous = node.ColonToken;
             bool first = true;
@@ -59,6 +137,7 @@ internal static class BaseListSyntaxExtensions
             foreach (SyntaxNodeOrToken part in node.Types.GetWithSeparators())
             {
                 cancellationToken.ThrowIfCancellationRequested();
+
                 (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
                     previous.ReformatBoundaryTrivia(
                         part,
@@ -68,16 +147,35 @@ internal static class BaseListSyntaxExtensions
                         cancellationToken
                     );
 
+                if (part.IsToken)
+                {
+                    (SyntaxTriviaList joinedTrailing, SyntaxTriviaList joinedLeading, bool commaJoined) =
+                        previous.JoinWhitespaceOnlyBoundary(part, default, cancellationToken);
+
+                    if (commaJoined)
+                    {
+                        trailing = joinedTrailing;
+                        leading = joinedLeading;
+                        trailingChanged = true;
+                        leadingChanged = true;
+                    }
+                }
+
                 if (trailingChanged)
                 {
-                    SyntaxToken current = replacements.TryGetValue(previous, out SyntaxToken replacement) ? replacement : previous;
+                    SyntaxToken current =
+                        replacements.TryGetValue(previous, out SyntaxToken replacement) ? replacement : previous;
+
                     replacements[previous] = current.WithTrailingTrivia(trailing);
                 }
 
                 if (leadingChanged)
                 {
                     SyntaxToken token = part.IsNode ? part.AsNode()!.GetFirstToken() : part.AsToken();
-                    SyntaxToken current = replacements.TryGetValue(token, out SyntaxToken replacement) ? replacement : token;
+
+                    SyntaxToken current =
+                        replacements.TryGetValue(token, out SyntaxToken replacement) ? replacement : token;
+
                     replacements[token] = current.WithLeadingTrivia(leading);
                 }
 
@@ -90,7 +188,7 @@ internal static class BaseListSyntaxExtensions
                 : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
         }
 
-        /// <summary>Joins a parent-identified leading colon to its first entry using one space; barriers and inline spacing survive.</summary>
+        /// <summary>Joins a line-leading colon to its first entry using one space; barriers and inline spacing survive.</summary>
         /// <example>
         /// <code>
         /// // Before:
@@ -109,7 +207,7 @@ internal static class BaseListSyntaxExtensions
         ///     : // guard
         ///     B { }
         /// </code></example>
-        internal (BaseListSyntax Node, bool Changed) JoinFirstBaseType(bool leadingColon, CancellationToken cancellationToken)
+        private (BaseListSyntax Node, bool Changed) JoinFirstBaseType(bool leadingColon, CancellationToken cancellationToken)
         {
             if (!leadingColon || node.Types.Count == 0)
             {

@@ -83,11 +83,11 @@ public class WidthTests
                         int x,
                         int y
                     )
-                    : B(
-                        x + y + x + y + x,
-                        x + y + x + y + x
-                    ),
-                    IFirstLongMarker
+                        : B(
+                            x + y + x + y + x,
+                            x + y + x + y + x
+                        ),
+                        IFirstLongMarker
                         where T : class
                 { }
                 """
@@ -138,11 +138,11 @@ public class WidthTests
                         int x,
                         int y
                     )
-                    : B(
-                        x + y + x + y + x,
-                        x + y + x + y + x
-                    ),
-                    IFirstLongMarker
+                        : B(
+                            x + y + x + y + x,
+                            x + y + x + y + x
+                        ),
+                        IFirstLongMarker
                         where T : class
                         where U : class
                 { }
@@ -240,7 +240,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 28
     )]
-    public Task Fix_identifier_width_preserves_generics_and_rebases_constraints_not_bases() =>
+    public Task Fix_identifier_width_preserves_generics_and_rebases_base_and_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(28)
             .VerifyAsync(
@@ -254,7 +254,7 @@ public class WidthTests
 
                 public partial class
                     LongName<T>
-                    : IMarker
+                        : IMarker
                         where T : class;
                 """
             );

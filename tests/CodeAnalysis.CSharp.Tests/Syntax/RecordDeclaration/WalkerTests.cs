@@ -9,7 +9,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.RecordDeclaration;
 public class WalkerTests
 {
     [Test]
-    public async Task Leading_name_keeps_base_and_constraint_baselines_distinct()
+    public async Task Leading_name_aligns_base_and_constraint_continuations()
     {
         PrimaryConstructorBaseTypeSyntax primaryBase =
             CSharpSyntaxTree.ParseFirst<PrimaryConstructorBaseTypeSyntax>(
@@ -21,7 +21,7 @@ public class WalkerTests
                     [System.Obsolete]
                     public record class
                         C<T, U>(int Value)
-                        : B(Value), IMarker
+                            : B(Value), IMarker
                             where T : class
                             where U : class
                     { };
@@ -36,7 +36,8 @@ public class WalkerTests
 
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[1])).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[0])).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(node.BaseList)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.BaseList!.ColonToken)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.BaseList)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ParameterList)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.TypeParameterList)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.Identifier)).IsEqualTo(2u);
@@ -48,7 +49,7 @@ public class WalkerTests
     }
 
     [Test]
-    public async Task Continued_record_struct_prefix_keeps_one_flat_header_baseline()
+    public async Task Continued_record_struct_prefix_aligns_base_and_constraint_continuations()
     {
         RecordDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<RecordDeclarationSyntax>(
@@ -61,7 +62,7 @@ public class WalkerTests
                         readonly
                         record
                         struct C<T, U>(int Value)
-                        : IMarker
+                            : IMarker
                             where T : class
                             where U : class;
                 }
@@ -73,7 +74,8 @@ public class WalkerTests
         await Assert.That(node.Kind()).IsEqualTo(SyntaxKind.RecordStructDeclaration);
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[1])).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[0])).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(node.BaseList)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.BaseList!.ColonToken)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(node.BaseList)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ParameterList)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.TypeParameterList)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.Identifier)).IsEqualTo(2u);
@@ -111,7 +113,8 @@ public class WalkerTests
 
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[1])).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[0])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.BaseList!)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.BaseList!.ColonToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.BaseList)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.ParameterList!)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node.TypeParameterList!)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node.Identifier)).IsEqualTo(1u);

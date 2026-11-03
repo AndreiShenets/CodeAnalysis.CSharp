@@ -210,7 +210,7 @@ internal static class EnumDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Places the whole underlying-type list at the flat header continuation when required by multiline shape
+        /// Places the whole underlying-type list one level beyond the name when required by multiline shape
         /// or width. Preserves an authored trailing colon; colon/type joining and type interiors stay list-owned.
         /// </summary>
         /// <example>At baseline zero:
@@ -222,7 +222,7 @@ internal static class EnumDeclarationSyntaxExtensions
         /// // After:
         /// enum
         ///     E
-        ///     : byte
+        ///         : byte
         /// { }
         /// // Before and after (unchanged):
         /// enum E :
@@ -256,9 +256,21 @@ internal static class EnumDeclarationSyntaxExtensions
                     || (forWidth && node.IsMaxLineLengthExceeded(options, baseList.ColonToken, cancellationToken))
                 );
 
+            uint continuation =
+                indentCount
+                + (
+                    node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(
+                        node.Identifier.Span,
+                        node.SyntaxTree,
+                        cancellationToken
+                    )
+                        ? 1u
+                        : 2u
+                );
+
             return node.ReformatBoundaries(
                 [node.Identifier, baseList],
-                BoundaryLayout.Structural(indentCount + 1, required),
+                BoundaryLayout.Structural(continuation, required),
                 options,
                 newLine,
                 cancellationToken

@@ -124,7 +124,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_continued_header_places_underlying_type_at_flat_continuation() =>
+    public Task Fix_continued_header_places_underlying_type_below_name_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -134,7 +134,7 @@ public class LayoutTests
                 """
                 enum
                     E
-                    : byte
+                        : byte
                 {
                     A
                 }

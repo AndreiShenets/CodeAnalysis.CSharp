@@ -27,7 +27,7 @@ Examples:
 - `=` when it leads a declaration or assignment value on the next line
 - `=>` when it leads an expression body on the next line
 - `:` when it leads a constructor initializer on the next line
-- `:` when it leads a [base list](syntax/base-list.md)
+- `:` when it leads a [base list](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/BaseList/)
 - `:` when it leads the constraints of a multiline [type-parameter constraint clause](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterConstraintClause/LayoutTests.cs)
 - `await`
 - `return`

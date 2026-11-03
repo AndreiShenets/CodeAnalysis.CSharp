@@ -79,11 +79,11 @@ public class WidthTests
                         int X,
                         int Y
                     )
-                    : B(
-                        X + Y + X + Y + X,
-                        X + Y + X + Y + X
-                    ),
-                    IFirstLongMarker
+                        : B(
+                            X + Y + X + Y + X,
+                            X + Y + X + Y + X
+                        ),
+                        IFirstLongMarker
                         where T : class
                 { }
                 """
@@ -132,11 +132,11 @@ public class WidthTests
                         int X,
                         int Y
                     )
-                    : B(
-                        X + Y + X + Y + X,
-                        X + Y + X + Y + X
-                    ),
-                    IFirstLongMarker
+                        : B(
+                            X + Y + X + Y + X,
+                            X + Y + X + Y + X
+                        ),
+                        IFirstLongMarker
                         where T : class
                         where U : class
                 { }
@@ -206,7 +206,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 35
     )]
-    public Task Fix_identifier_moves_after_complete_record_prefix_and_rebases_only_constraints() =>
+    public Task Fix_identifier_moves_after_complete_record_prefix_and_rebases_base_and_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(35)
             .VerifyAsync(
@@ -222,12 +222,12 @@ public class WidthTests
 
                 public partial record class
                     LongName<T>
-                    : IMarker
+                        : IMarker
                         where T : class;
 
                 public readonly partial record struct
                     LongValue<T>
-                    : IMarker
+                        : IMarker
                         where T : class;
                 """
             );

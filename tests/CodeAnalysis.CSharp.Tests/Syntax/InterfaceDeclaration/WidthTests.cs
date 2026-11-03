@@ -232,10 +232,6 @@ public class WidthTests
         MaxLineLength = 30,
         Items = ItemCount.Multiple
     )]
-    [Skip(
-        "Re-enable when BaseList migration supports width-driven entry chopping after declaration-owned list placement: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/270"
-    )]
     public Task Fix_base_entry_chopping_follows_whole_list_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(30)
@@ -262,7 +258,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 32
     )]
-    public Task Fix_identifier_movement_rebases_constraints_but_not_base_list() =>
+    public Task Fix_identifier_movement_rebases_base_list_and_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(32)
             .VerifyAsync(
@@ -272,7 +268,7 @@ public class WidthTests
                 """
                 public partial interface
                     LongName<T>
-                    : System.IDisposable
+                        : System.IDisposable
                         where T : class;
                 """
             );

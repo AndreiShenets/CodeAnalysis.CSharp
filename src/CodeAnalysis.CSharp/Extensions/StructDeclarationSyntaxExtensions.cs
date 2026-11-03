@@ -302,7 +302,7 @@ internal static class StructDeclarationSyntaxExtensions
 
             return node.ReformatBoundaries(
                 [preceding, baseList],
-                BoundaryLayout.Structural(indentCount + 1, required),
+                BoundaryLayout.Structural(node.GetSectionIndentCount(indentCount, cancellationToken), required),
                 options,
                 newLine,
                 cancellationToken
