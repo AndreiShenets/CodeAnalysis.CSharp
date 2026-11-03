@@ -318,112 +318,108 @@ internal sealed class StructuralHonestyIndentationWalker
         }
 
         bool isFirstCodeOnLine = IsFirstCodeOnLine(part);
+        SyntaxNode continuationSource = parent;
 
-        switch (part.Kind(), parent)
+        if (isFirstCodeOnLine
+            && (part.Kind(), parent) is (SyntaxKind.RefType, ScopedTypeSyntax) or (_, RefTypeSyntax)
+        )
         {
-            case (
+            // Placement wrappers add no levels; a detached wrapper remains the available baseline.
+            while (continuationSource is RefTypeSyntax or ScopedTypeSyntax or VariableDeclarationSyntax
+                && continuationSource.Parent is { } host
+            )
+            {
+                _cancellationToken.ThrowIfCancellationRequested();
+                continuationSource = host;
+            }
+        }
+
+        return (part.Kind(), parent) switch
+        {
+            (
                 SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.SemicolonToken,
                 RecordDeclarationSyntax
-            ):
-                return (parent, 0);
+            )
+                => (parent, 0),
 
-            case (
-                SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.SemicolonToken,
-                NamespaceDeclarationSyntax
-            ):
-                return (parent, 0);
+            (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.SemicolonToken, NamespaceDeclarationSyntax)
+                => (parent, 0),
 
-            case (SyntaxKind.SemicolonToken, FileScopedNamespaceDeclarationSyntax):
-                return (parent, 0);
+            (SyntaxKind.SemicolonToken, FileScopedNamespaceDeclarationSyntax)
+                => (parent, 0),
 
-            case (_, BaseNamespaceDeclarationSyntax declaration) when part == declaration.Name:
-                return (parent, isFirstCodeOnLine ? 1u : 0u);
+            (_, BaseNamespaceDeclarationSyntax declaration) when part == declaration.Name
+                => (parent, isFirstCodeOnLine ? 1u : 0u),
 
-            case (_, NamespaceDeclarationSyntax):
-                return (parent, 1);
+            (_, NamespaceDeclarationSyntax)
+                => (parent, 1),
 
-            case (_, FileScopedNamespaceDeclarationSyntax):
-                return (parent, 0);
+            (_, FileScopedNamespaceDeclarationSyntax)
+                => (parent, 0),
 
-            case (SyntaxKind.RefType, ScopedTypeSyntax) or (_, RefTypeSyntax) when isFirstCodeOnLine:
-                // Placement wrappers add no levels; only the host supplies the continuation.
-                // A detached wrapper remains the available baseline.
-                while (parent is RefTypeSyntax or ScopedTypeSyntax or VariableDeclarationSyntax
-                    && parent.Parent is { } host
-                )
-                {
-                    _cancellationToken.ThrowIfCancellationRequested();
-                    parent = host;
-                }
+            (SyntaxKind.RefType, ScopedTypeSyntax) or (_, RefTypeSyntax) when isFirstCodeOnLine
+                => (continuationSource, 1),
 
-                return (parent, 1);
-
-            case (_, RefTypeSyntax):
-                return (GetPrecedingDirectComponent(parent, part), 0);
+            (_, RefTypeSyntax)
+                => (GetPrecedingDirectComponent(parent, part), 0),
 
             // Direct statement starts have a structural level even before the block moves them.
             // In particular a nested block is a statement here, not a host's body at offset zero.
             // A cached replacement body is parentless but retains this relationship.
-            case (_, BlockSyntax) when part.IsNode && part.AsNode() is StatementSyntax:
-                return (parent, 1);
+            (_, BlockSyntax)
+                when part.IsNode && part.AsNode() is StatementSyntax
+                => (parent, 1),
 
-            case (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList or SyntaxKind.ArgumentList, _)
-                when !isFirstCodeOnLine:
-                return (GetPrecedingDirectComponent(parent, part), 0);
+            (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList or SyntaxKind.ArgumentList, _)
+                when !isFirstCodeOnLine
+                => (GetPrecedingDirectComponent(parent, part), 0),
 
-            case (
+            (
                 SyntaxKind.BaseConstructorInitializer or SyntaxKind.ThisConstructorInitializer,
                 ConstructorDeclarationSyntax
-            ):
-                return isFirstCodeOnLine
+            )
+                => isFirstCodeOnLine
                     ? (parent, 1u)
-                    : (GetPrecedingDirectComponent(parent, part), 0u);
+                    : (GetPrecedingDirectComponent(parent, part), 0u),
 
-            case (_, ConstructorInitializerSyntax initializer):
-                return isFirstCodeOnLine
-                    && initializer.Parent is ConstructorDeclarationSyntax constructor
+            (_, ConstructorInitializerSyntax initializer)
+                => isFirstCodeOnLine
+                && initializer.Parent is ConstructorDeclarationSyntax constructor
                     ? (constructor, 1u)
-                    : (GetPrecedingDirectComponent(parent, part), 0u);
+                    : (GetPrecedingDirectComponent(parent, part), 0u),
 
-            case (SyntaxKind.BaseList, BaseTypeDeclarationSyntax declaration):
-                return isFirstCodeOnLine
+            (SyntaxKind.BaseList, BaseTypeDeclarationSyntax declaration)
+                => isFirstCodeOnLine
                     ? (declaration.Identifier, 1u)
-                    : (GetPrecedingDirectComponent(parent, part), 0u);
+                    : (GetPrecedingDirectComponent(parent, part), 0u),
 
-            case (_, BaseListSyntax { Parent: BaseTypeDeclarationSyntax declaration }):
-                return isFirstCodeOnLine
+            (_, BaseListSyntax { Parent: BaseTypeDeclarationSyntax declaration })
+                => isFirstCodeOnLine
                     ? (declaration.Identifier, 1u)
-                    : (GetPrecedingDirectComponent(parent, part), 0u);
+                    : (GetPrecedingDirectComponent(parent, part), 0u),
 
-            case (SyntaxKind.CloseParenToken, ArgumentListSyntax):
-                return (parent, 0);
+            (SyntaxKind.CloseParenToken, ArgumentListSyntax) => (parent, 0),
 
-            case (SyntaxKind.CommaToken, ArgumentListSyntax):
-                return (parent, 1);
+            (SyntaxKind.CommaToken, ArgumentListSyntax) => (parent, 1),
 
-            case (SyntaxKind.CloseParenToken, ParameterListSyntax):
-                return (parent, 0);
+            (SyntaxKind.CloseParenToken, ParameterListSyntax) => (parent, 0),
 
-            case (SyntaxKind.CommaToken, ParameterListSyntax):
-                return (parent, 1);
+            (SyntaxKind.CommaToken, ParameterListSyntax) => (parent, 1),
 
-            case (SyntaxKind.GreaterThanToken, TypeParameterListSyntax):
-                return (parent, 0);
+            (SyntaxKind.GreaterThanToken, TypeParameterListSyntax) => (parent, 0),
 
-            case (SyntaxKind.TypeParameter or SyntaxKind.CommaToken, TypeParameterListSyntax):
-                return (parent, 1);
+            (SyntaxKind.TypeParameter or SyntaxKind.CommaToken, TypeParameterListSyntax)
+                => (parent, 1),
 
-            case (_, TypeParameterConstraintClauseSyntax):
-                return (parent, 1);
+            (_, TypeParameterConstraintClauseSyntax) => (parent, 1),
 
-            case (SyntaxKind.CloseBracketToken, AttributeListSyntax):
-                return (parent, 0);
+            (SyntaxKind.CloseBracketToken, AttributeListSyntax) => (parent, 0),
 
-            case (SyntaxKind.AttributeTargetSpecifier, AttributeListSyntax):
-                return (parent, isFirstCodeOnLine ? 1u : 0u);
+            (SyntaxKind.AttributeTargetSpecifier, AttributeListSyntax)
+                => (parent, isFirstCodeOnLine ? 1u : 0u),
 
-            case (SyntaxKind.Attribute or SyntaxKind.CommaToken, AttributeListSyntax list):
-                return (
+            (SyntaxKind.Attribute or SyntaxKind.CommaToken, AttributeListSyntax list)
+                => (
                     parent,
                     list.Target is not null
                     && !list.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
@@ -433,30 +429,28 @@ internal sealed class StructuralHonestyIndentationWalker
                     )
                         ? 2u
                         : 1u
-                );
+                ),
 
-            case (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, BlockSyntax):
-                return (parent, 0);
+            (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, BlockSyntax) => (parent, 0),
 
-            case (SyntaxKind.SemicolonToken, MethodDeclarationSyntax or ConstructorDeclarationSyntax):
-                return (parent, 0);
+            (SyntaxKind.SemicolonToken, MethodDeclarationSyntax or ConstructorDeclarationSyntax) => (parent, 0),
 
-            case (
+            (
                 SyntaxKind.Block
                 or SyntaxKind.AccessorList
                 or SyntaxKind.AttributeList
                 or SyntaxKind.FileScopedNamespaceDeclaration
                 or SyntaxKind.GlobalStatement,
                 _
-            ):
-                return (parent, 0);
+            )
+                => (parent, 0),
 
-            case (SyntaxKind.TypeParameterConstraintClause, _):
-                return isFirstCodeOnLine
+            (SyntaxKind.TypeParameterConstraintClause, _)
+                => isFirstCodeOnLine
                     ? (GetDeclarationNameComponent(parent), 1u)
-                    : (GetPrecedingDirectComponent(parent, part), 0u);
+                    : (GetPrecedingDirectComponent(parent, part), 0u),
 
-            case (
+            (
                 not SyntaxKind.ArrowExpressionClause,
                 MethodDeclarationSyntax
                 or LocalFunctionStatementSyntax
@@ -466,8 +460,8 @@ internal sealed class StructuralHonestyIndentationWalker
                 or OperatorDeclarationSyntax
                 or ConversionOperatorDeclarationSyntax
             )
-            or (SyntaxKind.IdentifierToken, BaseTypeDeclarationSyntax):
-                return (
+            or (SyntaxKind.IdentifierToken, BaseTypeDeclarationSyntax)
+                => (
                     Source: parent,
                     Offset:
                         GetFirstHeaderToken(parent)
@@ -479,22 +473,21 @@ internal sealed class StructuralHonestyIndentationWalker
                             )
                                 ? 0u
                                 : 1u
-                );
+                ),
 
-            case (_, _) when !isFirstCodeOnLine:
-                return (parent, 0);
+            _ when !isFirstCodeOnLine
+                => (parent, 0),
 
-            case (
+            (
                 _,
                 CompilationUnitSyntax
                 or FileScopedNamespaceDeclarationSyntax
                 or GlobalStatementSyntax
-            ):
-                return (parent, 0);
+            )
+                => (parent, 0),
 
-            default:
-                return (parent, 1);
-        }
+            _ => (parent, 1)
+        };
     }
 
     private SyntaxNodeOrToken GetPrecedingDirectComponent(SyntaxNode parent, SyntaxNodeOrToken part)
