@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -61,6 +62,29 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <example><c>using System;</c> has a leading directive but an inline semicolon.</example>
     internal bool IsLeading(SyntaxNodeOrToken part) =>
         GetPartWithParent(part).IsLeading(_cancellationToken);
+
+    /// <summary>
+    /// Tests the line containing a candidate's first token in the original node's available parent context.
+    /// Temporarily replaces the contextual child for measurement without registering the candidate or changing the cache.
+    /// With no available parent context, measurement uses only the candidate's own text.
+    /// </summary>
+    /// <example>
+    /// For a candidate base list inside this record, the measured line includes the exterior semicolon:
+    /// <code>
+    /// record R
+    ///     : ILongMarkerA, ILongMarkerB;
+    /// </code>
+    /// The line is 33 characters: a maximum of 32 returns true; a maximum of 33 returns false.
+    /// </example>
+    internal bool IsMaxLineLengthExceeded(SyntaxNode original, SyntaxNode candidate, FormattingOptions options)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        SyntaxNodeOrToken contextualCandidate =
+            ReplaceInContext(GetPartWithParent(original), candidate);
+
+        return GetFirstToken(contextualCandidate).IsMaxLineLengthExceeded(options, _cancellationToken);
+    }
 
     /// <summary>Returns the cached part with its preserved parent, or the supplied syntax when uncached.</summary>
     /// <example>A rewritten using directive resolves to its current contents inside its preserved namespace.</example>
