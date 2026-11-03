@@ -1498,8 +1498,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Schedules owned base-list layout around ordinary child traversal. Preserves the name anchor
-    /// and the unchanged colon's visible start across detached replacements.
+    /// Schedules owned base-list layout around ordinary child traversal. The list retains its current
+    /// structural start; captures code-line placement before replacements detach it from its declaration.
     /// Analysis stops below a changed owner; child interiors remain with their visitors.
     /// </summary>
     /// <example>At a parent-established leading colon:
@@ -1521,21 +1521,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
         return VisitTwice(
             node,
-            current =>
-            {
-                (BaseListSyntax result, bool changed) =
-                    current.ReformatLayout(
-                        _formattingOptions,
-                        _indentationWalker.GetIndentCount(current),
-                        leading,
-                        _newLine,
-                        _cancellationToken
-                    );
-
-                // Owned edits preserve the colon's exterior placement, even when child traversal detaches the list.
-                _indentationWalker.UpdateKey(node.ColonToken, result.ColonToken);
-                return (result, changed);
-            },
+            current => current.ReformatLayout(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(current),
+                leading,
+                _newLine,
+                _cancellationToken
+            ),
             current => (BaseListSyntax)base.VisitBaseList(current)!
         );
     }

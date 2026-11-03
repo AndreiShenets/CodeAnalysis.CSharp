@@ -37,7 +37,7 @@ public class WalkerTests
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[1])).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[0])).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.BaseList!.ColonToken)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(node.BaseList)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.BaseList)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ParameterList)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.TypeParameterList)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.Identifier)).IsEqualTo(2u);
@@ -75,7 +75,7 @@ public class WalkerTests
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[1])).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[0])).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.BaseList!.ColonToken)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(node.BaseList)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(node.BaseList)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(node.ParameterList)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.TypeParameterList)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.Identifier)).IsEqualTo(2u);
@@ -114,7 +114,7 @@ public class WalkerTests
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[1])).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.ConstraintClauses[0])).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.BaseList!.ColonToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(node.BaseList)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(node.BaseList)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(node.ParameterList!)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node.TypeParameterList!)).IsEqualTo(1u);
         await Assert.That(walker.GetIndentCount(node.Identifier)).IsEqualTo(1u);

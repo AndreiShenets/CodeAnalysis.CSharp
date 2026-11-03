@@ -14,10 +14,10 @@ internal static class BaseListSyntaxExtensions
         /// <summary>
         /// Normalizes owned boundaries before width measurement. Chops more than two direct entries,
         /// a local span longer than 50 characters, authored multiline lists, or a remaining overlong compact pair.
-        /// The supplied baseline is the declaration-name anchor; separated entries use one additional level.
-        /// Colon placement describes the current host layout; exterior boundaries and entry interiors remain unchanged.
+        /// The supplied baseline is the list's current start. Separated entries align with a leading colon
+        /// or use one additional level after an inline colon. Exterior boundaries and entry interiors remain unchanged.
         /// </summary>
-        /// <example>At name baseline 0 with default options:
+        /// <example>At list baseline 1 with a leading colon and default options:
         /// <code>
         /// // Before:
         /// interface I
@@ -41,7 +41,7 @@ internal static class BaseListSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            uint continuationIndentCount = indentCount + 1;
+            uint continuationIndentCount = indentCount + (leadingColon ? 0u : 1u);
 
             (BaseListSyntax normalized, bool changed) =
                 node.Normalize(options, continuationIndentCount, leadingColon, false, newLine, cancellationToken);
@@ -61,7 +61,7 @@ internal static class BaseListSyntaxExtensions
         }
 
         /// <summary>
-        /// Normalizes colon/entry/comma boundaries at the name-relative continuation level.
+        /// Normalizes colon/entry/comma boundaries at the selected entry level.
         /// Joins unguarded entry/comma boundaries while retaining authored multiline shape.
         /// Preserves the colon start, final exterior trivia, protected comma separation, and entry interiors.
         /// </summary>

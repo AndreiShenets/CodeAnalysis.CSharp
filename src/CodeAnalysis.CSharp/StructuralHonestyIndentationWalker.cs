@@ -53,18 +53,17 @@ internal sealed class StructuralHonestyIndentationWalker
     /// The result depends on syntax relationships and which tokens are line-leading, not on the
     /// number of spaces or tabs currently present. Supply a part with its enclosing context intact,
     /// or preserve that context with <see cref="UpdateKey"/> when replacing an ancestor.
-    /// Base lists use their declaration name as the anchor; query the colon token for its visible start.
     /// An uncached parentless part or a default part starts at level zero.
     /// </remarks>
     /// <param name="part">The current syntax part or its context-preserving replacement.</param>
     /// <returns>The number of indentation levels to render using the formatting options.</returns>
     /// <example>
-    /// The list anchor and its colon's visible start can differ:
+    /// A base list and its first token share their current structural start:
     /// <code>
     /// class C : object { } // list 0, colon 0
     /// class
     ///     D
-    ///         : object { } // list 1, colon 2
+    ///         : object { } // list 2, colon 2
     /// </code></example>
     internal uint GetIndentCount(SyntaxNodeOrToken part)
     {
@@ -138,8 +137,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// preceding direct header component's start, not a closing line inside that component.
     /// Attribute lists inherit the host start; entries and commas use B + 1, or B + 2 when
     /// the target starts below the opener. Closers return to B, never a preceding entry's level.
-    /// A base list is anchored to its declaration name, independently of its colon's placement.
-    /// An inline base-list colon inherits the preceding direct header component's start.
+    /// A base list and its colon share a start. A leading list uses one level beyond the declaration name;
+    /// an inline list inherits the preceding direct header component's start.
     /// Separated base entries and commas use one level beyond the declaration name;
     /// inline entries inherit their preceding colon or entry's structural start.
     /// A primary-base argument opener inherits the entry type's start when attached,
@@ -274,20 +273,6 @@ internal sealed class StructuralHonestyIndentationWalker
             return (default(SyntaxNodeOrToken), 0, false);
         }
 
-        // The colon shares the list's first token, but not necessarily its name-relative anchor.
-        if (part.IsKind(SyntaxKind.ColonToken) && parent is BaseListSyntax baseList)
-        {
-            return IsFirstCodeOnLine(part)
-                ? (parent, 1u, false)
-                : (
-                    baseList.Parent is BaseTypeDeclarationSyntax declaration
-                        ? GetPrecedingDirectComponent(declaration, baseList)
-                        : parent,
-                    0u,
-                    false
-                );
-        }
-
         // Resolve a shared beginning through the parent, never back through its own first token.
         if (GetFirstToken(part) == GetFirstHeaderToken(parent))
         {
@@ -352,11 +337,13 @@ internal sealed class StructuralHonestyIndentationWalker
                     : (GetPrecedingDirectComponent(parent, part), 0u, false),
 
             (SyntaxKind.BaseList, BaseTypeDeclarationSyntax declaration)
-                => (declaration.Identifier, 0, false),
-
-            (_, BaseListSyntax)
                 => isFirstCodeOnLine
-                    ? (parent, 1u, false)
+                    ? (declaration.Identifier, 1u, false)
+                    : (GetPrecedingDirectComponent(parent, part), 0u, false),
+
+            (_, BaseListSyntax { Parent: BaseTypeDeclarationSyntax declaration })
+                => isFirstCodeOnLine
+                    ? (declaration.Identifier, 1u, false)
                     : (GetPrecedingDirectComponent(parent, part), 0u, false),
 
             (SyntaxKind.CloseParenToken, ArgumentListSyntax) => (parent, 0, false),
