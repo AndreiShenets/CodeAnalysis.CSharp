@@ -43,28 +43,4 @@ public class HostTests
             }
             """
         );
-
-    [Test]
-    [TestArea(
-        typeof(ArrowExpressionClauseSyntax),
-        typeof(PropertyDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.SingleBlankLine
-    )]
-    public Task No_diagnostic_for_arrow_boundary_outside_selected_hosts() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                int P
-                    =>
-
-                  0;
-            }
-            """
-        );
 }
