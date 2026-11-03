@@ -132,20 +132,17 @@ internal sealed class StructuralHonestyIndentationWalker
             return state.IndentCount;
         }
 
-        Stack<(SyntaxNodeOrToken Part, uint Offset, bool Continuation)> unresolvedPath = new();
+        Stack<(SyntaxNodeOrToken Part, uint Offset)> unresolvedPath = new();
         SyntaxNodeOrToken current = part;
-        bool continuation = false;
 
-        while (current.RawKind != 0 && (continuation || !_stateCache.TryGetValue(current, out state)))
+        while (current.RawKind != 0 && !_stateCache.TryGetValue(current, out state))
         {
             _cancellationToken.ThrowIfCancellationRequested();
 
-            (SyntaxNodeOrToken source, uint offset, bool sourceContinuation) =
-                GetIndentationRelation(current, continuation);
+            (SyntaxNodeOrToken source, uint offset) = GetIndentationRelation(current);
 
-            unresolvedPath.Push((current, offset, continuation));
+            unresolvedPath.Push((current, offset));
             current = source;
-            continuation = sourceContinuation;
         }
 
         uint indent = current.RawKind == 0 ? 0u : state.IndentCount;
@@ -154,16 +151,10 @@ internal sealed class StructuralHonestyIndentationWalker
         {
             _cancellationToken.ThrowIfCancellationRequested();
 
-            (SyntaxNodeOrToken resolved, uint offset, bool resolvedContinuation) = unresolvedPath.Pop();
+            (SyntaxNodeOrToken resolved, uint offset) = unresolvedPath.Pop();
 
             indent += offset;
-
-            // Continuation is a relation to resolve, not the part's current indentation.
-            // Only resolved part starts may populate the scalar cache.
-            if (!resolvedContinuation)
-            {
-                _stateCache[resolved] = new(indent, resolved);
-            }
+            _stateCache[resolved] = new(indent, resolved);
         }
 
         return indent;
@@ -187,8 +178,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <summary>
     /// Identifies the node or token whose expected level supplies this part's baseline and the
     /// whole-level offset to add. A default source denotes the root's zero baseline.
-    /// Continuation relations pass through placement containers to the immediate parent;
-    /// other constructs establish their continuation one level beyond their own current start.
+    /// Separated ref-type parts resolve one level beyond their formatting host, skipping type/declaration wrappers
+    /// rather than accumulating indentation from each wrapper's current start.
     /// Attached argument lists inherit the preceding direct component's start, including a continued creation type.
     /// Argument-list closers return to that baseline and standalone commas use one additional level.
     /// Type-parameter entries and commas use one level beyond the list start even when inline;
@@ -311,32 +302,19 @@ internal sealed class StructuralHonestyIndentationWalker
     /// { }
     /// ]]></code>
     /// </example>
-    private (SyntaxNodeOrToken Source, uint Offset, bool Continuation) GetIndentationRelation(
-        SyntaxNodeOrToken part,
-        bool continuation
-    )
+    private (SyntaxNodeOrToken Source, uint Offset) GetIndentationRelation(SyntaxNodeOrToken part)
     {
         SyntaxNode? parent = part.Parent;
 
-        if (continuation)
-        {
-            return (part.Kind(), parent) switch
-            {
-                (SyntaxKind.RefType or SyntaxKind.ScopedType or SyntaxKind.VariableDeclaration, not null)
-                    => (parent, 0, true),
-                _ => (part, 1, false)
-            };
-        }
-
         if (parent is null)
         {
-            return (default(SyntaxNodeOrToken), 0, false);
+            return (default(SyntaxNodeOrToken), 0);
         }
 
         // Resolve a shared beginning through the parent, never back through its own first token.
         if (GetFirstToken(part) == GetFirstHeaderToken(parent))
         {
-            return (parent, 0, false);
+            return (parent, 0);
         }
 
         bool isFirstCodeOnLine = IsFirstCodeOnLine(part);
@@ -347,84 +325,86 @@ internal sealed class StructuralHonestyIndentationWalker
                 SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.SemicolonToken,
                 RecordDeclarationSyntax
             )
-                => (parent, 0, false),
+                => (parent, 0),
 
             (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.SemicolonToken, NamespaceDeclarationSyntax)
-                => (parent, 0, false),
+                => (parent, 0),
 
             (SyntaxKind.SemicolonToken, FileScopedNamespaceDeclarationSyntax)
-                => (parent, 0, false),
+                => (parent, 0),
 
             (_, BaseNamespaceDeclarationSyntax declaration) when part == declaration.Name
-                => (parent, isFirstCodeOnLine ? 1u : 0u, false),
+                => (parent, isFirstCodeOnLine ? 1u : 0u),
 
             (_, NamespaceDeclarationSyntax)
-                => (parent, 1, false),
+                => (parent, 1),
 
             (_, FileScopedNamespaceDeclarationSyntax)
-                => (parent, 0, false),
+                => (parent, 0),
 
             // Scoped does not stack another continuation onto an already-continued statement header.
             (SyntaxKind.RefType, ScopedTypeSyntax) when isFirstCodeOnLine
-                => (parent, 0, true),
+                => (GetContinuationHost(parent), 1),
 
             (_, RefTypeSyntax)
                 => isFirstCodeOnLine
-                    ? (parent, 0u, true)
-                    : (GetPrecedingDirectComponent(parent, part), 0u, false),
+                    ? (GetContinuationHost(parent), 1u)
+                    : (GetPrecedingDirectComponent(parent, part), 0u),
 
             // Direct statement starts have a structural level even before the block moves them.
             // In particular a nested block is a statement here, not a host's body at offset zero.
             // A cached replacement body is parentless but retains this relationship.
             (_, BlockSyntax)
                 when part.IsNode && part.AsNode() is StatementSyntax
-                => (parent, 1, false),
+                => (parent, 1),
 
             (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList or SyntaxKind.ArgumentList, _)
                 when !isFirstCodeOnLine
-                => (GetPrecedingDirectComponent(parent, part), 0, false),
+                => (GetPrecedingDirectComponent(parent, part), 0),
 
             (
                 SyntaxKind.BaseConstructorInitializer or SyntaxKind.ThisConstructorInitializer,
                 ConstructorDeclarationSyntax
             )
-                => isFirstCodeOnLine ? (parent, 1u, false) : (GetPrecedingDirectComponent(parent, part), 0u, false),
+                => isFirstCodeOnLine
+                    ? (parent, 1u)
+                    : (GetPrecedingDirectComponent(parent, part), 0u),
 
             (_, ConstructorInitializerSyntax initializer)
                 => isFirstCodeOnLine
                 && initializer.Parent is ConstructorDeclarationSyntax constructor
-                    ? (constructor, 1u, false)
-                    : (GetPrecedingDirectComponent(parent, part), 0u, false),
+                    ? (constructor, 1u)
+                    : (GetPrecedingDirectComponent(parent, part), 0u),
 
             (SyntaxKind.BaseList, BaseTypeDeclarationSyntax declaration)
                 => isFirstCodeOnLine
-                    ? (declaration.Identifier, 1u, false)
-                    : (GetPrecedingDirectComponent(parent, part), 0u, false),
+                    ? (declaration.Identifier, 1u)
+                    : (GetPrecedingDirectComponent(parent, part), 0u),
 
             (_, BaseListSyntax { Parent: BaseTypeDeclarationSyntax declaration })
                 => isFirstCodeOnLine
-                    ? (declaration.Identifier, 1u, false)
-                    : (GetPrecedingDirectComponent(parent, part), 0u, false),
+                    ? (declaration.Identifier, 1u)
+                    : (GetPrecedingDirectComponent(parent, part), 0u),
 
-            (SyntaxKind.CloseParenToken, ArgumentListSyntax) => (parent, 0, false),
+            (SyntaxKind.CloseParenToken, ArgumentListSyntax) => (parent, 0),
 
-            (SyntaxKind.CommaToken, ArgumentListSyntax) => (parent, 1, false),
+            (SyntaxKind.CommaToken, ArgumentListSyntax) => (parent, 1),
 
-            (SyntaxKind.CloseParenToken, ParameterListSyntax) => (parent, 0, false),
+            (SyntaxKind.CloseParenToken, ParameterListSyntax) => (parent, 0),
 
-            (SyntaxKind.CommaToken, ParameterListSyntax) => (parent, 1, false),
+            (SyntaxKind.CommaToken, ParameterListSyntax) => (parent, 1),
 
-            (SyntaxKind.GreaterThanToken, TypeParameterListSyntax) => (parent, 0, false),
+            (SyntaxKind.GreaterThanToken, TypeParameterListSyntax) => (parent, 0),
 
             (SyntaxKind.TypeParameter or SyntaxKind.CommaToken, TypeParameterListSyntax)
-                => (parent, 1, false),
+                => (parent, 1),
 
-            (_, TypeParameterConstraintClauseSyntax) => (parent, 1, false),
+            (_, TypeParameterConstraintClauseSyntax) => (parent, 1),
 
-            (SyntaxKind.CloseBracketToken, AttributeListSyntax) => (parent, 0, false),
+            (SyntaxKind.CloseBracketToken, AttributeListSyntax) => (parent, 0),
 
             (SyntaxKind.AttributeTargetSpecifier, AttributeListSyntax)
-                => (parent, isFirstCodeOnLine ? 1u : 0u, false),
+                => (parent, isFirstCodeOnLine ? 1u : 0u),
 
             (SyntaxKind.Attribute or SyntaxKind.CommaToken, AttributeListSyntax list)
                 => (
@@ -436,13 +416,12 @@ internal sealed class StructuralHonestyIndentationWalker
                         _cancellationToken
                     )
                         ? 2u
-                        : 1u,
-                    false
+                        : 1u
                 ),
 
-            (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, BlockSyntax) => (parent, 0, false),
+            (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, BlockSyntax) => (parent, 0),
 
-            (SyntaxKind.SemicolonToken, MethodDeclarationSyntax or ConstructorDeclarationSyntax) => (parent, 0, false),
+            (SyntaxKind.SemicolonToken, MethodDeclarationSyntax or ConstructorDeclarationSyntax) => (parent, 0),
 
             (
                 SyntaxKind.Block
@@ -452,12 +431,12 @@ internal sealed class StructuralHonestyIndentationWalker
                 or SyntaxKind.GlobalStatement,
                 _
             )
-                => (parent, 0, false),
+                => (parent, 0),
 
             (SyntaxKind.TypeParameterConstraintClause, _)
                 => isFirstCodeOnLine
-                    ? (GetDeclarationNameComponent(parent), 1u, false)
-                    : (GetPrecedingDirectComponent(parent, part), 0u, false),
+                    ? (GetDeclarationNameComponent(parent), 1u)
+                    : (GetPrecedingDirectComponent(parent, part), 0u),
 
             (
                 not SyntaxKind.ArrowExpressionClause,
@@ -481,12 +460,11 @@ internal sealed class StructuralHonestyIndentationWalker
                                 _cancellationToken
                             )
                                 ? 0u
-                                : 1u,
-                    Continuation: false
+                                : 1u
                 ),
 
             _ when !isFirstCodeOnLine
-                => (parent, 0, false),
+                => (parent, 0),
 
             (
                 _,
@@ -494,10 +472,31 @@ internal sealed class StructuralHonestyIndentationWalker
                 or FileScopedNamespaceDeclarationSyntax
                 or GlobalStatementSyntax
             )
-                => (parent, 0, false),
+                => (parent, 0),
 
-            _ => (parent, 1, false)
+            _ => (parent, 1)
         };
+    }
+
+    /// <summary>
+    /// Finds the host whose start supplies a flat ref-type continuation, skipping ref, scoped and declaration wrappers.
+    /// A parentless wrapper is the available host, so its preserved start can still supply the continuation.
+    /// </summary>
+    /// <example>
+    /// In <c>for (scoped ref readonly int alias = ref value; false;)</c>, the host is the for statement.
+    /// For a detached ref type, the host is that ref type itself. The caller adds one level in both cases.
+    /// </example>
+    private SyntaxNode GetContinuationHost(SyntaxNode node)
+    {
+        while (node.Parent is { } parent
+            && node is RefTypeSyntax or ScopedTypeSyntax or VariableDeclarationSyntax
+        )
+        {
+            _cancellationToken.ThrowIfCancellationRequested();
+            node = parent;
+        }
+
+        return node;
     }
 
     private SyntaxNodeOrToken GetPrecedingDirectComponent(SyntaxNode parent, SyntaxNodeOrToken part)
