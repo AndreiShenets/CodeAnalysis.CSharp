@@ -785,12 +785,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitBlock(BlockSyntax node) =>
         VisitTwice(
             node,
-            current => current.ReformatLayout(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(current),
-                _newLine,
-                _cancellationToken
-            ),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
             current => (BlockSyntax)base.VisitBlock(current)!
         );
 
