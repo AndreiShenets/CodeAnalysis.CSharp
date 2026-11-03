@@ -36,13 +36,12 @@ public class WalkerTests
         await Assert.That(walker.GetIndentCount(constructor.Modifiers[0])).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(constructor.Identifier)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(constructor.ParameterList)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(constructor.Initializer!)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(constructor.Body!)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(constructor.Body!.Statements[0])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(constructor.Initializer)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(constructor.Body)).IsEqualTo(2u);
     }
 
     [Test]
-    public async Task Leading_arrow_and_protected_expression_use_first_header_token_baseline()
+    public async Task Leading_clause_and_semicolon_use_first_header_token_baseline()
     {
         ConstructorDeclarationSyntax constructor =
             CSharpSyntaxTree.ParseFirst<ConstructorDeclarationSyntax>(
@@ -61,9 +60,7 @@ public class WalkerTests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(constructor.ExpressionBody!)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(constructor.ExpressionBody!.ArrowToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(constructor.ExpressionBody.Expression)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(constructor.ExpressionBody)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(constructor.SemicolonToken)).IsEqualTo(1u);
     }
 

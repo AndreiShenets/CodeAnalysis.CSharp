@@ -684,8 +684,8 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(ParameterListSyntax),
         typeof(ConstructorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -693,7 +693,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_continued_name_parameters_and_compact_body_through_existing_list_owner() =>
+    public Task Fix_continued_name_and_body_preserve_preformatted_parameter_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -701,8 +701,8 @@ public class LayoutTests
                 {
                     ↓public
                  C(
-                int value
-                ) { }↑
+                            int value
+                        ) { }↑
                 }
                 """,
                 """
