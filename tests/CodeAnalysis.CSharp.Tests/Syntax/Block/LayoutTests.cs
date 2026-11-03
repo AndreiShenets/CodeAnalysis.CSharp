@@ -135,8 +135,7 @@ public class LayoutTests
              exact";
             if (false)
               System.GC.KeepAlive(text);
-            return;
-                 }↑
+            return; }↑
             }
             """,
             """
