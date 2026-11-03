@@ -45,7 +45,7 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
-    /// Returns a node or token's structural indentation baseline, resolving source-and-offset
+    /// Returns a node or token's structural indentation level, resolving source-and-offset
     /// relationships up to a cached part or the root and caching the resulting levels.
     /// </summary>
     /// <remarks>
@@ -55,16 +55,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// or preserve that context with <see cref="UpdateKey"/> when replacing an ancestor.
     /// An uncached parentless part or a default part starts at level zero.
     /// </remarks>
-    /// <param name="part">The current syntax part or its context-preserving replacement.</param>
     /// <returns>The number of indentation levels to render using the formatting options.</returns>
-    /// <example>
-    /// A base list and its first token share their current structural start:
-    /// <code>
-    /// class C : object { } // list 0, colon 0
-    /// class
-    ///     D
-    ///         : object { } // list 2, colon 2
-    /// </code></example>
     internal uint GetIndentCount(SyntaxNodeOrToken part)
     {
         _cancellationToken.ThrowIfCancellationRequested();
