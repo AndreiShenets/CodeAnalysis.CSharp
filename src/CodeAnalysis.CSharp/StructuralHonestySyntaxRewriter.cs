@@ -291,8 +291,17 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (EnumDeclarationSyntax)base.VisitEnumDeclaration(current)!
         );
 
-    public override SyntaxNode? VisitEnumMemberDeclaration(EnumMemberDeclarationSyntax node) =>
-        VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
+    public override SyntaxNode VisitEnumMemberDeclaration(EnumMemberDeclarationSyntax node) =>
+        VisitTwice(
+            node,
+            current => current.ReformatLayout(
+                _formattingOptions,
+                _indentationWalker.GetIndentCount(current),
+                _newLine,
+                _cancellationToken
+            ),
+            current => (EnumMemberDeclarationSyntax)base.VisitEnumMemberDeclaration(current)!
+        );
 
     public override SyntaxNode? VisitAccessorDeclaration(AccessorDeclarationSyntax node) =>
         VisitAttributeHost(ReformatAttributeHost(node), VisitAttributeHostChildren);
