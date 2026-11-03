@@ -1261,6 +1261,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (RecordDeclarationSyntax)base.VisitRecordDeclaration(current)!
         );
 
+    public override SyntaxNode VisitArrowExpressionClause(ArrowExpressionClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ArrowExpressionClauseSyntax)base.VisitArrowExpressionClause(current)!
+        );
+
     // As for constructors, normalize attributes before the method corrects leading indentation and measures width.
     public override SyntaxNode VisitMethodDeclaration(MethodDeclarationSyntax node) =>
         VisitAttributeHost(NormalizeAttributeHost(node), VisitMethod)!;

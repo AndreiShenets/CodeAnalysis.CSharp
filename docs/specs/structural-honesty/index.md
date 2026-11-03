@@ -71,7 +71,7 @@ Specify agreed behavior and support per Roslyn syntax kind. Kinds represented by
 | `ExplicitInterfaceSpecifier` across all hosts, with host-owned following-token cooperation | [syntax/explicit-interface-specifier.md](syntax/explicit-interface-specifier.md) |
 | `RefType` across all hosts | [syntax/ref-type.md](syntax/ref-type.md) |
 | `ArgumentList` across all hosts | [Retained contract](syntax/argument-list.md), now explicitly selecting [whitespace-only empty-list joining](syntax/argument-list.md#empty-lists) during human review of migration [#259](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/259). Prepared tests and implementation retain separate review checkpoints. |
-| `ArrowExpressionClause` in methods and constructors | [syntax/arrow-expression-clause.md](syntax/arrow-expression-clause.md) |
+| `ArrowExpressionClause` across hosts | [Executable tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArrowExpressionClause/), approved at `009dc65` in [#350](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/350), tracked in [#260](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/260). Clause-owned boundaries are host-independent; host placement and child interiors remain delegated. Method entry-path integration remains with [#273](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273); implementation awaits separate human review. |
 | `Block` across all hosts | [syntax/block.md](syntax/block.md) |
 
 ## Shared Rules
