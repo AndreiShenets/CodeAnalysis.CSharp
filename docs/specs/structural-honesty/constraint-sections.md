@@ -11,7 +11,7 @@ Apply this parent-owned contract to methods, local functions, classes, structs, 
 | Each clause's internal boundaries | [Reviewed constraint-clause tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterConstraintClause/) |
 | After the final clause, other header boundaries, and child interiors | Their respective host or child contracts |
 
-The section operation changes only clause-start boundaries. It preserves clause order, individual constraint interiors, and all other host boundaries. Method body/arrow reconciliation follows the [method contract](syntax/method-declaration.md); other hosts acquire section placement, not method body placement.
+The section operation changes only clause-start boundaries. It preserves clause order, individual constraint interiors, and all other host boundaries. Method body/arrow reconciliation follows the [reviewed method tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/MethodDeclaration/); other hosts acquire section placement, not method body placement.
 
 ## Placement
 
@@ -31,7 +31,7 @@ Every clause in the chopped section starts one indentation level beyond the decl
 
 1. Apply eligible clause-owned joining and required section placement before formatting clause interiors. Use the resulting clause baseline, not a temporarily inline sibling's position on a preceding continuation.
 2. Normalize required child layout and clause interiors. Reconcile section placement and clause baselines after actual child changes before width decisions.
-3. Apply earlier eligible host width steps. Methods move their body before the section under their [width sequence](syntax/method-declaration.md#triggers-and-right-to-left-width-processing).
+3. Apply earlier eligible host width steps. Methods move their body before the section under their [reviewed width sequence](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/MethodDeclaration/WidthTests.Constraints.cs).
 4. If an eligible single-line clause's current full line remains overlong, chop and place the whole section before expanding clause interiors. Recheck the resulting lines; stop width-driven changes when they fit.
 5. Expand still-overlong eligible clauses right to left through their owning contract. Reconcile any resulting section placement before formatting sibling interiors or applying a further width fallback.
 6. Apply remaining declaration-list width fallbacks only after section and clause placement has settled: chop a nonempty parameter list before splitting the type-parameter list, remeasuring after each step and stopping when the lines fit. Host-specific steps between those list fallbacks follow their owning contracts. Reconcile resulting multiline headers and child baselines without undoing previous breaks. Other header/body transformations require their own host contracts.

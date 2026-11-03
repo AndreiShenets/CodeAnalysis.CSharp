@@ -63,7 +63,7 @@ Preserve directive text, whitespace, order, and terminating EOL exactly, even wh
 
 Ref-type formatting has no width-reduction step. An otherwise accepted ref type produces no diagnostic solely because a relevant line exceeds `max_line_length`; no internal split is requested by a parent's width processing.
 
-Parent operations may place the whole ref type under their own contracts. In particular, the [method return-type fallback](method-declaration.md#triggers-and-right-to-left-width-processing) continues to move the whole child without rewriting its interior. Ref-type normalization then uses the resulting continuation context.
+Parent operations may place the whole ref type under their own contracts. In particular, the [reviewed method return-type fallback](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/MethodDeclaration/WidthTests.cs) continues to move the whole child without rewriting its interior. Ref-type normalization then uses the resulting continuation context; its interior behavior remains with [#263](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/263).
 
 When internal formatting changes physical multiline shape, parents whose contracts depend on that shape must reconcile their owned placement in the same fix. Method attribute separation, constraint placement, and body placement follow the method contract. This grants no ref-type-owned edits to those boundaries and enables no additional parent formatting.
 

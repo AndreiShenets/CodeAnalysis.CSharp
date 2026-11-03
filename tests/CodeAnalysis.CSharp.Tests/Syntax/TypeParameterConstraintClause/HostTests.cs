@@ -275,14 +275,9 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.MultilineComment | TriviaKind.BlockComment,
-        Gaps = Gap.SingleBlankLine
+        Trivia = TriviaKind.MultilineComment | TriviaKind.BlockComment
     )]
-    [Skip(
-        "Re-enable when MethodDeclaration migration supports constraint-section and guarded-arrow reconciliation "
-        + "with original-source diagnostic ownership: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273"
-    )]
-    public Task Fix_multiline_clause_reconciles_sibling_starts_and_guarded_arrow() =>
+    public Task Fix_multiline_clause_reconciles_sibling_starts_preserving_guarded_arrow_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -294,8 +289,7 @@ public class HostTests
                 new() /* header
                  unchanged */ => /* guard
                  exact */ /* next */
-
-                new T();↑
+                            new T();↑
                 }
                 """,
                 """
