@@ -4,24 +4,9 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.ConstructorDeclaration.Body;
 
-[Skip("All current test classes are temporarily skipped.")]
+[Skip("Block/ArgumentList interior composition retained for #262/#259; re-enable after those owner interactions are reviewed. Constructor-owned placement is in Syntax/ConstructorDeclaration.")]
 public class Tests
 {
-    [Test]
-    public Task No_diagnostic_for_compact_empty_and_short_comment_bodies() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                C() { }
-                C(int x) {}
-                C(string x) { /* reserved */ }
-                static C()
-                { }
-            }
-            """
-        );
-
     [Test]
     public Task Fix_comment_only_width_breaks_closer_without_unrelated_header_wrapping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -105,47 +90,6 @@ public class Tests
                             return;
                         }
                     }
-                }
-                """
-            );
-
-    [Test]
-    public Task Fix_leading_exterior_comment_does_not_independently_move_compact_body() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                ↓class C
-                {
-                    /* exterior
-                       exact */ public C() { }
-                }↑
-                """,
-                """
-                class C
-                {
-                    /* exterior
-                       exact */
-                    public C() { }
-                }
-                """
-            );
-
-    [Test]
-    public Task Fix_body_width_satisfied_before_initializer_or_parameter_changes() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(35)
-            .VerifyAsync(
-                """
-                ↓class C
-                {
-                    C(int value) : base() { /* body */ }
-                }↑
-                """,
-                """
-                class C
-                {
-                    C(int value) : base()
-                    { /* body */ }
                 }
                 """
             );

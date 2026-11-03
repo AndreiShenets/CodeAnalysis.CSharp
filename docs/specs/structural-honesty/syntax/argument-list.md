@@ -53,7 +53,7 @@ For [generic invocations](invocation-expression.md) and [explicit generic creati
 
 ### Constructor-initializer context
 
-Follow the [initializer's flat component baselines](constructor-initializer.md#canonical-shape-and-context), including attached keyword and protected detached-opener placement, and the [constructor's width order](constructor-declaration.md#triggers-and-right-to-left-width-processing). Recalculate the argument baseline after initializer movement or opener joining; settle resulting header/body requirements before earlier width steps. A multiline preceding signature alone does not expand a short initializer argument list.
+Follow the [initializer's flat component baselines](constructor-initializer.md#canonical-shape-and-context), including attached keyword and protected detached-opener placement, and the [constructor-owned width stopping points](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ConstructorDeclaration/WidthTests.cs). The constructor migration does not implement child-interior/width composition; its [deferred requirement accounting](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/272#issuecomment-6609043474) and historical fixtures retain that scope. Recalculate the argument baseline after initializer movement or opener joining; settle resulting header/body requirements before earlier width steps. A multiline preceding signature alone does not expand a short initializer argument list.
 
 ### Primary-base context
 
