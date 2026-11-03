@@ -314,4 +314,34 @@ public partial class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 16
+    )]
+    public Task Fix_moves_whole_arrow_clause_one_above_limit_before_header_wrapping() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(16)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int M() => 0;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int M()
+                        => 0;
+                }
+                """
+            );
 }

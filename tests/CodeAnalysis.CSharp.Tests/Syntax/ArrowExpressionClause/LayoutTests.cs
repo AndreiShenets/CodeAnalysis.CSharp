@@ -173,8 +173,8 @@ public class LayoutTests
 
     [Test]
     [TestArea(
+        typeof(LiteralExpressionSyntax),
         typeof(ArrowExpressionClauseSyntax),
-        typeof(MethodDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,

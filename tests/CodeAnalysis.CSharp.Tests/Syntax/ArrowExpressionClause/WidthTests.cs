@@ -57,36 +57,6 @@ public class WidthTests
     [Test]
     [TestArea(
         typeof(ArrowExpressionClauseSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 16
-    )]
-    public Task Fix_full_line_one_above_limit_moves_expression_not_arrow() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(16)
-            .VerifyAsync(
-                """
-                class C
-                {
-                    int M() ↓=> 0↑;
-                }
-                """,
-                """
-                class C
-                {
-                    int M() =>
-                        0;
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(ArrowExpressionClauseSyntax),
         typeof(ConstructorDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.OverWidth,
