@@ -63,6 +63,7 @@ internal static class ArrowExpressionClauseSyntaxExtensions
             {
                 (result, expanded) =
                     result.Reformat(options, continuationIndentCount, false, true, newLine, cancellationToken);
+
             }
 
             return (result, changed || spacingChanged || expanded);
