@@ -220,18 +220,17 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Empty,
         Trivia = TriviaKind.BlockComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_continued_name_separates_initializer_at_flat_continuation_baseline() =>
+    public Task Fix_base_and_this_initializer_starts_use_flat_continuation_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
                 class C
                 {
                     ↓public
-                        C() : base() { }↑
+                        C() : this(0) { }↑
 
                     ↓public C(int value)
 
@@ -244,7 +243,7 @@ public class LayoutTests
                 {
                     public
                         C()
-                        : base()
+                        : this(0)
                     { }
 
                     public C(int value)
@@ -299,24 +298,28 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Empty
+        Items = ItemCount.Single
     )]
-    public Task Fix_separated_initializer_requires_leading_arrow_without_changing_expression() =>
+    public Task Fix_separated_this_initializer_requires_leading_arrow_without_changing_expression() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
                 class C
                 {
                     ↓public C()
-                        : base() => System.GC.KeepAlive(this);↑
+                        : this(0) => System.GC.KeepAlive(this);↑
+
+                    C(int value) { }
                 }
                 """,
                 """
                 class C
                 {
                     public C()
-                        : base()
+                        : this(0)
                         => System.GC.KeepAlive(this);
+
+                    C(int value) { }
                 }
                 """
             );

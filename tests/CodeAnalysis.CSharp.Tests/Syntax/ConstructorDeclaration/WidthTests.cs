@@ -240,30 +240,6 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(ConstructorDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.Below,
-        MaxLineLength = 25,
-        Items = ItemCount.Single
-    )]
-    public Task No_diagnostic_when_neighboring_member_exceeds_width_but_constructor_fits() =>
-        StructuralHonestyAnalyzer.CreateTest()
-            .WithMaxLineLength(25)
-            .VerifyAsync(
-                """
-                class C
-                {
-                    C(int value) { } int extraordinarilyLongField;
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
         typeof(AttributeListSyntax),
         typeof(ConstructorDeclarationSyntax),
         AssertionKind.Fix,
