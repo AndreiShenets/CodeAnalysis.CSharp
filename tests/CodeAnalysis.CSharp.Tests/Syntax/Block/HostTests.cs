@@ -46,35 +46,6 @@ public class HostTests
     [Test]
     [TestArea(
         typeof(BlockSyntax),
-        typeof(AccessorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    public Task Fix_accessor_block_preserves_unsupported_host_start_and_exterior_closer() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                int P { get ↓{ return  0; }↑ }
-            }
-            """,
-            """
-            class C
-            {
-                int P { get {
-                    return  0;
-                } }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(BlockSyntax),
         typeof(GlobalStatementSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,

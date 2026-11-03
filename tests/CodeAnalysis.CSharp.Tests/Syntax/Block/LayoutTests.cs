@@ -60,7 +60,7 @@ public class LayoutTests
             class C
             {
                 C()
-                ↓{ System.GC.KeepAlive(this); ; return; }↑
+                ↓{ System.GC.KeepAlive(  this  ); ; return; }↑
             }
             """,
             """
@@ -68,7 +68,7 @@ public class LayoutTests
             {
                 C()
                 {
-                    System.GC.KeepAlive(this);
+                    System.GC.KeepAlive(  this  );
                     ;
                     return;
                 }
