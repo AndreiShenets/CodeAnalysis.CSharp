@@ -31,7 +31,40 @@ public class LayoutTests
                     0;
 
                 int Leading()
-                    =>0;
+                    =>  0;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_inserts_space_between_adjacent_arrow_and_expression_on_same_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int Inline ↓=>0↑;
+
+                int Leading
+                    ↓=>0↑;
+            }
+            """,
+            """
+            class C
+            {
+                int Inline => 0;
+
+                int Leading
+                    => 0;
             }
             """
         );
