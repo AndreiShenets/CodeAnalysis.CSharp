@@ -164,6 +164,7 @@ internal static class MethodDeclarationSyntaxExtensions
 
                 ArrowExpressionClauseSyntax body = result.ExpressionBody!;
                 bool leadingArrow = body.GetFirstToken().IsLeading(cancellationToken);
+
                 bool separateExpression =
                     !leadingArrow
                     && (
