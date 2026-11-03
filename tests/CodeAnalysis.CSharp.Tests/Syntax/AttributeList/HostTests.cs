@@ -194,42 +194,6 @@ public partial class HostTests
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
-    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
-    public Task Fix_field_sequence_preserves_neighbor() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                ↓class C
-                {
-                    [System.Obsolete][System.NonSerialized]
-                int field;
-
-                    int neighbor;
-                }↑
-                """,
-                """
-                class C
-                {
-                    [System.Obsolete]
-                    [System.NonSerialized]
-                    int field;
-
-                    int neighbor;
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
         typeof(EventFieldDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
