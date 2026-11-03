@@ -408,9 +408,9 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 40,
         Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Moving the short return type with its name is a sufficient earlier width reduction"
+        ExplicitUniqueAttribute = "Name movement is a sufficient earlier width reduction"
     )]
-    public Task Fix_earlier_short_return_type_move_stops_before_generic_splitting() =>
+    public Task Fix_earlier_name_move_stops_before_generic_splitting() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
@@ -423,8 +423,8 @@ public class WidthTests
                 """
                 class C
                 {
-                    public static
-                        void CreateValue<T, U>()
+                    public static void
+                        CreateValue<T, U>()
                     { }
                 }
                 """
@@ -475,7 +475,7 @@ public class WidthTests
         MaxLineLength = 40,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_final_generic_fallback_retains_short_return_type_move_and_following_list_baseline() =>
+    public Task Fix_final_generic_fallback_retains_earlier_name_move_and_rebases_following_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
@@ -488,8 +488,8 @@ public class WidthTests
                 """
                 class C
                 {
-                    public static
-                        void M<
+                    public static void
+                        M<
                             TFirstParameterName,
                             TSecondParameterName
                         >(
