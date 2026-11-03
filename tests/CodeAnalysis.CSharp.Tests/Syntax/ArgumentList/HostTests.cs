@@ -19,50 +19,19 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_attached_list_inherits_continued_component_baseline() =>
+    public Task Fix_list_boundaries_use_attached_or_detached_opener_baseline_and_preserve_exterior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
                 class C
                 {
-                    object value = new
+                    object attached = new
                         System.Tuple<
                             int
                         >↓(
                 1)↑;
-                }
-                """,
-                """
-                class C
-                {
-                    object value = new
-                        System.Tuple<
-                            int
-                        >(
-                            1
-                        );
-                }
-                """
-            );
 
-    [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(ImplicitObjectCreationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    public Task Fix_detached_list_uses_continuation_baseline_and_preserves_exterior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                class C
-                {
-                    System.Tuple<int> value = new
+                    object detached = new System.Tuple<int>
                         ↓(
                 1)↑ /* exterior */;
                 }
@@ -70,7 +39,14 @@ public class HostTests
                 """
                 class C
                 {
-                    System.Tuple<int> value = new
+                    object attached = new
+                        System.Tuple<
+                            int
+                        >(
+                            1
+                        );
+
+                    object detached = new System.Tuple<int>
                         (
                             1
                         ) /* exterior */;
