@@ -716,4 +716,89 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ConstructorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_partial_defining_and_implementing_constructor_headers_independently() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                partial class C
+                {
+                    ↓public
+                partial C(int value)
+                        ;↑
+
+                    public partial C(int value) { }
+
+                    public partial C(string value);
+
+                    ↓public partial
+                C(string value) { }↑
+                }
+                """,
+                """
+                partial class C
+                {
+                    public
+                        partial C(int value)
+                    ;
+
+                    public partial C(int value) { }
+
+                    public partial C(string value);
+
+                    public partial
+                        C(string value)
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ConstructorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_extern_partial_implementation_and_defining_semicolons() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                partial class C
+                {
+                    ↓public partial C()
+                        ;↑
+
+                    ↓public extern
+                partial C()
+                        ;↑
+                }
+                """,
+                """
+                partial class C
+                {
+                    public partial C()
+                    ;
+
+                    public extern
+                        partial C()
+                    ;
+                }
+                """
+            );
 }
