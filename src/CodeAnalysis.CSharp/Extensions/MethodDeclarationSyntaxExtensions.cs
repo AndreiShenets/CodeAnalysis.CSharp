@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
@@ -204,9 +205,10 @@ internal static class MethodDeclarationSyntaxExtensions
 
         /// <summary>
         /// Keeps an owned width candidate when its moved line fits, or the original header prefix is overlong.
-        /// Only an originally fitting, single-line header prefix through the parameter opener can reject an
-        /// insufficient move driven by the following parameter interior. Measures the complete candidate line first;
-        /// the original-prefix check selects eligibility without predicting or applying a child transformation.
+        /// Rejects an insufficient move only when a compact parameter interior is the sole remaining width source:
+        /// the block has been placed separately, the original header and both parameter delimiters fit, and no
+        /// exterior parameter trivia adds pressure. Other suffixes and multiline layouts retain the full-line rule.
+        /// Measures the complete candidate first; the original-prefix check neither predicts nor applies child edits.
         /// Original prefix pressure remains eligible before traversal so child baselines are established in time.
         /// </summary>
         /// <example>For a proposed name move at declaration level 1 with four-space indentation,
@@ -238,18 +240,25 @@ internal static class MethodDeclarationSyntaxExtensions
             SyntaxToken firstHeader = node.GetFirstHeaderToken();
 
             if (!candidate.IsMaxLineLengthExceeded(options, candidateFirst, cancellationToken)
+                || node.Body is null
+                || !node.ParameterList.Span.IsSingleLine(node.SyntaxTree, cancellationToken)
                 || !firstHeader.Span.ConnectsOnTheSameLineWith(node.ParameterList.Span, node.SyntaxTree, cancellationToken)
+                || node.ParameterList.GetTrailingTrivia().Any(
+                    trivia => trivia.Kind() is not (SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia)
+                )
             )
             {
                 return true;
             }
 
-            ulong indentationWidth = (ulong)indentCount * options.IndentSize;
+            ulong retainedWidth =
+                (ulong)indentCount * options.IndentSize
+                + (uint)node.ParameterList.GetLastToken().Span.Length;
 
-            return indentationWidth >= options.MaxLineLength
+            return retainedWidth >= options.MaxLineLength
                 || firstHeader.IsLineLengthExceeded(
                     node.ParameterList.GetFirstToken(),
-                    options.MaxLineLength - (uint)indentationWidth,
+                    options.MaxLineLength - (uint)retainedWidth,
                     options.IndentSize,
                     cancellationToken
                 );
