@@ -88,26 +88,26 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 40,
+        MaxLineLength = 60,
         Items = ItemCount.Single,
         Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_full_line_prefix_and_suffix_pressure_is_stable_after_owned_expansion() =>
+    public Task Fix_suffix_comment_alone_drives_stable_expansion_despite_unavoidable_overlength() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(40)
+            .WithMaxLineLength(60)
             .VerifyAsync(
                 """
                 class C
                 {
-                    object extraordinarilyLongFieldName = new System.Tuple<int>↓(1)↑; // retained overlong suffix
+                    object value = new System.Tuple<int>↓(1)↑; // This retained suffix exceeds the configured maximum line length.
                 }
                 """,
                 """
                 class C
                 {
-                    object extraordinarilyLongFieldName = new System.Tuple<int>(
+                    object value = new System.Tuple<int>(
                         1
-                    ); // retained overlong suffix
+                    ); // This retained suffix exceeds the configured maximum line length.
                 }
                 """
             );

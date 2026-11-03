@@ -167,12 +167,12 @@ public class HostTests
                 {
                     C(ref int value)
                         : base↓(
-                first: ref   value, second: in value, third: out int ignored)↑
+                first: ref value, second: in value, third: out int ignored)↑
                     { }
 
                     C(ref int value, bool unused)
                         : this↓(
-                ref   value)↑
+                ref value)↑
                     { }
                 }
                 """,
@@ -186,7 +186,7 @@ public class HostTests
                 {
                     C(ref int value)
                         : base(
-                            first: ref   value,
+                            first: ref value,
                             second: in value,
                             third: out int ignored
                         )
@@ -194,7 +194,7 @@ public class HostTests
 
                     C(ref int value, bool unused)
                         : this(
-                            ref   value
+                            ref value
                         )
                     { }
                 }

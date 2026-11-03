@@ -74,22 +74,27 @@ public class LayoutTests
             .AsConsoleApplication()
             .VerifyAsync(
                 """
-                System.Console.WriteLine↓(
+                System.Math.Max↓(
 
-                "{0}{1}"
+                    System.Math.Min(
+                        1,
+                        2
+                    )
 
-                    , 1,
+                    ,
 
 
-                2
+                3
 
                     )↑;
                 """,
                 """
-                System.Console.WriteLine(
-                    "{0}{1}",
-                    1,
-                    2
+                System.Math.Max(
+                    System.Math.Min(
+                        1,
+                        2
+                    ),
+                    3
                 );
                 """
             );
