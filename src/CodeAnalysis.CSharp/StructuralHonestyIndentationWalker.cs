@@ -41,6 +41,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// </remarks>
     internal void UpdateKey(SyntaxNodeOrToken oldPart, SyntaxNodeOrToken newPart)
     {
+        // Not a pure function, it builds cache, so this action makes sense
         uint indentCount = GetIndentCount(oldPart);
 
         if (oldPart == newPart)
