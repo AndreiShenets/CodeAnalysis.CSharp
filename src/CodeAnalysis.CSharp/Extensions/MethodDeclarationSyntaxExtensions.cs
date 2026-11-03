@@ -108,7 +108,8 @@ internal static class MethodDeclarationSyntaxExtensions
         /// <summary>
         /// Establishes owned starts and terminators before measuring width, preserving child interiors.
         /// Places the whole block or arrow clause without formatting its interior; attributes are reconciled
-        /// after actual body placement makes the declaration multiline.
+        /// after actual body placement makes the declaration multiline. A compact arrow clause moves intact
+        /// when its current line exceeds the limit; an already separated expression keeps its clause placement.
         /// </summary>
         /// <example>At declaration level 1 with default options:
         /// <code><![CDATA[
@@ -160,11 +161,20 @@ internal static class MethodDeclarationSyntaxExtensions
             }
             else if (result.ExpressionBody is not null)
             {
+                // An already separated expression belongs to the clause's interior layout.
+                // Move a compact clause intact before considering earlier header boundaries.
+                bool separate =
+                    result.HasExpandedConstraintSection(cancellationToken)
+                    || (
+                        result.ExpressionBody.Span.IsSingleLine(result.SyntaxTree, cancellationToken)
+                        && result.IsMaxLineLengthExceeded(options, result.ExpressionBody.GetFirstToken(), cancellationToken)
+                    );
+
                 (result, bodyChanged) =
                     result.ReformatExpressionBodyPlacement(
                         options,
                         indentCount,
-                        result.HasExpandedConstraintSection(cancellationToken),
+                        separate,
                         newLine,
                         cancellationToken
                     );

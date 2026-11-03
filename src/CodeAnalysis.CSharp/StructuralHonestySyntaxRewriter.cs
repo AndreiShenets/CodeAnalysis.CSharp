@@ -1249,8 +1249,48 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _newLine,
                     _cancellationToken
                 ),
-            current => (MethodDeclarationSyntax)base.VisitMethodDeclaration(current)!
+            VisitMethodChildren
         );
+
+    /// <summary>
+    /// Applies the ordinary parameter visitor before generic width measures the method's current line.
+    /// The shared child-replacement operation installs the actual parameter result in the method snapshot;
+    /// ordinary traversal then reaches every child, including parameters at any resulting baselines.
+    /// Analysis returns after an early parameter diagnostic to avoid reporting it again during ordinary traversal.
+    /// </summary>
+    /// <example>With max_line_length = 40 after method-owned body placement:
+    /// <code><![CDATA[
+    /// // Before:
+    /// class C
+    /// {
+    ///     void M<T, U>(T firstParameter, U secondParameter)
+    ///     { }
+    /// }
+    /// // After:
+    /// class C
+    /// {
+    ///     void M<T, U>(
+    ///         T firstParameter,
+    ///         U secondParameter
+    ///     )
+    ///     { }
+    /// }
+    /// ]]></code></example>
+    private MethodDeclarationSyntax VisitMethodChildren(MethodDeclarationSyntax node)
+    {
+        if (node.TypeParameterList is not null)
+        {
+            int diagnosticCount = DiagnosticOwners.Count;
+            node = VisitChild(node, node.ParameterList, Visit);
+
+            if (DoAnalysisOnly && DiagnosticOwners.Count != diagnosticCount)
+            {
+                return node;
+            }
+        }
+
+        return (MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!;
+    }
 
     /// <summary>
     /// Normalizes a coordinated declaration's direct list without width expansion, then visits entries in preserved context.
