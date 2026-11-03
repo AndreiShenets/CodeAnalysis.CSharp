@@ -10,7 +10,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWa
 public class ReplacementContextTests
 {
     [Test]
-    public async Task Node_replacements_preserve_current_parent_context_across_repeated_and_unchanged_registration()
+    public async Task Node_replacements_preserve_placement_and_indentation_across_repeated_and_unchanged_registration()
     {
         NamespaceDeclarationSyntax declaration =
             CSharpSyntaxTree.ParseFirst<NamespaceDeclarationSyntax>(
@@ -29,27 +29,21 @@ public class ReplacementContextTests
         UsingDirectiveSyntax second =
             first.WithNamespaceOrType(SyntaxFactory.ParseTypeName("System.Int64"));
 
-        await Assert.That(walker.GetContextPart(original).AsNode()).IsEqualTo(original);
         await Assert.That(walker.IsLeading(original)).IsFalse();
         await Assert.That(first.Parent).IsNull();
         await Assert.That(second.Parent).IsNull();
 
         walker.UpdateKey(original, first);
+
+        await Assert.That(walker.IsLeading(first)).IsFalse();
+
         walker.UpdateKey(first, first);
+
+        await Assert.That(walker.IsLeading(first)).IsFalse();
+
         walker.UpdateKey(first, second);
 
         await Assert.That(walker.GetIndentCount(second)).IsEqualTo(indentCount);
-
-        SyntaxNodeOrToken context = walker.GetContextPart(second);
-
-        await Assert.That(context.Parent is NamespaceDeclarationSyntax).IsTrue();
-        await Assert.That(context.ToFullString()).IsEqualTo(second.ToFullString());
-        await Assert.That(context.Parent!.ToFullString()).IsEqualTo(
-            """
-            namespace N { using Alias = System.Int64; struct S { } }
-            """
-        );
-
         await Assert.That(walker.IsLeading(second)).IsFalse();
         await Assert.That(second.Parent).IsNull();
         await Assert.That(declaration.ToFullString()).IsEqualTo(
@@ -60,7 +54,7 @@ public class ReplacementContextTests
     }
 
     [Test]
-    public async Task Token_replacements_preserve_current_parent_and_both_line_placements()
+    public async Task Token_replacements_preserve_both_line_placements_and_indentation()
     {
         NamespaceDeclarationSyntax declaration =
             CSharpSyntaxTree.ParseFirst<NamespaceDeclarationSyntax>(
@@ -95,19 +89,6 @@ public class ReplacementContextTests
         walker.UpdateKey(inline, first);
         walker.UpdateKey(first, replacement);
         walker.UpdateKey(leading, leadingReplacement);
-
-        SyntaxNodeOrToken inlineContext = walker.GetContextPart(replacement);
-        SyntaxNodeOrToken leadingContext = walker.GetContextPart(leadingReplacement);
-
-        await Assert.That(inlineContext.Parent is UsingDirectiveSyntax).IsTrue();
-        await Assert.That(leadingContext.Parent is UsingDirectiveSyntax).IsTrue();
-        await Assert.That(inlineContext.ToFullString()).IsEqualTo(replacement.ToFullString());
-        await Assert.That(leadingContext.ToFullString()).IsEqualTo(leadingReplacement.ToFullString());
-        await Assert.That(inlineContext.Parent!.ToFullString()).IsEqualTo(
-            """
-                using System;/* current */
-            """
-        );
 
         await Assert.That(walker.IsLeading(replacement)).IsFalse();
         await Assert.That(walker.IsLeading(leadingReplacement)).IsTrue();
@@ -154,18 +135,13 @@ public class ReplacementContextTests
 
         walker.UpdateKey(moved, currentReplacement);
 
-        SyntaxNodeOrToken context = walker.GetContextPart(currentReplacement);
-
-        await Assert.That(context.Parent is NamespaceDeclarationSyntax).IsTrue();
-        await Assert.That(context.ToFullString()).IsEqualTo(currentReplacement.ToFullString());
-        await Assert.That(((NamespaceDeclarationSyntax)context.Parent!).Members[0].ToString()).IsEqualTo("struct S { }");
         await Assert.That(walker.IsLeading(currentReplacement)).IsTrue();
         await Assert.That(walker.IsLeading(inlineReplacement)).IsFalse();
         await Assert.That(currentReplacement.Parent).IsNull();
     }
 
     [Test]
-    public async Task Parentless_nodes_and_tokens_remain_their_own_context()
+    public async Task Parentless_nodes_and_tokens_keep_root_indentation_and_leading_node_placement()
     {
         CompilationUnitSyntax original =
             CSharpSyntaxTree.ParseText(
@@ -188,10 +164,8 @@ public class ReplacementContextTests
         walker.UpdateKey(original, replacement);
         walker.UpdateKey(originalToken, replacementToken);
 
-        await Assert.That(walker.GetContextPart(replacement).AsNode()).IsEqualTo(replacement);
-        await Assert.That(walker.GetContextPart(replacementToken).AsToken()).IsEqualTo(replacementToken);
-        await Assert.That(walker.GetContextPart(replacement).Parent).IsNull();
-        await Assert.That(walker.GetContextPart(replacementToken).Parent).IsNull();
+        await Assert.That(replacement.Parent).IsNull();
+        await Assert.That(replacementToken.Parent).IsNull();
         await Assert.That(walker.IsLeading(replacement)).IsTrue();
         await Assert.That(walker.GetIndentCount(replacement)).IsEqualTo(0u);
         await Assert.That(walker.GetIndentCount(replacementToken)).IsEqualTo(0u);

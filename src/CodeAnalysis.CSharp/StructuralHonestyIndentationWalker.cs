@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -21,19 +22,19 @@ internal sealed class StructuralHonestyIndentationWalker
 {
     private readonly CancellationToken _cancellationToken;
 
-    private readonly Dictionary<SyntaxNodeOrToken, uint> _stateCache = new(SyntaxPartComparer.Instance);
+    private readonly Dictionary<SyntaxNodeOrToken, State> _stateCache = new(SyntaxPartComparer.Instance);
 
     internal StructuralHonestyIndentationWalker(CancellationToken cancellationToken)
     {
         _cancellationToken = cancellationToken;
     }
 
-    /// <summary>Returns the syntax part used for contextual source-position queries.</summary>
-    /// <example>A part in its original tree supplies its own context, including its immediate parent.</example>
-    internal SyntaxNodeOrToken GetContextPart(SyntaxNodeOrToken part)
+    /// <summary>Returns a registered part's contextual counterpart, or the part's own current syntax.</summary>
+    /// <example>A rewritten using directive resolves to its current contents inside its preserved namespace.</example>
+    private SyntaxNodeOrToken GetContextPart(SyntaxNodeOrToken part)
     {
         _cancellationToken.ThrowIfCancellationRequested();
-        return part;
+        return _stateCache.TryGetValue(part, out State state) ? state.ContextPart : part;
     }
 
     /// <summary>Checks the contextual part's leading placement using the shared source-position predicate.</summary>
@@ -42,8 +43,7 @@ internal sealed class StructuralHonestyIndentationWalker
         GetContextPart(part).IsLeading(_cancellationToken);
 
     /// <summary>
-    /// Associates a replacement node or token with the original part's indentation level,
-    /// resolving the original level first if it is not already cached.
+    /// Associates a replacement with the original part's indentation level and an updated immediate-parent context.
     /// </summary>
     /// <remarks>
     /// Call after a rewrite that preserves the part's indentation baseline and before querying the
@@ -54,7 +54,57 @@ internal sealed class StructuralHonestyIndentationWalker
     /// </remarks>
     internal void UpdateKey(SyntaxNodeOrToken oldPart, SyntaxNodeOrToken newPart)
     {
-        _stateCache[newPart] = GetIndentCount(oldPart);
+        uint indentCount = GetIndentCount(oldPart);
+
+        if (oldPart == newPart)
+        {
+            return;
+        }
+
+        SyntaxNodeOrToken context = ReplaceInContext(GetContextPart(oldPart), newPart);
+        _stateCache[newPart] = new(indentCount, context);
+    }
+
+    /// <summary>
+    /// Replaces one direct child in its immediate contextual parent and retrieves the attached counterpart.
+    /// Nodes and tokens use the same child ordinal; parentless parts retain their own syntax.
+    /// </summary>
+    /// <example>
+    /// Replacing a directive in <c>namespace N { using System; }</c> with <c>using System.Text;</c>
+    /// returns that new directive with the updated namespace as its parent, without mutating either input.
+    /// </example>
+    private SyntaxNodeOrToken ReplaceInContext(SyntaxNodeOrToken oldContext, SyntaxNodeOrToken newPart)
+    {
+        if (oldContext.Parent is not { } parent)
+        {
+            return newPart;
+        }
+
+        if (oldContext.IsNode != newPart.IsNode || newPart.RawKind == 0)
+        {
+            throw new ArgumentException("Expected a node or token replacement of the same category.", nameof(newPart));
+        }
+
+        ChildSyntaxList children = parent.ChildNodesAndTokens();
+
+        for (int index = 0; index < children.Count; index++)
+        {
+            _cancellationToken.ThrowIfCancellationRequested();
+
+            if (children[index] != oldContext)
+            {
+                continue;
+            }
+
+            SyntaxNode updatedParent =
+                oldContext.IsNode
+                    ? parent.ReplaceNode(oldContext.AsNode()!, newPart.AsNode()!)
+                    : parent.ReplaceToken(oldContext.AsToken(), newPart.AsToken());
+
+            return updatedParent.ChildNodesAndTokens()[index];
+        }
+
+        throw new InvalidOperationException("The contextual part is not a direct child of its parent.");
     }
 
     /// <summary>
@@ -73,16 +123,16 @@ internal sealed class StructuralHonestyIndentationWalker
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        if (_stateCache.TryGetValue(part, out uint indent))
+        if (_stateCache.TryGetValue(part, out State state))
         {
-            return indent;
+            return state.IndentCount;
         }
 
         Stack<(SyntaxNodeOrToken Part, uint Offset, bool Continuation)> unresolvedPath = new();
         SyntaxNodeOrToken current = part;
         bool continuation = false;
 
-        while (current.RawKind != 0 && (continuation || !_stateCache.TryGetValue(current, out indent)))
+        while (current.RawKind != 0 && (continuation || !_stateCache.TryGetValue(current, out state)))
         {
             _cancellationToken.ThrowIfCancellationRequested();
 
@@ -93,6 +143,8 @@ internal sealed class StructuralHonestyIndentationWalker
             current = source;
             continuation = sourceContinuation;
         }
+
+        uint indent = current.RawKind == 0 ? 0u : state.IndentCount;
 
         while (unresolvedPath.Count > 0)
         {
@@ -106,7 +158,7 @@ internal sealed class StructuralHonestyIndentationWalker
             // Only resolved part starts may populate the scalar cache.
             if (!resolvedContinuation)
             {
-                _stateCache[resolved] = indent;
+                _stateCache[resolved] = new(indent, GetContextPart(resolved));
             }
         }
 
@@ -509,7 +561,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// class D
     ///     : object { }     // true for the colon
     /// </code></example>
-    internal bool IsFirstCodeOnLine(SyntaxNodeOrToken part)
+    private bool IsFirstCodeOnLine(SyntaxNodeOrToken part)
     {
         SyntaxToken first = GetFirstToken(part);
         SyntaxToken previous = first.GetPreviousToken();
@@ -517,6 +569,8 @@ internal sealed class StructuralHonestyIndentationWalker
         return previous.RawKind == 0
             || !previous.Span.ConnectsOnTheSameLineWith(first.Span, part.Parent!.SyntaxTree, _cancellationToken);
     }
+
+    private readonly record struct State(uint IndentCount, SyntaxNodeOrToken ContextPart);
 
     private sealed class SyntaxPartComparer : IEqualityComparer<SyntaxNodeOrToken>
     {
