@@ -62,10 +62,18 @@ internal static class MethodDeclarationSyntaxExtensions
 
             if (result.CanWrap(name, options, cancellationToken))
             {
-                (result, nameChanged) =
+                (MethodDeclarationSyntax candidate, bool candidateChanged) =
                     result.ReformatNamePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (candidate, _) = candidate.ReformatStructure(options, indentCount, newLine, cancellationToken);
+
+                SyntaxToken candidateName = candidate.ExplicitInterfaceSpecifier?.GetFirstToken() ?? candidate.Identifier;
+
+                if (candidate.RequiresHeaderWidthMove(candidateName, options, indentCount + 1, cancellationToken))
+                {
+                    result = candidate;
+                    nameChanged = candidateChanged;
+                }
             }
 
             bool returnTypeChanged = false;
@@ -74,10 +82,22 @@ internal static class MethodDeclarationSyntaxExtensions
                 && result.CanWrap(result.ReturnType.GetFirstToken(), options, cancellationToken)
             )
             {
-                (result, returnTypeChanged) =
+                (MethodDeclarationSyntax candidate, bool candidateChanged) =
                     result.ReformatReturnTypePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (candidate, _) = candidate.ReformatStructure(options, indentCount, newLine, cancellationToken);
+
+                if (candidate.RequiresHeaderWidthMove(
+                        candidate.ReturnType.GetFirstToken(),
+                        options,
+                        indentCount + 1,
+                        cancellationToken
+                    )
+                )
+                {
+                    result = candidate;
+                    returnTypeChanged = candidateChanged;
+                }
             }
 
             return (result, changed || sectionChanged || nameChanged || returnTypeChanged);
@@ -180,6 +200,53 @@ internal static class MethodDeclarationSyntaxExtensions
         private bool CanWrap(SyntaxToken first, FormattingOptions options, CancellationToken cancellationToken) =>
             first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
             && node.IsMaxLineLengthExceeded(options, first, cancellationToken);
+
+        /// <summary>
+        /// Keeps an owned width candidate when its moved line fits, or its header prefix is itself overlong.
+        /// A fitting prefix through the parameter opener does not justify an insufficient move solely for width
+        /// inside the parameter child. Measures the complete candidate line first; the prefix check selects whether
+        /// this owned fallback can help without predicting or applying any child-interior transformation.
+        /// </summary>
+        /// <example>At continuation level 2, four-space indentation and max_line_length = 40, returns false:
+        /// <code><![CDATA[
+        /// class C
+        /// {
+        ///     void
+        ///         M<T, U>(T firstParameter, U secondParameter)
+        ///     { }
+        /// }
+        /// ]]></code>
+        /// At continuation level 2 and max_line_length = 20, returns true for the overlong name prefix:
+        /// <code>
+        /// class C
+        /// {
+        ///     void
+        ///         MethodWithAnUnavoidablyLongName()
+        ///     { }
+        /// }
+        /// </code></example>
+        private bool RequiresHeaderWidthMove(
+            SyntaxToken first,
+            FormattingOptions options,
+            uint continuationIndentCount,
+            CancellationToken cancellationToken
+        )
+        {
+            if (!node.IsMaxLineLengthExceeded(options, first, cancellationToken))
+            {
+                return true;
+            }
+
+            ulong indentationWidth = (ulong)continuationIndentCount * options.IndentSize;
+
+            return indentationWidth >= options.MaxLineLength
+                || first.IsLineLengthExceeded(
+                    node.ParameterList.GetFirstToken(),
+                    options.MaxLineLength - (uint)indentationWidth,
+                    options.IndentSize,
+                    cancellationToken
+                );
+        }
 
         /// <summary>
         /// Returns the first modifier, or the first return-type token when there are no modifiers; skips attributes.
