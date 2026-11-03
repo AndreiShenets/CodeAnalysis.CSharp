@@ -144,6 +144,7 @@ public class WidthTests
                     void M()
                     {
                         System.Func<int, int> f;
+
                         if (true) f = (
                             int x
                         ) => x;

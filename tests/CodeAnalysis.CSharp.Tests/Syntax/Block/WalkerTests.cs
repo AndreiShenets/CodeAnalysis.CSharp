@@ -4,10 +4,9 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWalkerTests.Block;
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.Block;
 
-[Skip("All current test classes are temporarily skipped.")]
-public class Tests
+public class WalkerTests
 {
     [Test]
     public async Task Leading_comments_before_closing_delimiters_use_content_indentation()

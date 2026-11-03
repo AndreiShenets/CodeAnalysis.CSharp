@@ -16,7 +16,7 @@ The method handles its own tokens/trivia and places direct children exposed by i
 | Type-parameter list | Direct child node | Start placement; entries, separators, `>` and final width-driven splitting belong to the [reviewed type-parameter-list contract](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterList/) |
 | Parameter list | Direct child node | Start placement, including whitespace-only opener joining; entries, separators, `)` and chopping belong to [parameter-list tests](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/); inline spacing preserved |
 | Constraint clauses | Each is a direct child node | Section and clause start placement under [constraint sections](../constraint-sections.md); internal boundaries and expansion belong to the [reviewed constraint-clause tests](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterConstraintClause/) |
-| Block body | Direct `BlockSyntax` child | Start placement only; braces, statement starts, and interior gaps belong to [block](block.md) |
+| Block body | Direct `BlockSyntax` child | Start placement only; braces, statement starts, and interior gaps belong to [Block](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/Block/) |
 | Expression body | Direct `ArrowExpressionClauseSyntax` child | Clause start placement; arrow/expression boundary belongs to [arrow-clause tests](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArrowExpressionClause/) |
 | Terminating semicolon | Direct token of an expression-bodied or semicolon-only method | Boundary comments and authored standalone placement; standalone indentation aligns with the first header token; inline spacing preserved |
 
@@ -68,7 +68,7 @@ A block starts below the header when the header is multiline, the block is multi
 
 Compact empty `{ }` and `{}` bodies remain compact, whether inline or already on their own line. Moving one below the header does not expand it. A block already containing separate brace lines is not collapsed. A multiline trailing comment after a compact body does not itself require moving the body; its text still contributes to relevant full-line width.
 
-After method-owned placement and indentation, comment-only body width follows the [block contract](block.md#comment-only-bodies-and-width). Method and block operations must compose to a stable result in one fix, without unnecessary header wrapping for an overlong body line that header changes cannot shorten.
+After method-owned placement and indentation, comment-only body width follows the [Block width tests](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/Block/WidthTests.cs). Method and block operations must compose to a stable result in one fix, without unnecessary header wrapping for an overlong body line that header changes cannot shorten.
 
 Remove blank lines between header and body while preserving boundary comments/directives. Interior brace/statement gaps belong to the block, not the method.
 
@@ -142,7 +142,7 @@ Directives retain their text, order, and meaning. They do not automatically prot
 
 - Parameter-list interiors and width-driven chopping follow their [owning contract](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/). Type-parameter-list interiors and final width-driven splitting follow their [reviewed contract](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterList/); individual type-parameter interiors remain delegated.
 - Return-type, explicit-interface-specifier, and constraint-clause interiors. Method formatting changes only their owned exterior boundaries; [ref-type](ref-type.md), [explicit-interface-specifier](explicit-interface-specifier.md), and [constraint-clause](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterConstraintClause/) internal normalization follows their own contracts. Qualifying-name interiors remain delegated.
-- Block internals; their contract is [block.md](block.md).
+- Block internals; their contract is the [Block tests](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/Block/).
 - Invocation, argument, lambda, and other expression interiors. No subtree-wide indentation shift.
 - Other method-like kinds or arrow-clause hosts.
 
@@ -602,7 +602,7 @@ class C
 }
 ```
 
-Block interior expansion follows [block.md](block.md).
+Block interior expansion follows the [Block tests](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/Block/).
 
 ### Standalone header comments shift with their first line
 

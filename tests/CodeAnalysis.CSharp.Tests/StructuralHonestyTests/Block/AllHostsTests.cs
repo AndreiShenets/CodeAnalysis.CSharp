@@ -4,7 +4,7 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.Block;
 
-[Skip("All current test classes are temporarily skipped.")]
+[Skip("#262: retained mixed-owner integration fixtures pending scope reconciliation; host/child changes remain with #273, #259 and their other owning tickets.")]
 public class AllHostsTests
 {
     [Test]
