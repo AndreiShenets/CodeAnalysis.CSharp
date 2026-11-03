@@ -29,19 +29,6 @@ internal sealed class StructuralHonestyIndentationWalker
         _cancellationToken = cancellationToken;
     }
 
-    /// <summary>Returns a registered part's contextual counterpart, or the part's own current syntax.</summary>
-    /// <example>A rewritten using directive resolves to its current contents inside its preserved namespace.</example>
-    private SyntaxNodeOrToken GetContextPart(SyntaxNodeOrToken part)
-    {
-        _cancellationToken.ThrowIfCancellationRequested();
-        return _stateCache.TryGetValue(part, out State state) ? state.ContextPart : part;
-    }
-
-    /// <summary>Checks the contextual part's leading placement using the shared source-position predicate.</summary>
-    /// <example><c>using System;</c> has a leading directive but an inline semicolon.</example>
-    internal bool IsLeading(SyntaxNodeOrToken part) =>
-        GetContextPart(part).IsLeading(_cancellationToken);
-
     /// <summary>
     /// Associates a replacement with the original part's indentation level and an updated immediate-parent context.
     /// </summary>
@@ -64,6 +51,18 @@ internal sealed class StructuralHonestyIndentationWalker
         SyntaxNodeOrToken context = ReplaceInContext(GetContextPart(oldPart), newPart);
         _stateCache[newPart] = new(indentCount, context);
     }
+
+    /// <summary>Checks the contextual part's leading placement using the shared source-position predicate.</summary>
+    /// <example><c>using System;</c> has a leading directive but an inline semicolon.</example>
+    internal bool IsLeading(SyntaxNodeOrToken part) =>
+        GetContextPart(part).IsLeading(_cancellationToken);
+
+    /// <summary>Returns a registered part's contextual counterpart, or the part's own current syntax.</summary>
+    /// <example>A rewritten using directive resolves to its current contents inside its preserved namespace.</example>
+    private SyntaxNodeOrToken GetContextPart(SyntaxNodeOrToken part) =>
+        _stateCache.TryGetValue(part, out State state)
+            ? state.ContextPart
+            : part;
 
     /// <summary>
     /// Replaces one direct child in its immediate contextual parent and retrieves the attached counterpart.
