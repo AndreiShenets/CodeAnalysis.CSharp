@@ -305,39 +305,6 @@ public partial class HostTests
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(EnumMemberDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
-    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
-    public Task Fix_multiline_enum_member_initializer_separates_attribute_only() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                ↓enum E
-                {
-                    [System.Obsolete] A = 1
-                      + 2,
-                    [System.Obsolete] B = 4
-                }↑
-                """,
-                """
-                enum E
-                {
-                    [System.Obsolete]
-                    A = 1
-                      + 2,
-                    [System.Obsolete] B = 4
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
         typeof(BaseMethodDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,

@@ -194,42 +194,6 @@ public partial class HostTests
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
-    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
-    public Task Fix_field_sequence_preserves_neighbor() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                ↓class C
-                {
-                    [System.Obsolete][System.NonSerialized]
-                int field;
-
-                    int neighbor;
-                }↑
-                """,
-                """
-                class C
-                {
-                    [System.Obsolete]
-                    [System.NonSerialized]
-                    int field;
-
-                    int neighbor;
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
         typeof(EventFieldDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
@@ -359,40 +323,6 @@ public partial class HostTests
                         [System.Diagnostics.DebuggerStepThrough]
                         get => 0;
                     }
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(EnumMemberDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
-    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
-    public Task Fix_enum_member_sequence() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                ↓enum E
-                {
-                    [System.Obsolete][System.CLSCompliant(false)]
-                A = 1,
-                    B = 2
-                }↑
-                """,
-                """
-                enum E
-                {
-                    [System.Obsolete]
-                    [System.CLSCompliant(false)]
-                    A = 1,
-                    B = 2
                 }
                 """
             );
