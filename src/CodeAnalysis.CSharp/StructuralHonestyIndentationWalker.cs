@@ -162,7 +162,7 @@ internal sealed class StructuralHonestyIndentationWalker
             // Only resolved part starts may populate the scalar cache.
             if (!resolvedContinuation)
             {
-                _stateCache[resolved] = new(indent, GetPartWithParent(resolved));
+                _stateCache[resolved] = new(indent, resolved);
             }
         }
 
