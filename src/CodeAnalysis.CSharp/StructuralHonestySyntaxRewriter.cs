@@ -1234,8 +1234,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Formats method-owned placement before children, then reconciles attributes and body placement if their actual
-    /// edits make the declaration multiline. Analysis stops at an owned change or an independently reported child
-    /// and never traverses a replacement method. Resulting body moves precede child indentation reconciliation.
+    /// edits make the declaration multiline. Initial placement changes and independently reported clause diagnostics
+    /// stop ordinary child traversal; analysis skips post-child reconciliation. Resulting body moves precede child
+    /// indentation reconciliation.
     /// </summary>
     /// <example>
     /// With default options, child block expansion also requires attribute and expression placement:
