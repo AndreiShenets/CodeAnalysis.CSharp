@@ -72,7 +72,7 @@ Specify agreed behavior and support per Roslyn syntax kind. Kinds represented by
 | `RefType` across all hosts | [syntax/ref-type.md](syntax/ref-type.md) |
 | `ArgumentList` across all hosts | [Retained contract](syntax/argument-list.md), with its own unchanged [empty-list profile](syntax/argument-list.md#empty-lists). Migration [#259](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/259) does not automatically inherit ParameterList's empty-interior joining selection. |
 | `ArrowExpressionClause` in methods and constructors | [syntax/arrow-expression-clause.md](syntax/arrow-expression-clause.md) |
-| `Block` across all hosts | [syntax/block.md](syntax/block.md) |
+| `Block` across all hosts | [Executable tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/Block/) — Block-owned braces and direct statement boundaries approved at `99ac4f7` in [#349](https://github.com/AndreiShenets/CodeAnalysis.CSharp/pull/349), tracked in [#262](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/262). Host-owned body starts and child interiors retain their own owners. Spec retired after test approval; implementation awaits separate human review. Historical mixed-owner fixtures and requirement accounting remain in #262, not passing migrated coverage. |
 
 ## Shared Rules
 
