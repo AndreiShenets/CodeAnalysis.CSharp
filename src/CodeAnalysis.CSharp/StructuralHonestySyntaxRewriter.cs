@@ -1106,12 +1106,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitArgumentList(ArgumentListSyntax node) =>
         VisitTwice(
             node,
-            current => current.Reformat(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(current),
-                _newLine,
-                _cancellationToken
-            ),
+            current =>
+                current.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
             current => (ArgumentListSyntax)base.VisitArgumentList(current)!
         );
 
