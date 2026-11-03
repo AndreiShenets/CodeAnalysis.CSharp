@@ -28,6 +28,19 @@ internal sealed class StructuralHonestyIndentationWalker
         _cancellationToken = cancellationToken;
     }
 
+    /// <summary>Returns the syntax part used for contextual source-position queries.</summary>
+    /// <example>A part in its original tree supplies its own context, including its immediate parent.</example>
+    internal SyntaxNodeOrToken GetContextPart(SyntaxNodeOrToken part)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+        return part;
+    }
+
+    /// <summary>Checks the contextual part's leading placement using the shared source-position predicate.</summary>
+    /// <example><c>using System;</c> has a leading directive but an inline semicolon.</example>
+    internal bool IsLeading(SyntaxNodeOrToken part) =>
+        GetContextPart(part).IsLeading(_cancellationToken);
+
     /// <summary>
     /// Associates a replacement node or token with the original part's indentation level,
     /// resolving the original level first if it is not already cached.
