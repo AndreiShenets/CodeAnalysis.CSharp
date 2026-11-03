@@ -6,7 +6,7 @@
 
 The parent owns placement of the block child. The block owns its `{` and `}` tokens, its direct statements' start placement, and the trivia between them. Statement interiors remain delegated; independently supported nested blocks and other children format through their own visits. Parent context supplies the block's structural indentation baseline; it does not authorize rewriting the parent's boundaries.
 
-Shared rules: [foundation](../foundation.md), [comments](../attachment-and-delimiters.md), [reviewed method context](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/MethodDeclaration/), [constructor context](constructor-declaration.md), and [test contract](../test-contract.md).
+Shared rules: [foundation](../foundation.md), [comments](../attachment-and-delimiters.md), [reviewed method context](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/MethodDeclaration/), [constructor-owned placement](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ConstructorDeclaration/LayoutTests.cs), and [test contract](../test-contract.md).
 
 ### Direct-child boundary contract
 

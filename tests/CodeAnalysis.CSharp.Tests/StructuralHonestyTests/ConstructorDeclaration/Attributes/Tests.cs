@@ -4,7 +4,7 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.ConstructorDeclaration.Attributes;
 
-[Skip("All current test classes are temporarily skipped.")]
+[Skip("Attribute/initializer/argument/block/arrow interior composition retained for #261/#267/#268/#259/#262/#260; re-enable when the selected child-owner interactions are reviewed. Constructor-owned exterior placement is in Syntax/ConstructorDeclaration.")]
 public class Tests
 {
     [Test]
@@ -31,23 +31,6 @@ public class Tests
                 }
                 """
             );
-
-    [Test]
-    public Task No_diagnostic_when_only_documentation_or_terminator_trivia_is_multiline() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                /// <summary>
-                /// Documentation stays exterior.
-                /// </summary>
-                [System.Obsolete] C() { } /* attached
-             keep interior */
-                [System.Obsolete] C(int value) => System.GC.KeepAlive(value); /* attached
-             keep interior */
-            }
-            """
-        );
 
     [Test]
     public Task Fix_header_only_multiline_preserves_attribute_order_interiors_and_grouping() =>
@@ -105,55 +88,6 @@ public class Tests
                         System.GC.KeepAlive(
                             1
                         );
-                }
-                """
-            );
-
-    [Test]
-    public Task Fix_parameter_width_reconciles_attributes_in_extern_declaration() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(44)
-            .VerifyAsync(
-                """
-                ↓class C
-                {
-                    [System.Obsolete] public extern C(int first, int second);
-                }↑
-                """,
-                """
-                class C
-                {
-                    [System.Obsolete]
-                    public extern C(int first, int second);
-                }
-                """
-            );
-
-    [Test]
-    public Task Fix_attribute_boundary_comments_and_directive_remain_in_order() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                ↓class C
-                {
-                    [System.Obsolete] /* attached */
-                #pragma warning disable CS0618
-                // header
-                    public
-                C() { }
-                #pragma warning restore CS0618
-                }↑
-                """,
-                """
-                class C
-                {
-                    [System.Obsolete] /* attached */
-                #pragma warning disable CS0618
-                    // header
-                    public
-                        C()
-                    { }
-                #pragma warning restore CS0618
                 }
                 """
             );
@@ -219,26 +153,6 @@ public class Tests
             );
 
     [Test]
-    public Task Fix_authored_attribute_separation_keeps_single_line_constructor_at_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                ↓class C
-                {
-                    [System.Obsolete]
-                            C() { }
-                }↑
-                """,
-                """
-                class C
-                {
-                    [System.Obsolete]
-                    C() { }
-                }
-                """
-            );
-
-    [Test]
     public Task Fix_block_expansion_separates_attributes_before_width_fallbacks() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(30)
@@ -259,27 +173,6 @@ public class Tests
                             x
                         );
                     }
-                }
-                """
-            );
-
-    [Test]
-    public Task Fix_body_only_multiline_separates_attributes_at_declaration_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                ↓class C
-                {
-                    [System.Obsolete] C()
-                    { }
-                }↑
-                """,
-                """
-                class C
-                {
-                    [System.Obsolete]
-                    C()
-                    { }
                 }
                 """
             );

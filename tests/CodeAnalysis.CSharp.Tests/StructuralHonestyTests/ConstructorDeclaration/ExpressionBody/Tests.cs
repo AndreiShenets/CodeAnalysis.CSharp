@@ -4,7 +4,7 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyTests.ConstructorDeclaration.ExpressionBody;
 
-[Skip("All current test classes are temporarily skipped.")]
+[Skip("ArrowExpressionClause/ArgumentList interior and width composition retained for #260/#259; re-enable after those interactions are reviewed. Constructor-owned clause placement is in Syntax/ConstructorDeclaration.")]
 public class Tests
 {
     [Test]
@@ -189,43 +189,6 @@ public class Tests
                             System.GC.KeepAlive( 0 )
                 #endif
                     ;
-                }
-                """
-            );
-
-    [Test]
-    public Task No_diagnostic_for_inline_leading_and_trailing_arrow_choices_without_initializer() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                C() => System.GC.KeepAlive(this);
-                C(int x) =>
-                    System.GC.KeepAlive(x);
-                C(string x)
-                    => System.GC.KeepAlive(x);
-                static C() => System.GC.KeepAlive(0);
-            }
-            """
-        );
-
-    [Test]
-    public Task Fix_trailing_colon_initializer_requires_leading_attached_arrow_pair() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                ↓class C
-                {
-                    public C() :
-                base() => System.GC.KeepAlive(this);
-                }↑
-                """,
-                """
-                class C
-                {
-                    public C() :
-                        base()
-                        => System.GC.KeepAlive(this);
                 }
                 """
             );

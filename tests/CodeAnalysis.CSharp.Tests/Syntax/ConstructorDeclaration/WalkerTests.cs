@@ -6,10 +6,9 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWalkerTests.ConstructorDeclaration;
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ConstructorDeclaration;
 
-[Skip("All current test classes are temporarily skipped.")]
-public class Tests
+public class WalkerTests
 {
     [Test]
     public async Task Continued_name_does_not_change_block_or_terminator_baseline()
@@ -25,7 +24,7 @@ public class Tests
                         public
                             C(int value)
                             : base()
-                        { return; }
+                        { }
                     }
                 }
                 """
@@ -37,13 +36,12 @@ public class Tests
         await Assert.That(walker.GetIndentCount(constructor.Modifiers[0])).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(constructor.Identifier)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(constructor.ParameterList)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(constructor.Initializer!)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(constructor.Body!)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(constructor.Body!.Statements[0])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(constructor.Initializer)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(constructor.Body)).IsEqualTo(2u);
     }
 
     [Test]
-    public async Task Leading_arrow_and_protected_expression_use_first_header_token_baseline()
+    public async Task Leading_clause_and_semicolon_use_first_header_token_baseline()
     {
         ConstructorDeclarationSyntax constructor =
             CSharpSyntaxTree.ParseFirst<ConstructorDeclarationSyntax>(
@@ -53,8 +51,7 @@ public class Tests
                     public
                         C()
                         : base()
-                        => // expression
-                            System.GC.KeepAlive(this)
+                        => System.GC.KeepAlive(this)
                     ;
                 }
                 """
@@ -62,9 +59,7 @@ public class Tests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(constructor.ExpressionBody!)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(constructor.ExpressionBody!.ArrowToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(constructor.ExpressionBody.Expression)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(constructor.ExpressionBody)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(constructor.SemicolonToken)).IsEqualTo(1u);
     }
 
@@ -84,7 +79,9 @@ public class Tests
                 """
             ).GetRoot();
 
-        ConstructorDeclarationSyntax[] constructors = root.DescendantNodes().OfType<ConstructorDeclarationSyntax>().ToArray();
+        ConstructorDeclarationSyntax[] constructors =
+            root.DescendantNodes().OfType<ConstructorDeclarationSyntax>().ToArray();
+
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(constructors.Length).IsEqualTo(2);

@@ -2,7 +2,7 @@
 
 ## Syntax Kinds And Owned Layout
 
-`SyntaxKind.BaseConstructorInitializer` and `SyntaxKind.ThisConstructorInitializer` (`ConstructorInitializerSyntax`) in [constructor declarations](constructor-declaration.md). The same layout contract applies to `base` and `this`; formatting preserves the target keyword and arguments.
+`SyntaxKind.BaseConstructorInitializer` and `SyntaxKind.ThisConstructorInitializer` (`ConstructorInitializerSyntax`) in [constructor declarations](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ConstructorDeclaration/). The same layout contract applies to `base` and `this`; formatting preserves the target keyword and arguments.
 
 | Boundary | Ownership |
 | --- | --- |
@@ -12,7 +12,7 @@
 | Argument-list interior | [Argument list](argument-list.md): argument starts, separators, closer, and chopping |
 | Initializer / body or semicolon | Constructor-owned placement and boundary trivia |
 
-Shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), [constructor context](constructor-declaration.md), and [test contract](../test-contract.md).
+Shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), [constructor-owned placement](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ConstructorDeclaration/LayoutTests.cs), and [test contract](../test-contract.md).
 
 ## Accepted Layouts And Triggers
 

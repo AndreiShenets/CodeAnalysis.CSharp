@@ -10,149 +10,139 @@ internal static class ConstructorDeclarationSyntaxExtensions
 {
     extension(ConstructorDeclarationSyntax node)
     {
-        /// <summary>Returns the header start, excluding attributes and exterior trivia.</summary>
-        /// <example><code>[System.Obsolete] public C() { } // Result: public; C() { } returns C.</code></example>
-        internal SyntaxToken GetFirstHeaderToken() => node.Modifiers.Count > 0 ? node.Modifiers[0] : node.Identifier;
-
-        /// <summary>Observes declaration shape from the header start through its terminator, excluding exterior trivia.</summary>
-        /// <example><code>
-        /// C() { } // false
-        /// C()
-        /// { } // true
-        /// </code></example>
-        internal bool HasMultilineHeaderOrBody(CancellationToken cancellationToken) =>
-            TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.Span.End)
-                .IsMultiline(node.SyntaxTree, cancellationToken);
-
-        /// <summary>Returns the direct child ending the header; its exterior borders the body or terminator.</summary>
-        /// <example><code>C() : base() { } // initializer; C() { } // parameter list.</code></example>
-        internal SyntaxNode GetLastHeaderSyntaxNode() => (SyntaxNode?)node.Initializer ?? node.ParameterList;
-
-        /// <summary>Applies exterior attribute placement and the declaration-multiline trigger without shifting descendants.</summary>
-        /// <example>At level 1, the header receives four spaces:
+        /// <summary>
+        /// Formats constructor-owned header, initializer-start, body-start, attribute and semicolon boundaries.
+        /// Applies required placement before exterior attribute width, whole-body movement, initializer movement
+        /// and the identifier fallback. Child interiors remain unchanged and retain their own formatters.
+        /// </summary>
+        /// <example>At declaration baseline 1 with default options:
         /// <code>
         /// // Before:
-        ///     [System.Obsolete] C()
-        ///     { }
+        ///     public
+        /// C() : base() { }
         /// // After:
-        ///     [System.Obsolete]
-        ///     C()
+        ///     public
+        ///         C()
+        ///         : base()
         ///     { }
         /// </code></example>
-        internal (ConstructorDeclarationSyntax Node, bool Changed) ReformatAttributePlacement(
-            FormattingOptions options,
-            uint indentCount,
-            SyntaxTrivia newLine,
-            CancellationToken cancellationToken
-        ) =>
-            node.ReformatAttributeSequence(
-                options,
-                indentCount,
-                newLine,
-                cancellationToken
-            );
-
-        /// <summary>Normalizes modifier/name/opener boundaries without changing child interiors or joining code.</summary>
-        /// <example>At declaration level 1 with four spaces:
-        /// <code>
-        /// // Before:
-        /// public
-        /// C() { }
-        /// // After (header only):
-        /// public
-        ///         C() { }
-        /// </code></example>
-        internal (ConstructorDeclarationSyntax Node, bool Changed) ReformatHeader(
+        internal (ConstructorDeclarationSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
-            bool headerChanged = false;
-            SyntaxToken first = node.GetFirstHeaderToken();
+            (ConstructorDeclarationSyntax result, bool changed) =
+                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
 
-            if (node.AttributeLists.Count > 0 && first.IsLeading(cancellationToken))
+            (result, bool bodyChanged) =
+                result.ReformatBodyPlacement(options, indentCount, newLine, cancellationToken, forWidth: true);
+
+            bool initializerChanged = false;
+
+            if (result.Initializer is { } initializer
+                && !result.HasSeparatedInitializer(cancellationToken)
+                && result.IsMaxLineLengthExceeded(options, initializer.GetFirstToken(), cancellationToken)
+            )
             {
-                (SyntaxTriviaList leading, bool changed) =
-                    first.ReformatLeadingTrivia(options, indentCount, newLine, cancellationToken);
-
-                if (changed)
-                {
-                    node = node.ReplaceToken(first, first.WithLeadingTrivia(leading));
-                    headerChanged = true;
-                }
+                (result, initializerChanged) =
+                    result.ReformatInitializerPlacement(options, indentCount, newLine, cancellationToken, forWidth: true);
             }
 
-            (ConstructorDeclarationSyntax result, bool boundariesChanged) =
-                node.ReformatBoundaries(
-                    [.. node.Modifiers, node.Identifier, node.ParameterList],
-                    BoundaryLayout.Structural(indentCount + 1, false),
-                    options,
-                    newLine,
-                    cancellationToken
-                );
+            bool structureChanged = false;
 
-            return (result, headerChanged || boundariesChanged);
+            if (bodyChanged || initializerChanged)
+            {
+                (result, structureChanged) =
+                    result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+            }
+
+            (result, bool nameChanged) =
+                result.ReformatNamePlacement(options, indentCount, newLine, cancellationToken);
+
+            bool reconciled = false;
+
+            if (nameChanged)
+            {
+                (result, reconciled) =
+                    result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+            }
+
+            return (result, changed || bodyChanged || initializerChanged || structureChanged || nameChanged || reconciled);
         }
 
-        /// <summary>Applies the header side of block placement; the block applies its own leading trivia separately.</summary>
-        /// <example>At level 1 with four spaces:
+        /// <summary>Returns the constructor-owned header start, excluding attributes and exterior trivia.</summary>
+        /// <example><c>[System.Obsolete] public C() { }</c> returns public; <c>C() { }</c> returns C.</example>
+        internal SyntaxToken GetFirstHeaderToken() => node.Modifiers.Count > 0 ? node.Modifiers[0] : node.Identifier;
+
+        /// <summary>Returns the immediate child whose exterior boundary precedes the body or semicolon.</summary>
+        /// <example><c>C() : base() { }</c> returns the initializer; <c>C() { }</c> returns the parameter list.</example>
+        private SyntaxNode GetLastHeaderPart() => (SyntaxNode?)node.Initializer ?? node.ParameterList;
+
+        /// <summary>
+        /// Establishes owned continuations and child starts before applying the shared exterior attribute operation.
+        /// The containing declaration owns the constructor's first start; all child interiors remain opaque.
+        /// </summary>
+        /// <example>At declaration baseline 1:
         /// <code>
         /// // Before:
-        ///     C() { }
-        /// // After (breakRequired = true):
-        ///     C()
-        /// { }
+        ///     [System.Obsolete] public
+        /// C() { }
+        /// // After:
+        ///     [System.Obsolete]
+        ///     public
+        ///         C()
+        ///     { }
         /// </code></example>
-        internal (ConstructorDeclarationSyntax Node, bool Changed) ReformatBodyPlacement(
+        private (ConstructorDeclarationSyntax Node, bool Changed) ReformatStructure(
             FormattingOptions options,
             uint indentCount,
-            bool breakRequired,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
-            SyntaxNode header = node.GetLastHeaderSyntaxNode();
-
-            (SyntaxTriviaList trailing, bool changed, _, _) =
-                header.GetLastToken().ReformatBoundaryTrivia(
-                    node.Body,
-                    BoundaryLayout.Structural(indentCount, breakRequired),
+            (ConstructorDeclarationSyntax result, bool headerChanged) =
+                node.ReformatBoundaries(
+                    [.. node.Modifiers, node.Identifier, node.ParameterList],
+                    BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
                     options,
                     newLine,
                     cancellationToken
                 );
 
-            return changed ? (node.ReplaceNode(header, header.WithTrailingTrivia(trailing)), true) : (node, false);
+            (result, bool initializerChanged) =
+                result.ReformatInitializerPlacement(options, indentCount, newLine, cancellationToken);
+
+            (result, bool bodyChanged) =
+                result.ReformatBodyPlacement(options, indentCount, newLine, cancellationToken);
+
+            bool semicolonChanged = false;
+
+            if (result.SemicolonToken.RawKind != 0)
+            {
+                (result, semicolonChanged) =
+                    result.ReformatBoundaries(
+                        [result.ExpressionBody ?? result.GetLastHeaderPart(), result.SemicolonToken],
+                        BoundaryLayout.Structural(indentCount, breakRequired: false),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+            }
+
+            (result, bool attributesChanged) =
+                result.ReformatAttributeSequence(options, indentCount, newLine, cancellationToken);
+
+            return (result, headerChanged || initializerChanged || bodyChanged || semicolonChanged || attributesChanged);
         }
 
-        /// <summary>Preserves inline or standalone semicolons, correcting standalone punctuation and guarding comments at declaration level.</summary>
-        /// <example>At level 1:
-        /// <code>
-        /// // Before:
-        ///     extern C()
-        ///         ;
-        /// // After:
-        ///     extern C()
-        ///     ;
-        /// </code></example>
-        internal (ConstructorDeclarationSyntax Node, bool Changed) ReformatSemicolonBoundary(
-            FormattingOptions options,
-            uint indentCount,
-            SyntaxTrivia newLine,
-            CancellationToken cancellationToken
-        ) =>
-            node.ReformatBoundaries(
-                [node.ExpressionBody ?? node.GetLastHeaderSyntaxNode(), node.SemicolonToken],
-                BoundaryLayout.Attached(indentCount, false),
-                options,
-                newLine,
-                cancellationToken
-            );
-
-        /// <summary>Separates an initializer after a multiline signature or initializer, preserving an authored trailing colon.</summary>
-        /// <example>At declaration level 1:
+        /// <summary>
+        /// Places the whole initializer at the flat declaration continuation after a multiline signature/initializer
+        /// or the caller's selected width step. An authored trailing colon retains its attachment to the signature.
+        /// Observes only the child's span and first-token boundary trivia, not its keyword or argument structure.
+        /// </summary>
+        /// <example>At declaration baseline 1:
         /// <code>
         /// // Before:
         ///     public
@@ -161,13 +151,16 @@ internal static class ConstructorDeclarationSyntaxExtensions
         ///     public
         ///         C()
         ///         : base() { }
+        /// // Before and After (unchanged: authored trailing colon):
+        ///     C() :
+        ///         base() { }
         /// </code></example>
-        internal (ConstructorDeclarationSyntax Node, bool Changed) ReformatInitializerPlacement(
+        private (ConstructorDeclarationSyntax Node, bool Changed) ReformatInitializerPlacement(
             FormattingOptions options,
             uint indentCount,
-            bool expandForWidth,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            bool forWidth = false
         )
         {
             if (node.Initializer is not { } initializer)
@@ -175,37 +168,17 @@ internal static class ConstructorDeclarationSyntaxExtensions
                 return (node, false);
             }
 
-            bool trailingColon =
-                node.ParameterList
-                    .GetLastToken()
-                    .Span
-                    .ConnectsOnTheSameLineWith(
-                        initializer.ColonToken.Span,
-                        node.SyntaxTree,
-                        cancellationToken
-                    )
-                && !initializer.ColonToken
-                    .Span
-                    .ConnectsOnTheSameLineWith(
-                        initializer.ThisOrBaseKeyword.Span,
-                        node.SyntaxTree,
-                        cancellationToken
-                    );
-
             bool required =
-                !trailingColon && (
-                    expandForWidth
-                    || TextSpan
-                        .FromBounds(
-                            node.GetFirstHeaderToken().SpanStart,
-                            node.ParameterList.Span.End
-                        )
+                !node.HasTrailingInitializerColon(cancellationToken)
+                && (
+                    forWidth
+                    || TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.ParameterList.Span.End)
                         .IsMultiline(node.SyntaxTree, cancellationToken)
                     || initializer.Span.IsMultiline(node.SyntaxTree, cancellationToken)
                 );
 
             return node.ReformatBoundaries(
-                [node.ParameterList, initializer],
+                [(SyntaxNodeOrToken)node.ParameterList, initializer],
                 BoundaryLayout.Structural(indentCount + 1, required),
                 options,
                 newLine,
@@ -213,80 +186,135 @@ internal static class ConstructorDeclarationSyntaxExtensions
             );
         }
 
-        /// <summary>Identifies either colon placement whose keyword is below the signature.</summary>
-        /// <example><code>
-        /// C() : base() { } // false
+        /// <summary>Identifies an initializer whose first token is attached to the signature but ends its source line.</summary>
+        /// <example><c>C() : base() { }</c> returns false; the following returns true:
+        /// <code>
         /// C() :
-        ///     base() { } // true; a leading colon also yields true.
+        ///     base() { }
         /// </code></example>
-        internal bool HasSeparatedInitializer(CancellationToken cancellationToken) =>
+        private bool HasTrailingInitializerColon(CancellationToken cancellationToken) =>
             node.Initializer is { } initializer
-            && !node.ParameterList
-                .GetLastToken()
-                .Span
-                .ConnectsOnTheSameLineWith(
-                    initializer.ThisOrBaseKeyword.Span,
-                    node.SyntaxTree,
-                    cancellationToken
-                );
+            && node.ParameterList.Span.ConnectsOnTheSameLineWith(initializer.Span, node.SyntaxTree, cancellationToken)
+            && initializer.GetFirstToken().TrailingTrivia.Span.IsMultiline(node.SyntaxTree, cancellationToken);
 
-        /// <summary>Moves the name below its modifiers without detaching the parameter opener or shifting list interiors.</summary>
-        /// <example>At level 1 with four spaces, applying name placement only:
+        /// <summary>Identifies a leading initializer or an authored trailing colon with its following code below the signature.</summary>
+        /// <example><c>C() : base() { }</c> returns false; both of these return true:
+        /// <code>
+        /// C()
+        ///     : base() { }
+        /// C() :
+        ///     base() { }
+        /// </code></example>
+        private bool HasSeparatedInitializer(CancellationToken cancellationToken) =>
+            node.Initializer is { } initializer
+            && (
+                !node.ParameterList.Span.ConnectsOnTheSameLineWith(initializer.Span, node.SyntaxTree, cancellationToken)
+                || node.HasTrailingInitializerColon(cancellationToken)
+            );
+
+        /// <summary>
+        /// Places a whole block below a multiline declaration, or as the selected width reduction.
+        /// Places a whole arrow clause after a separated initializer or boundary comment, retaining its interior.
+        /// Does not split a trailing arrow/expression boundary or reformat block braces/statements.
+        /// </summary>
+        /// <example>At declaration baseline 1:
         /// <code>
         /// // Before:
-        ///     public C() { }
+        ///     C()
+        ///         : base() =&gt; System.GC.KeepAlive(this);
         /// // After:
-        ///     public
-        ///         C() { }
-        /// </code>
-        /// Without modifiers, <c>C() { }</c> is unchanged (<c>Changed = false</c>).</example>
-        internal (ConstructorDeclarationSyntax Node, bool Changed) ReformatNamePlacement(
+        ///     C()
+        ///         : base()
+        ///         =&gt; System.GC.KeepAlive(this);
+        /// </code></example>
+        private (ConstructorDeclarationSyntax Node, bool Changed) ReformatBodyPlacement(
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken
-        ) =>
-            node.Modifiers.Count == 0
-                ? (node, false)
-                : node.ReformatBoundaries(
-                    [node.Modifiers[node.Modifiers.Count - 1], node.Identifier],
-                    BoundaryLayout.Structural(indentCount + 1, true),
+            CancellationToken cancellationToken,
+            bool forWidth = false
+        )
+        {
+            SyntaxNode header = node.GetLastHeaderPart();
+
+            if (node.Body is { } body)
+            {
+                bool required =
+                    TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.Span.End)
+                        .IsMultiline(node.SyntaxTree, cancellationToken)
+                    || (forWidth && node.IsMaxLineLengthExceeded(options, body.GetFirstToken(), cancellationToken));
+
+                return node.ReformatBoundaries(
+                    [(SyntaxNodeOrToken)header, body],
+                    BoundaryLayout.Structural(indentCount, required),
                     options,
                     newLine,
                     cancellationToken
                 );
+            }
 
-        /// <summary>Applies the constructor's header side of clause placement; the arrow owns its leading trivia.</summary>
-        /// <example>With a required break, before the clause applies its leading-trivia side:
+            if (node.ExpressionBody is { } clause)
+            {
+                bool leading =
+                    clause.IsLeading(cancellationToken)
+                    || node.HasSeparatedInitializer(cancellationToken)
+                    || (clause.HasLeadingTrivia
+                        && clause.GetLeadingTrivia().Span.IsMultiline(node.SyntaxTree, cancellationToken))
+                    || (header.HasTrailingTrivia
+                        && header.GetTrailingTrivia().Span.IsMultiline(node.SyntaxTree, cancellationToken));
+
+                return node.ReformatBoundaries(
+                    [(SyntaxNodeOrToken)header, clause],
+                    BoundaryLayout.Structural(indentCount + 1, leading),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+            }
+
+            return (node, false);
+        }
+
+        /// <summary>
+        /// Moves an inline identifier below its modifiers when its current line is still overlong.
+        /// Preserves parameter attachment and interiors; empty modifiers and already-separated names are unchanged.
+        /// </summary>
+        /// <example>At declaration baseline 1 with max_line_length = 30:
         /// <code>
         /// // Before:
-        ///     C() =&gt; System.GC.KeepAlive(this);
+        ///     public extern LongConstructorName();
         /// // After:
-        ///     C()
-        /// =&gt; System.GC.KeepAlive(this);
+        ///     public extern
+        ///         LongConstructorName();
         /// </code></example>
-        internal (ConstructorDeclarationSyntax Node, bool Changed) ReformatExpressionBodyPlacement(
+        private (ConstructorDeclarationSyntax Node, bool Changed) ReformatNamePlacement(
             FormattingOptions options,
             uint indentCount,
-            bool breakRequired,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
-            SyntaxToken header = node.GetLastHeaderSyntaxNode().GetLastToken();
+            if (node.Modifiers.Count == 0)
+            {
+                return (node, false);
+            }
 
-            (SyntaxTriviaList trailing, bool changed, _, _) =
-                header.ReformatBoundaryTrivia(
-                    node.ExpressionBody,
-                    BoundaryLayout.Structural(indentCount + 1, breakRequired),
-                    options,
-                    newLine,
-                    cancellationToken
-                );
+            SyntaxToken preceding = node.Modifiers[node.Modifiers.Count - 1];
 
-            return changed
-                ? (node.ReplaceToken(header, header.WithTrailingTrivia(trailing)), true)
-                : (node, false);
+            if (!preceding.Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
+                || !node.IsMaxLineLengthExceeded(options, node.Identifier, cancellationToken)
+            )
+            {
+                return (node, false);
+            }
+
+            return node.ReformatBoundaries(
+                [preceding, node.Identifier],
+                BoundaryLayout.Structural(indentCount + 1, breakRequired: true),
+                options,
+                newLine,
+                cancellationToken
+            );
         }
     }
 }

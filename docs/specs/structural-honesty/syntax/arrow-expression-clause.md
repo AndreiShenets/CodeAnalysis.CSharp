@@ -8,7 +8,7 @@ Direct parts are the `=>` token and the expression node. The clause owns their b
 
 The clause may inspect its containing declaration's header, first-token indentation, trailing comments, and width, including constructor-initializer placement. It may inspect its expression's multiline shape, but must not rewrite that expression's interiors. Invocation arguments, lambda bodies, nested lists, and literal contents remain delegated. Other arrow hosts are outside this contextual contract.
 
-Shared rules: [foundation](../foundation.md), [leading parts and comments](../attachment-and-delimiters.md), [constraint-section placement](../constraint-sections.md), [reviewed method context](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/MethodDeclaration/), [constructor context](constructor-declaration.md), [test contract](../test-contract.md). The all-host section contract does not extend this arrow contract to other hosts.
+Shared rules: [foundation](../foundation.md), [leading parts and comments](../attachment-and-delimiters.md), [constraint-section placement](../constraint-sections.md), [reviewed method context](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/MethodDeclaration/), [constructor-owned placement](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ConstructorDeclaration/LayoutTests.cs), [test contract](../test-contract.md). The all-host section contract does not extend this arrow contract to other hosts.
 
 ## Accepted Layouts And Triggers
 
