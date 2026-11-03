@@ -14,8 +14,9 @@ internal static class BaseListSyntaxExtensions
         /// <summary>
         /// Normalizes owned boundaries before width measurement. Chops more than two direct entries,
         /// a local span longer than 50 characters, authored multiline lists, or a remaining overlong compact pair.
-        /// The supplied baseline is the list's current start. Separated entries align with a leading colon
-        /// or use one additional level after an inline colon. Exterior boundaries and entry interiors remain unchanged.
+        /// Walker queries supply the list's current start and contextual leading placement. Separated entries align
+        /// with a leading colon or use one additional level after an inline colon.
+        /// Exterior boundaries and entry interiors remain unchanged.
         /// </summary>
         /// <example>At list baseline 1 with a leading colon and default options:
         /// <code>
@@ -35,12 +36,13 @@ internal static class BaseListSyntaxExtensions
         /// </code></example>
         internal (BaseListSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
-            bool leadingColon,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+            bool leadingColon = indentationWalker.IsLeading(node);
             uint continuationIndentCount = indentCount + (leadingColon ? 0u : 1u);
 
             (BaseListSyntax normalized, bool changed) =
