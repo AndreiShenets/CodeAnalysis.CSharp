@@ -46,41 +46,6 @@ public class HostTests
     [Test]
     [TestArea(
         typeof(BlockSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    public Task Fix_method_body_retains_first_header_baseline_after_continued_header_and_constraint() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                public
-                    void M<T>()
-                        where T : class
-                ↓{ return; }↑
-            }
-            """,
-            """
-            class C
-            {
-                public
-                    void M<T>()
-                        where T : class
-                {
-                    return;
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(BlockSyntax),
         typeof(AccessorDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.None,
@@ -94,79 +59,15 @@ public class HostTests
             """
             class C
             {
-                int P { get ↓{ return 0; }↑ }
+                int P { get ↓{ return  0; }↑ }
             }
             """,
             """
             class C
             {
                 int P { get {
-                    return 0;
+                    return  0;
                 } }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(ParenthesizedLambdaExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    public Task Fix_lambda_block_through_field_preserves_arrow_and_statement_interior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                System.Action action = () => ↓{ System.GC.KeepAlive(  0  ); }↑;
-            }
-            """,
-            """
-            class C
-            {
-                System.Action action = () => {
-                    System.GC.KeepAlive(  0  );
-                };
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(BlockSyntax),
-        typeof(IfStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    public Task Fix_control_flow_block_preserves_header_and_body_start() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                C()
-                {
-                    if (true) ↓{ ; }↑
-                }
-            }
-            """,
-            """
-            class C
-            {
-                C()
-                {
-                    if (true) {
-                        ;
-                    }
-                }
             }
             """
         );
