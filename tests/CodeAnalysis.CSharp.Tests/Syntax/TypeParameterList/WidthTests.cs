@@ -20,10 +20,6 @@ public class WidthTests
         MaxLineLength = 20,
         Items = ItemCount.Single
     )]
-    [Skip(
-        "Re-enable after MethodDeclaration migration supports TypeParameterList composition without legacy traversal: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273"
-    )]
     public Task Fix_single_entry_final_fallback_preserves_unavoidable_prefix_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(20)
@@ -59,10 +55,6 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 40,
         Items = ItemCount.Multiple
-    )]
-    [Skip(
-        "Re-enable after MethodDeclaration migration supports TypeParameterList composition without legacy traversal: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273"
     )]
     public Task Fix_normalizes_multiline_list_before_width_and_reconciles_constraints_and_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -317,10 +309,6 @@ public class WidthTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment
     )]
-    [Skip(
-        "Re-enable after MethodDeclaration migration supports TypeParameterList composition without legacy traversal: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273"
-    )]
     public Task Fix_earlier_body_move_removes_suffix_pressure_without_generic_splitting() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(40)
@@ -352,10 +340,6 @@ public class WidthTests
         MaxLineLength = 40,
         Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "Constraint section is a sufficient earlier width reduction"
-    )]
-    [Skip(
-        "Re-enable after MethodDeclaration migration supports TypeParameterList composition without legacy traversal: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273"
     )]
     public Task Fix_earlier_constraint_move_stops_before_generic_splitting() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -390,10 +374,6 @@ public class WidthTests
         MaxLineLength = 40,
         Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "Ordinary parameter chopping is a sufficient earlier width reduction"
-    )]
-    [Skip(
-        "Re-enable after MethodDeclaration migration supports TypeParameterList composition without legacy traversal: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273"
     )]
     public Task Fix_earlier_parameter_chop_stops_before_generic_splitting() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -430,10 +410,6 @@ public class WidthTests
         Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "Name movement is a sufficient earlier width reduction"
     )]
-    [Skip(
-        "Re-enable after MethodDeclaration migration supports TypeParameterList composition without legacy traversal: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273"
-    )]
     public Task Fix_earlier_name_move_stops_before_generic_splitting() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(40)
@@ -465,10 +441,6 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 28,
         Items = ItemCount.Multiple
-    )]
-    [Skip(
-        "Re-enable after MethodDeclaration migration supports TypeParameterList composition without legacy traversal: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273"
     )]
     public Task Fix_earlier_return_type_move_preserves_short_generic_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -502,10 +474,6 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 40,
         Items = ItemCount.Multiple
-    )]
-    [Skip(
-        "Re-enable after MethodDeclaration migration supports TypeParameterList composition without legacy traversal: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273"
     )]
     public Task Fix_final_generic_fallback_retains_earlier_name_move_and_rebases_following_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -544,10 +512,6 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 30,
         Items = ItemCount.Multiple
-    )]
-    [Skip(
-        "Re-enable after MethodDeclaration migration supports TypeParameterList composition without legacy traversal: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273"
     )]
     public Task Fix_bodyless_final_fallback_preserves_return_and_name_breaks() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

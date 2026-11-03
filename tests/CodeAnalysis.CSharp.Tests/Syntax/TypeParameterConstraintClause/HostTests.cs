@@ -278,10 +278,6 @@ public class HostTests
         Trivia = TriviaKind.MultilineComment | TriviaKind.BlockComment,
         Gaps = Gap.SingleBlankLine
     )]
-    [Skip(
-        "Re-enable when MethodDeclaration migration supports constraint-section and guarded-arrow reconciliation "
-        + "with original-source diagnostic ownership: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273"
-    )]
     public Task Fix_multiline_clause_reconciles_sibling_starts_and_guarded_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
