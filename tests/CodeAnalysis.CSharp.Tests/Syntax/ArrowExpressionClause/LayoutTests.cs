@@ -268,35 +268,6 @@ public class LayoutTests
     [Test]
     [TestArea(
         typeof(ArrowExpressionClauseSyntax),
-        typeof(ConstructorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant
-    )]
-    public Task Fix_multiline_header_requires_expression_at_flat_declaration_continuation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                public
-                    C() ↓=> System.GC.KeepAlive(this)↑;
-            }
-            """,
-            """
-            class C
-            {
-                public
-                    C() =>
-                    System.GC.KeepAlive(this);
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(ArrowExpressionClauseSyntax),
         typeof(MethodDeclarationSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,

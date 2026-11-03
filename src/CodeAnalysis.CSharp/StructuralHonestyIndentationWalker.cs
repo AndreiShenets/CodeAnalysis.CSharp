@@ -6,7 +6,6 @@ using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp;
 
@@ -63,33 +62,6 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <example><c>using System;</c> has a leading directive but an inline semicolon.</example>
     internal bool IsLeading(SyntaxNodeOrToken part) =>
         GetPartWithParent(part).IsLeading(_cancellationToken);
-
-    /// <summary>
-    /// Observes whether the immediate parent's non-attribute prefix crosses a line before this part.
-    /// Uses the preserved current context for detached replacements; a parentless part has no prefix.
-    /// This is a shape query, not a request to move or format any parent component.
-    /// </summary>
-    /// <example>For the arrow clause, true in the first declaration and false in the second:
-    /// <code>
-    /// class C
-    /// {
-    ///     public
-    ///         C() =&gt; System.GC.KeepAlive(this);
-    /// }
-    /// class D
-    /// {
-    ///     [System.Obsolete]
-    ///     public D() =&gt; System.GC.KeepAlive(this);
-    /// }
-    /// </code></example>
-    internal bool HasMultilinePrefix(SyntaxNodeOrToken part)
-    {
-        SyntaxNodeOrToken contextual = GetPartWithParent(part);
-
-        return contextual.Parent is { } parent
-            && TextSpan.FromBounds(GetFirstHeaderToken(parent).SpanStart, contextual.SpanStart)
-                .IsMultiline(parent.SyntaxTree, _cancellationToken);
-    }
 
     /// <summary>
     /// Tests the line containing a candidate's first token in the original node's available parent context.
