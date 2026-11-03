@@ -22,6 +22,10 @@ internal sealed class StructuralHonestyIndentationWalker
 {
     private readonly CancellationToken _cancellationToken;
 
+    /// <summary>
+    /// Keys are syntax parts (nodes or tokens), including detached replacements. Values hold each part's
+    /// indentation and counterpart in the updated immediate parent. For roots, PartWithParent is the root itself.
+    /// </summary>
     private readonly Dictionary<SyntaxNodeOrToken, State> _stateCache = new(SyntaxPartComparer.Instance);
 
     internal StructuralHonestyIndentationWalker(CancellationToken cancellationToken)
@@ -49,20 +53,20 @@ internal sealed class StructuralHonestyIndentationWalker
             return;
         }
 
-        SyntaxNodeOrToken context = ReplaceInContext(GetContextPart(oldPart), newPart);
-        _stateCache[newPart] = new(indentCount, context);
+        SyntaxNodeOrToken partWithParent = ReplaceInContext(GetPartWithParent(oldPart), newPart);
+        _stateCache[newPart] = new(indentCount, partWithParent);
     }
 
     /// <summary>Checks the contextual part's leading placement using the shared source-position predicate.</summary>
     /// <example><c>using System;</c> has a leading directive but an inline semicolon.</example>
     internal bool IsLeading(SyntaxNodeOrToken part) =>
-        GetContextPart(part).IsLeading(_cancellationToken);
+        GetPartWithParent(part).IsLeading(_cancellationToken);
 
-    /// <summary>Returns a registered part's contextual counterpart, or the part's own current syntax.</summary>
+    /// <summary>Returns the cached part with its preserved parent, or the supplied syntax when uncached.</summary>
     /// <example>A rewritten using directive resolves to its current contents inside its preserved namespace.</example>
-    private SyntaxNodeOrToken GetContextPart(SyntaxNodeOrToken part) =>
+    private SyntaxNodeOrToken GetPartWithParent(SyntaxNodeOrToken part) =>
         _stateCache.TryGetValue(part, out State state)
-            ? state.ContextPart
+            ? state.PartWithParent
             : part;
 
     /// <summary>
@@ -158,7 +162,7 @@ internal sealed class StructuralHonestyIndentationWalker
             // Only resolved part starts may populate the scalar cache.
             if (!resolvedContinuation)
             {
-                _stateCache[resolved] = new(indent, GetContextPart(resolved));
+                _stateCache[resolved] = new(indent, GetPartWithParent(resolved));
             }
         }
 
@@ -570,7 +574,7 @@ internal sealed class StructuralHonestyIndentationWalker
             || !previous.Span.ConnectsOnTheSameLineWith(first.Span, part.Parent!.SyntaxTree, _cancellationToken);
     }
 
-    private readonly record struct State(uint IndentCount, SyntaxNodeOrToken ContextPart);
+    private readonly record struct State(uint IndentCount, SyntaxNodeOrToken PartWithParent);
 
     private sealed class SyntaxPartComparer : IEqualityComparer<SyntaxNodeOrToken>
     {
