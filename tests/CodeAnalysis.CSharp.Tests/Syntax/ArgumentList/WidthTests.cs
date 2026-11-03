@@ -162,7 +162,8 @@ public class WidthTests
             .WithMaxLineLength(23)
             .VerifyAsync(
                 """
-                using E = System.Exception;
+                using E =
+                    System.Exception;
 
                 class C : E
                 {
@@ -172,7 +173,8 @@ public class WidthTests
                 }
                 """,
                 """
-                using E = System.Exception;
+                using E =
+                    System.Exception;
 
                 class C : E
                 {
