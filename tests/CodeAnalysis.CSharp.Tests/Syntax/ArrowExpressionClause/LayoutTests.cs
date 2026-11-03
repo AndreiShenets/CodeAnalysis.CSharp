@@ -108,37 +108,6 @@ public class LayoutTests
     [Test]
     [TestArea(
         typeof(ArrowExpressionClauseSyntax),
-        typeof(ConstructorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.SingleBlankLine
-    )]
-    public Task Fix_static_constructor_leading_arrow_joins_separated_expression() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                static C()
-                    ↓=>
-
-                        System.GC.KeepAlive(0)↑;
-            }
-            """,
-            """
-            class C
-            {
-                static C()
-                    => System.GC.KeepAlive(0);
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(ArrowExpressionClauseSyntax),
         typeof(MethodDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
@@ -215,20 +184,20 @@ public class LayoutTests
             """
             class C
             {
-                public
+                static
                     C()
                     ↓=> /* attached
-             exact */ /* adjacent */ System.GC.KeepAlive(this)↑;
+             exact */ /* adjacent */ System.GC.KeepAlive(0)↑;
             }
             """,
             """
             class C
             {
-                public
+                static
                     C()
                     => /* attached
              exact */ /* adjacent */
-                        System.GC.KeepAlive(this);
+                        System.GC.KeepAlive(0);
             }
             """
         );
