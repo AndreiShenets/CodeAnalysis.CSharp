@@ -27,7 +27,7 @@ This spec covers declaration signatures and generic headers.
 
 Declaration-leading modifier prefixes such as `public sealed record Name` are not reformatted by themselves.
 
-> Superseded for methods: `where` clauses may share the header line or have their own lines and are currently left as authored; `) =>` followed by the expression on the next line is the default fix output, not the only accepted form. See [syntax/method-declaration.md](../../syntax/method-declaration.md).
+> Superseded for methods: see the [reviewed method tests](../../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/MethodDeclaration/) and [shared constraint-section contract](../../constraint-sections.md). Historical "left as authored" wording does not override required section placement.
 
 ## Examples
 
