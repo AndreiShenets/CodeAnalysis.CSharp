@@ -342,14 +342,30 @@ internal sealed class StructuralHonestyIndentationWalker
             (_, FileScopedNamespaceDeclarationSyntax)
                 => (parent, 0),
 
-            // Scoped does not stack another continuation onto an already-continued statement header.
+            // Ref continuations skip placement wrappers rather than stacking their current levels.
+            // A detached wrapper supplies the available baseline.
+            (SyntaxKind.RefType, ScopedTypeSyntax { Parent: VariableDeclarationSyntax declaration })
+                when isFirstCodeOnLine
+                => (declaration.Parent ?? declaration, 1),
+
             (SyntaxKind.RefType, ScopedTypeSyntax) when isFirstCodeOnLine
-                => (GetContinuationHost(parent), 1),
+                => (parent.Parent ?? parent, 1),
+
+            (_, RefTypeSyntax { Parent: ScopedTypeSyntax { Parent: VariableDeclarationSyntax declaration } })
+                when isFirstCodeOnLine
+                => (declaration.Parent ?? declaration, 1),
+
+            (_, RefTypeSyntax { Parent: ScopedTypeSyntax scoped }) when isFirstCodeOnLine
+                => (scoped.Parent ?? scoped, 1),
+
+            (_, RefTypeSyntax { Parent: VariableDeclarationSyntax declaration }) when isFirstCodeOnLine
+                => (declaration.Parent ?? declaration, 1),
+
+            (_, RefTypeSyntax) when isFirstCodeOnLine
+                => (parent.Parent ?? parent, 1),
 
             (_, RefTypeSyntax)
-                => isFirstCodeOnLine
-                    ? (GetContinuationHost(parent), 1u)
-                    : (GetPrecedingDirectComponent(parent, part), 0u),
+                => (GetPrecedingDirectComponent(parent, part), 0),
 
             // Direct statement starts have a structural level even before the block moves them.
             // In particular a nested block is a statement here, not a host's body at offset zero.
@@ -476,27 +492,6 @@ internal sealed class StructuralHonestyIndentationWalker
 
             _ => (parent, 1)
         };
-    }
-
-    /// <summary>
-    /// Finds the host whose start supplies a flat ref-type continuation, skipping ref, scoped and declaration wrappers.
-    /// A parentless wrapper is the available host, so its preserved start can still supply the continuation.
-    /// </summary>
-    /// <example>
-    /// In <c>for (scoped ref readonly int alias = ref value; false;)</c>, the host is the for statement.
-    /// For a detached ref type, the host is that ref type itself. The caller adds one level in both cases.
-    /// </example>
-    private SyntaxNode GetContinuationHost(SyntaxNode node)
-    {
-        while (node.Parent is { } parent
-            && node is RefTypeSyntax or ScopedTypeSyntax or VariableDeclarationSyntax
-        )
-        {
-            _cancellationToken.ThrowIfCancellationRequested();
-            node = parent;
-        }
-
-        return node;
     }
 
     private SyntaxNodeOrToken GetPrecedingDirectComponent(SyntaxNode parent, SyntaxNodeOrToken part)
