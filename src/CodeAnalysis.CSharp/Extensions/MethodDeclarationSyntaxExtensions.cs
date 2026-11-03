@@ -69,7 +69,7 @@ internal static class MethodDeclarationSyntaxExtensions
 
                 SyntaxToken candidateName = candidate.ExplicitInterfaceSpecifier?.GetFirstToken() ?? candidate.Identifier;
 
-                if (candidate.RequiresHeaderWidthMove(candidateName, options, indentCount + 1, cancellationToken))
+                if (result.IsHeaderWidthMoveEligible(candidate, candidateName, options, indentCount, cancellationToken))
                 {
                     result = candidate;
                     nameChanged = candidateChanged;
@@ -87,10 +87,11 @@ internal static class MethodDeclarationSyntaxExtensions
 
                 (candidate, _) = candidate.ReformatStructure(options, indentCount, newLine, cancellationToken);
 
-                if (candidate.RequiresHeaderWidthMove(
+                if (result.IsHeaderWidthMoveEligible(
+                        candidate,
                         candidate.ReturnType.GetFirstToken(),
                         options,
-                        indentCount + 1,
+                        indentCount,
                         cancellationToken
                     )
                 )
@@ -202,45 +203,51 @@ internal static class MethodDeclarationSyntaxExtensions
             && node.IsMaxLineLengthExceeded(options, first, cancellationToken);
 
         /// <summary>
-        /// Keeps an owned width candidate when its moved line fits, or its header prefix is itself overlong.
-        /// A fitting prefix through the parameter opener does not justify an insufficient move solely for width
-        /// inside the parameter child. Measures the complete candidate line first; the prefix check selects whether
-        /// this owned fallback can help without predicting or applying any child-interior transformation.
+        /// Keeps an owned width candidate when its moved line fits, or the original header prefix is overlong.
+        /// Only an originally fitting, single-line header prefix through the parameter opener can reject an
+        /// insufficient move driven by the following parameter interior. Measures the complete candidate line first;
+        /// the original-prefix check selects eligibility without predicting or applying a child transformation.
+        /// Original prefix pressure remains eligible before traversal so child baselines are established in time.
         /// </summary>
-        /// <example>At continuation level 2, four-space indentation and max_line_length = 40, returns false:
+        /// <example>For a proposed name move at declaration level 1 with four-space indentation,
+        /// max_line_length = 40 returns false for this original declaration:
         /// <code><![CDATA[
         /// class C
         /// {
-        ///     void
-        ///         M<T, U>(T firstParameter, U secondParameter)
+        ///     void M<T, U>(T firstParameter, U secondParameter)
         ///     { }
         /// }
         /// ]]></code>
-        /// At continuation level 2 and max_line_length = 20, returns true for the overlong name prefix:
+        /// At max_line_length = 20, returns true for this original declaration's overlong prefix,
+        /// even though the proposed continuation would still be 21 columns including its closer:
         /// <code>
         /// class C
         /// {
-        ///     void
-        ///         MethodWithAnUnavoidablyLongName()
+        ///     void MethodNameX()
         ///     { }
         /// }
         /// </code></example>
-        private bool RequiresHeaderWidthMove(
-            SyntaxToken first,
+        private bool IsHeaderWidthMoveEligible(
+            MethodDeclarationSyntax candidate,
+            SyntaxToken candidateFirst,
             FormattingOptions options,
-            uint continuationIndentCount,
+            uint indentCount,
             CancellationToken cancellationToken
         )
         {
-            if (!node.IsMaxLineLengthExceeded(options, first, cancellationToken))
+            SyntaxToken firstHeader = node.GetFirstHeaderToken();
+
+            if (!candidate.IsMaxLineLengthExceeded(options, candidateFirst, cancellationToken)
+                || !firstHeader.Span.ConnectsOnTheSameLineWith(node.ParameterList.Span, node.SyntaxTree, cancellationToken)
+            )
             {
                 return true;
             }
 
-            ulong indentationWidth = (ulong)continuationIndentCount * options.IndentSize;
+            ulong indentationWidth = (ulong)indentCount * options.IndentSize;
 
             return indentationWidth >= options.MaxLineLength
-                || first.IsLineLengthExceeded(
+                || firstHeader.IsLineLengthExceeded(
                     node.ParameterList.GetFirstToken(),
                     options.MaxLineLength - (uint)indentationWidth,
                     options.IndentSize,
