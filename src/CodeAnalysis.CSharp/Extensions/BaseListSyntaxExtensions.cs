@@ -14,7 +14,8 @@ internal static class BaseListSyntaxExtensions
         /// <summary>
         /// Normalizes owned boundaries before width measurement. Chops more than two direct entries,
         /// a local span longer than 50 characters, authored multiline lists, or a remaining overlong compact pair.
-        /// Walker queries supply the list's current start and contextual leading placement. Separated entries align
+        /// Walker queries supply the list's current start, contextual leading placement, and normalized line width.
+        /// Width measurement retains available parent-owned text such as a record's semicolon. Separated entries align
         /// with a leading colon or use one additional level after an inline colon.
         /// Exterior boundaries and entry interiors remain unchanged.
         /// </summary>
@@ -50,7 +51,7 @@ internal static class BaseListSyntaxExtensions
 
             if (normalized.Types.Count < 2
                 || normalized.Span.IsMultiline(normalized.SyntaxTree, cancellationToken)
-                || !normalized.ColonToken.IsMaxLineLengthExceeded(options, cancellationToken)
+                || !indentationWalker.IsMaxLineLengthExceeded(node, normalized, options)
             )
             {
                 return (normalized, changed);
