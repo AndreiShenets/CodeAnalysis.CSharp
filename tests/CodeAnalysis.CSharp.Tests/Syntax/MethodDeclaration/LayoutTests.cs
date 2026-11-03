@@ -87,7 +87,8 @@ public class LayoutTests
                 string
                 /* method
                    explanation */
-                M() => string.Empty;↑
+                M() =>
+                        string.Empty;↑
                 }
                 """,
                 """
@@ -359,7 +360,7 @@ public class LayoutTests
                     ↓void M() /* header */
 
 
-                        {
+                    {
                     }↑
                 }
                 """,
@@ -450,13 +451,14 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.MultilineComment
     )]
-    public Task Fix_expression_semicolon_comment_reconciles_attribute_and_arrow_placement_in_one_fix() =>
+    public Task Fix_expression_semicolon_comment_separates_terminator_and_attributes_without_changing_arrow_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
                 class C
                 {
-                    ↓[System.Obsolete] public int M() => 1 /* explanation
+                    ↓[System.Obsolete] public int M() =>
+                        1 /* explanation
                  unchanged */;↑
                 }
                 """,

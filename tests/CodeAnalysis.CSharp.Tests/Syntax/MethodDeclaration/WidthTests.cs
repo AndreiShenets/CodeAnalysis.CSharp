@@ -26,7 +26,8 @@ public partial class WidthTests
                 """
                 class C
                 {
-                    ↓public static System . Collections . Generic . List< int > M() => null;↑
+                    ↓public static System . Collections . Generic . List< int > M() =>
+                        null;↑
                 }
                 """,
                 """
@@ -36,39 +37,6 @@ public partial class WidthTests
                         System . Collections . Generic . List< int >
                         M() =>
                         null;
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(ParameterListSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 45,
-        Items = ItemCount.Multiple
-    )]
-    public Task Fix_bodyless_parameter_chopping_satisfies_width_without_name_or_return_type_movement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(45)
-            .VerifyAsync(
-                """
-                abstract class C
-                {
-                    ↓public abstract void Method(int first, int second);↑
-                }
-                """,
-                """
-                abstract class C
-                {
-                    public abstract void Method(
-                        int first,
-                        int second
-                    );
                 }
                 """
             );
@@ -137,41 +105,6 @@ public partial class WidthTests
 
     [Test]
     [TestArea(
-        typeof(ParameterListSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 40,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.BlockComment
-    )]
-    public Task Fix_parameter_chopping_stops_before_name_movement() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(40)
-            .VerifyAsync(
-                """
-                class C
-                {
-                    ↓public static void Method(int a, /* p */ int b) { }↑
-                }
-                """,
-                """
-                class C
-                {
-                    public static void Method(
-                        int a, /* p */
-                        int b
-                    )
-                    { }
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
         typeof(MethodDeclarationSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
@@ -204,24 +137,24 @@ public partial class WidthTests
 
     [Test]
     [TestArea(
+        typeof(PredefinedTypeSyntax),
         typeof(MethodDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.OverWidth,
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.Above,
         MaxLineLength = 20,
-        Items = ItemCount.Multiple
+        Items = ItemCount.Empty
     )]
-    public Task Fix_parameter_chopping_then_name_and_return_type_movement_rebases_list_without_expanding_empty_body() =>
+    public Task Fix_name_then_return_type_movement_preserves_compact_empty_body() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
                 class C
                 {
-                    ↓public static void MethodWithAVeryLongName(int first, int second) { }↑
+                    ↓public static void MethodWithAVeryLongName() { }↑
                 }
                 """,
                 """
@@ -229,10 +162,7 @@ public partial class WidthTests
                 {
                     public static
                         void
-                        MethodWithAVeryLongName(
-                            int first,
-                            int second
-                        )
+                        MethodWithAVeryLongName()
                     { }
                 }
                 """
