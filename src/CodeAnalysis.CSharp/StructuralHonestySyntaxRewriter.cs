@@ -198,36 +198,39 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitFileScopedNamespaceDeclaration(FileScopedNamespaceDeclarationSyntax node) =>
         VisitTwice(
             node,
-            current => current.ReformatLayout(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(current),
-                _newLine,
-                _cancellationToken
-            ),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
             current => (FileScopedNamespaceDeclarationSyntax)base.VisitFileScopedNamespaceDeclaration(current)!
         );
 
     public override SyntaxNode VisitUsingDirective(UsingDirectiveSyntax node) =>
         VisitTwice(
             node,
-            current => current.ReformatLayout(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(current),
-                _newLine,
-                _cancellationToken
-            ),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
             current => (UsingDirectiveSyntax)base.VisitUsingDirective(current)!
         );
 
     public override SyntaxNode VisitExternAliasDirective(ExternAliasDirectiveSyntax node) =>
         VisitTwice(
             node,
-            current => current.ReformatLayout(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(current),
-                _newLine,
-                _cancellationToken
-            ),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
             current => (ExternAliasDirectiveSyntax)base.VisitExternAliasDirective(current)!
         );
 
@@ -282,24 +285,26 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitEnumDeclaration(EnumDeclarationSyntax node) =>
         VisitTwice(
             node,
-            current => current.ReformatLayout(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(current),
-                _newLine,
-                _cancellationToken
-            ),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
             current => (EnumDeclarationSyntax)base.VisitEnumDeclaration(current)!
         );
 
     public override SyntaxNode VisitEnumMemberDeclaration(EnumMemberDeclarationSyntax node) =>
         VisitTwice(
             node,
-            current => current.ReformatLayout(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(current),
-                _newLine,
-                _cancellationToken
-            ),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
             current => (EnumMemberDeclarationSyntax)base.VisitEnumMemberDeclaration(current)!
         );
 
@@ -315,12 +320,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitFieldDeclaration(FieldDeclarationSyntax node) =>
         VisitTwice(
             node,
-            current => current.ReformatLayout(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(current),
-                _newLine,
-                _cancellationToken
-            ),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
             current => (FieldDeclarationSyntax)base.VisitFieldDeclaration(current)!
         );
 
@@ -490,12 +496,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitAttributeList(AttributeListSyntax node) =>
         VisitTwice(
             node,
-            current => current.Reformat(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(current),
-                _newLine,
-                _cancellationToken
-            ),
+            current =>
+                current.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
             current => (AttributeListSyntax)base.VisitAttributeList(current)!
         );
 
@@ -814,12 +821,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitConstructorDeclaration(ConstructorDeclarationSyntax node) =>
         VisitTwice(
             node,
-            current => current.ReformatLayout(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(current),
-                _newLine,
-                _cancellationToken
-            ),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
             current => (ConstructorDeclarationSyntax)base.VisitConstructorDeclaration(current)!
         );
 
@@ -845,24 +853,26 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitTypeParameterList(TypeParameterListSyntax node) =>
         VisitTwice(
             node,
-            current => current.Reformat(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(current),
-                _newLine,
-                _cancellationToken
-            ),
+            current =>
+                current.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
             current => (TypeParameterListSyntax)base.VisitTypeParameterList(current)!
         );
 
     public override SyntaxNode VisitParameterList(ParameterListSyntax node) =>
         VisitTwice(
             node,
-            current => current.Reformat(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(current),
-                _newLine,
-                _cancellationToken
-            ),
+            current =>
+                current.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
             current => (ParameterListSyntax)base.VisitParameterList(current)!
         );
 
@@ -1167,12 +1177,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitBaseList(BaseListSyntax node) =>
         VisitTwice(
             node,
-            current => current.ReformatLayout(
-                _formattingOptions,
-                _indentationWalker,
-                _newLine,
-                _cancellationToken
-            ),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
             current => (BaseListSyntax)base.VisitBaseList(current)!
         );
 
@@ -1264,12 +1275,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitMethodDeclaration(MethodDeclarationSyntax node) =>
         VisitTwice(
             node,
-            current => current.ReformatLayout(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(current),
-                _newLine,
-                _cancellationToken
-            ),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
             current => (MethodDeclarationSyntax)base.VisitMethodDeclaration(current)!
         );
 
@@ -1301,8 +1313,14 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             AttributeListSyntax attributes =>
                 VisitDeclarationChild(
                     attributes,
-                    current => current.Reformat(
-                        _formattingOptions, _indentationWalker.GetIndentCount(current), false, _newLine, _cancellationToken),
+                    current =>
+                        current.Reformat(
+                            _formattingOptions,
+                            _indentationWalker.GetIndentCount(current),
+                            false,
+                            _newLine,
+                            _cancellationToken
+                        ),
                     base.VisitAttributeList
                 ),
             ParameterListSyntax parameters =>
@@ -1439,12 +1457,13 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitDelegateDeclaration(DelegateDeclarationSyntax node) =>
         VisitTwice(
             node,
-            current => current.ReformatLayout(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(current),
-                _newLine,
-                _cancellationToken
-            ),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
             current => (DelegateDeclarationSyntax)base.VisitDelegateDeclaration(current)!
         );
 
