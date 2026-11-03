@@ -185,7 +185,11 @@ internal static class AttributeListSyntaxExtensions
                     previous = part.IsNode ? part.AsNode()!.GetLastToken() : part.AsToken();
                 }
 
-                NormalizeBoundary(previous, list.CloseBracketToken, BoundaryLayout.Structural(indentCount, multiline));
+                NormalizeBoundary(
+                    previous,
+                    list.CloseBracketToken,
+                    BoundaryLayout.Structural(indentCount, multiline).WithCommentIndent(indentCount + 1)
+                );
 
                 return replacements.Count == 0
                     ? (list, false)

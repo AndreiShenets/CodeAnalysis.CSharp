@@ -215,7 +215,8 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Gaps = Gap.MultipleBlankLines
+        Gaps = Gap.MultipleBlankLines,
+        Trivia = TriviaKind.LineComment
     )]
     public Task Fix_list_gaps_and_comma_join_preserve_multiline_value_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -232,6 +233,8 @@ public class LayoutTests
 
                 B = 2,
 
+                // closer
+
                 }↑
                 """,
                 """
@@ -240,6 +243,7 @@ public class LayoutTests
                     A =
                         1,
                     B = 2,
+                    // closer
                 }
                 """
             );

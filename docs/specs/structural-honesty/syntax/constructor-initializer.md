@@ -9,7 +9,7 @@
 | Signature / initializer start (`:`) | Constructor-owned placement and boundary trivia |
 | `:` / `base` or `this` | Initializer-owned joining, separation, indentation, and trivia |
 | Keyword / argument-list opener | Initializer-owned joining and placement |
-| Argument-list interior | [Argument list](argument-list.md): argument starts, separators, closer, and chopping |
+| Argument-list interior | [ArgumentList tests](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArgumentList/): argument starts, separators, closer, and chopping |
 | Initializer / body or semicolon | Constructor-owned placement and boundary trivia |
 
 Shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), [constructor-owned placement](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ConstructorDeclaration/LayoutTests.cs), and [test contract](../test-contract.md).
@@ -26,7 +26,7 @@ The initializer is multiline when its colon and argument-list closer lie on diff
 
 - All separately placed initializer components use constructor declaration baseline +1: leading colon, separated keyword, and protected detached argument opener. Do not add an extra level after the colon or after a continued constructor identifier.
 - An attached argument opener shares the keyword's expected structural start level. When the initializer is inline on the signature, use that line's resolved header-component baseline, not the keyword's horizontal column or an authored whitespace count. When the keyword is below the signature, use declaration baseline +1.
-- Recalculate the argument-list baseline after joining or placement changes; its [internal offsets](argument-list.md#canonical-boundaries) are list-owned.
+- Recalculate the argument-list baseline after joining or placement changes; its [internal offsets](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArgumentList/HostTests.cs) are list-owned.
 - Preserve authored colon/keyword separation behind protective trivia. Remove structural blank lines at owned boundaries without crossing comments/directives or joining protected code lines.
 - Do not introduce a keyword/opener break for width. Request argument chopping through the list's contract after constructor-owned body and initializer placement steps.
 - A separated initializer includes either a leading colon or a trailing colon with its keyword below the signature. Both require the constructor's expression-body arrow below the initializer, at declaration baseline +1. The initializer does not own that arrow or body.

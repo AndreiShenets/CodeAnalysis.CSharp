@@ -1077,9 +1077,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Formats list-owned boundaries in every host while preserving parent-owned placement and traversing children.
-    /// Uses the actual constructor's bounded full-line context when available; the host schedules this width step.
-    /// Reconciles list expansion after actual descendant edits, then revisits children at their new baselines.
+    /// Schedules argument-list-owned layout around ordinary child traversal. The extension owns joining,
+    /// normalization and width; shared bookkeeping preserves structural context across replacements.
+    /// Analysis stops below a changed list and reports its original source location.
     /// </summary>
     /// <example>After constructor placement at level 1, with default options:
     /// <code>
@@ -1097,48 +1097,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///     { }
     /// </code>
     /// The same list boundaries normalize in invocations and creation expressions; parent placement stays unchanged.</example>
-    public override SyntaxNode? VisitArgumentList(ArgumentListSyntax node)
-    {
-        uint indent = _indentationWalker.GetIndentCount(node);
-        (ArgumentListSyntax normalized, bool changed) =
-            node.Reformat(_formattingOptions, indent, false, _newLine, _cancellationToken);
-
-        ChangesApplied |= changed;
-        if (normalized.Arguments.Count > 0
-            && normalized.OpenParenToken.Span.ConnectsOnTheSameLineWith(
-                normalized.CloseParenToken.Span,
-                normalized.SyntaxTree,
-                _cancellationToken
-            )
-            && (
-                normalized.Parent?.Parent is ConstructorDeclarationSyntax constructor
-                    ? constructor.IsMaxLineLengthExceeded(
-                        _formattingOptions,
-                        normalized.OpenParenToken,
-                        _cancellationToken
-                    )
-                    : normalized.OpenParenToken.IsMaxLineLengthExceeded(_formattingOptions, _cancellationToken)
-            ))
-        {
-            (normalized, changed) =
-                normalized.Reformat(_formattingOptions, indent, true, _newLine, _cancellationToken);
-
-            ChangesApplied |= changed;
-        }
-
-        _indentationWalker.UpdateKey(node, normalized);
-        ArgumentListSyntax visited = (ArgumentListSyntax)base.VisitArgumentList(normalized)!;
-        _indentationWalker.UpdateKey(normalized, visited);
-
-        // A nested list or block can introduce the list's first line break. Normalize this owner's
-        // boundaries only after that edit, then let children resolve their resulting structural levels.
-        (ArgumentListSyntax result, bool resultChanged) =
-            visited.Reformat(_formattingOptions, indent, false, _newLine, _cancellationToken);
-
-        ChangesApplied |= resultChanged;
-        _indentationWalker.UpdateKey(visited, result);
-        return resultChanged ? base.VisitArgumentList(result) : visited;
-    }
+    public override SyntaxNode VisitArgumentList(ArgumentListSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ArgumentListSyntax)base.VisitArgumentList(current)!
+        );
 
     /// <summary>
     /// Schedules owned base-list layout around ordinary child traversal. Shared replacement bookkeeping

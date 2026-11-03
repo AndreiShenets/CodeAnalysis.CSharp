@@ -9,7 +9,7 @@
 | Whole-entry start | [Base-list tests](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/BaseList/) |
 | `Type` interior | Delegated to its type owner |
 | `Type` / `ArgumentList` opener `(` | Primary-base-owned joining, separation, indentation, and trivia |
-| Argument-list interior, separators, and closer | [Argument list](argument-list.md) |
+| Argument-list interior, separators, and closer | [ArgumentList tests](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArgumentList/) |
 | Following base-list comma or exterior code | Base list or exterior owner |
 
 `Type` and `ArgumentList` are direct children. Each owner changes only its boundaries; moving the entry or opener never shifts descendant lines as a unit. Shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md).
@@ -30,7 +30,7 @@ Apply the class cooperation below equally to record classes through their [revie
 
 1. Apply available parent placement and required joins. Normalize already-triggered argument-list layout through its owner; reconcile entry placement, opener attachment, and changed baselines before width decisions.
 2. Complete earlier eligible parent width steps. Class cooperation beyond the approved [placement tests](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ClassDeclaration/) is tracked in [#230](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/230). The [base-list tests](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/BaseList/) govern the migrated list-owned scope; remaining primary-base/argument cooperation stays with [#269](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/269) and [#259](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/259), including requests through this entry owner. The class and base list must not reach through this node into argument-list interiors.
-3. When that sequence reaches primary-base arguments and relevant current lines remain overlong, request nonempty argument-list chopping through the [argument-list contract](argument-list.md#parent-cooperation-and-width). Class body/constraint processing, whole-base-list separation, and base-entry chopping precede this width step; class primary-parameter and later name/type-parameter fallbacks follow it under the class contract.
+3. When that sequence reaches primary-base arguments and relevant current lines remain overlong, request nonempty argument-list chopping through the [ArgumentList width operation](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArgumentList/WidthTests.cs). Class body/constraint processing, whole-base-list separation, and base-entry chopping precede this width step; class primary-parameter and later name/type-parameter fallbacks follow it under the class contract.
 4. Reconcile actual child changes through the direct owners, including required base-list chopping and class placement. Remeasure before later fallbacks; stop width-driven changes when relevant lines fit. Required joins and normalization take precedence over speculative width breaks.
 
 Argument-list width uses its existing full-line measurement and all-host contract; independent and parent-requested formatting resolve the same structural context. Preserve parent boundaries without simulating missing host work. Exhausted overlength does not authorize new type/name splits or repeated ineffective diagnostics. Composed formatting must settle in one fix.
