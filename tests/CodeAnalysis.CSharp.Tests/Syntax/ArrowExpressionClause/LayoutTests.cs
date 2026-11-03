@@ -268,6 +268,38 @@ public class LayoutTests
     [Test]
     [TestArea(
         typeof(ArrowExpressionClauseSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.MultilineComment
+    )]
+    public Task Fix_multiline_expression_trailing_comment_moves_start_below_nonleading_arrow() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int P ↓=> 0↑ /* attached
+             exact */
+                ;
+            }
+            """,
+            """
+            class C
+            {
+                int P =>
+                    0 /* attached
+             exact */
+                ;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
         typeof(MethodDeclarationSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
