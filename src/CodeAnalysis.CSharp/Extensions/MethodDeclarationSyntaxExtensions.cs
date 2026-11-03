@@ -15,9 +15,8 @@ internal static class MethodDeclarationSyntaxExtensions
     {
         /// <summary>
         /// Formats method-owned header, attribute, constraint-start, body-start and terminator boundaries.
-        /// Applies body and section width reductions before requesting compact parameter-list formatting,
-        /// then moves the name and return type as needed. Authored multiline children retain their own
-        /// formatters and diagnostics; ordinary traversal applies their interiors after owned placement.
+        /// Applies body and section width reductions, then moves the name and return type as needed.
+        /// Child interiors remain opaque; their formatters run only through ordinary rewriter traversal.
         /// </summary>
         /// <example>At declaration level 1, with max_line_length = 25 and default indentation:
         /// <code>
@@ -58,19 +57,6 @@ internal static class MethodDeclarationSyntaxExtensions
                 (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
-            bool parametersChanged = false;
-
-            if (result.ParameterList.Span.IsSingleLine(result.SyntaxTree, cancellationToken))
-            {
-                (result, parametersChanged) =
-                    result.ReformatParameters(options, indentCount, newLine, cancellationToken);
-            }
-
-            if (parametersChanged)
-            {
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
-            }
-
             bool nameChanged = false;
             SyntaxToken name = result.ExplicitInterfaceSpecifier?.GetFirstToken() ?? result.Identifier;
 
@@ -94,13 +80,13 @@ internal static class MethodDeclarationSyntaxExtensions
                 (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
-            return (result, changed || sectionChanged || parametersChanged || nameChanged || returnTypeChanged);
+            return (result, changed || sectionChanged || nameChanged || returnTypeChanged);
         }
 
         /// <summary>
         /// Establishes owned starts and terminators before measuring width, preserving child interiors.
-        /// Delegates only the existing arrow/expression operation, supplying the method's continuation baseline;
-        /// attributes are reconciled after actual body placement makes the declaration multiline.
+        /// Places the whole block or arrow clause without formatting its interior; attributes are reconciled
+        /// after actual body placement makes the declaration multiline.
         /// </summary>
         /// <example>At declaration level 1 with default options:
         /// <code><![CDATA[
@@ -140,7 +126,6 @@ internal static class MethodDeclarationSyntaxExtensions
                 result.ReformatAttributePlacement(options, indentCount, newLine, cancellationToken);
 
             bool bodyChanged = false;
-            bool expressionChanged = false;
 
             if (result.Body is not null)
             {
@@ -161,31 +146,6 @@ internal static class MethodDeclarationSyntaxExtensions
                         newLine,
                         cancellationToken
                     );
-
-                ArrowExpressionClauseSyntax body = result.ExpressionBody!;
-                bool leadingArrow = body.GetFirstToken().IsLeading(cancellationToken);
-
-                bool separateExpression =
-                    !leadingArrow
-                    && (
-                        result.HasMultilineHeaderOrBody(cancellationToken)
-                        || result.IsMaxLineLengthExceeded(options, body.GetFirstToken(), cancellationToken)
-                    );
-
-                (ArrowExpressionClauseSyntax expressionBody, expressionChanged) =
-                    body.Reformat(
-                        options,
-                        indentCount + 1,
-                        leadingArrow,
-                        separateExpression,
-                        newLine,
-                        cancellationToken
-                    );
-
-                if (expressionChanged)
-                {
-                    result = result.WithExpressionBody(expressionBody);
-                }
             }
 
             (result, bool attributesReconciled) =
@@ -197,59 +157,8 @@ internal static class MethodDeclarationSyntaxExtensions
                     || terminatorChanged
                     || attributesChanged
                     || bodyChanged
-                    || expressionChanged
                     || attributesReconciled
             );
-        }
-
-        /// <summary>
-        /// Requests the existing parameter-list owner's width operation after method body and section placement.
-        /// Supplies the attached component's start baseline, or the flat continuation for protected detachment.
-        /// Replaces the returned immediate child without inspecting or traversing parameter entries.
-        /// </summary>
-        /// <example>At declaration level 1, max_line_length = 30 and default indentation:
-        /// <code>
-        /// // Before:
-        /// class C
-        /// {
-        ///     void M(int first, int second)
-        ///     { }
-        /// }
-        /// // After:
-        /// class C
-        /// {
-        ///     void M(
-        ///         int first,
-        ///         int second
-        ///     )
-        ///     { }
-        /// }
-        /// </code></example>
-        private (MethodDeclarationSyntax Node, bool Changed) ReformatParameters(
-            FormattingOptions options,
-            uint indentCount,
-            SyntaxTrivia newLine,
-            CancellationToken cancellationToken
-        )
-        {
-            SyntaxToken preceding = node.TypeParameterList?.GetLastToken() ?? node.Identifier;
-            SyntaxToken attachedStart = node.TypeParameterList?.GetFirstToken() ?? node.Identifier;
-
-            bool continued =
-                !node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(attachedStart.Span, node.SyntaxTree, cancellationToken);
-
-            bool detached =
-                !preceding.Span.ConnectsOnTheSameLineWith(node.ParameterList.Span, node.SyntaxTree, cancellationToken);
-
-            (ParameterListSyntax parameters, bool changed) =
-                node.ParameterList.Reformat(
-                    options,
-                    indentCount + (continued || detached ? 1u : 0u),
-                    newLine,
-                    cancellationToken
-                );
-
-            return changed ? (node.WithParameterList(parameters), true) : (node, false);
         }
 
         /// <summary>Resolves clause starts one level beyond the current method-name component's baseline.</summary>
@@ -590,7 +499,7 @@ internal static class MethodDeclarationSyntaxExtensions
 
         /// <summary>
         /// Places the immediate arrow-clause child and applies both exterior edges of the header/body boundary.
-        /// The arrow/expression boundary remains with the existing clause operation.
+        /// Leaves the clause interior, including its arrow/expression boundary, unchanged.
         /// </summary>
         /// <example>
         /// With <c>newLineRequired = true</c>, declaration level 1 and default indentation:
