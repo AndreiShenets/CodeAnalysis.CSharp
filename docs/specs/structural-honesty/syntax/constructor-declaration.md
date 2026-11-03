@@ -9,7 +9,7 @@
 | Attribute-list sequence / first header token | Constructor owns inter-list and final-list / header boundaries under [attribute placement](#attribute-placement); the containing parent owns the first `[` start, and interiors belong to [attribute list](attribute-list.md) |
 | Modifiers | Authored continuation placement; inline spacing preserved |
 | Constructor name | Authored and width-introduced continuation placement |
-| Parameter list | Opener placement and eligible name/opener joining; entries, separators, closer, and chopping belong to [parameter list](parameter-list.md) |
+| Parameter list | Opener placement and eligible name/opener joining; entries, separators, closer, and chopping belong to [parameter-list tests](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/) |
 | Initializer | Placement relative to the signature; colon/keyword/list cooperation belongs to [constructor initializer](constructor-initializer.md) |
 | Block body | Start placement; braces, statement starts, and interior gaps belong to [block](block.md) |
 | Expression body | Clause start placement; arrow/expression boundary belongs to [arrow clause](arrow-expression-clause.md) |
@@ -72,7 +72,7 @@ Normalize authored multiline children and reconcile parent shape and baselines b
 1. Move the body below the header through block/arrow cooperation. Preserve compact empty bodies. Normalize owned body boundaries before considering changes to earlier header parts.
 2. Separate the initializer from the preceding signature using the colon-placement rules above. A separated initializer requires a leading expression-body arrow; settle that placement and eligible joins before measuring again.
 3. Chop a nonempty initializer argument list through its [owning contract](argument-list.md), preserving the established opener placement and argument interiors.
-4. Chop a nonempty constructor parameter list through its [owning contract](parameter-list.md), preserving established opener placement and parameter interiors.
+4. Chop a nonempty constructor parameter list through its [owning contract](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/WidthTests.cs), preserving established opener placement and parameter interiors.
 5. Move the constructor identifier below its modifiers to the ordinary continuation level. Recalculate the parameter-list baseline. The initializer stays at declaration baseline +1. Do not add a blank first line when the identifier is already the first header component.
 
 Recheck complete affected lines and required composed placement after each step; stop as soon as they fit. Skip absent parts, empty-list chopping, and already-broken boundaries without reordering. No modifier splits, semicolon movement, opener detachment, or child-interior splitting are additional width fallbacks. Preserve unavoidable overlength when remaining transformations cannot help, without an ineffective diagnostic or repeated fix. An overlong body or argument interior does not justify changes to earlier parts that cannot shorten it.

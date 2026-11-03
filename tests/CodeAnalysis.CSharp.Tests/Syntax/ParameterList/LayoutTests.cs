@@ -1,0 +1,229 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ParameterList;
+
+public class LayoutTests
+{
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(DelegateDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.BlockComment
+    )]
+    public Task No_diagnostic_for_short_lists_regardless_of_count_and_inline_spacing() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            delegate void D(  /* first */ int    first  /* note */  , int second, int third, int fourth  );
+            delegate void E(  /* reserved */  );
+            delegate void F(  );
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(DelegateDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_short_authored_multiline_list() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            delegate void D(
+                int first,
+                int second
+            );
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(DelegateDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.MultipleBlankLines
+    )]
+    public Task Fix_partial_chopping_trims_all_owned_gaps_and_joins_whitespace_separated_comma() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                delegate void D↓(
+
+                int first
+
+                    , int second,
+
+
+                int third
+
+                    )↑;
+                """,
+                """
+                delegate void D(
+                    int first,
+                    int second,
+                    int third
+                );
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(DelegateDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment | TriviaKind.MultilineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_owned_comment_boundaries_preserves_guarded_commas_and_trailing_interiors() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                delegate void D↓(/* opener */
+                // first entry
+                int first // first
+
+                , int second
+
+                /* separator */ , int third,
+
+                // fourth
+                int fourth /* trailing
+                 unchanged */
+
+                    // closer
+                    )↑;
+                """,
+                """
+                delegate void D(/* opener */
+                    // first entry
+                    int first // first
+                    ,
+                    int second
+                    /* separator */
+                    ,
+                    int third,
+                    // fourth
+                    int fourth /* trailing
+                 unchanged */
+                // closer
+                );
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(DelegateDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty,
+        Trivia = TriviaKind.BlockComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_guarded_empty_list_aligns_comment_with_closer_without_joining() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                delegate void D↓(
+
+                    /* reserved */
+
+                    )↑;
+                """,
+                """
+                delegate void D(
+                /* reserved */
+                );
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(DestructorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty,
+        Gaps = Gap.MultipleBlankLines
+    )]
+    public Task Fix_whitespace_only_empty_list_joins_parentheses() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ~C↓(
+
+
+                        )↑ { }
+                }
+                """,
+                """
+                class C
+                {
+                    ~C() { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(DelegateDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.Literal
+    )]
+    public Task Fix_multiline_parameter_chops_list_without_shifting_literal_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                delegate void D↓(string value = @"first
+
+                  interior", int second = 1)↑;
+                """,
+                """
+                delegate void D(
+                    string value = @"first
+
+                  interior",
+                    int second = 1
+                );
+                """
+            );
+}

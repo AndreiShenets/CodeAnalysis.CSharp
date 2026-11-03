@@ -507,7 +507,8 @@ public class LayoutTests
     )]
     [Skip(
         "Re-enable when ArgumentList and ParameterList expansion cooperation is reviewed and supported under "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/35; delegate-owned placement is covered with a preformatted child."
+        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/259 and "
+        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/264; delegate-owned placement is covered with a preformatted child."
     )]
     public Task Fix_parameter_child_expansion_reconciles_constraint_section() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

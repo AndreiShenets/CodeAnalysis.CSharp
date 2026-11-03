@@ -15,15 +15,21 @@ Hosts include invocation expressions (ordinary, member/conditional-access, deleg
 | Last entry / `)` | List-owned closing placement and boundary trivia |
 | Following code and exterior trivia after `)` | Parent-owned |
 
-Shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md). Inherit the parameter list's [triggers and empty-list rules](parameter-list.md#accepted-layouts-and-triggers), [internal boundaries](parameter-list.md#canonical-boundaries), and [comment table](parameter-list.md#comments-and-directives), substituting arguments for parameters and using the opener baseline below.
+Shared rules: [foundation](../foundation.md), [attachment and delimiters](../attachment-and-delimiters.md), and [test contract](../test-contract.md). Apply the [common comma-separated-list rules](../../../../.agents/skills/formatter-workflow/references/common-rules.md#structural-layout) at the opener baseline below. Empty argument lists follow the [local profile](#empty-lists), not the [ParameterList executable contract's](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/LayoutTests.cs) empty-interior joining selection.
 
 Named-argument prefixes, `ref`/`in`/`out` syntax, declarations inside arguments, expression syntax, and descendant literal/comment contents are argument interiors. Moving an argument changes its start boundary, not its descendant indentation. Independently supported descendants retain their own formatting contracts.
 
 ## Accepted Layouts And Triggers
 
-Apply the inherited list triggers. Multiline content outside the opening-through-closing-parenthesis span alone does not expand a short list.
+A nonempty list requires chopping when the applicable maximum line length is exceeded or its opening and closing parentheses occupy different physical lines. Argument count alone does not expand a list. Physical breaks inside arguments, comments, and literals count. Preserve short single-line lists and authored multiline nonempty shape. Multiline content outside the opening-through-closing-parenthesis span alone does not expand a short list.
 
 Measure complete current source lines intersecting that span, including prefixes, suffixes, and comments after available parent placement, required joining, and indentation normalization. Equality fits; tabs and UTF-16 width follow the foundation. Incorrect owned indentation, EOLs, structural gaps, and comment placement independently require correction.
+
+### Empty lists
+
+An empty `ArgumentListSyntax` retains its authored single-line or multiline shape. Preserve whitespace inside a single-line empty list. In a multiline empty list, place `)` at the opener's expected structural baseline and remove structural blank lines without joining the parentheses. Width alone does not expand an empty list. Comment-containing empty lists retain their shape while correcting owned boundaries; directives and disabled text remain protected.
+
+This preserves the existing ArgumentList contract during [migration #259](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/259). Any selection of the [shared empty-list joining pattern](../../../../.agents/skills/formatter-workflow/references/common-rules.md#joining) requires its own behavior and test review.
 
 ## Canonical Boundaries
 
@@ -31,11 +37,11 @@ The baseline **B** is the opener's expected structural indentation level. An att
 
 A preserved detached opener uses its host's ordinary structural continuation level, one level beyond the host's start unless the owning contract specifies a shared section baseline. Apply the [shared continuation rules](../foundation.md#indentation-and-whitespace): successive breaks at the same structural level do not accumulate indentation. Constructor-initializer context follows the specific clause below.
 
-Apply the inherited internal boundaries at **B**: argument starts and standalone commas use **B + 1**; the closer uses **B**. Opener start corrections, attachment, and suffix placement remain parent-owned. The list introduces no opener joining or detachment. Recalculate list-relative offsets after parent movement or joining; independently initiated and parent-requested formatting resolve the same structural context. Argument interiors remain delegated to independently supported descendants.
+Apply the shared comma-separated-list boundaries at **B**: expanded argument starts and guarded standalone commas use **B + 1**; the closer uses **B**. Remove owned structural gaps, preserve inline spacing, and retain delegated argument interiors. Opener start corrections, attachment, and suffix placement remain parent-owned. The list introduces no opener joining or detachment. Recalculate list-relative offsets after parent movement or joining; independently initiated and parent-requested formatting resolve the same structural context. Argument interiors remain delegated to independently supported descendants.
 
 ## Comments And Directives
 
-Apply every row of the inherited [list comment table](parameter-list.md#comments-and-directives), including opener attachment and standalone-comma/closer baselines, plus the [shared directive rules](../foundation.md#comments-and-directives).
+Apply the shared [comment ownership](../attachment-and-delimiters.md#comment-ownership) and [directive rules](../foundation.md#comments-and-directives). Same-line opener comments stay with `(`; entry/comma trailing comments stay with their token. Standalone comments before or between arguments accompany the following argument at **B + 1**, as do guards before standalone commas. Standalone comments after the last argument, or in an empty multiline list, accompany `)` at **B**. Preserve comment order and code-attached interiors.
 
 ## Parent Cooperation And Width
 
@@ -60,7 +66,7 @@ Apply the [global test contract](../test-contract.md), including its boundary ma
 - Representative compiling cases for every host above, including conditional invocation, delegate and function-pointer calls, explicit/implicit creation, both initializer keywords, and primary-base calls. Parents without their own formatter retain their boundaries while their lists normalize.
 - Empty/nonempty and single/multiple arguments; authored/width-required multiline shape; no count-only or outside-multiline trigger; omitted creation lists stay absent.
 - Attached and preserved detached openers; attached baselines follow the preceding component's start even when its closing token is on another line. Cover flat continuations, nested structural levels, and parent/list baseline changes without list-owned opener movement.
-- Every inherited internal boundary and comment-table row, including standalone commas and guarding comments, opener-attached comments, and directive partitions under relevant symbols. Apply shared trivia/configuration permutations at owned boundaries.
+- Every owned internal boundary and comment position above, including standalone commas and guarding comments, opener-attached comments, and directive partitions under relevant symbols. Apply shared trivia/configuration permutations at owned boundaries.
 - Ordinary/named/ref/in/out arguments, declarations, nested expressions, and literals. List-only cases preserve delegated interiors; composed cases include nested lists, blocks, and other independently supported descendants, without a subtree indentation shift.
 - Constructor/initializer/list baseline changes after joining and width steps, continued names, both colon placements, leading-arrow/body consequences, and independent-versus-parent consistency.
 - Full-line prefix/suffix and comment pressure under every host category, empty-list non-expansion, unavoidable overlength, and stable exhausted fixes; earlier contracted parent width steps can satisfy width before list expansion.

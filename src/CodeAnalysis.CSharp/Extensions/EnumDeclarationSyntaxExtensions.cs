@@ -174,7 +174,7 @@ internal static class EnumDeclarationSyntaxExtensions
         /// <summary>
         /// Applies the combined direct-member-count and local-length trigger to an otherwise single-line enum.
         /// Measurement includes same-line leading attributes and the optional semicolon, but excludes indentation
-        /// and exterior trailing trivia. Reads the selected source span without inspecting descendant structure.
+        /// and exterior trailing trivia. Uses shared measurement of the selected token range.
         /// </summary>
         /// <example>
         /// <code>
@@ -206,21 +206,7 @@ internal static class EnumDeclarationSyntaxExtensions
                 }
             }
 
-            SourceText text = node.SyntaxTree.GetText(cancellationToken);
-            long length = 0;
-
-            for (int position = first.SpanStart; position < last.Span.End; position++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                length += text[position] == '\t' ? options.IndentSize : 1;
-
-                if (length > 50)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return first.IsLineLengthExceeded(last, 50, options.IndentSize, cancellationToken);
         }
 
         /// <summary>
