@@ -171,6 +171,26 @@ public class WidthTests
     [TestArea(
         typeof(ClassDeclarationSyntax),
         typeof(CompilationUnitSyntax),
+        AssertionKind.Diagnostic,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        MaxLineLength = 20
+    )]
+    public Task Diagnostic_for_parameter_list_only_when_projected_class_header_fits() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                public class C↓(int x)↑;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.OverWidth,
         Layout.SingleLine,
