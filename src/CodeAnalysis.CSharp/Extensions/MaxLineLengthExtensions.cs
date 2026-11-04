@@ -70,6 +70,8 @@ internal static class MaxLineLengthExtensions
         /// Reads current token text and trivia, including indentation, rather than stale source spans.
         /// Tabs count as IndentSize; other characters count as UTF-16 units. Embedded breaks stop measurement,
         /// so later lines of a multiline token are not checked.
+        /// An optional terminal token ends measurement inclusively and excludes its trailing trivia;
+        /// it must be reachable from the target in the same snapshot.
         /// </remarks>
         /// <example><code>
         /// class C { int M() => 0; int field; }
@@ -84,10 +86,18 @@ internal static class MaxLineLengthExtensions
         internal bool IsMaxLineLengthExceeded(
             FormattingOptions options,
             SyntaxToken token,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            SyntaxToken last = default
         ) =>
             MeasureLineWidth(token, backwards: true, node.GetFirstToken(includeZeroWidth: true), options.IndentSize, cancellationToken)
-            + MeasureLineWidth(token, backwards: false, node.GetLastToken(includeZeroWidth: true), options.IndentSize, cancellationToken)
+            + MeasureLineWidth(
+                token,
+                backwards: false,
+                last.RawKind == 0 ? node.GetLastToken(includeZeroWidth: true) : last,
+                options.IndentSize,
+                cancellationToken,
+                includeBoundaryTrivia: last.RawKind == 0
+            )
             > options.MaxLineLength;
 
         /// <summary>
@@ -99,6 +109,9 @@ internal static class MaxLineLengthExtensions
         /// the node's FullSpan. The caller supplies the indentation that will be applied to that leading line.
         /// Token navigation uses IsLeading to find the first code token on that same physical line.
         /// Without a leading code token, current-layout measurement protects comment/literal contents.
+        /// An optional terminal token bounds the measured prefix inclusively, excluding its trailing trivia.
+        /// It must belong to the same snapshot and be reachable from the target on that line.
+        /// Without a terminal token, measurement continues to this node's end or the next line break.
         /// </remarks>
         /// <example>At lineIndentCount = 2, four-space indentation and max_line_length = 25:
         /// <code>
@@ -114,13 +127,27 @@ internal static class MaxLineLengthExtensions
         /// The name line measures 22 characters rather than 38: false at limit 25, true at limit 21.
         /// Syntax is unchanged.
         /// </example>
+        /// <example>At lineIndentCount = 0, measuring through the parameter opener:
+        /// <code><![CDATA[
+        /// public partial class C<T>(int first, int second);
+        /// ]]></code>
+        /// The retained prefix is 26 columns: false at limit 26, true at limit 25.
+        /// Parameter contents and the terminal token's trailing trivia do not contribute.</example>
         internal bool IsMaxLineLengthExceeded(
             FormattingOptions options,
             SyntaxToken token,
             uint lineIndentCount,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            SyntaxToken last = default
         )
         {
+            bool boundedPrefix = last.RawKind != 0;
+
+            if (!boundedPrefix)
+            {
+                last = node.GetLastToken(includeZeroWidth: true);
+            }
+
             SyntaxToken first = token;
 
             while (!first.IsLeading(cancellationToken))
@@ -131,7 +158,12 @@ internal static class MaxLineLengthExtensions
                     || TextSpan.FromBounds(previous.SpanStart, token.SpanStart).IsMultiline(node.SyntaxTree, cancellationToken)
                 )
                 {
-                    return node.IsMaxLineLengthExceeded(options, token, cancellationToken);
+                    return node.IsMaxLineLengthExceeded(
+                        options,
+                        token,
+                        cancellationToken,
+                        last: boundedPrefix ? last : default
+                    );
                 }
 
                 first = previous;
@@ -141,9 +173,10 @@ internal static class MaxLineLengthExtensions
                 + MeasureLineWidth(
                     first,
                     backwards: false,
-                    node.GetLastToken(includeZeroWidth: true),
+                    last,
                     options.IndentSize,
-                    cancellationToken
+                    cancellationToken,
+                    includeBoundaryTrivia: !boundedPrefix
                 )
                 > options.MaxLineLength;
         }

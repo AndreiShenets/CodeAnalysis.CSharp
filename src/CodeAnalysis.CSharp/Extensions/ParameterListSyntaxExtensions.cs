@@ -113,7 +113,8 @@ internal static class ParameterListSyntaxExtensions
 
         /// <summary>
         /// Predicts whether this inline nonempty list's independent chopping leaves a fitting header.
-        /// Measures from the supplied first token on that line through '(' with structural indentation.
+        /// Measures the current line's prefix through '(' with structural indentation, using the supplied
+        /// context and any token on that line. The line must start within that context's FullSpan.
         /// Empty, multiline or detached lists and protected opener trivia cannot supply this reduction.
         /// No parameter layout is generated, applied or requested.
         /// </summary>
@@ -125,7 +126,8 @@ internal static class ParameterListSyntaxExtensions
         /// // Result: false; the retained prefix still exceeds 30.
         /// ]]></code></example>
         internal bool FitsAfterParameterChopping(
-            SyntaxToken first,
+            SyntaxNode context,
+            SyntaxToken tokenOnLine,
             FormattingOptions options,
             uint indentCount,
             CancellationToken cancellationToken
@@ -133,7 +135,7 @@ internal static class ParameterListSyntaxExtensions
         {
             if (node.Parameters.Count == 0
                 || !node.Span.IsSingleLine(node.SyntaxTree, cancellationToken)
-                || !first.Span.ConnectsOnTheSameLineWith(
+                || !tokenOnLine.Span.ConnectsOnTheSameLineWith(
                     node.OpenParenToken.Span,
                     node.SyntaxTree,
                     cancellationToken
@@ -146,15 +148,13 @@ internal static class ParameterListSyntaxExtensions
                 return false;
             }
 
-            ulong indentationWidth = (ulong)indentCount * options.IndentSize;
-
-            return indentationWidth < options.MaxLineLength
-                && !first.IsLineLengthExceeded(
-                    node.OpenParenToken,
-                    options.MaxLineLength - (uint)indentationWidth,
-                    options.IndentSize,
-                    cancellationToken
-                );
+            return !context.IsMaxLineLengthExceeded(
+                options,
+                tokenOnLine,
+                indentCount,
+                cancellationToken,
+                last: node.OpenParenToken
+            );
         }
 
         /// <summary>

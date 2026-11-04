@@ -171,24 +171,23 @@ internal static class ClassDeclarationSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            SyntaxToken first = node.Keyword;
-
-            for (int index = node.Modifiers.Count - 1; index >= 0; index--)
-            {
-                SyntaxToken modifier = node.Modifiers[index];
-
-                if (!modifier.Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken))
-                {
-                    break;
-                }
-
-                first = modifier;
-            }
-
-            uint headerIndentCount = first == node.GetFirstHeaderToken() ? indentCount : indentCount + 1;
+            uint headerIndentCount =
+                node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(
+                    node.Keyword.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                )
+                    ? indentCount
+                    : indentCount + 1;
 
             return node.ParameterList is not { } parameters
-                || !parameters.FitsAfterParameterChopping(first, options, headerIndentCount, cancellationToken);
+                || !parameters.FitsAfterParameterChopping(
+                    node,
+                    node.Keyword,
+                    options,
+                    headerIndentCount,
+                    cancellationToken
+                );
         }
 
         /// <summary>Applies required owned placement and attribute exterior width before ordinary header width steps.</summary>

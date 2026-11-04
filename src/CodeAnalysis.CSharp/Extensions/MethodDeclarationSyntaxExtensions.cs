@@ -61,6 +61,7 @@ internal static class MethodDeclarationSyntaxExtensions
             }
 
             if (result.ParameterList.FitsAfterParameterChopping(
+                    result,
                     result.GetFirstHeaderToken(),
                     options,
                     indentCount,

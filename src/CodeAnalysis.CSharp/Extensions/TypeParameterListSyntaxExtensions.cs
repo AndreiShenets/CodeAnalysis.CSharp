@@ -96,18 +96,14 @@ internal static class TypeParameterListSyntaxExtensions
                     _ => null
                 };
 
-            SyntaxToken first = node.LessThanToken;
-
-            while (first.GetPreviousToken() is { RawKind: not 0 } previous
-                && previous.Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
-            )
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                first = previous;
-            }
-
             return parameters is null
-                || !parameters.FitsAfterParameterChopping(first, options, indentCount, cancellationToken);
+                || !parameters.FitsAfterParameterChopping(
+                    node.Parent!,
+                    node.LessThanToken,
+                    options,
+                    indentCount,
+                    cancellationToken
+                );
         }
 
         /// <summary>
