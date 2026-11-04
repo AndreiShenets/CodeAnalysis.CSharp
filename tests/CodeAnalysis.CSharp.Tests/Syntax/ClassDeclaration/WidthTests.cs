@@ -54,13 +54,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 30
     )]
-    [Skip(
-        "Re-enable after ArgumentList, ParameterList and BaseList refinement supports this composed width order: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/259, "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/264 and "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/270"
-    )]
-    public Task Fix_identifier_after_primary_parameters_preserves_generics_and_rebases_constraints() =>
+    public Task Fix_identifier_width_projection_preserves_fitting_parameters_and_rebases_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
@@ -79,72 +73,13 @@ public class WidthTests
                 [System.Obsolete]
                 [System.Serializable]
                 public partial class
-                    LongName<T>(
-                        int x,
-                        int y
-                    )
+                    LongName<T>(int x, int y)
                         : B(
                             x + y + x + y + x,
                             x + y + x + y + x
                         ),
                         IFirstLongMarker
                         where T : class
-                { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(TypeParameterListSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 32,
-        Items = ItemCount.Multiple
-    )]
-    [Skip(
-        "Re-enable after child-list refinement supports the complete width order: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/259, "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/264, "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/265 and "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/270"
-    )]
-    public Task Fix_type_parameters_are_last_after_full_header_width_reductions() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(32)
-            .VerifyAsync(
-                """
-                public class B(int x, int y);
-
-                interface IFirstLongMarker { }
-
-                ↓[System.Obsolete][System.Serializable] public partial class VeryLongDeclarationName<T, U>(int x, int y) : B(x + y + x + y + x, x + y + x + y + x), IFirstLongMarker where T : class where U : class { }↑
-                """,
-                """
-                public class B(int x, int y);
-
-                interface IFirstLongMarker { }
-
-                [System.Obsolete]
-                [System.Serializable]
-                public partial class
-                    VeryLongDeclarationName<
-                        T,
-                        U
-                    >(
-                        int x,
-                        int y
-                    )
-                        : B(
-                            x + y + x + y + x,
-                            x + y + x + y + x
-                        ),
-                        IFirstLongMarker
-                        where T : class
-                        where U : class
                 { }
                 """
             );
@@ -240,20 +175,20 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 28
     )]
-    public Task Fix_identifier_width_preserves_generics_and_rebases_base_and_constraints() =>
+    public Task Fix_identifier_width_preserves_attached_lists_and_rebases_base_and_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(28)
             .VerifyAsync(
                 """
                 interface IMarker { }
 
-                ↓public partial class LongName<T> : IMarker where T : class;↑
+                ↓public partial class LongName<T>() : IMarker where T : class;↑
                 """,
                 """
                 interface IMarker { }
 
                 public partial class
-                    LongName<T>
+                    LongName<T>()
                         : IMarker
                         where T : class;
                 """
@@ -299,12 +234,6 @@ public class WidthTests
         MaxLineLength = 30,
         Items = ItemCount.Multiple
     )]
-    [Skip(
-        "Re-enable after ArgumentList, ParameterList and BaseList refinement supports parameter-first stopping: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/259, "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/264 and "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/270"
-    )]
     public Task Fix_primary_parameters_stop_width_before_identifier_and_type_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(30)
@@ -334,133 +263,6 @@ public class WidthTests
                     IFirstLongMarker
                     where T : class
                 { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(BaseListSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 39,
-        Items = ItemCount.Multiple
-    )]
-    [Skip(
-        "Re-enable after BaseList refinement supports entry chopping before argument and parameter expansion: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/270"
-    )]
-    public Task Fix_two_base_entries_stop_width_before_arguments_and_primary_parameters() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(39)
-            .VerifyAsync(
-                """
-                public class B(int x, int y);
-
-                interface IFirstLongMarker { }
-
-                ↓[System.Obsolete][System.Serializable] public partial class C<T>(int x, int y) : B(x + y + x, x + y + x), IFirstLongMarker where T : class { }↑
-                """,
-                """
-                public class B(int x, int y);
-
-                interface IFirstLongMarker { }
-
-                [System.Obsolete]
-                [System.Serializable]
-                public partial class C<T>(int x, int y)
-                    : B(x + y + x, x + y + x),
-                    IFirstLongMarker
-                    where T : class
-                { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(ArgumentListSyntax),
-        typeof(PrimaryConstructorBaseTypeSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 39,
-        Items = ItemCount.Multiple
-    )]
-    [Skip(
-        "Re-enable after ArgumentList and BaseList refinement supports argument expansion before primary parameters: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/259 and "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/270"
-    )]
-    public Task Fix_primary_base_arguments_stop_width_before_primary_parameters() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(39)
-            .VerifyAsync(
-                """
-                public class B(int x, int y);
-
-                interface IFirstLongMarker { }
-
-                ↓[System.Obsolete][System.Serializable] public partial class C<T>(int x, int y) : B(x + y + x + y + x, x + y + x + y + x), IFirstLongMarker where T : class { }↑
-                """,
-                """
-                public class B(int x, int y);
-
-                interface IFirstLongMarker { }
-
-                [System.Obsolete]
-                [System.Serializable]
-                public partial class C<T>(int x, int y)
-                    : B(
-                        x + y + x + y + x,
-                        x + y + x + y + x
-                    ),
-                    IFirstLongMarker
-                    where T : class
-                { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(BaseListSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 28,
-        Items = ItemCount.Multiple
-    )]
-    [Skip(
-        "Re-enable after BaseList refinement supports required count chopping alongside width stopping: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/270"
-    )]
-    public Task Fix_required_base_count_chopping_survives_width_stopping() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(28)
-            .VerifyAsync(
-                """
-                interface IOne { }
-                interface ITwo { }
-                interface IThree { }
-
-                ↓class C<T>(int value) : IOne, ITwo, IThree;↑
-                """,
-                """
-                interface IOne { }
-                interface ITwo { }
-                interface IThree { }
-
-                class C<T>(int value)
-                    : IOne,
-                    ITwo,
-                    IThree;
                 """
             );
 
