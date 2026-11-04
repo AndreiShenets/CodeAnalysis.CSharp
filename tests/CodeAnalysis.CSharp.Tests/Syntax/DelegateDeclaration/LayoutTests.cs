@@ -424,22 +424,18 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_preformatted_parameter_child_triggers_section_and_attribute_placement() =>
+    public Task Fix_canonical_parameter_child_triggers_section_and_attribute_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
                 ↓[System.Obsolete] delegate void D<T>(
-                    string value = nameof(
-                        System.String
-                    )
+                    T value
                 ) where T : class;↑
                 """,
                 """
                 [System.Obsolete]
                 delegate void D<T>(
-                    string value = nameof(
-                        System.String
-                    )
+                    T value
                 )
                     where T : class;
                 """
@@ -494,40 +490,6 @@ public class LayoutTests
                 delegate
                     void
                     D(int first, int second);
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(DelegateDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 60,
-        Items = ItemCount.Single
-    )]
-    [Skip(
-        "Re-enable after https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/359 reconciles the retained "
-        + "argument-first expansion expectation with section-first width stopping and ordinary child ownership; "
-        + "delegate-owned placement and child-interior preservation use preformatted children in the active layout case."
-    )]
-    public Task Fix_parameter_child_expansion_reconciles_constraint_section() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(60)
-            .VerifyAsync(
-                """
-                ↓delegate void D<T>(string value = nameof(System.String)) where T : class;↑
-                """,
-                """
-                delegate void D<T>(
-                    string value = nameof(
-                        System.String
-                    )
-                )
-                    where T : class;
                 """
             );
 

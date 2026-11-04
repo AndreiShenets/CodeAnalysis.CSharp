@@ -65,14 +65,15 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.NoAction,
         WidthPosition.At,
-        MaxLineLength = 37
+        MaxLineLength = 73,
+        Items = ItemCount.Single
     )]
     public Task No_diagnostic_for_section_at_exact_width_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
-            .WithMaxLineLength(37)
+            .WithMaxLineLength(73)
             .VerifyAsync(
                 """
-                delegate void D<T>() where T : class;
+                delegate void D<T>(string value = nameof(System.String)) where T : class;
                 """
             );
 
@@ -85,18 +86,18 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 36,
+        MaxLineLength = 72,
         Items = ItemCount.Single
     )]
     public Task Fix_section_one_above_limit_stops_before_earlier_header_reductions() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(36)
+            .WithMaxLineLength(72)
             .VerifyAsync(
                 """
-                ↓delegate void D<T>() where T : class;↑
+                ↓delegate void D<T>(string value = nameof(System.String)) where T : class;↑
                 """,
                 """
-                delegate void D<T>()
+                delegate void D<T>(string value = nameof(System.String))
                     where T : class;
                 """
             );
