@@ -54,11 +54,6 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 30
     )]
-    [Skip(
-        "Retained composition: re-enable after reviewed class/ParameterList cooperation preserves parameter chopping "
-        + "before identifier movement, without parent-selected child formatting: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/358"
-    )]
     public Task Fix_identifier_after_primary_parameters_preserves_generics_and_rebases_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(30)
@@ -241,11 +236,6 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 30,
         Items = ItemCount.Multiple
-    )]
-    [Skip(
-        "Retained composition: re-enable after reviewed class/ParameterList cooperation stops at parameter chopping "
-        + "before identifier movement, without parent-selected child formatting: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/358"
     )]
     public Task Fix_primary_parameters_stop_width_before_identifier_and_type_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
