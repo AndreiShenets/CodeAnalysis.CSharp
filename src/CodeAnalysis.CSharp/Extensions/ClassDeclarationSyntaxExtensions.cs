@@ -112,6 +112,8 @@ internal static class ClassDeclarationSyntaxExtensions
 
         /// <summary>
         /// Moves an inline identifier component to the flat header continuation when its line still exceeds width.
+        /// For a compact nonempty primary-parameter list on that line, measures only the prefix retained through
+        /// its opener after expected chopping. This predicts class placement without changing the list itself.
         /// Preserves following-list attachment and interiors; the caller reconciles name-relative constraints.
         /// An already-separated identifier remains unchanged even when its own text is unavoidably overlong.
         /// </summary>
@@ -132,6 +134,7 @@ internal static class ClassDeclarationSyntaxExtensions
         {
             if (!node.Keyword.Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
                 || !node.IsMaxLineLengthExceeded(options, node.Identifier, cancellationToken)
+                || !node.IdentifierLineExceedsWidthAfterParameterChopping(options, indentCount, cancellationToken)
             )
             {
                 return (node, false);
@@ -144,6 +147,66 @@ internal static class ClassDeclarationSyntaxExtensions
                 newLine,
                 cancellationToken
             );
+        }
+
+        /// <summary>
+        /// Tests the class-owned header prefix retained when a compact nonempty primary-parameter list chops.
+        /// Counts the current header line through the opening parenthesis with structural indentation; the
+        /// parameter contents and following suffix will occupy later lines and do not justify identifier movement.
+        /// Other layouts retain the caller's full-line width result. No child layout is generated or applied.
+        /// </summary>
+        /// <example>At baseline 0, max_line_length = 30 and default indentation:
+        /// <code><![CDATA[
+        /// // Input: public partial class C<T>(int first, int second);
+        /// // Retained prefix: public partial class C<T>(
+        /// // Result: false; leave the identifier attached for the parameter owner's expected chop.
+        ///
+        /// // Input: public partial class LongName<T>(int first, int second);
+        /// // Retained prefix: public partial class LongName<T>(
+        /// // Result: true; the class identifier still needs to move.
+        /// ]]></code></example>
+        private bool IdentifierLineExceedsWidthAfterParameterChopping(
+            FormattingOptions options,
+            uint indentCount,
+            CancellationToken cancellationToken
+        )
+        {
+            if (node.ParameterList is not { Parameters.Count: > 0 } parameters
+                || !parameters.Span.IsSingleLine(node.SyntaxTree, cancellationToken)
+                || !node.Identifier.Span.ConnectsOnTheSameLineWith(
+                    parameters.OpenParenToken.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                )
+            )
+            {
+                return true;
+            }
+
+            SyntaxToken first = node.Keyword;
+
+            for (int index = node.Modifiers.Count - 1; index >= 0; index--)
+            {
+                SyntaxToken modifier = node.Modifiers[index];
+
+                if (!modifier.Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken))
+                {
+                    break;
+                }
+
+                first = modifier;
+            }
+
+            uint headerIndentCount = first == node.GetFirstHeaderToken() ? indentCount : indentCount + 1;
+            ulong indentationWidth = (ulong)headerIndentCount * options.IndentSize;
+
+            return indentationWidth >= options.MaxLineLength
+                || first.IsLineLengthExceeded(
+                    parameters.OpenParenToken,
+                    options.MaxLineLength - (uint)indentationWidth,
+                    options.IndentSize,
+                    cancellationToken
+                );
         }
 
         /// <summary>Applies required owned placement and attribute exterior width before ordinary header width steps.</summary>

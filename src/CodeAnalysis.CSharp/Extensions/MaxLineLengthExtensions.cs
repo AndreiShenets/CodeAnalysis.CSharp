@@ -54,6 +54,25 @@ internal static class MaxLineLengthExtensions
             MeasureLineWidth(token, backwards: true, default, options.IndentSize, cancellationToken)
             + MeasureLineWidth(token, backwards: false, default, options.IndentSize, cancellationToken)
             > options.MaxLineLength;
+
+        /// <summary>
+        /// Tests the current physical line's prefix through an inclusive terminal token.
+        /// Includes all available text before the target token, but excludes the terminal token's trailing trivia
+        /// and everything after it. Both tokens must belong to the same snapshot; equality fits.
+        /// </summary>
+        /// <example>For the angle opener in this line, with the parameter opener as the terminal token:
+        /// <code><![CDATA[
+        /// public partial class C<T>(int first, int second);
+        /// ]]></code>
+        /// The retained prefix is 26 columns: max_line_length = 25 returns true; 26 returns false.</example>
+        internal bool IsMaxLineLengthExceeded(
+            FormattingOptions options,
+            SyntaxToken last,
+            CancellationToken cancellationToken
+        ) =>
+            MeasureLineWidth(token, backwards: true, default, options.IndentSize, cancellationToken)
+            + MeasureLineWidth(token, backwards: false, last, options.IndentSize, cancellationToken, includeBoundaryTrivia: false)
+            > options.MaxLineLength;
     }
 
     extension(SyntaxNode node)
