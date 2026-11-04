@@ -10,6 +10,44 @@ public partial class WidthTests
 {
     [Test]
     [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_long_name_prefix_requires_generic_expansion_after_parameter_chopping_prediction() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static void VeryLongMethodName<T, U>(T firstParameter, U secondParameter) { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static void
+                        VeryLongMethodName<
+                            T,
+                            U
+                        >(
+                            T firstParameter,
+                            U secondParameter
+                        )
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
         typeof(QualifiedNameSyntax),
         typeof(MethodDeclarationSyntax),
         AssertionKind.Fix,

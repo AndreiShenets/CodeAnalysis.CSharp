@@ -58,14 +58,14 @@ internal sealed class StructuralHonestyIndentationWalker
         _stateCache[newPart] = new(indentCount, partWithParent);
     }
 
-    /// <summary>Checks the contextual part's leading placement using the shared source-position predicate.</summary>
+    /// <summary>Checks leading placement in the available enclosing context without changing the cache.</summary>
     /// <example><c>using System;</c> has a leading directive but an inline semicolon.</example>
     internal bool IsLeading(SyntaxNodeOrToken part) =>
-        GetPartWithParent(part).IsLeading(_cancellationToken);
+        ReplaceInContext(GetPartWithParent(part), part, restoreParentContext: true).IsLeading(_cancellationToken);
 
     /// <summary>
-    /// Tests the line containing a candidate's first token in the original node's available parent context.
-    /// Temporarily replaces the contextual child for measurement without registering the candidate or changing the cache.
+    /// Tests the line containing a candidate's first token in the original node's available enclosing context.
+    /// Restores registered parent context around the candidate without registering it or changing the cache.
     /// With no available parent context, measurement uses only the candidate's own text.
     /// </summary>
     /// <example>
@@ -81,7 +81,7 @@ internal sealed class StructuralHonestyIndentationWalker
         _cancellationToken.ThrowIfCancellationRequested();
 
         SyntaxNodeOrToken contextualCandidate =
-            ReplaceInContext(GetPartWithParent(original), candidate);
+            ReplaceInContext(GetPartWithParent(original), candidate, restoreParentContext: true);
 
         return GetFirstToken(contextualCandidate).IsMaxLineLengthExceeded(options, _cancellationToken);
     }
@@ -97,11 +97,19 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Replaces one direct child in its immediate contextual parent and retrieves the attached counterpart.
     /// Nodes and tokens use the same child ordinal; parentless parts retain their own syntax.
     /// </summary>
+    /// <remarks>
+    /// Registration retains only the immediate parent. Read-only queries can restore the available enclosing
+    /// chain around each updated parent, using registered counterparts where present. Neither path changes the cache.
+    /// </remarks>
     /// <example>
     /// Replacing a directive in <c>namespace N { using System; }</c> with <c>using System.Text;</c>
     /// returns that new directive with the updated namespace as its parent, without mutating either input.
     /// </example>
-    private SyntaxNodeOrToken ReplaceInContext(SyntaxNodeOrToken oldContext, SyntaxNodeOrToken newPart)
+    private SyntaxNodeOrToken ReplaceInContext(
+        SyntaxNodeOrToken oldContext,
+        SyntaxNodeOrToken newPart,
+        bool restoreParentContext = false
+    )
     {
         if (oldContext.Parent is not { } parent)
         {
@@ -128,6 +136,14 @@ internal sealed class StructuralHonestyIndentationWalker
                 oldContext.IsNode
                     ? parent.ReplaceNode(oldContext.AsNode()!, newPart.AsNode()!)
                     : parent.ReplaceToken(oldContext.AsToken(), newPart.AsToken());
+
+            if (restoreParentContext
+                && GetPartWithParent(parent) is { Parent: not null } parentWithContext
+            )
+            {
+                updatedParent =
+                    ReplaceInContext(parentWithContext, updatedParent, restoreParentContext: true).AsNode()!;
+            }
 
             return updatedParent.ChildNodesAndTokens()[index];
         }
@@ -216,6 +232,11 @@ internal sealed class StructuralHonestyIndentationWalker
     /// inline entries inherit their preceding colon or entry's structural start.
     /// A primary-base argument opener inherits the entry type's start when attached,
     /// or its ordinary continuation level when detached, never the type's last-token level.
+    /// Initializer children inherit the initializer baseline. A separated child adds one level
+    /// after an inline colon, but no extra level after a leading colon.
+    /// Variable declarations and scoped/ref types inherit their immediate parent's baseline;
+    /// ref-type internal keywords and the underlying type use one flat continuation beyond it.
+    /// Placement before ref remains with the enclosing owner.
     /// </summary>
     /// <example>
     /// In this level-1 member, the attached list and angle brackets resolve to level 2;
@@ -333,6 +354,12 @@ internal sealed class StructuralHonestyIndentationWalker
 
         return (part.Kind(), parent) switch
         {
+            (SyntaxKind.VariableDeclaration or SyntaxKind.ScopedType or SyntaxKind.RefType, _)
+                => (parent, 0),
+
+            (_, RefTypeSyntax)
+                => (parent, 1),
+
             (
                 SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.SemicolonToken,
                 RecordDeclarationSyntax
@@ -374,10 +401,7 @@ internal sealed class StructuralHonestyIndentationWalker
                     : (GetPrecedingDirectComponent(parent, part), 0u),
 
             (_, ConstructorInitializerSyntax initializer)
-                => isFirstCodeOnLine
-                && initializer.Parent is ConstructorDeclarationSyntax constructor
-                    ? (constructor, 1u)
-                    : (GetPrecedingDirectComponent(parent, part), 0u),
+                => (parent, isFirstCodeOnLine && !IsLeading(initializer) ? 1u : 0u),
 
             (SyntaxKind.BaseList, BaseTypeDeclarationSyntax declaration)
                 => isFirstCodeOnLine

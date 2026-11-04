@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
@@ -17,6 +16,8 @@ internal static class MethodDeclarationSyntaxExtensions
         /// <summary>
         /// Formats method-owned header, attribute, constraint-start, body-start and terminator boundaries.
         /// Applies body and section width reductions, then moves the name and return type as needed.
+        /// A fitting prefix through a compact nonempty parameter opener leaves header placement unchanged
+        /// for the parameter owner's independent chopping; it does not force or remember that chopping.
         /// Child interiors remain opaque; their formatters run only through ordinary rewriter traversal.
         /// </summary>
         /// <example>At declaration level 1, with max_line_length = 25 and default indentation:
@@ -58,48 +59,39 @@ internal static class MethodDeclarationSyntaxExtensions
                 (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
+            if (result.ParameterList.FitsAfterParameterChopping(
+                    result,
+                    result.GetFirstHeaderToken(),
+                    options,
+                    indentCount,
+                    cancellationToken
+                )
+            )
+            {
+                return (result, changed || sectionChanged);
+            }
+
             bool nameChanged = false;
             SyntaxToken name = result.ExplicitInterfaceSpecifier?.GetFirstToken() ?? result.Identifier;
 
-            if (result.CanWrap(name, options, cancellationToken))
+            if (result.CanWrap(name, options, indentCount, cancellationToken))
             {
-                (MethodDeclarationSyntax candidate, bool candidateChanged) =
+                (result, nameChanged) =
                     result.ReformatNamePlacement(options, indentCount, newLine, cancellationToken);
 
-                (candidate, _) = candidate.ReformatStructure(options, indentCount, newLine, cancellationToken);
-
-                SyntaxToken candidateName = candidate.ExplicitInterfaceSpecifier?.GetFirstToken() ?? candidate.Identifier;
-
-                if (result.IsHeaderWidthMoveEligible(candidate, candidateName, options, indentCount, cancellationToken))
-                {
-                    result = candidate;
-                    nameChanged = candidateChanged;
-                }
+                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
             bool returnTypeChanged = false;
 
             if (result.Modifiers.Count > 0
-                && result.CanWrap(result.ReturnType.GetFirstToken(), options, cancellationToken)
+                && result.CanWrap(result.ReturnType.GetFirstToken(), options, indentCount, cancellationToken)
             )
             {
-                (MethodDeclarationSyntax candidate, bool candidateChanged) =
+                (result, returnTypeChanged) =
                     result.ReformatReturnTypePlacement(options, indentCount, newLine, cancellationToken);
 
-                (candidate, _) = candidate.ReformatStructure(options, indentCount, newLine, cancellationToken);
-
-                if (result.IsHeaderWidthMoveEligible(
-                        candidate,
-                        candidate.ReturnType.GetFirstToken(),
-                        options,
-                        indentCount,
-                        cancellationToken
-                    )
-                )
-                {
-                    result = candidate;
-                    returnTypeChanged = candidateChanged;
-                }
+                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
             return (result, changed || sectionChanged || nameChanged || returnTypeChanged);
@@ -207,71 +199,34 @@ internal static class MethodDeclarationSyntaxExtensions
                 );
         }
 
-        /// <summary>Tests only the current line that moving this still-inline component can shorten.</summary>
-        /// <example>An overlong name line returns true; an overlong constraint on a separate line does not.</example>
-        private bool CanWrap(SyntaxToken first, FormattingOptions options, CancellationToken cancellationToken) =>
-            first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
-            && node.IsMaxLineLengthExceeded(options, first, cancellationToken);
-
         /// <summary>
-        /// Keeps an owned width candidate when its moved line fits, or the original header prefix is overlong.
-        /// Rejects an insufficient move only when a compact parameter interior is the sole remaining width source:
-        /// the block has been placed separately, the original header and both parameter delimiters fit, and no
-        /// exterior parameter trivia adds pressure. Other suffixes and multiline layouts retain the full-line rule.
-        /// Measures the complete candidate first; the original-prefix check neither predicts nor applies child edits.
-        /// Original prefix pressure remains eligible before traversal so child baselines are established in time.
+        /// Tests only the line that moving this still-inline component can shorten, at its structural header level.
+        /// Excess authored indentation is not header-width pressure; code and interior spacing remain measured.
         /// </summary>
-        /// <example>For a proposed name move at declaration level 1 with four-space indentation,
-        /// max_line_length = 40 returns false for this original declaration:
-        /// <code><![CDATA[
-        /// class C
-        /// {
-        ///     void M<T, U>(T firstParameter, U secondParameter)
-        ///     { }
-        /// }
-        /// ]]></code>
-        /// At max_line_length = 20, returns true for this original declaration's overlong prefix,
-        /// even though the proposed continuation would still be 21 columns including its closer:
-        /// <code>
-        /// class C
-        /// {
-        ///     void MethodNameX()
-        ///     { }
-        /// }
-        /// </code></example>
-        private bool IsHeaderWidthMoveEligible(
-            MethodDeclarationSyntax candidate,
-            SyntaxToken candidateFirst,
+        /// <example>An overlong name line returns true; an over-indented otherwise fitting line returns false.</example>
+        private bool CanWrap(
+            SyntaxToken first,
             FormattingOptions options,
             uint indentCount,
             CancellationToken cancellationToken
         )
         {
-            SyntaxToken firstHeader = node.GetFirstHeaderToken();
-
-            if (!candidate.IsMaxLineLengthExceeded(options, candidateFirst, cancellationToken)
-                || node.Body is null
-                || !node.ParameterList.Span.IsSingleLine(node.SyntaxTree, cancellationToken)
-                || !firstHeader.Span.ConnectsOnTheSameLineWith(node.ParameterList.Span, node.SyntaxTree, cancellationToken)
-                || node.ParameterList.GetTrailingTrivia().Any(
-                    trivia => trivia.Kind() is not (SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia)
-                )
+            if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
+                || !node.IsMaxLineLengthExceeded(options, first, cancellationToken)
             )
             {
-                return true;
+                return false;
             }
 
-            ulong retainedWidth =
-                (ulong)indentCount * options.IndentSize
-                + (uint)node.ParameterList.GetLastToken().Span.Length;
-
-            return retainedWidth >= options.MaxLineLength
-                || firstHeader.IsLineLengthExceeded(
-                    node.ParameterList.GetFirstToken(),
-                    options.MaxLineLength - (uint)retainedWidth,
-                    options.IndentSize,
-                    cancellationToken
+            uint lineIndentCount =
+                indentCount
+                + (
+                    node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
+                        ? 0u
+                        : 1u
                 );
+
+            return node.IsMaxLineLengthExceeded(options, first, lineIndentCount, cancellationToken);
         }
 
         /// <summary>

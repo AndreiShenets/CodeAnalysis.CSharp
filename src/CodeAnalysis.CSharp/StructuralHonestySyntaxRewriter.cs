@@ -577,52 +577,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (ClassDeclarationSyntax)base.VisitClassDeclaration(current)!
         );
 
-    /// <summary>
-    /// Normalizes ref-type-owned boundaries using the internal parts' current structural indentation, then visits the type.
-    /// Does not move the ref type itself or enable formatting of other ref-bearing syntax.
-    /// </summary>
-    /// <example>
-    /// With default options, an unformatted property host keeps its exterior layout:
-    /// <code>
-    /// // Before:
-    /// class C
-    /// {
-    ///     int value;
-    ///     ref
-    /// int P =&gt; ref value;
-    /// }
-    /// // After:
-    /// class C
-    /// {
-    ///     int value;
-    ///     ref
-    ///         int P =&gt; ref value;
-    /// }
-    /// </code>
-    /// </example>
-    public override SyntaxNode? VisitRefType(RefTypeSyntax node)
-    {
-        (RefTypeSyntax normalized, bool changed) =
-            node.Reformat(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(node.Type),
-                _newLine,
-                _cancellationToken
-            );
-
-        ChangesApplied |= changed;
-        _indentationWalker.UpdateKey(node, normalized);
-
-        // Ref normalization preserves these parts' structural levels: even comment-required moves
-        // already follow an earlier code line. Transfer their context before visiting the detached result.
-        _indentationWalker.UpdateKey(node.Type, normalized.Type);
-        if (node.ReadOnlyKeyword.RawKind != 0)
-        {
-            _indentationWalker.UpdateKey(node.ReadOnlyKeyword, normalized.ReadOnlyKeyword);
-        }
-
-        return base.VisitRefType(normalized);
-    }
+    public override SyntaxNode VisitRefType(RefTypeSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current.Type),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (RefTypeSyntax)base.VisitRefType(current)!
+        );
 
     public override SyntaxNode VisitExtensionBlockDeclaration(ExtensionBlockDeclarationSyntax node) =>
         VisitAttributeHost(ReformatAttributeHost(node), VisitExtension)!;
@@ -860,37 +826,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (ParameterListSyntax)base.VisitParameterList(current)!
         );
 
-    /// <summary>Normalizes initializer-owned boundaries while preserving its constructor's flat continuation baseline.</summary>
-    /// <example>At declaration level 1 with default options:
-    /// <code>
-    /// // Before:
-    ///     C() :
-    /// base() { }
-    /// // After (initializer operation only):
-    ///     C() :
-    ///         base() { }
-    /// </code></example>
-    public override SyntaxNode? VisitConstructorInitializer(ConstructorInitializerSyntax node)
-    {
-        if (node.Parent is not ConstructorDeclarationSyntax constructor)
-        {
-            return base.VisitConstructorInitializer(node);
-        }
-
-        (ConstructorInitializerSyntax normalized, bool changed) =
-            node.Reformat(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(constructor) + 1,
-                _newLine,
-                _cancellationToken
-            );
-
-        ChangesApplied |= changed;
-        _indentationWalker.UpdateKey(node, normalized);
-        _indentationWalker.UpdateKey(node.ThisOrBaseKeyword, normalized.ThisOrBaseKeyword);
-        _indentationWalker.UpdateKey(node.ArgumentList, normalized.ArgumentList);
-        return base.VisitConstructorInitializer(normalized);
-    }
+    public override SyntaxNode VisitConstructorInitializer(ConstructorInitializerSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ConstructorInitializerSyntax)base.VisitConstructorInitializer(current)!
+        );
 
     /// <summary>
     /// Applies clause-owned layout before ordinary child traversal and reconciles it afterward.
@@ -1103,7 +1050,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.Reformat(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1141,7 +1088,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (BaseListSyntax)base.VisitBaseList(current)!
         );
 
-    /// <summary>Normalizes the primary-base attachment before delegating argument interiors to their direct owner.</summary>
+    /// <summary>
+    /// Schedules primary-base attachment around ordinary child traversal, preserving entry placement.
+    /// The extension owns the type/opener boundary; type and argument-list interiors retain their own visitors.
+    /// Analysis stops at an owned change and reports the original entry rather than visiting its replacement.
+    /// </summary>
     /// <example>With default options:
     /// <code>
     /// // Before:
@@ -1157,34 +1108,17 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///     (value) { }
     /// </code></example>
     public override SyntaxNode VisitPrimaryConstructorBaseType(PrimaryConstructorBaseTypeSyntax node) =>
-        ReformatPrimaryBase(node, includeWidth: true);
-
-    /// <summary>
-    /// Reconciles attachment and argument-list shape at the entry's current baseline.
-    /// Width is requested only by the scheduled direct-owner path; type interiors stay delegated.
-    /// </summary>
-    /// <example>At entry level 1 with default options:
-    /// <code>
-    /// // Before:
-    /// class C(int value)
-    ///     : B
-    ///         (value,
-    /// value) { }
-    /// // After:
-    /// class C(int value)
-    ///     : B(
-    ///         value,
-    ///         value
-    ///     ) { }
-    /// </code></example>
-    private PrimaryConstructorBaseTypeSyntax ReformatPrimaryBase(PrimaryConstructorBaseTypeSyntax node, bool includeWidth)
-    {
-        uint indent = _indentationWalker.GetIndentCount(node);
-        node = ApplyResult(node, node.Reformat(_formattingOptions, indent, _newLine, _cancellationToken));
-        node = VisitChild(node, node.Type, Visit);
-        node = VisitChild(node, node.ArgumentList, includeWidth ? Visit : VisitDeclarationChild);
-        return ApplyResult(node, node.Reformat(_formattingOptions, indent, _newLine, _cancellationToken));
-    }
+        VisitTwice(
+            node,
+            current =>
+                current.Reformat(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (PrimaryConstructorBaseTypeSyntax)base.VisitPrimaryConstructorBaseType(current)!
+        );
 
     public override SyntaxNode VisitInterfaceDeclaration(InterfaceDeclarationSyntax node) =>
         VisitTwice(
@@ -1249,48 +1183,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _newLine,
                     _cancellationToken
                 ),
-            VisitMethodChildren
+            current => (MethodDeclarationSyntax)base.VisitMethodDeclaration(current)!
         );
-
-    /// <summary>
-    /// Applies the ordinary parameter visitor before generic width measures the method's current line.
-    /// The shared child-replacement operation installs the actual parameter result in the method snapshot;
-    /// ordinary traversal then reaches every child, including parameters at any resulting baselines.
-    /// Analysis returns after an early parameter diagnostic to avoid reporting it again during ordinary traversal.
-    /// </summary>
-    /// <example>With max_line_length = 40 after method-owned body placement:
-    /// <code><![CDATA[
-    /// // Before:
-    /// class C
-    /// {
-    ///     void M<T, U>(T firstParameter, U secondParameter)
-    ///     { }
-    /// }
-    /// // After:
-    /// class C
-    /// {
-    ///     void M<T, U>(
-    ///         T firstParameter,
-    ///         U secondParameter
-    ///     )
-    ///     { }
-    /// }
-    /// ]]></code></example>
-    private MethodDeclarationSyntax VisitMethodChildren(MethodDeclarationSyntax node)
-    {
-        if (node.TypeParameterList is not null)
-        {
-            int diagnosticCount = DiagnosticOwners.Count;
-            node = VisitChild(node, node.ParameterList, Visit);
-
-            if (DoAnalysisOnly && DiagnosticOwners.Count != diagnosticCount)
-            {
-                return node;
-            }
-        }
-
-        return (MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!;
-    }
 
     /// <summary>
     /// Normalizes a coordinated declaration's direct list without width expansion, then visits entries in preserved context.

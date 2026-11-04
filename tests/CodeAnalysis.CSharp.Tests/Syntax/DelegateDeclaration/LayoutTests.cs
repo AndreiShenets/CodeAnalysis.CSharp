@@ -497,40 +497,6 @@ public class LayoutTests
     [TestArea(
         typeof(DelegateDeclarationSyntax),
         typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 60,
-        Items = ItemCount.Single
-    )]
-    [Skip(
-        "Re-enable when ArgumentList and ParameterList expansion cooperation is reviewed and supported under "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/259 and "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/264; delegate-owned placement is covered with a preformatted child."
-    )]
-    public Task Fix_parameter_child_expansion_reconciles_constraint_section() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(60)
-            .VerifyAsync(
-                """
-                ↓delegate void D<T>(string value = nameof(System.String)) where T : class;↑
-                """,
-                """
-                delegate void D<T>(
-                    string value = nameof(
-                        System.String
-                    )
-                )
-                    where T : class;
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(DelegateDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
         AssertionKind.Diagnostic,
         Trigger.Multiline,
         Layout.Multiline,

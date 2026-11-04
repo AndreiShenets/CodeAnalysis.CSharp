@@ -67,7 +67,7 @@ public class WidthTests
             .WithMaxLineLength(22)
             .VerifyAsync(
                 """
-                ↓delegate void D(int x);↑
+                delegate void D↓(int x)↑;
                 """,
                 """
                 delegate void D(

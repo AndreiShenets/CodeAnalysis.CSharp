@@ -15,6 +15,7 @@ internal static class TypeParameterListSyntaxExtensions
         /// Normalizes list-owned layout, then applies the final width fallback to a still-inline list.
         /// The host has established placement and completed its earlier width reductions. Measurement reads
         /// the current opener line, including its available prefix, suffix and trivia; entry interiors stay opaque.
+        /// A following nonempty parameter list may remove suffix pressure through its independent chopping.
         /// </summary>
         /// <example>At max_line_length = 11 with default indentation after host placement:
         /// <code>
@@ -46,7 +47,7 @@ internal static class TypeParameterListSyntaxExtensions
                     normalized.SyntaxTree,
                     cancellationToken
                 )
-                || !normalized.LessThanToken.IsMaxLineLengthExceeded(options, cancellationToken)
+                || !node.IsWidthExceededAfterExpectedParameterChopping(options, indentCount, cancellationToken)
             )
             {
                 return (normalized, changed);
@@ -56,6 +57,53 @@ internal static class TypeParameterListSyntaxExtensions
                 normalized.Normalize(options, indentCount, true, newLine, cancellationToken);
 
             return (result, changed || widthChanged);
+        }
+
+        /// <summary>
+        /// Tests generic-list width after accounting for its immediate declaration's expected parameter chopping.
+        /// Delegate, class and method declarations reuse the same retained-prefix calculation as their owners.
+        /// Other hosts retain full-line measurement; no parent or sibling formatting is executed.
+        /// Empty lists, detached openers and protected opener trivia retain full-line width measurement.
+        /// </summary>
+        /// <example>At max_line_length = 30:
+        /// <code><![CDATA[
+        /// // Input:
+        /// public partial class C<T>(int first, int second);
+        /// // Result: false; the 26-column prefix through '(' fits after expected parameter chopping.
+        ///
+        /// // Input:
+        /// class
+        ///     C<TFirstLongParameter, TSecondLongParameter>(int value);
+        /// // Result: true; the prefix still exceeds width, so generic expansion remains eligible.
+        /// ]]></code></example>
+        private bool IsWidthExceededAfterExpectedParameterChopping(
+            FormattingOptions options,
+            uint indentCount,
+            CancellationToken cancellationToken
+        )
+        {
+            if (!node.LessThanToken.IsMaxLineLengthExceeded(options, cancellationToken))
+            {
+                return false;
+            }
+
+            ParameterListSyntax? parameters =
+                node.Parent switch
+                {
+                    DelegateDeclarationSyntax declaration => declaration.ParameterList,
+                    ClassDeclarationSyntax declaration => declaration.ParameterList,
+                    MethodDeclarationSyntax declaration => declaration.ParameterList,
+                    _ => null
+                };
+
+            return parameters is null
+                || !parameters.FitsAfterParameterChopping(
+                    node.Parent!,
+                    node.LessThanToken,
+                    options,
+                    indentCount,
+                    cancellationToken
+                );
         }
 
         /// <summary>
@@ -145,33 +193,29 @@ internal static class TypeParameterListSyntaxExtensions
                 ? (node, false)
                 : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
 
-            /// <summary>
-            /// Applies the selected layout to this boundary's two trivia edges, merging adjacent token edits.
-            /// Entry/comma boundaries additionally join across whitespace only; protected trivia prevents joining.
-            /// </summary>
-            /// <example>At entry level 1 with default options:
-            /// <code>
-            /// // Before:
-            /// class C&lt;
-            ///     T
-            ///     ,
-            ///     U
-            /// &gt;
-            /// { }
-            /// // After the entry/comma boundary:
-            /// class C&lt;
-            ///     T,
-            ///     U
-            /// &gt;
-            /// { }
-            /// // Before and after (unchanged: the comment protects separation):
-            /// class C&lt;
-            ///     T // retained
-            ///     ,
-            ///     U
-            /// &gt;
-            /// { }
-            /// </code></example>
+            // Applies the selected layout to this boundary's two trivia edges, merging adjacent token edits.
+            // Entry/comma boundaries additionally join across whitespace only; protected trivia prevents joining.
+            // At entry level 1 with default options:
+            // Before:
+            // class C<
+            //     T
+            //     ,
+            //     U
+            // >
+            // { }
+            // After the entry/comma boundary:
+            // class C<
+            //     T,
+            //     U
+            // >
+            // { }
+            // Before and after (unchanged: the comment protects separation):
+            // class C<
+            //     T // retained
+            //     ,
+            //     U
+            // >
+            // { }
             void NormalizeBoundary(
                 SyntaxToken preceding,
                 SyntaxNodeOrToken following,

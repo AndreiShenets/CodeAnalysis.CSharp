@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -107,6 +109,52 @@ internal static class ParameterListSyntaxExtensions
                 );
 
             return (result, joined || normalized);
+        }
+
+        /// <summary>
+        /// Predicts whether this inline nonempty list's independent chopping leaves a fitting header.
+        /// Measures the current line's prefix through '(' with structural indentation, using the supplied
+        /// context and any token on that line. The line must start within that context's FullSpan.
+        /// Empty, multiline or detached lists and protected opener trivia cannot supply this reduction.
+        /// No parameter layout is generated, applied or requested.
+        /// </summary>
+        /// <example>At baseline 0 with max_line_length = 30:
+        /// <code><![CDATA[
+        /// // Input: delegate void D<T>(T first, T second);
+        /// // Result: true; "delegate void D<T>(" fits.
+        /// // Input: delegate System.Action LongDelegate<T>(T value);
+        /// // Result: false; the retained prefix still exceeds 30.
+        /// ]]></code></example>
+        internal bool FitsAfterParameterChopping(
+            SyntaxNode context,
+            SyntaxToken tokenOnLine,
+            FormattingOptions options,
+            uint indentCount,
+            CancellationToken cancellationToken
+        )
+        {
+            if (node.Parameters.Count == 0
+                || !node.Span.IsSingleLine(node.SyntaxTree, cancellationToken)
+                || !tokenOnLine.Span.ConnectsOnTheSameLineWith(
+                    node.OpenParenToken.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                )
+                || node.OpenParenToken.TrailingTrivia.Any(static trivia =>
+                    !trivia.IsKind(SyntaxKind.WhitespaceTrivia) && !trivia.IsKind(SyntaxKind.EndOfLineTrivia)
+                )
+            )
+            {
+                return false;
+            }
+
+            return !context.IsMaxLineLengthExceeded(
+                options,
+                tokenOnLine,
+                indentCount,
+                node.OpenParenToken,
+                cancellationToken
+            );
         }
 
         /// <summary>

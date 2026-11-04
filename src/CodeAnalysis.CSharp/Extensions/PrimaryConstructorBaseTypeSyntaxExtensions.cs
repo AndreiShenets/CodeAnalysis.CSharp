@@ -14,12 +14,12 @@ internal static class PrimaryConstructorBaseTypeSyntaxExtensions
         /// that boundary at one continuation level beyond the parent-supplied entry start.
         /// </summary>
         /// <remarks>
-        /// Preserves entry placement, inline spacing, type and argument interiors, and exterior trivia.
+        /// Preserves entry placement, inline spacing, child interiors, and exterior trivia.
         /// Protective trivia prevents joining; shared normalization preserves comment ownership and directives.
         /// Argument starts and the closer remain argument-list-owned, including after opener movement.
         /// </remarks>
         /// <example>
-        /// With four-space indentation and entryIndentCount = 1, replacing only the primary-base entry:
+        /// With four-space indentation at entry level 1, replacing only the primary-base entry:
         /// <code>
         /// // Before:
         /// class C(int value)
@@ -63,7 +63,6 @@ internal static class PrimaryConstructorBaseTypeSyntaxExtensions
 
             if (joined)
             {
-                // Only the attachment changes; the child owner reconciles its interior baseline.
                 return (
                     node.WithType(node.Type.WithTrailingTrivia(trailing))
                         .WithArgumentList(node.ArgumentList.WithLeadingTrivia(leading)),
