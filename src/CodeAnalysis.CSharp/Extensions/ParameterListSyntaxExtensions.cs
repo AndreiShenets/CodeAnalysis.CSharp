@@ -13,52 +13,6 @@ internal static class ParameterListSyntaxExtensions
     extension(ParameterListSyntax node)
     {
         /// <summary>
-        /// Predicts whether this inline nonempty list's independent chopping leaves a fitting header.
-        /// Measures from the supplied first token on that line through '(' with structural indentation.
-        /// Empty, multiline or detached lists and protected opener trivia cannot supply this reduction.
-        /// No parameter layout is generated, applied or requested.
-        /// </summary>
-        /// <example>At baseline 0 with max_line_length = 30:
-        /// <code><![CDATA[
-        /// // Input: delegate void D<T>(T first, T second);
-        /// // Result: true; "delegate void D<T>(" fits.
-        /// // Input: delegate System.Action LongDelegate<T>(T value);
-        /// // Result: false; the retained prefix still exceeds 30.
-        /// ]]></code></example>
-        internal bool FitsAfterParameterChopping(
-            SyntaxToken first,
-            FormattingOptions options,
-            uint indentCount,
-            CancellationToken cancellationToken
-        )
-        {
-            if (node.Parameters.Count == 0
-                || !node.Span.IsSingleLine(node.SyntaxTree, cancellationToken)
-                || !first.Span.ConnectsOnTheSameLineWith(
-                    node.OpenParenToken.Span,
-                    node.SyntaxTree,
-                    cancellationToken
-                )
-                || node.OpenParenToken.TrailingTrivia.Any(static trivia =>
-                    !trivia.IsKind(SyntaxKind.WhitespaceTrivia) && !trivia.IsKind(SyntaxKind.EndOfLineTrivia)
-                )
-            )
-            {
-                return false;
-            }
-
-            ulong indentationWidth = (ulong)indentCount * options.IndentSize;
-
-            return indentationWidth < options.MaxLineLength
-                && !first.IsLineLengthExceeded(
-                    node.OpenParenToken,
-                    options.MaxLineLength - (uint)indentationWidth,
-                    options.IndentSize,
-                    cancellationToken
-                );
-        }
-
-        /// <summary>
         /// Joins owned whitespace-only boundaries and normalizes parameters and the closer at the supplied baseline.
         /// Chops a nonempty list when authored multiline or when its current source line exceeds the width limit.
         /// </summary>
@@ -155,6 +109,52 @@ internal static class ParameterListSyntaxExtensions
                 );
 
             return (result, joined || normalized);
+        }
+
+        /// <summary>
+        /// Predicts whether this inline nonempty list's independent chopping leaves a fitting header.
+        /// Measures from the supplied first token on that line through '(' with structural indentation.
+        /// Empty, multiline or detached lists and protected opener trivia cannot supply this reduction.
+        /// No parameter layout is generated, applied or requested.
+        /// </summary>
+        /// <example>At baseline 0 with max_line_length = 30:
+        /// <code><![CDATA[
+        /// // Input: delegate void D<T>(T first, T second);
+        /// // Result: true; "delegate void D<T>(" fits.
+        /// // Input: delegate System.Action LongDelegate<T>(T value);
+        /// // Result: false; the retained prefix still exceeds 30.
+        /// ]]></code></example>
+        internal bool FitsAfterParameterChopping(
+            SyntaxToken first,
+            FormattingOptions options,
+            uint indentCount,
+            CancellationToken cancellationToken
+        )
+        {
+            if (node.Parameters.Count == 0
+                || !node.Span.IsSingleLine(node.SyntaxTree, cancellationToken)
+                || !first.Span.ConnectsOnTheSameLineWith(
+                    node.OpenParenToken.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                )
+                || node.OpenParenToken.TrailingTrivia.Any(static trivia =>
+                    !trivia.IsKind(SyntaxKind.WhitespaceTrivia) && !trivia.IsKind(SyntaxKind.EndOfLineTrivia)
+                )
+            )
+            {
+                return false;
+            }
+
+            ulong indentationWidth = (ulong)indentCount * options.IndentSize;
+
+            return indentationWidth < options.MaxLineLength
+                && !first.IsLineLengthExceeded(
+                    node.OpenParenToken,
+                    options.MaxLineLength - (uint)indentationWidth,
+                    options.IndentSize,
+                    cancellationToken
+                );
         }
 
         /// <summary>
