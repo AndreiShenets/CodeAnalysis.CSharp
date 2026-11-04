@@ -1405,54 +1405,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _newLine,
                     _cancellationToken
                 ),
-            VisitDelegateChildren
+            current => (DelegateDeclarationSyntax)base.VisitDelegateDeclaration(current)!
         );
-
-    /// <summary>
-    /// Visits parameters before delegate-owned header width and ordinary generic traversal.
-    /// Ordinary traversal then revisits parameters at the actual header baseline without host-owned interior edits.
-    /// Analysis stops after an independent child diagnostic or an owned header change.
-    /// </summary>
-    /// <example>With max_line_length = 30 after section placement:
-    /// <code><![CDATA[
-    /// // Before:
-    /// delegate System.Action LongDelegate<T>(T value)
-    ///     where T : class;
-    /// // After:
-    /// delegate System.Action
-    ///     LongDelegate<T>(
-    ///         T value
-    ///     )
-    ///         where T : class;
-    /// ]]></code></example>
-    private DelegateDeclarationSyntax VisitDelegateChildren(DelegateDeclarationSyntax node)
-    {
-        int diagnosticCount = DiagnosticOwners.Count;
-        node = VisitChild(node, node.ParameterList, Visit);
-
-        if (DoAnalysisOnly && DiagnosticOwners.Count != diagnosticCount)
-        {
-            return node;
-        }
-
-        node =
-            ApplyResult(
-                node,
-                node.ReformatHeaderForWidth(
-                    _formattingOptions,
-                    _indentationWalker.GetIndentCount(node),
-                    _newLine,
-                    _cancellationToken
-                )
-            );
-
-        if (DoAnalysisOnly && ChangesApplied)
-        {
-            return node;
-        }
-
-        return (DelegateDeclarationSyntax)base.VisitDelegateDeclaration(node)!;
-    }
 
     public override SyntaxNode? VisitLocalFunctionStatement(LocalFunctionStatementSyntax node) =>
         VisitAttributeHost(ReformatAttributeHost(node), VisitLocalFunction);

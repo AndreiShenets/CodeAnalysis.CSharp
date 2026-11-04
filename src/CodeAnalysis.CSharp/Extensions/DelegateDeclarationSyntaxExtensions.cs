@@ -52,11 +52,14 @@ internal static class DelegateDeclarationSyntaxExtensions
                     result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
-            return (result, changed || sectionChanged || reconciled);
+            (result, bool headerWidthChanged) =
+                result.ReformatHeaderForWidth(options, indentCount, newLine, cancellationToken);
+
+            return (result, changed || sectionChanged || reconciled || headerWidthChanged);
         }
 
         /// <summary>
-        /// Applies identifier and whole-return-type width fallbacks to the current header after parameter traversal.
+        /// Applies identifier and whole-return-type width fallbacks after owned placement and section width.
         /// Reconciles owned section starts and exterior placement without changing attached-list interiors.
         /// Subsequent ordinary child traversal resolves list boundaries at any changed header baseline.
         /// </summary>
@@ -74,7 +77,7 @@ internal static class DelegateDeclarationSyntaxExtensions
         /// )
         ///         where T : class;
         /// ]]></code></example>
-        internal (DelegateDeclarationSyntax Node, bool Changed) ReformatHeaderForWidth(
+        private (DelegateDeclarationSyntax Node, bool Changed) ReformatHeaderForWidth(
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
