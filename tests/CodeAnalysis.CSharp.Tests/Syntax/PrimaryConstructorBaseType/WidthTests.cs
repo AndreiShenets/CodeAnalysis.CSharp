@@ -43,6 +43,42 @@ public class WidthTests
 
     [Test]
     [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(PrimaryConstructorBaseTypeSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_join_that_exceeds_width_delegates_argument_chopping_in_one_fix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class LongBase(int x, int y) { }
+
+                class C(int value)
+                    : ↓LongBase
+                        (value + value, value + value)↑
+                { }
+                """,
+                """
+                class LongBase(int x, int y) { }
+
+                class C(int value)
+                    : LongBase(
+                        value + value,
+                        value + value
+                    )
+                { }
+                """
+            );
+
+    [Test]
+    [TestArea(
         typeof(PrimaryConstructorBaseTypeSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.NoDiagnostic,
