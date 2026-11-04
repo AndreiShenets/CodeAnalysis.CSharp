@@ -525,7 +525,7 @@ public class LayoutTests
                 """
                 class C
                 {
-                    ↓[System.Obsolete]
+                    ↓[System.Obsolete][System.CLSCompliant(false)]
                             C() { }↑
 
                     ↓[
@@ -537,6 +537,7 @@ public class LayoutTests
                 class C
                 {
                     [System.Obsolete]
+                    [System.CLSCompliant(false)]
                     C() { }
 
                     [

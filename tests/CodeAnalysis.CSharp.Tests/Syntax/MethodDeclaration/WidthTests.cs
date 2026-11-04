@@ -99,6 +99,8 @@ public partial class WidthTests
                 class C
                 {
                     ↓[System.Obsolete] void M(int value) { }↑
+
+                    ↓[System.Obsolete] int N() => 0;↑
                 }
                 """,
                 """
@@ -106,6 +108,9 @@ public partial class WidthTests
                 {
                     [System.Obsolete]
                     void M(int value) { }
+
+                    [System.Obsolete]
+                    int N() => 0;
                 }
                 """
             );

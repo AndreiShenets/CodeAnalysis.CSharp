@@ -290,6 +290,8 @@ public class WidthTests
                 class C
                 {
                     ↓[System.Obsolete] public C() { }↑
+
+                    ↓[System.Obsolete] C(int x) => _ = x;↑
                 }
                 """,
                 """
@@ -297,6 +299,9 @@ public class WidthTests
                 {
                     [System.Obsolete]
                     public C() { }
+
+                    [System.Obsolete]
+                    C(int x) => _ = x;
                 }
                 """
             );

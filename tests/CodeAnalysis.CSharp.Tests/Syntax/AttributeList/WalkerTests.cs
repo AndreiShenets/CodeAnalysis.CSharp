@@ -9,6 +9,47 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.AttributeList;
 public class WalkerTests
 {
     [Test]
+    public async Task UpdateKey_recalculates_attributed_entry_and_header_baselines_after_containing_list_movement()
+    {
+        ParameterListSyntax list =
+            CSharpSyntaxTree.ParseFirst<ParameterListSyntax>(
+                """
+                class C
+                {
+                    void M([System.Runtime.InteropServices.In]
+                [System.Runtime.InteropServices.Out]
+                ref int value) { }
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        ParameterSyntax original = list.Parameters[0];
+
+        await Assert.That(walker.GetIndentCount(original.AttributeLists[0])).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(original.AttributeLists[1])).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(original.Modifiers[0])).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(original.Type)).IsEqualTo(1u);
+
+        ParameterListSyntax replacement =
+            list.WithOpenParenToken(list.OpenParenToken.WithTrailingTrivia(SyntaxFactory.LineFeed));
+
+        walker.UpdateKey(list, replacement);
+
+        ParameterSyntax parameter = replacement.Parameters[0];
+        AttributeListSyntax attribute = parameter.AttributeLists[0];
+
+        await Assert.That(walker.GetIndentCount(parameter)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(attribute)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(parameter.AttributeLists[1])).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(attribute.Attributes[0])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(attribute.CloseBracketToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(parameter.Modifiers[0])).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(parameter.Type)).IsEqualTo(2u);
+    }
+
+    [Test]
     public async Task GetIndentCount_for_detached_target_uses_two_entry_levels_and_host_closer()
     {
         AttributeListSyntax list =
