@@ -42,6 +42,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// replacement or its descendants. This preserves context when the replacement has no parent.
     /// The original cache entry is retained; descendant cache entries are not copied. Uncached children
     /// resolve through the replacement's current contextual counterpart, including external indentation sources.
+    /// The replacement and its contextual counterpart share the same structural anchor.
     /// Do not use this to carry indentation across a move to a different structural baseline.
     /// </remarks>
     internal void UpdateKey(SyntaxNodeOrToken oldPart, SyntaxNodeOrToken newPart)
@@ -63,7 +64,10 @@ internal sealed class StructuralHonestyIndentationWalker
             _stateCache[newParent] = new(GetIndentCount(oldParent), newParent);
         }
 
-        _stateCache[newPart] = new(indentCount, partWithParent);
+        State replacementState = new(indentCount, partWithParent);
+
+        _stateCache[newPart] = replacementState;
+        _stateCache[partWithParent] = replacementState;
     }
 
     /// <summary>Checks the contextual part's leading placement using the shared source-position predicate.</summary>
