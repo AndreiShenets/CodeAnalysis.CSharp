@@ -10,58 +10,6 @@ public partial class LayoutTests
 {
     [Test]
     [TestArea(
-        typeof(EnumDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant
-    )]
-    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
-    public Task No_diagnostic_for_unattributed_enum_interior() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            enum E {
-            First, Second
-                  }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(StructDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
-    [Skip("Deferred until owning host top-down migration: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
-    public Task Fix_multiline_struct_separates_attribute_and_formats_supported_descendant() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                ↓[System.Obsolete] struct S
-                {
-                    void M() { return; }
-                }↑
-                """,
-                """
-                [System.Obsolete]
-                struct S
-                {
-                    void M()
-                    {
-                        return;
-                    }
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
         typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
