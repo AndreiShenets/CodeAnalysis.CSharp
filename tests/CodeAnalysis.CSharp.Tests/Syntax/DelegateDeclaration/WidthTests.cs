@@ -260,9 +260,7 @@ public class WidthTests
                 """,
                 """
                 delegate System.Action
-                    LongDelegate<T>(
-                        T value
-                    )
+                    LongDelegate<T>(T value)
                         where T : class;
                 """
             );
