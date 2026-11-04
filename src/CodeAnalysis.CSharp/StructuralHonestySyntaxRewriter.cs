@@ -864,22 +864,12 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         VisitTwice(
             node,
             current =>
-            {
-                // The keyword's flat continuation baseline is sourced outside the initializer.
-                // Preserve it across replacements; the argument list resolves its current attachment independently.
-                _indentationWalker.UpdateKey(node.ThisOrBaseKeyword, current.ThisOrBaseKeyword);
-
-                (ConstructorInitializerSyntax normalized, bool changed) =
-                    current.ReformatLayout(
-                        _formattingOptions,
-                        _indentationWalker,
-                        _newLine,
-                        _cancellationToken
-                    );
-
-                _indentationWalker.UpdateKey(node.ThisOrBaseKeyword, normalized.ThisOrBaseKeyword);
-                return (normalized, changed);
-            },
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
             current => (ConstructorInitializerSyntax)base.VisitConstructorInitializer(current)!
         );
 
