@@ -1173,8 +1173,49 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (ArrowExpressionClauseSyntax)base.VisitArrowExpressionClause(current)!
         );
 
-    public override SyntaxNode VisitMethodDeclaration(MethodDeclarationSyntax node) =>
-        VisitTwice(
+    /// <summary>
+    /// Visits the return type before method width decisions can move header components.
+    /// Its actual replacement is installed through the ordinary child path; method placement and
+    /// subsequent traversal still use the standard owned-layout/reconciliation schedule.
+    /// Analysis stops after an early return-type diagnostic instead of measuring its unchanged syntax.
+    /// </summary>
+    /// <remarks>
+    /// Ref-type internals use the method's structural continuation, independently of whole-type placement.
+    /// Normal method traversal visits the type again after actual method-owned moves.
+    /// </remarks>
+    /// <example>At max_line_length = 25, return-type deindentation avoids an unnecessary name break:
+    /// <code>
+    /// // Before:
+    /// class C
+    /// {
+    ///     public ref
+    ///                         int GetValue()
+    ///     {
+    ///         throw new System.Exception();
+    ///     }
+    /// }
+    /// // After:
+    /// class C
+    /// {
+    ///     public ref
+    ///         int GetValue()
+    ///     {
+    ///         throw new System.Exception();
+    ///     }
+    /// }
+    /// </code></example>
+    public override SyntaxNode VisitMethodDeclaration(MethodDeclarationSyntax node)
+    {
+        int diagnosticCount = DiagnosticOwners.Count;
+
+        node = VisitChild(node, node.ReturnType, Visit);
+
+        if (DoAnalysisOnly && DiagnosticOwners.Count != diagnosticCount)
+        {
+            return node;
+        }
+
+        return VisitTwice(
             node,
             current =>
                 current.ReformatLayout(
@@ -1185,6 +1226,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 ),
             VisitMethodChildren
         );
+    }
 
     /// <summary>
     /// Applies the ordinary parameter visitor before generic width measures the method's current line.
