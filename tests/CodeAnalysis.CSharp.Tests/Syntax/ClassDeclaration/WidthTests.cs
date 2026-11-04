@@ -428,6 +428,31 @@ public class WidthTests
 
     [Test]
     [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 38,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_attribute_exterior_width_includes_trailing_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(38)
+            .VerifyAsync(
+                """
+                ↓[System.Serializable] class C { }↑ // 😀
+                """,
+                """
+                [System.Serializable]
+                class C { } // 😀
+                """
+            );
+
+    [Test]
+    [TestArea(
         typeof(ClassDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
