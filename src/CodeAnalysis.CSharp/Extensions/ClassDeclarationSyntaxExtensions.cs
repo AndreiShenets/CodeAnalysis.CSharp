@@ -13,8 +13,8 @@ internal static class ClassDeclarationSyntaxExtensions
     {
         /// <summary>
         /// Formats class-owned header, attribute, constraint, body and member boundaries at the supplied baseline.
-        /// Applies earlier placement and the identifier fallback against the actual primary-parameter result.
-        /// Direct-child interiors remain unchanged and are visited separately by their own formatters.
+        /// Joins primary parameters before classifying shape; places attributes before body, section, base-list and
+        /// identifier width steps. Direct-child interiors remain unchanged and are visited separately by their own formatters.
         /// </summary>
         /// <example>With baseline 0, max_line_length = 30 and default indentation:
         /// <code><![CDATA[
@@ -26,44 +26,6 @@ internal static class ClassDeclarationSyntaxExtensions
         ///     where T : class;
         /// ]]></code></example>
         internal (ClassDeclarationSyntax Node, bool Changed) ReformatLayout(
-            FormattingOptions options,
-            uint indentCount,
-            SyntaxTrivia newLine,
-            CancellationToken cancellationToken
-        )
-        {
-            (ClassDeclarationSyntax result, bool changed) =
-                node.ReformatPlacement(options, indentCount, newLine, cancellationToken);
-
-            (result, bool identifierChanged) =
-                result.ReformatIdentifierForWidth(options, indentCount, newLine, cancellationToken);
-
-            bool reconciled = false;
-
-            if (identifierChanged)
-            {
-                (result, reconciled) =
-                    result.ReformatStructure(options, indentCount, newLine, cancellationToken);
-            }
-
-            return (result, changed || identifierChanged || reconciled);
-        }
-
-        /// <summary>
-        /// Establishes owned header, body, attribute and section placement before independent child width decisions.
-        /// Applies body, constraint-section and whole-base-list width moves without moving the identifier.
-        /// Preserves every child interior so the parameter visitor can measure the remaining current header line.
-        /// </summary>
-        /// <example>At baseline 0, max_line_length = 30 and default indentation:
-        /// <code><![CDATA[
-        /// // Before:
-        /// public partial class C<T>(int first, int second) where T : class { }
-        /// // After this operation:
-        /// public partial class C<T>(int first, int second)
-        ///     where T : class
-        /// { }
-        /// ]]></code></example>
-        internal (ClassDeclarationSyntax Node, bool Changed) ReformatPlacement(
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
@@ -93,15 +55,18 @@ internal static class ClassDeclarationSyntaxExtensions
             (result, bool baseChanged) =
                 result.ReformatBasePlacement(options, indentCount, newLine, cancellationToken, forWidth: true);
 
+            (result, bool identifierChanged) =
+                result.ReformatIdentifierForWidth(options, indentCount, newLine, cancellationToken);
+
             bool reconciled = false;
 
-            if (sectionChanged || baseChanged)
+            if (sectionChanged || baseChanged || identifierChanged)
             {
                 (result, reconciled) =
                     result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
-            return (result, changed || bodyChanged || sectionChanged || baseChanged || reconciled);
+            return (result, changed || bodyChanged || sectionChanged || baseChanged || identifierChanged || reconciled);
         }
 
         /// <summary>
