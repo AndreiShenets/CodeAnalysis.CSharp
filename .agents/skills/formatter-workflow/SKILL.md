@@ -18,6 +18,8 @@ Inspect the issue, dependencies, diff, and review history, including prior threa
 
 Use native child issues/dependencies when separate steps help; ask about the breakdown only when a scope decision is needed. Follow tracker selection/claim rules for new work; an existing assignment alone does not prevent resuming explicitly requested work. Continue factual investigation and authorized work automatically; pause for unresolved decisions, human diff review, or blockers.
 
+A parent issue must encompass the child's deliverable. Discovering work during an audit does not by itself establish that parent relationship.
+
 **Proceed when:** entry path, scope, current review checkpoint, reusable code/tests, and known ownership gaps are identified; scope questions blocking the next step are resolved.
 
 ## 2. Settle expected behavior
@@ -66,5 +68,7 @@ Discover which metadata and architecture checks are integrated and which gates t
 ## 5. Deliver or hand off
 
 Use normal Git/PR delivery and human-controlled merge, without a separate approval protocol. For continuation across sessions, identify the current step, reviewed commit/PR, checks, unresolved decisions, and next action in the existing issue/PR when needed. Reconcile tracking with actual delivery.
+
+Before declaring completion, account for every in-scope requirement and historical claim with delivery evidence, surviving coverage, approved retirement, or a concrete unresolved blocker. Report remaining blocked scope as unfinished. Uninvestigated in-scope claims remain unfinished work; moving them to a follow-up does not complete their investigation.
 
 Before handoff, capture agreed formatting rules still present only in the conversation: cross-cutting defaults in the common-rule document, syntax-specific rules in their owning behavioral contracts.
