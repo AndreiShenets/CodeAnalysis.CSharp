@@ -60,7 +60,10 @@ public class LayoutTests
                     public
                         C()
                         ↓: /* target
-                  exact */ this(0)↑
+                  exact */
+
+                /* keyword
+                  detail */ this(0)↑
                     { }
 
                     C(int value) ↓:
@@ -76,6 +79,8 @@ public class LayoutTests
                         C()
                         : /* target
                   exact */
+                        /* keyword
+                          detail */
                         this(0)
                     { }
 
