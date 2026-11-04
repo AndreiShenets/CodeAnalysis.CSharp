@@ -14,7 +14,10 @@ internal static class ArgumentListSyntaxExtensions
         /// Joins selected whitespace-only boundaries and normalizes owned layout before measuring list width.
         /// Chops nonempty lists for authored multiline shape or an overlong current opener line.
         /// </summary>
-        /// <remarks>Preserves parent-owned placement, argument interiors and already-inline spacing.</remarks>
+        /// <remarks>
+        /// Preserves parent-owned placement, argument interiors and already-inline spacing.
+        /// Read-only walker measurement retains current registered parent context after placement or attachment changes.
+        /// </remarks>
         /// <example>With default indentation and max_line_length = 27:
         /// <code>
         /// // Before:
@@ -26,11 +29,13 @@ internal static class ArgumentListSyntaxExtensions
         /// </code></example>
         internal (ArgumentListSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
             (ArgumentListSyntax result, bool normalized) =
                 node.Reformat(options, indentCount, false, newLine, cancellationToken);
 
@@ -39,7 +44,7 @@ internal static class ArgumentListSyntaxExtensions
             if (!result.ContainsDiagnostics
                 && result.Arguments.Count > 0
                 && !result.IsMultiline(cancellationToken)
-                && result.OpenParenToken.IsMaxLineLengthExceeded(options, cancellationToken)
+                && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
             )
             {
                 (result, widthChanged) =
