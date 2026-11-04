@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
@@ -9,6 +10,31 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWa
 
 public class ReplacementContextTests
 {
+    [Test]
+    public async Task GetIndentCount_returns_zero_for_default_and_parentless_tokens()
+    {
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(default)).IsEqualTo(0u);
+        await Assert.That(walker.GetIndentCount(SyntaxFactory.Identifier("M"))).IsEqualTo(0u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_and_UpdateKey_honor_cancellation_for_cached_tokens()
+    {
+        using CancellationTokenSource cancellation = new();
+        StructuralHonestyIndentationWalker walker = new(cancellation.Token);
+        SyntaxToken token = SyntaxFactory.Identifier("M");
+
+        await Assert.That(walker.GetIndentCount(token)).IsEqualTo(0u);
+
+        cancellation.Cancel();
+
+        Assert.Throws<OperationCanceledException>(() => walker.GetIndentCount(token));
+        Assert.Throws<OperationCanceledException>(() => walker.GetIndentCount(default));
+        Assert.Throws<OperationCanceledException>(() => walker.UpdateKey(token, SyntaxFactory.Identifier("N")));
+    }
+
     [Test]
     public async Task Node_replacements_preserve_placement_and_indentation_across_repeated_and_unchanged_registration()
     {

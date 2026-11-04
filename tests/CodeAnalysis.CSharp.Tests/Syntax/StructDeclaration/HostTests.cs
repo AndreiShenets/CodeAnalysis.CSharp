@@ -211,47 +211,4 @@ public class HostTests
                     where V : class;
                 """
             );
-
-    [Test]
-    [TestArea(
-        typeof(MethodDeclarationSyntax),
-        typeof(StructDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    [Skip(
-        "Re-enable when MethodDeclaration migration supports one-fix nested-struct/member interior composition: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273"
-    )]
-    public Task Fix_nested_struct_and_method_formatting_compose_in_one_fix() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                ↓struct Outer<T> where T : class
-                {
-                            struct Inner<U>
-                where U : class
-                    {
-                            void M() { return; }
-                    }
-                }↑
-                """,
-                """
-                struct Outer<T> where T : class
-                {
-                    struct Inner<U>
-                        where U : class
-                    {
-                        void M()
-                        {
-                            return;
-                        }
-                    }
-                }
-                """
-            );
 }
