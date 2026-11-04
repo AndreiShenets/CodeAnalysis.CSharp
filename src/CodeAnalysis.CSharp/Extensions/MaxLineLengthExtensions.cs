@@ -2,6 +2,7 @@ using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -88,6 +89,64 @@ internal static class MaxLineLengthExtensions
             MeasureLineWidth(token, backwards: true, node.GetFirstToken(includeZeroWidth: true), options.IndentSize, cancellationToken)
             + MeasureLineWidth(token, backwards: false, node.GetLastToken(includeZeroWidth: true), options.IndentSize, cancellationToken)
             > options.MaxLineLength;
+
+        /// <summary>
+        /// Tests the current scoped line from its leading token, adding the supplied structural indentation.
+        /// Preserves all code and interior spacing; does not rewrite syntax or normalize child interiors.
+        /// </summary>
+        /// <remarks>
+        /// The target token must belong to this node's snapshot, and its physical line must start within
+        /// the node's FullSpan. The caller supplies the indentation that will be applied to that leading line.
+        /// Token navigation uses IsLeading to find the first code token on that same physical line.
+        /// Without a leading code token, current-layout measurement protects comment/literal contents.
+        /// </remarks>
+        /// <example>At lineIndentCount = 2, four-space indentation and max_line_length = 25:
+        /// <code>
+        /// class C
+        /// {
+        ///     public ref
+        ///                         int GetValue()
+        ///     {
+        ///         throw new System.Exception();
+        ///     }
+        /// }
+        /// </code>
+        /// The name line measures 22 characters rather than 38: false at limit 25, true at limit 21.
+        /// Syntax is unchanged.
+        /// </example>
+        internal bool IsMaxLineLengthExceeded(
+            FormattingOptions options,
+            SyntaxToken token,
+            uint lineIndentCount,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxToken first = token;
+
+            while (!first.IsLeading(cancellationToken))
+            {
+                SyntaxToken previous = first.GetPreviousToken(includeZeroWidth: true);
+
+                if (previous.RawKind == 0
+                    || TextSpan.FromBounds(previous.SpanStart, token.SpanStart).IsMultiline(node.SyntaxTree, cancellationToken)
+                )
+                {
+                    return node.IsMaxLineLengthExceeded(options, token, cancellationToken);
+                }
+
+                first = previous;
+            }
+
+            return (long)lineIndentCount * options.IndentSize
+                + MeasureLineWidth(
+                    first,
+                    backwards: false,
+                    node.GetLastToken(includeZeroWidth: true),
+                    options.IndentSize,
+                    cancellationToken
+                )
+                > options.MaxLineLength;
+        }
     }
 
     /// <summary>
