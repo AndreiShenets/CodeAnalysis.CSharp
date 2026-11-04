@@ -22,10 +22,4 @@
         <PackageVersion Include="NSubstitute" Version="6.2.0"/>
         <PackageVersion Include="TUnit" Version="1.75.0"/>
     </ItemGroup>
-
-    <!-- Analyzers section -->
-    <ItemGroup>
-        <PackageVersion Include="Roslynator.Analyzers" Version="4.15.0"/>
-        <PackageVersion Include="Roslynator.Formatting.Analyzers" Version="4.15.0"/>
-    </ItemGroup>
 </Project>
