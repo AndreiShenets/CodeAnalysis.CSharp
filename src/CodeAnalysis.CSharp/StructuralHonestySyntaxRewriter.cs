@@ -577,52 +577,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (ClassDeclarationSyntax)base.VisitClassDeclaration(current)!
         );
 
-    /// <summary>
-    /// Normalizes ref-type-owned boundaries using the internal parts' current structural indentation, then visits the type.
-    /// Does not move the ref type itself or enable formatting of other ref-bearing syntax.
-    /// </summary>
-    /// <example>
-    /// With default options, an unformatted property host keeps its exterior layout:
-    /// <code>
-    /// // Before:
-    /// class C
-    /// {
-    ///     int value;
-    ///     ref
-    /// int P =&gt; ref value;
-    /// }
-    /// // After:
-    /// class C
-    /// {
-    ///     int value;
-    ///     ref
-    ///         int P =&gt; ref value;
-    /// }
-    /// </code>
-    /// </example>
-    public override SyntaxNode? VisitRefType(RefTypeSyntax node)
-    {
-        (RefTypeSyntax normalized, bool changed) =
-            node.Reformat(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(node.Type),
-                _newLine,
-                _cancellationToken
-            );
-
-        ChangesApplied |= changed;
-        _indentationWalker.UpdateKey(node, normalized);
-
-        // Ref normalization preserves these parts' structural levels: even comment-required moves
-        // already follow an earlier code line. Transfer their context before visiting the detached result.
-        _indentationWalker.UpdateKey(node.Type, normalized.Type);
-        if (node.ReadOnlyKeyword.RawKind != 0)
-        {
-            _indentationWalker.UpdateKey(node.ReadOnlyKeyword, normalized.ReadOnlyKeyword);
-        }
-
-        return base.VisitRefType(normalized);
-    }
+    public override SyntaxNode VisitRefType(RefTypeSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current.Type),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (RefTypeSyntax)base.VisitRefType(current)!
+        );
 
     public override SyntaxNode VisitExtensionBlockDeclaration(ExtensionBlockDeclarationSyntax node) =>
         VisitAttributeHost(ReformatAttributeHost(node), VisitExtension)!;
