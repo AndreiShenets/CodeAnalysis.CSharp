@@ -12,9 +12,8 @@ internal static class DelegateDeclarationSyntaxExtensions
     {
         /// <summary>
         /// Formats delegate-owned header, attribute, constraint-start and semicolon boundaries at the supplied baseline.
-        /// Applies required placement and section width before the parameter owner's width operation,
-        /// then identifier and return-type fallbacks. Reconciles attached-list baselines through that same owner.
-        /// Descendant traversal remains with the rewriter; parameter interiors remain with their own formatters.
+        /// Applies required placement and section width without formatting child interiors.
+        /// Parameter and generic-list normalization, width and rebasing belong to their ordinary visitors.
         /// </summary>
         /// <example>With default options at declaration baseline 0:
         /// <code><![CDATA[
@@ -45,112 +44,58 @@ internal static class DelegateDeclarationSyntaxExtensions
                     cancellationToken
                 );
 
-            bool parametersChanged = false;
-
-            // Only compact-list chopping can shorten the current header line.
-            // Authored multiline lists retain their independently owned normalization and diagnostic.
-            if (result.ParameterList.Span.IsSingleLine(result.SyntaxTree, cancellationToken))
-            {
-                (result, parametersChanged) =
-                    result.ReformatParameters(options, indentCount, newLine, cancellationToken);
-            }
-
-            (result, bool identifierChanged) =
-                result.ReformatIdentifierForWidth(options, indentCount, newLine, cancellationToken);
-
-            (result, bool returnTypeChanged) =
-                result.ReformatReturnTypeForWidth(options, indentCount, newLine, cancellationToken);
-
             bool reconciled = false;
 
-            if (sectionChanged || parametersChanged || identifierChanged || returnTypeChanged)
+            if (sectionChanged)
             {
                 (result, reconciled) =
                     result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
-            bool parametersRebased = false;
-
-            if (identifierChanged || returnTypeChanged)
-            {
-                (result, parametersRebased) =
-                    result.ReformatParameters(options, indentCount, newLine, cancellationToken);
-            }
-
-            return (
-                result,
-                changed
-                || sectionChanged
-                || parametersChanged
-                || identifierChanged
-                || returnTypeChanged
-                || reconciled
-                || parametersRebased
-            );
+            return (result, changed || sectionChanged || reconciled);
         }
 
         /// <summary>
-        /// Delegates list normalization and width decisions to the parameter-list owner in the current header snapshot.
-        /// Supplies the attached component's start baseline, or the flat continuation baseline for a protected detachment.
-        /// Only the returned list is replaced; no parameter descendant is inspected or visited here.
+        /// Applies identifier and whole-return-type width fallbacks to the current header after parameter traversal.
+        /// Reconciles owned section starts and exterior placement without changing attached-list interiors.
+        /// Subsequent ordinary child traversal resolves list boundaries at any changed header baseline.
         /// </summary>
         /// <example>At declaration baseline 0, max_line_length = 30, with default indentation:
         /// <code><![CDATA[
         /// // Before:
-        /// delegate void D<T, U>(T first, U second)
-        ///     where T : class
-        ///     where U : class;
-        /// // After:
-        /// delegate void D<T, U>(
-        ///     T first,
-        ///     U second
+        /// delegate System.Action LongDelegate<T>(
+        ///     T value
         /// )
-        ///     where T : class
-        ///     where U : class;
-        /// // Before (after identifier placement):
+        ///     where T : class;
+        /// // After:
         /// delegate System.Action
         ///     LongDelegate<T>(
         ///     T value
         /// )
         ///         where T : class;
-        /// // After:
-        /// delegate System.Action
-        ///     LongDelegate<T>(
-        ///         T value
-        ///     )
-        ///         where T : class;
         /// ]]></code></example>
-        private (DelegateDeclarationSyntax Node, bool Changed) ReformatParameters(
+        internal (DelegateDeclarationSyntax Node, bool Changed) ReformatHeaderForWidth(
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
-            SyntaxToken preceding = node.TypeParameterList?.GetLastToken() ?? node.Identifier;
-            SyntaxToken attachedStart = node.TypeParameterList?.GetFirstToken() ?? node.Identifier;
+            (DelegateDeclarationSyntax result, bool identifierChanged) =
+                node.ReformatIdentifierForWidth(options, indentCount, newLine, cancellationToken);
 
-            uint parametersIndentCount =
-                indentCount
-                + (
-                    preceding.Span.ConnectsOnTheSameLineWith(
-                        node.ParameterList.Span,
-                        node.SyntaxTree,
-                        cancellationToken
-                    )
-                    && node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(
-                        attachedStart.Span,
-                        node.SyntaxTree,
-                        cancellationToken
-                    )
-                        ? 0u
-                        : 1u
-                );
+            (result, bool returnTypeChanged) =
+                result.ReformatReturnTypeForWidth(options, indentCount, newLine, cancellationToken);
 
-            (ParameterListSyntax parameters, bool changed) =
-                node.ParameterList.Reformat(options, parametersIndentCount, newLine, cancellationToken);
+            bool reconciled = false;
 
-            return changed ? (node.WithParameterList(parameters), true) : (node, false);
+            if (identifierChanged || returnTypeChanged)
+            {
+                (result, reconciled) =
+                    result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+            }
+
+            return (result, identifierChanged || returnTypeChanged || reconciled);
         }
 
         /// <summary>
