@@ -95,11 +95,22 @@ internal sealed class StructuralHonestyIndentationWalker
 
     /// <summary>
     /// Replaces one direct child in its immediate contextual parent and retrieves the attached counterpart.
-    /// Nodes and tokens use the same child ordinal; parentless parts retain their own syntax.
+    /// Retains a detached parent's registered attachment; nodes and tokens use the same child ordinal.
+    /// Parentless parts without a registered attachment retain their own syntax.
     /// </summary>
     /// <example>
     /// Replacing a directive in <c>namespace N { using System; }</c> with <c>using System.Text;</c>
     /// returns that new directive with the updated namespace as its parent, without mutating either input.
+    /// </example>
+    /// <example>
+    /// After a primary-base attachment change is registered in this base list:
+    /// <code>
+    /// class C(int value)
+    ///     : LongBase(value + value, value + value)
+    /// { }
+    /// </code>
+    /// Replacing the argument list retains the registered entry's attachment to the colon-led list.
+    /// Its current line measures 44 characters, rather than the detached entry's 38.
     /// </example>
     private SyntaxNodeOrToken ReplaceInContext(SyntaxNodeOrToken oldContext, SyntaxNodeOrToken newPart)
     {
@@ -128,6 +139,13 @@ internal sealed class StructuralHonestyIndentationWalker
                 oldContext.IsNode
                     ? parent.ReplaceNode(oldContext.AsNode()!, newPart.AsNode()!)
                     : parent.ReplaceToken(oldContext.AsToken(), newPart.AsToken());
+
+            if (parent.Parent is null
+                && GetPartWithParent(parent) is { Parent: not null } parentWithContext
+            )
+            {
+                updatedParent = ReplaceInContext(parentWithContext, updatedParent).AsNode()!;
+            }
 
             return updatedParent.ChildNodesAndTokens()[index];
         }

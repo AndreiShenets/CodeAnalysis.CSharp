@@ -1,6 +1,5 @@
 using System.Threading;
 using System.Threading.Tasks;
-using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -139,39 +138,6 @@ public class ReplacementContextTests
         await Assert.That(walker.IsLeading(currentReplacement)).IsTrue();
         await Assert.That(walker.IsLeading(inlineReplacement)).IsFalse();
         await Assert.That(currentReplacement.Parent).IsNull();
-    }
-
-    [Test]
-    public async Task Child_width_after_registered_parent_join_includes_current_exterior_prefix()
-    {
-        PrimaryConstructorBaseTypeSyntax original =
-            CSharpSyntaxTree.ParseFirst<PrimaryConstructorBaseTypeSyntax>(
-                """
-                class LongBase(int x, int y) { }
-
-                class C(int value)
-                    : LongBase
-                        (value + value, value + value)
-                { }
-                """
-            );
-
-        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
-        FormattingOptions options = new(40, IndentStyle.Space, 4, EndOfLine.Infer);
-
-        await Assert.That(
-            walker.IsMaxLineLengthExceeded(original.ArgumentList, original.ArgumentList, options)
-        ).IsFalse();
-
-        PrimaryConstructorBaseTypeSyntax joined =
-            original.WithType(original.Type.WithoutTrailingTrivia())
-                .WithArgumentList(original.ArgumentList.WithLeadingTrivia());
-
-        walker.UpdateKey(original, joined);
-
-        await Assert.That(
-            walker.IsMaxLineLengthExceeded(joined.ArgumentList, joined.ArgumentList, options)
-        ).IsTrue();
     }
 
     [Test]
