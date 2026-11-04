@@ -89,15 +89,16 @@ public class WidthTests
         MaxLineLength = 40,
         Items = ItemCount.Empty
     )]
-    public Task No_diagnostic_for_unavoidable_type_width_without_splitting_attachment_or_type() =>
+    public Task No_diagnostic_for_unavoidable_base_type_width_with_empty_arguments() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class B<T> { }
+                class UnavoidablyLongBaseTypeIdentifier
+                { }
 
                 class C()
-                    : B<System.Collections.Generic.Dictionary<int, int>>()
+                    : UnavoidablyLongBaseTypeIdentifier()
                 { }
                 """
             );
