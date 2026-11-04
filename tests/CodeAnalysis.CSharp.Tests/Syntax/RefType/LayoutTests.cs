@@ -1,0 +1,191 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.RefType;
+
+public class LayoutTests
+{
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.BlockComment
+    )]
+    public Task No_diagnostic_for_inline_spacing_and_every_authored_internal_break_choice() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            abstract class C
+            {
+                public abstract ref  int Inline();
+
+                public abstract ref
+                    int Separated();
+
+                public abstract ref /* reference */  readonly  int ReadonlyInline();
+
+                public abstract ref
+                    readonly int KeywordBreak();
+
+                public abstract ref readonly
+                    int TypeBreak();
+
+                public abstract ref
+                    readonly
+                    int BothBreaks();
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_owned_boundaries_at_one_continuation_preserves_the_preformatted_type_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓ref // reference
+
+            // mutability
+            readonly
+
+            /* result */ System.Collections.Generic.List<
+                        int
+                    >↑ M()
+                {
+                    throw new System.Exception();
+                }
+            }
+            """,
+            """
+            class C
+            {
+                ref // reference
+                    // mutability
+                    readonly
+                    /* result */
+                    System.Collections.Generic.List<
+                        int
+                    > M()
+                {
+                    throw new System.Exception();
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.MultilineComment
+    )]
+    public Task Fix_comment_required_keyword_break_does_not_split_the_remaining_inline_boundary() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                public ↓ref /* reference
+             exact interior */ readonly  int↑ M()
+                {
+                    throw new System.Exception();
+                }
+            }
+            """,
+            """
+            class C
+            {
+                public ref /* reference
+             exact interior */
+                    readonly  int M()
+                {
+                    throw new System.Exception();
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
+        typeof(DelegateDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant
+    )]
+    public Task No_diagnostic_for_multiline_type_content_attached_to_the_last_keyword() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            delegate
+                ref readonly System.Collections.Generic.List<
+                    int
+                >
+                D();
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_already_continued_return_uses_the_nested_declarations_flat_continuation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class Outer
+            {
+                abstract class Inner
+                {
+                    public
+                        abstract
+                        ↓ref
+            readonly
+            int↑ M();
+                }
+            }
+            """,
+            """
+            class Outer
+            {
+                abstract class Inner
+                {
+                    public
+                        abstract
+                        ref
+                        readonly
+                        int M();
+                }
+            }
+            """
+        );
+}

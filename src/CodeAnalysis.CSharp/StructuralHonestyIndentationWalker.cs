@@ -234,6 +234,9 @@ internal sealed class StructuralHonestyIndentationWalker
     /// or its ordinary continuation level when detached, never the type's last-token level.
     /// Initializer children inherit the initializer baseline. A separated child adds one level
     /// after an inline colon, but no extra level after a leading colon.
+    /// Variable declarations and scoped/ref types inherit their immediate parent's baseline;
+    /// ref-type internal keywords and the underlying type use one flat continuation beyond it.
+    /// Placement before ref remains with the enclosing owner.
     /// </summary>
     /// <example>
     /// In this level-1 member, the attached list and angle brackets resolve to level 2;
@@ -351,6 +354,12 @@ internal sealed class StructuralHonestyIndentationWalker
 
         return (part.Kind(), parent) switch
         {
+            (SyntaxKind.VariableDeclaration or SyntaxKind.ScopedType or SyntaxKind.RefType, _)
+                => (parent, 0),
+
+            (_, RefTypeSyntax)
+                => (parent, 1),
+
             (
                 SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.SemicolonToken,
                 RecordDeclarationSyntax
