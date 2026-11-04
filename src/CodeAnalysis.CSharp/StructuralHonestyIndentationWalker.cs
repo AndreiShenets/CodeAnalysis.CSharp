@@ -40,9 +40,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <remarks>
     /// Call after a rewrite that preserves the part's indentation baseline and before querying the
     /// replacement or its descendants. This preserves context when the replacement has no parent.
-    /// The original cache entry is retained; descendant cache entries are not copied. Uncached children
-    /// resolve through the replacement's current contextual counterpart, including external indentation sources.
-    /// The replacement and its contextual counterpart share the same structural anchor.
+    /// The original cache entry is retained; descendant cache entries are not copied. The caller must
+    /// transfer a child's context separately when its source lies outside the replacement subtree.
     /// Do not use this to carry indentation across a move to a different structural baseline.
     /// </remarks>
     internal void UpdateKey(SyntaxNodeOrToken oldPart, SyntaxNodeOrToken newPart)
@@ -55,19 +54,8 @@ internal sealed class StructuralHonestyIndentationWalker
             return;
         }
 
-        SyntaxNodeOrToken oldContext = GetPartWithParent(oldPart);
-        SyntaxNodeOrToken partWithParent = ReplaceInContext(oldContext, newPart);
-
-        if (oldContext.Parent is { } oldParent && partWithParent.Parent is { } newParent)
-        {
-            // Contextual parents are detached copies, not new structural roots.
-            _stateCache[newParent] = new(GetIndentCount(oldParent), newParent);
-        }
-
-        State replacementState = new(indentCount, partWithParent);
-
-        _stateCache[newPart] = replacementState;
-        _stateCache[partWithParent] = replacementState;
+        SyntaxNodeOrToken partWithParent = ReplaceInContext(GetPartWithParent(oldPart), newPart);
+        _stateCache[newPart] = new(indentCount, partWithParent);
     }
 
     /// <summary>Checks the contextual part's leading placement using the shared source-position predicate.</summary>
@@ -98,48 +86,12 @@ internal sealed class StructuralHonestyIndentationWalker
         return GetFirstToken(contextualCandidate).IsMaxLineLengthExceeded(options, _cancellationToken);
     }
 
-    /// <summary>
-    /// Resolves a registered part or its uncached child into the current preserved parent context.
-    /// Child ordinals follow the current owner snapshot; previous child placements and indentation are not copied.
-    /// </summary>
-    /// <example>
-    /// After registering a replacement initializer in a level-1 constructor, its uncached separated keyword
-    /// resolves inside that constructor and retains level 2. An opener joined to the keyword resolves its new attachment.
-    /// </example>
-    private SyntaxNodeOrToken GetPartWithParent(SyntaxNodeOrToken part)
-    {
-        if (_stateCache.TryGetValue(part, out State state))
-        {
-            return state.PartWithParent;
-        }
-
-        if (part.Parent is not { } parent)
-        {
-            return part;
-        }
-
-        SyntaxNodeOrToken contextualParent = GetPartWithParent(parent);
-
-        if (contextualParent == parent)
-        {
-            return part;
-        }
-
-        ChildSyntaxList children = parent.ChildNodesAndTokens();
-        ChildSyntaxList contextualChildren = contextualParent.AsNode()!.ChildNodesAndTokens();
-
-        for (int index = 0; index < children.Count; index++)
-        {
-            _cancellationToken.ThrowIfCancellationRequested();
-
-            if (children[index] == part)
-            {
-                return contextualChildren[index];
-            }
-        }
-
-        throw new InvalidOperationException("The contextual part is not a direct child of its parent.");
-    }
+    /// <summary>Returns the cached part with its preserved parent, or the supplied syntax when uncached.</summary>
+    /// <example>A rewritten using directive resolves to its current contents inside its preserved namespace.</example>
+    private SyntaxNodeOrToken GetPartWithParent(SyntaxNodeOrToken part) =>
+        _stateCache.TryGetValue(part, out State state)
+            ? state.PartWithParent
+            : part;
 
     /// <summary>
     /// Replaces one direct child in its immediate contextual parent and retrieves the attached counterpart.
@@ -204,18 +156,16 @@ internal sealed class StructuralHonestyIndentationWalker
             return state.IndentCount;
         }
 
-        Stack<(SyntaxNodeOrToken Part, SyntaxNodeOrToken Context, uint Offset)> unresolvedPath = new();
+        Stack<(SyntaxNodeOrToken Part, uint Offset)> unresolvedPath = new();
         SyntaxNodeOrToken current = part;
 
         while (current.RawKind != 0 && !_stateCache.TryGetValue(current, out state))
         {
             _cancellationToken.ThrowIfCancellationRequested();
 
-            SyntaxNodeOrToken contextual = GetPartWithParent(current);
+            (SyntaxNodeOrToken source, uint offset) = GetIndentationRelation(current);
 
-            (SyntaxNodeOrToken source, uint offset) = GetIndentationRelation(contextual);
-
-            unresolvedPath.Push((current, contextual, offset));
+            unresolvedPath.Push((current, offset));
             current = source;
         }
 
@@ -225,10 +175,10 @@ internal sealed class StructuralHonestyIndentationWalker
         {
             _cancellationToken.ThrowIfCancellationRequested();
 
-            (SyntaxNodeOrToken resolved, SyntaxNodeOrToken contextual, uint offset) = unresolvedPath.Pop();
+            (SyntaxNodeOrToken resolved, uint offset) = unresolvedPath.Pop();
 
             indent += offset;
-            _stateCache[resolved] = new(indent, contextual);
+            _stateCache[resolved] = new(indent, resolved);
         }
 
         return indent;
@@ -266,6 +216,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// inline entries inherit their preceding colon or entry's structural start.
     /// A primary-base argument opener inherits the entry type's start when attached,
     /// or its ordinary continuation level when detached, never the type's last-token level.
+    /// Initializer children inherit the initializer baseline. A separated child adds one level
+    /// after an inline colon, but no extra level after a leading colon.
     /// </summary>
     /// <example>
     /// In this level-1 member, the attached list and angle brackets resolve to level 2;
@@ -424,10 +376,7 @@ internal sealed class StructuralHonestyIndentationWalker
                     : (GetPrecedingDirectComponent(parent, part), 0u),
 
             (_, ConstructorInitializerSyntax initializer)
-                => isFirstCodeOnLine
-                && initializer.Parent is ConstructorDeclarationSyntax constructor
-                    ? (constructor, 1u)
-                    : (GetPrecedingDirectComponent(parent, part), 0u),
+                => (parent, isFirstCodeOnLine && !IsLeading(initializer) ? 1u : 0u),
 
             (SyntaxKind.BaseList, BaseTypeDeclarationSyntax declaration)
                 => isFirstCodeOnLine

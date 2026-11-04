@@ -15,7 +15,7 @@ internal static class ConstructorInitializerSyntaxExtensions
         /// </summary>
         /// <remarks>
         /// Preserves constructor-owned exterior boundaries, inline spacing and argument-list interiors.
-        /// Comments and directives protect separation; separated components retain the flat initializer continuation.
+        /// Comments and directives protect separation; child baselines follow the initializer's structural placement.
         /// Argument-list formatting owns width expansion and interior reconciliation after attachment changes.
         /// </remarks>
         /// <example>With four-space indentation and parent placement established:
