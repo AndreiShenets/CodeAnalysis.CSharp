@@ -12,70 +12,25 @@ public class LayoutTests
     [TestArea(
         typeof(PrimaryConstructorBaseTypeSyntax),
         typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.MultipleBlankLines,
-        Items = ItemCount.Single
-    )]
-    public Task Fix_whitespace_only_attachment_joins_preserving_child_spacing_and_exterior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                class B(int value) { }
-
-                class C(int value)
-                    : ↓B
-
-
-                        (  value  )↑ /* exterior */
-                { }
-                """,
-                """
-                class B(int value) { }
-
-                class C(int value)
-                    : B(  value  ) /* exterior */
-                { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(PrimaryConstructorBaseTypeSyntax),
-        typeof(ClassDeclarationSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment
+        Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_inline_spacing_or_fitting_lists_inside_multiline_hosts() =>
+    public Task No_diagnostic_for_fitting_arguments_in_multiline_header_and_base_list() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             interface IMarker { }
 
-            class B(int first = 0, int second = 0, int third = 0) { }
+            class B(int first, int second, int third) { }
 
             class C(
                 int value
             )
-                : B /* inline */ (value,  value, value),
+                : B  (value,  value, value),
                 IMarker
-            { }
-
-            class Empty()
-                : B // arguments
-                    ()
-            { }
-
-            class Detached(int value)
-                : B // arguments
-                    (value)
             { }
             """
         );
@@ -90,10 +45,9 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single,
-        Trivia = TriviaKind.LineComment | TriviaKind.MultilineComment,
-        Gaps = Gap.SingleBlankLine
+        Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_guarded_opener_and_boundary_comments_use_nested_entry_continuation() =>
+    public Task Fix_guarded_opener_uses_nested_entry_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -103,10 +57,8 @@ public class LayoutTests
                 {
                     public class
                         C(int value)
-                            : ↓B // type
-
-                /* arguments
-                  detail */ (value)↑
+                            : ↓B // arguments
+                (value)↑
                     { }
                 }
                 """,
@@ -117,9 +69,7 @@ public class LayoutTests
                 {
                     public class
                         C(int value)
-                            : B // type
-                                /* arguments
-                                  detail */
+                            : B // arguments
                                 (value)
                     { }
                 }

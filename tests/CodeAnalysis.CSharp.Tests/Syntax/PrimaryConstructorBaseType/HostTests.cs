@@ -18,7 +18,7 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_record_class_attachment_preserves_empty_lists_and_exterior_terminators() =>
+    public Task Fix_joins_record_base_type_to_empty_and_nonempty_argument_lists() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
