@@ -193,33 +193,29 @@ internal static class TypeParameterListSyntaxExtensions
                 ? (node, false)
                 : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
 
-            /// <summary>
-            /// Applies the selected layout to this boundary's two trivia edges, merging adjacent token edits.
-            /// Entry/comma boundaries additionally join across whitespace only; protected trivia prevents joining.
-            /// </summary>
-            /// <example>At entry level 1 with default options:
-            /// <code>
-            /// // Before:
-            /// class C&lt;
-            ///     T
-            ///     ,
-            ///     U
-            /// &gt;
-            /// { }
-            /// // After the entry/comma boundary:
-            /// class C&lt;
-            ///     T,
-            ///     U
-            /// &gt;
-            /// { }
-            /// // Before and after (unchanged: the comment protects separation):
-            /// class C&lt;
-            ///     T // retained
-            ///     ,
-            ///     U
-            /// &gt;
-            /// { }
-            /// </code></example>
+            // Applies the selected layout to this boundary's two trivia edges, merging adjacent token edits.
+            // Entry/comma boundaries additionally join across whitespace only; protected trivia prevents joining.
+            // At entry level 1 with default options:
+            // Before:
+            // class C<
+            //     T
+            //     ,
+            //     U
+            // >
+            // { }
+            // After the entry/comma boundary:
+            // class C<
+            //     T,
+            //     U
+            // >
+            // { }
+            // Before and after (unchanged: the comment protects separation):
+            // class C<
+            //     T // retained
+            //     ,
+            //     U
+            // >
+            // { }
             void NormalizeBoundary(
                 SyntaxToken preceding,
                 SyntaxNodeOrToken following,
