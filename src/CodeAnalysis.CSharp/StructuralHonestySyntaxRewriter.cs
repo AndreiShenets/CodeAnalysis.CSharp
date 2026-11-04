@@ -1166,7 +1166,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.Reformat(
                     _formattingOptions,
-                    _indentationWalker,
+                    _indentationWalker.GetIndentCount(current),
                     _newLine,
                     _cancellationToken
                 ),
