@@ -91,13 +91,14 @@ internal static class MaxLineLengthExtensions
             > options.MaxLineLength;
 
         /// <summary>
-        /// Tests the current scoped line by skipping leading whitespace and adding the supplied structural indentation.
+        /// Tests the current scoped line from its leading token, adding the supplied structural indentation.
         /// Preserves all code and interior spacing; does not rewrite syntax or normalize child interiors.
         /// </summary>
         /// <remarks>
         /// The target token must belong to this node's snapshot, and its physical line must start within
         /// the node's FullSpan. The caller supplies the indentation that will be applied to that leading line.
-        /// Lines beginning inside comments/literals retain current-layout measurement to protect their contents.
+        /// Token navigation uses IsLeading to find the first code token on that same physical line.
+        /// Without a leading code token, current-layout measurement protects comment/literal contents.
         /// </remarks>
         /// <example>At lineIndentCount = 2, four-space indentation and max_line_length = 25:
         /// <code>
@@ -120,14 +121,20 @@ internal static class MaxLineLengthExtensions
             CancellationToken cancellationToken
         )
         {
-            SourceText text = node.SyntaxTree.GetText(cancellationToken);
-            TextLine line = text.Lines.GetLineFromPosition(token.SpanStart);
-            int contentStart = text.SkipLeadingWhitespace(line.Span, cancellationToken);
-            SyntaxToken first = node.FindToken(contentStart);
+            SyntaxToken first = token;
 
-            if (first.SpanStart != contentStart)
+            while (!first.IsLeading(cancellationToken))
             {
-                return node.IsMaxLineLengthExceeded(options, token, cancellationToken);
+                SyntaxToken previous = first.GetPreviousToken(includeZeroWidth: true);
+
+                if (previous.RawKind == 0
+                    || TextSpan.FromBounds(previous.SpanStart, token.SpanStart).IsMultiline(node.SyntaxTree, cancellationToken)
+                )
+                {
+                    return node.IsMaxLineLengthExceeded(options, token, cancellationToken);
+                }
+
+                first = previous;
             }
 
             return (long)lineIndentCount * options.IndentSize
