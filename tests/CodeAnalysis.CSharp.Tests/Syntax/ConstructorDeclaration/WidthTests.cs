@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ConstructorDeclaration;
 
-public partial class WidthTests
+public class WidthTests
 {
     [Test]
     [TestArea(
@@ -290,6 +290,8 @@ public partial class WidthTests
                 class C
                 {
                     ↓[System.Obsolete] public C() { }↑
+
+                    ↓[System.Obsolete] C(int x) => _ = x;↑
                 }
                 """,
                 """
@@ -297,6 +299,9 @@ public partial class WidthTests
                 {
                     [System.Obsolete]
                     public C() { }
+
+                    [System.Obsolete]
+                    C(int x) => _ = x;
                 }
                 """
             );

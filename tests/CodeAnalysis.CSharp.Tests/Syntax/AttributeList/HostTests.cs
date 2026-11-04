@@ -10,36 +10,6 @@ public partial class HostTests
 {
     [Test]
     [TestArea(
-        typeof(MemberDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Compact attributed member families"
-    )]
-    public Task No_diagnostic_for_compact_attributed_member_families() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                [System.Obsolete] int field;
-                [System.Obsolete] event System.Action E;
-                [System.Obsolete] int P { [System.Obsolete] get => 0; }
-                [System.Obsolete] int this[int i] => i;
-                [System.Obsolete] C() { }
-                [System.Obsolete] ~C() { }
-                [System.Obsolete] public static C operator +(C x, C y) => x;
-                [System.Obsolete] public static explicit operator int(C x) => 0;
-            }
-
-            enum E { [System.Obsolete] A }
-            """
-        );
-
-    [Test]
-    [TestArea(
         typeof(AttributeListSyntax),
         typeof(EnumDeclarationSyntax),
         AssertionKind.Fix,

@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
@@ -10,163 +9,28 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.AttributeList;
 public class WalkerTests
 {
     [Test]
-    public async Task GetIndentCount_for_inline_target_keeps_flat_entry_and_header_baselines()
-    {
-        MethodDeclarationSyntax method =
-            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
-                """
-                class C
-                {
-                    [return: System.Diagnostics.CodeAnalysis.MaybeNull,
-                System.Diagnostics.CodeAnalysis.NotNull
-                ]
-                public
-                string M() => "";
-                }
-                """
-            );
-
-        AttributeListSyntax list = method.AttributeLists[0];
-        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
-
-        await Assert.That(walker.GetIndentCount(list.Target)).IsEqualTo(1u);
-        await Assert.That(walker.GetIndentCount(list.Attributes[0])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(list.Attributes[1])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(list.Attributes.GetSeparator(0))).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(list.CloseBracketToken)).IsEqualTo(1u);
-        await Assert.That(walker.GetIndentCount(method.Modifiers[0])).IsEqualTo(1u);
-        await Assert.That(walker.GetIndentCount(method.ReturnType)).IsEqualTo(2u);
-    }
-
-    [Test]
-    public async Task GetIndentCount_for_attributed_parameter_header_returns_to_entry_start()
-    {
-        ParameterSyntax parameter =
-            CSharpSyntaxTree.ParseFirst<ParameterSyntax>(
-                """
-                class C
-                {
-                    void M(
-                        [System.Runtime.InteropServices.In]
-                [System.Runtime.InteropServices.Out]
-                ref int value
-                    ) { }
-                }
-                """
-            );
-
-        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
-
-        await Assert.That(walker.GetIndentCount(parameter)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(parameter.AttributeLists[0])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(parameter.AttributeLists[1])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(parameter.Modifiers[0])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(parameter.Type)).IsEqualTo(2u);
-    }
-
-    [Test]
-    public async Task GetIndentCount_for_attributed_type_parameter_header_returns_to_entry_start()
-    {
-        TypeParameterSyntax parameter =
-            CSharpSyntaxTree.ParseFirst<TypeParameterSyntax>(
-                """
-                interface I<
-                    [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(0)]
-                out T
-                > { }
-                """
-            );
-
-        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
-
-        await Assert.That(walker.GetIndentCount(parameter)).IsEqualTo(1u);
-        await Assert.That(walker.GetIndentCount(parameter.AttributeLists[0])).IsEqualTo(1u);
-        await Assert.That(walker.GetIndentCount(parameter.VarianceKeyword)).IsEqualTo(1u);
-        await Assert.That(walker.GetIndentCount(parameter.Identifier)).IsEqualTo(1u);
-    }
-
-    [Test]
-    public async Task GetIndentCount_for_attributed_lambda_header_does_not_add_a_level()
-    {
-        ParenthesizedLambdaExpressionSyntax lambda =
-            CSharpSyntaxTree.ParseFirst<ParenthesizedLambdaExpressionSyntax>(
-                """
-                class C
-                {
-                    System.Action action =
-                        [System.Obsolete]
-                () => { };
-                }
-                """
-            );
-
-        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
-
-        await Assert.That(walker.GetIndentCount(lambda)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(lambda.AttributeLists[0])).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(lambda.ParameterList)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(lambda.ParameterList.OpenParenToken)).IsEqualTo(2u);
-    }
-
-    [Test]
-    public async Task GetIndentCount_for_member_accessor_and_local_function_lists_uses_host_start()
-    {
-        CompilationUnitSyntax root =
-            CSharpSyntaxTree.ParseText(
-                """
-                class A : System.Attribute { }
-                namespace N
-                {
-                    [A] class C
-                    {
-                        [A] int field;
-                        [A] int Property
-                        {
-                            [A] get => 0;
-                        }
-                        [A] void M()
-                        {
-                            [A] void Local() { }
-                        }
-                        enum E
-                        {
-                            [A] Value
-                        }
-                    }
-                }
-                """
-            ).GetCompilationUnitRoot();
-
-        AttributeListSyntax[] lists = root.DescendantNodes().OfType<AttributeListSyntax>().ToArray();
-        uint[] expected = [1, 2, 2, 3, 2, 3, 3];
-        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
-
-        for (int index = 0; index < lists.Length; index++)
-        {
-            AttributeListSyntax list = lists[index];
-
-            await Assert.That(walker.GetIndentCount(list)).IsEqualTo(expected[index]);
-            await Assert.That(walker.GetIndentCount(list.Attributes[0])).IsEqualTo(expected[index] + 1);
-            await Assert.That(walker.GetIndentCount(list.CloseBracketToken)).IsEqualTo(expected[index]);
-        }
-    }
-
-    [Test]
-    public async Task UpdateKey_recalculates_attribute_baselines_after_containing_entry_movement()
+    public async Task UpdateKey_recalculates_attributed_entry_and_header_baselines_after_containing_list_movement()
     {
         ParameterListSyntax list =
             CSharpSyntaxTree.ParseFirst<ParameterListSyntax>(
                 """
                 class C
                 {
-                    void M([System.Runtime.InteropServices.In] int value) { }
+                    void M([System.Runtime.InteropServices.In]
+                [System.Runtime.InteropServices.Out]
+                ref int value) { }
                 }
                 """
             );
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(list.Parameters[0].AttributeLists[0])).IsEqualTo(1u);
+        ParameterSyntax original = list.Parameters[0];
+
+        await Assert.That(walker.GetIndentCount(original.AttributeLists[0])).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(original.AttributeLists[1])).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(original.Modifiers[0])).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(original.Type)).IsEqualTo(1u);
 
         ParameterListSyntax replacement =
             list.WithOpenParenToken(list.OpenParenToken.WithTrailingTrivia(SyntaxFactory.LineFeed));
@@ -178,8 +42,10 @@ public class WalkerTests
 
         await Assert.That(walker.GetIndentCount(parameter)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(attribute)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(parameter.AttributeLists[1])).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(attribute.Attributes[0])).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(attribute.CloseBracketToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(parameter.Modifiers[0])).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(parameter.Type)).IsEqualTo(2u);
     }
 

@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ClassDeclaration;
 
-public partial class HostTests
+public class HostTests
 {
     [Test]
     [TestArea(
