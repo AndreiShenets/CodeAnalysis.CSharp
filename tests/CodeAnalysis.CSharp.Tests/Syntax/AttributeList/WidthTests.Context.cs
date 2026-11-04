@@ -35,35 +35,6 @@ public partial class WidthTests
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 38,
-        Trivia = TriviaKind.LineComment
-    )]
-    [Skip(
-        "Class-owned suffix placement remains for scope review; generic UTF-16 measurement is covered by #333: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/360"
-    )]
-    public Task Fix_class_exterior_width_includes_trailing_comment() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(38)
-            .VerifyAsync(
-                """
-                ↓[System.Serializable] class C { } // 😀↑
-                """,
-                """
-                [System.Serializable]
-                class C { } // 😀
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
