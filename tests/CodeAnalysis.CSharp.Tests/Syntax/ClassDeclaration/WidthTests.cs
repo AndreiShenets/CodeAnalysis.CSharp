@@ -54,7 +54,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 30
     )]
-    public Task Fix_identifier_after_primary_parameters_preserves_generics_and_rebases_constraints() =>
+    public Task Fix_identifier_width_projection_preserves_fitting_parameters_and_rebases_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
@@ -73,10 +73,7 @@ public class WidthTests
                 [System.Obsolete]
                 [System.Serializable]
                 public partial class
-                    LongName<T>(
-                        int x,
-                        int y
-                    )
+                    LongName<T>(int x, int y)
                         : B(
                             x + y + x + y + x,
                             x + y + x + y + x
