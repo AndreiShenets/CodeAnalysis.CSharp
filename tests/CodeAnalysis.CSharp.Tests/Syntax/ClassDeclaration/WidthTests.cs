@@ -185,13 +185,13 @@ public class WidthTests
                 """
                 interface IMarker { }
 
-                ↓public partial class LongName<T>(int value) : IMarker where T : class;↑
+                ↓public partial class LongName<T>() : IMarker where T : class;↑
                 """,
                 """
                 interface IMarker { }
 
                 public partial class
-                    LongName<T>(int value)
+                    LongName<T>()
                         : IMarker
                         where T : class;
                 """
