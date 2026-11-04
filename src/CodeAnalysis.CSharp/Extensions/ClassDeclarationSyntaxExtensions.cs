@@ -171,18 +171,6 @@ internal static class ClassDeclarationSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.ParameterList is not { Parameters.Count: > 0 } parameters
-                || !parameters.Span.IsSingleLine(node.SyntaxTree, cancellationToken)
-                || !node.Identifier.Span.ConnectsOnTheSameLineWith(
-                    parameters.OpenParenToken.Span,
-                    node.SyntaxTree,
-                    cancellationToken
-                )
-            )
-            {
-                return true;
-            }
-
             SyntaxToken first = node.Keyword;
 
             for (int index = node.Modifiers.Count - 1; index >= 0; index--)
@@ -198,15 +186,8 @@ internal static class ClassDeclarationSyntaxExtensions
             }
 
             uint headerIndentCount = first == node.GetFirstHeaderToken() ? indentCount : indentCount + 1;
-            ulong indentationWidth = (ulong)headerIndentCount * options.IndentSize;
 
-            return indentationWidth >= options.MaxLineLength
-                || first.IsLineLengthExceeded(
-                    parameters.OpenParenToken,
-                    options.MaxLineLength - (uint)indentationWidth,
-                    options.IndentSize,
-                    cancellationToken
-                );
+            return !first.FitsAfterParameterChopping(node.ParameterList, options, headerIndentCount, cancellationToken);
         }
 
         /// <summary>Applies required owned placement and attribute exterior width before ordinary header width steps.</summary>

@@ -91,28 +91,15 @@ internal static class DelegateDeclarationSyntaxExtensions
         {
             SyntaxToken firstHeader = node.GetFirstHeaderToken();
 
-            if (node.ParameterList.Parameters.Count > 0
-                && node.ParameterList.Span.IsSingleLine(node.SyntaxTree, cancellationToken)
-                && firstHeader.Span.ConnectsOnTheSameLineWith(
-                    node.ParameterList.OpenParenToken.Span,
-                    node.SyntaxTree,
+            if (firstHeader.FitsAfterParameterChopping(
+                    node.ParameterList,
+                    options,
+                    indentCount,
                     cancellationToken
                 )
             )
             {
-                ulong indentationWidth = (ulong)indentCount * options.IndentSize;
-
-                if (indentationWidth < options.MaxLineLength
-                    && !firstHeader.IsLineLengthExceeded(
-                        node.ParameterList.OpenParenToken,
-                        options.MaxLineLength - (uint)indentationWidth,
-                        options.IndentSize,
-                        cancellationToken
-                    )
-                )
-                {
-                    return (node, false);
-                }
+                return (node, false);
             }
 
             (DelegateDeclarationSyntax result, bool identifierChanged) =

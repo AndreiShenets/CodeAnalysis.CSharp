@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -48,7 +47,7 @@ internal static class TypeParameterListSyntaxExtensions
                     normalized.SyntaxTree,
                     cancellationToken
                 )
-                || !normalized.IsWidthExceededAfterExpectedParameterChopping(options, cancellationToken)
+                || !node.IsWidthExceededAfterExpectedParameterChopping(options, indentCount, cancellationToken)
             )
             {
                 return (normalized, changed);
@@ -61,9 +60,9 @@ internal static class TypeParameterListSyntaxExtensions
         }
 
         /// <summary>
-        /// Tests generic-list width after accounting for an adjacent nonempty parameter list's expected chopping.
-        /// Reads only the following opening boundary and empty-list distinction, without inspecting a parent kind
-        /// or parameter entries. A fitting prefix through that opener does not require generic expansion.
+        /// Tests generic-list width after accounting for its immediate declaration's expected parameter chopping.
+        /// Delegate, class and method declarations reuse the same retained-prefix calculation as their owners.
+        /// Other hosts retain full-line measurement; no parent or sibling formatting is executed.
         /// Empty lists, detached openers and protected opener trivia retain full-line width measurement.
         /// </summary>
         /// <example>At max_line_length = 30:
@@ -79,6 +78,7 @@ internal static class TypeParameterListSyntaxExtensions
         /// ]]></code></example>
         private bool IsWidthExceededAfterExpectedParameterChopping(
             FormattingOptions options,
+            uint indentCount,
             CancellationToken cancellationToken
         )
         {
@@ -87,24 +87,26 @@ internal static class TypeParameterListSyntaxExtensions
                 return false;
             }
 
-            SyntaxToken following = node.GreaterThanToken.GetNextToken();
+            ParameterListSyntax? parameters =
+                node.Parent switch
+                {
+                    DelegateDeclarationSyntax declaration => declaration.ParameterList,
+                    ClassDeclarationSyntax declaration => declaration.ParameterList,
+                    MethodDeclarationSyntax declaration => declaration.ParameterList,
+                    _ => null
+                };
 
-            if (!following.IsKind(SyntaxKind.OpenParenToken)
-                || following.GetNextToken().IsKind(SyntaxKind.CloseParenToken)
-                || !node.GreaterThanToken.Span.ConnectsOnTheSameLineWith(
-                    following.Span,
-                    node.SyntaxTree,
-                    cancellationToken
-                )
-                || following.TrailingTrivia.Any(static trivia =>
-                    !trivia.IsKind(SyntaxKind.WhitespaceTrivia) && !trivia.IsKind(SyntaxKind.EndOfLineTrivia)
-                )
+            SyntaxToken first = node.LessThanToken;
+
+            while (first.GetPreviousToken() is { RawKind: not 0 } previous
+                && previous.Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
             )
             {
-                return true;
+                cancellationToken.ThrowIfCancellationRequested();
+                first = previous;
             }
 
-            return node.LessThanToken.IsMaxLineLengthExceeded(options, following, cancellationToken);
+            return !first.FitsAfterParameterChopping(parameters, options, indentCount, cancellationToken);
         }
 
         /// <summary>
