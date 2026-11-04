@@ -11,6 +11,48 @@ public class HostTests
     [Test]
     [TestArea(
         typeof(RefTypeSyntax),
+        typeof(ParenthesizedLambdaExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_already_continued_lambda_uses_its_own_host_continuation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            delegate ref readonly int Result();
+
+            class C
+            {
+                void M()
+                {
+                    Result action =
+                        static ↓ref
+            readonly
+            int↑ () => throw new System.Exception();
+                }
+            }
+            """,
+            """
+            delegate ref readonly int Result();
+
+            class C
+            {
+                void M()
+                {
+                    Result action =
+                        static ref
+                            readonly
+                            int () => throw new System.Exception();
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
         typeof(ScopedTypeSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
