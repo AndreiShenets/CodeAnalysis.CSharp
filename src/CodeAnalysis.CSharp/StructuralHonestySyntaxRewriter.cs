@@ -565,7 +565,52 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     }
 
     public override SyntaxNode VisitClassDeclaration(ClassDeclarationSyntax node) =>
-        VisitTwice(
+        node.ParameterList is null
+            ? VisitClassChildren(node)
+            : VisitTwice(
+                node,
+                current =>
+                    current.ReformatPlacement(
+                        _formattingOptions,
+                        _indentationWalker.GetIndentCount(current),
+                        _newLine,
+                        _cancellationToken
+                    ),
+                VisitClassChildren
+            );
+
+    /// <summary>
+    /// Visits primary parameters after earlier class placement and before the class identifier fallback.
+    /// Uses actual child results, then ordinary complete traversal to format remaining children and rebase
+    /// parameters after identifier movement. Every child retains its own formatting and width decisions.
+    /// Analysis stops after a parameter diagnostic rather than visiting that child a second time.
+    /// </summary>
+    /// <example>With max_line_length = 30 after class-owned section and body placement:
+    /// <code><![CDATA[
+    /// // Before:
+    /// public partial class C<T>(int first, int second)
+    ///     where T : class
+    /// { }
+    /// // After:
+    /// public partial class C<T>(
+    ///     int first,
+    ///     int second
+    /// )
+    ///     where T : class
+    /// { }
+    /// ]]></code>
+    /// Parameter chopping is sufficient, so the class identifier and type parameters remain attached.</example>
+    private ClassDeclarationSyntax VisitClassChildren(ClassDeclarationSyntax node)
+    {
+        int diagnosticCount = DiagnosticOwners.Count;
+        node = VisitChild(node, node.ParameterList, Visit);
+
+        if (DoAnalysisOnly && DiagnosticOwners.Count != diagnosticCount)
+        {
+            return node;
+        }
+
+        return VisitTwice(
             node,
             current =>
                 current.ReformatLayout(
@@ -576,6 +621,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 ),
             current => (ClassDeclarationSyntax)base.VisitClassDeclaration(current)!
         );
+    }
 
     /// <summary>
     /// Normalizes ref-type-owned boundaries using the internal parts' current structural indentation, then visits the type.
