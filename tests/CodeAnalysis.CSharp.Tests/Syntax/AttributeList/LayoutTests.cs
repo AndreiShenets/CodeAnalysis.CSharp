@@ -11,6 +11,77 @@ public partial class LayoutTests
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
+        typeof(FieldDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_untargeted_entries_and_guarded_comma_use_nonzero_opener_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓[
+                System.Obsolete("kept") // retained
+                , System.NonSerialized
+                ]↑
+                    int field;
+                }
+                """,
+                """
+                class C
+                {
+                    [
+                        System.Obsolete("kept") // retained
+                        ,
+                        System.NonSerialized
+                    ]
+                    int field;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_detached_return_target_uses_nonzero_opener_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓[
+                return: System.Diagnostics.CodeAnalysis.MaybeNull]↑
+                    string M() => "";
+                }
+                """,
+                """
+                class C
+                {
+                    [
+                        return:
+                            System.Diagnostics.CodeAnalysis.MaybeNull
+                    ]
+                    string M() => "";
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(AttributeListSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,

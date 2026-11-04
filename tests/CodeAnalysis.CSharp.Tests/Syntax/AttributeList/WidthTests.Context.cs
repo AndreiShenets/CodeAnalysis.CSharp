@@ -36,28 +36,6 @@ public partial class WidthTests
     [TestArea(
         typeof(AttributeListSyntax),
         typeof(ClassDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.At,
-        MaxLineLength = 39,
-        Trivia = TriviaKind.LineComment
-    )]
-    [Skip("Deferred until owning host top-down migration and shared UTF-16 coverage consolidation: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
-    public Task No_diagnostic_for_utf16_suffix_at_exact_limit() =>
-        StructuralHonestyAnalyzer.CreateTest()
-            .WithMaxLineLength(39)
-            .VerifyAsync(
-                """
-                [System.Serializable] class C { } // 😀
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(AttributeListSyntax),
-        typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.OverWidth,
         Layout.SingleLine,
@@ -66,8 +44,11 @@ public partial class WidthTests
         MaxLineLength = 38,
         Trivia = TriviaKind.LineComment
     )]
-    [Skip("Deferred until owning host top-down migration and shared UTF-16 coverage consolidation: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261")]
-    public Task Fix_utf16_suffix_counts_surrogate_pair_as_two_units() =>
+    [Skip(
+        "Class-owned suffix placement remains for scope review; generic UTF-16 measurement is covered by #333: "
+        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/360"
+    )]
+    public Task Fix_class_exterior_width_includes_trailing_comment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(38)
             .VerifyAsync(
