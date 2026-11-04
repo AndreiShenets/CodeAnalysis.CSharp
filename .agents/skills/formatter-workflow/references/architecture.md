@@ -18,6 +18,7 @@
 - Cover shared behavior once, with representative coverage for each supported kind and cases for distinct kind-specific behavior or registration/dispatch. Record deferred or unsupported scope explicitly. Sharing a base class alone does not combine different concrete syntax classes.
 - Start with one extension file per concrete syntax class under `src/CodeAnalysis.CSharp/Extensions/`, with the formatting entry point and its local helpers together. Split only for an actual readability need.
 - Discover and reuse existing shared operations before adding another. Shared mechanics do not determine which syntax boundaries are eligible for them. Extend helpers for concrete behavior, with focused coverage and affected-caller verification. Similar short local logic alone does not require extraction.
+- **Indentation diagnosis:** trace the actual failing Verify case: queried part → leading status → indentation source → offset → result. Check the relation against [common rules](common-rules.md#structural-layout) and existing context queries before changing shared context/cache mechanisms. Isolated probes supplement this trace, rather than replace it.
 - Preserve readable existing code where it meets the design; migration is not a mandate to rewrite functioning logic. Consult the retained [implementation notes](implementation-notes.md#shared-mechanisms) when working on existing mechanisms, within these ownership constraints.
 
 ## Operation documentation

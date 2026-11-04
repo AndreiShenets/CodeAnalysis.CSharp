@@ -4,10 +4,9 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace AndreiShenets.CodeAnalysis.CSharp.Tests.StructuralHonestyIndentationWalkerTests.ConstructorInitializer;
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ConstructorInitializer;
 
-[Skip("All current test classes are temporarily skipped.")]
-public class Tests
+public class WalkerTests
 {
     [Test]
     public async Task Inline_initializer_inherits_current_parameter_component_start()
@@ -15,10 +14,10 @@ public class Tests
         ConstructorInitializerSyntax initializer =
             CSharpSyntaxTree.ParseFirst<ConstructorInitializerSyntax>(
                 """
-                class C
+                class C : System.Exception
                 {
                     public
-                        C() : base(1) { }
+                        C() : base("message") { }
                 }
                 """
             );
@@ -40,8 +39,8 @@ public class Tests
                 class C
                 {
                     C() :
-                        this // arguments
-                        (1) { }
+                        base // arguments
+                        () { }
                 }
                 """
             );
@@ -66,6 +65,8 @@ public class Tests
                         C()
                         : // target
                         this(1) { }
+
+                    C(int value) { }
                 }
                 """
             );
