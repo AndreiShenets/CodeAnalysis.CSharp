@@ -93,8 +93,12 @@ internal static class MaxLineLengthExtensions
         /// <summary>
         /// Tests the current scoped line by skipping leading whitespace and adding the supplied structural indentation.
         /// Preserves all code and interior spacing; does not rewrite syntax or normalize child interiors.
-        /// Lines beginning outside the scope or inside comments/literals retain current-layout measurement.
         /// </summary>
+        /// <remarks>
+        /// The target token must belong to this node's snapshot, and its physical line must start within
+        /// the node's FullSpan. The caller supplies the indentation that will be applied to that leading line.
+        /// Lines beginning inside comments/literals retain current-layout measurement to protect their contents.
+        /// </remarks>
         /// <example>At lineIndentCount = 2, four-space indentation and max_line_length = 25:
         /// <code>
         /// class C
@@ -118,20 +122,7 @@ internal static class MaxLineLengthExtensions
         {
             SourceText text = node.SyntaxTree.GetText(cancellationToken);
             TextLine line = text.Lines.GetLineFromPosition(token.SpanStart);
-
-            if (line.Start < node.FullSpan.Start)
-            {
-                return node.IsMaxLineLengthExceeded(options, token, cancellationToken);
-            }
-
-            int contentStart = line.Start;
-
-            while (contentStart < line.End && text[contentStart] is ' ' or '\t')
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                contentStart++;
-            }
-
+            int contentStart = text.SkipLeadingWhitespace(line.Span, cancellationToken);
             SyntaxToken first = node.FindToken(contentStart);
 
             if (first.SpanStart != contentStart)
