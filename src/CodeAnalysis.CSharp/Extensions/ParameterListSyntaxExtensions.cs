@@ -152,8 +152,8 @@ internal static class ParameterListSyntaxExtensions
                 options,
                 tokenOnLine,
                 indentCount,
-                cancellationToken,
-                last: node.OpenParenToken
+                node.OpenParenToken,
+                cancellationToken
             );
         }
 
