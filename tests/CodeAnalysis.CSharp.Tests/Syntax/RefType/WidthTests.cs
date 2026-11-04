@@ -12,6 +12,43 @@ public class WidthTests
     [TestArea(
         typeof(RefTypeSyntax),
         typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 25
+    )]
+    public Task Fix_deindentation_satisfies_parent_width_without_moving_the_method_name() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    public ↓ref
+                                        int↑ GetValue()
+                    {
+                        throw new System.Exception();
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    public ref
+                        int GetValue()
+                    {
+                        throw new System.Exception();
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
+        typeof(MethodDeclarationSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.Multiline,
