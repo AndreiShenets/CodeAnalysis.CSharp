@@ -11,6 +11,7 @@ Cross-cutting defaults only. Agents are not allowed to change this file without 
 ## Structural layout
 
 - Use structural baselines, never authored whitespace columns. Successive breaks and guarding trivia add no indentation levels.
+- **Indentation inheritance:** a non-leading part inherits its parent's resolved baseline by default. A leading part applies its syntax-defined offset; explicit syntax or attachment rules may select another indentation source.
 - **Host-relative continuations:** a separated continuation uses its formatting host's structural baseline +1 by default. Resolve nested hosts' baselines first: a continuation of an already-continued host adds one level to that host's baseline, not to the outermost baseline or authored column. Apply explicit contract offsets where specified.
 - **Invisible wrappers:** pass through the structural baseline unchanged and perform no independent formatting. Placement remains with the containing owner; interiors remain with their actual owners. Traversal reaches supported children without a wrapper formatter or diagnostic registration. Apply this rule to kinds explicitly identified as invisible wrappers by their contracts, not merely to unsupported kinds.
 - Attached blocks share the preceding component's structural baseline. Ordinary entries use baseline +1; closers use baseline. Apply the owning contract's offsets for continuations and sections.
