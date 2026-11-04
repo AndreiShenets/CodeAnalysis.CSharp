@@ -2,6 +2,7 @@ using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -88,6 +89,62 @@ internal static class MaxLineLengthExtensions
             MeasureLineWidth(token, backwards: true, node.GetFirstToken(includeZeroWidth: true), options.IndentSize, cancellationToken)
             + MeasureLineWidth(token, backwards: false, node.GetLastToken(includeZeroWidth: true), options.IndentSize, cancellationToken)
             > options.MaxLineLength;
+
+        /// <summary>
+        /// Tests the current scoped line with its leading whitespace measured at a supplied structural level.
+        /// Preserves all code and interior spacing; does not rewrite syntax or normalize child interiors.
+        /// Lines beginning outside the scope or inside comments/literals retain current-layout measurement.
+        /// </summary>
+        /// <example>At lineIndentCount = 2, four-space indentation and max_line_length = 25:
+        /// <code>
+        /// class C
+        /// {
+        ///     public ref
+        ///                         int GetValue()
+        ///     {
+        ///         throw new System.Exception();
+        ///     }
+        /// }
+        /// </code>
+        /// The name line measures 22 characters rather than 38: false at limit 25, true at limit 21.
+        /// Syntax is unchanged.
+        /// </example>
+        internal bool IsMaxLineLengthExceeded(
+            FormattingOptions options,
+            SyntaxToken token,
+            uint lineIndentCount,
+            CancellationToken cancellationToken
+        )
+        {
+            SourceText text = node.SyntaxTree.GetText(cancellationToken);
+            TextLine line = text.Lines.GetLineFromPosition(token.SpanStart);
+            (uint indentationWidth, int contentStart) = text.MeasureLeadingIndentation(line.Span, options.IndentSize);
+
+            if (line.Start < node.FullSpan.Start
+                || node.FindToken(contentStart).SpanStart != contentStart
+            )
+            {
+                return node.IsMaxLineLengthExceeded(options, token, cancellationToken);
+            }
+
+            long width =
+                MeasureLineWidth(
+                    token,
+                    backwards: true,
+                    node.GetFirstToken(includeZeroWidth: true),
+                    options.IndentSize,
+                    cancellationToken
+                )
+                + MeasureLineWidth(
+                    token,
+                    backwards: false,
+                    node.GetLastToken(includeZeroWidth: true),
+                    options.IndentSize,
+                    cancellationToken
+                );
+
+            return width - indentationWidth + (long)lineIndentCount * options.IndentSize > options.MaxLineLength;
+        }
     }
 
     /// <summary>

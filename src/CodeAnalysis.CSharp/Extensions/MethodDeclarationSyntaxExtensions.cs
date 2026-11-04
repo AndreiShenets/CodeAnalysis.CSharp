@@ -61,7 +61,7 @@ internal static class MethodDeclarationSyntaxExtensions
             bool nameChanged = false;
             SyntaxToken name = result.ExplicitInterfaceSpecifier?.GetFirstToken() ?? result.Identifier;
 
-            if (result.CanWrap(name, options, cancellationToken))
+            if (result.CanWrap(name, options, indentCount, cancellationToken))
             {
                 (MethodDeclarationSyntax candidate, bool candidateChanged) =
                     result.ReformatNamePlacement(options, indentCount, newLine, cancellationToken);
@@ -80,7 +80,7 @@ internal static class MethodDeclarationSyntaxExtensions
             bool returnTypeChanged = false;
 
             if (result.Modifiers.Count > 0
-                && result.CanWrap(result.ReturnType.GetFirstToken(), options, cancellationToken)
+                && result.CanWrap(result.ReturnType.GetFirstToken(), options, indentCount, cancellationToken)
             )
             {
                 (MethodDeclarationSyntax candidate, bool candidateChanged) =
@@ -207,11 +207,35 @@ internal static class MethodDeclarationSyntaxExtensions
                 );
         }
 
-        /// <summary>Tests only the current line that moving this still-inline component can shorten.</summary>
-        /// <example>An overlong name line returns true; an overlong constraint on a separate line does not.</example>
-        private bool CanWrap(SyntaxToken first, FormattingOptions options, CancellationToken cancellationToken) =>
-            first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
-            && node.IsMaxLineLengthExceeded(options, first, cancellationToken);
+        /// <summary>
+        /// Tests only the line that moving this still-inline component can shorten, at its structural header level.
+        /// Excess authored indentation is not header-width pressure; code and interior spacing remain measured.
+        /// </summary>
+        /// <example>An overlong name line returns true; an over-indented otherwise fitting line returns false.</example>
+        private bool CanWrap(
+            SyntaxToken first,
+            FormattingOptions options,
+            uint indentCount,
+            CancellationToken cancellationToken
+        )
+        {
+            if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
+                || !node.IsMaxLineLengthExceeded(options, first, cancellationToken)
+            )
+            {
+                return false;
+            }
+
+            uint lineIndentCount =
+                indentCount
+                + (
+                    node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
+                        ? 0u
+                        : 1u
+                );
+
+            return node.IsMaxLineLengthExceeded(options, first, lineIndentCount, cancellationToken);
+        }
 
         /// <summary>
         /// Keeps an owned width candidate when its moved line fits, or the original header prefix is overlong.
