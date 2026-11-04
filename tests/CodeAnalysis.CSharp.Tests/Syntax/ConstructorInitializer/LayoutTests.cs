@@ -12,6 +12,47 @@ public class LayoutTests
     [TestArea(
         typeof(ConstructorInitializerSyntax),
         typeof(ConstructorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_joins_base_and_this_keywords_to_argument_lists() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    C()
+                        ↓: this
+                        (0)↑
+                    { }
+
+                    C(int value)
+                        ↓: base
+                        ()↑
+                    { }
+                }
+                """,
+                """
+                class C
+                {
+                    C()
+                        : this(0)
+                    { }
+
+                    C(int value)
+                        : base()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ConstructorInitializerSyntax),
+        typeof(ConstructorDeclarationSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.Multiline,

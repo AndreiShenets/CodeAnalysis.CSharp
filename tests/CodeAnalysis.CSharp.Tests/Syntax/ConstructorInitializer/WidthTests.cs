@@ -13,6 +13,48 @@ public class WidthTests
         typeof(ConstructorInitializerSyntax),
         typeof(ConstructorDeclarationSyntax),
         AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_keyword_opener_join_causes_overlength_and_argument_list_chopping() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class B(int first, int second) { }
+
+                class C : B
+                {
+                    C(int value)
+                        ↓: base
+                        (value + value, value + value)↑
+                    { }
+                }
+                """,
+                """
+                class B(int first, int second) { }
+
+                class C : B
+                {
+                    C(int value)
+                        : base(
+                            value + value,
+                            value + value
+                        )
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ConstructorInitializerSyntax),
+        typeof(ConstructorDeclarationSyntax),
+        AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
