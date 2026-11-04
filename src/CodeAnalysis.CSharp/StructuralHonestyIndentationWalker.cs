@@ -64,6 +64,41 @@ internal sealed class StructuralHonestyIndentationWalker
         ReplaceInContext(GetPartWithParent(part), part, restoreParentContext: true).IsLeading(_cancellationToken);
 
     /// <summary>
+    /// Resolves the target for ref-type internal continuations, independently of the current
+    /// placement of ref, readonly, or the underlying type. Type/declaration wrappers add no level.
+    /// Does not change the enclosing owner's placement or replacement registration.
+    /// </summary>
+    /// <remarks>
+    /// Query the supplied node before replacing it, while its enclosing host is attached or registered.
+    /// Retain the result through internal edits: they do not move that host to another baseline.
+    /// </remarks>
+    /// <example>
+    /// In this level-2 statement, readonly and int use level 3, whether ref is inline or separated:
+    /// <code>
+    /// for (
+    ///     scoped
+    ///     ref
+    ///     readonly
+    ///     int alias = ref value; false;)
+    /// { }
+    /// </code>
+    /// </example>
+    internal uint GetRefTypeContinuationIndentCount(RefTypeSyntax node)
+    {
+        SyntaxNode host =
+            node.Parent switch
+            {
+                ScopedTypeSyntax { Parent: VariableDeclarationSyntax { Parent: { } statement } } => statement,
+                VariableDeclarationSyntax { Parent: { } declaration } => declaration,
+                ScopedTypeSyntax { Parent: { } declaration } => declaration,
+                { } parent => parent,
+                _ => node
+            };
+
+        return GetIndentCount(host) + 1;
+    }
+
+    /// <summary>
     /// Tests the line containing a candidate's first token in the original node's available enclosing context.
     /// Restores registered parent context around the candidate without registering it or changing the cache.
     /// With no available parent context, measurement uses only the candidate's own text.
