@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -15,6 +16,7 @@ internal static class TypeParameterListSyntaxExtensions
         /// Normalizes list-owned layout, then applies the final width fallback to a still-inline list.
         /// The host has established placement and completed its earlier width reductions. Measurement reads
         /// the current opener line, including its available prefix, suffix and trivia; entry interiors stay opaque.
+        /// A following nonempty parameter list may remove suffix pressure through its independent chopping.
         /// </summary>
         /// <example>At max_line_length = 11 with default indentation after host placement:
         /// <code>
@@ -46,7 +48,7 @@ internal static class TypeParameterListSyntaxExtensions
                     normalized.SyntaxTree,
                     cancellationToken
                 )
-                || !normalized.LessThanToken.IsMaxLineLengthExceeded(options, cancellationToken)
+                || !normalized.IsWidthExceededAfterExpectedParameterChopping(options, cancellationToken)
             )
             {
                 return (normalized, changed);
@@ -56,6 +58,53 @@ internal static class TypeParameterListSyntaxExtensions
                 normalized.Normalize(options, indentCount, true, newLine, cancellationToken);
 
             return (result, changed || widthChanged);
+        }
+
+        /// <summary>
+        /// Tests generic-list width after accounting for an adjacent nonempty parameter list's expected chopping.
+        /// Reads only the following opening boundary and empty-list distinction, without inspecting a parent kind
+        /// or parameter entries. A fitting prefix through that opener does not require generic expansion.
+        /// Empty lists, detached openers and protected opener trivia retain full-line width measurement.
+        /// </summary>
+        /// <example>At max_line_length = 30:
+        /// <code><![CDATA[
+        /// // Input:
+        /// public partial class C<T>(int first, int second);
+        /// // Result: false; the 26-column prefix through '(' fits after expected parameter chopping.
+        ///
+        /// // Input:
+        /// class
+        ///     C<TFirstLongParameter, TSecondLongParameter>(int value);
+        /// // Result: true; the prefix still exceeds width, so generic expansion remains eligible.
+        /// ]]></code></example>
+        private bool IsWidthExceededAfterExpectedParameterChopping(
+            FormattingOptions options,
+            CancellationToken cancellationToken
+        )
+        {
+            if (!node.LessThanToken.IsMaxLineLengthExceeded(options, cancellationToken))
+            {
+                return false;
+            }
+
+            SyntaxToken following = node.GreaterThanToken.GetNextToken();
+
+            if (!following.IsKind(SyntaxKind.OpenParenToken)
+                || following.GetNextToken().IsKind(SyntaxKind.CloseParenToken)
+                || !node.GreaterThanToken.Span.ConnectsOnTheSameLineWith(
+                    following.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                )
+                || following.TrailingTrivia.Any(static trivia =>
+                    !trivia.IsKind(SyntaxKind.WhitespaceTrivia) && !trivia.IsKind(SyntaxKind.EndOfLineTrivia)
+                )
+            )
+            {
+                return true;
+            }
+
+            return node.LessThanToken.IsMaxLineLengthExceeded(options, following, cancellationToken);
         }
 
         /// <summary>
