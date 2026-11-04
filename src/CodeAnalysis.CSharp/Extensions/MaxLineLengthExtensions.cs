@@ -91,7 +91,7 @@ internal static class MaxLineLengthExtensions
             > options.MaxLineLength;
 
         /// <summary>
-        /// Tests the current scoped line with its leading whitespace measured at a supplied structural level.
+        /// Tests the current scoped line by skipping leading whitespace and adding the supplied structural indentation.
         /// Preserves all code and interior spacing; does not rewrite syntax or normalize child interiors.
         /// Lines beginning outside the scope or inside comments/literals retain current-layout measurement.
         /// </summary>
@@ -118,32 +118,36 @@ internal static class MaxLineLengthExtensions
         {
             SourceText text = node.SyntaxTree.GetText(cancellationToken);
             TextLine line = text.Lines.GetLineFromPosition(token.SpanStart);
-            (uint indentationWidth, int contentStart) = text.MeasureLeadingIndentation(line.Span, options.IndentSize);
 
-            if (line.Start < node.FullSpan.Start
-                || node.FindToken(contentStart).SpanStart != contentStart
-            )
+            if (line.Start < node.FullSpan.Start)
             {
                 return node.IsMaxLineLengthExceeded(options, token, cancellationToken);
             }
 
-            long width =
-                MeasureLineWidth(
-                    token,
-                    backwards: true,
-                    node.GetFirstToken(includeZeroWidth: true),
-                    options.IndentSize,
-                    cancellationToken
-                )
+            int contentStart = line.Start;
+
+            while (contentStart < line.End && text[contentStart] is ' ' or '\t')
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                contentStart++;
+            }
+
+            SyntaxToken first = node.FindToken(contentStart);
+
+            if (first.SpanStart != contentStart)
+            {
+                return node.IsMaxLineLengthExceeded(options, token, cancellationToken);
+            }
+
+            return (long)lineIndentCount * options.IndentSize
                 + MeasureLineWidth(
-                    token,
+                    first,
                     backwards: false,
                     node.GetLastToken(includeZeroWidth: true),
                     options.IndentSize,
                     cancellationToken
-                );
-
-            return width - indentationWidth + (long)lineIndentCount * options.IndentSize > options.MaxLineLength;
+                )
+                > options.MaxLineLength;
         }
     }
 
