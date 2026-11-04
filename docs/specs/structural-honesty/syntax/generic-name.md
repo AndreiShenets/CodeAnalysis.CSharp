@@ -1,5 +1,7 @@
 # GenericNameSyntax
 
+Retained unmigrated attachment requirements under [#242](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/242), with remaining discussion in [#77](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/77). The [architecture reference](../../../../.agents/skills/formatter-workflow/references/architecture.md#ownership) governs implementation; cooperation requirements do not authorize parent-driven child formatting.
+
 ## Syntax Kind And Owned Layout
 
 `SyntaxKind.GenericName` (`GenericNameSyntax`) has an `Identifier` token and a direct `TypeArgumentList` child. Apply this contract to generic type and generic method names in every valid ordinary-code context, including through otherwise unformatted parents. Preserve using-directive and documentation interiors under the [type-argument protected-context rules](type-argument-list.md#syntax-kind-and-owned-layout).

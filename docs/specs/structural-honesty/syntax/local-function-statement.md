@@ -1,5 +1,7 @@
 # LocalFunctionStatementSyntax
 
+Retained attribute-exterior requirements under [#132](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/132), not a complete local-function contract. Apply the [architecture reference](../../../../.agents/skills/formatter-workflow/references/architecture.md#ownership); shared host cooperation does not authorize parent-driven child formatting.
+
 ## Syntax Kind And Owned Layout
 
 `SyntaxKind.LocalFunctionStatement` (`LocalFunctionStatementSyntax`): this contract specifies attribute-sequence exterior placement under the shared all-host rules.

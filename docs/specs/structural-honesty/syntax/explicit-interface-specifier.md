@@ -1,5 +1,7 @@
 # ExplicitInterfaceSpecifierSyntax
 
+Retained unmigrated requirements under [#51](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/51). The [architecture reference](../../../../.agents/skills/formatter-workflow/references/architecture.md#ownership) governs implementation; preserve the required owned results without restoring historical child-request or contextual-observation shortcuts.
+
 ## Syntax Kind And Owned Layout
 
 `SyntaxKind.ExplicitInterfaceSpecifier` (`ExplicitInterfaceSpecifierSyntax`): one direct `NameSyntax` child and one terminal `DotToken`. The same internal contract applies in every valid host.

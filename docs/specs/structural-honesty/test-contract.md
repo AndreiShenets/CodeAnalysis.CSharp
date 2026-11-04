@@ -2,6 +2,8 @@
 
 This matrix retains coverage requirements for unmigrated scope under [source authority](index.md#sources-and-status). Use the [formatter workflow](../../../.agents/skills/formatter-workflow/SKILL.md#3-prepare-the-test-diff) for test preparation/review and migrated coverage guidance. Account for these requirements during migration rather than applying the old spec-writing procedure to new work.
 
+The dimensions below are a requirement inventory, not a per-kind fixture matrix. Reuse reviewed configuration, width, and trivia coverage at shared seams. Syntax-class fixtures prove distinct owned choices, baselines, and preservation, with preformatted child interiors; do not replay shared permutations or unreviewed composed output. Record a durable home or explicit unresolved owner for each applicable claim during retirement.
+
 ## Global Rules
 
 - Each formatter test must exercise agreed behavior. For unmigrated scope, consult the syntax spec and referenced shared rules; resolve unspecified expectations through the workflow before asserting them. Current implementation and legacy examples do not establish requirements.
@@ -59,18 +61,4 @@ At [guarded joining boundaries](attachment-and-delimiters.md#guarded-boundaries)
 
 Formatting valid source must produce source that compiles under the same language version, references, and compilation options.
 
-## Family Section Shape
-
-Retained syntax specs use a `Test Contract` section referencing the matrix rather than copying it; this is not a required deliverable for new behavior:
-
-```md
-## Test Contract
-
-Apply the [global test contract](../test-contract.md), including its boundary matrix.
-All conditional categories apply.
-
-### Additional Required Cases
-- Kind-specific coverage dimensions go here.
-```
-
-If any conditional category does not apply, replace the all-applicable statement with explicit classifications. Keep required case dimensions and interactions; shared fixture permutations remain defined in the boundary matrix.
+Retained contracts state which dimensions apply. New behavior is agreed in its issue and reviewed tests, not a new Markdown syntax spec or copied family template.

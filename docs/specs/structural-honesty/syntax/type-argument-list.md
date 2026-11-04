@@ -1,5 +1,7 @@
 # TypeArgumentListSyntax
 
+Retained unmigrated requirements, owned by [#242](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/242). The [architecture reference](../../../../.agents/skills/formatter-workflow/references/architecture.md#ownership) governs implementation: historical child requests below preserve required behavioral ordering, not permission for parent extensions to invoke child formatters. Resolve concrete conflicts in the owning issue before implementation.
+
 ## Syntax Kind And Owned Layout
 
 `SyntaxKind.TypeArgumentList` (`TypeArgumentListSyntax`) formats supplied type arguments, not declaration type parameters. Apply the [all-host default](../foundation.md#all-host-default) to every valid occurrence outside the protected contexts below.
@@ -50,7 +52,7 @@ Apply the following equally to independent discovery and parent-requested format
 
 1. Apply available parent-owned placement and required joins, including generic-name attachment and omitted-list collapse. Normalize already-triggered child layouts through their owners. Reconcile actual shape changes, required parent placement, joins, and structural baselines before width-only decisions.
 2. Complete the enclosing owners' available eligible width steps before descendant type-argument width checks. Methods retain their existing header/body sequence, including whole-return-type movement. Classes retain their existing body/header/base-list sequence, including whole-base-list placement and entry chopping. Preserve earlier breaks after later child changes.
-3. In [invocations](invocation-expression.md), [explicit object creation](object-creation-expression.md), and primary-base calls ([reviewed attachment/argument-width tests](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/PrimaryConstructorBaseType/), broader cooperation retained under [#269](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/269)), a following value-argument list gets its eligible width step before type arguments in the invoked expression or creation/base type. Reconcile and remeasure after argument chopping; a sufficient argument split leaves type arguments compact.
+3. In [invocations](#invocation-cooperation), [explicit object creation](#object-creation-cooperation), and primary-base calls ([reviewed attachment/argument-width tests](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/PrimaryConstructorBaseType/), broader cooperation retained under [#269](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/269)), a following value-argument list gets its eligible width step before type arguments in the invoked expression or creation/base type. Reconcile and remeasure after argument chopping; a sufficient argument split leaves type arguments compact.
 4. For a still-single-line ordinary list whose relevant current full line remains overlong, chop the outer list before width-only expansion of lists nested in its entries. Place entries, reconcile required changes, then reconsider nested lists in their actual new context. An already-multiline inner list still requires outer multiline normalization before width processing.
 5. Stop optional breaks when the affected lines fit. Once permitted owned transformations are exhausted, preserve unavoidable overlength without repeated diagnostics or ineffective fixes. Composed formatting must stabilize in one fix.
 
@@ -62,7 +64,78 @@ An unspecified or unimplemented enclosing formatter does not gate list normaliza
 
 Requests follow direct syntax properties: declaration to return type or base list; base list to entry; entry to type; type wrappers/qualified names to their direct type/name children; generic name to `TypeArgumentList`; list to its direct entries. Invocation and creation owners schedule their direct argument list before width-only processing of their expression/type child. The list never inspects a sibling argument list or invokes ancestor formatting itself.
 
-This authorizes passing placement/width context, requesting the contracted child operation, and reconciling actual child results through intervening owners even when those owners have no other layout transformations. It does not authorize descendant previews, descendant-interior edits, or unrelated boundaries. Required normalization may propagate multiline shape upward before optional width processing proceeds downward.
+This retains the requirement for placement/width context and reconciliation of actual child results through intervening owners even when those owners have no other layout transformations. Historical child requests are not implementation permission: ordinary traversal invokes child formatting under the architecture. No descendant previews, descendant-interior edits, or unrelated boundaries are authorized. Required normalization may propagate multiline shape upward before optional width processing proceeds downward.
+
+## Invocation Cooperation
+
+This contract specifies child scheduling for `InvocationExpressionSyntax.Expression` and `.ArgumentList` when the invoked expression contains supplied type arguments. It applies to direct, member-access, and conditional-access generic invocations. Expression and argument interiors remain with their respective owners; exterior placement follows the enclosing owner.
+
+Apply [type-argument cooperation](#parent-cooperation-and-width-processing): normalize required child layouts first, then request the direct [argument list's](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArgumentList/WidthTests.cs) eligible width operation before width-only type-argument expansion in `Expression`. Reconcile actual changes and remeasure before proceeding through the expression's direct-owner path. A sufficient argument split leaves type arguments compact. Empty argument lists supply no width-chopping step.
+
+This scheduling applies even without broader invocation formatting. It does not introduce expression/`(` joining, invocation movement, chain expansion, or edits inside the callee. Required generic-name joining remains [generic-name-owned](generic-name.md). Current full-line measurement, stopping, configured indentation, and trivia preservation follow the referenced child and shared contracts. Independent discovery must respect the same order and reach a stable result in one fix.
+
+Broader invocation behavior remains [#109](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/109); this retained cooperation is part of #242, not a complete invocation contract.
+
+### Invocation Coverage
+
+Apply the [global test contract](../test-contract.md). All conditional categories apply to this scheduling and its child boundaries.
+
+- Direct, member-access, and conditional-access generic calls; compact and already-multiline type/value lists; empty value lists; nested generics and calls inside arguments.
+- Value-argument expansion that suffices, continued type-argument expansion when necessary, full-line prefixes/suffixes, and unavoidable overlength.
+- Required child normalization and protected boundaries before width; actual baseline/shape reconciliation; unchanged invocation-owned exterior boundaries when no other contract authorizes movement or joining; one-fix composition.
+
+### Invocation Example
+
+At `max_line_length = 40`, the composed child result chops value arguments first. Invocation and statement starts are already placed.
+
+Before:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M()
+    {
+        Enumerable.Repeat<string>("value", 10);
+    }
+}
+```
+
+After:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M()
+    {
+        Enumerable.Repeat<string>(
+            "value",
+            10
+        );
+    }
+}
+```
+
+## Object Creation Cooperation
+
+This contract specifies child scheduling for explicit `ObjectCreationExpressionSyntax.Type` and `.ArgumentList` when the type contains supplied type arguments. Type, argument, and initializer interiors remain delegated; outer placement follows the enclosing owner.
+
+Apply [type-argument cooperation](#parent-cooperation-and-width-processing): normalize required child layouts, then request the present direct [argument list's](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArgumentList/WidthTests.cs) eligible width operation before width-only type-argument expansion in `Type`. Reconcile actual changes and remeasure before requesting type processing through its direct owners. A sufficient argument split leaves type arguments compact. Empty or omitted argument lists supply no width-chopping step; never introduce an omitted list.
+
+This scheduling applies without broader creation formatting. It does not introduce breaks or joins at `new`/type, type/`(`, or initializer boundaries, nor type-name splits or initializer transformations. Required identifier/`<` joining remains [generic-name-owned](generic-name.md). Apply the referenced shared width, stopping, trivia, and configuration rules. Independent discovery respects the same order; composed formatting stabilizes in one fix.
+
+Broader creation behavior remains [#134](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/134); this retained cooperation is part of #242, not a complete creation contract.
+
+### Object Creation Coverage
+
+Apply the [global test contract](../test-contract.md). All conditional categories apply to this scheduling and its child boundaries.
+
+- Simple, qualified, and nested generic creation types; empty/nonempty/omitted argument lists; valid creation with an initializer and without an argument list.
+- Argument chopping that suffices and remaining width that requires type-argument chopping; already-multiline child normalization; full-line suffix/initializer pressure and unavoidable overlength.
+- Preserve outer starts, `new`/type and type/opener boundaries, and delegated initializer interiors; actual child baseline reconciliation, protected trivia, independent discovery, and one-fix composition.
 
 ## Test Contract
 
