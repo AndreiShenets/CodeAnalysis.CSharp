@@ -60,6 +60,8 @@ internal static class DelegateDeclarationSyntaxExtensions
 
         /// <summary>
         /// Applies identifier and whole-return-type width fallbacks after owned placement and section width.
+        /// For an inline nonempty parameter list, measures the prefix retained through its opener after chopping.
+        /// A fitting retained prefix leaves header placement unchanged for the independent child visitors.
         /// Reconciles owned section starts and exterior placement without changing attached-list interiors.
         /// Subsequent ordinary child traversal resolves list boundaries at any changed header baseline.
         /// </summary>
@@ -76,6 +78,9 @@ internal static class DelegateDeclarationSyntaxExtensions
         ///     T value
         /// )
         ///         where T : class;
+        /// // Before and after this operation (unchanged at max_line_length = 22):
+        /// delegate void D(int x);
+        /// // The retained prefix "delegate void D(" fits; the parameter visitor owns later chopping.
         /// ]]></code></example>
         private (DelegateDeclarationSyntax Node, bool Changed) ReformatHeaderForWidth(
             FormattingOptions options,
@@ -84,6 +89,32 @@ internal static class DelegateDeclarationSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
+            SyntaxToken firstHeader = node.GetFirstHeaderToken();
+
+            if (node.ParameterList.Parameters.Count > 0
+                && node.ParameterList.Span.IsSingleLine(node.SyntaxTree, cancellationToken)
+                && firstHeader.Span.ConnectsOnTheSameLineWith(
+                    node.ParameterList.OpenParenToken.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                )
+            )
+            {
+                ulong indentationWidth = (ulong)indentCount * options.IndentSize;
+
+                if (indentationWidth < options.MaxLineLength
+                    && !firstHeader.IsLineLengthExceeded(
+                        node.ParameterList.OpenParenToken,
+                        options.MaxLineLength - (uint)indentationWidth,
+                        options.IndentSize,
+                        cancellationToken
+                    )
+                )
+                {
+                    return (node, false);
+                }
+            }
+
             (DelegateDeclarationSyntax result, bool identifierChanged) =
                 node.ReformatIdentifierForWidth(options, indentCount, newLine, cancellationToken);
 
