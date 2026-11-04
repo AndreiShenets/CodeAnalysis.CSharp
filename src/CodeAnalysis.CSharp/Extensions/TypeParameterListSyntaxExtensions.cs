@@ -106,7 +106,8 @@ internal static class TypeParameterListSyntaxExtensions
                 first = previous;
             }
 
-            return !first.FitsAfterParameterChopping(parameters, options, indentCount, cancellationToken);
+            return parameters is null
+                || !parameters.FitsAfterParameterChopping(first, options, indentCount, cancellationToken);
         }
 
         /// <summary>

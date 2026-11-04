@@ -187,7 +187,8 @@ internal static class ClassDeclarationSyntaxExtensions
 
             uint headerIndentCount = first == node.GetFirstHeaderToken() ? indentCount : indentCount + 1;
 
-            return !first.FitsAfterParameterChopping(node.ParameterList, options, headerIndentCount, cancellationToken);
+            return node.ParameterList is not { } parameters
+                || !parameters.FitsAfterParameterChopping(first, options, headerIndentCount, cancellationToken);
         }
 
         /// <summary>Applies required owned placement and attribute exterior width before ordinary header width steps.</summary>

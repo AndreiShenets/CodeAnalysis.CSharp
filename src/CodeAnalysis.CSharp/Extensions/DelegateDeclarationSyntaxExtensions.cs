@@ -91,8 +91,8 @@ internal static class DelegateDeclarationSyntaxExtensions
         {
             SyntaxToken firstHeader = node.GetFirstHeaderToken();
 
-            if (firstHeader.FitsAfterParameterChopping(
-                    node.ParameterList,
+            if (node.ParameterList.FitsAfterParameterChopping(
+                    firstHeader,
                     options,
                     indentCount,
                     cancellationToken

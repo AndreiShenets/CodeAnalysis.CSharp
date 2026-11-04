@@ -60,8 +60,8 @@ internal static class MethodDeclarationSyntaxExtensions
                 (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
-            if (result.GetFirstHeaderToken().FitsAfterParameterChopping(
-                    result.ParameterList,
+            if (result.ParameterList.FitsAfterParameterChopping(
+                    result.GetFirstHeaderToken(),
                     options,
                     indentCount,
                     cancellationToken
