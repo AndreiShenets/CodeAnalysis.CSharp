@@ -113,7 +113,7 @@ Each owning syntax contract explicitly selects the boundaries that join. At a se
 | Struct or record name, or its type-parameter child, / primary-parameter `(` | No space | [Struct declaration tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/StructDeclaration/LayoutTests.cs) and [shared record tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/RecordDeclaration/LayoutTests.cs) |
 | Empty parameter-list `(` / `)` interior, in every host | No space | [ParameterList executable contract](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/LayoutTests.cs); other list classes retain their own profiles |
 | Initializer `base` or `this` / argument `(` | No space | [Constructor initializer](syntax/constructor-initializer.md); deferred joining delivery [#45](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/45) |
-| Primary-base type / argument `(` | No space | [Primary-constructor base type](syntax/primary-constructor-base-type.md#joining-baselines-and-triggers) |
+| Primary-base type / argument `(` | No space | [Primary-constructor base-type tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/PrimaryConstructorBaseType/) |
 | Generic-name identifier / type-argument `<` | No space | [Generic name](syntax/generic-name.md#attachment-and-baselines) |
 | Separated interior token boundaries of an unprotected omitted-only type-argument list | No space | [Type-argument list](syntax/type-argument-list.md#omitted-only-lists); the complete interior must qualify |
 

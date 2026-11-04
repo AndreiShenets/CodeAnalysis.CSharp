@@ -1141,7 +1141,11 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (BaseListSyntax)base.VisitBaseList(current)!
         );
 
-    /// <summary>Normalizes the primary-base attachment before delegating argument interiors to their direct owner.</summary>
+    /// <summary>
+    /// Schedules primary-base attachment around ordinary child traversal, preserving entry placement.
+    /// The extension owns the type/opener boundary; type and argument-list interiors retain their own visitors.
+    /// Analysis stops at an owned change and reports the original entry rather than visiting its replacement.
+    /// </summary>
     /// <example>With default options:
     /// <code>
     /// // Before:
@@ -1157,34 +1161,17 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     ///     (value) { }
     /// </code></example>
     public override SyntaxNode VisitPrimaryConstructorBaseType(PrimaryConstructorBaseTypeSyntax node) =>
-        ReformatPrimaryBase(node, includeWidth: true);
-
-    /// <summary>
-    /// Reconciles attachment and argument-list shape at the entry's current baseline.
-    /// Width is requested only by the scheduled direct-owner path; type interiors stay delegated.
-    /// </summary>
-    /// <example>At entry level 1 with default options:
-    /// <code>
-    /// // Before:
-    /// class C(int value)
-    ///     : B
-    ///         (value,
-    /// value) { }
-    /// // After:
-    /// class C(int value)
-    ///     : B(
-    ///         value,
-    ///         value
-    ///     ) { }
-    /// </code></example>
-    private PrimaryConstructorBaseTypeSyntax ReformatPrimaryBase(PrimaryConstructorBaseTypeSyntax node, bool includeWidth)
-    {
-        uint indent = _indentationWalker.GetIndentCount(node);
-        node = ApplyResult(node, node.Reformat(_formattingOptions, indent, _newLine, _cancellationToken));
-        node = VisitChild(node, node.Type, Visit);
-        node = VisitChild(node, node.ArgumentList, includeWidth ? Visit : VisitDeclarationChild);
-        return ApplyResult(node, node.Reformat(_formattingOptions, indent, _newLine, _cancellationToken));
-    }
+        VisitTwice(
+            node,
+            current =>
+                current.Reformat(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (PrimaryConstructorBaseTypeSyntax)base.VisitPrimaryConstructorBaseType(current)!
+        );
 
     public override SyntaxNode VisitInterfaceDeclaration(InterfaceDeclarationSyntax node) =>
         VisitTwice(

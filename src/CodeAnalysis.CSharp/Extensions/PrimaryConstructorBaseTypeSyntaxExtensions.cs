@@ -12,14 +12,16 @@ internal static class PrimaryConstructorBaseTypeSyntaxExtensions
         /// <summary>
         /// Joins a whitespace-separated type/argument opener without a space; otherwise normalizes
         /// that boundary at one continuation level beyond the parent-supplied entry start.
+        /// Requests argument-list-owned width chopping when a joined compact entry exceeds its current line limit.
         /// </summary>
         /// <remarks>
-        /// Preserves entry placement, inline spacing, type and argument interiors, and exterior trivia.
+        /// Owned boundary edits preserve entry placement, inline spacing, child interiors, and exterior trivia.
+        /// Width requests delegate argument boundaries to their existing owner, using the attached entry baseline.
         /// Protective trivia prevents joining; shared normalization preserves comment ownership and directives.
         /// Argument starts and the closer remain argument-list-owned, including after opener movement.
         /// </remarks>
         /// <example>
-        /// With four-space indentation and entryIndentCount = 1, replacing only the primary-base entry:
+        /// With four-space indentation at entry level 1, replacing only the primary-base entry:
         /// <code>
         /// // Before:
         /// class C(int value)
@@ -47,13 +49,32 @@ internal static class PrimaryConstructorBaseTypeSyntaxExtensions
         /// { }
         /// </code>
         /// </example>
+        /// <example>With max_line_length = 40 and four-space indentation, the original lines fit,
+        /// but joining creates a 44-character line. The argument-list owner chops at the attached baseline:
+        /// <code>
+        /// // Before:
+        /// class C(int value)
+        ///     : LongBase
+        ///         (value + value, value + value)
+        /// { }
+        /// // After:
+        /// class C(int value)
+        ///     : LongBase(
+        ///         value + value,
+        ///         value + value
+        ///     )
+        /// { }
+        /// </code>
+        /// </example>
         internal (PrimaryConstructorBaseTypeSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
-            uint entryIndentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint entryIndentCount = indentationWalker.GetIndentCount(node);
+
             (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
                 node.Type.GetLastToken().JoinWhitespaceOnlyBoundary(
                     node.ArgumentList,
@@ -63,12 +84,32 @@ internal static class PrimaryConstructorBaseTypeSyntaxExtensions
 
             if (joined)
             {
-                // Only the attachment changes; the child owner reconciles its interior baseline.
-                return (
+                PrimaryConstructorBaseTypeSyntax result =
                     node.WithType(node.Type.WithTrailingTrivia(trailing))
-                        .WithArgumentList(node.ArgumentList.WithLeadingTrivia(leading)),
-                    true
-                );
+                        .WithArgumentList(node.ArgumentList.WithLeadingTrivia(leading));
+
+                // A compact joined entry shares its first line with the opener. Measure in the available
+                // parent context before the ordinary child visit loses that exterior prefix on detachment.
+                if (!result.Span.IsMultiline(result.SyntaxTree, cancellationToken)
+                    && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                )
+                {
+                    (ArgumentListSyntax arguments, bool changed) =
+                        result.ArgumentList.Reformat(
+                            options,
+                            entryIndentCount,
+                            expandForWidth: true,
+                            newLine,
+                            cancellationToken
+                        );
+
+                    if (changed)
+                    {
+                        result = result.WithArgumentList(arguments);
+                    }
+                }
+
+                return (result, true);
             }
 
             return node.ReformatBoundaries(
