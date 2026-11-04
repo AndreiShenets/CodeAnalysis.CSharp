@@ -28,7 +28,9 @@ public class WidthTests
                 class C
                 {
                     void
-                        MethodWithAnUnavoidableLongName↓<T>↑()
+                        MethodWithAnUnavoidableLongName↓<T>↑(
+                            int value
+                        )
                     { }
                 }
                 """,
@@ -38,7 +40,9 @@ public class WidthTests
                     void
                         MethodWithAnUnavoidableLongName<
                             T
-                        >()
+                        >(
+                            int value
+                        )
                     { }
                 }
                 """
