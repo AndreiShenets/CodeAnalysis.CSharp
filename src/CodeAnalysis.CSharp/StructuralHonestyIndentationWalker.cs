@@ -64,41 +64,6 @@ internal sealed class StructuralHonestyIndentationWalker
         ReplaceInContext(GetPartWithParent(part), part, restoreParentContext: true).IsLeading(_cancellationToken);
 
     /// <summary>
-    /// Resolves the target for ref-type internal continuations, independently of the current
-    /// placement of ref, readonly, or the underlying type. Type/declaration wrappers add no level.
-    /// Does not change the enclosing owner's placement or replacement registration.
-    /// </summary>
-    /// <remarks>
-    /// Query the supplied node before replacing it, while its enclosing host is attached or registered.
-    /// Retain the result through internal edits: they do not move that host to another baseline.
-    /// </remarks>
-    /// <example>
-    /// In this level-2 statement, readonly and int use level 3, whether ref is inline or separated:
-    /// <code>
-    /// for (
-    ///     scoped
-    ///     ref
-    ///     readonly
-    ///     int alias = ref value; false;)
-    /// { }
-    /// </code>
-    /// </example>
-    internal uint GetRefTypeContinuationIndentCount(RefTypeSyntax node)
-    {
-        SyntaxNode host =
-            node.Parent switch
-            {
-                ScopedTypeSyntax { Parent: VariableDeclarationSyntax { Parent: { } statement } } => statement,
-                VariableDeclarationSyntax { Parent: { } declaration } => declaration,
-                ScopedTypeSyntax { Parent: { } declaration } => declaration,
-                { } parent => parent,
-                _ => node
-            };
-
-        return GetIndentCount(host) + 1;
-    }
-
-    /// <summary>
     /// Tests the line containing a candidate's first token in the original node's available enclosing context.
     /// Restores registered parent context around the candidate without registering it or changing the cache.
     /// With no available parent context, measurement uses only the candidate's own text.
@@ -269,6 +234,9 @@ internal sealed class StructuralHonestyIndentationWalker
     /// or its ordinary continuation level when detached, never the type's last-token level.
     /// Initializer children inherit the initializer baseline. A separated child adds one level
     /// after an inline colon, but no extra level after a leading colon.
+    /// Ref types retain their enclosing host's baseline through scoped/declaration containers;
+    /// internal keywords and the underlying type use one flat continuation beyond that baseline.
+    /// Placement before ref remains with the enclosing owner.
     /// </summary>
     /// <example>
     /// In this level-1 member, the attached list and angle brackets resolve to level 2;
@@ -376,8 +344,9 @@ internal sealed class StructuralHonestyIndentationWalker
             return (default(SyntaxNodeOrToken), 0);
         }
 
-        // Resolve a shared beginning through the parent, never back through its own first token.
-        if (GetFirstToken(part) == GetFirstHeaderToken(parent))
+        // Ref types resolve their host baseline even when a declaration container starts with ref.
+        // Other shared beginnings resolve through the parent, never through their own first token.
+        if (!part.IsKind(SyntaxKind.RefType) && GetFirstToken(part) == GetFirstHeaderToken(parent))
         {
             return (parent, 0);
         }
@@ -386,6 +355,21 @@ internal sealed class StructuralHonestyIndentationWalker
 
         return (part.Kind(), parent) switch
         {
+            (SyntaxKind.RefType, ScopedTypeSyntax { Parent: VariableDeclarationSyntax { Parent: { } host } })
+                => (host, 0),
+
+            (SyntaxKind.RefType, VariableDeclarationSyntax { Parent: { } host })
+                => (host, 0),
+
+            (SyntaxKind.RefType, ScopedTypeSyntax { Parent: { } host })
+                => (host, 0),
+
+            (SyntaxKind.RefType, _)
+                => (parent, 0),
+
+            (_, RefTypeSyntax)
+                => (parent, 1),
+
             (
                 SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.SemicolonToken,
                 RecordDeclarationSyntax

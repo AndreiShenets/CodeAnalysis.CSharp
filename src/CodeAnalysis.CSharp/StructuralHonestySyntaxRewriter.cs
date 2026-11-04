@@ -577,23 +577,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (ClassDeclarationSyntax)base.VisitClassDeclaration(current)!
         );
 
-    public override SyntaxNode VisitRefType(RefTypeSyntax node)
-    {
-        // Internal edits preserve the enclosing host's baseline through child traversal and reconciliation.
-        uint continuationIndentCount = _indentationWalker.GetRefTypeContinuationIndentCount(node);
-
-        return VisitTwice(
+    public override SyntaxNode VisitRefType(RefTypeSyntax node) =>
+        VisitTwice(
             node,
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    continuationIndentCount,
+                    _indentationWalker.GetIndentCount(current.Type),
                     _newLine,
                     _cancellationToken
                 ),
             current => (RefTypeSyntax)base.VisitRefType(current)!
         );
-    }
 
     public override SyntaxNode VisitExtensionBlockDeclaration(ExtensionBlockDeclarationSyntax node) =>
         VisitAttributeHost(ReformatAttributeHost(node), VisitExtension)!;
