@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.TypeParameterList;
 
-public class HostTests
+public partial class HostTests
 {
     [Test]
     [TestArea(

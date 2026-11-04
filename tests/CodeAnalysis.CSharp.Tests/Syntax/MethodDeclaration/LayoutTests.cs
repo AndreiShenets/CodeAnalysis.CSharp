@@ -10,6 +10,38 @@ public class LayoutTests
 {
     [Test]
     [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "Final attribute boundary alone splits the sequence without expanding a compact header or body"
+    )]
+    public Task Fix_method_sequence_from_final_boundary_break() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓[System.Obsolete][System.CLSCompliant(false)]
+                    void M() { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    [System.Obsolete]
+                    [System.CLSCompliant(false)]
+                    void M() { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
         typeof(TypeParameterConstraintClauseSyntax),
         typeof(MethodDeclarationSyntax),
         AssertionKind.NoDiagnostic,

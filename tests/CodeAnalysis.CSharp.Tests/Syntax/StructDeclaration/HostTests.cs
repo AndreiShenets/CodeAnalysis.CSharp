@@ -14,6 +14,25 @@ public class HostTests
         typeof(CompilationUnitSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.MultilineComment
+    )]
+    public Task No_diagnostic_for_multiline_trailing_comment_outside_compact_host() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            [System.Obsolete] struct S { } /* outside
+              exact */
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(StructDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,

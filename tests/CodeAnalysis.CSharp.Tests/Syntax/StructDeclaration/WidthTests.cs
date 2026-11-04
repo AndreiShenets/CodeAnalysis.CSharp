@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.StructDeclaration;
 
-public class WidthTests
+public partial class WidthTests
 {
     [Test]
     [TestArea(
