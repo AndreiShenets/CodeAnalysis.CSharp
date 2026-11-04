@@ -234,8 +234,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// or its ordinary continuation level when detached, never the type's last-token level.
     /// Initializer children inherit the initializer baseline. A separated child adds one level
     /// after an inline colon, but no extra level after a leading colon.
-    /// Ref types retain their enclosing host's baseline through scoped/declaration containers;
-    /// internal keywords and the underlying type use one flat continuation beyond that baseline.
+    /// Variable declarations and scoped/ref types inherit their immediate parent's baseline;
+    /// ref-type internal keywords and the underlying type use one flat continuation beyond it.
     /// Placement before ref remains with the enclosing owner.
     /// </summary>
     /// <example>
@@ -344,9 +344,8 @@ internal sealed class StructuralHonestyIndentationWalker
             return (default(SyntaxNodeOrToken), 0);
         }
 
-        // Ref types resolve their host baseline even when a declaration container starts with ref.
-        // Other shared beginnings resolve through the parent, never through their own first token.
-        if (!part.IsKind(SyntaxKind.RefType) && GetFirstToken(part) == GetFirstHeaderToken(parent))
+        // Resolve a shared beginning through the parent, never back through its own first token.
+        if (GetFirstToken(part) == GetFirstHeaderToken(parent))
         {
             return (parent, 0);
         }
@@ -355,16 +354,7 @@ internal sealed class StructuralHonestyIndentationWalker
 
         return (part.Kind(), parent) switch
         {
-            (SyntaxKind.RefType, ScopedTypeSyntax { Parent: VariableDeclarationSyntax { Parent: { } host } })
-                => (host, 0),
-
-            (SyntaxKind.RefType, VariableDeclarationSyntax { Parent: { } host })
-                => (host, 0),
-
-            (SyntaxKind.RefType, ScopedTypeSyntax { Parent: { } host })
-                => (host, 0),
-
-            (SyntaxKind.RefType, _)
+            (SyntaxKind.VariableDeclaration or SyntaxKind.ScopedType or SyntaxKind.RefType, _)
                 => (parent, 0),
 
             (_, RefTypeSyntax)
