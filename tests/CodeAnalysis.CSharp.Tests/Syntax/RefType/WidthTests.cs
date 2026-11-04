@@ -11,24 +11,31 @@ public class WidthTests
     [Test]
     [TestArea(
         typeof(RefTypeSyntax),
-        typeof(PropertyDeclarationSyntax),
+        typeof(MethodDeclarationSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
-        Layout.SingleLine,
+        Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.Above,
         Items = ItemCount.Multiple,
-        MaxLineLength = 40
+        MaxLineLength = 18
     )]
     public Task No_diagnostic_for_overlong_ref_and_ref_readonly_interiors() =>
         StructuralHonestyAnalyzer.CreateTest()
-            .WithMaxLineLength(40)
+            .WithMaxLineLength(18)
             .VerifyAsync(
                 """
                 abstract class C
                 {
-                    public abstract ref System.Int32 LongPropertyName { get; }
-                    public abstract ref readonly System.Int32 LongReadonlyPropertyName { get; }
+                    public
+                        abstract
+                        ref decimal
+                        M();
+
+                    public
+                        abstract
+                        ref readonly int
+                        N();
                 }
                 """
             );
@@ -36,30 +43,36 @@ public class WidthTests
     [Test]
     [TestArea(
         typeof(RefTypeSyntax),
-        typeof(PropertyDeclarationSyntax),
+        typeof(MethodDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.Above,
-        MaxLineLength = 35
+        MaxLineLength = 18
     )]
     public Task Fix_indentation_crossing_width_limit_does_not_split_the_inline_keyword_type_boundary() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(35)
+            .WithMaxLineLength(18)
             .VerifyAsync(
                 """
                 abstract class C
                 {
-                    public abstract ↓ref
-                readonly System.Int32↑ P { get; }
+                    public
+                        abstract
+                        ↓ref
+                readonly int↑
+                        M();
                 }
                 """,
                 """
                 abstract class C
                 {
-                    public abstract ref
-                        readonly System.Int32 P { get; }
+                    public
+                        abstract
+                        ref
+                        readonly int
+                        M();
                 }
                 """
             );

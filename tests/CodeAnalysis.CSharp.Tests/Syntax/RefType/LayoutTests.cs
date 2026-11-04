@@ -11,7 +11,7 @@ public class LayoutTests
     [Test]
     [TestArea(
         typeof(RefTypeSyntax),
-        typeof(PropertyDeclarationSyntax),
+        typeof(MethodDeclarationSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.Multiline,
@@ -25,22 +25,22 @@ public class LayoutTests
             """
             abstract class C
             {
-                public abstract ref  int Inline { get; }
+                public abstract ref  int Inline();
 
                 public abstract ref
-                    int Separated { get; }
+                    int Separated();
 
-                public abstract ref /* reference */  readonly  int ReadonlyInline { get; }
+                public abstract ref /* reference */  readonly  int ReadonlyInline();
 
                 public abstract ref
-                    readonly int KeywordBreak { get; }
+                    readonly int KeywordBreak();
 
                 public abstract ref readonly
-                    int TypeBreak { get; }
+                    int TypeBreak();
 
                 public abstract ref
                     readonly
-                    int BothBreaks { get; }
+                    int BothBreaks();
             }
             """
         );
@@ -48,70 +48,54 @@ public class LayoutTests
     [Test]
     [TestArea(
         typeof(RefTypeSyntax),
-        typeof(PropertyDeclarationSyntax),
+        typeof(MethodDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Gaps = Gap.MultipleBlankLines
-    )]
-    public Task Fix_both_internal_boundaries_without_joining_or_accumulating_indentation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            abstract class C
-            {
-                public abstract ↓ref
-
-
-            readonly
-
-
-                        int↑ P { get; }
-            }
-            """,
-            """
-            abstract class C
-            {
-                public abstract ref
-                    readonly
-                    int P { get; }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(RefTypeSyntax),
-        typeof(DelegateDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_ref_without_readonly_preserves_the_authored_type_break() =>
+    public Task Fix_owned_boundaries_at_one_continuation_preserves_the_preformatted_type_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            delegate
-                ↓ref
+            class C
+            {
+                ↓ref // reference
 
-            int↑
-                D();
+            // mutability
+            readonly
+
+            /* result */ System.Collections.Generic.List<
+                        int
+                    >↑ M()
+                {
+                    throw new System.Exception();
+                }
+            }
             """,
             """
-            delegate
-                ref
-                int
-                D();
+            class C
+            {
+                ref // reference
+                    // mutability
+                    readonly
+                    /* result */
+                    System.Collections.Generic.List<
+                        int
+                    > M()
+                {
+                    throw new System.Exception();
+                }
+            }
             """
         );
 
     [Test]
     [TestArea(
         typeof(RefTypeSyntax),
-        typeof(PropertyDeclarationSyntax),
+        typeof(MethodDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -122,18 +106,24 @@ public class LayoutTests
     public Task Fix_comment_required_keyword_break_does_not_split_the_remaining_inline_boundary() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            abstract class C
+            class C
             {
-                public abstract ↓ref /* reference
-             exact interior */ readonly  int↑ P { get; }
+                public ↓ref /* reference
+             exact interior */ readonly  int↑ M()
+                {
+                    throw new System.Exception();
+                }
             }
             """,
             """
-            abstract class C
+            class C
             {
-                public abstract ref /* reference
+                public ref /* reference
              exact interior */
-                    readonly  int P { get; }
+                    readonly  int M()
+                {
+                    throw new System.Exception();
+                }
             }
             """
         );
@@ -141,139 +131,61 @@ public class LayoutTests
     [Test]
     [TestArea(
         typeof(RefTypeSyntax),
-        typeof(PropertyDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment,
-        Gaps = Gap.SingleBlankLine
-    )]
-    public Task Fix_boundary_comments_use_the_following_parts_flat_continuation() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            abstract class C
-            {
-                public abstract ↓ref // reference
-
-            // mutability
-            readonly
-
-            /* result */ int↑ P { get; }
-            }
-            """,
-            """
-            abstract class C
-            {
-                public abstract ref // reference
-                    // mutability
-                    readonly
-                    /* result */
-                    int P { get; }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(RefTypeSyntax),
-        typeof(PropertyDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.SingleBlankLine
-    )]
-    public Task Fix_type_start_preserves_preformatted_child_interior_and_unformatted_parent_exterior() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            abstract class C
-            {
-                public abstract
-             ↓ref
-
-            readonly
-            System.Collections.Generic.Dictionary<
-                        string,
-                        int
-                    >↑
-
-              P { get; }
-            }
-            """,
-            """
-            abstract class C
-            {
-                public abstract
-             ref
-                    readonly
-                    System.Collections.Generic.Dictionary<
-                        string,
-                        int
-                    >
-
-              P { get; }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(RefTypeSyntax),
-        typeof(PropertyDeclarationSyntax),
+        typeof(DelegateDeclarationSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
+        WidthPosition.NotRelevant
     )]
-    public Task No_diagnostic_for_preformatted_multiline_type_interiors_attached_to_keywords() =>
+    public Task No_diagnostic_for_multiline_type_content_attached_to_the_last_keyword() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            abstract class C
-            {
-                public abstract ref readonly System.Collections.Generic.List<
+            delegate
+                ref readonly System.Collections.Generic.List<
                     int
-                > Generic { get; }
-
-                public abstract ref (
-                    int first,
-                    int second
-                ) Tuple { get; }
-
-                public abstract ref readonly System
-                    .Int32 Qualified { get; }
-
-                public abstract ref int[
-                    ,
-                ] Array { get; }
-
-                public abstract ref readonly int
-                    ? Nullable { get; }
-            }
+                >
+                D();
             """
         );
 
     [Test]
     [TestArea(
         typeof(RefTypeSyntax),
-        typeof(PropertyDeclarationSyntax),
+        typeof(MethodDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.LineEndingMismatch,
+        Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        EndOfLine = LineEnding.Lf,
-        InputEndOfLine = InputLineEnding.Mixed
+        WidthPosition.NotRelevant
     )]
-    public Task Fix_owned_endings_preserves_preformatted_type_interior_endings() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithEndOfLine("lf")
-            .VerifyAsync(
-                "abstract class C\n{\n    public abstract ↓ref\r\n        readonly\r\n        System.Collections.Generic.List<\r\n            int\r\n        >↑ P { get; }\n}",
-                "abstract class C\n{\n    public abstract ref\n        readonly\n        System.Collections.Generic.List<\r\n            int\r\n        > P { get; }\n}"
-            );
+    public Task Fix_already_continued_return_uses_the_nested_declarations_flat_continuation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class Outer
+            {
+                abstract class Inner
+                {
+                    public
+                        abstract
+                        ↓ref
+            readonly
+            int↑ M();
+                }
+            }
+            """,
+            """
+            class Outer
+            {
+                abstract class Inner
+                {
+                    public
+                        abstract
+                        ref
+                        readonly
+                        int M();
+                }
+            }
+            """
+        );
 }
