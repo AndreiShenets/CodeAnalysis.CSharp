@@ -216,6 +216,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// inline entries inherit their preceding colon or entry's structural start.
     /// A primary-base argument opener inherits the entry type's start when attached,
     /// or its ordinary continuation level when detached, never the type's last-token level.
+    /// Initializer children inherit the initializer baseline. A separated child adds one level
+    /// after an inline colon, but no extra level after a leading colon.
     /// </summary>
     /// <example>
     /// In this level-1 member, the attached list and angle brackets resolve to level 2;
@@ -374,10 +376,7 @@ internal sealed class StructuralHonestyIndentationWalker
                     : (GetPrecedingDirectComponent(parent, part), 0u),
 
             (_, ConstructorInitializerSyntax initializer)
-                => isFirstCodeOnLine
-                && initializer.Parent is ConstructorDeclarationSyntax constructor
-                    ? (constructor, 1u)
-                    : (GetPrecedingDirectComponent(parent, part), 0u),
+                => (parent, isFirstCodeOnLine && !IsLeading(initializer) ? 1u : 0u),
 
             (SyntaxKind.BaseList, BaseTypeDeclarationSyntax declaration)
                 => isFirstCodeOnLine

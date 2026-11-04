@@ -860,37 +860,18 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (ParameterListSyntax)base.VisitParameterList(current)!
         );
 
-    /// <summary>Normalizes initializer-owned boundaries while preserving its constructor's flat continuation baseline.</summary>
-    /// <example>At declaration level 1 with default options:
-    /// <code>
-    /// // Before:
-    ///     C() :
-    /// base() { }
-    /// // After (initializer operation only):
-    ///     C() :
-    ///         base() { }
-    /// </code></example>
-    public override SyntaxNode? VisitConstructorInitializer(ConstructorInitializerSyntax node)
-    {
-        if (node.Parent is not ConstructorDeclarationSyntax constructor)
-        {
-            return base.VisitConstructorInitializer(node);
-        }
-
-        (ConstructorInitializerSyntax normalized, bool changed) =
-            node.Reformat(
-                _formattingOptions,
-                _indentationWalker.GetIndentCount(constructor) + 1,
-                _newLine,
-                _cancellationToken
-            );
-
-        ChangesApplied |= changed;
-        _indentationWalker.UpdateKey(node, normalized);
-        _indentationWalker.UpdateKey(node.ThisOrBaseKeyword, normalized.ThisOrBaseKeyword);
-        _indentationWalker.UpdateKey(node.ArgumentList, normalized.ArgumentList);
-        return base.VisitConstructorInitializer(normalized);
-    }
+    public override SyntaxNode VisitConstructorInitializer(ConstructorInitializerSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ConstructorInitializerSyntax)base.VisitConstructorInitializer(current)!
+        );
 
     /// <summary>
     /// Applies clause-owned layout before ordinary child traversal and reconciles it afterward.

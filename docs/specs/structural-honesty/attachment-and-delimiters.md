@@ -71,7 +71,7 @@ At every owned boundary eligible for [whitespace-only joining](foundation.md#whi
 
 Apply the shared [comment-placement rules](#comment-ownership) even when following code currently shares a multiline guard's final line.
 
-Guarding trivia introduces no indentation level. Separated following code uses the structural indentation required by its owning syntax contract: [leading-arrow expressions](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArrowExpressionClause/LayoutTests.cs) add a level below the arrow; [initializer keywords](syntax/constructor-initializer.md#canonical-shape-and-context) retain the initializer continuation level. A joining barrier does not change those syntax-specific baselines.
+Guarding trivia introduces no indentation level. Separated following code uses the structural indentation required by its owning syntax contract: [leading-arrow expressions](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArrowExpressionClause/LayoutTests.cs) add a level below the arrow; [initializer keywords](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ConstructorInitializer/LayoutTests.cs) retain the initializer continuation level. A joining barrier does not change those syntax-specific baselines.
 
 ## Comment Ownership
 

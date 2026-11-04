@@ -104,7 +104,7 @@ Each owning syntax contract explicitly selects the boundaries that join. At a se
 | Selected boundary | Spacing when joined | Owning contract |
 | --- | --- | --- |
 | Leading `=>` / expression | One space | [Arrow-clause tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArrowExpressionClause/LayoutTests.cs), independently of host |
-| Leading initializer `:` / `base` or `this` | One space | [Constructor initializer](syntax/constructor-initializer.md); deferred joining delivery [#45](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/45) |
+| Leading initializer `:` / `base` or `this` | One space | [Deferred joining delivery #45](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/45); outside the reviewed initializer-owned placement/attachment migration |
 | Leading constraint-clause `:` / first constraint | One space | [Reviewed constraint-clause layout tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterConstraintClause/LayoutTests.cs) |
 | Leading base-list `:` / first base entry | One space | [Base-list tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/BaseList/) |
 | Method name, or its type-parameter child, / parameter `(` | No space | Deferred under [#45](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/45), outside the reviewed MethodDeclaration migration |
@@ -112,7 +112,7 @@ Each owning syntax contract explicitly selects the boundaries that join. At a se
 | Class name, or its type-parameter child, / primary-parameter `(` | No space | [Class declaration tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ClassDeclaration/LayoutTests.cs) |
 | Struct or record name, or its type-parameter child, / primary-parameter `(` | No space | [Struct declaration tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/StructDeclaration/LayoutTests.cs) and [shared record tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/RecordDeclaration/LayoutTests.cs) |
 | Empty parameter-list `(` / `)` interior, in every host | No space | [ParameterList executable contract](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/LayoutTests.cs); other list classes retain their own profiles |
-| Initializer `base` or `this` / argument `(` | No space | [Constructor initializer](syntax/constructor-initializer.md); deferred joining delivery [#45](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/45) |
+| Initializer `base` or `this` / argument `(` | No space | [ConstructorInitializer executable contract](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ConstructorInitializer/LayoutTests.cs), including [join-induced argument-width integration](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ConstructorInitializer/WidthTests.cs) |
 | Primary-base type / argument `(` | No space | [Primary-constructor base type](syntax/primary-constructor-base-type.md#joining-baselines-and-triggers) |
 | Generic-name identifier / type-argument `<` | No space | [Generic name](syntax/generic-name.md#attachment-and-baselines) |
 | Separated interior token boundaries of an unprotected omitted-only type-argument list | No space | [Type-argument list](syntax/type-argument-list.md#omitted-only-lists); the complete interior must qualify |
