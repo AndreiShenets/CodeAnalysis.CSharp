@@ -50,30 +50,36 @@ public class HostTests
         typeof(EqualsValueClauseSyntax),
         typeof(PropertyDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 32
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_property_initializer_width_includes_property_semicolon() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(32)
-            .VerifyAsync(
-                """
-                class C
+    public Task Fix_property_initializer_after_accessor_list_keeps_property_semicolon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                public int P
                 {
-                    public int Prop { get; } ↓= 1↑;
-                }
-                """,
-                """
-                class C
+                    get;
+                } ↓=
+
+              1↑;
+            }
+            """,
+            """
+            class C
+            {
+                public int P
                 {
-                    public int Prop { get; } =
-                        1;
-                }
-                """
-            );
+                    get;
+                } =
+                    1;
+            }
+            """
+        );
 
     [Test]
     [TestArea(
