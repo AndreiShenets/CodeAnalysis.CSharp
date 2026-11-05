@@ -14,8 +14,9 @@ internal static class PropertyDeclarationSyntaxExtensions
         /// <summary>
         /// Formats property-owned header, attribute, accessor-list start, arrow/initializer start and terminator
         /// boundaries. Applies attribute and rightmost arrow/initializer width reductions first, then moves the name
-        /// component and the type as needed, remeasuring after each step. Header moves are skipped while a compact
-        /// accessor list still shares the identifier's line, because they would only move the intact list below it.
+        /// component, the type and finally modifiers from right to left as needed, remeasuring after each step.
+        /// Header moves are skipped while a compact accessor list still shares the identifier's line, because they
+        /// would only move the intact list below it.
         /// Child interiors remain opaque; their formatters run only through ordinary rewriter traversal.
         /// </summary>
         /// <example>At declaration level 1, with max_line_length = 29 and default indentation:
@@ -37,6 +38,25 @@ internal static class PropertyDeclarationSyntaxExtensions
         ///     {
         ///         get;
         ///     }
+        /// }
+        /// </code></example>
+        /// <example>At declaration level 1, with max_line_length = 16, the modifier line still exceeds the limit:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     public static string Value =&gt; @"a
+        /// b";
+        /// }
+        /// // After:
+        /// class C
+        /// {
+        ///     public
+        ///         static
+        ///         string
+        ///         Value
+        ///         =&gt; @"a
+        /// b";
         /// }
         /// </code></example>
         internal (PropertyDeclarationSyntax Node, bool Changed) ReformatLayout(
@@ -79,14 +99,32 @@ internal static class PropertyDeclarationSyntaxExtensions
                 (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
-            return (result, changed || nameChanged || typeChanged);
+            bool modifiersChanged = false;
+
+            // Only an already moved type leaves the modifiers alone on the first header line.
+            for (int index = result.Modifiers.Count - 1; typeChanged && index > 0; index--)
+            {
+                if (!result.CanWrap(result.Modifiers[index], options, indentCount, cancellationToken))
+                {
+                    continue;
+                }
+
+                (result, _) =
+                    result.ReformatModifierPlacement(index, options, indentCount, newLine, cancellationToken);
+
+                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                modifiersChanged = true;
+            }
+
+            return (result, changed || nameChanged || typeChanged || modifiersChanged);
         }
 
         /// <summary>
         /// Establishes owned starts and the terminator before measuring header width, preserving child interiors.
         /// A multiline header or accessor list places the whole list at the property baseline; a fitting
-        /// single-line list stays inline. A compact arrow clause or initializer moves intact to the continuation
-        /// level when its current line exceeds the limit; already separated expressions keep their placement.
+        /// single-line list stays inline. An arrow clause whose expression starts on the arrow's line, or a compact
+        /// initializer, moves intact to the continuation level when its starting line exceeds the limit; already
+        /// separated expressions and multiline initializers keep their placement.
         /// Attributes are reconciled after actual placement makes the declaration multiline.
         /// </summary>
         /// <example>At declaration level 1 with max_line_length = 27:
@@ -140,7 +178,7 @@ internal static class PropertyDeclarationSyntaxExtensions
                         expressionBody,
                         options,
                         indentCount,
-                        result.IsCompactClauseOverWidth(expressionBody, options, cancellationToken),
+                        result.IsJoinedArrowClauseOverWidth(expressionBody, options, cancellationToken),
                         newLine,
                         cancellationToken
                     );
@@ -263,17 +301,46 @@ internal static class PropertyDeclarationSyntaxExtensions
             );
 
         /// <summary>
-        /// Checks whether a single-line arrow clause or initializer starts on a line exceeding the limit
-        /// within the property's measurement bounds, including trailing comments after the terminator.
-        /// A multiline clause is already separated internally and is never moved for width.
+        /// Checks whether an arrow clause whose expression starts on the arrow's line begins on a line exceeding
+        /// the limit within the property's measurement bounds, including trailing comments after the terminator.
+        /// The expression may continue on later lines; an expression already separated from the arrow belongs to
+        /// the clause's interior layout and is never moved by the property.
         /// </summary>
         /// <example>With max_line_length = 27 at declaration level 1:
         /// <code>
         /// // true (32 columns including the comment):
         ///     public int P =&gt; 0; // suffix
-        /// // false (multiline clause):
+        /// // true (the arrow line is 41 columns):
+        ///     public string LongName =&gt; @"first
+        /// second";
+        /// // false (separated expression):
         ///     string Text =&gt;
         ///         "An indivisible string longer than the configured limit";
+        /// </code>
+        /// </example>
+        private bool IsJoinedArrowClauseOverWidth(
+            ArrowExpressionClauseSyntax clause,
+            FormattingOptions options,
+            CancellationToken cancellationToken
+        ) =>
+            clause.ArrowToken.Span.ConnectsOnTheSameLineWith(
+                clause.Expression.GetFirstToken().Span,
+                node.SyntaxTree,
+                cancellationToken
+            )
+            && node.IsMaxLineLengthExceeded(options, clause.ArrowToken, cancellationToken);
+
+        /// <summary>
+        /// Checks whether a single-line initializer starts on a line exceeding the limit within the property's
+        /// measurement bounds. A multiline initializer keeps its placement; its interior has its own owner.
+        /// </summary>
+        /// <example>With max_line_length = 27 at declaration level 1:
+        /// <code>
+        /// // true (30 columns):
+        ///     public int P { get; } = 1;
+        /// // false (multiline initializer):
+        ///     public string Text { get; } = @"first
+        /// second";
         /// </code>
         /// </example>
         private bool IsCompactClauseOverWidth(
@@ -474,6 +541,43 @@ internal static class PropertyDeclarationSyntaxExtensions
         ) =>
             node.ReformatBoundaries(
                 [node.Modifiers.Last(), node.Type],
+                BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true),
+                options,
+                newLine,
+                cancellationToken
+            );
+
+        /// <summary>
+        /// Breaks before the modifier at <paramref name="index"/> at header-continuation indentation.
+        /// Callers select a modifier after the first one, from right to left, while the modifier line is overlong.
+        /// </summary>
+        /// <example>
+        /// With <c>index = 1</c>, four-space indentation and <c>indentCount = 1</c>:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     public static
+        ///         int P { get; }
+        /// }
+        /// // After applying this operation alone (Changed = true):
+        /// class C
+        /// {
+        ///     public
+        ///         static
+        ///         int P { get; }
+        /// }
+        /// </code>
+        /// </example>
+        private (PropertyDeclarationSyntax Node, bool Changed) ReformatModifierPlacement(
+            int index,
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.ReformatBoundaries(
+                [node.Modifiers[index - 1], node.Modifiers[index]],
                 BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true),
                 options,
                 newLine,
