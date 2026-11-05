@@ -31,6 +31,9 @@ public class LayoutTests
 
                 public int Leading
                     => 0;
+
+                public int SeparatedExpression =>
+                    0;
             }
             """
         );
