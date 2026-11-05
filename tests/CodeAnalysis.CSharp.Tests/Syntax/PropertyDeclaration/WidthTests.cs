@@ -106,28 +106,29 @@ public class WidthTests
         Layout.Multiline,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 23,
+        MaxLineLength = 16,
         Trivia = TriviaKind.Literal
     )]
-    public Task Fix_multiline_arrow_then_name_then_type_movement() =>
+    public Task Fix_multiline_arrow_then_name_type_and_modifier_movement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(23)
+            .WithMaxLineLength(16)
             .VerifyAsync(
                 """
                 class C
                 {
-                    ↓public static string VeryLongValue => @"first
-                second";↑
+                    ↓public static string Value => @"a
+                b";↑
                 }
                 """,
                 """
                 class C
                 {
-                    public static
+                    public
+                        static
                         string
-                        VeryLongValue
-                        => @"first
-                second";
+                        Value
+                        => @"a
+                b";
                 }
                 """
             );
