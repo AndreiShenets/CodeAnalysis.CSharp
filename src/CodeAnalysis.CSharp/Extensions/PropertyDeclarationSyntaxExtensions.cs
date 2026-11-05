@@ -14,7 +14,8 @@ internal static class PropertyDeclarationSyntaxExtensions
         /// <summary>
         /// Formats property-owned header, attribute, accessor-list start, arrow/initializer start and terminator
         /// boundaries. Applies attribute and rightmost arrow/initializer width reductions first, then moves the name
-        /// component and the type as needed, remeasuring after each step.
+        /// component and the type as needed, remeasuring after each step. Header moves are skipped while a compact
+        /// accessor list still shares the identifier's line, because they would only move the intact list below it.
         /// Child interiors remain opaque; their formatters run only through ordinary rewriter traversal.
         /// </summary>
         /// <example>At declaration level 1, with max_line_length = 29 and default indentation:
@@ -47,6 +48,13 @@ internal static class PropertyDeclarationSyntaxExtensions
         {
             (PropertyDeclarationSyntax result, bool changed) =
                 node.ReformatStructure(options, indentCount, newLine, cancellationToken);
+
+            // A compact list's own width expansion belongs to the accessor-list owner; header breaks
+            // would only move the intact list below the header.
+            if (result.HasCompactAccessorListOnHeaderLine(cancellationToken))
+            {
+                return (result, changed);
+            }
 
             bool nameChanged = false;
             SyntaxToken name = result.GetNameToken();
@@ -227,6 +235,32 @@ internal static class PropertyDeclarationSyntaxExtensions
 
             return span.IsMultiline(node.SyntaxTree, cancellationToken);
         }
+
+        /// <summary>
+        /// Checks whether a single-line accessor list still shares the identifier's line.
+        /// Observes only the list's exterior span, not its accessors.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// // true:
+        ///     public int P { get; set; }
+        /// // false (multiline list):
+        ///     public int P
+        ///     {
+        ///         get;
+        ///     }
+        /// // false (no accessor list):
+        ///     public int P =&gt; 0;
+        /// </code>
+        /// </example>
+        private bool HasCompactAccessorListOnHeaderLine(CancellationToken cancellationToken) =>
+            node.AccessorList is { } accessorList
+            && accessorList.Span.IsSingleLine(node.SyntaxTree, cancellationToken)
+            && node.Identifier.Span.ConnectsOnTheSameLineWith(
+                accessorList.OpenBraceToken.Span,
+                node.SyntaxTree,
+                cancellationToken
+            );
 
         /// <summary>
         /// Checks whether a single-line arrow clause or initializer starts on a line exceeding the limit
@@ -561,7 +595,7 @@ internal static class PropertyDeclarationSyntaxExtensions
         {
             SyntaxNode? preceding = (SyntaxNode?)node.Initializer ?? node.ExpressionBody;
 
-            if (preceding is null || node.SemicolonToken.IsMissing || node.SemicolonToken.RawKind == 0)
+            if (preceding is null || node.SemicolonToken.IsMissing)
             {
                 return (node, false);
             }
