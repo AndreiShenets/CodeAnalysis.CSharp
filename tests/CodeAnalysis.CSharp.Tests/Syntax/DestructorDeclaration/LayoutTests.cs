@@ -229,7 +229,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_multiline_header_requires_leading_arrow_without_changing_expression() =>
+    public Task Fix_modifier_break_keeps_trailing_arrow_clause_attached() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
@@ -244,8 +244,7 @@ public class LayoutTests
                 class C
                 {
                     unsafe
-                        ~C()
-                        => System.GC.KeepAlive(this);
+                        ~C() => System.GC.KeepAlive(this);
                 }
                 """
             );
