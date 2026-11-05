@@ -97,31 +97,45 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(TypeParameterListSyntax),
         typeof(ExtensionBlockDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
         Layout.Multiline,
-        ExpectedAction.NoAction,
+        ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_detached_multiline_type_parameters_with_attached_multiline_receiver() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            static class Extensions
-            {
-                extension
-                    <
-                        TFirstElement,
-                        TSecondElement
-                    >(
-                        (TFirstElement, TSecondElement) v
-                    )
-                { }
-            }
-            """
-        );
+    public Task Fix_realigns_detached_multiline_type_parameters_with_attached_multiline_receiver() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                static class Extensions
+                {
+                    ↓extension
+                <
+                            TFirstElement,
+                  TSecondElement
+                            >(
+                (TFirstElement, TSecondElement) v
+                        )
+                    { }↑
+                }
+                """,
+                """
+                static class Extensions
+                {
+                    extension
+                        <
+                            TFirstElement,
+                            TSecondElement
+                        >(
+                            (TFirstElement, TSecondElement) v
+                        )
+                    { }
+                }
+                """
+            );
 
     [Test]
     [TestArea(
