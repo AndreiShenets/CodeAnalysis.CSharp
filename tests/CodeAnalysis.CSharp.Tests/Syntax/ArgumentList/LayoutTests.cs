@@ -187,19 +187,21 @@ public class LayoutTests
                 """
                 class C
                 {
-                    object value = new↓(
+                    object value =
+                        new↓(
 
-                        // reserved
+                            // reserved
 
-                         )↑;
+                             )↑;
                 }
                 """,
                 """
                 class C
                 {
-                    object value = new(
-                        // reserved
-                    );
+                    object value =
+                        new(
+                            // reserved
+                        );
                 }
                 """
             );

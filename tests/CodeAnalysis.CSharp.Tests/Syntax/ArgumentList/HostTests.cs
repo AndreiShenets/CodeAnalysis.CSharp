@@ -25,31 +25,35 @@ public class HostTests
                 """
                 class C
                 {
-                    object attached = new
-                        System.Tuple<
-                            int
-                        >↓(
+                    object attached =
+                        new
+                            System.Tuple<
+                                int
+                            >↓(
                 1)↑;
 
-                    object detached = new System.Tuple<int>
-                        ↓(
+                    object detached =
+                        new System.Tuple<int>
+                            ↓(
                 1)↑ /* exterior */;
                 }
                 """,
                 """
                 class C
                 {
-                    object attached = new
-                        System.Tuple<
-                            int
-                        >(
-                            1
-                        );
+                    object attached =
+                        new
+                            System.Tuple<
+                                int
+                            >(
+                                1
+                            );
 
-                    object detached = new System.Tuple<int>
-                        (
-                            1
-                        ) /* exterior */;
+                    object detached =
+                        new System.Tuple<int>
+                            (
+                                1
+                            ) /* exterior */;
                 }
                 """
             );
@@ -119,25 +123,27 @@ public class HostTests
                 """
                 class C
                 {
-                    int value = (new int[3])[
+                    int value =
+                        (new int[3])[
 
-                        System.Math.Max↓(
+                            System.Math.Max↓(
                 0, 1)↑
 
-                      ];
+                          ];
                 }
                 """,
                 """
                 class C
                 {
-                    int value = (new int[3])[
+                    int value =
+                        (new int[3])[
 
-                        System.Math.Max(
-                            0,
-                            1
-                        )
+                            System.Math.Max(
+                                0,
+                                1
+                            )
 
-                      ];
+                          ];
                 }
                 """
             );
@@ -158,9 +164,10 @@ public class HostTests
             """
             class C
             {
-                object value = new System.Tuple<
-                    int
-                >(1);
+                object value =
+                    new System.Tuple<
+                        int
+                    >(1);
 
                 object omitted = new object { };
             }

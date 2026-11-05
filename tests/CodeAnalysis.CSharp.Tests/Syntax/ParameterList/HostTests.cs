@@ -338,7 +338,8 @@ public class HostTests
                 [System.Runtime.InteropServices.In]
                     ref
                  int first,
-                string second = @"first
+                string second =
+                        @"first
 
                  last"
                       )↑  /* exterior
@@ -350,7 +351,8 @@ public class HostTests
                     [System.Runtime.InteropServices.In]
                     ref
                  int first,
-                    string second = @"first
+                    string second =
+                        @"first
 
                  last"
                 )  /* exterior

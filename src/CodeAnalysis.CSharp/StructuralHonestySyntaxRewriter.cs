@@ -578,6 +578,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (ArrowExpressionClauseSyntax)base.VisitArrowExpressionClause(current)!
         );
 
+    public override SyntaxNode VisitEqualsValueClause(EqualsValueClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (EqualsValueClauseSyntax)base.VisitEqualsValueClause(current)!
+        );
+
     public override SyntaxNode VisitMethodDeclaration(MethodDeclarationSyntax node) =>
         VisitTwice(
             node,
