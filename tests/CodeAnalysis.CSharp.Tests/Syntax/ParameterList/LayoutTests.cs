@@ -213,13 +213,15 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                delegate void D↓(string value = @"first
+                delegate void D↓(string value =
+                    @"first
 
                   interior", int second = 1)↑;
                 """,
                 """
                 delegate void D(
-                    string value = @"first
+                    string value =
+                        @"first
 
                   interior",
                     int second = 1

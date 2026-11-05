@@ -17,25 +17,27 @@ public class WidthTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.Above,
-        MaxLineLength = 42
+        MaxLineLength = 41
     )]
     public Task Fix_field_attribute_separation_precedes_lambda_attribute_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(42)
+            .WithMaxLineLength(41)
             .VerifyAsync(
                 """
                 class C
                 {
-                    ↓[System.Obsolete] System.Func<int> f = [System.Obsolete]
-                    () => 0;↑
+                    ↓[System.Obsolete] System.Func<int> f =
+                        [System.Obsolete]
+                        () => 0;↑
                 }
                 """,
                 """
                 class C
                 {
                     [System.Obsolete]
-                    System.Func<int> f = [System.Obsolete]
-                    () => 0;
+                    System.Func<int> f =
+                        [System.Obsolete]
+                        () => 0;
                 }
                 """
             );

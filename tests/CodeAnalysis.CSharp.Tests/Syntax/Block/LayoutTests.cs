@@ -130,7 +130,8 @@ public class LayoutTests
                 ↓{
             goto label;
             label: System.GC.KeepAlive(this);
-            string text = @"literal
+            string text =
+                @"literal
              exact";
             if (false)
               System.GC.KeepAlive(text);
@@ -145,7 +146,8 @@ public class LayoutTests
                     goto label;
                     label: System.GC.KeepAlive(this);
 
-                    string text = @"literal
+                    string text =
+                        @"literal
              exact";
 
                     if (false)
