@@ -240,11 +240,6 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    [Skip(
-        "Re-enable when ExtensionBlockDeclaration supports receiver-list diagnostics and stable fixes "
-        + "without legacy child coordination (current AD0001): "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/131"
-    )]
     public Task Fix_extension_receiver_list_uses_header_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
