@@ -188,54 +188,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (ExternAliasDirectiveSyntax)base.VisitExternAliasDirective(current)!
         );
 
-    /// <summary>
-    /// Formats owned layout before child traversal and reconciles it afterward, transferring indentation
-    /// context across replacements. Analysis stops at an owned change and never runs reconciliation.
-    /// The formatter receives each current snapshot; formatting decisions remain in syntax-class extensions.
-    /// </summary>
-    /// <example>
-    /// For the compilation unit, calls its layout formatter, visits direct children, then calls its layout
-    /// formatter on the visited root. Analysis checks the original root, visiting children only when unchanged.
-    /// </example>
-    private TSyntaxNode VisitTwice<TSyntaxNode>(
-        TSyntaxNode node,
-        Func<TSyntaxNode, (TSyntaxNode NewNode, bool Changed)> format,
-        Func<TSyntaxNode, TSyntaxNode> visitBase
-    )
-        where TSyntaxNode : SyntaxNode
-    {
-        (TSyntaxNode newNode, bool changed) = format(node);
-
-        if (changed)
-        {
-            ChangesApplied = true;
-
-            if (DoAnalysisOnly)
-            {
-                return node;
-            }
-        }
-
-        _indentationWalker.UpdateKey(node, newNode);
-
-        TSyntaxNode visited = visitBase(newNode);
-
-        if (DoAnalysisOnly)
-        {
-            return node;
-        }
-
-        _indentationWalker.UpdateKey(newNode, visited);
-
-        (newNode, changed) = format(visited);
-
-        ChangesApplied |= changed;
-
-        _indentationWalker.UpdateKey(visited, newNode);
-
-        return newNode;
-    }
-
     public override SyntaxNode VisitEnumDeclaration(EnumDeclarationSyntax node) =>
         VisitTwice(
             node,
@@ -319,6 +271,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
 
     // Trivia normalization belongs to the explicit formatting operations, not ordinary traversal.
+
     public override SyntaxToken VisitToken(SyntaxToken token) => token;
 
     public override SyntaxNode VisitClassDeclaration(ClassDeclarationSyntax node) =>
@@ -650,4 +603,52 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 ),
             current => (StructDeclarationSyntax)base.VisitStructDeclaration(current)!
         );
+
+    /// <summary>
+    /// Formats owned layout before child traversal and reconciles it afterward, transferring indentation
+    /// context across replacements. Analysis stops at an owned change and never runs reconciliation.
+    /// The formatter receives each current snapshot; formatting decisions remain in syntax-class extensions.
+    /// </summary>
+    /// <example>
+    /// For the compilation unit, calls its layout formatter, visits direct children, then calls its layout
+    /// formatter on the visited root. Analysis checks the original root, visiting children only when unchanged.
+    /// </example>
+    private TSyntaxNode VisitTwice<TSyntaxNode>(
+        TSyntaxNode node,
+        Func<TSyntaxNode, (TSyntaxNode NewNode, bool Changed)> format,
+        Func<TSyntaxNode, TSyntaxNode> visitBase
+    )
+        where TSyntaxNode : SyntaxNode
+    {
+        (TSyntaxNode newNode, bool changed) = format(node);
+
+        if (changed)
+        {
+            ChangesApplied = true;
+
+            if (DoAnalysisOnly)
+            {
+                return node;
+            }
+        }
+
+        _indentationWalker.UpdateKey(node, newNode);
+
+        TSyntaxNode visited = visitBase(newNode);
+
+        if (DoAnalysisOnly)
+        {
+            return node;
+        }
+
+        _indentationWalker.UpdateKey(newNode, visited);
+
+        (newNode, changed) = format(visited);
+
+        ChangesApplied |= changed;
+
+        _indentationWalker.UpdateKey(visited, newNode);
+
+        return newNode;
+    }
 }
