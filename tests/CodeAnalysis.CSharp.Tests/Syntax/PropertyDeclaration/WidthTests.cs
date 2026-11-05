@@ -66,6 +66,74 @@ public class WidthTests
 
     [Test]
     [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        Trivia = TriviaKind.Literal
+    )]
+    public Task Fix_whole_multiline_arrow_moves_before_header_wrapping() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public string LongName => @"first
+                second";↑
+                }
+                """,
+                """
+                class C
+                {
+                    public string LongName
+                        => @"first
+                second";
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 23,
+        Trivia = TriviaKind.Literal
+    )]
+    public Task Fix_multiline_arrow_then_name_then_type_movement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(23)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static string VeryLongValue => @"first
+                second";↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static
+                        string
+                        VeryLongValue
+                        => @"first
+                second";
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
         typeof(EqualsValueClauseSyntax),
         typeof(PropertyDeclarationSyntax),
         AssertionKind.Fix,
