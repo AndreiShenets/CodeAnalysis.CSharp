@@ -1,0 +1,61 @@
+using System.Threading;
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using AndreiShenets.CodeAnalysis.CSharp.Extensions;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions;
+
+public class FormattingOptionsExtensionsTests
+{
+    [Test]
+    public async Task CreateEndOfLineTrivia_infers_lf_from_source()
+    {
+        SyntaxNode root = CSharpSyntaxTree.ParseText("// first\ninterface I { }").GetRoot();
+        FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Infer);
+
+        SyntaxTrivia result = options.CreateEndOfLineTrivia(root, CancellationToken.None);
+
+        await Assert.That(result.IsKind(SyntaxKind.EndOfLineTrivia)).IsTrue();
+        await Assert.That(result.ToFullString()).IsEqualTo("\n");
+    }
+
+    [Test]
+    public async Task CreateEndOfLineTrivia_infers_crlf_from_source()
+    {
+        SyntaxNode root = CSharpSyntaxTree.ParseText("// first\r\ninterface I { }").GetRoot();
+        FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Infer);
+
+        SyntaxTrivia result = options.CreateEndOfLineTrivia(root, CancellationToken.None);
+
+        await Assert.That(result.IsKind(SyntaxKind.EndOfLineTrivia)).IsTrue();
+        await Assert.That(result.ToFullString()).IsEqualTo("\r\n");
+    }
+
+    [Test]
+    public async Task CreateEndOfLineTrivia_infers_cr_from_source()
+    {
+        SyntaxNode root = CSharpSyntaxTree.ParseText("// first\rinterface I { }").GetRoot();
+        FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Infer);
+
+        SyntaxTrivia result = options.CreateEndOfLineTrivia(root, CancellationToken.None);
+
+        await Assert.That(result.IsKind(SyntaxKind.EndOfLineTrivia)).IsTrue();
+        await Assert.That(result.ToFullString()).IsEqualTo("\r");
+    }
+
+    [Test]
+    public async Task CreateEndOfLineTrivia_selects_first_ending_in_mixed_source()
+    {
+        SyntaxNode root =
+            CSharpSyntaxTree.ParseText("// first\r\ninterface I { }\ninterface J { }\rinterface K { }").GetRoot();
+
+        FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Infer);
+
+        SyntaxTrivia result = options.CreateEndOfLineTrivia(root, CancellationToken.None);
+
+        await Assert.That(result.IsKind(SyntaxKind.EndOfLineTrivia)).IsTrue();
+        await Assert.That(result.ToFullString()).IsEqualTo("\r\n");
+    }
+}

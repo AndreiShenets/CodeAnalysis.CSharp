@@ -1,5 +1,7 @@
 # Foundation
 
+Retained requirements follow [source authority](index.md#sources-and-status). For implementation, apply the skill's [architecture reference](../../../.agents/skills/formatter-workflow/references/architecture.md); historical observation permissions below do not authorize ancestor-based decisions or deeper-child inspection. Reconcile the required behavior within those constraints during migration.
+
 ## Contract
 
 - The formatter is exposed as one analyzer and one code fix provider under `ASCA0001`.
@@ -23,14 +25,14 @@ Host-specific placement, joining, width sequences, and contextual observation st
 
 The [all-host constraint-section contract](constraint-sections.md) authorizes parent-owned clause-start placement independently of broader host formatting. Clause interiors remain child-owned; other host boundaries require their own contracts.
 
-The [attribute-list contract](syntax/attribute-list.md) applies internally in every valid host and authorizes [host-owned exterior placement](syntax/attribute-list.md#host-owned-exterior-placement) even when the host's other formatting is unspecified or unimplemented. The containing parent owns the first list's start; the attribute host owns inter-list and final-list / following-code boundaries. This authorization does not extend to other host boundaries or attribute-entry interiors.
+The [attribute-list executable contract](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/AttributeList/) supplies the reviewed list-interior rules; [retained host-owned exterior requirements](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/360#issuecomment-6636919265) apply even when the host's other formatting is unspecified or unimplemented. The containing parent owns the first list's start; the attribute host owns inter-list and final-list / following-code boundaries. This authorization does not extend to other host boundaries or attribute-entry interiors.
 
-[Generic-name attachment](syntax/generic-name.md) and [type-argument formatting](syntax/type-argument-list.md) apply through otherwise unformatted parents. Their [direct-owner cooperation](syntax/type-argument-list.md#owner-to-owner-cooperation) authorizes actual child requests and reconciliation, including value-argument-before-type-argument width scheduling in calls. This does not enable other enclosing-kind boundaries; excluded using and documentation interiors remain protected.
+[Generic-name attachment](syntax/generic-name.md) and [type-argument formatting](syntax/type-argument-list.md) retain all-host behavior through otherwise unformatted parents. Their [direct-owner cooperation requirements](syntax/type-argument-list.md#owner-to-owner-cooperation) include value-argument-before-type-argument width ordering and reconciliation. Historical child-request wording is not implementation permission under the architecture; reconcile it in [#242](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/242). This does not enable other enclosing-kind boundaries; excluded using-directive child interiors and documentation interiors remain protected.
 
 ### Rewrite ownership and contextual observation
 
-- Each syntax-kind formatter handles its node's own tokens/trivia and the boundaries of direct children exposed by its syntax properties. Syntax-list entries are direct children; a list wrapper is not an intervening node. Child interiors belong to their own syntax-kind formatters.
-- Ancestor/sibling observation, deeper descendant inspection, and cross-kind contextual cooperation require an explicit exception in the owning contract defining the permitted observation or operation. A general requirement to classify multiline shape or measure line length is not blanket permission to traverse outside the formatter's scope.
+- Each syntax-class formatter handles its node's own tokens/trivia and the boundaries of direct children exposed by its syntax properties. Syntax-list entries are direct children; a list wrapper is not an intervening node. Child interiors belong to their own syntax-class formatters.
+- Follow the [architecture's ownership constraints](../../../.agents/skills/formatter-workflow/references/architecture.md#ownership) for observation and cooperation. Historical ancestor/sibling observation and child-request permissions do not authorize rejected implementation shortcuts. Retain their required behavioral results for reconciliation with the human; a general requirement to classify multiline shape or measure line length is not permission to traverse outside the formatter's scope.
 - Missing ancestor or sibling formatting does not expand a formatter's responsibility. Format within the current construct's contract without simulating missing ancestor formatting or introducing compensating child transformations. Declaration separation belongs to the containing construct: a neighboring class member left on the same line must not trigger method-header or method-body wrapping.
 - Moving a child changes its owned start boundary, not every line in its subtree. Do not shift descendant indentation as a unit. Child formatters handle their own direct children when visited.
 - Comments, directives, literal contents, and disabled text inside a delegated child are not incidental whitespace to normalize.
@@ -41,7 +43,7 @@ The [attribute-list contract](syntax/attribute-list.md) applies internally in ev
 The formatter evaluates supported constructs using the following trigger sources:
 
 - `max_line_length`
-- kind-specific expansion conditions, such as the confirmed [chain condition](index.md#confirmed-clarifications-for-this-iteration)
+- kind-specific expansion conditions, such as the confirmed [chain condition](#confirmed-layout-decisions)
 - already-multiline children when the parent family treats multiline children as a trigger
 - indentation mismatches caused by `indent_style` or `indent_size`
 - explicit line-ending mismatches when `end_of_line` is configured
@@ -50,11 +52,14 @@ The formatter evaluates supported constructs using the following trigger sources
 
 The formatter does not introduce separate item-count triggers for generic comma-separated block families unless a family spec explicitly says otherwise.
 
-Line-length limits apply to the entire relevant source line, including leading whitespace, preceding text, preserved inline spacing, and trailing text/comments. Equality with the limit is accepted. Each tab contributes the effective configured `indent_size` to line length, regardless of its position or `indent_style`; all other characters are measured in UTF-16 code units. Each tab has this fixed width rather than advancing to a tab stop. Re-evaluate affected lines after owned indentation/line-placement changes and after each width-reduction step.
+Apply the formatter skill's [width-context rules](../../../.agents/skills/formatter-workflow/references/implementation-notes.md#width-context) for full-line measurement, tab/UTF-16 width, and declaration measurement bounds. Measurement context does not expand rewrite ownership or authorize compensation for missing parent placement.
 
-Measurement context and rewrite scope are distinct: use the owning contract's relevant full-line context to choose the rightmost eligible transformation, then change only that transformation's owned boundaries. The [observation restrictions](#rewrite-ownership-and-contextual-observation) still apply; full-line measurement does not authorize compensating for missing parent placement, including declaration separation.
+## Confirmed Layout Decisions
 
-For declaration-owned width decisions, bound the relevant line by the declaration's first and last tokens, including their trivia. Include current header, child, and body text within that context; exclude enclosing-declaration prefixes and following declarations. This applies equally to attached and detached declarations. Parent-owned declaration separation runs before child formatting when implemented; its absence must not cause additional child wrapping. Do not recover exterior text through ancestor traversal, earlier snapshots, or syntax-tree reattachment to compensate for that absence.
+These decisions were confirmed independently of the [archived family proposals](https://github.com/AndreiShenets/CodeAnalysis.CSharp/tree/6c5c07542a047709f2cacdd5658781ad96f1f655/docs/specs/structural-honesty/legacy); they do not adopt the rest of those examples or prove implementation.
+
+- **Assignment placement:** a short assigned expression may stay inline or start on an author-selected indented line; an expression that is itself multiline starts below the assignment, one indentation level beyond the host's baseline. Owned applicability remains with [EqualsValueClause #95](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/95) and [assignment-class coordination #96](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/96).
+- **Chains:** the additional single-line expansion condition is a line longer than 80 characters with at least three structural hops. Any multiline part also requires chain expansion. `.`, `?.`, and `!.` have equivalent layout roles and lead continuation lines. A single-line initial call may stay together, but its access still counts; nested chains have independent hop counts. Concrete ownership and remaining behavior are coordinated in [#111](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/111), [#112](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/112), [#113](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/113), and [#109](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/109).
 
 ## Rewrite Order
 
@@ -63,7 +68,7 @@ For a supported construct:
 1. Apply opted-in [whitespace-only boundary joins](#whitespace-only-boundary-joining), then classify the resulting shape.
 2. Apply the construct's normal canonical multiline shape.
 3. Apply already-triggered child formatting rules. Reconcile required joins, baselines, and parent placement after child moves before further decisions.
-4. Apply accepted fallback mechanics, such as [type-parameter-list splitting](syntax/type-parameter-list.md#parent-cooperation-and-width-processing), last.
+4. Apply accepted fallback mechanics, such as [type-parameter-list splitting](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterList/WidthTests.cs), last.
 5. If the line is still too long after all accepted mechanics, keep the code as-is.
 
 ### Right-to-left width processing
@@ -78,23 +83,23 @@ For every supported construct, when a line exceeds the configured limit, apply p
 
 This order governs width-reduction choices within a construct's structural scope. Parent-first traversal and required child normalization still follow the processing model above.
 
-[Attribute exterior placement and parent cooperation](syntax/attribute-list.md#parent-cooperation-and-width-processing) precede ordinary host header/body width fallbacks. Normalize authored multiline children and reconcile parent shape and structural baselines before width-only attribute-interior expansion; remeasure after exterior separation before applying remaining host width steps. Each owner changes only its own boundaries, without ancestor/child previews or subtree shifts.
+[Attribute exterior placement and host cooperation](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/360#issuecomment-6636919265) precede ordinary host header/body width fallbacks. Normalize authored multiline children and reconcile parent shape and structural baselines before width-only attribute-interior expansion; remeasure after exterior separation before applying remaining host width steps. Each owner changes only its own boundaries, without ancestor/child previews or subtree shifts.
 
-The [method](syntax/method-declaration.md#triggers-and-right-to-left-width-processing), [constructor](syntax/constructor-declaration.md#triggers-and-right-to-left-width-processing), and [class](syntax/class-declaration.md#processing-and-right-to-left-width) contracts enumerate their width steps. [Structs](syntax/struct-declaration.md), [record classes](syntax/record-declaration.md), and [record structs](syntax/record-struct-declaration.md) apply the class sequence with their specified component mappings.
+The approved [method width tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/MethodDeclaration/WidthTests.cs) and [constructor width tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ConstructorDeclaration/WidthTests.cs) govern their selected width steps. Constructor child-interior/width composition remains outside the owner-only migration, with [requirement accounting and retained fixtures under #272](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/272#issuecomment-6609043474). The approved [class](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ClassDeclaration/WidthTests.cs) and [struct width tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/StructDeclaration/WidthTests.cs) govern their migrated scopes; class composition accounting is in [#358](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/358), and broader struct work in [#236](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/236). The approved [shared record width tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/RecordDeclaration/WidthTests.cs) govern the migrated scope for both record kinds; retained child-width requirements and broader completion remain tracked in [#237](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/237)/[#238](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/238), rather than inferred complete from closed list migrations.
 
 ## Block Model
 
-Apply the [attached-block rules](attachment-and-delimiters.md#attached-block-rules). Compact member bodies move intact; their header cannot trigger interior expansion. [Blocks](syntax/block.md#accepted-layouts-triggers-and-canonical-shape) and [parameter lists](syntax/parameter-list.md#empty-lists) specify their empty-interior rules.
+Apply the [attached-block rules](attachment-and-delimiters.md#attached-block-rules). Compact member bodies move intact; their header cannot trigger interior expansion. [Block tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/Block/LayoutTests.cs) and [parameter-list tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/LayoutTests.cs) specify their empty-interior rules.
 
 ## Indentation And Whitespace
 
 - Resolve code indentation baselines from structural and attachment relationships as whole indentation levels, then render those levels using `indent_style` and `indent_size`. Parent formatting establishes the expected indentation before child formatting applies its relative offsets. Correct indentation at each construct's owned boundaries; children use the resolved parent level rather than measuring authored whitespace.
 - Ordinary continuation parts at the same structural level use one shared continuation indentation. Successive line breaks do not accumulate indentation.
-- Extra indentation comes from nested structure or an explicit section rule. Declaration and child contracts define their baselines, including [all-host constraint sections](constraint-sections.md#placement), [method bodies](syntax/method-declaration.md#header-extent-and-indentation), and [constructor bodies](syntax/constructor-declaration.md#terms-and-shared-rules).
+- Extra indentation comes from nested structure or an explicit section rule. Declaration and child contracts define their baselines, including [all-host constraint sections](constraint-sections.md#placement), [method bodies](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/MethodDeclaration/HostTests.cs), and [constructor-owned body placement](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ConstructorDeclaration/LayoutTests.cs).
 - Preserve authored code-line boundaries, even when the code would fit inline, except at opted-in [joining boundaries](#whitespace-only-boundary-joining). Remove intervening blank or whitespace-only lines within headers and at structural body boundaries, but retain a break between previously separated code parts at other boundaries. The owning kind must enumerate its boundaries.
-- Preserve the exact number of authored blank lines between statements. Spacing between declarations belongs to their containing construct, not to either declaration.
+- Apply the [common statement/declaration spacing rule](../../../.agents/skills/formatter-workflow/references/common-rules.md#structural-layout): require a blank line when either adjacent entry is multiline, preserving larger authored gaps. Spacing between declarations belongs to their containing construct, not to either declaration.
 - These are general defaults, applied only at boundaries owned by a supported kind. They do not authorize normalization inside unsupported/delegated children.
-- Preserve horizontal whitespace between parts remaining on the same physical line, including tabs, attachment boundaries, punctuation, and comment prefixes. Missing or excess inline spaces are not formatting violations. When a boundary requires a new line, replace its horizontal whitespace with the required line break and indentation rather than retaining trailing whitespace.
+- Preserve horizontal whitespace between parts remaining on the same physical line, including tabs, attachment boundaries, punctuation, and comment prefixes. Missing or excess inline spaces are not formatting violations except for syntax-owned exceptions: [arrow-clause tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArrowExpressionClause/LayoutTests.cs) require one space at an otherwise trivia-free arrow/expression boundary. Existing whitespace and other trivia remain unchanged by that spacing operation. When a boundary requires a new line, replace its horizontal whitespace with the required line break and indentation rather than retaining trailing whitespace.
 - Preserve same-line trailing-comment spacing, including after an opening delimiter. Comment ownership and required standalone placement still apply; they do not impose a count of inline spaces.
 - Comments and directives are not whitespace. Preserve comment text and order while correcting owned indentation and structural gaps, applying [standalone comment indentation](#standalone-comment-indentation) where required. Preserve directive formatting exactly as specified below. Join separated code only at opted-in whitespace-only boundaries. Never join across protective trivia.
 - Blank lines inside comment/literal contents or disabled text are not removable structural gaps. Preserved inter-statement gaps retain their count; this rule does not introduce a cleanup pass for their whitespace contents.
@@ -105,16 +110,17 @@ Each owning syntax contract explicitly selects the boundaries that join. At a se
 
 | Selected boundary | Spacing when joined | Owning contract |
 | --- | --- | --- |
-| Leading `=>` / expression | One space | [Arrow clause](syntax/arrow-expression-clause.md#canonical-shape) in methods and constructors |
-| Leading initializer `:` / `base` or `this` | One space | [Constructor declaration and initializer](syntax/constructor-declaration.md) |
-| Leading constraint-clause `:` / first constraint | One space | [Type-parameter constraint clause](syntax/type-parameter-constraint-clause.md#canonical-boundaries) |
-| Leading base-list `:` / first base entry | One space | [Base list](syntax/base-list.md#baselines-and-leading-part-placement) |
-| Method name, or its type-parameter child, / parameter `(` | No space | [Method declaration](syntax/method-declaration.md#header) |
-| Constructor name / parameter `(` | No space | [Constructor declaration](syntax/constructor-declaration.md) |
-| Class name, or its type-parameter child, / primary-parameter `(` | No space | [Class declaration](syntax/class-declaration.md#header-boundaries-and-joining) |
-| Struct or record name, or its type-parameter child, / primary-parameter `(` | No space | [Struct](syntax/struct-declaration.md), [record class](syntax/record-declaration.md), and [record struct](syntax/record-struct-declaration.md) mappings |
-| Initializer `base` or `this` / argument `(` | No space | [Constructor declaration and initializer](syntax/constructor-declaration.md) |
-| Primary-base type / argument `(` | No space | [Primary-constructor base type](syntax/primary-constructor-base-type.md#joining-baselines-and-triggers) |
+| Leading `=>` / expression | One space | [Arrow-clause tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArrowExpressionClause/LayoutTests.cs), independently of host |
+| Leading initializer `:` / `base` or `this` | One space | [Deferred joining delivery #45](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/45); outside the reviewed initializer-owned placement/attachment migration |
+| Leading constraint-clause `:` / first constraint | One space | [Reviewed constraint-clause layout tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterConstraintClause/LayoutTests.cs) |
+| Leading base-list `:` / first base entry | One space | [Base-list tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/BaseList/) |
+| Method name, or its type-parameter child, / parameter `(` | No space | Deferred under [#45](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/45), outside the reviewed MethodDeclaration migration |
+| Constructor name / parameter `(` | No space | [Deferred joining delivery #45](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/45); outside the reviewed constructor-owned placement migration |
+| Class name, or its type-parameter child, / primary-parameter `(` | No space | [Class declaration tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ClassDeclaration/LayoutTests.cs) |
+| Struct or record name, or its type-parameter child, / primary-parameter `(` | No space | [Struct declaration tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/StructDeclaration/LayoutTests.cs) and [shared record tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/RecordDeclaration/LayoutTests.cs) |
+| Empty parameter-list `(` / `)` interior, in every host | No space | [ParameterList executable contract](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/LayoutTests.cs); other list classes retain their own profiles |
+| Initializer `base` or `this` / argument `(` | No space | [ConstructorInitializer executable contract](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ConstructorInitializer/LayoutTests.cs), including [join-induced argument-width integration](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ConstructorInitializer/WidthTests.cs) |
+| Primary-base type / argument `(` | No space | [Primary-constructor base-type tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/PrimaryConstructorBaseType/) |
 | Generic-name identifier / type-argument `<` | No space | [Generic name](syntax/generic-name.md#attachment-and-baselines) |
 | Separated interior token boundaries of an unprotected omitted-only type-argument list | No space | [Type-argument list](syntax/type-argument-list.md#omitted-only-lists); the complete interior must qualify |
 

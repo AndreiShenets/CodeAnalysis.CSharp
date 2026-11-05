@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -10,11 +12,415 @@ internal static class InterfaceDeclarationSyntaxExtensions
     extension(InterfaceDeclarationSyntax node)
     {
         /// <summary>
+        /// Formats owned header, attribute, constraint, body and member boundaries at the supplied baseline.
+        /// Applies body, section, whole-base and identifier width steps in order; child interiors remain delegated.
+        /// </summary>
+        /// <example>At baseline 0 and max_line_length = 33:
+        /// <code><![CDATA[
+        /// // Before:
+        /// interface I<T> where T : class { }
+        /// // After:
+        /// interface I<T> where T : class
+        /// { }
+        /// ]]></code></example>
+        internal (InterfaceDeclarationSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            (InterfaceDeclarationSyntax result, bool changed) =
+                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
+
+            (result, bool bodyChanged) =
+                result.ReformatBodyForWidth(options, indentCount, newLine, cancellationToken);
+
+            if (bodyChanged)
+            {
+                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+            }
+
+            (result, bool sectionChanged) =
+                result.ReformatConstraintSectionForWidth(
+                    result.ConstraintClauses,
+                    result.GetSectionIndentCount(indentCount, cancellationToken),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            (result, bool baseChanged) =
+                result.ReformatBasePlacement(options, indentCount, newLine, cancellationToken, forWidth: true);
+
+            (result, bool identifierChanged) =
+                result.ReformatIdentifierForWidth(options, indentCount, newLine, cancellationToken);
+
+            bool reconciled = false;
+
+            if (sectionChanged || baseChanged || identifierChanged)
+            {
+                (result, reconciled) =
+                    result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+            }
+
+            return (result, changed || bodyChanged || sectionChanged || baseChanged || identifierChanged || reconciled);
+        }
+
+        /// <summary>Moves an inline body below an overlong header, preserving compact braces and child interiors.</summary>
+        /// <example>At baseline 0 and max_line_length = 33:
+        /// <code><![CDATA[
+        /// // Before:
+        /// interface I<T> where T : class { }
+        /// // After:
+        /// interface I<T> where T : class
+        /// { }
+        /// ]]></code></example>
+        private (InterfaceDeclarationSyntax Node, bool Changed) ReformatBodyForWidth(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            if (node.OpenBraceToken.RawKind == 0
+                || !node.GetLastHeaderPart().Span.ConnectsOnTheSameLineWith(
+                    node.OpenBraceToken.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                )
+                || !node.IsMaxLineLengthExceeded(options, node.OpenBraceToken, cancellationToken)
+            )
+            {
+                return (node, false);
+            }
+
+            return node.ReformatBoundaries(
+                [node.GetLastHeaderPart(), node.OpenBraceToken],
+                BoundaryLayout.Structural(indentCount, breakRequired: true),
+                options,
+                newLine,
+                cancellationToken
+            );
+        }
+
+        /// <summary>
+        /// Moves an inline identifier to the flat continuation when its line still exceeds width.
+        /// Following-list attachment and interiors remain intact; separated identifiers remain unchanged.
+        /// </summary>
+        /// <example>At baseline 0 and max_line_length = 32:
+        /// <code><![CDATA[
+        /// // Before:
+        /// public partial interface LongName<T>;
+        /// // After:
+        /// public partial interface
+        ///     LongName<T>;
+        /// ]]></code></example>
+        private (InterfaceDeclarationSyntax Node, bool Changed) ReformatIdentifierForWidth(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            if (!node.Keyword.Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
+                || !node.IsMaxLineLengthExceeded(options, node.Identifier, cancellationToken)
+            )
+            {
+                return (node, false);
+            }
+
+            return node.ReformatBoundaries(
+                [node.Keyword, node.Identifier],
+                BoundaryLayout.Structural(indentCount + 1, breakRequired: true),
+                options,
+                newLine,
+                cancellationToken
+            );
+        }
+
+        /// <summary>Establishes owned placement and attribute exterior width before ordinary header width steps.</summary>
+        /// <example>At baseline 0 with default indentation:
+        /// <code><![CDATA[
+        /// // Before:
+        /// interface I<T>
+        /// where T : class { }
+        /// // After:
+        /// interface I<T>
+        ///     where T : class
+        /// { }
+        /// ]]></code></example>
+        private (InterfaceDeclarationSyntax Node, bool Changed) ReformatStructure(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            (InterfaceDeclarationSyntax result, bool headerChanged) =
+                node.ReformatHeader(options, indentCount, newLine, cancellationToken);
+
+            (result, bool baseChanged) =
+                result.ReformatBasePlacement(options, indentCount, newLine, cancellationToken);
+
+            (result, bool sectionChanged) =
+                result.ReformatConstraintSection(
+                    options,
+                    result.GetSectionIndentCount(indentCount, cancellationToken),
+                    newLine,
+                    cancellationToken
+                );
+
+            (result, bool bodyChanged) =
+                result.ReformatBody(options, indentCount, newLine, cancellationToken);
+
+            (result, bool attributesChanged) =
+                result.ReformatAttributeSequence(options, indentCount, newLine, cancellationToken);
+
+            return (result, headerChanged || baseChanged || sectionChanged || bodyChanged || attributesChanged);
+        }
+
+        /// <summary>Normalizes flat header continuations; the containing owner places the first token or attribute.</summary>
+        /// <example>At baseline 0 with default indentation:
+        /// <code><![CDATA[
+        /// // Before:
+        /// public
+        /// interface
+        /// I<T>;
+        /// // After:
+        /// public
+        ///     interface
+        ///     I<T>;
+        /// ]]></code></example>
+        private (InterfaceDeclarationSyntax Node, bool Changed) ReformatHeader(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            List<SyntaxNodeOrToken> parts = [.. node.Modifiers, node.Keyword, node.Identifier];
+
+            if (node.TypeParameterList is { } typeParameters)
+            {
+                parts.Add(typeParameters);
+            }
+
+            return node.ReformatBoundaries(
+                parts,
+                BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
+                options,
+                newLine,
+                cancellationToken
+            );
+        }
+
+        /// <summary>
+        /// Places the whole base list after a multiline preceding header/list or an overlong shared line.
+        /// An authored trailing colon stays attached; entries and child interiors remain base-list-owned.
+        /// </summary>
+        /// <example>At baseline 0 with default indentation:
+        /// <code><![CDATA[
+        /// // Before:
+        /// interface I<T> : IFirst<T>,
+        ///     ISecond;
+        /// // After:
+        /// interface I<T>
+        ///     : IFirst<T>,
+        ///     ISecond;
+        /// // Before (trailing colon):
+        /// interface I<T> :
+        ///     IFirst<T>;
+        /// // After (unchanged):
+        /// interface I<T> :
+        ///     IFirst<T>;
+        /// ]]></code></example>
+        private (InterfaceDeclarationSyntax Node, bool Changed) ReformatBasePlacement(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken,
+            bool forWidth = false
+        )
+        {
+            if (node.BaseList is not { } baseList)
+            {
+                return (node, false);
+            }
+
+            SyntaxNodeOrToken preceding = node.GetHeaderBeforeBase();
+
+            bool trailingColon =
+                preceding.Span.ConnectsOnTheSameLineWith(baseList.ColonToken.Span, node.SyntaxTree, cancellationToken)
+                && TextSpan.FromBounds(baseList.ColonToken.SpanStart, baseList.ColonToken.FullSpan.End)
+                    .IsMultiline(node.SyntaxTree, cancellationToken);
+
+            bool required =
+                !trailingColon
+                && (
+                    TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, preceding.Span.End)
+                        .IsMultiline(node.SyntaxTree, cancellationToken)
+                    || baseList.HasMultilineSpan(cancellationToken)
+                    || (forWidth && node.IsMaxLineLengthExceeded(options, baseList.ColonToken, cancellationToken))
+                );
+
+            return node.ReformatBoundaries(
+                [preceding, baseList],
+                BoundaryLayout.Structural(node.GetSectionIndentCount(indentCount, cancellationToken), required),
+                options,
+                newLine,
+                cancellationToken
+            );
+        }
+
+        /// <summary>
+        /// Places braces and direct member starts with shared entry gaps, preserving member interiors.
+        /// Compact empty braces stay intact; present semicolons retain inline versus standalone placement.
+        /// </summary>
+        /// <example>At baseline 0 with default indentation:
+        /// <code>
+        /// // Before:
+        /// interface I { void M(); }
+        /// // After:
+        /// interface I
+        /// {
+        ///     void M();
+        /// }
+        /// </code></example>
+        private (InterfaceDeclarationSyntax Node, bool Changed) ReformatBody(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            bool changed = false;
+
+            if (node.OpenBraceToken.RawKind != 0)
+            {
+                bool bodyMultiline =
+                    TextSpan.FromBounds(node.OpenBraceToken.SpanStart, node.CloseBraceToken.Span.End)
+                        .IsMultiline(node.SyntaxTree, cancellationToken);
+
+                bool headerMultiline =
+                    TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.GetLastHeaderPart().Span.End)
+                        .IsMultiline(node.SyntaxTree, cancellationToken);
+
+                (node, changed) =
+                    node.ReformatBoundaries(
+                        [node.GetLastHeaderPart(), node.OpenBraceToken],
+                        BoundaryLayout.Structural(
+                            indentCount,
+                            node.Members.Count > 0 || headerMultiline || bodyMultiline
+                        ),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                if (node.Members.Count > 0)
+                {
+                    (node, bool firstChanged) =
+                        node.ReformatBoundaries(
+                            [node.OpenBraceToken, node.Members[0]],
+                            BoundaryLayout.BlockStart(indentCount + 1),
+                            options,
+                            newLine,
+                            cancellationToken
+                        );
+
+                    (node, bool membersChanged) =
+                        node.ReformatBoundaries(
+                            node.Members,
+                            BoundaryLayout.Grouped(indentCount + 1, breakRequired: true),
+                            options,
+                            newLine,
+                            cancellationToken
+                        );
+
+                    (node, bool gapsChanged) =
+                        node.ReformatSectionGaps(node.Members, newLine, cancellationToken);
+
+                    changed |= firstChanged || membersChanged || gapsChanged;
+                }
+
+                SyntaxNodeOrToken previous =
+                    node.Members.Count > 0 ? node.Members.Last() : node.OpenBraceToken;
+
+                BoundaryLayout closingLayout =
+                    node.Members.Count > 0
+                        ? BoundaryLayout.BlockEnd(indentCount, indentCount + 1)
+                        : BoundaryLayout.EmptyBlock(indentCount, indentCount + 1, bodyMultiline);
+
+                (node, bool closerChanged) =
+                    node.ReformatBoundaries(
+                        [previous, node.CloseBraceToken],
+                        closingLayout,
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                changed |= closerChanged;
+            }
+
+            if (node.SemicolonToken.RawKind != 0)
+            {
+                SyntaxNodeOrToken previous =
+                    node.CloseBraceToken.RawKind != 0 ? node.CloseBraceToken : node.GetLastHeaderPart();
+
+                (node, bool terminatorChanged) =
+                    node.ReformatBoundaries(
+                        [previous, node.SemicolonToken],
+                        BoundaryLayout.Structural(indentCount, breakRequired: false),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                changed |= terminatorChanged;
+            }
+
+            return (node, changed);
+        }
+
+        private SyntaxToken GetFirstHeaderToken() =>
+            node.Modifiers.Count > 0
+                ? node.Modifiers[0]
+                : node.Keyword;
+
+        private SyntaxNodeOrToken GetHeaderBeforeBase() =>
+            node.TypeParameterList?.AsSyntaxNodeOrToken() ?? node.Identifier;
+
+        private SyntaxNodeOrToken GetLastHeaderPart() =>
+            node.ConstraintClauses.Count > 0
+                ? node.ConstraintClauses.Last()
+                : node.BaseList?.AsSyntaxNodeOrToken() ?? node.GetHeaderBeforeBase();
+
+        /// <summary>Resolves the constraint baseline from the header's own name placement.</summary>
+        /// <example>At declaration baseline 0:
+        /// <code><![CDATA[
+        /// // Input (section baseline 1):
+        /// interface I<T>;
+        /// // Input (section baseline 2):
+        /// interface
+        ///     I<T>;
+        /// ]]></code></example>
+        private uint GetSectionIndentCount(uint indentCount, CancellationToken cancellationToken) =>
+            indentCount
+            + (
+                node.GetFirstHeaderToken()
+                    .Span
+                    .ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
+                        ? 1u
+                        : 2u
+            );
+
+        /// <summary>
         /// Places interface clause starts using the name's structural baseline. Observes the header span,
         /// including an inherited-interface list, without editing its interior or the final clause's exterior.
-        /// The caller applies clause-owned joins before requesting placement.
         /// </summary>
-        /// <example>With name baseline 0 and default options:
+        /// <example>With section baseline 1 and default options:
         /// <code><![CDATA[
         /// // Before:
         /// interface I<T>
@@ -25,17 +431,15 @@ internal static class InterfaceDeclarationSyntaxExtensions
         /// ]]></code></example>
         internal (InterfaceDeclarationSyntax Node, bool Changed) ReformatConstraintSection(
             FormattingOptions options,
-            uint nameIndentCount,
+            uint sectionIndentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
             node.ReformatConstraintSection(
                 node.ConstraintClauses,
-                node.Modifiers.Count > 0 ? node.Modifiers[0] : node.Keyword,
-                node.BaseList?.AsSyntaxNodeOrToken()
-                    ?? node.TypeParameterList?.AsSyntaxNodeOrToken()
-                    ?? node.Identifier,
-                nameIndentCount + 1,
+                node.GetFirstHeaderToken(),
+                node.BaseList?.AsSyntaxNodeOrToken() ?? node.GetHeaderBeforeBase(),
+                sectionIndentCount,
                 options,
                 newLine,
                 cancellationToken

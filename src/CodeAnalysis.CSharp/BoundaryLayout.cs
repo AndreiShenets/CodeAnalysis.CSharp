@@ -18,6 +18,7 @@ internal readonly struct BoundaryLayout
     internal uint CommentIndent { get; }
     internal bool BreakRequired { get; }
     internal bool BreakAfterMultilineComment => _kind != BoundaryKind.Attached;
+    internal bool HasFollowingCode => _kind != BoundaryKind.FileEnd;
 
     private BoundaryLayout(BoundaryKind kind, uint codeIndent, uint commentIndent, bool breakRequired)
     {
@@ -96,6 +97,10 @@ internal readonly struct BoundaryLayout
     /// </example>
     internal static BoundaryLayout Attached(uint indentCount, bool breakRequired) =>
         new(BoundaryKind.Attached, indentCount, indentCount, breakRequired);
+
+    /// <summary>Retains code placement and gap policy while selecting a distinct standalone-comment baseline.</summary>
+    internal BoundaryLayout WithCommentIndent(uint indentCount) =>
+        new(_kind, CodeIndent, indentCount, BreakRequired);
 
     /// <summary>
     /// Places the first statement below the opening brace. Remove brace-adjacent gaps,
@@ -195,6 +200,24 @@ internal readonly struct BoundaryLayout
         new(BoundaryKind.BetweenStatements, indentCount, indentCount, breakRequired);
 
     /// <summary>
+    /// Reindents standalone file-end comments while preserving trailing gaps and final-newline presence.
+    /// The end-of-file token introduces no code-line separator.
+    /// </summary>
+    /// <example>
+    /// FileEnd(0), with no final newline in either input or output:
+    /// <code>
+    /// // Before:
+    /// class C { }
+    ///     // Done.
+    /// // After:
+    /// class C { }
+    /// // Done.
+    /// </code>
+    /// </example>
+    internal static BoundaryLayout FileEnd(uint indentCount) =>
+        new(BoundaryKind.FileEnd, indentCount, indentCount, breakRequired: false);
+
+    /// <summary>
     /// Places the closing brace below the last statement, with separately resolved comment indentation.
     /// Remove brace-adjacent gaps while preserving grouping up to the last directive.
     /// </summary>
@@ -289,7 +312,7 @@ internal readonly struct BoundaryLayout
     internal bool PreservesBlankLines(int position, int firstDirective, int lastDirective) =>
         _kind switch
         {
-            BoundaryKind.BetweenStatements => true,
+            BoundaryKind.BetweenStatements or BoundaryKind.FileEnd => true,
             BoundaryKind.BlockStart => firstDirective >= 0 && position > firstDirective,
             BoundaryKind.BlockEnd => lastDirective >= 0 && position <= lastDirective,
             BoundaryKind.EmptyBlock => firstDirective >= 0 && position > firstDirective && position <= lastDirective,
@@ -302,6 +325,7 @@ internal readonly struct BoundaryLayout
         Attached,
         BlockStart,
         BetweenStatements,
+        FileEnd,
         BlockEnd,
         EmptyBlock
     }

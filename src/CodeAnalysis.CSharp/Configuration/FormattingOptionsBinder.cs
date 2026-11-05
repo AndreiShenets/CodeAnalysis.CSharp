@@ -53,21 +53,21 @@ internal static class FormattingOptionsBinder
         };
     }
 
-    private static string? GetLineEnding(AnalyzerConfigOptions options)
+    private static EndOfLine GetLineEnding(AnalyzerConfigOptions options)
     {
         if (!TryGetTrimmedValue(options, FormattingOptions.EndOfLineOptionName, out string? value))
         {
-            return null;
+            return EndOfLine.Infer;
         }
 
         string normalizedValue = value.ToLowerInvariant();
 
         return normalizedValue switch
         {
-            "lf" => "lf",
-            "cr" => "cr",
-            "crlf" => "crlf",
-            _ => null,
+            "lf" => EndOfLine.Lf,
+            "cr" => EndOfLine.Cr,
+            "crlf" => EndOfLine.CrLf,
+            _ => EndOfLine.Infer,
         };
     }
 

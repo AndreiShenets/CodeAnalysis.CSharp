@@ -13,6 +13,52 @@ internal static class BlockSyntaxExtensions
     extension(BlockSyntax body)
     {
         /// <summary>
+        /// Normalizes block-owned boundaries, then applies the permitted closing-brace width break
+        /// to a compact comment-only interior. The host supplies the structural baseline and owns
+        /// opening-brace placement; direct statement interiors and exterior trivia remain unchanged.
+        /// </summary>
+        /// <example>With baseline 1, four-space indentation and max_line_length = 33:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     C()
+        ///     { /* 12345678901234567890 */ }
+        /// }
+        /// // After:
+        /// class C
+        /// {
+        ///     C()
+        ///     { /* 12345678901234567890 */
+        ///     }
+        /// }
+        /// </code>
+        /// A fitting comment-only interior or any compact comment-free empty interior stays inline.
+        /// </example>
+        internal (BlockSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            (BlockSyntax result, bool normalized) =
+                body.ReformatInterior(options, indentCount, newLine, cancellationToken);
+
+            bool widthChanged = false;
+
+            if (result.IsCompactCommentOnly(cancellationToken)
+                && result.IsMaxLineLengthExceeded(options, result.OpenBraceToken, cancellationToken)
+            )
+            {
+                (result, widthChanged) =
+                    result.ReformatInterior(options, indentCount, newLine, cancellationToken, expandForWidth: true);
+            }
+
+            return (result, normalized || widthChanged);
+        }
+
+        /// <summary>
         /// Identifies a statement-free block whose braces share a line and enclose an ordinary comment.
         /// Used to decide whether closing-brace expansion is an available width step.
         /// </summary>
@@ -23,7 +69,7 @@ internal static class BlockSyntaxExtensions
         /// class C { void M() { return; } }    // false: contains a statement
         /// </code>
         /// </example>
-        internal bool IsCompactCommentOnly(CancellationToken cancellationToken) =>
+        private bool IsCompactCommentOnly(CancellationToken cancellationToken) =>
             body.Statements.Count == 0
             // Any intervening line break, including inside comment trivia, puts } on a later source line.
             // This rejects multiline interiors before the comment-presence check below.
@@ -44,10 +90,12 @@ internal static class BlockSyntaxExtensions
 
         /// <summary>
         /// Normalizes direct statement starts, the closing brace, and their boundary trivia.
-        /// Preserves block-start placement, statement interiors, and inter-statement grouping.
+        /// Preserves block-start placement, statement interiors, and larger inter-statement gaps;
+        /// requires a blank line between adjacent statements when either statement is multiline.
         /// </summary>
         /// <remarks>
-        /// The walker supplies code and comment baselines. <paramref name="expandForWidth"/>
+        /// The supplied baseline places statements and standalone comments one level inside the block.
+        /// <paramref name="expandForWidth"/>
         /// requests a closing-brace break. The caller visits supported descendants separately.
         /// </remarks>
         /// <example>
@@ -67,9 +115,9 @@ internal static class BlockSyntaxExtensions
         /// }
         /// </code>
         /// </example>
-        internal (BlockSyntax Node, bool Changed) ReformatInterior(
+        private (BlockSyntax Node, bool Changed) ReformatInterior(
             FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker,
+            uint indentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken,
             bool expandForWidth = false
@@ -84,21 +132,33 @@ internal static class BlockSyntaxExtensions
             // so a one-token statement can receive independent leading and trailing edits.
             Dictionary<SyntaxToken, SyntaxToken> replacements = [];
             SyntaxToken previous = body.OpenBraceToken;
+            StatementSyntax? previousStatement = null;
+
             foreach (StatementSyntax statement in body.Statements)
             {
                 SyntaxToken first = statement.GetFirstToken();
-                uint statementIndent = indentationWalker.GetIndentCount(first);
+                uint statementIndent = indentCount + 1;
+
                 BoundaryLayout layout =
                     previous == body.OpenBraceToken
                         ? BoundaryLayout.BlockStart(indentCount: statementIndent)
                         : BoundaryLayout.BetweenStatements(indentCount: statementIndent);
 
-                NormalizeBoundary(previous, first, layout);
+                bool blankLineRequired =
+                    previousStatement is not null
+                    && (
+                        previousStatement.HasMultilineSpan(cancellationToken)
+                        || statement.HasMultilineSpan(cancellationToken)
+                    );
+
+                NormalizeBoundary(previous, first, layout, blankLineRequired);
                 previous = statement.GetLastToken();
+                previousStatement = statement;
             }
 
-            uint closingIndent = indentationWalker.GetIndentCount(body.CloseBraceToken);
-            uint commentIndent = indentationWalker.GetLeadingTriviaIndentCount(body.CloseBraceToken);
+            uint closingIndent = indentCount;
+            uint commentIndent = indentCount + 1;
+
             BoundaryLayout closingLayout =
                 body.Statements.Count == 0
                     ? BoundaryLayout.EmptyBlock(codeIndent: closingIndent, commentIndent: commentIndent, breakRequired: expanded)
@@ -112,6 +172,7 @@ internal static class BlockSyntaxExtensions
 
             // Collects both sides of one block-owned boundary using its selected layout and resolved indentation.
             // The layout distinguishes brace-edge trimming from inter-statement grouping preservation.
+            // Adjacent multiline statements additionally select the shared minimum-gap operation.
             // Merges into captured replacements so editing one side of a token retains earlier edits to its other side.
             // With BlockStart(indentCount: 2) and four-space indentation, for the { / return boundary only:
             // Before:
@@ -125,7 +186,12 @@ internal static class BlockSyntaxExtensions
             //     void M() {
             //         return; }
             // }
-            void NormalizeBoundary(SyntaxToken preceding, SyntaxToken following, BoundaryLayout layout)
+            void NormalizeBoundary(
+                SyntaxToken preceding,
+                SyntaxToken following,
+                BoundaryLayout layout,
+                bool blankLineRequired = false
+            )
             {
                 (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
                     preceding.ReformatBoundaryTrivia(
@@ -136,15 +202,34 @@ internal static class BlockSyntaxExtensions
                         cancellationToken
                     );
 
+                if (blankLineRequired)
+                {
+                    (SyntaxTriviaList spacedTrailing, SyntaxTriviaList spacedLeading) =
+                        preceding.WithTrailingTrivia(trailing).EnsureBoundaryBlankLines(
+                            following.WithLeadingTrivia(leading),
+                            newLine,
+                            cancellationToken
+                        );
+
+                    trailingChanged |= spacedTrailing.Count != trailing.Count;
+                    leadingChanged |= spacedLeading.Count != leading.Count;
+                    trailing = spacedTrailing;
+                    leading = spacedLeading;
+                }
+
                 if (trailingChanged)
                 {
-                    SyntaxToken current = replacements.TryGetValue(preceding, out SyntaxToken replacement) ? replacement : preceding;
+                    SyntaxToken current =
+                        replacements.TryGetValue(preceding, out SyntaxToken replacement) ? replacement : preceding;
+
                     replacements[preceding] = current.WithTrailingTrivia(trailing);
                 }
 
                 if (leadingChanged)
                 {
-                    SyntaxToken current = replacements.TryGetValue(following, out SyntaxToken replacement) ? replacement : following;
+                    SyntaxToken current =
+                        replacements.TryGetValue(following, out SyntaxToken replacement) ? replacement : following;
+
                     replacements[following] = current.WithLeadingTrivia(leading);
                 }
             }

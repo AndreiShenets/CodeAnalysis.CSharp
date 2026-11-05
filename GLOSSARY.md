@@ -13,7 +13,7 @@ The arrangement of code and trivia being evaluated, including existing line brea
 The arrangement selected by an agreed formatting operation applied to the current layout. It describes that operation's intended result, not a unique layout for the entire program.
 
 **Accepted layout**:
-A placement of code that satisfies the formatting rules. Author choices include permitted line breaks, leading-part placement, and blank lines between entries where the owning spec preserves grouping; these choices do not permit arbitrary indentation or structural gaps.
+A placement of code that satisfies the formatting rules. Author choices include permitted line breaks, leading-part placement, and blank lines between entries where the agreed formatting rules preserve grouping; these choices do not permit arbitrary indentation or structural gaps.
 _Avoid_: Unique canonical layout
 
 **Canonical shape**:
@@ -28,6 +28,9 @@ A list layout transformation that places each entry on its own line. Chopping ca
 
 **Trigger**:
 A condition that requires a layout block to take its canonical shape: exceeding the line length, containing a multiline part, meeting a family-specific expansion condition such as the chain expansion threshold, or violating indentation, line-ending, or comment-placement rules.
+
+**Compact expansion threshold**:
+A construct-specific length threshold that combines with an entry-count condition to require expansion of a single-line layout. It is distinct from the maximum source-line length; exceeding either the local length or entry count alone need not trigger expansion.
 
 **Author-selected line break**:
 A separation of code components onto different physical source lines, introduced by the author as a layout choice. It is distinct from a structural blank line or an incorrect continuation indentation.
@@ -51,6 +54,9 @@ Indentation based on structural relationships rather than the width of preceding
 
 **Supported construct**:
 A syntax construct the formatter evaluates and can rewrite. An unsupported construct's own layout remains untouched; independently supported children follow their own formatting rules.
+
+**Invisible wrapper**:
+A structural container whose visible syntax belongs entirely to its contained construct, with no independent visible component or layout boundary.
 
 ### Blocks and their parts
 
@@ -82,7 +88,7 @@ _Avoid_: Anchor, host anchor, value anchor
 A prefix that visually belongs to the beginning of the following layout block rather than forming a separate host for it. `await`, `return`, and `yield return` are leading parts despite their different roles in C# syntax; combined prefixes such as `return await` belong to the same block beginning. `=` and `=>` are leading parts when they introduce a value or body that continues on the next line; a base-list `:` is also a leading part.
 
 **Leading-part placement**:
-The position of a leading part such as `=` or `=>` at the end of the host line or beginning of the continuation line. This is an author choice where the owning syntax spec accepts both positions; a required position is part of that construct's canonical shape.
+The position of a leading part such as `=` or `=>` at the end of the host line or beginning of the continuation line. This is an author choice where the agreed formatting rules accept both positions; a required position is part of that construct's canonical shape.
 _Avoid_: Trailing arrow, leading arrow (when speaking about the rule rather than one concrete placement)
 
 **Comment ownership**:

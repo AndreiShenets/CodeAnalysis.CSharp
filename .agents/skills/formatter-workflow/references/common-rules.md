@@ -1,0 +1,37 @@
+# Common formatting rules
+
+Cross-cutting defaults only. Changes require explicit human-reviewer approval.
+
+## Defaults
+
+- **Preservation:** retain inline spacing and authored breaks except at selected transformations.
+- **Protected content:** preserve literal contents, documentation, directives, and disabled text. Ordinary-comment indentation may change through agreed shared operations.
+- **Hosts:** format supported kinds in every valid context. Exclusions apply only to the named part.
+
+## Structural layout
+
+- Use structural baselines, not authored whitespace columns. Successive breaks and guarding trivia add no levels.
+- **Indentation inheritance:** non-leading parts inherit their parent's resolved baseline by default. Leading parts apply syntax-defined offsets; explicit syntax/attachment rules may select another source.
+- **Host-relative continuations:** separated continuations default to their formatting host's baseline +1. Resolve nested hosts first: continuing an already-continued host adds a level to that host, not the outermost baseline or authored column. Apply explicit contract offsets.
+- **Invisible wrappers:** pass the baseline through unchanged, with no independent formatting or diagnostic registration. Containing owners handle placement; traversal invokes supported children's own formatters. Only contract-designated wrappers qualify—not merely unsupported kinds.
+- Attached blocks share the preceding component's baseline. Ordinary entries use baseline +1; closers use baseline. Apply contract offsets for continuations/sections.
+- **Braced-body placement:** the host moves a braced body below its header when either is multiline, contents require expansion, or shared comment placement requires separation. Remove structural header/body gaps; move compact empty braces intact.
+- **Compact expansion threshold:** where compact nonempty layout is allowed, chop when **both** direct-entry count and local construct length exceed their thresholds. Neither alone requires expansion; maximum line width triggers independently. Preserve authored multiline layouts and chop entries rather than join them back.
+- Trailing comments stay with their token/entry, including openers. Standalone inter-entry comments accompany the next entry.
+- **Comments before list closers:** standalone ordinary comments immediately before a delimited list's closer use **B + 1**, where **B** is the closer's structural baseline, even in protected empty lists. The closer stays at **B**. Comments remain attached to the closing token without sharing its indentation. Preserve code-attached trailing-comment interiors, directives, and disabled text.
+- Remove only permitted structural gaps; preserve protected content, code/comment order, and contract-defined grouping.
+- **Comma-separated lists:** remove blank/whitespace-only lines at owned interior boundaries, including around boundary comments/directives. [Join](#joining) preceding-entry/comma boundaries with no separator. Preserve trailing commas, child interiors, and exterior grouping between lists. Keep authored multiline nonempty lists multiline, one entry per line; empty lists follow their contract.
+- **Statement/declaration spacing:** adjacent entries need at least one blank line when either is multiline or a class declaration—even a single-line class. Other consecutive single-line entries need only a line break; preserve larger authored gaps. Using directives need no surrounding blank lines, even if multiline. Add no file/container-edge gaps; section boundaries keep their own rules.
+- **Spacing through trivia:** required gaps precede leading-comment groups and follow trailing comments; gaps inside comment groups do not count. For region/conditional groups, retain required gaps outside groups and between active entries and bordering directives. Preserve disabled branches exactly.
+
+## Joining
+
+- Join explicitly selected whitespace-only boundaries with their specified separator. Non-whitespace trivia protects separation.
+- **Empty-list joining:** join multiline empty interiors with no separator only where the owning contract selects them and the whitespace-only rule permits. Preserve already-inline spacing; other kinds retain their empty-layout rules.
+- Join before multiline classification and width decisions. Reconcile required joins and changed baselines after child moves.
+
+## Width
+
+- Apply required placement, indentation, joins, and child normalization before measuring.
+- Apply eligible reductions right to left, remeasuring after each; stop when lines fit. This is a behavioral order, not a traversal schedule.
+- Accept unavoidable overlength after exhausting agreed reductions.

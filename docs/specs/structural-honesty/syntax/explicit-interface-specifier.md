@@ -1,5 +1,7 @@
 # ExplicitInterfaceSpecifierSyntax
 
+Retained unmigrated requirements under [#51](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/51). The [architecture reference](../../../../.agents/skills/formatter-workflow/references/architecture.md#ownership) governs implementation; preserve the required owned results without restoring historical child-request or contextual-observation shortcuts.
+
 ## Syntax Kind And Owned Layout
 
 `SyntaxKind.ExplicitInterfaceSpecifier` (`ExplicitInterfaceSpecifierSyntax`): one direct `NameSyntax` child and one terminal `DotToken`. The same internal contract applies in every valid host.
@@ -61,7 +63,7 @@ No specifier-specific configuration or width-reduction step exists. Relevant lin
 
 ## Method Cooperation
 
-The [method contract](method-declaration.md#header) owns the specifier's start and the following method identifier. Its width sequence keeps an initially same-line specifier/identifier component together when moving it; authored separation remains preserved. There is no width fallback before or after the terminal dot.
+The [reviewed method tests](../../../../tests/CodeAnalysis.CSharp.Tests/Syntax/MethodDeclaration/) own the specifier's start and the following method identifier. Its width sequence keeps an initially same-line specifier/identifier component together when moving it; authored separation remains preserved. There is no width fallback before or after the terminal dot. Broader specifier normalization and continued-specifier offsets remain [#51](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/51), outside that migration's reviewed scope.
 
 After method-owned specifier movement, recalculate B and normalize the separated dot and identifier against B + 1. Attached type-parameter and parameter lists inherit the identifier's resolved level under their owning contracts, not the qualifier's start level or a descendant's final-token line. Detached lists keep their existing host-owned baselines. Constraint-section and body baselines remain governed by the method contract.
 

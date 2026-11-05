@@ -1,0 +1,390 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.MethodDeclaration;
+
+public partial class WidthTests
+{
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_long_name_prefix_requires_generic_expansion_after_parameter_chopping_prediction() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static void VeryLongMethodName<T, U>(T firstParameter, U secondParameter) { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static void
+                        VeryLongMethodName<
+                            T,
+                            U
+                        >(
+                            T firstParameter,
+                            U secondParameter
+                        )
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(QualifiedNameSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 25
+    )]
+    public Task Fix_whole_return_type_movement_preserves_delegated_name_and_type_argument_spacing() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static System . Collections . Generic . List< int > M() =>
+                        null;↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static
+                        System . Collections . Generic . List< int >
+                        M() =>
+                        null;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_attribute_separation_satisfies_width_before_body_movement_or_parameter_chopping() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓[System.Obsolete] void M(int value) { }↑
+
+                    ↓[System.Obsolete] int N() => 0;↑
+                }
+                """,
+                """
+                class C
+                {
+                    [System.Obsolete]
+                    void M(int value) { }
+
+                    [System.Obsolete]
+                    int N() => 0;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(BlockSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 20,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_body_movement_satisfies_width_without_header_wrapping() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public void M() { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public void M()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_name_width_move_rebases_clause_start_but_not_arrow_or_standalone_semicolon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static T LongMethodName<T>() where T : class
+                        => null
+                        ;↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static T
+                        LongMethodName<T>()
+                            where T : class
+                        => null
+                    ;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(PredefinedTypeSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 20,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_name_then_return_type_movement_preserves_compact_empty_body() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static void MethodWithAVeryLongName() { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static
+                        void
+                        MethodWithAVeryLongName()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ExplicitInterfaceSpecifierSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 30
+    )]
+    public Task Fix_moves_initially_inline_explicit_interface_specifier_and_identifier_together() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C : System.IDisposable
+                {
+                    ↓void System.IDisposable.Dispose() { }↑
+                }
+                """,
+                """
+                class C : System.IDisposable
+                {
+                    void
+                        System.IDisposable.Dispose()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 20,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_return_type_as_first_component_does_not_gain_a_blank_first_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void MethodWithAVeryLongName() { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void
+                        MethodWithAVeryLongName()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(BlockSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.At,
+        MaxLineLength = 16,
+        Items = ItemCount.Empty
+    )]
+    public Task No_diagnostic_for_compact_body_exactly_at_width_limit() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(16)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M() { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(BlockSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 15,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_moves_compact_body_one_character_above_width_limit() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(15)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void M() { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        MaxLineLength = 25,
+        Trivia = TriviaKind.Literal
+    )]
+    public Task No_diagnostic_for_unavoidable_expression_width_on_a_separate_body_line() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    string M() =>
+                        "An indivisible string longer than the configured limit";
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 16
+    )]
+    public Task Fix_moves_whole_arrow_clause_one_above_limit_before_header_wrapping() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(16)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓int M() => 0;↑
+                }
+                """,
+                """
+                class C
+                {
+                    int M()
+                        => 0;
+                }
+                """
+            );
+}

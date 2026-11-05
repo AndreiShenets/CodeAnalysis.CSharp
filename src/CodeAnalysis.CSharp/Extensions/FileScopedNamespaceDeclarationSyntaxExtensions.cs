@@ -1,0 +1,79 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class FileScopedNamespaceDeclarationSyntaxExtensions
+{
+    /// <summary>
+    /// Normalizes the namespace's header boundaries and direct entry starts without indenting its contents.
+    /// Requires a blank line after the header only when entries exist, then applies common section/member spacing.
+    /// Preserves larger gaps, inline spacing, authored header breaks, name/entry interiors and exterior trivia.
+    /// No width action, joining or final-newline insertion is selected.
+    /// </summary>
+    /// <example>
+    /// With indentCount = 0 and default options:
+    /// <code>
+    /// // Before:
+    /// namespace Example; using System; struct S { }
+    /// // After:
+    /// namespace Example;
+    ///
+    /// using System;
+    ///
+    /// struct S { }
+    /// </code>
+    /// namespace Example; with no entries remains unchanged, including its final-newline presence.
+    /// </example>
+    internal static (FileScopedNamespaceDeclarationSyntax Node, bool Changed) ReformatLayout(
+        this FileScopedNamespaceDeclarationSyntax node,
+        FormattingOptions options,
+        uint indentCount,
+        SyntaxTrivia newLine,
+        CancellationToken cancellationToken
+    )
+    {
+        (FileScopedNamespaceDeclarationSyntax result, bool changed) =
+            node.ReformatBoundaries(
+                [node.NamespaceKeyword, node.Name],
+                BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
+                options,
+                newLine,
+                cancellationToken
+            );
+
+        (result, bool terminatorChanged) =
+            result.ReformatBoundaries(
+                [result.Name, result.SemicolonToken],
+                BoundaryLayout.Structural(indentCount, breakRequired: false),
+                options,
+                newLine,
+                cancellationToken
+            );
+
+        List<SyntaxNodeOrToken> parts = [result.SemicolonToken, .. GetEntries(result)];
+
+        (result, bool entriesChanged) =
+            result.ReformatBoundaries(
+                parts,
+                BoundaryLayout.Grouped(indentCount, breakRequired: true),
+                options,
+                newLine,
+                cancellationToken
+            );
+
+        (result, bool gapsChanged) =
+            result.ReformatSectionGaps(GetEntries(result), newLine, cancellationToken, result.SemicolonToken);
+
+        return (result, changed || terminatorChanged || entriesChanged || gapsChanged);
+    }
+
+    /// <summary>Returns only the direct namespace entries, excluding its name and header tokens.</summary>
+    /// <example>namespace N; using System; class C { } returns [using System;, class C { }].</example>
+    private static IEnumerable<SyntaxNode> GetEntries(FileScopedNamespaceDeclarationSyntax node) =>
+        node.Externs.Cast<SyntaxNode>().Concat(node.Usings).Concat(node.Members);
+}

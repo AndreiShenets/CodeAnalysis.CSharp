@@ -36,7 +36,7 @@ internal static class RefTypeSyntaxExtensions
         /// }
         /// </code>
         /// </example>
-        internal (RefTypeSyntax Node, bool Changed) Reformat(
+        internal (RefTypeSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
             uint continuationIndentCount,
             SyntaxTrivia newLine,

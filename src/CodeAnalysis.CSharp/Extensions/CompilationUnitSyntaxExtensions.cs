@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -9,8 +10,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 internal static class CompilationUnitSyntaxExtensions
 {
     /// <summary>
-    /// Places direct import and member starts at level zero while preserving root grouping and child interiors.
-    /// The attribute owner retains inter-list and final-list/first-member placement; EOF trivia is untouched.
+    /// Places every direct root entry at level zero, with minimum section/member gaps.
+    /// Preserves larger gaps and child interiors; standalone EOF comments use the root baseline.
     /// </summary>
     /// <example>With default options, root boundaries alone change:
     /// <code>
@@ -18,12 +19,12 @@ internal static class CompilationUnitSyntaxExtensions
     /// using System; class A { } class B { }
     /// // After:
     /// using System;
+    ///
     /// class A { }
+    ///
     /// class B { }
-    /// // Before and After (accepted compact attribute boundary, Changed = false):
-    /// [assembly: System.CLSCompliant(true)] class A { }
     /// </code></example>
-    internal static (CompilationUnitSyntax Node, bool Changed) ReformatEntryStarts(
+    internal static (CompilationUnitSyntax Node, bool Changed) ReformatLayout(
         this CompilationUnitSyntax node,
         FormattingOptions options,
         SyntaxTrivia newLine,
@@ -32,46 +33,34 @@ internal static class CompilationUnitSyntaxExtensions
     {
         // A missing preceding token represents the file edge, retaining its authored leading gaps.
         List<SyntaxNodeOrToken> parts = [default(SyntaxToken)];
-        foreach (ExternAliasDirectiveSyntax entry in node.Externs)
+        foreach (SyntaxNode entry in node.ChildNodes())
         {
             parts.Add(entry);
-        }
-
-        foreach (UsingDirectiveSyntax entry in node.Usings)
-        {
-            parts.Add(entry);
-        }
-
-        if (node.AttributeLists.Count > 0)
-        {
-            parts.Add(node.AttributeLists[0]);
-        }
-        else
-        {
-            foreach (MemberDeclarationSyntax entry in node.Members)
-            {
-                parts.Add(entry);
-            }
         }
 
         (CompilationUnitSyntax result, bool changed) =
-            node.ReformatBoundaries(parts, BoundaryLayout.Grouped(0, true), options, newLine, cancellationToken);
+            node.ReformatBoundaries(
+                parts,
+                BoundaryLayout.Grouped(indentCount: 0, breakRequired: true),
+                options,
+                newLine,
+                cancellationToken
+            );
 
-        if (node.AttributeLists.Count == 0)
-        {
-            return (result, changed);
-        }
+        (CompilationUnitSyntax spaced, bool gapsChanged) =
+            result.ReformatSectionGaps(result.ChildNodes(), newLine, cancellationToken);
 
-        // Start at the first member so the attribute sequence keeps its own final boundary.
-        parts.Clear();
-        foreach (MemberDeclarationSyntax entry in result.Members)
-        {
-            parts.Add(entry);
-        }
+        SyntaxToken previous = spaced.ChildNodes().LastOrDefault()?.GetLastToken() ?? default(SyntaxToken);
 
-        (CompilationUnitSyntax formatted, bool membersChanged) =
-            result.ReformatBoundaries(parts, BoundaryLayout.Grouped(0, true), options, newLine, cancellationToken);
+        (CompilationUnitSyntax formatted, bool eofChanged) =
+            spaced.ReformatBoundaries(
+                [previous, spaced.EndOfFileToken],
+                BoundaryLayout.FileEnd(indentCount: 0),
+                options,
+                newLine,
+                cancellationToken
+            );
 
-        return (formatted, changed || membersChanged);
+        return (formatted, changed || gapsChanged || eofChanged);
     }
 }

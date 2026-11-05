@@ -1,79 +1,77 @@
-# Structural Honesty Specs
+# Structural Honesty Contracts
 
-Formatting contracts for `ASCA0001`. Start with the relevant syntax spec and follow its shared-rule references. Use complete `Before` / `After` code blocks when clarifying behavior.
+Start formatter work with the [formatter workflow](../../../.agents/skills/formatter-workflow/SKILL.md). This page maps `ASCA0001` contracts, not implementation progress. Exact approvals, deferred requirements, and delivery history belong in the linked issues and PRs under [rollout #244](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/244).
 
 ## Sources And Status
 
-Syntax specs and their referenced shared rules are binding. They must state requirements directly; ADRs record rationale and history. Surface disagreements between sources for reconciliation rather than silently choosing behavior from tests, implementation, or historical material.
-
 | Source | Authority |
 | --- | --- |
-| [Syntax specs](#syntax-specs) | Accepted layouts, triggers, ownership, transformations, and coverage for the named syntax kinds and hosts |
-| [Shared rules](#shared-rules) | Cross-cutting contracts, binding where referenced by a syntax spec |
-| [Domain glossary](../../../GLOSSARY.md) | Agreed terminology; layout requirements belong in the contracts |
-| [Architecture decisions](../../adr/) | Decision history and rationale; accepted behavior must be reflected in the contracts |
-| [Original article](https://github.com/AndreiShenets/AndreiShenets/blob/main/code-style-holy-wars/README.md) | Motivation and visual-design principles, not an exhaustive formatting contract |
-| [Legacy family specs](legacy/) and legacy Roslynator tests | Historical proposals and examples; neither expectations nor diagnostic markup are binding without explicit adoption |
-| Current solution tests and implementation | Evidence of current behavior, not authority for new requirements |
+| Human-reviewed executable tests | Detailed behavioral contract for their explicitly reviewed scope; a committed or passing test alone is not approval |
+| [Retained syntax requirements](#syntax-specs) and [shared rules](#shared-rules) | Unmigrated requirements until they have reviewed durable homes or explicit linked unresolved work |
+| [Common defaults](../../../.agents/skills/formatter-workflow/references/common-rules.md) | Agreed cross-cutting defaults; syntax-specific exceptions stay with their owning contracts |
+| [Architecture reference](../../../.agents/skills/formatter-workflow/references/architecture.md) | Implementation ownership; historical child requests or contextual-observation prose grants no exception |
+| [Glossary](../../../GLOSSARY.md) | Agreed terminology, not a behavioral contract |
+| [Original article](https://github.com/AndreiShenets/AndreiShenets/blob/main/code-style-holy-wars/README.md) and historical proposals | Motivation and examples, not approval of output or diagnostic markup |
+| Unreviewed tests and current implementation | Evidence of current behavior, not authority for new requirements |
 
-### Confirmed Clarifications For This Iteration
+Preserve requirements outside each reviewed scope, including shared requirements still used elsewhere. Resolve disagreements with the human before changing expectations. Missing parent support does not expand a child's ownership. Use complete Before/After code blocks for behavior discussion.
 
-The following decisions are confirmed independently of the legacy examples linked below. Confirmation does not adopt the rest of those files:
+## Executable Contracts
 
-- [Assignment placement](legacy/statements/returns-yields-and-body-expressions.md): a short assigned expression may stay inline or start on an author-selected indented line; an expression that is itself multiline starts below the assignment, one indentation level beyond the host's baseline.
-- [Chains](legacy/expressions/chains.md): the additional single-line expansion condition is a line longer than 80 characters with at least three structural hops. Any multiline part also requires chain expansion. `.`, `?.`, and `!.` have equivalent layout roles and lead continuation lines. A single-line initial call may stay together, but its access still counts; nested chains have independent hop counts.
+Suites are grouped by [concrete syntax class](../../../.agents/skills/formatter-workflow/references/architecture.md#implementation-shape), with explicit coverage for each represented kind. These links identify reviewed scope, not full-kind or all-host completion. Consult the owner for exact approvals and retained coverage.
 
-Other confirmed rules are stated in the syntax and shared contracts below, including [rewrite ownership and contextual observation](foundation.md#rewrite-ownership-and-contextual-observation).
-
-### Decision History
-
-- [Accepted layouts and canonical shapes](../../adr/0001-accepted-layouts-with-canonical-shapes.md)
-- [Structural layout without inline-spacing normalization](../../adr/0002-structural-layout-without-inline-spacing-normalization.md)
-- [Explicit boundary joining before layout](../../adr/0003-explicit-boundary-joining-before-layout.md)
+| Syntax class (without `Syntax`) | Executable suite | Scope and requirement accounting |
+| --- | --- | --- |
+| CompilationUnit | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/CompilationUnit/) | Direct entries and spacing: [#271](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/271) |
+| NamespaceDeclaration | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/NamespaceDeclaration/) | Direct placement, delegated name interiors: [#178](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/178) |
+| FileScopedNamespaceDeclaration | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/FileScopedNamespaceDeclaration/) | Direct placement, delegated name interiors: [#179](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/179) |
+| UsingDirective | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/UsingDirective/) | Direct boundaries: [#232](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/232); [interior exclusions](exclusions.md#using-directives), NameEquals [#330](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/330) |
+| ExternAliasDirective | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ExternAliasDirective/) | Separate concrete owner under [#232](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/232) |
+| MethodDeclaration | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/MethodDeclaration/) | Owned header/body placement: [#273](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/273); joins [#45](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/45), broader specifier cooperation [#51](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/51) |
+| InterfaceDeclaration | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/InterfaceDeclaration/) | Selected declaration scope: [#128](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/128) |
+| DelegateDeclaration | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/DelegateDeclaration/) | Selected declaration scope: [#35](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/35); ownership/retained interactions [#359](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/359) |
+| EnumDeclaration | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/EnumDeclaration/) | Enum-owned layout: [#180](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/180) |
+| ConstructorDeclaration | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ConstructorDeclaration/) | Owned placement and retained composition: [#272](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/272); missing joins [#45](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/45) |
+| EnumMemberDeclaration | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/EnumMemberDeclaration/) | Attribute exterior/name placement: [#181](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/181); value interiors [#95](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/95) |
+| FieldDeclaration | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/FieldDeclaration/) | Field-owned boundaries: [#182](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/182); child owners [#186](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/186), [#187](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/187), [#95](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/95) |
+| ClassDeclaration | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ClassDeclaration/) | Owned declaration scope: [#274](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/274); retained composition accounting [#358](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/358) |
+| StructDeclaration | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/StructDeclaration/) | Owned declaration scope: [#275](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/275); broader completion [#236](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/236) |
+| RecordDeclaration | [Shared tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/RecordDeclaration/) | Record class/struct scopes: [#276](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/276)/[#277](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/277); broader completion [#237](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/237)/[#238](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/238) |
+| BaseList | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/BaseList/) | Owned entry boundaries, joins, and width: [#270](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/270) |
+| PrimaryConstructorBaseType | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/PrimaryConstructorBaseType/) | Attachment/argument-width scope and retained broader cooperation: [#269](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/269) |
+| ConstructorInitializer | [Shared tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ConstructorInitializer/) | Base/this kinds: [#267](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/267)/[#268](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/268); leading-colon/keyword joining remains [#45](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/45) |
+| AttributeList | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/AttributeList/) | List interiors: [#261](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261); [retained host exteriors and concrete owners](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/360#issuecomment-6636919265), not all-host delivery |
+| ParameterList | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/) | List-owned layout: [#264](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/264); host-deferral accounting [#361](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/361), specifier [#51](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/51), extension [#131](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/131) |
+| TypeParameterList | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterList/) | List interiors: [#265](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/265); local/extension hosts [#132](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/132)/[#131](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/131); entry interiors [#335](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/335) |
+| TypeParameterConstraintClause | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterConstraintClause/) | Clause interiors: [#266](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/266); parent-owned [section contract](constraint-sections.md), retained hosts [#132](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/132)/[#131](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/131) |
+| RefType | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/RefType/) | Owned ref/readonly/type boundaries and regression accounting: [#263](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/263) |
+| ArgumentList | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArgumentList/) | List-owned boundaries/width: [#259](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/259) |
+| ArrowExpressionClause | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArrowExpressionClause/) | Host-independent clause interiors: [#260](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/260); whole-clause placement stays host-owned |
+| Block | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/Block/) | Braces/direct statements and retained mixed-owner requirements: [#262](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/262); body-start placement stays host-owned |
 
 ## Syntax Specs
 
-Specify agreed behavior per Roslyn syntax kind. Each contract identifies its host scope, owned boundaries, delegated interiors, and approved contextual cooperation. Shared mechanics are referenced; local exceptions are explicit.
+These files retain unmigrated requirements, not current implementation descriptions or new Markdown publication tasks. Do not infer a complete-kind contract from a narrow cooperation rule.
 
-| Syntax kind | Spec |
+| Retained contract | Scope and owner |
 | --- | --- |
-| `CompilationUnit` | [syntax/compilation-unit.md](syntax/compilation-unit.md) |
-| `MethodDeclaration` | [syntax/method-declaration.md](syntax/method-declaration.md) |
-| `LocalFunctionStatement` attribute-sequence placement | [syntax/local-function-statement.md](syntax/local-function-statement.md) |
-| `ConstructorDeclaration` | [syntax/constructor-declaration.md](syntax/constructor-declaration.md) |
-| `ClassDeclaration` | [syntax/class-declaration.md](syntax/class-declaration.md) |
-| `StructDeclaration` | [syntax/struct-declaration.md](syntax/struct-declaration.md) |
-| `RecordDeclaration` | [syntax/record-declaration.md](syntax/record-declaration.md) |
-| `RecordStructDeclaration` | [syntax/record-struct-declaration.md](syntax/record-struct-declaration.md) |
-| `BaseList` across all valid hosts | [syntax/base-list.md](syntax/base-list.md) |
-| `PrimaryConstructorBaseType` across all valid hosts | [syntax/primary-constructor-base-type.md](syntax/primary-constructor-base-type.md) |
-| `BaseConstructorInitializer`, `ThisConstructorInitializer` | [syntax/constructor-initializer.md](syntax/constructor-initializer.md) |
-| `AttributeList` across all valid hosts, with host-owned exterior placement | [syntax/attribute-list.md](syntax/attribute-list.md) |
-| `ParameterList` across all hosts | [syntax/parameter-list.md](syntax/parameter-list.md) |
-| `TypeParameterList` across all hosts | [syntax/type-parameter-list.md](syntax/type-parameter-list.md) |
-| `TypeArgumentList` across eligible ordinary-code hosts | [syntax/type-argument-list.md](syntax/type-argument-list.md) |
-| `GenericName` identifier/type-argument attachment | [syntax/generic-name.md](syntax/generic-name.md) |
-| `InvocationExpression` supplied-type-argument cooperation | [syntax/invocation-expression.md](syntax/invocation-expression.md) |
-| `ObjectCreationExpression` supplied-type-argument cooperation | [syntax/object-creation-expression.md](syntax/object-creation-expression.md) |
-| `TypeParameterConstraintClause` across all hosts | [syntax/type-parameter-constraint-clause.md](syntax/type-parameter-constraint-clause.md), with parent-owned [constraint-section placement](constraint-sections.md) |
-| `ExplicitInterfaceSpecifier` across all hosts, with host-owned following-token cooperation | [syntax/explicit-interface-specifier.md](syntax/explicit-interface-specifier.md) |
-| `RefType` across all hosts | [syntax/ref-type.md](syntax/ref-type.md) |
-| `ArgumentList` across all hosts | [syntax/argument-list.md](syntax/argument-list.md) |
-| `ArrowExpressionClause` in methods and constructors | [syntax/arrow-expression-clause.md](syntax/arrow-expression-clause.md) |
-| `Block` across all hosts | [syntax/block.md](syntax/block.md) |
+| [ExplicitInterfaceSpecifier](syntax/explicit-interface-specifier.md) | Specifier interior and host-owned following-token cooperation: [#51](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/51) |
+| [GenericName](syntax/generic-name.md) | Identifier/opener attachment: [#242](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/242), remaining discussion [#77](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/77) |
+| [TypeArgumentList](syntax/type-argument-list.md) | Supplied/omitted list profiles and [invocation](syntax/type-argument-list.md#invocation-cooperation)/[explicit creation](syntax/type-argument-list.md#object-creation-cooperation) cooperation: [#242](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/242); broader owners [#109](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/109)/[#134](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/134) |
+| [LocalFunctionStatement](syntax/local-function-statement.md) | Attribute-sequence exterior placement only: [#132](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/132) |
+
+The using-host source conflict remains with [#242](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/242); its closed-unmerged PR #243 does not establish target delivery or override the [using-interior exclusion](exclusions.md#using-directives). Historical child-formatting requests retain behavioral ordering requirements, not permission to bypass the architecture.
 
 ## Shared Rules
 
-- [foundation.md](foundation.md): processing, ownership, triggers, whitespace, configuration, and safety
-- [attachment-and-delimiters.md](attachment-and-delimiters.md): hosts, attached blocks, leading parts, and comment ownership
-- [constraint-sections.md](constraint-sections.md): all-host parent-owned clause starts, section chopping/placement, and child cooperation
-- [test-contract.md](test-contract.md): global coverage requirements
-- [exclusions.md](exclusions.md): explicitly excluded behavior
+- [Foundation](foundation.md): processing, ownership, triggers, joining eligibility, configuration, safety, and [confirmed assignment/chain decisions](foundation.md#confirmed-layout-decisions).
+- [Attachment and delimiters](attachment-and-delimiters.md): host/child boundaries, attached blocks, leading parts, and comment ownership.
+- [Constraint sections](constraint-sections.md): parent-owned clause starts, section placement, and width ordering.
+- [Test contract](test-contract.md): retained coverage dimensions; shared mechanics are covered at shared seams, not replayed per syntax boundary.
+- [Exclusions](exclusions.md): explicitly protected contexts and unsupported source.
 
-## Legacy Family Specs
+## Historical Material
 
-Reference material only; inherited canonical-output and MVP wording does not establish current requirements.
+[Backlog conversion #300](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/300#issuecomment-6642150937) records document retirement and unresolved-owner mappings. The [pre-cleanup index](https://github.com/AndreiShenets/CodeAnalysis.CSharp/blob/6c5c07542a047709f2cacdd5658781ad96f1f655/docs/specs/structural-honesty/index.md) preserves approval/delivery checkpoints; [archived family proposals](https://github.com/AndreiShenets/CodeAnalysis.CSharp/tree/6c5c07542a047709f2cacdd5658781ad96f1f655/docs/specs/structural-honesty/legacy) preserve every old example without presenting them as active contracts. Only explicitly adopted decisions carry authority. Withdrawn migrations #278–#299 are not delivered work.
 
-- [legacy/expressions/](legacy/expressions/): chains, invocation-like forms, operators, object creation, patterns, switch, and query
-- [legacy/declarations/](legacy/declarations/): signatures, generics, and expression bodies
-- [legacy/statements/](legacy/statements/): headers, guards, returns, yields, and body expressions
+The former ADR files are available in [decision history](https://github.com/AndreiShenets/CodeAnalysis.CSharp/tree/18f7166b117c15b6a3030c20f11d86705191898b/docs/adr), not at deleted working-tree paths. Current behavior and architecture follow the sources above.

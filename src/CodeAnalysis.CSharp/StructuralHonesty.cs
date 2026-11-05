@@ -1,9 +1,11 @@
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp;
 
@@ -34,6 +36,10 @@ internal static class StructuralHonesty
             SyntaxKind.RefType,
             SyntaxKind.AttributeList,
             SyntaxKind.CompilationUnit,
+            SyntaxKind.NamespaceDeclaration,
+            SyntaxKind.FileScopedNamespaceDeclaration,
+            SyntaxKind.UsingDirective,
+            SyntaxKind.ExternAliasDirective,
             SyntaxKind.EnumDeclaration,
             SyntaxKind.EnumMemberDeclaration,
             SyntaxKind.PropertyDeclaration,
@@ -93,40 +99,58 @@ internal static class StructuralHonesty
         ];
 
     /// <summary>
-    /// Returns whether normalization would change this node or a supported descendant, without applying changes.
-    /// Stops after the first required change; malformed syntax follows the rewriter's safety boundary.
+    /// Returns original nodes requiring layout changes. Analysis checks owned layout before children,
+    /// stopping below a changed owner while continuing siblings. FilterSpan prunes unrelated branches
+    /// while retaining ancestor context. Trees with parser diagnostics return no owners.
     /// </summary>
     /// <example>
-    /// Analyzing each root with default formatting options:
+    /// With default formatting options, returns the inner namespace, not the unchanged outer namespace:
     /// <code>
-    /// // true:
-    /// class C
+    /// namespace Outer
     /// {
-    ///     void M() { return; }
+    ///     namespace Inner { struct S { } }
     /// }
-    /// // false:
-    /// class C
+    /// </code>
+    /// After applying the formatter, a second analysis returns no owners:
+    /// <code>
+    /// namespace Outer
     /// {
-    ///     void M()
+    ///     namespace Inner
     ///     {
-    ///         return;
+    ///         struct S { }
     ///     }
     /// }
     /// </code>
     /// </example>
-    internal static bool Analyze(
-        this SyntaxNode node,
+    internal static List<SyntaxNode> AnalyzeTree(
+        this SyntaxNode root,
         AnalyzerConfigOptions options,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        TextSpan? filterSpan = null
     )
     {
-        StructuralHonestySyntaxRewriter rewriter = node.CreateRewriter(options, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
 
-        rewriter.DoAnalysisOnly = true;
+        if (root.ContainsDiagnostics
+            || (
+                filterSpan is not null
+                && !root.FullSpan.IntersectsWith(filterSpan.Value)
+            )
+        )
+        {
+            return [];
+        }
 
-        _ = rewriter.Visit(node);
+        StructuralHonestySyntaxRewriter rewriter =
+            new(root, options.ToFormattingOptions(), cancellationToken)
+            {
+                DoAnalysisOnly = true,
+                FilterSpan = filterSpan
+            };
 
-        return rewriter.ChangesApplied;
+        _ = rewriter.Visit(root);
+
+        return rewriter.DiagnosticOwners;
     }
 
     /// <summary>
@@ -174,19 +198,6 @@ internal static class StructuralHonesty
     internal static bool IsSupportedKind(this SyntaxKind kind) => SupportedKinds.Contains(kind);
 
     internal static bool IsSupportedNode(this SyntaxNode node) => node.Kind().IsSupportedKind();
-
-    internal static bool HasSupportedAncestor(this SyntaxNode node)
-    {
-        for (SyntaxNode? parent = node.Parent; parent is not null; parent = parent.Parent)
-        {
-            if (parent.IsSupportedNode())
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
 
     internal static SyntaxNode? FindNearestSupportedAncestor(this SyntaxNode? node)
     {
