@@ -1,0 +1,390 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.PropertyDeclaration;
+
+public class LayoutTests
+{
+    [Test]
+    [TestArea(
+        typeof(PropertyDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_compact_accessors_and_authored_arrow_placements() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                [System.Obsolete] public int Compact { get; set; }
+
+                public
+                    int Trailing => 0;
+
+                public int Leading
+                    => 0;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(EqualsValueClauseSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_inline_and_leading_initializers_after_multiline_accessors() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                public int Inline
+                {
+                    get;
+                    set;
+                } = 1;
+
+                public int Leading
+                {
+                    get;
+                    set;
+                }
+                    = 1;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.Documentation | TriviaKind.MultilineComment
+    )]
+    public Task No_diagnostic_when_only_attribute_contents_and_documentation_are_multiline() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                /// <summary>
+                /// Exact documentation.
+                /// </summary>
+                [
+                    System.Obsolete(/* attribute
+             exact */ "old")
+                ]
+                public int P { get; set; }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyDeclarationSyntax),
+        typeof(InterfaceDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_flat_header_continuations_and_compact_accessor_start_use_nested_property_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class Outer
+            {
+                interface I
+                {
+                    ↓public
+
+            static
+
+                            abstract
+
+            System.Int32
+
+            Value { get; }↑
+                }
+            }
+            """,
+            """
+            class Outer
+            {
+                interface I
+                {
+                    public
+                        static
+                        abstract
+                        System.Int32
+                        Value
+                    { get; }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AccessorListSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_preformatted_multiline_accessor_list_moves_intact_and_separates_attributes() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓[System.Obsolete][System.CLSCompliant(false)] public int P {
+                    get;
+                    set;
+                }↑
+            }
+            """,
+            """
+            class C
+            {
+                [System.Obsolete]
+                [System.CLSCompliant(false)]
+                public int P
+                {
+                    get;
+                    set;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.Documentation | TriviaKind.BlockComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_authored_attribute_sequence_preserves_exterior_grouping_and_compact_accessor_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                /// <summary>Exact documentation.</summary>
+                ↓[System.Obsolete]
+
+                [System.CLSCompliant(false)] /* attached */ public int P { get; set; }↑
+            }
+            """,
+            """
+            class C
+            {
+                /// <summary>Exact documentation.</summary>
+                [System.Obsolete]
+
+                [System.CLSCompliant(false)] /* attached */
+                public int P { get; set; }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.MultilineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_arrow_exteriors_use_property_continuation_without_editing_clause_interiors() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓int Guarded /* header
+             exact */ => 0;↑
+
+                ↓int Leading
+
+                            => 0;↑
+            }
+            """,
+            """
+            class C
+            {
+                int Guarded /* header
+             exact */
+                    => 0;
+
+                int Leading
+                    => 0;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.BlockComment,
+        Gaps = Gap.MultipleBlankLines
+    )]
+    public Task Fix_initializer_starts_and_standalone_terminators_use_distinct_property_baselines() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓int Arrow =>
+                    0
+
+
+                        /* terminator */ ;↑
+
+                ↓public int Initialized { get; }
+
+
+            = 1
+
+
+                        ;↑
+            }
+            """,
+            """
+            class C
+            {
+                int Arrow =>
+                    0
+                /* terminator */
+                ;
+
+                public int Initialized { get; }
+                    = 1
+                ;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ExplicitInterfaceSpecifierSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_separated_identifiers_follow_specifier_start_not_property_or_terminal_dot_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            interface I
+            {
+                int First { get; }
+                int Second { get; }
+            }
+
+            class C : I
+            {
+                ↓int I.
+            First => 0;↑
+
+                ↓int
+                    I
+                        .
+            Second => 0;↑
+            }
+            """,
+            """
+            interface I
+            {
+                int First { get; }
+                int Second { get; }
+            }
+
+            class C : I
+            {
+                int I.
+                    First => 0;
+
+                int
+                    I
+                        .
+                        Second => 0;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_name_start_preserves_preformatted_ref_readonly_type_and_inline_arrow() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                static int value;
+
+                ↓public ref
+                    readonly
+                    int
+            Value => ref value;↑
+            }
+            """,
+            """
+            class C
+            {
+                static int value;
+
+                public ref
+                    readonly
+                    int
+                    Value => ref value;
+            }
+            """
+        );
+}
