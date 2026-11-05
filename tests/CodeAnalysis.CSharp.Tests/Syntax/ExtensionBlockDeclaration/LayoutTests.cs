@@ -97,6 +97,34 @@ public class LayoutTests
 
     [Test]
     [TestArea(
+        typeof(TypeParameterListSyntax),
+        typeof(ExtensionBlockDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_detached_multiline_type_parameters_with_attached_multiline_receiver() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            static class Extensions
+            {
+                extension
+                    <
+                        TFirstElement,
+                        TSecondElement
+                    >(
+                        (TFirstElement, TSecondElement) v
+                    )
+                { }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
         typeof(ParameterListSyntax),
         typeof(ExtensionBlockDeclarationSyntax),
         AssertionKind.Fix,
