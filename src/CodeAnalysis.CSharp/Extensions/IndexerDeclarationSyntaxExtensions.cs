@@ -1,0 +1,661 @@
+using System.Collections.Generic;
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class IndexerDeclarationSyntaxExtensions
+{
+    extension(IndexerDeclarationSyntax node)
+    {
+        /// <summary>
+        /// Formats indexer-owned header, bracket-list attachment, attribute, accessor-list start, arrow start and
+        /// terminator boundaries. Applies attribute and arrow-clause width reductions first, then moves the name
+        /// component with its attached bracket list, the type and finally modifiers from right to left as needed,
+        /// remeasuring after each step. Header moves are skipped while a compact accessor list still shares the
+        /// bracket list's line, because they would only move the intact list below it.
+        /// Child interiors remain opaque; their formatters run only through ordinary rewriter traversal.
+        /// </summary>
+        /// <example>At declaration level 1, with max_line_length = 30 and default indentation:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     public virtual int this[int index, int other]
+        ///     {
+        ///         get =&gt; 0;
+        ///     }
+        /// }
+        /// // After (the continued name line stays overlong; bracket-list chopping is not indexer-owned):
+        /// class C
+        /// {
+        ///     public virtual int
+        ///         this[int index, int other]
+        ///     {
+        ///         get =&gt; 0;
+        ///     }
+        /// }
+        /// </code></example>
+        internal (IndexerDeclarationSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            (IndexerDeclarationSyntax result, bool changed) =
+                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
+
+            // A compact list's own width expansion belongs to the accessor-list owner; header breaks
+            // would only move the intact list below the header.
+            if (result.HasCompactAccessorListOnHeaderLine(cancellationToken))
+            {
+                return (result, changed);
+            }
+
+            bool nameChanged = false;
+
+            if (result.CanWrap(result.GetNameToken(), options, indentCount, cancellationToken))
+            {
+                (result, nameChanged) =
+                    result.ReformatNamePlacement(options, indentCount, newLine, cancellationToken);
+
+                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+            }
+
+            bool typeChanged = false;
+
+            if (result.Modifiers.Count > 0
+                && result.CanWrap(result.Type.GetFirstToken(), options, indentCount, cancellationToken)
+            )
+            {
+                (result, typeChanged) =
+                    result.ReformatTypePlacement(options, indentCount, newLine, cancellationToken);
+
+                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+            }
+
+            bool modifiersChanged = false;
+
+            // Modifiers wrap only once the type no longer shares the first header line.
+            bool typeSeparated =
+                result.Modifiers.Count > 0
+                && !result.Modifiers[result.Modifiers.Count - 1]
+                    .Span
+                    .ConnectsOnTheSameLineWith(result.Type.GetFirstToken().Span, result.SyntaxTree, cancellationToken);
+
+            for (int index = result.Modifiers.Count - 1; typeSeparated && index > 0; index--)
+            {
+                if (!result.CanWrap(result.Modifiers[index], options, indentCount, cancellationToken))
+                {
+                    continue;
+                }
+
+                (result, _) =
+                    result.ReformatModifierPlacement(index, options, indentCount, newLine, cancellationToken);
+
+                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                modifiersChanged = true;
+            }
+
+            return (result, changed || nameChanged || typeChanged || modifiersChanged);
+        }
+
+        /// <summary>
+        /// Establishes owned starts and the terminator before measuring header width, preserving child interiors.
+        /// A multiline header, including a multiline bracket list, or a multiline accessor list places the whole
+        /// accessor list at the indexer baseline; a fitting single-line list stays inline. An arrow clause whose
+        /// expression starts on the arrow's line moves intact to the continuation level when its starting line
+        /// exceeds the limit. Attributes are reconciled after actual placement makes the declaration multiline.
+        /// </summary>
+        /// <example>At declaration level 1 with max_line_length = 27:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     public int this[int i] =&gt; i;
+        /// }
+        /// // After:
+        /// class C
+        /// {
+        ///     public int this[int i]
+        ///         =&gt; i;
+        /// }
+        /// </code></example>
+        private (IndexerDeclarationSyntax Node, bool Changed) ReformatStructure(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            (IndexerDeclarationSyntax result, bool headerChanged) =
+                node.ReformatHeader(options, indentCount, newLine, cancellationToken);
+
+            (result, bool terminatorChanged) =
+                result.ReformatSemicolonBoundary(options, indentCount, newLine, cancellationToken);
+
+            (result, bool attributesChanged) =
+                result.ReformatAttributeSequence(options, indentCount, newLine, cancellationToken);
+
+            bool bodyChanged = false;
+
+            if (result.AccessorList is { } accessorList)
+            {
+                (result, bodyChanged) =
+                    result.ReformatChildStart(
+                        accessorList,
+                        indentCount,
+                        result.HasMultilineHeaderOrAccessorList(accessorList, cancellationToken),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+            }
+            else if (result.ExpressionBody is { } expressionBody)
+            {
+                (result, bodyChanged) =
+                    result.ReformatChildStart(
+                        expressionBody,
+                        indentCount + 1,
+                        result.IsJoinedArrowClauseOverWidth(expressionBody, options, cancellationToken),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+            }
+
+            (result, bool attributesReconciled) =
+                result.ReformatAttributeSequence(options, indentCount, newLine, cancellationToken);
+
+            return (
+                result,
+                headerChanged
+                    || terminatorChanged
+                    || attributesChanged
+                    || bodyChanged
+                    || attributesReconciled
+            );
+        }
+
+        /// <summary>
+        /// Returns the first modifier, or the first type token when there are no modifiers; skips attributes.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// // Input indexer: [System.Obsolete] public int this[int i] =&gt; i;
+        /// // Result: the public keyword token.
+        /// // Input indexer: int this[int i] =&gt; i;
+        /// // Result: the int keyword token.
+        /// </code>
+        /// </example>
+        private SyntaxToken GetFirstHeaderToken() =>
+            node.Modifiers.Count > 0
+                ? node.Modifiers[0]
+                : node.Type.GetFirstToken();
+
+        /// <summary>
+        /// Returns the first token of the name component: the explicit-interface specifier when present,
+        /// otherwise the <c>this</c> keyword.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// // Input indexer: int I.this[int i] =&gt; i;
+        /// // Result: the I token of the specifier.
+        /// // Input indexer: int this[int i] =&gt; i;
+        /// // Result: the this keyword.
+        /// </code>
+        /// </example>
+        private SyntaxToken GetNameToken() =>
+            node.ExplicitInterfaceSpecifier?.GetFirstToken() ?? node.ThisKeyword;
+
+        /// <summary>
+        /// Checks whether the actual source span from the first header token through the accessor list crosses
+        /// lines, including a multiline bracket list. Excludes attributes; does not predict future child expansion.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// // true:
+        ///     public int this[
+        ///         int i
+        ///     ] { get =&gt; i; }
+        /// // false:
+        ///     public int this[int i] { get =&gt; i; }
+        /// </code>
+        /// </example>
+        private bool HasMultilineHeaderOrAccessorList(
+            AccessorListSyntax accessorList,
+            CancellationToken cancellationToken
+        )
+        {
+            TextSpan span = TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, accessorList.Span.End);
+
+            return span.IsMultiline(node.SyntaxTree, cancellationToken);
+        }
+
+        /// <summary>
+        /// Checks whether a single-line accessor list still shares the bracket-list closer's line.
+        /// Observes only the list's exterior span, not its accessors.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// // true:
+        ///     public int this[int i] { get =&gt; i; }
+        /// // false (multiline list):
+        ///     public int this[int i]
+        ///     {
+        ///         get =&gt; i;
+        ///     }
+        /// // false (no accessor list):
+        ///     public int this[int i] =&gt; i;
+        /// </code>
+        /// </example>
+        private bool HasCompactAccessorListOnHeaderLine(CancellationToken cancellationToken) =>
+            node.AccessorList is { } accessorList
+            && accessorList.Span.IsSingleLine(node.SyntaxTree, cancellationToken)
+            && node.ParameterList.CloseBracketToken.Span.ConnectsOnTheSameLineWith(
+                accessorList.OpenBraceToken.Span,
+                node.SyntaxTree,
+                cancellationToken
+            );
+
+        /// <summary>
+        /// Checks whether an arrow clause whose expression starts on the arrow's line begins on a line exceeding
+        /// the limit within the indexer's measurement bounds. The expression may continue on later lines; an
+        /// expression already separated from the arrow belongs to the clause's interior layout.
+        /// </summary>
+        /// <example>With max_line_length = 27 at declaration level 1:
+        /// <code>
+        /// // true (32 columns):
+        ///     public int this[int i] =&gt; i;
+        /// // false (separated expression):
+        ///     public int this[int i] =&gt;
+        ///         i;
+        /// </code>
+        /// </example>
+        private bool IsJoinedArrowClauseOverWidth(
+            ArrowExpressionClauseSyntax clause,
+            FormattingOptions options,
+            CancellationToken cancellationToken
+        ) =>
+            clause.ArrowToken.Span.ConnectsOnTheSameLineWith(
+                clause.Expression.GetFirstToken().Span,
+                node.SyntaxTree,
+                cancellationToken
+            )
+            && node.IsMaxLineLengthExceeded(options, clause.ArrowToken, cancellationToken);
+
+        /// <summary>
+        /// Tests only the line that moving this still-inline component can shorten, at its structural header level.
+        /// Excess authored indentation is not header-width pressure; code and interior spacing remain measured.
+        /// </summary>
+        /// <example>An overlong name line returns true; an over-indented otherwise fitting line returns false.</example>
+        private bool CanWrap(
+            SyntaxToken first,
+            FormattingOptions options,
+            uint indentCount,
+            CancellationToken cancellationToken
+        )
+        {
+            if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
+                || !node.IsMaxLineLengthExceeded(options, first, cancellationToken)
+            )
+            {
+                return false;
+            }
+
+            uint lineIndentCount =
+                indentCount
+                + (
+                    node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
+                        ? 0u
+                        : 1u
+                );
+
+            return node.IsMaxLineLengthExceeded(options, first, lineIndentCount, cancellationToken);
+        }
+
+        /// <summary>
+        /// Normalizes direct header-component boundaries at one level beyond the indexer baseline and reattaches
+        /// a whitespace-only <c>this</c>/bracket-list boundary. A comment-guarded bracket list stays separate at
+        /// the header continuation. A separated <c>this</c> after an explicit-interface specifier uses one level
+        /// beyond the specifier's starting line instead. Preserves component interiors, the specifier's terminal
+        /// dot and inline spacing.
+        /// </summary>
+        /// <example>
+        /// Four-space indentation and <c>indentCount = 1</c>:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     public int this
+        ///
+        ///         [long i] =&gt; 0;
+        ///     public int this // key
+        ///               [string key] =&gt; 0;
+        /// }
+        /// // After (Changed = true):
+        /// class C
+        /// {
+        ///     public int this[long i] =&gt; 0;
+        ///     public int this // key
+        ///         [string key] =&gt; 0;
+        /// }
+        /// </code>
+        /// </example>
+        private (IndexerDeclarationSyntax Node, bool Changed) ReformatHeader(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            bool headerStartChanged = false;
+            SyntaxToken firstHeader = node.GetFirstHeaderToken();
+
+            if (node.AttributeLists.Count > 0 && firstHeader.IsLeading(cancellationToken))
+            {
+                // Declaration-leading trivia belongs to the attributes. Correct a separately
+                // placed header token without altering attribute placement or exterior gaps.
+                (SyntaxTriviaList leadingTrivia, bool leadingChanged) =
+                    firstHeader.ReformatLeadingTrivia(options, indentCount, newLine, cancellationToken);
+
+                if (leadingChanged)
+                {
+                    node = node.ReplaceToken(firstHeader, firstHeader.WithLeadingTrivia(leadingTrivia));
+                    headerStartChanged = true;
+                }
+            }
+
+            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
+                node.ThisKeyword.JoinWhitespaceOnlyBoundary(node.ParameterList, default, cancellationToken);
+
+            if (joined)
+            {
+                SyntaxToken thisKeyword = node.ThisKeyword;
+                SyntaxToken opener = node.ParameterList.OpenBracketToken;
+
+                node =
+                    node.ReplaceTokens(
+                        [thisKeyword, opener],
+                        (original, _) =>
+                            original == thisKeyword
+                                ? original.WithTrailingTrivia(trailing)
+                                : original.WithLeadingTrivia(leading)
+                    );
+            }
+
+            List<SyntaxNodeOrToken> components =
+                [
+                    .. node.Modifiers,
+                    node.Type,
+                    node.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? node.ThisKeyword
+                ];
+
+            (IndexerDeclarationSyntax newNode, bool changed) =
+                node.ReformatBoundaries(
+                    components,
+                    BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            node = newNode;
+
+            (newNode, bool openerChanged) =
+                node.ReformatBoundaries(
+                    [node.ThisKeyword, node.ParameterList],
+                    BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            node = newNode;
+            changed |= headerStartChanged || joined || openerChanged;
+
+            if (node.ExplicitInterfaceSpecifier is null)
+            {
+                return (node, changed);
+            }
+
+            // The specifier's starting line is the indexer line or an ordinary continuation line.
+            uint specifierIndentCount =
+                indentCount
+                + (
+                    node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(
+                        node.ExplicitInterfaceSpecifier.GetFirstToken().Span,
+                        node.SyntaxTree,
+                        cancellationToken
+                    )
+                        ? 0u
+                        : 1u
+                );
+
+            (newNode, bool thisChanged) =
+                node.ReformatBoundaries(
+                    [node.ExplicitInterfaceSpecifier, node.ThisKeyword],
+                    BoundaryLayout.Structural(indentCount: specifierIndentCount + 1, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (newNode, changed || thisChanged);
+        }
+
+        /// <summary>
+        /// Breaks before the name component at one level beyond the indexer baseline. An explicit-interface
+        /// specifier and the attached bracket list move with <c>this</c>; their interiors remain unchanged.
+        /// </summary>
+        /// <example>
+        /// Four-space indentation and <c>indentCount = 1</c>:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     public int this[int i] { get =&gt; i; }
+        /// }
+        /// // After applying this operation alone (Changed = true):
+        /// class C
+        /// {
+        ///     public int
+        ///         this[int i] { get =&gt; i; }
+        /// }
+        /// </code>
+        /// </example>
+        private (IndexerDeclarationSyntax Node, bool Changed) ReformatNamePlacement(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.ReformatBoundaries(
+                [node.Type, node.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? node.ThisKeyword],
+                BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true),
+                options,
+                newLine,
+                cancellationToken
+            );
+
+        /// <summary>
+        /// Breaks between the final modifier and the type at header-continuation indentation.
+        /// Callers apply it only when a modifier precedes the type.
+        /// </summary>
+        /// <example>
+        /// Four-space indentation and <c>indentCount = 1</c>:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     public virtual int this[int i] =&gt; i;
+        /// }
+        /// // After applying this operation alone (Changed = true):
+        /// class C
+        /// {
+        ///     public virtual
+        ///         int this[int i] =&gt; i;
+        /// }
+        /// </code>
+        /// </example>
+        private (IndexerDeclarationSyntax Node, bool Changed) ReformatTypePlacement(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.ReformatBoundaries(
+                [node.Modifiers.Last(), node.Type],
+                BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true),
+                options,
+                newLine,
+                cancellationToken
+            );
+
+        /// <summary>
+        /// Breaks before the modifier at <paramref name="index"/> at header-continuation indentation.
+        /// Callers select a modifier after the first one, from right to left, while the modifier line is overlong.
+        /// </summary>
+        /// <example>
+        /// With <c>index = 1</c>, four-space indentation and <c>indentCount = 1</c>:
+        /// <code>
+        /// // Before:
+        /// abstract class C
+        /// {
+        ///     protected abstract
+        ///         int this[int i] { get; }
+        /// }
+        /// // After applying this operation alone (Changed = true):
+        /// abstract class C
+        /// {
+        ///     protected
+        ///         abstract
+        ///         int this[int i] { get; }
+        /// }
+        /// </code>
+        /// </example>
+        private (IndexerDeclarationSyntax Node, bool Changed) ReformatModifierPlacement(
+            int index,
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.ReformatBoundaries(
+                [node.Modifiers[index - 1], node.Modifiers[index]],
+                BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true),
+                options,
+                newLine,
+                cancellationToken
+            );
+
+        /// <summary>
+        /// Places an immediate accessor-list or arrow-clause child after the bracket list at
+        /// <paramref name="childIndentCount"/> and applies both exterior edges of its start boundary.
+        /// Authored inline starts stay inline unless required; the child interior remains unchanged.
+        /// </summary>
+        /// <example>
+        /// For an accessor list at the indexer baseline with <c>newLineRequired = true</c>, declaration level 1:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     public int this[int i] {
+        ///         get =&gt; i;
+        ///     }
+        /// }
+        /// // After (Changed = true):
+        /// class C
+        /// {
+        ///     public int this[int i]
+        ///     {
+        ///         get =&gt; i;
+        ///     }
+        /// }
+        /// </code>
+        /// </example>
+        private (IndexerDeclarationSyntax Node, bool Changed) ReformatChildStart(
+            SyntaxNode child,
+            uint childIndentCount,
+            bool newLineRequired,
+            FormattingOptions options,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.ReformatBoundaries(
+                [node.ParameterList.CloseBracketToken, child],
+                BoundaryLayout.Structural(childIndentCount, newLineRequired),
+                options,
+                newLine,
+                cancellationToken
+            );
+
+        /// <summary>
+        /// Normalizes the boundary from an arrow clause to the indexer semicolon. A standalone semicolon uses the
+        /// indexer baseline; standalone or trailing multiline comments place it below them. Preserves child
+        /// interiors, code-attached comment interiors and semicolon trailing trivia.
+        /// Accessor-list indexers have no indexer terminator.
+        /// </summary>
+        /// <example>
+        /// Four-space indentation and <c>indentCount = 1</c>:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     int this[int i]
+        ///         =&gt; i
+        ///
+        ///             ;
+        /// }
+        /// // After (Changed = true):
+        /// class C
+        /// {
+        ///     int this[int i]
+        ///         =&gt; i
+        ///     ;
+        /// }
+        /// </code>
+        /// </example>
+        private (IndexerDeclarationSyntax Node, bool Changed) ReformatSemicolonBoundary(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            if (node.ExpressionBody is null || node.SemicolonToken.IsMissing)
+            {
+                return (node, false);
+            }
+
+            SyntaxToken precedingToken = node.ExpressionBody.GetLastToken();
+
+            (SyntaxTriviaList trailingTrivia, bool trailingChanged, SyntaxTriviaList leadingTrivia, bool leadingChanged) =
+                precedingToken.ReformatBoundaryTrivia(
+                    node.SemicolonToken,
+                    BoundaryLayout.Structural(indentCount: indentCount, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            // Both edges belong to the indexer. Only the arrow clause's exterior trivia is replaced;
+            // its interior and the semicolon's trailing comments keep their authored layout.
+            if (trailingChanged)
+            {
+                node = node.ReplaceToken(precedingToken, precedingToken.WithTrailingTrivia(trailingTrivia));
+            }
+
+            if (leadingChanged)
+            {
+                node = node.WithSemicolonToken(node.SemicolonToken.WithLeadingTrivia(leadingTrivia));
+            }
+
+            return (node, trailingChanged || leadingChanged);
+        }
+    }
+}
