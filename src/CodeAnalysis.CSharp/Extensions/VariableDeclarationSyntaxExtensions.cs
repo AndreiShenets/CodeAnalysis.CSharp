@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -10,30 +11,259 @@ internal static class VariableDeclarationSyntaxExtensions
     extension(VariableDeclarationSyntax node)
     {
         /// <summary>
-        /// Predicts whether the last declarator's independent initializer split leaves the declaration's
-        /// current line fitting, so a host can leave its header placement unchanged for that owner.
-        /// Inspects only the last declarator's initializer; no layout is generated, applied or requested.
+        /// Predicts whether this declaration's own reductions leave the host's current line fitting, so a host
+        /// can leave its header placement unchanged. With several declarators the list is always chopped, so the
+        /// line ends at the first comma unless the first initializer's split already suffices; a single declarator
+        /// relies on its initializer split. No layout is generated, applied or requested.
         /// </summary>
-        /// <example>With a field host at baseline 1 and max_line_length = 38:
+        /// <example>With a field host at baseline 1:
         /// <code>
-        /// // Input: public static int LongMemberName = 1;
+        /// // Input: public static int LongMemberName = 1; (max_line_length = 38)
         /// // Result: true; "    public static int LongMemberName =" fits.
-        /// // Input: public static int LongMemberName;
+        /// // Input: public static int LongMemberName; (max_line_length = 38)
         /// // Result: false; there is no initializer reduction.
+        /// // Input: public static int First = 1, Second = 2; (max_line_length = 32)
+        /// // Result: true; "    public static int First = 1," fits.
         /// </code></example>
-        internal bool FitsAfterInitializerSplit(
+        internal bool FitsAfterDeclaratorSplits(
             SyntaxNode context,
             FormattingOptions options,
             uint indentCount,
             CancellationToken cancellationToken
-        ) =>
-            node.Variables[node.Variables.Count - 1].Initializer is { } initializer
-            && initializer.FitsAfterValueSplit(
-                context,
-                node.GetFirstToken(),
-                options,
-                indentCount,
-                cancellationToken
-            );
+        )
+        {
+            if (node.Variables.Count == 1)
+            {
+                return node.Variables[0].Initializer is { } initializer
+                    && initializer.FitsAfterValueSplit(
+                        context,
+                        node.GetFirstToken(),
+                        options,
+                        indentCount,
+                        cancellationToken
+                    );
+            }
+
+            SyntaxToken firstComma = node.Variables.GetSeparator(0);
+
+            return !context.IsMaxLineLengthExceeded(options, firstComma, indentCount, firstComma, cancellationToken)
+                || (
+                    node.Variables[0].Initializer is { } firstInitializer
+                    && firstInitializer.FitsAfterValueSplit(
+                        context,
+                        node.GetFirstToken(),
+                        options,
+                        indentCount,
+                        cancellationToken
+                    )
+                );
+        }
+
+        /// <summary>
+        /// Formats the type/first-declarator and declarator/comma boundaries after the host places the declaration.
+        /// Several declarators are always chopped one per line after the first; commas join their preceding
+        /// declarator unless trivia protects the separation. A leading declaration whose line still exceeds the
+        /// maximum width moves its declarators below the type when the type is wider than one indentation level
+        /// and the first initializer's own split does not suffice. Separated declarators use one flat level beyond
+        /// the host baseline. The host owns modifiers, terminators and the declaration start; type, declarator and
+        /// initializer interiors keep their own owners.
+        /// </summary>
+        /// <example>At field baseline 1 with max_line_length = 30:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     int First = 1, Second = 2;
+        ///     System.Int32 VeryLongNameX;
+        /// }
+        /// // After:
+        /// class C
+        /// {
+        ///     int First = 1,
+        ///         Second = 2;
+        ///     System.Int32
+        ///         VeryLongNameX;
+        /// }
+        /// // Before and after (unchanged: "long" is not wider than four-space indentation):
+        /// class C
+        /// {
+        ///     long VeryLongFieldNameAbcd;
+        /// }
+        /// </code></example>
+        internal (VariableDeclarationSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            uint continuationIndentCount = indentationWalker.GetIndentCount(node) + 1;
+
+            (VariableDeclarationSyntax result, bool changed) =
+                node.ReformatStructure(options, continuationIndentCount, newLine, cancellationToken);
+
+            if (!indentationWalker.IsLeading(node)
+                || !result.CanMoveDeclaratorsForWidth(options, cancellationToken)
+                || !indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+            )
+            {
+                return (result, changed);
+            }
+
+            (result, _) =
+                result.ReformatBoundaries(
+                    [result.Type, result.Variables[0]],
+                    BoundaryLayout.Structural(continuationIndentCount, breakRequired: true),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, true);
+        }
+
+        /// <summary>
+        /// Normalizes the separated-name boundary and declarator list at the continuation level, chopping two or
+        /// more declarators after the first and joining whitespace-separated commas to their preceding declarator.
+        /// Preserves an inline first declarator, inline spacing, protective trivia and every child interior.
+        /// </summary>
+        /// <example>With <c>continuationIndentCount = 2</c> and four-space indentation:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     int First
+        ///
+        ///             , Second
+        ///   , Third;
+        /// }
+        /// // After:
+        /// class C
+        /// {
+        ///     int First,
+        ///         Second,
+        ///         Third;
+        /// }
+        /// // Before and after (unchanged: the comment protects the comma's separation):
+        /// class C
+        /// {
+        ///     int First // first
+        ///         ,
+        ///         Second;
+        /// }
+        /// </code></example>
+        private (VariableDeclarationSyntax Node, bool Changed) ReformatStructure(
+            FormattingOptions options,
+            uint continuationIndentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            bool chopped = node.Variables.Count > 1;
+            Dictionary<SyntaxToken, SyntaxToken> replacements = [];
+            NormalizeBoundary(node.Type.GetLastToken(), node.Variables[0], required: false);
+            SyntaxToken previous = node.Variables[0].GetLastToken();
+
+            foreach (SyntaxNodeOrToken part in node.Variables.GetWithSeparators())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (part == node.Variables[0])
+                {
+                    continue;
+                }
+
+                NormalizeBoundary(previous, part, required: chopped && part.IsNode, joinComma: part.IsToken);
+                previous = part.IsNode ? part.AsNode()!.GetLastToken() : part.AsToken();
+            }
+
+            return replacements.Count == 0
+                ? (node, false)
+                : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
+
+            // Only boundary edges move; a declarator's descendant lines never shift with its start.
+            void NormalizeBoundary(
+                SyntaxToken preceding,
+                SyntaxNodeOrToken following,
+                bool required,
+                bool joinComma = false
+            )
+            {
+                (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
+                    preceding.ReformatBoundaryTrivia(
+                        following,
+                        BoundaryLayout.Structural(continuationIndentCount, required),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                if (joinComma)
+                {
+                    (SyntaxTriviaList joinedTrailing, SyntaxTriviaList joinedLeading, bool joined) =
+                        preceding.JoinWhitespaceOnlyBoundary(following, default, cancellationToken);
+
+                    if (joined)
+                    {
+                        trailing = joinedTrailing;
+                        leading = joinedLeading;
+                        trailingChanged = true;
+                        leadingChanged = true;
+                    }
+                }
+
+                if (trailingChanged)
+                {
+                    SyntaxToken current =
+                        replacements.TryGetValue(preceding, out SyntaxToken replacement) ? replacement : preceding;
+
+                    replacements[preceding] = current.WithTrailingTrivia(trailing);
+                }
+
+                if (leadingChanged)
+                {
+                    SyntaxToken token = following.IsNode ? following.AsNode()!.GetFirstToken() : following.AsToken();
+
+                    SyntaxToken current =
+                        replacements.TryGetValue(token, out SyntaxToken replacement) ? replacement : token;
+
+                    replacements[token] = current.WithLeadingTrivia(leading);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Tests whether moving the declarators below the type is an eligible width reduction: the first declarator
+        /// still shares the type's line, the single-line type is wider than one indentation level, and the first
+        /// initializer's own split after a trailing equals would not already make the line fit.
+        /// Measures the current line text, which the host has already placed.
+        /// </summary>
+        /// <example>With four-space indentation and max_line_length = 30:
+        /// <code>
+        /// // Input: System.Int32 SixteenCharsName = 1;
+        /// // Result: true; "    System.Int32 SixteenCharsName =" still exceeds 30.
+        /// // Input: System.Int32 MemberName = 1;
+        /// // Result: false; "    System.Int32 MemberName =" fits, so the initializer splits instead.
+        /// // Input: long VeryLongFieldNameAbcd;
+        /// // Result: false; "long" is not wider than four columns.
+        /// </code></example>
+        private bool CanMoveDeclaratorsForWidth(FormattingOptions options, CancellationToken cancellationToken)
+        {
+            TypeSyntax type = node.Type;
+            VariableDeclaratorSyntax first = node.Variables[0];
+
+            if (!type.GetLastToken()
+                    .Span
+                    .ConnectsOnTheSameLineWith(first.GetFirstToken().Span, node.SyntaxTree, cancellationToken)
+                || type.Span.IsMultiline(node.SyntaxTree, cancellationToken)
+                || type.Span.Length <= options.IndentSize
+            )
+            {
+                return false;
+            }
+
+            return first.Initializer is not { } initializer
+                || !initializer.FitsAfterValueSplit(node, node.GetFirstToken(), options, cancellationToken);
+        }
     }
 }

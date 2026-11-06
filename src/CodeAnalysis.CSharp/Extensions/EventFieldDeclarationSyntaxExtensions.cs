@@ -46,8 +46,8 @@ internal static class EventFieldDeclarationSyntaxExtensions
             (EventFieldDeclarationSyntax result, bool changed) =
                 node.ReformatStructure(options, indentCount, newLine, cancellationToken);
 
-            // The rightmost initializer split belongs to its own owner; when it suffices, header moves wait.
-            if (result.Declaration.FitsAfterInitializerSplit(result, options, indentCount, cancellationToken))
+            // Declarator chopping and initializer splits belong to their own owners; when they suffice, header moves wait.
+            if (result.Declaration.FitsAfterDeclaratorSplits(result, options, indentCount, cancellationToken))
             {
                 return (result, changed);
             }

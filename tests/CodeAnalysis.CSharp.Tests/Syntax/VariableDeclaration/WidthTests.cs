@@ -247,14 +247,14 @@ public class WidthTests
                 """
                 class C
                 {
-                    ↓public static System.Int32 VeryLongFieldName = "something long that moves to next line";↑
+                    ↓public static System.String VeryLongFieldName = "something long that moves to next line";↑
                 }
                 """,
                 """
                 class C
                 {
                     public static
-                        System.Int32
+                        System.String
                         VeryLongFieldName =
                             "something long that moves to next line";
                 }
