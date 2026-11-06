@@ -669,6 +669,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (PropertyDeclarationSyntax)base.VisitPropertyDeclaration(current)!
         );
 
+    public override SyntaxNode VisitIndexerDeclaration(IndexerDeclarationSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (IndexerDeclarationSyntax)base.VisitIndexerDeclaration(current)!
+        );
+
     public override SyntaxNode VisitDelegateDeclaration(DelegateDeclarationSyntax node) =>
         VisitTwice(
             node,
