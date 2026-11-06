@@ -12,6 +12,232 @@ public class HostTests
     [TestArea(
         typeof(ParameterListSyntax),
         typeof(MethodDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.LineComment,
+        ExplicitUniqueAttribute = "Protected detached list keeps the method continuation rather than the deeper explicit identifier baseline"
+    )]
+    public Task No_diagnostic_for_protected_detached_list_below_continued_explicit_identifier() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            interface I
+            {
+                void M(int value);
+            }
+
+            class C : I
+            {
+                void
+                    I.
+                        M // detached
+                    (
+                        int value
+                    )
+                { }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "Attached identifier and list inherit the separated terminal-dot line, not the specifier start"
+    )]
+    public Task Fix_attached_list_follows_identifier_inline_with_separated_terminal_dot() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                interface I
+                {
+                    void M(int value);
+                }
+
+                class C : I
+                {
+                    void
+                        I
+                            .M↓(
+                int value
+                )↑
+                    { }
+                }
+                """,
+                """
+                interface I
+                {
+                    void M(int value);
+                }
+
+                class C : I
+                {
+                    void
+                        I
+                            .M(
+                                int value
+                            )
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "Attached list follows an identifier separated below an already continued specifier"
+    )]
+    public Task Fix_continued_explicit_interface_identifier_supplies_attached_list_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                interface I
+                {
+                    void M(int value);
+                }
+
+                class C : I
+                {
+                    void
+                        I.
+                            M↓(
+                int value
+                )↑
+                    { }
+                }
+                """,
+                """
+                interface I
+                {
+                    void M(int value);
+                }
+
+                class C : I
+                {
+                    void
+                        I.
+                            M(
+                                int value
+                            )
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(OperatorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "Explicit operator list follows operator separated below an already continued specifier"
+    )]
+    public Task Fix_explicit_operator_parameters_follow_separated_operator_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                interface I<T> where T : I<T>
+                {
+                    static abstract T operator -(T value);
+                }
+
+                class C : I<C>
+                {
+                    static C
+                        I<C>.
+                            operator -↓(
+                C value
+                )↑ => value;
+                }
+                """,
+                """
+                interface I<T> where T : I<T>
+                {
+                    static abstract T operator -(T value);
+                }
+
+                class C : I<C>
+                {
+                    static C
+                        I<C>.
+                            operator -(
+                                C value
+                            ) => value;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(ConversionOperatorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "Explicit conversion list follows operator separated below an already continued specifier"
+    )]
+    public Task Fix_explicit_conversion_parameters_follow_separated_operator_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                interface I<T> where T : I<T>
+                {
+                    static abstract implicit operator int(T value);
+                }
+
+                class C : I<C>
+                {
+                    static implicit
+                        I<C>.
+                            operator int↓(
+                C value
+                )↑ => 0;
+                }
+                """,
+                """
+                interface I<T> where T : I<T>
+                {
+                    static abstract implicit operator int(T value);
+                }
+
+                class C : I<C>
+                {
+                    static implicit
+                        I<C>.
+                            operator int(
+                                C value
+                            ) => 0;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(MethodDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
