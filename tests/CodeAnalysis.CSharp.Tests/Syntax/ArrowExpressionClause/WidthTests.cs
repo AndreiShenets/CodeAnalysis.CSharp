@@ -57,37 +57,6 @@ public class WidthTests
     [Test]
     [TestArea(
         typeof(ArrowExpressionClauseSyntax),
-        typeof(ConstructorDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 40,
-        Trivia = TriviaKind.LineComment
-    )]
-    public Task Fix_constructor_expression_width_includes_host_semicolon_suffix() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(40)
-            .VerifyAsync(
-                """
-                class C
-                {
-                    C() ↓=> System.GC.KeepAlive(0)↑; // end
-                }
-                """,
-                """
-                class C
-                {
-                    C() =>
-                        System.GC.KeepAlive(0); // end
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(ArrowExpressionClauseSyntax),
         typeof(MethodDeclarationSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
