@@ -97,8 +97,14 @@ internal static class MethodDeclarationSyntaxExtensions
 
             bool modifiersChanged = false;
 
-            // Only an already moved return type leaves the modifiers alone on the first header line.
-            for (int index = result.Modifiers.Count - 1; returnTypeChanged && index > 0; index--)
+            // Modifiers wrap only once the return type no longer shares the first header line.
+            bool returnTypeSeparated =
+                result.Modifiers.Count > 0
+                && !result.Modifiers[result.Modifiers.Count - 1]
+                    .Span
+                    .ConnectsOnTheSameLineWith(result.ReturnType.GetFirstToken().Span, result.SyntaxTree, cancellationToken);
+
+            for (int index = result.Modifiers.Count - 1; returnTypeSeparated && index > 0; index--)
             {
                 if (!result.CanWrap(result.Modifiers[index], options, indentCount, cancellationToken))
                 {

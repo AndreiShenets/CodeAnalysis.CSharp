@@ -418,4 +418,40 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(OperatorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 24,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_authored_return_type_break_still_lets_modifiers_move_right_to_left() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .WithMaxLineLength(24)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static unsafe extern
+                        C
+                        operator -(C x);↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static unsafe
+                        extern
+                        C
+                        operator -(C x);
+                }
+                """
+            );
 }

@@ -81,8 +81,14 @@ internal static class OperatorDeclarationSyntaxExtensions
 
             bool modifiersChanged = false;
 
-            // Only an already moved return type leaves the modifiers alone on the first header line.
-            for (int index = result.Modifiers.Count - 1; returnTypeChanged && index > 0; index--)
+            // Modifiers wrap only once the return type no longer shares the first header line.
+            bool returnTypeSeparated =
+                result.Modifiers.Count > 0
+                && !result.Modifiers[result.Modifiers.Count - 1]
+                    .Span
+                    .ConnectsOnTheSameLineWith(result.ReturnType.GetFirstToken().Span, result.SyntaxTree, cancellationToken);
+
+            for (int index = result.Modifiers.Count - 1; returnTypeSeparated && index > 0; index--)
             {
                 if (!result.CanWrap(result.Modifiers[index], options, indentCount, cancellationToken))
                 {
@@ -395,7 +401,28 @@ internal static class OperatorDeclarationSyntaxExtensions
         /// Tests only the line that moving this still-inline part can shorten, at its structural header level.
         /// Excess authored indentation is not header-width pressure; code and interior spacing remain measured.
         /// </summary>
-        /// <example>An overlong operator-component line returns true; an over-indented otherwise fitting line returns false.</example>
+        /// <example>At declaration level 1, with max_line_length = 30 and default indentation:
+        /// <code><![CDATA[
+        /// // Input, first = operator keyword:
+        /// class C
+        /// {
+        ///     public static C operator -(C first, C second) => first;
+        /// }
+        /// // Result: true; the line holding operator exceeds 30 at its structural level.
+        /// // Input, first = operator keyword (already separated):
+        /// class C
+        /// {
+        ///     public static C
+        ///         operator -(C x) => x;
+        /// }
+        /// // Result: false; operator does not share a line with the preceding token.
+        /// // Input, first = static modifier (excess authored indentation only):
+        /// class C
+        /// {
+        ///                       public static C operator -(C x) => x;
+        /// }
+        /// // Result: false; at level 1 the line fits.
+        /// ]]></code></example>
         private bool CanWrap(
             SyntaxToken first,
             FormattingOptions options,

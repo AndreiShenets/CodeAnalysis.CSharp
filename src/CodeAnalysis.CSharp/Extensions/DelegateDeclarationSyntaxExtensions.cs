@@ -120,8 +120,13 @@ internal static class DelegateDeclarationSyntaxExtensions
 
             bool keywordsChanged = false;
 
-            // Only an already moved return type leaves the keyword and modifiers alone on the first line.
-            for (int index = result.Modifiers.Count; returnTypeChanged && index > 0; index--)
+            // The keyword and modifiers wrap only once the return type no longer shares their line.
+            bool returnTypeSeparated =
+                !result.DelegateKeyword
+                    .Span
+                    .ConnectsOnTheSameLineWith(result.ReturnType.GetFirstToken().Span, result.SyntaxTree, cancellationToken);
+
+            for (int index = result.Modifiers.Count; returnTypeSeparated && index > 0; index--)
             {
                 SyntaxToken part =
                     index == result.Modifiers.Count
