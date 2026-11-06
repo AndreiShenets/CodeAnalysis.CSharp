@@ -276,8 +276,7 @@ public class WidthTests
         Layout.Multiline,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 40,
-        ExplicitUniqueAttribute = "Parameter opener join precedes width"
+        MaxLineLength = 40
     )]
     public Task Fix_overlong_line_after_parameter_opener_join_chops_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
