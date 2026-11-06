@@ -15,6 +15,7 @@ internal static class StructuralHonesty
         [
             // Do not remove, required for future
             SyntaxKind.MethodDeclaration,
+            SyntaxKind.ExplicitInterfaceSpecifier,
             SyntaxKind.InterfaceDeclaration,
             SyntaxKind.RecordDeclaration,
             SyntaxKind.StructDeclaration,
