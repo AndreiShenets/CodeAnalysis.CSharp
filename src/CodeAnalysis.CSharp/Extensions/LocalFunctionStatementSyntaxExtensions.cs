@@ -374,6 +374,8 @@ internal static class LocalFunctionStatementSyntaxExtensions
         /// <summary>
         /// Normalizes direct header-component boundaries and places constraint clauses as one section.
         /// Preserves component interiors and inline spacing; does not format parameter-list interiors or move the body.
+        /// Multiline ordinary return types separate from modifiers and the name; RefType retains its authored
+        /// host-relative keyword layout. Only type exterior trivia changes.
         /// </summary>
         /// <remarks>
         /// Ordinary continuations use <paramref name="indentCount"/> plus one. Constraint expansion follows
@@ -390,6 +392,31 @@ internal static class LocalFunctionStatementSyntaxExtensions
         ///             void Local() { }
         /// </code>
         /// </example>
+        /// <example>At local-function level 2, with a preformatted type interior:
+        /// <code><![CDATA[
+        /// // Before:
+        /// class C
+        /// {
+        ///     void M()
+        ///     {
+        ///         static System.Collections.Generic.List<
+        ///                 int
+        ///             > Local() => null;
+        ///     }
+        /// }
+        /// // After:
+        /// class C
+        /// {
+        ///     void M()
+        ///     {
+        ///         static
+        ///             System.Collections.Generic.List<
+        ///                 int
+        ///             >
+        ///             Local() => null;
+        ///     }
+        /// }
+        /// ]]></code></example>
         internal (LocalFunctionStatementSyntax Node, bool Changed) ReformatHeader(
             FormattingOptions options,
             uint indentCount,
@@ -434,6 +461,33 @@ internal static class LocalFunctionStatementSyntaxExtensions
 
             node = newNode;
             changed |= headerStartChanged;
+
+            if (node.ReturnType is not RefTypeSyntax
+                && node.ReturnType.Span.IsMultiline(node.SyntaxTree, cancellationToken)
+            )
+            {
+                List<SyntaxNodeOrToken> typeComponents = [];
+
+                if (node.Modifiers.Count > 0)
+                {
+                    typeComponents.Add(node.Modifiers.Last());
+                }
+
+                typeComponents.Add(node.ReturnType);
+                typeComponents.Add(node.Identifier);
+
+                (newNode, bool typeChanged) =
+                    node.ReformatBoundaries(
+                        typeComponents,
+                        BoundaryLayout.Structural(indentCount + 1, breakRequired: true),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                node = newNode;
+                changed |= typeChanged;
+            }
 
             if (node.ConstraintClauses.Count == 0)
             {

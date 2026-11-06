@@ -237,6 +237,9 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Variable declarations and scoped/ref types inherit their immediate parent's baseline;
     /// ref-type internal keywords and the underlying type use one flat continuation beyond it.
     /// Placement before ref remains with the enclosing owner.
+    /// An inline indexer 'this' inherits its type or specifier's structural start, including after a multiline type.
+    /// An attached bracket list inherits 'this'; a detached opener uses the header continuation.
+    /// Bracket-list commas and separated entries use the interior level, while its closer returns to the opener level.
     /// </summary>
     /// <example>
     /// In this level-1 member, the attached list and angle brackets resolve to level 2;
@@ -335,6 +338,17 @@ internal sealed class StructuralHonestyIndentationWalker
     /// { }
     /// ]]></code>
     /// </example>
+    /// <example>
+    /// In this level-1 indexer, the continued name and attached list/closer use level 2; the entry uses level 3:
+    /// <code>
+    /// class C
+    /// {
+    ///     public int
+    ///         this[
+    ///             int i
+    ///         ] =&gt; i;
+    /// }
+    /// </code></example>
     private (SyntaxNodeOrToken Source, uint Offset) GetIndentationRelation(SyntaxNodeOrToken part)
     {
         SyntaxNode? parent = part.Parent;
@@ -359,6 +373,18 @@ internal sealed class StructuralHonestyIndentationWalker
 
             (_, RefTypeSyntax)
                 => (parent, 1),
+
+            (SyntaxKind.ThisKeyword, IndexerDeclarationSyntax indexer)
+                => indexer.ExplicitInterfaceSpecifier is { } specifier
+                    ? (specifier, isFirstCodeOnLine ? 1u : 0u)
+                    : isFirstCodeOnLine
+                        ? (parent, 1u)
+                        : (indexer.Type, 0u),
+
+            (SyntaxKind.BracketedParameterList, IndexerDeclarationSyntax indexer)
+                => isFirstCodeOnLine
+                    ? (parent, 1u)
+                    : (indexer.ThisKeyword, 0u),
 
             (
                 SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken or SyntaxKind.SemicolonToken,
@@ -420,6 +446,10 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.CloseParenToken, ParameterListSyntax) => (parent, 0),
 
             (SyntaxKind.CommaToken, ParameterListSyntax) => (parent, 1),
+
+            (SyntaxKind.CloseBracketToken, BracketedParameterListSyntax) => (parent, 0),
+
+            (SyntaxKind.CommaToken, BracketedParameterListSyntax) => (parent, 1),
 
             (SyntaxKind.GreaterThanToken, TypeParameterListSyntax) => (parent, 0),
 

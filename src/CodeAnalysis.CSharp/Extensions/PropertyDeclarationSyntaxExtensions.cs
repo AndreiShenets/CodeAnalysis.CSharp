@@ -391,6 +391,8 @@ internal static class PropertyDeclarationSyntaxExtensions
         /// Normalizes direct header-component boundaries at one level beyond the property baseline.
         /// A separated identifier after an explicit-interface specifier uses one level beyond the specifier's
         /// starting line instead. Preserves component interiors, the specifier's terminal dot and inline spacing.
+        /// Multiline ordinary types separate from modifiers and the name component. RefType keeps its existing
+        /// host-relative keyword layout; its authored breaks do not select ordinary type separation.
         /// </summary>
         /// <example>
         /// Four-space indentation and <c>indentCount = 1</c>:
@@ -413,6 +415,25 @@ internal static class PropertyDeclarationSyntaxExtensions
         /// }
         /// </code>
         /// </example>
+        /// <example>At declaration level 1, with a preformatted type interior:
+        /// <code><![CDATA[
+        /// // Before:
+        /// class C
+        /// {
+        ///     public System.Collections.Generic.List<
+        ///             int
+        ///         > Value => null;
+        /// }
+        /// // After:
+        /// class C
+        /// {
+        ///     public
+        ///         System.Collections.Generic.List<
+        ///             int
+        ///         >
+        ///         Value => null;
+        /// }
+        /// ]]></code></example>
         private (PropertyDeclarationSyntax Node, bool Changed) ReformatHeader(
             FormattingOptions options,
             uint indentCount,
@@ -454,6 +475,33 @@ internal static class PropertyDeclarationSyntaxExtensions
                 );
 
             node = newNode;
+
+            if (node.Type is not RefTypeSyntax
+                && node.Type.Span.IsMultiline(node.SyntaxTree, cancellationToken)
+            )
+            {
+                List<SyntaxNodeOrToken> typeComponents = [];
+
+                if (node.Modifiers.Count > 0)
+                {
+                    typeComponents.Add(node.Modifiers.Last());
+                }
+
+                typeComponents.Add(node.Type);
+                typeComponents.Add(node.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? node.Identifier);
+
+                (newNode, bool typeChanged) =
+                    node.ReformatBoundaries(
+                        typeComponents,
+                        BoundaryLayout.Structural(indentCount + 1, breakRequired: true),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                node = newNode;
+                changed |= typeChanged;
+            }
 
             if (node.ExplicitInterfaceSpecifier is null)
             {

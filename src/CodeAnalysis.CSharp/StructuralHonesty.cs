@@ -29,6 +29,7 @@ internal static class StructuralHonesty
             SyntaxKind.PrimaryConstructorBaseType,
             SyntaxKind.LocalFunctionStatement,
             SyntaxKind.ParameterList,
+            SyntaxKind.BracketedParameterList,
             SyntaxKind.TypeParameterList,
             SyntaxKind.TypeParameterConstraintClause,
             SyntaxKind.RecordStructDeclaration,

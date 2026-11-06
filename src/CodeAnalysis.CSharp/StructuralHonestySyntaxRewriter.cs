@@ -467,6 +467,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (ParameterListSyntax)base.VisitParameterList(current)!
         );
 
+    public override SyntaxNode VisitBracketedParameterList(BracketedParameterListSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (BracketedParameterListSyntax)base.VisitBracketedParameterList(current)!
+        );
+
     public override SyntaxNode VisitConstructorInitializer(ConstructorInitializerSyntax node) =>
         VisitTwice(
             node,

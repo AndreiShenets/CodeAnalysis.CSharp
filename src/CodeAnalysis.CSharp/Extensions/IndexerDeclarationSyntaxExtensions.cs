@@ -13,10 +13,11 @@ internal static class IndexerDeclarationSyntaxExtensions
     {
         /// <summary>
         /// Formats indexer-owned header, bracket-list attachment, attribute, accessor-list start, arrow start and
-        /// terminator boundaries. Applies attribute and arrow-clause width reductions first, then moves the name
-        /// component with its attached bracket list, the type and finally modifiers from right to left as needed,
-        /// remeasuring after each step. Header moves are skipped while a compact accessor list still shares the
-        /// bracket list's line, because they would only move the intact list below it.
+        /// terminator boundaries. Applies attribute/arrow reductions and places a compact accessor list that will
+        /// expand before measuring earlier header parts. A fitting prefix through '[' leaves header placement to
+        /// the bracket list's independent chopping. Otherwise moves the name with its attached list, the type and
+        /// finally modifiers from right to left, remeasuring after each step. A fitting compact accessor list
+        /// sharing the header prevents unnecessary header moves.
         /// Child interiors remain opaque; their formatters run only through ordinary rewriter traversal.
         /// </summary>
         /// <example>At declaration level 1, with max_line_length = 30 and default indentation:
@@ -24,16 +25,16 @@ internal static class IndexerDeclarationSyntaxExtensions
         /// // Before:
         /// class C
         /// {
-        ///     public virtual int this[int index, int other]
+        ///     public virtual decimal this[int i]
         ///     {
         ///         get =&gt; 0;
         ///     }
         /// }
-        /// // After (the continued name line stays overlong; bracket-list chopping is not indexer-owned):
+        /// // After (both lines fit; the attached list remains compact):
         /// class C
         /// {
-        ///     public virtual int
-        ///         this[int index, int other]
+        ///     public virtual decimal
+        ///         this[int i]
         ///     {
         ///         get =&gt; 0;
         ///     }
@@ -52,6 +53,18 @@ internal static class IndexerDeclarationSyntaxExtensions
             // A compact list's own width expansion belongs to the accessor-list owner; header breaks
             // would only move the intact list below the header.
             if (result.HasCompactAccessorListOnHeaderLine(cancellationToken))
+            {
+                return (result, changed);
+            }
+
+            if (result.ParameterList.FitsAfterParameterChopping(
+                    result,
+                    result.GetFirstHeaderToken(),
+                    options,
+                    indentCount,
+                    cancellationToken
+                )
+            )
             {
                 return (result, changed);
             }
@@ -107,9 +120,10 @@ internal static class IndexerDeclarationSyntaxExtensions
         /// <summary>
         /// Establishes owned starts and the terminator before measuring header width, preserving child interiors.
         /// A multiline header, including a multiline bracket list, or a multiline accessor list places the whole
-        /// accessor list at the indexer baseline; a fitting single-line list stays inline. An arrow clause whose
-        /// expression starts on the arrow's line moves intact to the continuation level when its starting line
-        /// exceeds the limit. Attributes are reconciled after actual placement makes the declaration multiline.
+        /// accessor list at the indexer baseline; the accessor owner's read-only width predicate also establishes
+        /// that exterior placement before independent expansion. A fitting single-line list stays inline.
+        /// An arrow clause whose expression starts on the arrow's line moves intact to the continuation level when
+        /// its starting line exceeds the limit. Attributes reconcile after actual placement makes the declaration multiline.
         /// </summary>
         /// <example>At declaration level 1 with max_line_length = 27:
         /// <code>
@@ -149,7 +163,8 @@ internal static class IndexerDeclarationSyntaxExtensions
                     result.ReformatChildStart(
                         accessorList,
                         indentCount,
-                        result.HasMultilineHeaderOrAccessorList(accessorList, cancellationToken),
+                        result.HasMultilineHeaderOrAccessorList(accessorList, cancellationToken)
+                            || accessorList.WillExpandForWidth(result, options, cancellationToken),
                         options,
                         newLine,
                         cancellationToken
@@ -323,7 +338,8 @@ internal static class IndexerDeclarationSyntaxExtensions
         /// a whitespace-only <c>this</c>/bracket-list boundary. A comment-guarded bracket list stays separate at
         /// the header continuation. A separated <c>this</c> after an explicit-interface specifier uses one level
         /// beyond the specifier's starting line instead. Preserves component interiors, the specifier's terminal
-        /// dot and inline spacing.
+        /// dot and inline spacing. A multiline ordinary type separates from modifiers and the name; RefType keeps
+        /// its existing host-relative keyword layout rather than treating authored ref/readonly breaks as this trigger.
         /// </summary>
         /// <example>
         /// Four-space indentation and <c>indentCount = 1</c>:
@@ -346,6 +362,25 @@ internal static class IndexerDeclarationSyntaxExtensions
         /// }
         /// </code>
         /// </example>
+        /// <example>At declaration level 1, with a preformatted type interior:
+        /// <code><![CDATA[
+        /// // Before:
+        /// class C
+        /// {
+        ///     public System.Collections.Generic.List<
+        ///             int
+        ///         > this[int i] => null;
+        /// }
+        /// // After:
+        /// class C
+        /// {
+        ///     public
+        ///         System.Collections.Generic.List<
+        ///             int
+        ///         >
+        ///         this[int i] => null;
+        /// }
+        /// ]]></code></example>
         private (IndexerDeclarationSyntax Node, bool Changed) ReformatHeader(
             FormattingOptions options,
             uint indentCount,
@@ -405,6 +440,33 @@ internal static class IndexerDeclarationSyntaxExtensions
                 );
 
             node = newNode;
+
+            if (node.Type is not RefTypeSyntax
+                && node.Type.Span.IsMultiline(node.SyntaxTree, cancellationToken)
+            )
+            {
+                List<SyntaxNodeOrToken> typeComponents = [];
+
+                if (node.Modifiers.Count > 0)
+                {
+                    typeComponents.Add(node.Modifiers.Last());
+                }
+
+                typeComponents.Add(node.Type);
+                typeComponents.Add(node.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? node.ThisKeyword);
+
+                (newNode, bool typeChanged) =
+                    node.ReformatBoundaries(
+                        typeComponents,
+                        BoundaryLayout.Structural(indentCount + 1, breakRequired: true),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                node = newNode;
+                changed |= typeChanged;
+            }
 
             (newNode, bool openerChanged) =
                 node.ReformatBoundaries(
