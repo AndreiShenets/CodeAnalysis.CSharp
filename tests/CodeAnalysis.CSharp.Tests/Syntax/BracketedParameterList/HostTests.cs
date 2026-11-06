@@ -53,7 +53,7 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_list_baseline_follows_continued_name_and_multiline_type_closing_lines() =>
+    public Task Fix_list_baseline_follows_continued_name_after_single_line_and_multiline_types() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             interface I
@@ -69,17 +69,12 @@ public class HostTests
                 int j
                 ]↑ => i;
 
-                public System.Collections.Generic.Dictionary<
-                    string,
-                    int
-                > this↓[long key,
-            long other]↑ => null;
-
                 public
                     System.Collections.Generic.Dictionary<
                         string,
                         int
-                    > this↓[short key,
+                    >
+                    this↓[short key,
             short other]↑ => null;
             }
             """,
@@ -97,19 +92,12 @@ public class HostTests
                         int j
                     ] => i;
 
-                public System.Collections.Generic.Dictionary<
-                    string,
-                    int
-                > this[
-                    long key,
-                    long other
-                ] => null;
-
                 public
                     System.Collections.Generic.Dictionary<
                         string,
                         int
-                    > this[
+                    >
+                    this[
                         short key,
                         short other
                     ] => null;

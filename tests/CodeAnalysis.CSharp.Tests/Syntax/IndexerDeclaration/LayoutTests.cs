@@ -216,10 +216,45 @@ public class LayoutTests
                 int I.
                     this[int i] => i;
 
-                public ref
+                public
+                    ref
                     readonly
                     int
                     this[long i] => ref value;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(QualifiedNameSyntax),
+        typeof(IndexerDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_multiline_return_type_separates_modifiers_and_name_component() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public System.Collections.Generic.Dictionary<
+                        string,
+                        int
+                    > this[int key] => null;↑
+            }
+            """,
+            """
+            class C
+            {
+                public
+                    System.Collections.Generic.Dictionary<
+                        string,
+                        int
+                    >
+                    this[int key] => null;
             }
             """
         );
