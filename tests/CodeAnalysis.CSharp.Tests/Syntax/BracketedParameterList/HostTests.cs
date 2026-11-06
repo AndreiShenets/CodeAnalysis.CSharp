@@ -51,10 +51,9 @@ public class HostTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Continued explicit-interface name line, not the indexer line, supplies the list baseline"
+        Items = ItemCount.Multiple
     )]
-    public Task Fix_list_after_continued_explicit_interface_specifier_uses_name_line_baseline() =>
+    public Task Fix_list_baseline_follows_continued_name_and_multiline_type_closing_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             interface I
@@ -69,6 +68,19 @@ public class HostTests
                 int i,
                 int j
                 ]↑ => i;
+
+                public System.Collections.Generic.Dictionary<
+                    string,
+                    int
+                > this↓[long key,
+            long other]↑ => null;
+
+                public
+                    System.Collections.Generic.Dictionary<
+                        string,
+                        int
+                    > this↓[short key,
+            short other]↑ => null;
             }
             """,
             """
@@ -84,6 +96,23 @@ public class HostTests
                         int i,
                         int j
                     ] => i;
+
+                public System.Collections.Generic.Dictionary<
+                    string,
+                    int
+                > this[
+                    long key,
+                    long other
+                ] => null;
+
+                public
+                    System.Collections.Generic.Dictionary<
+                        string,
+                        int
+                    > this[
+                        short key,
+                        short other
+                    ] => null;
             }
             """
         );

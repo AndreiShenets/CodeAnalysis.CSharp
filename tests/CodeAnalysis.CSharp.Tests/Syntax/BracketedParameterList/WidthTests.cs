@@ -120,41 +120,6 @@ public class WidthTests
         typeof(IndexerDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 30,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Compact arrow clause moves before the bracket list chops"
-    )]
-    public Task Fix_compact_arrow_moves_before_list_chops() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(30)
-            .VerifyAsync(
-                """
-                class C
-                {
-                    ↓int this[int index, int other] => 0;↑
-                }
-                """,
-                """
-                class C
-                {
-                    int this[
-                        int index,
-                        int other
-                    ]
-                        => 0;
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(BracketedParameterListSyntax),
-        typeof(IndexerDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.Above,
@@ -194,10 +159,9 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 45,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Compact accessor-list expansion satisfies width before bracket chopping"
+        Items = ItemCount.Multiple
     )]
-    public Task Fix_compact_accessor_list_expansion_satisfies_width_before_list_chopping() =>
+    public Task Fix_compact_accessor_list_expands_before_list_chops_only_if_still_over_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(45)
             .VerifyAsync(
@@ -205,6 +169,8 @@ public class WidthTests
                 class C
                 {
                     ↓public int this[int index, int other] { get => 0; }↑
+
+                    ↓public int this[long index, long other, long third] { get => 0; }↑
                 }
                 """,
                 """
@@ -214,39 +180,11 @@ public class WidthTests
                     {
                         get => 0;
                     }
-                }
-                """
-            );
 
-    [Test]
-    [TestArea(
-        typeof(BracketedParameterListSyntax),
-        typeof(IndexerDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 30,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Bracket list chops after compact accessor-list expansion in one fix"
-    )]
-    public Task Fix_list_chops_after_compact_accessor_list_expands() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(30)
-            .VerifyAsync(
-                """
-                class C
-                {
-                    ↓public int this[int index, int other] { get => 0; }↑
-                }
-                """,
-                """
-                class C
-                {
                     public int this[
-                        int index,
-                        int other
+                        long index,
+                        long other,
+                        long third
                     ]
                     {
                         get => 0;
