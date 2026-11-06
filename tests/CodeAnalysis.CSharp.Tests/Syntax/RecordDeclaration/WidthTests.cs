@@ -104,7 +104,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 35
     )]
-    public Task Fix_identifier_moves_after_complete_record_prefix_and_rebases_base_and_constraints() =>
+    public Task Fix_identifier_then_struct_keyword_move_and_rebase_base_and_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(35)
             .VerifyAsync(
@@ -123,7 +123,8 @@ public class WidthTests
                         : IMarker
                         where T : class;
 
-                public readonly partial record struct
+                public readonly partial record
+                    struct
                     LongValue<T>
                         : IMarker
                         where T : class;
@@ -141,7 +142,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 10
     )]
-    public Task Fix_identifier_width_never_splits_modifiers_or_record_class_keywords() =>
+    public Task Fix_record_class_keywords_and_modifiers_move_as_separate_parts() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(10)
             .VerifyAsync(
@@ -149,8 +150,38 @@ public class WidthTests
                 ↓public partial record class LongName;↑
                 """,
                 """
-                public partial record class
+                public
+                    partial
+                    record
+                    class
                     LongName;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(RecordDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_positional_parameter_chop_stops_width_before_identifier_and_type_parameters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                public record Pair<T>↓(T First, T Second)↑;
+                """,
+                """
+                public record Pair<T>(
+                    T First,
+                    T Second
+                );
                 """
             );
 
@@ -446,6 +477,60 @@ public class WidthTests
                 """
                 record struct R<T>
                     where T : class, new();
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        ExplicitUniqueAttribute = "Positional parameter opener join precedes width"
+    )]
+    public Task Fix_overlong_line_after_positional_parameter_opener_join_chops_parameters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                ↓record LongRecordName
+                    (int First, int Second);↑
+                """,
+                """
+                record LongRecordName(
+                    int First,
+                    int Second
+                );
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        ExplicitUniqueAttribute = "Width applies after the empty-interior join"
+    )]
+    public Task Fix_overlong_line_after_empty_positional_parameter_join_applies_attribute_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                [System.Obsolete] record D<T>↓(
+                )↑ where T : class { }
+                """,
+                """
+                [System.Obsolete]
+                record D<T>() where T : class { }
                 """
             );
 }

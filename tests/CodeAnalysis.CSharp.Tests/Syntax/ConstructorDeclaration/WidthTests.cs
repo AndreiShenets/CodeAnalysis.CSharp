@@ -431,4 +431,69 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(ConstructorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_parameter_chop_stops_width_before_name_movement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class Cc
+                {
+                    public extern Cc↓(int first, int second)↑;
+                }
+                """,
+                """
+                class Cc
+                {
+                    public extern Cc(
+                        int first,
+                        int second
+                    );
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ConstructorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        ExplicitUniqueAttribute = "Width applies after the empty-interior join"
+    )]
+    public Task Fix_overlong_line_after_empty_parameter_join_moves_name_below_modifiers() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class LongConstructorName
+                {
+                    ↓public extern LongConstructorName(
+                    );↑
+                }
+                """,
+                """
+                class LongConstructorName
+                {
+                    public extern
+                        LongConstructorName();
+                }
+                """
+            );
 }

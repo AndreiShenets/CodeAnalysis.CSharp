@@ -242,4 +242,68 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(DestructorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        ExplicitUniqueAttribute = "Tilde-name join precedes width"
+    )]
+    public Task Fix_overlong_line_after_tilde_name_join_moves_name_below_modifiers() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                unsafe class VeryLongClassName
+                {
+                    ↓extern ~
+                        VeryLongClassName();↑
+                }
+                """,
+                """
+                unsafe class VeryLongClassName
+                {
+                    extern
+                        ~VeryLongClassName();
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(DestructorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 26,
+        ExplicitUniqueAttribute = "Width applies after the empty-interior join"
+    )]
+    public Task Fix_overlong_line_after_empty_parameter_join_moves_name_below_modifiers() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(26)
+            .VerifyAsync(
+                """
+                unsafe class LongClassName
+                {
+                    extern ~LongClassName↓(
+                    )↑;
+                }
+                """,
+                """
+                unsafe class LongClassName
+                {
+                    extern
+                        ~LongClassName();
+                }
+                """
+            );
 }

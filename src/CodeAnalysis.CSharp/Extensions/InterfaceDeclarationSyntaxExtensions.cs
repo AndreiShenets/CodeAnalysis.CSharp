@@ -13,7 +13,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
     {
         /// <summary>
         /// Formats owned header, attribute, constraint, body and member boundaries at the supplied baseline.
-        /// Applies body, section, whole-base and identifier width steps in order; child interiors remain delegated.
+        /// Applies body, section, whole-base, identifier, keyword and modifier width steps in order; child interiors remain delegated.
         /// </summary>
         /// <example>At baseline 0 and max_line_length = 33:
         /// <code><![CDATA[
@@ -56,16 +56,59 @@ internal static class InterfaceDeclarationSyntaxExtensions
             (result, bool identifierChanged) =
                 result.ReformatIdentifierForWidth(options, indentCount, newLine, cancellationToken);
 
+            (result, bool prefixChanged) =
+                result.ReformatPrefixForWidth(options, indentCount, newLine, cancellationToken);
+
             bool reconciled = false;
 
-            if (sectionChanged || baseChanged || identifierChanged)
+            if (sectionChanged || baseChanged || identifierChanged || prefixChanged)
             {
                 (result, reconciled) =
                     result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
-            return (result, changed || bodyChanged || sectionChanged || baseChanged || identifierChanged || reconciled);
+            return (
+                result,
+                changed
+                    || bodyChanged
+                    || sectionChanged
+                    || baseChanged
+                    || identifierChanged
+                    || prefixChanged
+                    || reconciled
+            );
         }
+
+        /// <summary>
+        /// Moves prefix parts that no longer share the identifier's line: the interface keyword and then modifiers
+        /// after the first, right to left, while each part's line still exceeds width. The first part never moves.
+        /// </summary>
+        /// <example>At baseline 0 and max_line_length = 20:
+        /// <code><![CDATA[
+        /// // Before:
+        /// public partial interface
+        ///     ILongName;
+        /// // After:
+        /// public partial
+        ///     interface
+        ///     ILongName;
+        /// // Before and after (parts on the identifier's line stay, unchanged):
+        /// public partial interface I;
+        /// ]]></code></example>
+        private (InterfaceDeclarationSyntax Node, bool Changed) ReformatPrefixForWidth(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.ReformatHeaderPrefixForWidth(
+                static declaration => [.. declaration.Modifiers, declaration.Keyword],
+                static declaration => declaration.Identifier,
+                indentCount + 1,
+                options,
+                newLine,
+                cancellationToken
+            );
 
         /// <summary>Moves an inline body below an overlong header, preserving compact braces and child interiors.</summary>
         /// <example>At baseline 0 and max_line_length = 33:

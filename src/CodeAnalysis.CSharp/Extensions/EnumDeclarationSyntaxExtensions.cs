@@ -14,7 +14,7 @@ internal static class EnumDeclarationSyntaxExtensions
         /// <summary>
         /// Formats enum-owned header, attribute exterior, body, comma and terminator boundaries.
         /// Applies required layout before attribute exterior width, body expansion, underlying-type placement,
-        /// and identifier continuation. Member values and attribute/base-list interiors remain delegated.
+        /// identifier continuation, then keyword and modifier continuations. Member values and attribute/base-list interiors remain delegated.
         /// </summary>
         /// <example>With default options and baseline zero:
         /// <code>
@@ -59,16 +59,61 @@ internal static class EnumDeclarationSyntaxExtensions
             (result, bool identifierChanged) =
                 result.ReformatIdentifierForWidth(options, indentCount, newLine, cancellationToken);
 
+            (result, bool prefixChanged) =
+                result.ReformatPrefixForWidth(options, indentCount, newLine, cancellationToken);
+
             bool reconciled = false;
 
-            if (bodyChanged || baseChanged || identifierChanged)
+            if (bodyChanged || baseChanged || identifierChanged || prefixChanged)
             {
                 (result, reconciled) =
                     result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
-            return (result, changed || structureChanged || bodyChanged || baseChanged || identifierChanged || reconciled);
+            return (
+                result,
+                changed
+                    || structureChanged
+                    || bodyChanged
+                    || baseChanged
+                    || identifierChanged
+                    || prefixChanged
+                    || reconciled
+            );
         }
+
+        /// <summary>
+        /// Moves prefix parts that no longer share the identifier's line: the keyword and then modifiers
+        /// after the first, right to left, while each part's line still exceeds width. The first part never moves.
+        /// </summary>
+        /// <example>At baseline 0 and max_line_length = 10:
+        /// <code>
+        /// // Before:
+        /// public enum
+        ///     LongEnumName
+        /// { }
+        /// // After:
+        /// public
+        ///     enum
+        ///     LongEnumName
+        /// { }
+        /// // Before and after (parts on the identifier's line stay, unchanged):
+        /// public enum E { }
+        /// </code></example>
+        private (EnumDeclarationSyntax Node, bool Changed) ReformatPrefixForWidth(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.ReformatHeaderPrefixForWidth(
+                static declaration => [.. declaration.Modifiers, declaration.EnumKeyword],
+                static declaration => declaration.Identifier,
+                indentCount + 1,
+                options,
+                newLine,
+                cancellationToken
+            );
 
         /// <summary>
         /// Establishes flat header continuations, whole underlying-type placement, required body layout,
@@ -375,7 +420,7 @@ internal static class EnumDeclarationSyntaxExtensions
 
         /// <summary>
         /// Moves an inline identifier to the flat continuation when its current line remains overlong.
-        /// Already-separated identifiers and unavoidably overlong modifier prefixes remain unchanged.
+        /// Already-separated identifiers remain unchanged; the enum keyword and modifiers move in a later step.
         /// </summary>
         /// <example>At baseline zero and maximum width 15:
         /// <code>

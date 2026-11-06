@@ -536,4 +536,32 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterListSyntax),
+        typeof(StructDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "Primary parameter chopping is a sufficient earlier width reduction"
+    )]
+    public Task Fix_earlier_primary_parameter_chop_stops_before_generic_splitting() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                struct S<T, U>↓(T firstParameter, U secondParameter)↑;
+                """,
+                """
+                struct S<T, U>(
+                    T firstParameter,
+                    U secondParameter
+                );
+                """
+            );
 }

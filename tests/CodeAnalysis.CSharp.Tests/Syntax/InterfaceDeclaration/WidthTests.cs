@@ -331,25 +331,61 @@ public class WidthTests
     [TestArea(
         typeof(InterfaceDeclarationSyntax),
         typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
+        AssertionKind.Fix,
         Trigger.OverWidth,
         Layout.Multiline,
-        ExpectedAction.NoAction,
+        ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 20
     )]
-    public Task No_diagnostic_for_exhausted_header_and_constraint_width() =>
-        StructuralHonestyAnalyzer.CreateTest()
+    public Task Fix_exhausted_name_and_constraint_width_still_moves_keyword() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                public partial interface
+                ↓public partial interface
+                    AnUnavoidablyLongInterfaceName<
+                        AnUnavoidablyLongTypeParameter
+                    >
+                        where AnUnavoidablyLongTypeParameter
+                            : System.IDisposable
+                { }↑
+                """,
+                """
+                public partial
+                    interface
                     AnUnavoidablyLongInterfaceName<
                         AnUnavoidablyLongTypeParameter
                     >
                         where AnUnavoidablyLongTypeParameter
                             : System.IDisposable
                 { }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(InterfaceDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 10
+    )]
+    public Task Fix_keyword_and_every_modifier_after_the_first_move_right_to_left() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(10)
+            .VerifyAsync(
+                """
+                ↓public partial interface I;↑
+                """,
+                """
+                public
+                    partial
+                    interface
+                    I;
                 """
             );
 

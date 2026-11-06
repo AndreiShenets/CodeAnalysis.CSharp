@@ -184,7 +184,13 @@ internal static class DestructorDeclarationSyntaxExtensions
             }
 
             (result, bool attributesChanged) =
-                result.ReformatAttributeSequence(options, indentCount, newLine, cancellationToken);
+                result.ReformatAttributeSequence(
+                    options,
+                    indentCount,
+                    newLine,
+                    cancellationToken,
+                    result.ParameterList
+                );
 
             return (result, joined || headerChanged || bodyChanged || semicolonChanged || attributesChanged);
         }

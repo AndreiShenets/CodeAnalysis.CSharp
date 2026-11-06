@@ -14,7 +14,7 @@ internal static class ClassDeclarationSyntaxExtensions
         /// <summary>
         /// Formats class-owned header, attribute, constraint, body and member boundaries at the supplied baseline.
         /// Joins primary parameters before classifying shape; places attributes before body, section, base-list and
-        /// identifier width steps. Direct-child interiors remain unchanged and are visited separately by their own formatters.
+        /// identifier, keyword and modifier width steps. Direct-child interiors remain unchanged and are visited separately by their own formatters.
         /// </summary>
         /// <example>With baseline 0, max_line_length = 30 and default indentation:
         /// <code><![CDATA[
@@ -58,16 +58,59 @@ internal static class ClassDeclarationSyntaxExtensions
             (result, bool identifierChanged) =
                 result.ReformatIdentifierForWidth(options, indentCount, newLine, cancellationToken);
 
+            (result, bool prefixChanged) =
+                result.ReformatPrefixForWidth(options, indentCount, newLine, cancellationToken);
+
             bool reconciled = false;
 
-            if (sectionChanged || baseChanged || identifierChanged)
+            if (sectionChanged || baseChanged || identifierChanged || prefixChanged)
             {
                 (result, reconciled) =
                     result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
-            return (result, changed || bodyChanged || sectionChanged || baseChanged || identifierChanged || reconciled);
+            return (
+                result,
+                changed
+                    || bodyChanged
+                    || sectionChanged
+                    || baseChanged
+                    || identifierChanged
+                    || prefixChanged
+                    || reconciled
+            );
         }
+
+        /// <summary>
+        /// Moves prefix parts that no longer share the identifier's line: the class keyword and then modifiers
+        /// after the first, right to left, while each part's line still exceeds width. The first part never moves.
+        /// </summary>
+        /// <example>At baseline 0 and max_line_length = 24:
+        /// <code><![CDATA[
+        /// // Before:
+        /// public abstract partial class
+        ///     ExceptionallyLongName;
+        /// // After:
+        /// public abstract partial
+        ///     class
+        ///     ExceptionallyLongName;
+        /// // Before and after (parts on the identifier's line stay, unchanged):
+        /// public abstract partial class C;
+        /// ]]></code></example>
+        private (ClassDeclarationSyntax Node, bool Changed) ReformatPrefixForWidth(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.ReformatHeaderPrefixForWidth(
+                static declaration => [.. declaration.Modifiers, declaration.Keyword],
+                static declaration => declaration.Identifier,
+                indentCount + 1,
+                options,
+                newLine,
+                cancellationToken
+            );
 
         /// <summary>
         /// Moves an inline braced body below an overlong header line before earlier header parts are expanded.
@@ -224,7 +267,13 @@ internal static class ClassDeclarationSyntaxExtensions
                 result.ReformatBody(options, indentCount, newLine, cancellationToken);
 
             (result, bool attributesChanged) =
-                result.ReformatAttributeSequence(options, indentCount, newLine, cancellationToken);
+                result.ReformatAttributeSequence(
+                    options,
+                    indentCount,
+                    newLine,
+                    cancellationToken,
+                    result.ParameterList
+                );
 
             return (result, headerChanged || baseChanged || sectionChanged || bodyChanged || attributesChanged);
         }
@@ -339,7 +388,7 @@ internal static class ClassDeclarationSyntaxExtensions
                 !trailingColon
                 && (
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, preceding.Span.End)
-                        .IsMultiline(node.SyntaxTree, cancellationToken)
+                        .IsMultilineAfterEmptyJoin(node.ParameterList, node.SyntaxTree, cancellationToken)
                     || baseList.HasMultilineSpan(cancellationToken)
                     || (forWidth && node.IsMaxLineLengthExceeded(options, baseList.ColonToken, cancellationToken))
                 );
@@ -395,7 +444,7 @@ internal static class ClassDeclarationSyntaxExtensions
 
                 bool headerMultiline =
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.GetLastHeaderPart().Span.End)
-                        .IsMultiline(node.SyntaxTree, cancellationToken);
+                        .IsMultilineAfterEmptyJoin(node.ParameterList, node.SyntaxTree, cancellationToken);
 
                 (node, changed) =
                     node.ReformatBoundaries(
@@ -525,7 +574,8 @@ internal static class ClassDeclarationSyntaxExtensions
                 sectionIndentCount,
                 options,
                 newLine,
-                cancellationToken
+                cancellationToken,
+                node.ParameterList
             );
     }
 }

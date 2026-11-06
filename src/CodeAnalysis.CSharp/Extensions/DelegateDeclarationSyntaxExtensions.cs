@@ -191,7 +191,8 @@ internal static class DelegateDeclarationSyntaxExtensions
                     result.GetSectionIndentCount(indentCount, cancellationToken),
                     options,
                     newLine,
-                    cancellationToken
+                    cancellationToken,
+                    result.ParameterList
                 );
 
             SyntaxNodeOrToken lastHeaderPart =
@@ -209,7 +210,13 @@ internal static class DelegateDeclarationSyntaxExtensions
                 );
 
             (result, bool attributesChanged) =
-                result.ReformatAttributeSequence(options, indentCount, newLine, cancellationToken);
+                result.ReformatAttributeSequence(
+                    options,
+                    indentCount,
+                    newLine,
+                    cancellationToken,
+                    result.ParameterList
+                );
 
             return (result, headerChanged || sectionChanged || terminatorChanged || attributesChanged);
         }

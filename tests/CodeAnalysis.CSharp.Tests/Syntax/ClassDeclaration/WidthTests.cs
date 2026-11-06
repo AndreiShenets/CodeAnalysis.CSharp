@@ -310,20 +310,52 @@ public class WidthTests
     [TestArea(
         typeof(ClassDeclarationSyntax),
         typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
+        AssertionKind.Fix,
+        Trigger.OverWidth,
         Layout.Multiline,
-        ExpectedAction.NoAction,
+        ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 24
     )]
-    public Task No_diagnostic_for_exhausted_identifier_width_without_inventing_prefix_breaks() =>
-        StructuralHonestyAnalyzer.CreateTest()
+    public Task Fix_separated_identifier_lets_keyword_move_and_stops_when_line_fits() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(24)
             .VerifyAsync(
                 """
-                public abstract partial class
+                ↓public abstract partial class
+                    ExceptionallyLongUnbreakableClassName;↑
+                """,
+                """
+                public abstract partial
+                    class
                     ExceptionallyLongUnbreakableClassName;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 10
+    )]
+    public Task Fix_keyword_and_every_modifier_after_the_first_move_right_to_left() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(10)
+            .VerifyAsync(
+                """
+                ↓public abstract partial class C;↑
+                """,
+                """
+                public
+                    abstract
+                    partial
+                    class
+                    C;
                 """
             );
 
@@ -535,6 +567,89 @@ public class WidthTests
                 class C<T, U>
                     where T : class, new()
                     where U : class, new();
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 16
+    )]
+    public Task Fix_authored_prefix_break_still_moves_overlong_modifier_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(16)
+            .VerifyAsync(
+                """
+                ↓public abstract partial
+                    class C;↑
+                """,
+                """
+                public abstract
+                    partial
+                    class C;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Empty,
+        ExplicitUniqueAttribute = "Width applies after the empty-interior join"
+    )]
+    public Task Fix_overlong_line_after_empty_primary_parameter_join_applies_width_steps() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                [System.Obsolete] class D<T>↓(
+                )↑ : System.Object where T : class { }
+                """,
+                """
+                [System.Obsolete]
+                class D<T>() : System.Object
+                    where T : class
+                { }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        ExplicitUniqueAttribute = "Primary parameter opener join precedes width"
+    )]
+    public Task Fix_overlong_line_after_primary_parameter_opener_join_chops_parameters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                ↓class LongClassName
+                    (int first, int second);↑
+                """,
+                """
+                class LongClassName(
+                    int first,
+                    int second
+                );
                 """
             );
 }
