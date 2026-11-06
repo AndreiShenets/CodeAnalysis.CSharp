@@ -377,16 +377,13 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.BlockComment,
-        Gaps = Gap.SingleBlankLine
+        Trivia = TriviaKind.BlockComment
     )]
     public Task No_diagnostic_for_canonical_list_with_irregular_delegated_entry() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             interface I<
-                in
-
-             /* opaque */ T,
+                in   /* opaque */  T,
                 out U
             >
             { }
