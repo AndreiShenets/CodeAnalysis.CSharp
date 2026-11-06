@@ -12,7 +12,8 @@ internal static class HeaderPartWidthExtensions
     {
         /// <summary>
         /// Moves inline header prefix parts after the first to the continuation baseline, right to left,
-        /// one part per step while that part's line still exceeds width; the first part never moves.
+        /// one part per step while that part's line still exceeds width; the first part never moves, nor does a part
+        /// after code not wider than one indentation level.
         /// The caller supplies the prefix tokens (modifiers, then keywords) in source order and the name token.
         /// A part sharing the name's line stays: the name and later reductions, such as parameter chopping, come
         /// first. Only prefix boundaries change; already-separated parts and later header parts keep their placement.
@@ -55,6 +56,7 @@ internal static class HeaderPartWidthExtensions
                 if (!previous.Span.ConnectsOnTheSameLineWith(part.Span, result.SyntaxTree, cancellationToken)
                     || part.Span.ConnectsOnTheSameLineWith(getName(result).Span, result.SyntaxTree, cancellationToken)
                     || !result.IsMaxLineLengthExceeded(options, part, cancellationToken)
+                    || part.FollowsNarrowLeftPart(options, cancellationToken)
                 )
                 {
                     continue;
@@ -78,7 +80,8 @@ internal static class HeaderPartWidthExtensions
         /// <summary>
         /// Moves inline header parts to the header continuation, right to left, one part per step while the line
         /// holding that part still exceeds width at its structural level; the first part never moves. Each moved part
-        /// gets its own line; nothing joins a previously moved part. The caller re-establishes its structure after
+        /// gets its own line; nothing joins a previously moved part. A single-line part after code not wider than one
+        /// indentation level stays; a multiline part still moves. The caller re-establishes its structure after
         /// every move, so later measurements see the resulting placement.
         /// </summary>
         /// <example>At declaration level 1 and max_line_length = 40 (the ruler marks column 40):
@@ -111,7 +114,14 @@ internal static class HeaderPartWidthExtensions
                 IReadOnlyList<SyntaxNodeOrToken> parts = getParts(result);
                 SyntaxToken first = parts[index].GetPartFirstToken();
 
-                if (!result.CanWrapHeaderPart(first, parts[0].GetPartFirstToken(), options, indentCount, cancellationToken))
+                // A multiline part moves even after a narrow left part, so its continuation lines align with its start.
+                bool multiline =
+                    parts[index].IsNode
+                    && parts[index].AsNode()!.Span.IsMultiline(result.SyntaxTree, cancellationToken);
+
+                if (!result.CanWrapHeaderPart(first, parts[0].GetPartFirstToken(), options, indentCount, cancellationToken)
+                    || (!multiline && first.FollowsNarrowLeftPart(options, cancellationToken))
+                )
                 {
                     continue;
                 }
@@ -170,6 +180,48 @@ internal static class HeaderPartWidthExtensions
                 );
 
             return node.IsMaxLineLengthExceeded(options, first, lineIndentCount, cancellationToken);
+        }
+    }
+
+    extension(SyntaxToken token)
+    {
+        /// <summary>
+        /// Tests whether the code before this token on its line is not wider than one indentation level, so moving
+        /// the token to a continuation line gains no width. Measures from the line's first token through the
+        /// preceding token, including inline spacing and comments between them.
+        /// </summary>
+        /// <example>With four-space indentation:
+        /// <code><![CDATA[
+        /// // Token name in: void MethodWithAVeryLongName() { }
+        /// // Result: true; "void" is four columns wide.
+        /// // Token name in: public void MethodWithAVeryLongName() { }
+        /// // Result: false; "public void" is wider than four columns.
+        /// // Token int in: ref int value
+        /// // Result: true.
+        /// ]]></code></example>
+        internal bool FollowsNarrowLeftPart(FormattingOptions options, CancellationToken cancellationToken)
+        {
+            SyntaxToken previous = token.GetPreviousToken();
+
+            if (previous.RawKind == 0
+                || !previous.Span.ConnectsOnTheSameLineWith(token.Span, token.SyntaxTree!, cancellationToken)
+            )
+            {
+                return false;
+            }
+
+            SyntaxToken lineStart = previous;
+            SyntaxToken earlier = previous.GetPreviousToken();
+
+            while (earlier.RawKind != 0
+                && earlier.Span.ConnectsOnTheSameLineWith(lineStart.Span, token.SyntaxTree!, cancellationToken)
+            )
+            {
+                lineStart = earlier;
+                earlier = earlier.GetPreviousToken();
+            }
+
+            return previous.Span.End - lineStart.SpanStart <= options.IndentSize;
         }
     }
 

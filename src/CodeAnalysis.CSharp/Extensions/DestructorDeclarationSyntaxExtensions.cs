@@ -102,6 +102,7 @@ internal static class DestructorDeclarationSyntaxExtensions
 
                 if (!result.Modifiers[index - 1].Span.ConnectsOnTheSameLineWith(modifier.Span, result.SyntaxTree, cancellationToken)
                     || !result.IsMaxLineLengthExceeded(options, modifier, cancellationToken)
+                    || modifier.FollowsNarrowLeftPart(options, cancellationToken)
                 )
                 {
                     continue;

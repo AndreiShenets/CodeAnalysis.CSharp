@@ -135,6 +135,7 @@ internal static class DelegateDeclarationSyntaxExtensions
 
                 if (!part.GetPreviousToken().Span.ConnectsOnTheSameLineWith(part.Span, result.SyntaxTree, cancellationToken)
                     || !result.IsMaxLineLengthExceeded(options, part, cancellationToken)
+                    || part.FollowsNarrowLeftPart(options, cancellationToken)
                 )
                 {
                     continue;
