@@ -11,8 +11,9 @@ internal static class AccessorListSyntaxExtensions
     {
         /// <summary>
         /// Normalizes brace/direct-accessor boundaries before measuring a compact list's current opener line.
-        /// Authored multiline shape and excess line width chop direct accessors at the list baseline +1,
-        /// with the closer at baseline. Fitting inline spacing and authored inter-accessor grouping survive.
+        /// Authored multiline shape, an opener starting its own line, and excess line width chop direct accessors
+        /// at the list baseline +1, with the closer at baseline. Fitting inline spacing and authored
+        /// inter-accessor grouping survive. Only the list's own opener placement is observed, never its host.
         /// The walker supplies current enclosing measurement context without registering the candidate.
         /// The host owns opener placement; accessor interiors are left to ordinary child traversal.
         /// </summary>
@@ -34,6 +35,18 @@ internal static class AccessorListSyntaxExtensions
         /// </code>
         /// A fitting compact list such as <c>public int P { get; set; }</c> stays unchanged.
         /// </example>
+        /// <example>At baseline 1, an opener starting its own line expands the list:
+        /// <code>
+        /// // Before:
+        ///     public int P
+        ///     { get; set; }
+        /// // After:
+        ///     public int P
+        ///     {
+        ///         get;
+        ///         set;
+        ///     }
+        /// </code></example>
         internal (AccessorListSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
             StructuralHonestyIndentationWalker indentationWalker,
@@ -48,11 +61,16 @@ internal static class AccessorListSyntaxExtensions
 
             uint indentCount = indentationWalker.GetIndentCount(node);
 
+            // An opener on its own line already gives the list a block shape; a compact interior would hide it.
+            bool expanded =
+                node.HasMultilineSpan(cancellationToken)
+                || node.OpenBraceToken.IsLeading(cancellationToken);
+
             (AccessorListSyntax result, bool normalized) =
                 node.ReformatInterior(
                     options,
                     indentCount,
-                    node.HasMultilineSpan(cancellationToken),
+                    expanded,
                     newLine,
                     cancellationToken
                 );

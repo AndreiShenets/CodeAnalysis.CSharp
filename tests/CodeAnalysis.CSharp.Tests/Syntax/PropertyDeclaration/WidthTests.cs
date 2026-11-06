@@ -337,7 +337,9 @@ public class WidthTests
                     public static
                         int
                         ExceptionallyLongUnbreakablePropertyName
-                    { get; }
+                    {
+                        get;
+                    }
 
                     string Text =>
                         "An indivisible string longer than the configured limit";
@@ -372,7 +374,9 @@ public class WidthTests
                 {
                     public
                         System.Int32 Value
-                    { get; }
+                    {
+                        get;
+                    }
                 }
                 """
             );
