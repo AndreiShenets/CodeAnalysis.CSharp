@@ -47,7 +47,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_flat_header_continuations_and_compact_accessor_list_start_use_nested_event_baseline() =>
+    public Task Fix_flat_header_continuations_place_and_expand_compact_accessor_list_at_nested_event_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class Outer
@@ -76,7 +76,10 @@ public class LayoutTests
                         event
                         System.Action
                         Changed
-                    { add { } remove { } }
+                    {
+                        add { }
+                        remove { }
+                    }
                 }
             }
             """
@@ -159,7 +162,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_separated_identifiers_follow_specifier_start_and_move_accessor_list_to_event_baseline() =>
+    public Task Fix_separated_identifiers_follow_specifier_start_and_moved_accessor_list_expands_at_event_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             interface I
@@ -190,13 +193,19 @@ public class LayoutTests
             {
                 event System.Action I.
                     First
-                { add { } remove { } }
+                {
+                    add { }
+                    remove { }
+                }
 
                 event System.Action
                     I
                         .
                         Second
-                { add { } remove { } }
+                {
+                    add { }
+                    remove { }
+                }
             }
             """
         );
