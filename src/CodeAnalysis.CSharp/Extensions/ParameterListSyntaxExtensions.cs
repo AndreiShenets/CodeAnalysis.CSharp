@@ -112,6 +112,36 @@ internal static class ParameterListSyntaxExtensions
         }
 
         /// <summary>
+        /// Reports whether this list is single-line, or becomes single-line through its own whitespace-only
+        /// empty-interior join. Lets a host classify its header as the list will be after the list's own formatting,
+        /// without applying or requesting that formatting.
+        /// </summary>
+        /// <example><code>
+        /// // true: single-line
+        /// ~C() { }
+        /// // true: whitespace-only empty interior joins
+        /// ~C(
+        ///
+        ///     ) { }
+        /// // false: the comment protects the interior
+        /// ~C(
+        ///     /* reserved */
+        ///     ) { }
+        /// </code></example>
+        internal bool IsSingleLineAfterEmptyJoin(CancellationToken cancellationToken) =>
+            node.Span.IsSingleLine(node.SyntaxTree, cancellationToken)
+            || (
+                node.Parameters.Count == 0
+                && node.OpenParenToken.TrailingTrivia.Concat(node.CloseParenToken.LeadingTrivia)
+                    .All(
+                        static trivia =>
+                            trivia.Kind()
+                                is SyntaxKind.WhitespaceTrivia
+                                or SyntaxKind.EndOfLineTrivia
+                    )
+            );
+
+        /// <summary>
         /// Predicts whether this inline nonempty list's independent chopping leaves a fitting header.
         /// Measures the current line's prefix through '(' with structural indentation, using the supplied
         /// context and any token on that line. The line must start within that context's FullSpan.

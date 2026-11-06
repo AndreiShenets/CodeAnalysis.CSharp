@@ -120,6 +120,67 @@ public class WidthTests
 
     [Test]
     [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
+        typeof(ConstructorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 42,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_whole_arrow_clause_width_includes_semicolon_suffix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(42)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public C() => System.GC.KeepAlive(0);↑ // end
+                }
+                """,
+                """
+                class C
+                {
+                    public C()
+                        => System.GC.KeepAlive(0); // end
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
+        typeof(ConstructorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 30
+    )]
+    public Task Fix_whole_arrow_clause_moves_before_initializer_separation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓C(int value) : base() => _ = value;↑
+                }
+                """,
+                """
+                class C
+                {
+                    C(int value) : base()
+                        => _ = value;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
         typeof(ConstructorInitializerSyntax),
         typeof(ConstructorDeclarationSyntax),
         AssertionKind.Fix,
