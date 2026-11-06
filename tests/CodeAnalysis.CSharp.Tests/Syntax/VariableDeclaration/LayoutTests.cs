@@ -172,7 +172,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "Declaration starts on the host continuation line"
     )]
-    public Task Fix_declarators_continue_from_separated_declaration_line() =>
+    public Task Fix_declarators_share_host_continuation_with_separated_declaration() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -186,7 +186,7 @@ public class LayoutTests
             {
                 public
                     int First,
-                        Second;
+                    Second;
             }
             """
         );

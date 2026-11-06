@@ -207,7 +207,7 @@ public class WidthTests
         MaxLineLength = 30,
         ExplicitUniqueAttribute = "Whole declaration moves before its name"
     )]
-    public Task Fix_whole_declaration_moves_first_then_name_from_its_continuation_line() =>
+    public Task Fix_whole_declaration_moves_first_then_name_at_same_host_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
@@ -222,7 +222,41 @@ public class WidthTests
                 {
                     public static
                         System.Int32
-                            VeryLongFieldName;
+                        VeryLongFieldName;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(VariableDeclarationSyntax),
+        typeof(FieldDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Single,
+        MaxLineLength = 30,
+        ExplicitUniqueAttribute = "Whole declaration, name, then initializer value move"
+    )]
+    public Task Fix_declaration_name_and_value_move_in_turn_with_flat_name_continuation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static System.Int32 VeryLongFieldName = "something long that moves to next line";↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static
+                        System.Int32
+                        VeryLongFieldName =
+                            "something long that moves to next line";
                 }
                 """
             );
