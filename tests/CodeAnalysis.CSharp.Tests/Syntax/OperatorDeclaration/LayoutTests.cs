@@ -199,6 +199,39 @@ public class LayoutTests
 
     [Test]
     [TestArea(
+        typeof(BlockSyntax),
+        typeof(OperatorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_preformatted_multiline_body_moves_intact_below_single_line_header() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public void operator ++() {
+                        return;
+                    }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public void operator ++()
+                    {
+                        return;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
         typeof(ArrowExpressionClauseSyntax),
         typeof(OperatorDeclarationSyntax),
         AssertionKind.Fix,

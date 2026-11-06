@@ -71,6 +71,62 @@ public class WidthTests
 
     [Test]
     [TestArea(
+        typeof(BlockSyntax),
+        typeof(OperatorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_body_movement_satisfies_width_without_header_wrapping() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public void operator ++() { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    public void operator ++()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
+        typeof(OperatorDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        MaxLineLength = 45,
+        Trivia = TriviaKind.Literal
+    )]
+    public Task No_diagnostic_for_unavoidable_expression_width_on_a_separate_body_line() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(45)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    public static string operator -(C x) =>
+                        "An indivisible string longer than the configured limit";
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
         typeof(ParameterListSyntax),
         typeof(OperatorDeclarationSyntax),
         AssertionKind.Fix,
@@ -113,7 +169,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 40
     )]
-    public Task Fix_whole_operator_component_movement_stops_before_return_type_movement() =>
+    public Task Fix_whole_unchecked_and_checked_operator_components_move_before_return_type() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
@@ -124,6 +180,9 @@ public class WidthTests
                 {
                     ↓public static ResultWithLongName operator -(C value)
                         => null;↑
+
+                    ↓public static ResultWithLongName operator checked -(C value)
+                        => null;↑
                 }
                 """,
                 """
@@ -133,6 +192,10 @@ public class WidthTests
                 {
                     public static ResultWithLongName
                         operator -(C value)
+                        => null;
+
+                    public static ResultWithLongName
+                        operator checked -(C value)
                         => null;
                 }
                 """
