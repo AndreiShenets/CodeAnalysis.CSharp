@@ -340,4 +340,39 @@ public class WidthTests
                 public enum E { A, B, C, D }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(EnumDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 14
+    )]
+    public Task Fix_keyword_and_every_modifier_after_the_first_move_right_to_left() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(14)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓protected internal enum LongEnumName { A }↑
+                }
+                """,
+                """
+                class C
+                {
+                    protected
+                        internal
+                        enum
+                        LongEnumName
+                    {
+                        A
+                    }
+                }
+                """
+            );
 }

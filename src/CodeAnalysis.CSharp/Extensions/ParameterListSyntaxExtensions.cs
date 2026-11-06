@@ -5,6 +5,7 @@ using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -251,5 +252,39 @@ internal static class ParameterListSyntaxExtensions
                 node.SyntaxTree,
                 cancellationToken
             );
+    }
+
+    extension(TextSpan span)
+    {
+        /// <summary>
+        /// Classifies a host span as it will be after the contained list's own whitespace-only empty-interior join.
+        /// Lets a host classify header shape before that join without applying or requesting it. A missing list,
+        /// a list outside the span, or a protected or nonempty multiline list leaves ordinary physical classification.
+        /// </summary>
+        /// <example><code>
+        /// // Span from void through the body; list M's empty parentheses:
+        /// // false: the empty interior joins, leaving "void M() { }"
+        /// void M(
+        /// ) { }
+        /// // true: the body starts on another line
+        /// void M(
+        /// )
+        /// { }
+        /// // true: the comment protects the interior
+        /// void M(
+        ///     /* reserved */
+        /// ) { }
+        /// </code></example>
+        internal bool IsMultilineAfterEmptyJoin(
+            ParameterListSyntax? list,
+            SyntaxTree syntaxTree,
+            CancellationToken cancellationToken
+        ) =>
+            list is null
+            || !span.Contains(list.Span)
+            || !list.IsSingleLineAfterEmptyJoin(cancellationToken)
+                ? span.IsMultiline(syntaxTree, cancellationToken)
+                : TextSpan.FromBounds(span.Start, list.SpanStart).IsMultiline(syntaxTree, cancellationToken)
+                    || TextSpan.FromBounds(list.Span.End, span.End).IsMultiline(syntaxTree, cancellationToken);
     }
 }

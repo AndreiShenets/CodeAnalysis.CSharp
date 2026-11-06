@@ -15,6 +15,7 @@ internal static class ConstraintSectionExtensions
         /// Normalizes required clause starts as one section after the supplied header component, without a width fallback.
         /// Owns only header/where and sibling/where boundaries, preserving interiors and the final exterior edge.
         /// The caller applies eligible clause joins first and supplies the declaration-name baseline plus one.
+        /// A supplied header parameter list is classified as it will be after its own empty-interior join.
         /// </summary>
         /// <example>At section level 2 with default options:
         /// <code><![CDATA[
@@ -40,7 +41,8 @@ internal static class ConstraintSectionExtensions
             uint sectionIndentCount,
             FormattingOptions options,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            ParameterListSyntax? emptyJoinList = null
         )
         {
             if (clauses.Count == 0)
@@ -51,7 +53,7 @@ internal static class ConstraintSectionExtensions
             bool expanded =
                 clauses.Count > 2
                 || TextSpan.FromBounds(firstHeaderToken.SpanStart, precedingHeader.Span.End)
-                    .IsMultiline(node.SyntaxTree, cancellationToken)
+                    .IsMultilineAfterEmptyJoin(emptyJoinList, node.SyntaxTree, cancellationToken)
                 || clauses.Any(
                     clause =>
                         clause.Span.IsMultiline(node.SyntaxTree, cancellationToken)

@@ -366,4 +366,37 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(ConstructorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_parameter_chop_stops_width_before_name_movement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class Cc
+                {
+                    public extern Cc↓(int first, int second)↑;
+                }
+                """,
+                """
+                class Cc
+                {
+                    public extern Cc(
+                        int first,
+                        int second
+                    );
+                }
+                """
+            );
 }

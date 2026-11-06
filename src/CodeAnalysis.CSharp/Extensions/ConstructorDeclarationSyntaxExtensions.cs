@@ -132,7 +132,13 @@ internal static class ConstructorDeclarationSyntaxExtensions
             }
 
             (result, bool attributesChanged) =
-                result.ReformatAttributeSequence(options, indentCount, newLine, cancellationToken);
+                result.ReformatAttributeSequence(
+                    options,
+                    indentCount,
+                    newLine,
+                    cancellationToken,
+                    result.ParameterList
+                );
 
             return (result, headerChanged || initializerChanged || bodyChanged || semicolonChanged || attributesChanged);
         }
@@ -173,7 +179,7 @@ internal static class ConstructorDeclarationSyntaxExtensions
                 && (
                     forWidth
                     || TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.ParameterList.Span.End)
-                        .IsMultiline(node.SyntaxTree, cancellationToken)
+                        .IsMultilineAfterEmptyJoin(node.ParameterList, node.SyntaxTree, cancellationToken)
                     || initializer.Span.IsMultiline(node.SyntaxTree, cancellationToken)
                 );
 
@@ -242,7 +248,7 @@ internal static class ConstructorDeclarationSyntaxExtensions
             {
                 bool required =
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.Span.End)
-                        .IsMultiline(node.SyntaxTree, cancellationToken)
+                        .IsMultilineAfterEmptyJoin(node.ParameterList, node.SyntaxTree, cancellationToken)
                     || (forWidth && node.IsMaxLineLengthExceeded(options, body.GetFirstToken(), cancellationToken));
 
                 return node.ReformatBoundaries(
@@ -284,6 +290,8 @@ internal static class ConstructorDeclarationSyntaxExtensions
         /// <summary>
         /// Moves an inline identifier below its modifiers when its current line is still overlong.
         /// Preserves parameter attachment and interiors; empty modifiers and already-separated names are unchanged.
+        /// A compact nonempty parameter list whose retained prefix through '(' fits leaves the name for the list's
+        /// own chopping, e.g. <c>public extern Cc(int first, int second);</c> at max_line_length = 30 is unchanged.
         /// </summary>
         /// <example>At declaration baseline 1 with max_line_length = 30:
         /// <code>
@@ -307,8 +315,24 @@ internal static class ConstructorDeclarationSyntaxExtensions
 
             SyntaxToken preceding = node.Modifiers[node.Modifiers.Count - 1];
 
+            uint headerIndentCount =
+                node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(
+                    preceding.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                )
+                    ? indentCount
+                    : indentCount + 1;
+
             if (!preceding.Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
                 || !node.IsMaxLineLengthExceeded(options, node.Identifier, cancellationToken)
+                || node.ParameterList.FitsAfterParameterChopping(
+                    node,
+                    node.Identifier,
+                    options,
+                    headerIndentCount,
+                    cancellationToken
+                )
             )
             {
                 return (node, false);

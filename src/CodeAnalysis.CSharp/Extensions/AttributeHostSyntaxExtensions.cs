@@ -37,7 +37,8 @@ internal static class AttributeHostSyntaxExtensions
     /// Normalizes only inter-list and final-list/following-code boundaries at the host's structural baseline.
     /// Physical multiline sequences, multiline host content, and applicable width pressure split the whole sequence,
     /// retaining exterior grouping. Host observation excludes attributes and terminating-token exterior trivia;
-    /// compilation-unit attributes do not treat unrelated file contents as their host.
+    /// compilation-unit attributes do not treat unrelated file contents as their host. A supplied host parameter list
+    /// is classified as it will be after its own empty-interior join.
     /// The first opener, list interiors, other host boundaries, and compilation-unit EOF trivia stay with their owners.
     /// </summary>
     /// <example>At level 1 with default options:
@@ -58,13 +59,17 @@ internal static class AttributeHostSyntaxExtensions
     ///     { }
     /// // Before and After (short inline sequence, Changed = false):
     ///     [System.Obsolete] void M() { }
+    /// // Before and After (the supplied empty list joins on its own, Changed = false):
+    ///     [System.Obsolete] void M(
+    ///     ) { }
     /// </code></example>
     internal static (TNode Node, bool Changed) ReformatAttributeSequence<TNode>(
         this TNode node,
         FormattingOptions options,
         uint indentCount,
         SyntaxTrivia newLine,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        ParameterListSyntax? emptyJoinList = null
     ) where TNode : SyntaxNode
     {
         SyntaxList<AttributeListSyntax> lists = node.GetAttributeLists();
@@ -73,7 +78,7 @@ internal static class AttributeHostSyntaxExtensions
             lists.Count > 0
             && node is not CompilationUnitSyntax
             && TextSpan.FromBounds(lists.Last().CloseBracketToken.GetNextToken().SpanStart, node.Span.End)
-                .IsMultiline(node.SyntaxTree, cancellationToken);
+                .IsMultilineAfterEmptyJoin(emptyJoinList, node.SyntaxTree, cancellationToken);
 
         return node.NormalizeAttributeSequence(options, indentCount, newLine, cancellationToken, hostMultiline || splitForWidth);
     }

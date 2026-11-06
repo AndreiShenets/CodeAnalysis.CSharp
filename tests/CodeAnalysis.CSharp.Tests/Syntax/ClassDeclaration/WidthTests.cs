@@ -310,20 +310,52 @@ public class WidthTests
     [TestArea(
         typeof(ClassDeclarationSyntax),
         typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
+        AssertionKind.Fix,
+        Trigger.OverWidth,
         Layout.Multiline,
-        ExpectedAction.NoAction,
+        ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 24
     )]
-    public Task No_diagnostic_for_exhausted_identifier_width_without_inventing_prefix_breaks() =>
-        StructuralHonestyAnalyzer.CreateTest()
+    public Task Fix_separated_identifier_lets_keyword_move_and_stops_when_line_fits() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(24)
             .VerifyAsync(
                 """
-                public abstract partial class
+                ↓public abstract partial class
+                    ExceptionallyLongUnbreakableClassName;↑
+                """,
+                """
+                public abstract partial
+                    class
                     ExceptionallyLongUnbreakableClassName;
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 10
+    )]
+    public Task Fix_keyword_and_every_modifier_after_the_first_move_right_to_left() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(10)
+            .VerifyAsync(
+                """
+                ↓public abstract partial class C;↑
+                """,
+                """
+                public
+                    abstract
+                    partial
+                    class
+                    C;
                 """
             );
 

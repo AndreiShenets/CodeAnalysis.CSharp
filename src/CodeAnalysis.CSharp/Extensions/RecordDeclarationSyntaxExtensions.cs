@@ -14,7 +14,7 @@ internal static class RecordDeclarationSyntaxExtensions
         /// <summary>
         /// Formats record-owned header, attribute, constraint, body and member boundaries at the supplied baseline.
         /// Joins positional parameters before classifying shape; places attributes before body, section, base-list and
-        /// identifier width steps. Preserves record/class/struct spelling and all direct-child interiors.
+        /// identifier, keyword and modifier width steps. Preserves record/class/struct spelling and all direct-child interiors.
         /// Covers both RecordDeclaration and RecordStructDeclaration through their shared syntax class.
         /// </summary>
         /// <example>With baseline 0, max_line_length = 31 and default indentation:
@@ -59,15 +59,112 @@ internal static class RecordDeclarationSyntaxExtensions
             (result, bool identifierChanged) =
                 result.ReformatIdentifierForWidth(options, indentCount, newLine, cancellationToken);
 
+            (result, bool prefixChanged) =
+                result.ReformatPrefixForWidth(options, indentCount, newLine, cancellationToken);
+
             bool reconciled = false;
 
-            if (sectionChanged || baseChanged || identifierChanged)
+            if (sectionChanged || baseChanged || identifierChanged || prefixChanged)
             {
                 (result, reconciled) =
                     result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
-            return (result, changed || bodyChanged || sectionChanged || baseChanged || identifierChanged || reconciled);
+            return (
+                result,
+                changed
+                    || bodyChanged
+                    || sectionChanged
+                    || baseChanged
+                    || identifierChanged
+                    || prefixChanged
+                    || reconciled
+            );
+        }
+
+        /// <summary>
+        /// Once the identifier no longer shares the last prefix keyword's line, moves the class or struct keyword,
+        /// then <c>record</c>, then modifiers after the first, right to left, while each part's line still exceeds
+        /// width. Each keyword is its own part; the first part never moves.
+        /// </summary>
+        /// <example>At baseline 0 and max_line_length = 10:
+        /// <code><![CDATA[
+        /// // Before:
+        /// public partial record class
+        ///     LongName;
+        /// // After:
+        /// public
+        ///     partial
+        ///     record
+        ///     class
+        ///     LongName;
+        /// // Before and after (inline identifier, unchanged):
+        /// public partial record class R;
+        /// ]]></code></example>
+        private (RecordDeclarationSyntax Node, bool Changed) ReformatPrefixForWidth(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.GetLastPrefixToken().Span.ConnectsOnTheSameLineWith(
+                node.Identifier.Span,
+                node.SyntaxTree,
+                cancellationToken
+            )
+                ? (node, false)
+                : node.ReformatHeaderPrefixForWidth(
+                    static declaration =>
+                        declaration.ClassOrStructKeyword.RawKind != 0
+                            ? [.. declaration.Modifiers, declaration.Keyword, declaration.ClassOrStructKeyword]
+                            : [.. declaration.Modifiers, declaration.Keyword],
+                    indentCount + 1,
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+        /// <summary>
+        /// Tests the record-owned header prefix retained when a compact nonempty positional-parameter list chops.
+        /// Counts the current header line through the opening parenthesis with structural indentation; the
+        /// parameter contents and following suffix will occupy later lines and do not justify identifier movement.
+        /// Other layouts retain the caller's full-line width result. No child layout is generated or applied.
+        /// </summary>
+        /// <example>At baseline 0, max_line_length = 30 and default indentation:
+        /// <code><![CDATA[
+        /// // Input: public record Person(string FirstName, string LastName);
+        /// // Retained prefix: public record Person(
+        /// // Result: false; leave the identifier attached for the parameter owner's expected chop.
+        ///
+        /// // Input: public sealed partial record LongPersonName(string FirstName);
+        /// // Retained prefix: public sealed partial record LongPersonName(
+        /// // Result: true; the record identifier still needs to move.
+        /// ]]></code></example>
+        private bool IdentifierLineExceedsWidthAfterParameterChopping(
+            FormattingOptions options,
+            uint indentCount,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxToken prefix = node.GetLastPrefixToken();
+
+            uint headerIndentCount =
+                node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(
+                    prefix.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                )
+                    ? indentCount
+                    : indentCount + 1;
+
+            return node.ParameterList is not { } parameters
+                || !parameters.FitsAfterParameterChopping(
+                    node,
+                    prefix,
+                    options,
+                    headerIndentCount,
+                    cancellationToken
+                );
         }
 
         /// <summary>
@@ -111,9 +208,10 @@ internal static class RecordDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Moves an overlong inline identifier below the complete record, record-class or record-struct prefix.
-        /// Does not split the prefix or change attached-list interiors. An already-separated name is unchanged;
-        /// the caller reconciles name-relative constraints after a move.
+        /// Moves an overlong inline identifier below the record, record-class or record-struct prefix.
+        /// For a compact nonempty positional-parameter list on that line, measures only the prefix retained through
+        /// its opener after expected chopping. Does not change attached-list interiors; prefix keywords move in a later
+        /// step. An already-separated name is unchanged; the caller reconciles name-relative constraints after a move.
         /// </summary>
         /// <example>At baseline 0 and max_line_length = 35:
         /// <code><![CDATA[
@@ -134,6 +232,7 @@ internal static class RecordDeclarationSyntaxExtensions
 
             if (!prefix.Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
                 || !node.IsMaxLineLengthExceeded(options, node.Identifier, cancellationToken)
+                || !node.IdentifierLineExceedsWidthAfterParameterChopping(options, indentCount, cancellationToken)
             )
             {
                 return (node, false);
@@ -178,14 +277,21 @@ internal static class RecordDeclarationSyntaxExtensions
                     result.GetSectionIndentCount(indentCount, cancellationToken),
                     options,
                     newLine,
-                    cancellationToken
+                    cancellationToken,
+                    result.ParameterList
                 );
 
             (result, bool bodyChanged) =
                 result.ReformatBody(options, indentCount, newLine, cancellationToken);
 
             (result, bool attributesChanged) =
-                result.ReformatAttributeSequence(options, indentCount, newLine, cancellationToken);
+                result.ReformatAttributeSequence(
+                    options,
+                    indentCount,
+                    newLine,
+                    cancellationToken,
+                    result.ParameterList
+                );
 
             return (result, headerChanged || baseChanged || sectionChanged || bodyChanged || attributesChanged);
         }
@@ -308,7 +414,7 @@ internal static class RecordDeclarationSyntaxExtensions
                 !trailingColon
                 && (
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, preceding.Span.End)
-                        .IsMultiline(node.SyntaxTree, cancellationToken)
+                        .IsMultilineAfterEmptyJoin(node.ParameterList, node.SyntaxTree, cancellationToken)
                     || baseList.HasMultilineSpan(cancellationToken)
                     || (forWidth && node.IsMaxLineLengthExceeded(options, baseList.ColonToken, cancellationToken))
                 );
@@ -354,7 +460,7 @@ internal static class RecordDeclarationSyntaxExtensions
 
                 bool headerMultiline =
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.GetLastHeaderPart().Span.End)
-                        .IsMultiline(node.SyntaxTree, cancellationToken);
+                        .IsMultilineAfterEmptyJoin(node.ParameterList, node.SyntaxTree, cancellationToken);
 
                 (node, changed) =
                     node.ReformatBoundaries(

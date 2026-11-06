@@ -301,11 +301,13 @@ internal static class MethodDeclarationSyntaxExtensions
                 options,
                 indentCount,
                 newLine,
-                cancellationToken
+                cancellationToken,
+                node.ParameterList
             );
 
         /// <summary>
-        /// Checks whether the actual source span from the first header token through the method terminator crosses lines.
+        /// Checks whether the source span from the first header token through the method terminator crosses lines,
+        /// classifying the parameter list as after its own empty-interior join.
         /// Excludes attributes and trivia after the terminator; does not predict future child expansion.
         /// </summary>
         /// <example>
@@ -321,13 +323,19 @@ internal static class MethodDeclarationSyntaxExtensions
         /// {
         ///     void M() { }
         /// }
+        /// // false: the empty parameter interior joins on its own
+        /// class C
+        /// {
+        ///     void M(
+        ///     ) { }
+        /// }
         /// </code>
         /// </example>
         internal bool HasMultilineHeaderOrBody(CancellationToken cancellationToken)
         {
             TextSpan span = TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.Span.End);
 
-            return span.IsMultiline(node.SyntaxTree, cancellationToken);
+            return span.IsMultilineAfterEmptyJoin(node.ParameterList, node.SyntaxTree, cancellationToken);
         }
 
         /// <summary>
@@ -458,7 +466,8 @@ internal static class MethodDeclarationSyntaxExtensions
                     indentCount + (continuedName ? 2u : 1u),
                     options,
                     newLine,
-                    cancellationToken
+                    cancellationToken,
+                    node.ParameterList
                 );
 
             return (newNode, changed || constraintsChanged);

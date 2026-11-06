@@ -346,4 +346,34 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(DestructorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty,
+        ExplicitUniqueAttribute = "Empty-interior join precedes host classification"
+    )]
+    public Task Fix_empty_parameter_join_precedes_attribute_classification() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    [System.Obsolete] ~C↓(
+                    )↑ { }
+                }
+                """,
+                """
+                class C
+                {
+                    [System.Obsolete] ~C() { }
+                }
+                """
+            );
 }

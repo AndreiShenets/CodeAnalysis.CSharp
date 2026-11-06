@@ -14,7 +14,7 @@ internal static class StructDeclarationSyntaxExtensions
         /// <summary>
         /// Formats struct-owned header, attribute, constraint, body and member boundaries at the supplied baseline.
         /// Joins primary parameters before classifying shape; places attributes before body, section, interface-list and
-        /// identifier width steps. Direct-child interiors remain unchanged and are visited separately by their own formatters.
+        /// identifier, keyword and modifier width steps. Direct-child interiors remain unchanged and are visited separately by their own formatters.
         /// </summary>
         /// <example>With baseline 0, max_line_length = 31 and default indentation:
         /// <code><![CDATA[
@@ -58,15 +58,100 @@ internal static class StructDeclarationSyntaxExtensions
             (result, bool identifierChanged) =
                 result.ReformatIdentifierForWidth(options, indentCount, newLine, cancellationToken);
 
+            (result, bool prefixChanged) =
+                result.ReformatPrefixForWidth(options, indentCount, newLine, cancellationToken);
+
             bool reconciled = false;
 
-            if (sectionChanged || baseChanged || identifierChanged)
+            if (sectionChanged || baseChanged || identifierChanged || prefixChanged)
             {
                 (result, reconciled) =
                     result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
-            return (result, changed || bodyChanged || sectionChanged || baseChanged || identifierChanged || reconciled);
+            return (
+                result,
+                changed
+                    || bodyChanged
+                    || sectionChanged
+                    || baseChanged
+                    || identifierChanged
+                    || prefixChanged
+                    || reconciled
+            );
+        }
+
+        /// <summary>
+        /// Once the identifier no longer shares the keyword's line, moves the struct keyword and then modifiers
+        /// after the first, right to left, while each part's line still exceeds width. The first part never moves.
+        /// </summary>
+        /// <example>At baseline 0 and max_line_length = 24:
+        /// <code><![CDATA[
+        /// // Before:
+        /// public readonly partial struct
+        ///     LongName;
+        /// // After:
+        /// public readonly partial
+        ///     struct
+        ///     LongName;
+        /// // Before and after (inline identifier, unchanged):
+        /// public readonly partial struct S;
+        /// ]]></code></example>
+        private (StructDeclarationSyntax Node, bool Changed) ReformatPrefixForWidth(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.Keyword.Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
+                ? (node, false)
+                : node.ReformatHeaderPrefixForWidth(
+                    static declaration => [.. declaration.Modifiers, declaration.Keyword],
+                    indentCount + 1,
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+        /// <summary>
+        /// Tests the struct-owned header prefix retained when a compact nonempty primary-parameter list chops.
+        /// Counts the current header line through the opening parenthesis with structural indentation; the
+        /// parameter contents and following suffix will occupy later lines and do not justify identifier movement.
+        /// Other layouts retain the caller's full-line width result. No child layout is generated or applied.
+        /// </summary>
+        /// <example>At baseline 0, max_line_length = 30 and default indentation:
+        /// <code><![CDATA[
+        /// // Input: public readonly struct Point(int x, int y);
+        /// // Retained prefix: public readonly struct Point(
+        /// // Result: false; leave the identifier attached for the parameter owner's expected chop.
+        ///
+        /// // Input: public readonly struct LongPointName(int x, int y);
+        /// // Retained prefix: public readonly struct LongPointName(
+        /// // Result: true; the struct identifier still needs to move.
+        /// ]]></code></example>
+        private bool IdentifierLineExceedsWidthAfterParameterChopping(
+            FormattingOptions options,
+            uint indentCount,
+            CancellationToken cancellationToken
+        )
+        {
+            uint headerIndentCount =
+                node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(
+                    node.Keyword.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                )
+                    ? indentCount
+                    : indentCount + 1;
+
+            return node.ParameterList is not { } parameters
+                || !parameters.FitsAfterParameterChopping(
+                    node,
+                    node.Keyword,
+                    options,
+                    headerIndentCount,
+                    cancellationToken
+                );
         }
 
         /// <summary>
@@ -112,7 +197,8 @@ internal static class StructDeclarationSyntaxExtensions
 
         /// <summary>
         /// Moves an inline identifier component to the flat header continuation when its line still exceeds width.
-        /// Preserves following-list attachment and interiors; the caller reconciles name-relative constraints.
+        /// For a compact nonempty primary-parameter list on that line, measures only the prefix retained through
+        /// its opener after expected chopping. Preserves following-list attachment and interiors; the caller reconciles name-relative constraints.
         /// An already-separated identifier remains unchanged even when its own text is unavoidably overlong.
         /// </summary>
         /// <example>At baseline 0 and max_line_length = 29:
@@ -132,6 +218,7 @@ internal static class StructDeclarationSyntaxExtensions
         {
             if (!node.Keyword.Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
                 || !node.IsMaxLineLengthExceeded(options, node.Identifier, cancellationToken)
+                || !node.IdentifierLineExceedsWidthAfterParameterChopping(options, indentCount, cancellationToken)
             )
             {
                 return (node, false);
@@ -180,7 +267,13 @@ internal static class StructDeclarationSyntaxExtensions
                 result.ReformatBody(options, indentCount, newLine, cancellationToken);
 
             (result, bool attributesChanged) =
-                result.ReformatAttributeSequence(options, indentCount, newLine, cancellationToken);
+                result.ReformatAttributeSequence(
+                    options,
+                    indentCount,
+                    newLine,
+                    cancellationToken,
+                    result.ParameterList
+                );
 
             return (result, headerChanged || baseChanged || sectionChanged || bodyChanged || attributesChanged);
         }
@@ -295,7 +388,7 @@ internal static class StructDeclarationSyntaxExtensions
                 !trailingColon
                 && (
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, preceding.Span.End)
-                        .IsMultiline(node.SyntaxTree, cancellationToken)
+                        .IsMultilineAfterEmptyJoin(node.ParameterList, node.SyntaxTree, cancellationToken)
                     || baseList.HasMultilineSpan(cancellationToken)
                     || (forWidth && node.IsMaxLineLengthExceeded(options, baseList.ColonToken, cancellationToken))
                 );
@@ -351,7 +444,7 @@ internal static class StructDeclarationSyntaxExtensions
 
                 bool headerMultiline =
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.GetLastHeaderPart().Span.End)
-                        .IsMultiline(node.SyntaxTree, cancellationToken);
+                        .IsMultilineAfterEmptyJoin(node.ParameterList, node.SyntaxTree, cancellationToken);
 
                 (node, changed) =
                     node.ReformatBoundaries(
@@ -484,7 +577,8 @@ internal static class StructDeclarationSyntaxExtensions
                 sectionIndentCount,
                 options,
                 newLine,
-                cancellationToken
+                cancellationToken,
+                node.ParameterList
             );
     }
 }
