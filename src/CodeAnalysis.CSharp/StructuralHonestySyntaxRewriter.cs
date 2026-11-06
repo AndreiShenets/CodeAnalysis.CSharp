@@ -378,6 +378,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (OperatorDeclarationSyntax)base.VisitOperatorDeclaration(current)!
         );
 
+    public override SyntaxNode VisitConversionOperatorDeclaration(ConversionOperatorDeclarationSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ConversionOperatorDeclarationSyntax)base.VisitConversionOperatorDeclaration(current)!
+        );
+
     /// <summary>
     /// Normalizes list-owned boundaries after parent placement, preserving entry interiors.
     /// Hosts complete earlier width steps before visiting this child; its extension measures the current opener line.

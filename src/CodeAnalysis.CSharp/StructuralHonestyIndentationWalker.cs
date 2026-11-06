@@ -454,6 +454,7 @@ internal sealed class StructuralHonestyIndentationWalker
                 or ConstructorDeclarationSyntax
                 or DestructorDeclarationSyntax
                 or OperatorDeclarationSyntax
+                or ConversionOperatorDeclarationSyntax
             )
                 => (parent, 0),
 
@@ -471,6 +472,19 @@ internal sealed class StructuralHonestyIndentationWalker
                 => isFirstCodeOnLine
                     ? (GetDeclarationNameComponent(parent), 1u)
                     : (GetPrecedingDirectComponent(parent, part), 0u),
+
+            // A trailing arrow continues the line it ends, which may itself be a header continuation.
+            (
+                SyntaxKind.ArrowExpressionClause,
+                MethodDeclarationSyntax
+                or LocalFunctionStatementSyntax
+                or ConstructorDeclarationSyntax
+                or DestructorDeclarationSyntax
+                or OperatorDeclarationSyntax
+                or ConversionOperatorDeclarationSyntax
+            )
+                when !isFirstCodeOnLine
+                => (GetPrecedingDirectComponent(parent, part), 0),
 
             (
                 not SyntaxKind.ArrowExpressionClause,

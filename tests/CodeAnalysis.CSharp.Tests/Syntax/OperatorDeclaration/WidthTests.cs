@@ -86,7 +86,7 @@ public class WidthTests
         MaxLineLength = 30,
         Trivia = TriviaKind.Literal
     )]
-    public Task Fix_operator_component_moves_with_trailing_arrow_when_chopping_is_insufficient() =>
+    public Task Fix_operator_token_then_keyword_move_with_trailing_arrow_when_chopping_is_insufficient() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
@@ -101,8 +101,9 @@ public class WidthTests
                 class C
                 {
                     public static string
-                        operator -(C x) =>
-                        "An indivisible string longer than the configured limit";
+                        operator
+                        -(C x) =>
+                            "An indivisible string longer than the configured limit";
                 }
                 """
             );
@@ -114,13 +115,13 @@ public class WidthTests
         AssertionKind.Fix,
         Trigger.OverWidth,
         Layout.Multiline,
-        ExpectedAction.Expand,
+        ExpectedAction.Normalize,
         WidthPosition.Above,
         MaxLineLength = 20,
         Items = ItemCount.Single,
         Trivia = TriviaKind.Literal
     )]
-    public Task Fix_insufficient_component_width_moves_return_type_then_chops_parameters() =>
+    public Task Fix_header_parts_move_right_to_left_until_parameters_fit_without_chopping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
@@ -136,10 +137,9 @@ public class WidthTests
                 {
                     public static
                         string
-                        operator -(
-                            C x
-                        ) =>
-                        "An indivisible string longer than the configured limit";
+                        operator
+                        -(C x) =>
+                            "An indivisible string longer than the configured limit";
                 }
                 """
             );
@@ -297,7 +297,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 40
     )]
-    public Task Fix_whole_unchecked_and_checked_operator_components_move_before_return_type() =>
+    public Task Fix_operator_token_checked_and_operator_keywords_move_one_part_per_step() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
@@ -319,11 +319,14 @@ public class WidthTests
                 class C
                 {
                     public static ResultWithLongName
-                        operator -(C value)
+                        operator
+                        -(C value)
                         => null;
 
                     public static ResultWithLongName
-                        operator checked -(C value)
+                        operator
+                        checked
+                        -(C value)
                         => null;
                 }
                 """
@@ -362,7 +365,8 @@ public class WidthTests
                     public
                         static
                         R
-                        operator -(
+                        operator
+                        -(
                             C value
                         )
                         => null;
@@ -381,7 +385,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 40
     )]
-    public Task Fix_moves_inline_explicit_interface_specifier_with_operator_component() =>
+    public Task Fix_operator_after_inline_specifier_moves_to_specifier_baseline_plus_one() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
@@ -412,8 +416,9 @@ public class WidthTests
 
                 class C : I<C>
                 {
-                    static ResultWithAVeryLongName
-                        I<C>.operator -(C value)
+                    static ResultWithAVeryLongName I<C>.
+                        operator
+                        -(C value)
                         => null;
                 }
                 """

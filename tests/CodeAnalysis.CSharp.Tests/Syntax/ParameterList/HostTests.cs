@@ -134,7 +134,8 @@ public class HostTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.LineComment
     )]
     public Task Fix_conversion_parameters_use_detached_opener_baseline_without_joining() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -142,7 +143,7 @@ public class HostTests
                 """
                 class C
                 {
-                    public static explicit operator int
+                    public static explicit operator int // detached
                         ↓(
                 C value
                 )↑ => 0;
@@ -151,7 +152,7 @@ public class HostTests
                 """
                 class C
                 {
-                    public static explicit operator int
+                    public static explicit operator int // detached
                         (
                             C value
                         ) => 0;

@@ -13,26 +13,28 @@ internal static class OperatorDeclarationSyntaxExtensions
     extension(OperatorDeclarationSyntax node)
     {
         /// <summary>
-        /// Formats operator-owned header, attribute, body-start and terminator boundaries, then applies header
-        /// width reductions right to left: the operator component, the return type, and modifiers after the first.
-        /// The operator component is <c>operator [checked] &lt;token&gt;</c>, with any explicit-interface specifier.
-        /// A fitting prefix through a compact nonempty parameter opener leaves header placement unchanged
+        /// Formats operator-owned header, attribute, body-start and terminator boundaries, then moves header parts
+        /// right to left for width, one part per step: the operator token with its attached parameter list,
+        /// <c>checked</c>, <c>operator</c>, any explicit-interface specifier, the return type, and modifiers after
+        /// the first. A fitting prefix through a compact nonempty parameter opener leaves header placement unchanged
         /// for the parameter owner's independent chopping. Child interiors remain opaque.
         /// </summary>
-        /// <example>At declaration level 1, with max_line_length = 30 and default indentation:
+        /// <example>At declaration level 1 and max_line_length = 30 (the ruler marks column 30):
         /// <code><![CDATA[
+        /// //                            ↓
         /// // Before:
         /// class C
         /// {
         ///     public static string operator -(C x) =>
         ///         "An indivisible string longer than the configured limit";
         /// }
-        /// // After:
+        /// // After (-(…), then operator move):
         /// class C
         /// {
         ///     public static string
-        ///         operator -(C x) =>
-        ///         "An indivisible string longer than the configured limit";
+        ///         operator
+        ///         -(C x) =>
+        ///             "An indivisible string longer than the configured limit";
         /// }
         /// ]]></code></example>
         internal (OperatorDeclarationSyntax Node, bool Changed) ReformatLayout(
@@ -57,52 +59,17 @@ internal static class OperatorDeclarationSyntaxExtensions
                 return (result, changed);
             }
 
-            bool componentChanged = false;
+            (result, bool headerChanged) =
+                result.ReformatHeaderPartsForWidth(
+                    current => current.GetHeaderParts(),
+                    current => current.ReformatStructure(options, indentCount, newLine, cancellationToken).Node,
+                    indentCount,
+                    options,
+                    newLine,
+                    cancellationToken
+                );
 
-            if (result.CanWrap(result.GetComponentFirstToken(), options, indentCount, cancellationToken))
-            {
-                (result, componentChanged) =
-                    result.ReformatComponentPlacement(options, indentCount, newLine, cancellationToken);
-
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
-            }
-
-            bool returnTypeChanged = false;
-
-            if (result.Modifiers.Count > 0
-                && result.CanWrap(result.ReturnType.GetFirstToken(), options, indentCount, cancellationToken)
-            )
-            {
-                (result, returnTypeChanged) =
-                    result.ReformatReturnTypePlacement(options, indentCount, newLine, cancellationToken);
-
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
-            }
-
-            bool modifiersChanged = false;
-
-            // Modifiers wrap only once the return type no longer shares the first header line.
-            bool returnTypeSeparated =
-                result.Modifiers.Count > 0
-                && !result.Modifiers[result.Modifiers.Count - 1]
-                    .Span
-                    .ConnectsOnTheSameLineWith(result.ReturnType.GetFirstToken().Span, result.SyntaxTree, cancellationToken);
-
-            for (int index = result.Modifiers.Count - 1; returnTypeSeparated && index > 0; index--)
-            {
-                if (!result.CanWrap(result.Modifiers[index], options, indentCount, cancellationToken))
-                {
-                    continue;
-                }
-
-                (result, _) =
-                    result.ReformatModifierPlacement(index, options, indentCount, newLine, cancellationToken);
-
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
-                modifiersChanged = true;
-            }
-
-            return (result, changed || componentChanged || returnTypeChanged || modifiersChanged);
+            return (result, changed || headerChanged);
         }
 
         /// <summary>
@@ -398,57 +365,6 @@ internal static class OperatorDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Tests only the line that moving this still-inline part can shorten, at its structural header level.
-        /// Excess authored indentation is not header-width pressure; code and interior spacing remain measured.
-        /// </summary>
-        /// <example>At declaration level 1, with max_line_length = 30 and default indentation:
-        /// <code><![CDATA[
-        /// // Input, first = operator keyword:
-        /// class C
-        /// {
-        ///     public static C operator -(C first, C second) => first;
-        /// }
-        /// // Result: true; the line holding operator exceeds 30 at its structural level.
-        /// // Input, first = operator keyword (already separated):
-        /// class C
-        /// {
-        ///     public static C
-        ///         operator -(C x) => x;
-        /// }
-        /// // Result: false; operator does not share a line with the preceding token.
-        /// // Input, first = static modifier (excess authored indentation only):
-        /// class C
-        /// {
-        ///                       public static C operator -(C x) => x;
-        /// }
-        /// // Result: false; at level 1 the line fits.
-        /// ]]></code></example>
-        private bool CanWrap(
-            SyntaxToken first,
-            FormattingOptions options,
-            uint indentCount,
-            CancellationToken cancellationToken
-        )
-        {
-            if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
-                || !node.IsMaxLineLengthExceeded(options, first, cancellationToken)
-            )
-            {
-                return false;
-            }
-
-            uint lineIndentCount =
-                indentCount
-                + (
-                    node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
-                        ? 0u
-                        : 1u
-                );
-
-            return node.IsMaxLineLengthExceeded(options, first, lineIndentCount, cancellationToken);
-        }
-
-        /// <summary>
         /// Returns the first modifier, or the first return-type token when there are no modifiers; skips attributes.
         /// </summary>
         /// <example>
@@ -465,18 +381,37 @@ internal static class OperatorDeclarationSyntaxExtensions
                 : node.ReturnType.GetFirstToken();
 
         /// <summary>
-        /// Returns the first token of the operator component: the explicit-interface specifier, or <c>operator</c>.
+        /// Returns the header parts in source order for width movement: modifiers, return type, any
+        /// explicit-interface specifier, <c>operator</c>, optional <c>checked</c>, and the operator token.
         /// </summary>
         /// <example>
         /// <code><![CDATA[
         /// // Input operator: public static C operator checked -(C x) => x;
-        /// // Result: the operator keyword token.
+        /// // Result: public, static, C, operator, checked, -.
         /// // Input operator: static C I<C>.operator -(C x) => x;
-        /// // Result: the I identifier token.
+        /// // Result: static, C, I<C>., operator, -.
         /// ]]></code>
         /// </example>
-        private SyntaxToken GetComponentFirstToken() =>
-            node.ExplicitInterfaceSpecifier?.GetFirstToken() ?? node.OperatorKeyword;
+        private List<SyntaxNodeOrToken> GetHeaderParts()
+        {
+            List<SyntaxNodeOrToken> parts = [.. node.Modifiers, node.ReturnType];
+
+            if (node.ExplicitInterfaceSpecifier is { } specifier)
+            {
+                parts.Add(specifier);
+            }
+
+            parts.Add(node.OperatorKeyword);
+
+            if (node.CheckedKeyword.RawKind != 0)
+            {
+                parts.Add(node.CheckedKeyword);
+            }
+
+            parts.Add(node.OperatorToken);
+
+            return parts;
+        }
 
         /// <summary>
         /// Returns the operator-component parts after <c>operator</c>: optional <c>checked</c>, the operator token
@@ -530,111 +465,6 @@ internal static class OperatorDeclarationSyntaxExtensions
 
             return span.IsMultiline(node.SyntaxTree, cancellationToken);
         }
-
-        /// <summary>
-        /// Breaks before the whole operator component at one level beyond the operator baseline.
-        /// An explicit-interface specifier moves with it; return-type and parameter-list interiors remain unchanged.
-        /// </summary>
-        /// <example>
-        /// Four-space indentation and <c>indentCount = 1</c>:
-        /// <code>
-        /// // Before:
-        /// class C
-        /// {
-        ///     public static C operator -(C x) =&gt; x;
-        /// }
-        /// // After applying this operation alone (Changed = true):
-        /// class C
-        /// {
-        ///     public static C
-        ///         operator -(C x) =&gt; x;
-        /// }
-        /// </code>
-        /// </example>
-        private (OperatorDeclarationSyntax Node, bool Changed) ReformatComponentPlacement(
-            FormattingOptions options,
-            uint indentCount,
-            SyntaxTrivia newLine,
-            CancellationToken cancellationToken
-        ) =>
-            node.ReformatBoundaries(
-                [node.ReturnType, node.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? node.OperatorKeyword],
-                BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true),
-                options,
-                newLine,
-                cancellationToken
-            );
-
-        /// <summary>
-        /// Breaks between the final modifier and the return type at header-continuation indentation.
-        /// Callers apply it only when a modifier precedes the type.
-        /// </summary>
-        /// <example>
-        /// Four-space indentation and <c>indentCount = 1</c>:
-        /// <code>
-        /// // Before:
-        /// class C
-        /// {
-        ///     public static C operator -(C x) =&gt; x;
-        /// }
-        /// // After applying this operation alone (Changed = true):
-        /// class C
-        /// {
-        ///     public static
-        ///         C operator -(C x) =&gt; x;
-        /// }
-        /// </code>
-        /// </example>
-        private (OperatorDeclarationSyntax Node, bool Changed) ReformatReturnTypePlacement(
-            FormattingOptions options,
-            uint indentCount,
-            SyntaxTrivia newLine,
-            CancellationToken cancellationToken
-        ) =>
-            node.ReformatBoundaries(
-                [node.Modifiers[node.Modifiers.Count - 1], node.ReturnType],
-                BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true),
-                options,
-                newLine,
-                cancellationToken
-            );
-
-        /// <summary>
-        /// Breaks before the modifier at <paramref name="index"/> at header-continuation indentation.
-        /// Callers never pass the first modifier, which keeps the declaration's first line.
-        /// </summary>
-        /// <example>
-        /// With <c>index = 1</c>, four-space indentation and <c>indentCount = 1</c>:
-        /// <code>
-        /// // Before:
-        /// class C
-        /// {
-        ///     public static
-        ///         C operator -(C x) =&gt; x;
-        /// }
-        /// // After applying this operation alone (Changed = true):
-        /// class C
-        /// {
-        ///     public
-        ///         static
-        ///         C operator -(C x) =&gt; x;
-        /// }
-        /// </code>
-        /// </example>
-        private (OperatorDeclarationSyntax Node, bool Changed) ReformatModifierPlacement(
-            int index,
-            FormattingOptions options,
-            uint indentCount,
-            SyntaxTrivia newLine,
-            CancellationToken cancellationToken
-        ) =>
-            node.ReformatBoundaries(
-                [node.Modifiers[index - 1], node.Modifiers[index]],
-                BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true),
-                options,
-                newLine,
-                cancellationToken
-            );
 
         /// <summary>
         /// Normalizes the boundary from an expression body or a bodyless operator's parameter list to its semicolon.

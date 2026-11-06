@@ -74,5 +74,111 @@ internal static class HeaderPartWidthExtensions
 
             return (result, changed);
         }
+
+        /// <summary>
+        /// Moves inline header parts to the header continuation, right to left, one part per step while the line
+        /// holding that part still exceeds width at its structural level; the first part never moves. Each moved part
+        /// gets its own line; nothing joins a previously moved part. The caller re-establishes its structure after
+        /// every move, so later measurements see the resulting placement.
+        /// </summary>
+        /// <example>At declaration level 1 and max_line_length = 40 (the ruler marks column 40):
+        /// <code><![CDATA[
+        /// //                                      ↓
+        /// // Before:
+        ///     public static ResultWithLongName operator checked -(C value)
+        ///         => null;
+        /// // After (-(…), checked, then operator move):
+        ///     public static ResultWithLongName
+        ///         operator
+        ///         checked
+        ///         -(C value)
+        ///         => null;
+        /// ]]></code></example>
+        internal (TNode Node, bool Changed) ReformatHeaderPartsForWidth(
+            Func<TNode, IReadOnlyList<SyntaxNodeOrToken>> getParts,
+            Func<TNode, TNode> restructure,
+            uint indentCount,
+            FormattingOptions options,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            TNode result = node;
+            bool changed = false;
+
+            for (int index = getParts(result).Count - 1; index > 0; index--)
+            {
+                IReadOnlyList<SyntaxNodeOrToken> parts = getParts(result);
+                SyntaxToken first = parts[index].GetPartFirstToken();
+
+                if (!result.CanWrapHeaderPart(first, parts[0].GetPartFirstToken(), options, indentCount, cancellationToken))
+                {
+                    continue;
+                }
+
+                (result, _) =
+                    result.ReformatBoundaries(
+                        [parts[index - 1], parts[index]],
+                        BoundaryLayout.Structural(indentCount + 1, breakRequired: true),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                result = restructure(result);
+                changed = true;
+            }
+
+            return (result, changed);
+        }
+
+        /// <summary>
+        /// Tests only the line that moving this still-inline part can shorten, at its structural header level.
+        /// Excess authored indentation is not header-width pressure; code and interior spacing remain measured.
+        /// </summary>
+        /// <example>At declaration level 1 and max_line_length = 30:
+        /// <code><![CDATA[
+        /// // first = operator, header starts with public:
+        ///     public static C operator -(C first, C second) => first;
+        /// // Result: true; the line holding operator exceeds 30 at its structural level.
+        /// // first = operator (already separated):
+        ///     public static C
+        ///         operator -(C x) => x;
+        /// // Result: false; operator does not share a line with the preceding token.
+        /// ]]></code></example>
+        private bool CanWrapHeaderPart(
+            SyntaxToken first,
+            SyntaxToken firstHeader,
+            FormattingOptions options,
+            uint indentCount,
+            CancellationToken cancellationToken
+        )
+        {
+            if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
+                || !node.IsMaxLineLengthExceeded(options, first, cancellationToken)
+            )
+            {
+                return false;
+            }
+
+            uint lineIndentCount =
+                indentCount
+                + (
+                    firstHeader.Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
+                        ? 0u
+                        : 1u
+                );
+
+            return node.IsMaxLineLengthExceeded(options, first, lineIndentCount, cancellationToken);
+        }
+    }
+
+    extension(SyntaxNodeOrToken part)
+    {
+        /// <summary>Returns the token itself, or the node's first token.</summary>
+        private SyntaxToken GetPartFirstToken() =>
+            part.IsToken
+                ? part.AsToken()
+                : part.AsNode()!.GetFirstToken();
     }
 }
