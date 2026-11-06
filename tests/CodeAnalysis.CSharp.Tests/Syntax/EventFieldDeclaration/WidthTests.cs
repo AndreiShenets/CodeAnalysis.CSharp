@@ -74,21 +74,78 @@ public class WidthTests
     [TestArea(
         typeof(EventFieldDeclarationSyntax),
         typeof(ClassDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
+        AssertionKind.Fix,
         Trigger.OverWidth,
         Layout.SingleLine,
-        ExpectedAction.NoAction,
+        ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 40
+        MaxLineLength = 30,
+        Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_overlong_modifier_event_and_declaration_line_without_attributes() =>
-        StructuralHonestyAnalyzer.CreateTest()
-            .WithMaxLineLength(40)
+    public Task Fix_declaration_start_moves_first_and_stops_when_event_line_fits() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
             .VerifyAsync(
                 """
                 class C
                 {
-                    public static event System.Action ExceptionallyLongUnbreakableEventName;
+                    ↓public event System.Action Changed;↑
+
+                    ↓event System.Action Opened;↑
+                }
+                """,
+                """
+                class C
+                {
+                    public event
+                        System.Action Changed;
+
+                    event
+                        System.Action Opened;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(EventFieldDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 20,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_event_keyword_then_modifiers_move_right_to_left_one_by_one_until_header_lines_fit() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                delegate void D();
+
+                class C
+                {
+                    ↓public static event D E;↑
+
+                    ↓protected internal static event D Changed;↑
+                }
+                """,
+                """
+                delegate void D();
+
+                class C
+                {
+                    public static
+                        event
+                        D E;
+
+                    protected
+                        internal
+                        static
+                        event
+                        D Changed;
                 }
                 """
             );
