@@ -82,46 +82,6 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 40,
-        Items = ItemCount.Multiple
-    )]
-    public Task Fix_type_stays_after_modifier_not_wider_than_one_indent() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(40)
-            .VerifyAsync(
-                """
-                static class C
-                {
-                    static void M(
-                        ↓this System.Collections.Generic.List<int> values↑,
-                        ↓ref System.Collections.Generic.List<int> valueName↑
-                    )
-                    { }
-                }
-                """,
-                """
-                static class C
-                {
-                    static void M(
-                        this System.Collections.Generic.List<int>
-                            values,
-                        ref System.Collections.Generic.List<int>
-                            valueName
-                    )
-                    { }
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(ParameterSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
         MaxLineLength = 17,
         Items = ItemCount.Single
     )]
@@ -164,14 +124,15 @@ public class WidthTests
         MaxLineLength = 40,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_default_value_split_precedes_header_part_movement() =>
+    public Task Fix_default_split_precedes_name_move_and_narrow_modifier_keeps_type() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C
+                static class C
                 {
-                    void M(
+                    static void M(
+                        ↓this System.Collections.Generic.List<int> values↑,
                         in System.Int32 valueName ↓= 12345↑,
                         ↓in System.Collections.Generic.List<int> listName = null↑
                     )
@@ -179,9 +140,11 @@ public class WidthTests
                 }
                 """,
                 """
-                class C
+                static class C
                 {
-                    void M(
+                    static void M(
+                        this System.Collections.Generic.List<int>
+                            values,
                         in System.Int32 valueName =
                             12345,
                         in System.Collections.Generic.List<int>

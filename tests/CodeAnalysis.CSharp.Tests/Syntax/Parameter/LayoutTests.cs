@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_inline_parts_and_flat_separated_parts() =>
+    public Task No_diagnostic_for_inline_parts_flat_separated_parts_and_separated_multiline_types() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             using System.Runtime.InteropServices;
@@ -33,6 +33,16 @@ public class LayoutTests
                     [Out]
                     out
                         int third,
+                    ref
+                        System.Collections.Generic.Dictionary<
+                            string,
+                            int
+                        >
+                        map,
+                    System.Collections.Generic.List<
+                        int
+                    >
+                        list,
                     [In] [Out]  int fourth = 4,
                     int
                         fifth
@@ -93,6 +103,54 @@ public class LayoutTests
                         other,
                     in int third
                         = 3
+                )
+                { }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_multiline_type_separates_modifier_and_name_without_changing_type_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(
+                    ↓ref System.Collections.Generic.Dictionary<
+                            string,
+                            int
+                        > value↑,
+                    ↓System.Collections.Generic.List<
+                        int
+                    > other↑
+                )
+                { }
+            }
+            """,
+            """
+            class C
+            {
+                void M(
+                    ref
+                        System.Collections.Generic.Dictionary<
+                            string,
+                            int
+                        >
+                        value,
+                    System.Collections.Generic.List<
+                        int
+                    >
+                        other
                 )
                 { }
             }
