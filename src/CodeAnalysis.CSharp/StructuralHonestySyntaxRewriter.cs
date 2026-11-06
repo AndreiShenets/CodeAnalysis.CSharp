@@ -726,6 +726,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (MethodDeclarationSyntax)base.VisitMethodDeclaration(current)!
         );
 
+    public override SyntaxNode VisitExplicitInterfaceSpecifier(ExplicitInterfaceSpecifierSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ExplicitInterfaceSpecifierSyntax)base.VisitExplicitInterfaceSpecifier(current)!
+        );
+
     public override SyntaxNode VisitAccessorList(AccessorListSyntax node) =>
         VisitTwice(
             node,

@@ -10,6 +10,58 @@ public partial class WidthTests
 {
     [Test]
     [TestArea(
+        typeof(ExplicitInterfaceSpecifierSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        Trivia = TriviaKind.BlockComment,
+        ExplicitUniqueAttribute = "Whole-specifier width movement recalculates separated dot, identifier and attached-list baselines"
+    )]
+    public Task Fix_width_movement_recalculates_separated_dot_identifier_and_attached_list_baselines() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                interface I
+                {
+                    int M(int value);
+                }
+
+                class C : I
+                {
+                    ↓int I /* interface explanation */
+                        .
+                        M(
+                            int value
+                        )
+                        => 0;↑
+                }
+                """,
+                """
+                interface I
+                {
+                    int M(int value);
+                }
+
+                class C : I
+                {
+                    int
+                        I /* interface explanation */
+                            .
+                            M(
+                                int value
+                            )
+                        => 0;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
         typeof(MethodDeclarationSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,

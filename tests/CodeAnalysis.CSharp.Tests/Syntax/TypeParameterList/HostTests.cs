@@ -11,6 +11,55 @@ public class HostTests
     [Test]
     [TestArea(
         typeof(TypeParameterListSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "Attached type-parameter list follows identifier separated below an already continued specifier"
+    )]
+    public Task Fix_continued_explicit_interface_method_list_inherits_identifier_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                interface I
+                {
+                    void M<T, U>();
+                }
+
+                class C : I
+                {
+                    void
+                        I.
+                            M↓<T,
+                U>↑()
+                    { }
+                }
+                """,
+                """
+                interface I
+                {
+                    void M<T, U>();
+                }
+
+                class C : I
+                {
+                    void
+                        I.
+                            M<
+                                T,
+                                U
+                            >()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterListSyntax),
         typeof(DelegateDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,

@@ -237,7 +237,11 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Variable declarations and scoped/ref types inherit their immediate parent's baseline;
     /// ref-type internal keywords and the underlying type use one flat continuation beyond it.
     /// Placement before ref remains with the enclosing owner.
-    /// An inline indexer 'this' inherits its type or specifier's structural start, including after a multiline type.
+    /// An explicit-interface following token uses the specifier's baseline + 1 when separated, or inherits
+    /// its terminal dot's baseline when inline. Inline operator tails inherit the preceding component.
+    /// Explicit-method parameter lists, including protected detached openers, follow the preceding name
+    /// component; constraint sections follow the actual method identifier rather than its qualifier.
+    /// An inline indexer 'this' inherits its type or explicit terminal dot's structural start, including after a multiline type.
     /// An attached bracket list inherits 'this'; a detached opener uses the header continuation.
     /// Bracket-list commas and separated entries use the interior level, while its closer returns to the opener level.
     /// </summary>
@@ -349,6 +353,19 @@ internal sealed class StructuralHonestyIndentationWalker
     ///         ] =&gt; i;
     /// }
     /// </code></example>
+    /// <example>
+    /// Here the specifier starts at level 2. Its separated terminal dot and following identifier independently
+    /// use level 3; the attached empty parameter list inherits the identifier's level without another offset:
+    /// <code>
+    /// class C : System.IDisposable
+    /// {
+    ///     void
+    ///         System.IDisposable
+    ///             .
+    ///             Dispose()
+    ///     { }
+    /// }
+    /// </code></example>
     private (SyntaxNodeOrToken Source, uint Offset) GetIndentationRelation(SyntaxNodeOrToken part)
     {
         SyntaxNode? parent = part.Parent;
@@ -374,12 +391,34 @@ internal sealed class StructuralHonestyIndentationWalker
             (_, RefTypeSyntax)
                 => (parent, 1),
 
+            (
+                SyntaxKind.IdentifierToken or SyntaxKind.ThisKeyword or SyntaxKind.OperatorKeyword,
+                MethodDeclarationSyntax
+                or PropertyDeclarationSyntax
+                or IndexerDeclarationSyntax
+                or EventDeclarationSyntax
+                or OperatorDeclarationSyntax
+                or ConversionOperatorDeclarationSyntax
+            )
+                when GetPrecedingDirectComponent(parent, part).AsNode() is ExplicitInterfaceSpecifierSyntax specifier
+                => isFirstCodeOnLine
+                    ? (specifier, 1u)
+                    : (specifier.DotToken, 0u),
+
+            (_, OperatorDeclarationSyntax { ExplicitInterfaceSpecifier: not null } declaration)
+                when !isFirstCodeOnLine
+                    && (part == declaration.CheckedKeyword || part == declaration.OperatorToken)
+                => (GetPrecedingDirectComponent(parent, part), 0),
+
+            (_, ConversionOperatorDeclarationSyntax { ExplicitInterfaceSpecifier: not null } declaration)
+                when !isFirstCodeOnLine
+                    && (part == declaration.CheckedKeyword || part == declaration.Type)
+                => (GetPrecedingDirectComponent(parent, part), 0),
+
             (SyntaxKind.ThisKeyword, IndexerDeclarationSyntax indexer)
-                => indexer.ExplicitInterfaceSpecifier is { } specifier
-                    ? (specifier, isFirstCodeOnLine ? 1u : 0u)
-                    : isFirstCodeOnLine
-                        ? (parent, 1u)
-                        : (indexer.Type, 0u),
+                => isFirstCodeOnLine
+                    ? (parent, 1u)
+                    : (indexer.Type, 0u),
 
             (SyntaxKind.BracketedParameterList, IndexerDeclarationSyntax indexer)
                 => isFirstCodeOnLine
@@ -413,6 +452,9 @@ internal sealed class StructuralHonestyIndentationWalker
             (_, BlockSyntax)
                 when part.IsNode && part.AsNode() is StatementSyntax
                 => (parent, 1),
+
+            (SyntaxKind.ParameterList, MethodDeclarationSyntax { ExplicitInterfaceSpecifier: not null })
+                => (GetPrecedingDirectComponent(parent, part), 0),
 
             (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList or SyntaxKind.ArgumentList, _)
                 when !isFirstCodeOnLine
@@ -579,9 +621,7 @@ internal sealed class StructuralHonestyIndentationWalker
     private static SyntaxNodeOrToken GetDeclarationNameComponent(SyntaxNode declaration)
         => declaration switch
         {
-            // Constraints use the combined name's start; a parameter list uses its actual sibling.
-            MethodDeclarationSyntax method =>
-                method.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? method.Identifier,
+            MethodDeclarationSyntax method => method.Identifier,
             LocalFunctionStatementSyntax function => function.Identifier,
             TypeDeclarationSyntax type when type.Identifier.RawKind != 0 => type.Identifier,
             DelegateDeclarationSyntax @delegate => @delegate.Identifier,

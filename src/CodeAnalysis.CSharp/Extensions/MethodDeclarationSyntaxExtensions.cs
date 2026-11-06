@@ -209,18 +209,47 @@ internal static class MethodDeclarationSyntaxExtensions
             );
         }
 
-        /// <summary>Resolves clause starts one level beyond the current method-name component's baseline.</summary>
-        /// <example>At declaration level 1, an inline name gives section level 2; a continued name gives level 3.</example>
-        private uint GetSectionIndentCount(uint indentCount, CancellationToken cancellationToken)
+        /// <summary>Resolves clause starts one level beyond the actual method identifier's baseline.</summary>
+        /// <example>At declaration level 1, an inline identifier gives section level 2; an identifier below an
+        /// already-continued explicit-interface specifier gives section level 4.</example>
+        private uint GetSectionIndentCount(uint indentCount, CancellationToken cancellationToken) =>
+            node.GetIdentifierIndentCount(indentCount, cancellationToken) + 1;
+
+        /// <summary>
+        /// Resolves the identifier's target baseline from the owned header start and the specifier's exterior
+        /// first/last tokens. A separately placed identifier or terminal dot adds one level to the specifier's
+        /// starting line, independently of descendant name lines. Does not inspect or change name interiors.
+        /// </summary>
+        /// <example>At declaration level 1, M uses level 3 in both headers:
+        /// <code><![CDATA[
+        /// class C : I
+        /// {
+        ///     void
+        ///         I.
+        ///             M() { }
+        /// }
+        /// class C : I
+        /// {
+        ///     void
+        ///         I
+        ///             .M() { }
+        /// }
+        /// ]]></code></example>
+        private uint GetIdentifierIndentCount(uint indentCount, CancellationToken cancellationToken)
         {
             SyntaxToken name = node.ExplicitInterfaceSpecifier?.GetFirstToken() ?? node.Identifier;
 
-            return indentCount
-                + (
-                    node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(name.Span, node.SyntaxTree, cancellationToken)
-                        ? 1u
-                        : 2u
+            bool continuedName =
+                !node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(name.Span, node.SyntaxTree, cancellationToken);
+
+            bool specifiedContinuation =
+                node.ExplicitInterfaceSpecifier is { } specifier
+                && (
+                    node.Identifier.IsLeading(cancellationToken)
+                    || specifier.GetLastToken().IsLeading(cancellationToken)
                 );
+
+            return indentCount + (continuedName ? 1u : 0u) + (specifiedContinuation ? 1u : 0u);
         }
 
         /// <summary>
@@ -447,14 +476,17 @@ internal static class MethodDeclarationSyntaxExtensions
                 components.Add(node.ExplicitInterfaceSpecifier);
             }
 
-            components.Add(node.Identifier);
-
-            if (node.TypeParameterList is not null)
+            if (node.ExplicitInterfaceSpecifier is null)
             {
-                components.Add(node.TypeParameterList);
-            }
+                components.Add(node.Identifier);
 
-            components.Add(node.ParameterList);
+                if (node.TypeParameterList is not null)
+                {
+                    components.Add(node.TypeParameterList);
+                }
+
+                components.Add(node.ParameterList);
+            }
 
             (MethodDeclarationSyntax newNode, bool changed) =
                 node.ReformatBoundaries(
@@ -495,23 +527,29 @@ internal static class MethodDeclarationSyntaxExtensions
                 changed |= typeChanged;
             }
 
+            if (node.ExplicitInterfaceSpecifier is not null)
+            {
+                (newNode, bool nameChanged) =
+                    node.ReformatSpecifiedName(options, indentCount, newLine, cancellationToken);
+
+                node = newNode;
+                changed |= nameChanged;
+            }
+
             if (node.ConstraintClauses.Count == 0)
             {
                 return (node, changed);
             }
 
             // Normalize the preceding header first: introduced comment breaks also require expansion.
-            // Every clause shares the name's continuation baseline; interiors remain delegated.
-            SyntaxToken name = node.ExplicitInterfaceSpecifier?.GetFirstToken() ?? node.Identifier;
-            bool continuedName =
-                !node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(name.Span, node.SyntaxTree, cancellationToken);
+            // Every clause shares the identifier's continuation baseline; interiors remain delegated.
 
             (newNode, bool constraintsChanged) =
                 node.ReformatConstraintSection(
                     node.ConstraintClauses,
                     node.GetFirstHeaderToken(),
                     node.ParameterList,
-                    indentCount + (continuedName ? 2u : 1u),
+                    node.GetSectionIndentCount(indentCount, cancellationToken),
                     options,
                     newLine,
                     cancellationToken,
@@ -519,6 +557,99 @@ internal static class MethodDeclarationSyntaxExtensions
                 );
 
             return (newNode, changed || constraintsChanged);
+        }
+
+        /// <summary>
+        /// Normalizes the specifier/identifier boundary one level beyond the specifier's starting line,
+        /// without joining or width splitting. A detached parameter opener follows the current identifier
+        /// or type-parameter component's baseline; type-parameter opener placement keeps its ordinary
+        /// header continuation. Only component exterior trivia changes, never specifier or list interiors.
+        /// </summary>
+        /// <example>At declaration level 1 with default options:
+        /// <code><![CDATA[
+        /// // Before:
+        /// class C : I
+        /// {
+        ///     void
+        ///         I.
+        /// M // detached
+        /// (
+        ///                 int value
+        ///             )
+        ///     { }
+        /// }
+        /// // After (the parameter interior and closer remain list-owned):
+        /// class C : I
+        /// {
+        ///     void
+        ///         I.
+        ///             M // detached
+        ///             (
+        ///                 int value
+        ///             )
+        ///     { }
+        /// }
+        /// ]]></code></example>
+        private (MethodDeclarationSyntax Node, bool Changed) ReformatSpecifiedName(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            ExplicitInterfaceSpecifierSyntax specifier =
+                node.ExplicitInterfaceSpecifier ?? throw new InvalidOperationException();
+
+            uint specifierIndentCount =
+                indentCount
+                + (
+                    node.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(
+                        specifier.GetFirstToken().Span,
+                        node.SyntaxTree,
+                        cancellationToken
+                    )
+                        ? 0u
+                        : 1u
+                );
+
+            (MethodDeclarationSyntax result, bool identifierChanged) =
+                node.ReformatBoundaries(
+                    [specifier, node.Identifier],
+                    BoundaryLayout.Structural(specifierIndentCount + 1, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            bool typeParametersChanged = false;
+
+            if (result.TypeParameterList is not null)
+            {
+                (result, typeParametersChanged) =
+                    result.ReformatBoundaries(
+                        [result.Identifier, result.TypeParameterList],
+                        BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+            }
+
+            uint listIndentCount =
+                result.TypeParameterList?.IsLeading(cancellationToken) == true
+                    ? indentCount + 1
+                    : result.GetIdentifierIndentCount(indentCount, cancellationToken);
+
+            (result, bool parametersChanged) =
+                result.ReformatBoundaries(
+                    [result.TypeParameterList?.AsSyntaxNodeOrToken() ?? result.Identifier, result.ParameterList],
+                    BoundaryLayout.Structural(listIndentCount, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, identifierChanged || typeParametersChanged || parametersChanged);
         }
 
         /// <summary>

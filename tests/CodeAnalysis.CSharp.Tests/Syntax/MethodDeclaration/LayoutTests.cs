@@ -69,6 +69,282 @@ public class LayoutTests
 
     [Test]
     [TestArea(
+        typeof(ExplicitInterfaceSpecifierSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.MultilineComment,
+        ExplicitUniqueAttribute = "Specifier comment correction composes with attribute and compact-body placement in one fix"
+    )]
+    public Task Fix_specifier_comment_boundary_reconciles_attributes_and_compact_body() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C : System.IDisposable
+                {
+                    ↓[System.Obsolete] void System.IDisposable /* interface
+                 exact */ .Dispose() { }↑
+                }
+                """,
+                """
+                class C : System.IDisposable
+                {
+                    [System.Obsolete]
+                    void System.IDisposable /* interface
+                 exact */
+                        .Dispose()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ExplicitInterfaceSpecifierSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Identifier movement updates host-owned constraint-section starts but not the first-header arrow baseline"
+    )]
+    public Task Fix_identifier_movement_recalculates_constraint_section_but_preserves_arrow_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                interface I
+                {
+                    int M<T>() where T : class;
+                }
+
+                class C : I
+                {
+                    ↓int
+                        I.
+                        M<T>()
+                            where T : class
+                        => 0;↑
+                }
+                """,
+                """
+                interface I
+                {
+                    int M<T>() where T : class;
+                }
+
+                class C : I
+                {
+                    int
+                        I.
+                            M<T>()
+                                where T : class
+                        => 0;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ExplicitInterfaceSpecifierSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Nested interface reabstraction preserves declaration-relative semicolon placement"
+    )]
+    public Task Fix_nested_reabstraction_identifier_preserves_semicolon_at_first_header_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                interface I
+                {
+                    void M();
+                }
+
+                interface Outer
+                {
+                    interface J : I
+                    {
+                        ↓abstract void
+                            I
+                                .
+                            M()
+                        ;↑
+                    }
+                }
+                """,
+                """
+                interface I
+                {
+                    void M();
+                }
+
+                interface Outer
+                {
+                    interface J : I
+                    {
+                        abstract void
+                            I
+                                .
+                                M()
+                        ;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ExplicitInterfaceSpecifierSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Separated terminal dot and following identifier align independently at specifier baseline plus one"
+    )]
+    public Task Fix_continued_specifier_with_separated_dot_and_identifier_does_not_accumulate_levels() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C : System.IDisposable
+                {
+                    ↓void
+                        System.IDisposable
+                .
+                Dispose()
+                    { }↑
+                }
+                """,
+                """
+                class C : System.IDisposable
+                {
+                    void
+                        System.IDisposable
+                            .
+                            Dispose()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ExplicitInterfaceSpecifierSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine,
+        ExplicitUniqueAttribute = "Host-owned following identifier continues an already continued specifier with an inline dot"
+    )]
+    public Task Fix_identifier_after_continued_specifier_uses_specifier_baseline_plus_one() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C : System.IDisposable
+                {
+                    ↓void
+                        System.IDisposable.
+
+                        Dispose()
+                    { }↑
+                }
+                """,
+                """
+                class C : System.IDisposable
+                {
+                    void
+                        System.IDisposable.
+                            Dispose()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ExplicitInterfaceSpecifierSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Delegated qualified-name continuation does not reset the following identifier baseline"
+    )]
+    public Task Fix_identifier_uses_specifier_start_not_last_qualified_name_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C : System.IDisposable
+                {
+                    ↓void
+                        System.
+                            IDisposable.
+                        Dispose()
+                    { }↑
+                }
+                """,
+                """
+                class C : System.IDisposable
+                {
+                    void
+                        System.
+                            IDisposable.
+                            Dispose()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ExplicitInterfaceSpecifierSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.MultilineComment,
+        ExplicitUniqueAttribute = "Host-owned comment-required identifier break continues the specifier without changing trailing-comment interiors"
+    )]
+    public Task Fix_comment_required_identifier_break_uses_continued_specifier_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C : System.IDisposable
+                {
+                    ↓void
+                        System.IDisposable. /* member
+                 exact */ Dispose()
+                    { }↑
+                }
+                """,
+                """
+                class C : System.IDisposable
+                {
+                    void
+                        System.IDisposable. /* member
+                 exact */
+                            Dispose()
+                    { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
         typeof(TypeParameterConstraintClauseSyntax),
         typeof(MethodDeclarationSyntax),
         AssertionKind.NoDiagnostic,
