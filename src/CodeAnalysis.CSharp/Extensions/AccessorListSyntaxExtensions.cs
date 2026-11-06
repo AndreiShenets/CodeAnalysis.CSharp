@@ -89,6 +89,27 @@ internal static class AccessorListSyntaxExtensions
         }
 
         /// <summary>
+        /// Reports whether a compact nonempty list's current declaration-bounded opener line requires its own
+        /// width expansion. Lets a host establish exterior placement before ordinary child traversal, without
+        /// executing accessor formatting or generating expanded contents.
+        /// </summary>
+        /// <example>With max_line_length = 45:
+        /// <code>
+        /// // true:
+        ///     public int this[int first, int second] { get =&gt; 0; }
+        /// // false:
+        ///     public int this[int i] { get =&gt; i; }
+        /// </code></example>
+        internal bool WillExpandForWidth(
+            SyntaxNode context,
+            FormattingOptions options,
+            CancellationToken cancellationToken
+        ) =>
+            node.Accessors.Count > 0
+            && node.Span.IsSingleLine(node.SyntaxTree, cancellationToken)
+            && context.IsMaxLineLengthExceeded(options, node.OpenBraceToken, cancellationToken);
+
+        /// <summary>
         /// Applies the selected compact or chopped shape to a nonempty list's owned interior boundaries.
         /// Removes brace-edge gaps while preserving authored inter-accessor blank lines, without adding any.
         /// Direct accessor starts use baseline +1, the closer uses baseline, and standalone closer comments
