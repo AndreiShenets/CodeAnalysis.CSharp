@@ -230,7 +230,8 @@ public class WidthTests
                 """
                 class C
                 {
-                    ~C(  /* reserved */  ) { }
+                    ~C(  /* reserved */  )
+                    { }
                 }
                 """
             );
