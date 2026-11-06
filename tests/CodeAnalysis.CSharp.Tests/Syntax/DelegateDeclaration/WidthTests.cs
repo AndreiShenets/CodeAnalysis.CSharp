@@ -339,4 +339,32 @@ public class WidthTests
                     D();
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(DelegateDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        Items = ItemCount.Empty,
+        ExplicitUniqueAttribute = "Width applies after the empty-interior join"
+    )]
+    public Task Fix_overlong_line_after_empty_parameter_join_applies_section_then_name_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                delegate void LongDelegate<T>↓(
+                )↑ where T : class;
+                """,
+                """
+                delegate void
+                    LongDelegate<T>()
+                        where T : class;
+                """
+            );
 }
