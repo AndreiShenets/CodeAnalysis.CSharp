@@ -19,7 +19,7 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single,
         Trivia = TriviaKind.LineComment,
-        ExplicitUniqueAttribute = "Protected detached list keeps the method continuation rather than the deeper explicit identifier baseline"
+        ExplicitUniqueAttribute = "Comment-protected detached list follows the continued explicit-interface identifier baseline without joining"
     )]
     public Task No_diagnostic_for_protected_detached_list_below_continued_explicit_identifier() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -34,9 +34,9 @@ public class HostTests
                 void
                     I.
                         M // detached
-                    (
-                        int value
-                    )
+                        (
+                            int value
+                        )
                 { }
             }
             """
