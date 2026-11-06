@@ -15,7 +15,8 @@ internal static class MethodDeclarationSyntaxExtensions
     {
         /// <summary>
         /// Formats method-owned header, attribute, constraint-start, body-start and terminator boundaries.
-        /// Applies body and section width reductions, then moves the name and return type as needed.
+        /// Applies body and section width reductions, then moves the name, the return type and modifiers
+        /// after the first one, right to left, as needed.
         /// A fitting prefix through a compact nonempty parameter opener leaves header placement unchanged
         /// for the parameter owner's independent chopping; it does not force or remember that chopping.
         /// Child interiors remain opaque; their formatters run only through ordinary rewriter traversal.
@@ -94,7 +95,30 @@ internal static class MethodDeclarationSyntaxExtensions
                 (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
-            return (result, changed || sectionChanged || nameChanged || returnTypeChanged);
+            bool modifiersChanged = false;
+
+            // Modifiers wrap only once the return type no longer shares the first header line.
+            bool returnTypeSeparated =
+                result.Modifiers.Count > 0
+                && !result.Modifiers[result.Modifiers.Count - 1]
+                    .Span
+                    .ConnectsOnTheSameLineWith(result.ReturnType.GetFirstToken().Span, result.SyntaxTree, cancellationToken);
+
+            for (int index = result.Modifiers.Count - 1; returnTypeSeparated && index > 0; index--)
+            {
+                if (!result.CanWrap(result.Modifiers[index], options, indentCount, cancellationToken))
+                {
+                    continue;
+                }
+
+                (result, _) =
+                    result.ReformatModifierPlacement(index, options, indentCount, newLine, cancellationToken);
+
+                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                modifiersChanged = true;
+            }
+
+            return (result, changed || sectionChanged || nameChanged || returnTypeChanged || modifiersChanged);
         }
 
         /// <summary>
@@ -509,6 +533,43 @@ internal static class MethodDeclarationSyntaxExtensions
                     newLine,
                     cancellationToken
                 );
+
+        /// <summary>
+        /// Breaks before the modifier at <paramref name="index"/> at header-continuation indentation.
+        /// Callers never pass the first modifier, which keeps the declaration's first line.
+        /// </summary>
+        /// <example>
+        /// With <c>index = 2</c>, four-space indentation and <c>indentCount = 1</c>:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     protected internal static
+        ///         void Run() { }
+        /// }
+        /// // After applying this operation alone (Changed = true):
+        /// class C
+        /// {
+        ///     protected internal
+        ///         static
+        ///         void Run() { }
+        /// }
+        /// </code>
+        /// </example>
+        private (MethodDeclarationSyntax Node, bool Changed) ReformatModifierPlacement(
+            int index,
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.ReformatBoundaries(
+                [node.Modifiers[index - 1], node.Modifiers[index]],
+                BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true),
+                options,
+                newLine,
+                cancellationToken
+            );
 
         /// <summary>
         /// Places the immediate block child and applies both exterior edges of the header/body boundary.

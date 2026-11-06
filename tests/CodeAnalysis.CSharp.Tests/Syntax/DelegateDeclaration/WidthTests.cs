@@ -312,4 +312,31 @@ public class WidthTests
                     where T : class; // suffix
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(DelegateDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 14,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_delegate_keyword_moves_after_return_type_keeping_first_modifier() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(14)
+            .VerifyAsync(
+                """
+                ↓public delegate System.Collections.IEnumerator D();↑
+                """,
+                """
+                public
+                    delegate
+                    System.Collections.IEnumerator
+                    D();
+                """
+            );
 }
