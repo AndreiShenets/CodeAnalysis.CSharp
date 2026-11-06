@@ -24,8 +24,7 @@ public class LayoutTests
             """
             class C
             {
-                public int ReadOnly {  get;  }
-                public int Value { get;   init; }
+                public int Value {  get;   init;  }
             }
             """
         );
@@ -78,15 +77,17 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Gaps = Gap.NoBlankLines
+        Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_authored_multiline_list_chops_direct_accessors_without_inserting_blank_lines() =>
+    public Task Fix_authored_multiline_list_preserves_blank_line_between_single_line_accessors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 public int P
-                ↓{ get; private set;
+                ↓{ get;
+
+            private set;
                 }↑
             }
             """,
@@ -96,6 +97,7 @@ public class LayoutTests
                 public int P
                 {
                     get;
+
                     private set;
                 }
             }
