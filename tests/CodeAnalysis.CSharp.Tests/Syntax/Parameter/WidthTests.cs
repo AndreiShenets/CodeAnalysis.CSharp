@@ -83,27 +83,29 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 40,
-        Items = ItemCount.Single
+        Items = ItemCount.Multiple
     )]
-    public Task Fix_header_parts_move_name_then_type_and_stop_before_modifiers() =>
+    public Task Fix_type_stays_after_modifier_not_wider_than_one_indent() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
                 """
-                class C
+                static class C
                 {
-                    void M(
+                    static void M(
+                        ↓this System.Collections.Generic.List<int> values↑,
                         ↓ref System.Collections.Generic.List<int> valueName↑
                     )
                     { }
                 }
                 """,
                 """
-                class C
+                static class C
                 {
-                    void M(
-                        ref
-                            System.Collections.Generic.List<int>
+                    static void M(
+                        this System.Collections.Generic.List<int>
+                            values,
+                        ref System.Collections.Generic.List<int>
                             valueName
                     )
                     { }
@@ -182,8 +184,7 @@ public class WidthTests
                     void M(
                         in System.Int32 valueName =
                             12345,
-                        in
-                            System.Collections.Generic.List<int>
+                        in System.Collections.Generic.List<int>
                             listName = null
                     )
                     { }
