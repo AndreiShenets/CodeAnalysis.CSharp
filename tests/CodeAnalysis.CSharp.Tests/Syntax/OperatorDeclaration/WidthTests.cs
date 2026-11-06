@@ -41,6 +41,134 @@ public class WidthTests
 
     [Test]
     [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(OperatorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.Literal
+    )]
+    public Task Fix_parameter_chopping_keeps_trailing_arrow_and_separated_expression() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    public static string operator -↓(C x)↑ =>
+                        "An indivisible string longer than the configured limit";
+                }
+                """,
+                """
+                class C
+                {
+                    public static string operator -(
+                        C x
+                    ) =>
+                        "An indivisible string longer than the configured limit";
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(OperatorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        Trivia = TriviaKind.Literal
+    )]
+    public Task Fix_operator_component_moves_with_trailing_arrow_when_chopping_is_insufficient() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static string operator -(C x) =>
+                        "An indivisible string longer than the configured limit";↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static string
+                        operator -(C x) =>
+                        "An indivisible string longer than the configured limit";
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(PredefinedTypeSyntax),
+        typeof(OperatorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 20,
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.Literal
+    )]
+    public Task Fix_insufficient_component_width_moves_return_type_then_chops_parameters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static string operator -(C x) =>
+                        "An indivisible string longer than the configured limit";↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static
+                        string
+                        operator -(
+                            C x
+                        ) =>
+                        "An indivisible string longer than the configured limit";
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
+        typeof(OperatorDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.At,
+        MaxLineLength = 41
+    )]
+    public Task No_diagnostic_for_compact_arrow_body_exactly_at_width_limit() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(41)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    public static C operator -(C x) => x;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
         typeof(ArrowExpressionClauseSyntax),
         typeof(OperatorDeclarationSyntax),
         AssertionKind.Fix,

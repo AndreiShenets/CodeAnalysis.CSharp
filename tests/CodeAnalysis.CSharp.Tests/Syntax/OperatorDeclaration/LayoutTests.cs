@@ -17,14 +17,16 @@ public class LayoutTests
         Layout.SingleLine,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.MultilineComment
     )]
-    public Task No_diagnostic_for_compact_static_checked_and_instance_operators_with_authored_spacing() =>
+    public Task No_diagnostic_for_compact_operators_with_authored_spacing_and_exterior_comment_breaks() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
-                public static C operator  -( C value )  =>  value;
+                [System.Obsolete] public static C operator  -( C value )  =>  value; /* exterior
+             exact */
                 public static C operator checked -(C value) => value;
                 public static C operator >>>(C value, int count) => value;
                 public void operator +=(C other) { }
@@ -97,6 +99,69 @@ public class LayoutTests
                         C
                         operator
                         -(C value) => value;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(OperatorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_join_removes_only_multiline_trigger_before_attribute_and_body_placement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓[System.Obsolete] public void operator ++
+
+                        () { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    [System.Obsolete] public void operator ++() { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterListSyntax),
+        typeof(OperatorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_protected_parameter_opener_uses_flat_continuation_without_joining() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static C operator - // operand
+
+                              (C value) => value;↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static C operator - // operand
+                        (C value) => value;
                 }
                 """
             );
@@ -208,13 +273,13 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_preformatted_multiline_body_moves_intact_below_single_line_header() =>
+    public Task Fix_preformatted_multiline_body_moves_intact_and_separates_attributes() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
                 class C
                 {
-                    ↓public void operator ++() {
+                    ↓[System.Obsolete] public void operator ++() {
                         return;
                     }↑
                 }
@@ -222,6 +287,7 @@ public class LayoutTests
                 """
                 class C
                 {
+                    [System.Obsolete]
                     public void operator ++()
                     {
                         return;
@@ -299,6 +365,112 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(OperatorDeclarationSyntax),
+        typeof(InterfaceDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.MultilineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_header_comments_follow_components_and_terminator_comment_uses_declaration_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                interface I<T> where T : I<T>
+                {
+                    ↓static /* lifetime
+                     exact */ abstract T
+
+                      /* operator
+                       detail */ operator -(T value)
+
+                          /* terminator
+                           detail */ ;↑
+                }
+                """,
+                """
+                interface I<T> where T : I<T>
+                {
+                    static /* lifetime
+                     exact */
+                        abstract T
+                        /* operator
+                         detail */
+                        operator -(T value)
+                    /* terminator
+                     detail */
+                    ;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(OperatorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.MultilineComment
+    )]
+    public Task Fix_semicolon_after_trailing_multiline_comment_separates_attributes() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                interface I<T> where T : I<T>
+                {
+                    ↓[System.Obsolete] static abstract T operator -(T value) /* trailing
+                      exact */ ;↑
+                }
+                """,
+                """
+                interface I<T> where T : I<T>
+                {
+                    [System.Obsolete]
+                    static abstract T operator -(T value) /* trailing
+                      exact */
+                    ;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(OperatorDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.Documentation | TriviaKind.MultilineComment
+    )]
+    public Task No_diagnostic_when_documentation_and_attribute_contents_alone_are_multiline() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                /// <summary>
+                /// Exact documentation.
+                /// </summary>
+                [
+                    System.Obsolete(/* attribute
+             exact */ "old")
+                ]
+                public static C operator -(C value) => value;
+            }
+            """
+        );
 
     [Test]
     [TestArea(
