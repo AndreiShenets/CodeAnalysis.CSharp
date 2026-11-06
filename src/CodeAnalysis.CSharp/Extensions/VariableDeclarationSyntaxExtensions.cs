@@ -13,8 +13,9 @@ internal static class VariableDeclarationSyntaxExtensions
         /// <summary>
         /// Predicts whether this declaration's own reductions leave the host's current line fitting, so a host
         /// can leave its header placement unchanged. With several declarators the list is always chopped, so the
-        /// line ends at the first comma unless the first initializer's split already suffices; a single declarator
-        /// relies on its initializer split. No layout is generated, applied or requested.
+        /// line ends at an inline first comma unless the first initializer's split already suffices; a separated
+        /// comma predicts no fit. A single declarator relies on its initializer split. No layout is generated,
+        /// applied or requested.
         /// </summary>
         /// <example>With a field host at baseline 1:
         /// <code>
@@ -46,7 +47,16 @@ internal static class VariableDeclarationSyntaxExtensions
 
             SyntaxToken firstComma = node.Variables.GetSeparator(0);
 
-            return !context.IsMaxLineLengthExceeded(options, firstComma, indentCount, firstComma, cancellationToken)
+            // Only an inline comma ends the first declarator's line; a separated comma predicts no fit.
+            bool commaInline =
+                firstComma.GetPreviousToken()
+                    .Span
+                    .ConnectsOnTheSameLineWith(firstComma.Span, node.SyntaxTree, cancellationToken);
+
+            return (
+                    commaInline
+                    && !context.IsMaxLineLengthExceeded(options, firstComma, indentCount, firstComma, cancellationToken)
+                )
                 || (
                     node.Variables[0].Initializer is { } firstInitializer
                     && firstInitializer.FitsAfterValueSplit(

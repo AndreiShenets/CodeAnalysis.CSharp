@@ -292,4 +292,41 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(VariableDeclarationSyntax),
+        typeof(FieldDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple,
+        MaxLineLength = 30,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_guarded_comma_does_not_let_host_header_wait() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static System.Int32 VeryLongName // guard
+                        ,
+                        Second;↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static
+                        System.Int32
+                        VeryLongName // guard
+                        ,
+                        Second;
+                }
+                """
+            );
 }
