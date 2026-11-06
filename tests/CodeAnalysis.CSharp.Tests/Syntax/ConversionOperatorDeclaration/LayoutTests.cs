@@ -139,18 +139,51 @@ public class LayoutTests
     [TestArea(
         typeof(GenericNameSyntax),
         typeof(ConversionOperatorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_multiline_conversion_type_moves_whole_name_component_to_continuation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static implicit operator System.Collections.Generic.List<
+                            C
+                        >(C value) => null;↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static implicit
+                        operator System.Collections.Generic.List<
+                            C
+                        >(C value) => null;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(GenericNameSyntax),
+        typeof(ConversionOperatorDeclarationSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant
     )]
-    public Task No_diagnostic_for_multiline_conversion_type_inside_name_component() =>
+    public Task No_diagnostic_for_authored_break_between_operator_and_multiline_type() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
-                public static implicit operator System.Collections.Generic.List<
+                public static implicit operator
+                    System.Collections.Generic.List<
                         C
                     >(C value) => null;
             }
