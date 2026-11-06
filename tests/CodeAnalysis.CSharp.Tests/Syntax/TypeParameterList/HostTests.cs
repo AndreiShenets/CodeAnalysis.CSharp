@@ -322,10 +322,6 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    [Skip(
-        "Re-enable when LocalFunctionStatement supports TypeParameterList composition without legacy traversal: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/132"
-    )]
     public Task Fix_local_function_with_parent_established_body_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
