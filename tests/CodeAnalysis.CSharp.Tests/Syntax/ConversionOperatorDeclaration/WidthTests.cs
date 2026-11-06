@@ -117,7 +117,7 @@ public class WidthTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.Literal
     )]
-    public Task Fix_type_then_checked_keyword_move_right_to_left_while_header_line_exceeds_width() =>
+    public Task Fix_type_then_whole_operator_checked_part_move_right_to_left_while_header_line_exceeds_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
@@ -138,8 +138,8 @@ public class WidthTests
                         string(C x) =>
                         "An indivisible string longer than the configured limit";
 
-                    public static explicit operator
-                        checked
+                    public static explicit
+                        operator checked
                         string(C x) =>
                         "An indivisible string longer than the configured limit";
                 }
