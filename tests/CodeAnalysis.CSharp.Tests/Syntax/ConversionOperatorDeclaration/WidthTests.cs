@@ -136,12 +136,12 @@ public class WidthTests
                 {
                     public static explicit operator
                         string(C x) =>
-                        "An indivisible string longer than the configured limit";
+                            "An indivisible string longer than the configured limit";
 
                     public static explicit operator
                         checked
                         string(C x) =>
-                        "An indivisible string longer than the configured limit";
+                            "An indivisible string longer than the configured limit";
                 }
                 """
             );

@@ -4,7 +4,7 @@ This solution provides a set of an opinionated C# Analyzers and Formatters for R
 
 ## General instruction
 
-- When asking about or describing formatting behavior, show complete `Before` and `After` code blocks with real line breaks and indentation. Use inline `⏎` notation only for quick questions, never in specs.
+- When asking about or describing formatting behavior, show complete `Before` and `After` code blocks with real line breaks and indentation. Use inline `⏎` notation only for quick questions, never in specs. Show max line length with `↓` if applicable.
 - Write multiline test fixtures as raw string literals (`"""`) with real line breaks and indentation, including literal tabs where needed. Use escaped strings when exact line-ending characters are the subject of the test.
 - Write `No_diagnostic_`/`No_diagnostics_`, `Fix_`, and `Diagnostic_` cases as separate, parameterless tests with complete literal fixtures. Do not use `[Arguments]` or other data-driven parameterization for these cases.
 

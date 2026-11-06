@@ -74,7 +74,7 @@ public partial class WidthTests
                     public static
                         System . Collections . Generic . List< int >
                         M() =>
-                        null;
+                            null;
                 }
                 """
             );

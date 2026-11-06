@@ -101,7 +101,7 @@ public class LayoutTests
                         /* method
                            explanation */
                         M() =>
-                        string.Empty;
+                            string.Empty;
                 }
                 """
             );

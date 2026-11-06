@@ -459,7 +459,7 @@ public class WidthTests
                     public static
                         System.Int32
                         M<T, U>() =>
-                        0;
+                            0;
                 }
                 """
             );

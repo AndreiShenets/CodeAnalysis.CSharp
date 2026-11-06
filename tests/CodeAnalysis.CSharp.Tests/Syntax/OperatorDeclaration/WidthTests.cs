@@ -103,7 +103,7 @@ public class WidthTests
                     public static string
                         operator
                         -(C x) =>
-                        "An indivisible string longer than the configured limit";
+                            "An indivisible string longer than the configured limit";
                 }
                 """
             );
@@ -139,7 +139,7 @@ public class WidthTests
                         string
                         operator
                         -(C x) =>
-                        "An indivisible string longer than the configured limit";
+                            "An indivisible string longer than the configured limit";
                 }
                 """
             );
