@@ -423,6 +423,37 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (TypeParameterListSyntax)base.VisitTypeParameterList(current)!
         );
 
+    /// <summary>
+    /// Applies entry-owned attribute-exterior and variance/identifier layout after the containing list places the
+    /// entry, then reconciles after attribute-list children. Attribute-list interiors keep their own formatter.
+    /// </summary>
+    /// <example>At entry baseline 1 with default options:
+    /// <code><![CDATA[
+    /// // Before:
+    /// interface I<
+    ///     [A] out
+    /// T
+    /// > { }
+    /// // After:
+    /// interface I<
+    ///     [A]
+    ///     out
+    ///         T
+    /// > { }
+    /// ]]></code></example>
+    public override SyntaxNode VisitTypeParameter(TypeParameterSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (TypeParameterSyntax)base.VisitTypeParameter(current)!
+        );
+
     public override SyntaxNode VisitParameterList(ParameterListSyntax node) =>
         VisitTwice(
             node,
@@ -434,6 +465,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _cancellationToken
                 ),
             current => (ParameterListSyntax)base.VisitParameterList(current)!
+        );
+
+    public override SyntaxNode VisitBracketedParameterList(BracketedParameterListSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (BracketedParameterListSyntax)base.VisitBracketedParameterList(current)!
         );
 
     public override SyntaxNode VisitConstructorInitializer(ConstructorInitializerSyntax node) =>
@@ -654,6 +698,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _cancellationToken
                 ),
             current => (VariableDeclarationSyntax)base.VisitVariableDeclaration(current)!
+        );
+
+    public override SyntaxNode VisitVariableDeclarator(VariableDeclaratorSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (VariableDeclaratorSyntax)base.VisitVariableDeclarator(current)!
         );
 
     public override SyntaxNode VisitMethodDeclaration(MethodDeclarationSyntax node) =>

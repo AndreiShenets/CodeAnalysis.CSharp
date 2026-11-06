@@ -1,0 +1,99 @@
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class VariableDeclaratorSyntaxExtensions
+{
+    extension(VariableDeclaratorSyntax node)
+    {
+        /// <summary>
+        /// Formats the boundary from the identifier to its initializer or fixed-buffer argument list.
+        /// Separated initializers retain their authored break at one level beyond the supplied declarator
+        /// baseline, with structural gaps removed. Whitespace-only breaks before a fixed-buffer bracket
+        /// join without a separator; protective trivia keeps the bracket at the continuation level.
+        /// Inline spacing and child interiors remain unchanged. The containing declaration owns the
+        /// identifier's start; EqualsValueClause owns value placement and width splitting after equals.
+        /// </summary>
+        /// <example>At declarator baseline 1 with four-space indentation:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     int Value
+        ///
+        /// = 1;
+        /// }
+        /// // After:
+        /// class C
+        /// {
+        ///     int Value
+        ///         = 1;
+        /// }
+        /// </code></example>
+        /// <example>At declarator baseline 1 with four-space indentation:
+        /// <code>
+        /// // Before:
+        /// unsafe struct S
+        /// {
+        ///     fixed int Buffer
+        ///         [4];
+        /// }
+        /// // After:
+        /// unsafe struct S
+        /// {
+        ///     fixed int Buffer[4];
+        /// }
+        /// // Before and after (unchanged: the comment protects the bracket's separation):
+        /// unsafe struct S
+        /// {
+        ///     fixed int Guarded // size
+        ///         [4];
+        /// }
+        /// </code></example>
+        internal (VariableDeclaratorSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            bool joined = false;
+
+            if (node.ArgumentList is { } argumentList)
+            {
+                (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool changed) =
+                    node.Identifier.JoinWhitespaceOnlyBoundary(argumentList, default, cancellationToken);
+
+                if (changed)
+                {
+                    node =
+                        node.WithIdentifier(node.Identifier.WithTrailingTrivia(trailing))
+                            .WithArgumentList(argumentList.WithLeadingTrivia(leading));
+
+                    joined = true;
+                }
+            }
+
+            SyntaxNode? child = node.ArgumentList ?? (SyntaxNode?)node.Initializer;
+
+            if (child is null)
+            {
+                return (node, false);
+            }
+
+            (VariableDeclaratorSyntax result, bool boundaryChanged) =
+                node.ReformatBoundaries(
+                    [node.Identifier, child],
+                    BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, joined || boundaryChanged);
+        }
+    }
+}

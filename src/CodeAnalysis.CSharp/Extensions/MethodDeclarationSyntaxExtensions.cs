@@ -373,6 +373,8 @@ internal static class MethodDeclarationSyntaxExtensions
         /// <summary>
         /// Normalizes direct header-component boundaries and places constraint clauses as one section.
         /// Preserves component interiors and inline spacing; does not format parameter-list interiors or move the body.
+        /// A multiline ordinary return type separates from modifiers and the name. RefType keeps its existing
+        /// host-relative keyword layout instead of treating authored ref/readonly breaks as this trigger.
         /// </summary>
         /// <remarks>
         /// Ordinary continuations use <paramref name="indentCount"/> plus one. Constraint expansion follows
@@ -395,6 +397,25 @@ internal static class MethodDeclarationSyntaxExtensions
         /// }
         /// </code>
         /// </example>
+        /// <example>At declaration level 1, with a preformatted type interior:
+        /// <code><![CDATA[
+        /// // Before:
+        /// class C
+        /// {
+        ///     public System.Collections.Generic.List<
+        ///             int
+        ///         > M() => null;
+        /// }
+        /// // After:
+        /// class C
+        /// {
+        ///     public
+        ///         System.Collections.Generic.List<
+        ///             int
+        ///         >
+        ///         M() => null;
+        /// }
+        /// ]]></code></example>
         internal (MethodDeclarationSyntax Node, bool Changed) ReformatHeader(
             FormattingOptions options,
             uint indentCount,
@@ -446,6 +467,33 @@ internal static class MethodDeclarationSyntaxExtensions
 
             node = newNode;
             changed |= headerStartChanged;
+
+            if (node.ReturnType is not RefTypeSyntax
+                && node.ReturnType.Span.IsMultiline(node.SyntaxTree, cancellationToken)
+            )
+            {
+                List<SyntaxNodeOrToken> typeComponents = [];
+
+                if (node.Modifiers.Count > 0)
+                {
+                    typeComponents.Add(node.Modifiers.Last());
+                }
+
+                typeComponents.Add(node.ReturnType);
+                typeComponents.Add(node.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? node.Identifier);
+
+                (newNode, bool typeChanged) =
+                    node.ReformatBoundaries(
+                        typeComponents,
+                        BoundaryLayout.Structural(indentCount + 1, breakRequired: true),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                node = newNode;
+                changed |= typeChanged;
+            }
 
             if (node.ConstraintClauses.Count == 0)
             {

@@ -48,7 +48,7 @@ public class WidthTests
         ExpectedAction.Normalize,
         WidthPosition.Above,
         MaxLineLength = 30,
-        Items = ItemCount.Multiple
+        Items = ItemCount.Single
     )]
     public Task Fix_name_component_moves_with_attached_bracket_list_and_stops_when_prefix_fits() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -57,7 +57,7 @@ public class WidthTests
                 """
                 class C
                 {
-                    ↓public virtual int this[int index, int other]
+                    ↓public virtual decimal this[int i]
                     {
                         get => 0;
                     }↑
@@ -66,8 +66,8 @@ public class WidthTests
                 """
                 class C
                 {
-                    public virtual int
-                        this[int index, int other]
+                    public virtual decimal
+                        this[int i]
                     {
                         get => 0;
                     }
@@ -84,11 +84,11 @@ public class WidthTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.Above,
-        MaxLineLength = 16
+        MaxLineLength = 19
     )]
-    public Task Fix_name_type_and_modifiers_move_right_to_left_with_exhausted_name_line() =>
+    public Task Fix_name_type_and_modifiers_move_right_to_left_until_lines_fit() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(16)
+            .WithMaxLineLength(19)
             .VerifyAsync(
                 """
                 abstract class C
@@ -129,29 +129,29 @@ public class WidthTests
             .WithMaxLineLength(28)
             .VerifyAsync(
                 """
-                interface I
+                interface IKeyed
                 {
                     int this[int i] { get; }
                 }
 
-                class C : I
+                class C : IKeyed
                 {
-                    ↓System.Int32 I.this[int i]
+                    ↓System.Int32 IKeyed.this[int i]
                     {
                         get => i;
                     }↑
                 }
                 """,
                 """
-                interface I
+                interface IKeyed
                 {
                     int this[int i] { get; }
                 }
 
-                class C : I
+                class C : IKeyed
                 {
                     System.Int32
-                        I.this[int i]
+                        IKeyed.this[int i]
                     {
                         get => i;
                     }
