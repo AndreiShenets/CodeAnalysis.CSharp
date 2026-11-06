@@ -1,6 +1,8 @@
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -9,6 +11,50 @@ internal static class EqualsValueClauseSyntaxExtensions
 {
     extension(EqualsValueClauseSyntax clause)
     {
+        /// <summary>
+        /// Predicts whether this clause's independent split after a trailing equals leaves a fitting line.
+        /// Measures the current line's prefix through '=' with structural indentation, using the supplied
+        /// context and any token on that line. The line must start within that context's FullSpan.
+        /// A leading equals, an already separated value or protected equals trivia cannot supply this reduction.
+        /// No clause layout is generated, applied or requested.
+        /// </summary>
+        /// <example>At baseline 1 with max_line_length = 38:
+        /// <code>
+        /// // Input: public static int LongMemberName = 1;
+        /// // Result: true; "    public static int LongMemberName =" fits.
+        /// // Input: public static int LongerMemberName = 1;
+        /// // Result: false; the retained prefix still exceeds 38.
+        /// </code></example>
+        internal bool FitsAfterValueSplit(
+            SyntaxNode context,
+            SyntaxToken tokenOnLine,
+            FormattingOptions options,
+            uint indentCount,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxToken equalsToken = clause.EqualsToken;
+
+            if (!equalsToken.GetPreviousToken().Span.ConnectsOnTheSameLineWith(
+                    equalsToken.Span,
+                    clause.SyntaxTree,
+                    cancellationToken
+                )
+                || !equalsToken.Span.ConnectsOnTheSameLineWith(
+                    clause.Value.GetFirstToken().Span,
+                    clause.SyntaxTree,
+                    cancellationToken
+                )
+                || !tokenOnLine.Span.ConnectsOnTheSameLineWith(equalsToken.Span, clause.SyntaxTree, cancellationToken)
+                || equalsToken.TrailingTrivia.Any(static trivia => !trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+            )
+            {
+                return false;
+            }
+
+            return !context.IsMaxLineLengthExceeded(options, tokenOnLine, indentCount, equalsToken, cancellationToken);
+        }
+
         /// <summary>
         /// Formats only the equals/value boundary after the host establishes clause placement.
         /// Normalizes a separated value start, then moves the value below a non-leading equals when

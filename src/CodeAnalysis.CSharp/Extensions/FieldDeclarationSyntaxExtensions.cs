@@ -10,11 +10,96 @@ internal static class FieldDeclarationSyntaxExtensions
     extension(FieldDeclarationSyntax node)
     {
         /// <summary>
+        /// Formats field-owned header, terminator and attribute boundaries, then applies header width
+        /// reductions from right to left: the whole declaration start, then modifiers one by one, remeasuring
+        /// after each move and stopping when the header lines fit. The first modifier never moves.
+        /// The containing type owns the first field start; attribute lists and variable declarations retain
+        /// their interior formatting.
+        /// </summary>
+        /// <example>At field baseline 1 with max_line_length = 20:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     public static readonly int Value;
+        /// }
+        /// // After ("public static" fits, so static stays):
+        /// class C
+        /// {
+        ///     public static
+        ///         readonly
+        ///         int Value;
+        /// }
+        /// // Before and after (unchanged: compact boundaries preserve inline spacing):
+        /// class C
+        /// {
+        ///     [System.Obsolete] public   int Value  ;
+        /// }
+        /// </code></example>
+        internal (FieldDeclarationSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            (FieldDeclarationSyntax result, bool changed) =
+                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
+
+            // The rightmost initializer split belongs to its own owner; when it suffices, header moves wait.
+            if (result.Modifiers.Count == 0
+                || result.Declaration.FitsAfterInitializerSplit(result, options, indentCount, cancellationToken)
+            )
+            {
+                return (result, changed);
+            }
+
+            bool widthChanged = false;
+
+            if (result.CanWrap(result.Declaration.GetFirstToken(), options, indentCount, cancellationToken))
+            {
+                (result, _) =
+                    result.ReformatBreakBefore(
+                        result.Modifiers.Last(),
+                        result.Declaration,
+                        options,
+                        indentCount,
+                        newLine,
+                        cancellationToken
+                    );
+
+                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                widthChanged = true;
+            }
+
+            for (int index = result.Modifiers.Count - 1; index > 0; index--)
+            {
+                if (!result.CanWrap(result.Modifiers[index], options, indentCount, cancellationToken))
+                {
+                    continue;
+                }
+
+                (result, _) =
+                    result.ReformatBreakBefore(
+                        result.Modifiers[index - 1],
+                        result.Modifiers[index],
+                        options,
+                        indentCount,
+                        newLine,
+                        cancellationToken
+                    );
+
+                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                widthChanged = true;
+            }
+
+            return (result, changed || widthChanged);
+        }
+
+        /// <summary>
         /// Formats modifier and whole-declaration start boundaries at one flat continuation level,
         /// standalone terminators at the field baseline, and exterior attribute-sequence placement.
-        /// Preserves authored code-line separation and inline spacing. The containing type owns the
-        /// first field start; attribute lists and variable declarations retain their interior formatting.
-        /// Width reduction is limited to the shared attribute-exterior operation.
+        /// Preserves authored code-line separation and inline spacing.
         /// </summary>
         /// <example>At field baseline 1 with default options:
         /// <code>
@@ -36,13 +121,8 @@ internal static class FieldDeclarationSyntaxExtensions
         ///         int Value
         ///     ;
         /// }
-        /// // Before and after (unchanged: compact boundaries preserve inline spacing):
-        /// class C
-        /// {
-        ///     [System.Obsolete] public   int Value  ;
-        /// }
         /// </code></example>
-        internal (FieldDeclarationSyntax Node, bool Changed) ReformatLayout(
+        private (FieldDeclarationSyntax Node, bool Changed) ReformatStructure(
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
@@ -72,5 +152,69 @@ internal static class FieldDeclarationSyntaxExtensions
 
             return (result, headerChanged || terminatorChanged || attributesChanged);
         }
+
+        /// <summary>
+        /// Tests only the line that moving this still-inline component can shorten, at its structural header level.
+        /// Excess authored indentation is not header-width pressure; code and interior spacing remain measured.
+        /// </summary>
+        /// <example>At field baseline 1 with max_line_length = 30:
+        /// <code>
+        /// // Input: public static readonly int Value; first = int
+        /// // Result: true; the 35-character line exceeds 30.
+        /// // Input: public static readonly int V; first = int
+        /// // Result: false; the 30-character line fits.
+        /// </code></example>
+        private bool CanWrap(
+            SyntaxToken first,
+            FormattingOptions options,
+            uint indentCount,
+            CancellationToken cancellationToken
+        )
+        {
+            if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
+                || !node.IsMaxLineLengthExceeded(options, first, cancellationToken)
+            )
+            {
+                return false;
+            }
+
+            uint lineIndentCount =
+                indentCount
+                + (
+                    node.Modifiers[0].Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
+                        ? 0u
+                        : 1u
+                );
+
+            return node.IsMaxLineLengthExceeded(options, first, lineIndentCount, cancellationToken);
+        }
+
+        /// <summary>
+        /// Breaks before <paramref name="next"/> at header-continuation indentation, preserving both
+        /// components' interiors.
+        /// </summary>
+        /// <example>With previous = static, next = the declaration, and <c>indentCount = 1</c>:
+        /// <code>
+        /// // Before:
+        ///     public static int Value;
+        /// // After (Changed = true):
+        ///     public static
+        ///         int Value;
+        /// </code></example>
+        private (FieldDeclarationSyntax Node, bool Changed) ReformatBreakBefore(
+            SyntaxNodeOrToken previous,
+            SyntaxNodeOrToken next,
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.ReformatBoundaries(
+                [previous, next],
+                BoundaryLayout.Structural(indentCount: indentCount + 1, breakRequired: true),
+                options,
+                newLine,
+                cancellationToken
+            );
     }
 }
