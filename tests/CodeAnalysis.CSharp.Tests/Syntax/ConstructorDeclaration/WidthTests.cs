@@ -464,4 +464,36 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ConstructorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        ExplicitUniqueAttribute = "Width applies after the empty-interior join"
+    )]
+    public Task Fix_overlong_line_after_empty_parameter_join_moves_name_below_modifiers() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class LongConstructorName
+                {
+                    ↓public extern LongConstructorName(
+                    );↑
+                }
+                """,
+                """
+                class LongConstructorName
+                {
+                    public extern
+                        LongConstructorName();
+                }
+                """
+            );
 }

@@ -479,4 +479,58 @@ public class WidthTests
                     where T : class, new();
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        ExplicitUniqueAttribute = "Positional parameter opener join precedes width"
+    )]
+    public Task Fix_overlong_line_after_positional_parameter_opener_join_chops_parameters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                ↓record LongRecordName
+                    (int First, int Second);↑
+                """,
+                """
+                record LongRecordName(
+                    int First,
+                    int Second
+                );
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        ExplicitUniqueAttribute = "Width applies after the empty-interior join"
+    )]
+    public Task Fix_overlong_line_after_empty_positional_parameter_join_applies_attribute_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                [System.Obsolete] record D<T>↓(
+                )↑ where T : class { }
+                """,
+                """
+                [System.Obsolete]
+                record D<T>() where T : class { }
+                """
+            );
 }

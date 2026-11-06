@@ -624,4 +624,32 @@ public class WidthTests
                 { }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        ExplicitUniqueAttribute = "Primary parameter opener join precedes width"
+    )]
+    public Task Fix_overlong_line_after_primary_parameter_opener_join_chops_parameters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                ↓class LongClassName
+                    (int first, int second);↑
+                """,
+                """
+                class LongClassName(
+                    int first,
+                    int second
+                );
+                """
+            );
 }

@@ -282,4 +282,39 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ExtensionBlockDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        ExplicitUniqueAttribute = "Receiver opener join precedes width"
+    )]
+    public Task Fix_overlong_line_after_receiver_opener_join_chops_receiver() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                static class Extensions
+                {
+                    ↓extension
+                        (string receiverValueWithLongName)
+                    { }↑
+                }
+                """,
+                """
+                static class Extensions
+                {
+                    extension(
+                        string receiverValueWithLongName
+                    )
+                    { }
+                }
+                """
+            );
 }
