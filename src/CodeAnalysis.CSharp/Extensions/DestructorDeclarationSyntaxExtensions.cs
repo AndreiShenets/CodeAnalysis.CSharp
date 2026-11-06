@@ -13,7 +13,8 @@ internal static class DestructorDeclarationSyntaxExtensions
         /// <summary>
         /// Formats destructor-owned header, body-start, attribute and semicolon boundaries.
         /// Applies required placement before exterior attribute width, whole-body movement and the
-        /// <c>~Name()</c> fallback below modifiers. Child interiors remain unchanged and retain their own formatters.
+        /// <c>~Name()</c> fallback below modifiers, then the second modifier. Child interiors remain unchanged and
+        /// retain their own formatters.
         /// </summary>
         /// <example>At declaration baseline 1 with default options:
         /// <code>
@@ -58,7 +59,68 @@ internal static class DestructorDeclarationSyntaxExtensions
                     result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
-            return (result, changed || bodyChanged || structureChanged || nameChanged || reconciled);
+            (result, bool modifiersChanged) =
+                result.ReformatModifiersForWidth(options, indentCount, newLine, cancellationToken);
+
+            return (result, changed || bodyChanged || structureChanged || nameChanged || reconciled || modifiersChanged);
+        }
+
+        /// <summary>
+        /// Moves modifiers after the first to the header continuation, right to left, once <c>~Name()</c> no longer
+        /// shares the modifier line. Each modifier moves only while its current line is still overlong.
+        /// Reconciles owned placement after each move; the first modifier keeps the declaration's first line.
+        /// </summary>
+        /// <example>At declaration baseline 1 with max_line_length = 16:
+        /// <code>
+        /// // Before:
+        ///     unsafe extern
+        ///         ~C();
+        /// // After:
+        ///     unsafe
+        ///         extern
+        ///         ~C();
+        /// </code></example>
+        private (DestructorDeclarationSyntax Node, bool Changed) ReformatModifiersForWidth(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            DestructorDeclarationSyntax result = node;
+            bool changed = false;
+
+            bool nameSeparated =
+                result.Modifiers.Count > 1
+                && !result.Modifiers[result.Modifiers.Count - 1]
+                    .Span
+                    .ConnectsOnTheSameLineWith(result.TildeToken.Span, result.SyntaxTree, cancellationToken);
+
+            for (int index = result.Modifiers.Count - 1; nameSeparated && index > 0; index--)
+            {
+                SyntaxToken modifier = result.Modifiers[index];
+
+                if (!result.Modifiers[index - 1].Span.ConnectsOnTheSameLineWith(modifier.Span, result.SyntaxTree, cancellationToken)
+                    || !result.IsMaxLineLengthExceeded(options, modifier, cancellationToken)
+                )
+                {
+                    continue;
+                }
+
+                (result, _) =
+                    result.ReformatBoundaries(
+                        [result.Modifiers[index - 1], modifier],
+                        BoundaryLayout.Structural(indentCount + 1, breakRequired: true),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                changed = true;
+            }
+
+            return (result, changed);
         }
 
         /// <summary>Returns the destructor-owned header start, excluding attributes and exterior trivia.</summary>
