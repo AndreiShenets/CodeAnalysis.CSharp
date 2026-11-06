@@ -59,7 +59,7 @@ internal static class MaxLineLengthExtensions
 
     extension(SyntaxNode node)
     {
-        /// <inheritdoc cref="MaxLineLengthExtensions.extension(SyntaxNode).IsMaxLineLengthExceeded(FormattingOptions, SyntaxToken, SyntaxToken, CancellationToken)"/>
+        /// <inheritdoc cref="extension(SyntaxNode).IsMaxLineLengthExceeded(FormattingOptions, SyntaxToken, SyntaxToken, CancellationToken)"/>
         internal bool IsMaxLineLengthExceeded(
             FormattingOptions options,
             SyntaxToken token,
@@ -109,7 +109,7 @@ internal static class MaxLineLengthExtensions
             )
             > options.MaxLineLength;
 
-        /// <inheritdoc cref="MaxLineLengthExtensions.extension(SyntaxNode).IsMaxLineLengthExceeded(FormattingOptions, SyntaxToken, uint, SyntaxToken, CancellationToken)"/>
+        /// <inheritdoc cref="extension(SyntaxNode).IsMaxLineLengthExceeded(FormattingOptions, SyntaxToken, uint, SyntaxToken, CancellationToken)"/>
         internal bool IsMaxLineLengthExceeded(
             FormattingOptions options,
             SyntaxToken token,
