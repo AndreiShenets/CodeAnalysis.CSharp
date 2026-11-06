@@ -227,6 +227,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (FieldDeclarationSyntax)base.VisitFieldDeclaration(current)!
         );
 
+    public override SyntaxNode VisitEventFieldDeclaration(EventFieldDeclarationSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (EventFieldDeclarationSyntax)base.VisitEventFieldDeclaration(current)!
+        );
+
     /// <summary>
     /// Applies the list-owned pure formatter after parent placement, visits supported descendants,
     /// then reconciles the list-owned layout against the visited snapshot.

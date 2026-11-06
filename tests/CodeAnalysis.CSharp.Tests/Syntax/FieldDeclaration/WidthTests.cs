@@ -74,21 +74,97 @@ public class WidthTests
     [TestArea(
         typeof(FieldDeclarationSyntax),
         typeof(ClassDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
+        AssertionKind.Fix,
         Trigger.OverWidth,
         Layout.SingleLine,
-        ExpectedAction.NoAction,
+        ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 40
+        MaxLineLength = 30
     )]
-    public Task No_diagnostic_for_overlong_modifier_and_declaration_line_without_attributes() =>
-        StructuralHonestyAnalyzer.CreateTest()
-            .WithMaxLineLength(40)
+    public Task Fix_declaration_start_moves_first_and_stops_when_modifier_line_fits() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
             .VerifyAsync(
                 """
                 class C
                 {
-                    public static readonly int ExceptionallyLongUnbreakableFieldName;
+                    ↓public static readonly int Value;↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static readonly
+                        int Value;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(FieldDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 20,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_modifiers_move_right_to_left_one_by_one_until_header_lines_fit() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public static readonly int Value;↑
+
+                    ↓protected internal static int Count;↑
+                }
+                """,
+                """
+                class C
+                {
+                    public static
+                        readonly
+                        int Value;
+
+                    protected
+                        internal
+                        static
+                        int Count;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(FieldDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 38
+    )]
+    public Task Fix_initializer_split_precedes_header_movement_and_suffices() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(38)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    public static int LongMemberName ↓= 1↑;
+                }
+                """,
+                """
+                class C
+                {
+                    public static int LongMemberName =
+                        1;
                 }
                 """
             );
