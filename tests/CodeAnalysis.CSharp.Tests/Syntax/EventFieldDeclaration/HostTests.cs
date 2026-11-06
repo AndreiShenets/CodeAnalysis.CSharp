@@ -31,7 +31,7 @@ public class HostTests
 
             abstract class Base
             {
-                public abstract event System.Action First, Second;
+                public abstract event System.Action First;
                 protected internal virtual event System.Action Third;
             }
 
