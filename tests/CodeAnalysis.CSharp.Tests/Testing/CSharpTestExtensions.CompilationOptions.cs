@@ -38,6 +38,19 @@ public static partial class DiagnosticTestExtensions
 
             return test;
         }
+
+        public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> WithAllowUnsafe()
+        {
+            test.SolutionTransforms.Add(
+                (solution, projectId) =>
+                    solution.WithProjectCompilationOptions(
+                        projectId,
+                        ((CSharpCompilationOptions)solution.GetProject(projectId)!.CompilationOptions!).WithAllowUnsafe(true)
+                    )
+            );
+
+            return test;
+        }
     }
 
     extension<TAnalyzer, TFix>(CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> test)
@@ -66,6 +79,19 @@ public static partial class DiagnosticTestExtensions
                         parseOptions.WithPreprocessorSymbols(symbols)
                     );
                 }
+            );
+
+            return test;
+        }
+
+        public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithAllowUnsafe()
+        {
+            test.SolutionTransforms.Add(
+                (solution, projectId) =>
+                    solution.WithProjectCompilationOptions(
+                        projectId,
+                        ((CSharpCompilationOptions)solution.GetProject(projectId)!.CompilationOptions!).WithAllowUnsafe(true)
+                    )
             );
 
             return test;
