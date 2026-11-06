@@ -231,16 +231,28 @@ public partial class WidthTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                class C : System.IDisposable
+                interface I
                 {
-                    ↓void System.IDisposable.Dispose() { }↑
+                    static abstract void
+                        LongMethodName();
+                }
+
+                class C : I
+                {
+                    ↓static void I.LongMethodName() { }↑
                 }
                 """,
                 """
-                class C : System.IDisposable
+                interface I
                 {
-                    void
-                        System.IDisposable.Dispose()
+                    static abstract void
+                        LongMethodName();
+                }
+
+                class C : I
+                {
+                    static void
+                        I.LongMethodName()
                     { }
                 }
                 """
@@ -249,7 +261,7 @@ public partial class WidthTests
     [Test]
     [TestArea(
         typeof(MethodDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
+        typeof(InterfaceDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.OverWidth,
         Layout.SingleLine,
@@ -263,17 +275,40 @@ public partial class WidthTests
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
-                class C
+                interface I
                 {
-                    ↓void MethodWithAVeryLongName() { }↑
+                    ↓object MethodWithAVeryLongName();↑
                 }
                 """,
                 """
+                interface I
+                {
+                    object
+                        MethodWithAVeryLongName();
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        MaxLineLength = 20,
+        Items = ItemCount.Empty
+    )]
+    public Task No_diagnostic_for_name_after_return_type_not_wider_than_one_indent() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
                 class C
                 {
-                    void
-                        MethodWithAVeryLongName()
-                    { }
+                    void MethodWithAVeryLongName() { }
                 }
                 """
             );
