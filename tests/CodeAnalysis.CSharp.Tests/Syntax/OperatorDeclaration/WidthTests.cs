@@ -331,18 +331,19 @@ public class WidthTests
 
     [Test]
     [TestArea(
-        typeof(IdentifierNameSyntax),
         typeof(OperatorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.OverWidth,
         Layout.Multiline,
-        ExpectedAction.Normalize,
+        ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 30
+        MaxLineLength = 16,
+        Items = ItemCount.Single
     )]
-    public Task Fix_whole_return_type_moves_after_operator_component_without_splitting_modifiers() =>
+    public Task Fix_extreme_width_moves_header_parts_right_to_left_keeping_first_modifier() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(30)
+            .WithMaxLineLength(16)
             .VerifyAsync(
                 """
                 class ResultWithLongName { }
@@ -358,9 +359,12 @@ public class WidthTests
 
                 class C
                 {
-                    public static
+                    public
+                        static
                         ResultWithLongName
-                        operator -(C value)
+                        operator -(
+                            C value
+                        )
                         => null;
                 }
                 """
