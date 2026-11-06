@@ -25,7 +25,7 @@ internal static class BracketedParameterListSyntaxExtensions
         /// {
         ///     public int this[int first, int second] =&gt; 0;
         /// }
-        /// // After:
+        /// // After this operation alone (the indexer owns arrow placement):
         /// class C
         /// {
         ///     public int this[
