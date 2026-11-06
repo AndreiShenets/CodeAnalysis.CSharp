@@ -101,8 +101,14 @@ internal static class PropertyDeclarationSyntaxExtensions
 
             bool modifiersChanged = false;
 
-            // Only an already moved type leaves the modifiers alone on the first header line.
-            for (int index = result.Modifiers.Count - 1; typeChanged && index > 0; index--)
+            // Modifiers wrap only once the type no longer shares the first header line.
+            bool typeSeparated =
+                result.Modifiers.Count > 0
+                && !result.Modifiers[result.Modifiers.Count - 1]
+                    .Span
+                    .ConnectsOnTheSameLineWith(result.Type.GetFirstToken().Span, result.SyntaxTree, cancellationToken);
+
+            for (int index = result.Modifiers.Count - 1; typeSeparated && index > 0; index--)
             {
                 if (!result.CanWrap(result.Modifiers[index], options, indentCount, cancellationToken))
                 {

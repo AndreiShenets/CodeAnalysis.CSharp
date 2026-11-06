@@ -376,4 +376,73 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 24
+    )]
+    public Task Fix_authored_type_break_still_lets_modifiers_move_right_to_left() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(24)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓protected internal static
+                        int
+                        P => 0;↑
+                }
+                """,
+                """
+                class C
+                {
+                    protected internal
+                        static
+                        int
+                        P => 0;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 16
+    )]
+    public Task Fix_authored_type_break_lets_every_modifier_after_the_first_move() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(16)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓protected internal static
+                        int
+                        P => 0;↑
+                }
+                """,
+                """
+                class C
+                {
+                    protected
+                        internal
+                        static
+                        int
+                        P => 0;
+                }
+                """
+            );
 }
