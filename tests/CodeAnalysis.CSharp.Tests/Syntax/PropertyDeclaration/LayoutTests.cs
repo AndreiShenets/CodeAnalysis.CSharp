@@ -110,7 +110,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_flat_header_continuations_and_compact_accessor_start_use_nested_property_baseline() =>
+    public Task Fix_flat_header_continuations_place_and_expand_compact_accessor_list_at_nested_property_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class Outer
@@ -139,7 +139,9 @@ public class LayoutTests
                         abstract
                         System.Int32
                         Value
-                    { get; }
+                    {
+                        get;
+                    }
                 }
             }
             """

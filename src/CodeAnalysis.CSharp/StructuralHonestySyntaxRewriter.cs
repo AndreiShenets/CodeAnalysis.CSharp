@@ -643,6 +643,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (EqualsValueClauseSyntax)base.VisitEqualsValueClause(current)!
         );
 
+    public override SyntaxNode VisitVariableDeclaration(VariableDeclarationSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (VariableDeclarationSyntax)base.VisitVariableDeclaration(current)!
+        );
+
     public override SyntaxNode VisitMethodDeclaration(MethodDeclarationSyntax node) =>
         VisitTwice(
             node,
@@ -706,6 +719,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _cancellationToken
                 ),
             current => (IndexerDeclarationSyntax)base.VisitIndexerDeclaration(current)!
+        );
+
+    public override SyntaxNode VisitEventDeclaration(EventDeclarationSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (EventDeclarationSyntax)base.VisitEventDeclaration(current)!
         );
 
     public override SyntaxNode VisitDelegateDeclaration(DelegateDeclarationSyntax node) =>

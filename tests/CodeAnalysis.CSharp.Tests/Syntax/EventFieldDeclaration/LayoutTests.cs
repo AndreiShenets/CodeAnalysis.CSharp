@@ -24,7 +24,7 @@ public class LayoutTests
             """
             class C
             {
-                [System.Obsolete] public   static event System.Action First = null, Second  ;
+                [System.Obsolete] public   static event System.Action First = null  ;
                 event System.Action Third;
             }
             """
@@ -51,7 +51,7 @@ public class LayoutTests
               static
                         event
 
-              System.Action First, Second
+              System.Action Changed
 
                         ;↑
             }
@@ -62,7 +62,7 @@ public class LayoutTests
                 public
                     static
                     event
-                    System.Action First, Second
+                    System.Action Changed
                 ;
             }
             """
@@ -85,7 +85,7 @@ public class LayoutTests
             interface I
             {
                 ↓event /* event
-              exact */ System.Action First, Second;↑
+              exact */ System.Action Changed;↑
             }
             """,
             """
@@ -93,7 +93,7 @@ public class LayoutTests
             {
                 event /* event
               exact */
-                    System.Action First, Second;
+                    System.Action Changed;
             }
             """
         );

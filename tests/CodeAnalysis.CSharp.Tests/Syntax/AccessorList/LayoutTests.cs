@@ -35,6 +35,38 @@ public class LayoutTests
         typeof(PropertyDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_compact_list_starting_on_its_own_line_expands_at_its_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                public int Value
+                ↓{ get; init; }↑
+            }
+            """,
+            """
+            class C
+            {
+                public int Value
+                {
+                    get;
+                    init;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AccessorListSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,

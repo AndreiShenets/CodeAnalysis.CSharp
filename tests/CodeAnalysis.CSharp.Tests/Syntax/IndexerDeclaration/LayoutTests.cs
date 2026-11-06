@@ -156,13 +156,17 @@ public class LayoutTests
                 [System.CLSCompliant(false)]
                 public
                     int this[int i]
-                { get => i; }
+                {
+                    get => i;
+                }
 
                 [System.Obsolete]
                 public int this[
                     long i
                 ]
-                { get => 0; }
+                {
+                    get => 0;
+                }
             }
             """
         );

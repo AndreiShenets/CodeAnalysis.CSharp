@@ -46,9 +46,9 @@ internal static class FieldDeclarationSyntaxExtensions
             (FieldDeclarationSyntax result, bool changed) =
                 node.ReformatStructure(options, indentCount, newLine, cancellationToken);
 
-            // The rightmost initializer split belongs to its own owner; when it suffices, header moves wait.
+            // Declarator chopping and initializer splits belong to their own owners; when they suffice, header moves wait.
             if (result.Modifiers.Count == 0
-                || result.Declaration.FitsAfterInitializerSplit(result, options, indentCount, cancellationToken)
+                || result.Declaration.FitsAfterDeclaratorSplits(result, options, indentCount, cancellationToken)
             )
             {
                 return (result, changed);
