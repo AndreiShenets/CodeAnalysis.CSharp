@@ -34,5 +34,6 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 ## Width
 
 - Apply required placement, indentation, joins, and child normalization before measuring.
-- Apply eligible reductions right to left, remeasuring after each; stop when lines fit. This is a behavioral order, not a traversal schedule.
+- Apply eligible reductions right to left, one at a time, remeasuring after each; stop when lines fit. This is a behavioral order, not a traversal schedule.
+- **Header parts:** a declaration header wraps for width by moving whole parts to its continuation baseline, right to left, one part per step while that part's line is still overlong: name component, then type, then keywords and modifiers. The first header part never moves. Width alone never breaks inside a part. Child-owned reductions, such as list chopping, keep their own contracts.
 - Accept unavoidable overlength after exhausting agreed reductions.
