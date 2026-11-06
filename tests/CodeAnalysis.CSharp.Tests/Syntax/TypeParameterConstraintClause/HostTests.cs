@@ -19,11 +19,6 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    [Skip(
-        "Re-enable when the LocalFunctionStatement migration supports "
-        + "original-source diagnostic ownership and constraint-clause composition: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/132"
-    )]
     public Task Fix_clause_interiors_in_every_valid_host_at_established_section_baselines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
