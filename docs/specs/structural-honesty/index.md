@@ -59,7 +59,6 @@ These files retain unmigrated requirements, not current implementation descripti
 | [ExplicitInterfaceSpecifier](syntax/explicit-interface-specifier.md) | Specifier interior and host-owned following-token cooperation: [#51](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/51) |
 | [GenericName](syntax/generic-name.md) | Identifier/opener attachment: [#242](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/242), remaining discussion [#77](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/77) |
 | [TypeArgumentList](syntax/type-argument-list.md) | Supplied/omitted list profiles and [invocation](syntax/type-argument-list.md#invocation-cooperation)/[explicit creation](syntax/type-argument-list.md#object-creation-cooperation) cooperation: [#242](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/242); broader owners [#109](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/109)/[#134](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/134) |
-| [LocalFunctionStatement](syntax/local-function-statement.md) | Attribute-sequence exterior placement only: [#132](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/132) |
 
 The using-host source conflict remains with [#242](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/242); its closed-unmerged PR #243 does not establish target delivery or override the [using-interior exclusion](exclusions.md#using-directives). Historical child-formatting requests retain behavioral ordering requirements, not permission to bypass the architecture.
 
