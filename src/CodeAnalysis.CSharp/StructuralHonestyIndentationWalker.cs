@@ -448,7 +448,11 @@ internal sealed class StructuralHonestyIndentationWalker
 
             (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, BlockSyntax) => (parent, 0),
 
-            (SyntaxKind.SemicolonToken, MethodDeclarationSyntax or ConstructorDeclarationSyntax) => (parent, 0),
+            (
+                SyntaxKind.SemicolonToken,
+                MethodDeclarationSyntax or ConstructorDeclarationSyntax or DestructorDeclarationSyntax
+            )
+                => (parent, 0),
 
             (
                 SyntaxKind.Block

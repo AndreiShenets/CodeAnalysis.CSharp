@@ -12,7 +12,7 @@ internal static class ConstructorDeclarationSyntaxExtensions
     {
         /// <summary>
         /// Formats constructor-owned header, initializer-start, body-start, attribute and semicolon boundaries.
-        /// Applies required placement before exterior attribute width, whole-body movement, initializer movement
+        /// Applies required placement before exterior attribute width, whole-body or compact arrow-clause movement, initializer movement
         /// and the identifier fallback. Child interiors remain unchanged and retain their own formatters.
         /// </summary>
         /// <example>At declaration baseline 1 with default options:
@@ -214,7 +214,8 @@ internal static class ConstructorDeclarationSyntaxExtensions
 
         /// <summary>
         /// Places a whole block below a multiline declaration, or as the selected width reduction.
-        /// Places a whole arrow clause after a separated initializer or boundary comment, retaining its interior.
+        /// Places a whole arrow clause after a separated initializer or boundary comment, or moves a compact clause
+        /// intact as the selected width reduction, retaining its interior.
         /// Does not split a trailing arrow/expression boundary or reformat block braces/statements.
         /// </summary>
         /// <example>At declaration baseline 1:
@@ -261,7 +262,12 @@ internal static class ConstructorDeclarationSyntaxExtensions
                     || (clause.HasLeadingTrivia
                         && clause.GetLeadingTrivia().Span.IsMultiline(node.SyntaxTree, cancellationToken))
                     || (header.HasTrailingTrivia
-                        && header.GetTrailingTrivia().Span.IsMultiline(node.SyntaxTree, cancellationToken));
+                        && header.GetTrailingTrivia().Span.IsMultiline(node.SyntaxTree, cancellationToken))
+                    || (
+                        forWidth
+                        && clause.Span.IsSingleLine(node.SyntaxTree, cancellationToken)
+                        && node.IsMaxLineLengthExceeded(options, clause.GetFirstToken(), cancellationToken)
+                    );
 
                 return node.ReformatBoundaries(
                     [(SyntaxNodeOrToken)header, clause],
