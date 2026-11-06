@@ -287,6 +287,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (ClassDeclarationSyntax)base.VisitClassDeclaration(current)!
         );
 
+    public override SyntaxNode VisitExtensionBlockDeclaration(ExtensionBlockDeclarationSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ExtensionBlockDeclarationSyntax)base.VisitExtensionBlockDeclaration(current)!
+        );
+
     public override SyntaxNode VisitRefType(RefTypeSyntax node) =>
         VisitTwice(
             node,
@@ -565,6 +578,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (ArrowExpressionClauseSyntax)base.VisitArrowExpressionClause(current)!
         );
 
+    public override SyntaxNode VisitEqualsValueClause(EqualsValueClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (EqualsValueClauseSyntax)base.VisitEqualsValueClause(current)!
+        );
+
     public override SyntaxNode VisitMethodDeclaration(MethodDeclarationSyntax node) =>
         VisitTwice(
             node,
@@ -576,6 +602,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _cancellationToken
                 ),
             current => (MethodDeclarationSyntax)base.VisitMethodDeclaration(current)!
+        );
+
+    public override SyntaxNode VisitPropertyDeclaration(PropertyDeclarationSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (PropertyDeclarationSyntax)base.VisitPropertyDeclaration(current)!
         );
 
     public override SyntaxNode VisitDelegateDeclaration(DelegateDeclarationSyntax node) =>

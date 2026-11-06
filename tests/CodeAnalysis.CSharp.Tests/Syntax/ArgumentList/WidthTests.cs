@@ -99,15 +99,17 @@ public class WidthTests
                 """
                 class C
                 {
-                    object value = new System.Tuple<int>↓(1)↑; // This retained suffix exceeds the configured maximum line length.
+                    object value =
+                        new System.Tuple<int>↓(1)↑; // This retained suffix exceeds the configured maximum line length.
                 }
                 """,
                 """
                 class C
                 {
-                    object value = new System.Tuple<int>(
-                        1
-                    ); // This retained suffix exceeds the configured maximum line length.
+                    object value =
+                        new System.Tuple<int>(
+                            1
+                        ); // This retained suffix exceeds the configured maximum line length.
                 }
                 """
             );
@@ -121,26 +123,32 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 48,
+        MaxLineLength = 24,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_implicit_creation_width_includes_field_prefix() =>
+    public Task Fix_implicit_creation_width_includes_statement_prefix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(48)
+            .WithMaxLineLength(24)
             .VerifyAsync(
                 """
                 class C
                 {
-                    System.Tuple<int, int> longFieldName = new↓(1, 2)↑;
+                    System.Version M()
+                    {
+                        return new↓(1, 2)↑;
+                    }
                 }
                 """,
                 """
                 class C
                 {
-                    System.Tuple<int, int> longFieldName = new(
-                        1,
-                        2
-                    );
+                    System.Version M()
+                    {
+                        return new(
+                            1,
+                            2
+                        );
+                    }
                 }
                 """
             );
@@ -232,7 +240,8 @@ public class WidthTests
                 """
                 class C
                 {
-                    object extraordinarilyLongFieldName = new(  /* reserved */  );
+                    object extraordinarilyLongFieldName =
+                        new(  /* reserved */  );
                 }
                 """
             );

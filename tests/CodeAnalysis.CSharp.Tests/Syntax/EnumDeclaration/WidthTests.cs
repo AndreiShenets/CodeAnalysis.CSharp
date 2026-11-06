@@ -281,7 +281,8 @@ public class WidthTests
                 """
                 enum E
                 {
-                    UnavoidablyLongMemberName = 1
+                    UnavoidablyLongMemberName =
+                        1
                 } // Unavoidably long trailing comment
                 """
             );

@@ -366,10 +366,6 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    [Skip(
-        "Re-enable when ExtensionBlockDeclaration supports TypeParameterList composition without legacy traversal: "
-        + "https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/131"
-    )]
     public Task Fix_extension_block_keyword_attachment() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(

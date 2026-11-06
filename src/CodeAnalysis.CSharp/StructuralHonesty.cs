@@ -60,7 +60,7 @@ internal static class StructuralHonesty
             SyntaxKind.ParenthesizedLambdaExpression,
             // SyntaxKind.SimpleLambdaExpression,
             // SyntaxKind.ParenthesizedLambdaExpression,
-            // SyntaxKind.EqualsValueClause,
+            SyntaxKind.EqualsValueClause,
             // SyntaxKind.SimpleAssignmentExpression,
             // SyntaxKind.AddAssignmentExpression,
             // SyntaxKind.SubtractAssignmentExpression,
