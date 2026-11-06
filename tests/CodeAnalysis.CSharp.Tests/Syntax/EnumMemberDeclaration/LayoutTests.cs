@@ -74,8 +74,9 @@ public class LayoutTests
                 """
                 enum E
                 {
-                    ↓[System.Obsolete] A = 1
-                      + 2↑,
+                    ↓[System.Obsolete] A =
+                        1
+                          + 2↑,
                     [System.Obsolete] B = 4
                 }
                 """,
@@ -83,8 +84,9 @@ public class LayoutTests
                 enum E
                 {
                     [System.Obsolete]
-                    A = 1
-                      + 2,
+                    A =
+                        1
+                          + 2,
                     [System.Obsolete] B = 4
                 }
                 """

@@ -61,7 +61,7 @@ internal static class TypeParameterListSyntaxExtensions
 
         /// <summary>
         /// Tests generic-list width after accounting for its immediate declaration's expected parameter chopping.
-        /// Delegate, class and method declarations reuse the same retained-prefix calculation as their owners.
+        /// Delegate, class, extension and method declarations reuse the same retained-prefix calculation as their owners.
         /// Other hosts retain full-line measurement; no parent or sibling formatting is executed.
         /// Empty lists, detached openers and protected opener trivia retain full-line width measurement.
         /// </summary>
@@ -92,6 +92,7 @@ internal static class TypeParameterListSyntaxExtensions
                 {
                     DelegateDeclarationSyntax declaration => declaration.ParameterList,
                     ClassDeclarationSyntax declaration => declaration.ParameterList,
+                    ExtensionBlockDeclarationSyntax declaration => declaration.ParameterList,
                     MethodDeclarationSyntax declaration => declaration.ParameterList,
                     _ => null
                 };
