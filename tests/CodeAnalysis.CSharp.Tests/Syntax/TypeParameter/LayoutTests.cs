@@ -90,7 +90,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_physical_attribute_sequence_splits_whole_sequence_at_entry_baseline() =>
+    public Task Fix_physical_attribute_sequence_splits_whole_sequence_and_keeps_list_grouping() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -114,6 +114,7 @@ public class LayoutTests
             {
                 void M<
                     [A]
+
                     [B]
                     T,
                     [A]
