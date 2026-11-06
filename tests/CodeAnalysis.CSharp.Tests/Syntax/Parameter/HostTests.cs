@@ -141,7 +141,7 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_typeless_arglist_and_implicit_lambda_parameters() =>
+    public Task No_diagnostic_for_parameters_without_type() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
