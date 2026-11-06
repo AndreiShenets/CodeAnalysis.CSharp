@@ -28,8 +28,8 @@ public class WidthTests
                 class C
                 {
                     void M(
-                        [System.Runtime.InteropServices.In] ref int value,
-                        ref System.Collections.Generic.List<int> valueNam
+                        ref System.Collections.Generic.List<int> valueNa,
+                        [System.Runtime.InteropServices.In] ref int value
                     )
                     { }
                 }

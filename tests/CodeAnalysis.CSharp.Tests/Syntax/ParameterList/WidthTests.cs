@@ -205,7 +205,7 @@ public class WidthTests
             .VerifyAsync(
                 """
                 delegate void D(
-                    string deliberatelyLongParameterName
+                    int deliberatelyLongParameterName
                 );
                 """
             );

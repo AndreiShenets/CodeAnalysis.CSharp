@@ -293,22 +293,29 @@ public partial class WidthTests
     [TestArea(
         typeof(MethodDeclarationSyntax),
         typeof(ClassDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
+        AssertionKind.Fix,
         Trigger.OverWidth,
         Layout.SingleLine,
-        ExpectedAction.NoAction,
+        ExpectedAction.Normalize,
         WidthPosition.Above,
         MaxLineLength = 20,
         Items = ItemCount.Empty
     )]
-    public Task No_diagnostic_for_name_after_return_type_not_wider_than_one_indent() =>
-        StructuralHonestyAnalyzer.CreateTest()
+    public Task Fix_name_stays_after_return_type_not_wider_than_one_indent() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
                 class C
                 {
-                    void MethodWithAVeryLongName() { }
+                    ↓void MethodWithAVeryLongName() { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void MethodWithAVeryLongName()
+                    { }
                 }
                 """
             );

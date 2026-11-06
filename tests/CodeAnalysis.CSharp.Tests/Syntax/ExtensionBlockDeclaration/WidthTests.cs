@@ -303,7 +303,7 @@ public class WidthTests
                 static class Extensions
                 {
                     ↓extension
-                        (string receiverValueWithLongName)
+                        (int receiverValueWithLongName)
                     { }↑
                 }
                 """,
@@ -311,7 +311,7 @@ public class WidthTests
                 static class Extensions
                 {
                     extension(
-                        string receiverValueWithLongName
+                        int receiverValueWithLongName
                     )
                     { }
                 }
