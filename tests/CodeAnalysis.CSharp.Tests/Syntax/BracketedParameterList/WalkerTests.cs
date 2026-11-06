@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
@@ -77,6 +78,47 @@ public class WalkerTests
         await Assert.That(walker.GetIndentCount(list)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(list.Parameters[0])).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(list.CloseBracketToken)).IsEqualTo(2u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_list_after_multiline_type_uses_closing_line_level()
+    {
+        IndexerDeclarationSyntax[] indexers =
+            [
+                .. CSharpSyntaxTree.ParseText(
+                        """
+                        class C
+                        {
+                            public System.Collections.Generic.Dictionary<
+                                string,
+                                int
+                            > this[
+                        long key
+                        ] => null;
+
+                            public
+                                System.Collections.Generic.Dictionary<
+                                    string,
+                                    int
+                                > this[
+                        short key
+                        ] => null;
+                        }
+                        """
+                    )
+                    .GetRoot()
+                    .DescendantNodes()
+                    .OfType<IndexerDeclarationSyntax>()
+            ];
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(indexers[0].ParameterList)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(indexers[0].ParameterList.Parameters[0])).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(indexers[0].ParameterList.CloseBracketToken)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(indexers[1].ParameterList)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(indexers[1].ParameterList.Parameters[0])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(indexers[1].ParameterList.CloseBracketToken)).IsEqualTo(2u);
     }
 
     [Test]
