@@ -656,6 +656,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (AccessorListSyntax)base.VisitAccessorList(current)!
         );
 
+    public override SyntaxNode VisitLocalFunctionStatement(LocalFunctionStatementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (LocalFunctionStatementSyntax)base.VisitLocalFunctionStatement(current)!
+        );
+
     public override SyntaxNode VisitPropertyDeclaration(PropertyDeclarationSyntax node) =>
         VisitTwice(
             node,
@@ -667,6 +680,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _cancellationToken
                 ),
             current => (PropertyDeclarationSyntax)base.VisitPropertyDeclaration(current)!
+        );
+
+    public override SyntaxNode VisitIndexerDeclaration(IndexerDeclarationSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (IndexerDeclarationSyntax)base.VisitIndexerDeclaration(current)!
         );
 
     public override SyntaxNode VisitDelegateDeclaration(DelegateDeclarationSyntax node) =>
