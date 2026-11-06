@@ -1,0 +1,81 @@
+using System.Threading;
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.BracketedParameterList;
+
+public class WalkerTests
+{
+    [Test]
+    public async Task GetIndentCount_for_attached_list_tokens_uses_indexer_entries_and_closer_levels()
+    {
+        BracketedParameterListSyntax list =
+            CSharpSyntaxTree.ParseFirst<BracketedParameterListSyntax>(
+                """
+                class C
+                {
+                    public int this[
+                int first
+                ,
+                long second
+                ] => 0;
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(list)).IsEqualTo(1u);
+        await Assert.That(walker.GetIndentCount(list.Parameters[0])).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(list.Parameters.GetSeparator(0))).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(list.CloseBracketToken)).IsEqualTo(1u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_list_after_continued_specifier_uses_name_line_level()
+    {
+        BracketedParameterListSyntax list =
+            CSharpSyntaxTree.ParseFirst<BracketedParameterListSyntax>(
+                """
+                class C : I
+                {
+                    public int
+                        I.this[
+                    int i
+                    ] => i;
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(list)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(list.Parameters[0])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(list.CloseBracketToken)).IsEqualTo(2u);
+    }
+
+    [Test]
+    public async Task GetIndentCount_for_detached_guarded_opener_uses_header_continuation_level()
+    {
+        BracketedParameterListSyntax list =
+            CSharpSyntaxTree.ParseFirst<BracketedParameterListSyntax>(
+                """
+                class C
+                {
+                    public int this // key
+                        [
+                    string key
+                    ] => 0;
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(list)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(list.Parameters[0])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(list.CloseBracketToken)).IsEqualTo(2u);
+    }
+}
