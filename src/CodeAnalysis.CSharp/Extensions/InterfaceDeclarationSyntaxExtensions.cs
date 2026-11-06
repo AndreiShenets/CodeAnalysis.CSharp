@@ -80,7 +80,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Once the identifier no longer shares the keyword's line, moves the interface keyword and then modifiers
+        /// Moves prefix parts that no longer share the identifier's line: the interface keyword and then modifiers
         /// after the first, right to left, while each part's line still exceeds width. The first part never moves.
         /// </summary>
         /// <example>At baseline 0 and max_line_length = 20:
@@ -92,7 +92,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
         /// public partial
         ///     interface
         ///     ILongName;
-        /// // Before and after (inline identifier, unchanged):
+        /// // Before and after (parts on the identifier's line stay, unchanged):
         /// public partial interface I;
         /// ]]></code></example>
         private (InterfaceDeclarationSyntax Node, bool Changed) ReformatPrefixForWidth(
@@ -101,15 +101,14 @@ internal static class InterfaceDeclarationSyntaxExtensions
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
-            node.Keyword.Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
-                ? (node, false)
-                : node.ReformatHeaderPrefixForWidth(
-                    static declaration => [.. declaration.Modifiers, declaration.Keyword],
-                    indentCount + 1,
-                    options,
-                    newLine,
-                    cancellationToken
-                );
+            node.ReformatHeaderPrefixForWidth(
+                static declaration => [.. declaration.Modifiers, declaration.Keyword],
+                static declaration => declaration.Identifier,
+                indentCount + 1,
+                options,
+                newLine,
+                cancellationToken
+            );
 
         /// <summary>Moves an inline body below an overlong header, preserving compact braces and child interiors.</summary>
         /// <example>At baseline 0 and max_line_length = 33:

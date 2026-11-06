@@ -83,7 +83,7 @@ internal static class EnumDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Once the identifier no longer shares the enum keyword's line, moves the keyword and then modifiers
+        /// Moves prefix parts that no longer share the identifier's line: the keyword and then modifiers
         /// after the first, right to left, while each part's line still exceeds width. The first part never moves.
         /// </summary>
         /// <example>At baseline 0 and max_line_length = 10:
@@ -97,7 +97,7 @@ internal static class EnumDeclarationSyntaxExtensions
         ///     enum
         ///     LongEnumName
         /// { }
-        /// // Before and after (inline identifier, unchanged):
+        /// // Before and after (parts on the identifier's line stay, unchanged):
         /// public enum E { }
         /// </code></example>
         private (EnumDeclarationSyntax Node, bool Changed) ReformatPrefixForWidth(
@@ -106,15 +106,14 @@ internal static class EnumDeclarationSyntaxExtensions
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
-            node.EnumKeyword.Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
-                ? (node, false)
-                : node.ReformatHeaderPrefixForWidth(
-                    static declaration => [.. declaration.Modifiers, declaration.EnumKeyword],
-                    indentCount + 1,
-                    options,
-                    newLine,
-                    cancellationToken
-                );
+            node.ReformatHeaderPrefixForWidth(
+                static declaration => [.. declaration.Modifiers, declaration.EnumKeyword],
+                static declaration => declaration.Identifier,
+                indentCount + 1,
+                options,
+                newLine,
+                cancellationToken
+            );
 
         /// <summary>
         /// Establishes flat header continuations, whole underlying-type placement, required body layout,

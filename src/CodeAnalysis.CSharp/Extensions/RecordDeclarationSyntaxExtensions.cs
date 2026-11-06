@@ -83,7 +83,7 @@ internal static class RecordDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Once the identifier no longer shares the last prefix keyword's line, moves the class or struct keyword,
+        /// Moves prefix parts that no longer share the identifier's line: the class or struct keyword,
         /// then <c>record</c>, then modifiers after the first, right to left, while each part's line still exceeds
         /// width. Each keyword is its own part; the first part never moves.
         /// </summary>
@@ -98,7 +98,7 @@ internal static class RecordDeclarationSyntaxExtensions
         ///     record
         ///     class
         ///     LongName;
-        /// // Before and after (inline identifier, unchanged):
+        /// // Before and after (parts on the identifier's line stay, unchanged):
         /// public partial record class R;
         /// ]]></code></example>
         private (RecordDeclarationSyntax Node, bool Changed) ReformatPrefixForWidth(
@@ -107,22 +107,17 @@ internal static class RecordDeclarationSyntaxExtensions
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
-            node.GetLastPrefixToken().Span.ConnectsOnTheSameLineWith(
-                node.Identifier.Span,
-                node.SyntaxTree,
+            node.ReformatHeaderPrefixForWidth(
+                static declaration =>
+                    declaration.ClassOrStructKeyword.RawKind != 0
+                        ? [.. declaration.Modifiers, declaration.Keyword, declaration.ClassOrStructKeyword]
+                        : [.. declaration.Modifiers, declaration.Keyword],
+                static declaration => declaration.Identifier,
+                indentCount + 1,
+                options,
+                newLine,
                 cancellationToken
-            )
-                ? (node, false)
-                : node.ReformatHeaderPrefixForWidth(
-                    static declaration =>
-                        declaration.ClassOrStructKeyword.RawKind != 0
-                            ? [.. declaration.Modifiers, declaration.Keyword, declaration.ClassOrStructKeyword]
-                            : [.. declaration.Modifiers, declaration.Keyword],
-                    indentCount + 1,
-                    options,
-                    newLine,
-                    cancellationToken
-                );
+            );
 
         /// <summary>
         /// Tests the record-owned header prefix retained when a compact nonempty positional-parameter list chops.

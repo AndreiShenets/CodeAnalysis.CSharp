@@ -82,7 +82,7 @@ internal static class StructDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Once the identifier no longer shares the keyword's line, moves the struct keyword and then modifiers
+        /// Moves prefix parts that no longer share the identifier's line: the struct keyword and then modifiers
         /// after the first, right to left, while each part's line still exceeds width. The first part never moves.
         /// </summary>
         /// <example>At baseline 0 and max_line_length = 24:
@@ -94,7 +94,7 @@ internal static class StructDeclarationSyntaxExtensions
         /// public readonly partial
         ///     struct
         ///     LongName;
-        /// // Before and after (inline identifier, unchanged):
+        /// // Before and after (parts on the identifier's line stay, unchanged):
         /// public readonly partial struct S;
         /// ]]></code></example>
         private (StructDeclarationSyntax Node, bool Changed) ReformatPrefixForWidth(
@@ -103,15 +103,14 @@ internal static class StructDeclarationSyntaxExtensions
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
-            node.Keyword.Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
-                ? (node, false)
-                : node.ReformatHeaderPrefixForWidth(
-                    static declaration => [.. declaration.Modifiers, declaration.Keyword],
-                    indentCount + 1,
-                    options,
-                    newLine,
-                    cancellationToken
-                );
+            node.ReformatHeaderPrefixForWidth(
+                static declaration => [.. declaration.Modifiers, declaration.Keyword],
+                static declaration => declaration.Identifier,
+                indentCount + 1,
+                options,
+                newLine,
+                cancellationToken
+            );
 
         /// <summary>
         /// Tests the struct-owned header prefix retained when a compact nonempty primary-parameter list chops.

@@ -569,4 +569,30 @@ public class WidthTests
                     where U : class, new();
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 16
+    )]
+    public Task Fix_authored_prefix_break_still_moves_overlong_modifier_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(16)
+            .VerifyAsync(
+                """
+                ↓public abstract partial
+                    class C;↑
+                """,
+                """
+                public abstract
+                    partial
+                    class C;
+                """
+            );
 }
