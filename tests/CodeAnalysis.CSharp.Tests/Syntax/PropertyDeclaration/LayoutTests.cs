@@ -10,6 +10,65 @@ public class LayoutTests
 {
     [Test]
     [TestArea(
+        typeof(QualifiedNameSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant
+    )]
+    public Task No_diagnostic_for_preformatted_multiline_generic_property_type() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                public
+                    System.Collections.Generic.Dictionary<
+                        string,
+                        int
+                    >
+                    Value => null;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(QualifiedNameSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_multiline_generic_property_type_separates_modifiers_and_name_without_changing_type_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public System.Collections.Generic.Dictionary<
+                        string,
+                        int
+                    > Value => null;↑
+            }
+            """,
+            """
+            class C
+            {
+                public
+                    System.Collections.Generic.Dictionary<
+                        string,
+                        int
+                    >
+                    Value => null;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
         typeof(PropertyDeclarationSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.NoDiagnostic,

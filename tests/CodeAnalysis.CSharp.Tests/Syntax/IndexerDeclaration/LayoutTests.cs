@@ -216,8 +216,7 @@ public class LayoutTests
                 int I.
                     this[int i] => i;
 
-                public
-                    ref
+                public ref
                     readonly
                     int
                     this[long i] => ref value;

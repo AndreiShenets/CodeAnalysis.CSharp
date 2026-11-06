@@ -10,6 +10,74 @@ public class LayoutTests
 {
     [Test]
     [TestArea(
+        typeof(QualifiedNameSyntax),
+        typeof(LocalFunctionStatementSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant
+    )]
+    public Task No_diagnostic_for_preformatted_multiline_generic_return_type() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    static
+                        System.Collections.Generic.Dictionary<
+                            string,
+                            int
+                        >
+                        Local() => null;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(QualifiedNameSyntax),
+        typeof(LocalFunctionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_multiline_generic_return_type_separates_modifiers_and_name_without_changing_type_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    ↓static System.Collections.Generic.Dictionary<
+                            string,
+                            int
+                        > Local() => null;↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    static
+                        System.Collections.Generic.Dictionary<
+                            string,
+                            int
+                        >
+                        Local() => null;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
         typeof(LocalFunctionStatementSyntax),
         typeof(BlockSyntax),
         AssertionKind.NoDiagnostic,
