@@ -117,7 +117,7 @@ public class WidthTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.Literal
     )]
-    public Task Fix_whole_unchecked_and_checked_name_components_move_with_type_before_conversion_keyword() =>
+    public Task Fix_type_then_checked_keyword_move_right_to_left_while_header_line_exceeds_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(
@@ -134,12 +134,13 @@ public class WidthTests
                 """
                 class C
                 {
-                    public static explicit
-                        operator string(C x) =>
+                    public static explicit operator
+                        string(C x) =>
                         "An indivisible string longer than the configured limit";
 
-                    public static explicit
-                        operator checked string(C x) =>
+                    public static explicit operator
+                        checked
+                        string(C x) =>
                         "An indivisible string longer than the configured limit";
                 }
                 """
@@ -152,12 +153,12 @@ public class WidthTests
         AssertionKind.Fix,
         Trigger.OverWidth,
         Layout.Multiline,
-        ExpectedAction.Expand,
+        ExpectedAction.Normalize,
         WidthPosition.Above,
         MaxLineLength = 24,
         Items = ItemCount.Single
     )]
-    public Task Fix_conversion_keyword_moves_after_name_component_and_stops_before_fitting_modifiers() =>
+    public Task Fix_type_operator_and_conversion_keyword_move_right_to_left_stopping_before_fitting_modifiers() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(24)
             .VerifyAsync(
@@ -172,9 +173,8 @@ public class WidthTests
                 {
                     public static
                         implicit
-                        operator int(
-                            C value
-                        )
+                        operator
+                        int(C value)
                         => 0;
                 }
                 """
@@ -208,7 +208,8 @@ public class WidthTests
                     public
                         static
                         implicit
-                        operator int(
+                        operator
+                        int(
                             C value
                         )
                         => 0;
@@ -225,39 +226,42 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.Above,
-        MaxLineLength = 50
+        MaxLineLength = 30
     )]
-    public Task Fix_moves_inline_explicit_interface_specifier_with_name_component() =>
+    public Task Fix_operator_after_inline_specifier_moves_to_specifier_baseline_plus_one() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(50)
+            .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                class ResultWithLongName { }
+                class Result { }
 
                 interface I<T> where T : I<T>
                 {
                     static abstract implicit
-                        operator ResultWithLongName(T value);
+                        operator
+                        Result(T value);
                 }
 
                 class C : I<C>
                 {
-                    ↓static implicit I<C>.operator ResultWithLongName(C value) => null;↑
+                    ↓static implicit I<C>.operator Result(C value) => null;↑
                 }
                 """,
                 """
-                class ResultWithLongName { }
+                class Result { }
 
                 interface I<T> where T : I<T>
                 {
                     static abstract implicit
-                        operator ResultWithLongName(T value);
+                        operator
+                        Result(T value);
                 }
 
                 class C : I<C>
                 {
-                    static implicit
-                        I<C>.operator ResultWithLongName(C value)
+                    static implicit I<C>.
+                        operator
+                        Result(C value)
                         => null;
                 }
                 """
