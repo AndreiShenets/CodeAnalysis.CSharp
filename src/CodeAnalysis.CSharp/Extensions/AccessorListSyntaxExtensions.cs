@@ -1,0 +1,145 @@
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class AccessorListSyntaxExtensions
+{
+    extension(AccessorListSyntax node)
+    {
+        /// <summary>
+        /// Normalizes brace/direct-accessor boundaries before measuring a compact list's current opener line.
+        /// Authored multiline shape and excess line width chop direct accessors at the list baseline +1,
+        /// with the closer at baseline. Fitting inline spacing and authored inter-accessor grouping survive.
+        /// The walker supplies current enclosing measurement context without registering the candidate.
+        /// The host owns opener placement; accessor interiors are left to ordinary child traversal.
+        /// </summary>
+        /// <example>At baseline 1, with default indentation and max_line_length = 52:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     public int Initialized { get =&gt; 0; set =&gt; System.GC.KeepAlive(value); }
+        /// }
+        /// // After this operation alone (the host still owns moving the opener below its header):
+        /// class C
+        /// {
+        ///     public int Initialized {
+        ///         get =&gt; 0;
+        ///         set =&gt; System.GC.KeepAlive(value);
+        ///     }
+        /// }
+        /// </code>
+        /// A fitting compact list such as <c>public int P { get; set; }</c> stays unchanged.
+        /// </example>
+        internal (AccessorListSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            if (node.Accessors.Count == 0 || node.ContainsDiagnostics)
+            {
+                return (node, false);
+            }
+
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
+            (AccessorListSyntax result, bool normalized) =
+                node.ReformatInterior(
+                    options,
+                    indentCount,
+                    node.HasMultilineSpan(cancellationToken),
+                    newLine,
+                    cancellationToken
+                );
+
+            bool widthChanged = false;
+
+            if (!result.HasMultilineSpan(cancellationToken)
+                && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+            )
+            {
+                (result, widthChanged) =
+                    result.ReformatInterior(options, indentCount, true, newLine, cancellationToken);
+            }
+
+            return (result, normalized || widthChanged);
+        }
+
+        /// <summary>
+        /// Applies the selected compact or chopped shape to a nonempty list's owned interior boundaries.
+        /// Removes brace-edge gaps while preserving authored inter-accessor blank lines, without adding any.
+        /// Direct accessor starts use baseline +1, the closer uses baseline, and standalone closer comments
+        /// use baseline +1. Accessor interiors, opener placement and exterior trivia remain unchanged.
+        /// </summary>
+        /// <example>At baseline 1 with expanded = true and default indentation:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     public int P
+        ///     { get;
+        ///
+        /// private set;
+        ///     }
+        /// }
+        /// // After:
+        /// class C
+        /// {
+        ///     public int P
+        ///     {
+        ///         get;
+        ///
+        ///         private set;
+        ///     }
+        /// }
+        /// </code>
+        /// With expanded = false, an already-inline <c>{ get; private set; }</c> keeps its spacing.
+        /// </example>
+        private (AccessorListSyntax Node, bool Changed) ReformatInterior(
+            FormattingOptions options,
+            uint indentCount,
+            bool expanded,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            (AccessorListSyntax result, bool firstChanged) =
+                node.ReformatBoundaries(
+                    [node.OpenBraceToken, node.Accessors[0]],
+                    expanded
+                        ? BoundaryLayout.BlockStart(indentCount + 1)
+                        : BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            (result, bool accessorsChanged) =
+                result.ReformatBoundaries(
+                    result.Accessors,
+                    BoundaryLayout.Grouped(indentCount + 1, breakRequired: expanded),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            (result, bool closerChanged) =
+                result.ReformatBoundaries(
+                    [result.Accessors[result.Accessors.Count - 1], result.CloseBraceToken],
+                    expanded
+                        ? BoundaryLayout.BlockEnd(codeIndent: indentCount, commentIndent: indentCount + 1)
+                        : BoundaryLayout.Structural(indentCount, breakRequired: false).WithCommentIndent(indentCount + 1),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, firstChanged || accessorsChanged || closerChanged);
+        }
+    }
+}

@@ -43,6 +43,7 @@ internal static class StructuralHonesty
             SyntaxKind.EnumDeclaration,
             SyntaxKind.EnumMemberDeclaration,
             SyntaxKind.PropertyDeclaration,
+            SyntaxKind.AccessorList,
             SyntaxKind.IndexerDeclaration,
             SyntaxKind.EventDeclaration,
             SyntaxKind.EventFieldDeclaration,
