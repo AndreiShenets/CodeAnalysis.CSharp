@@ -450,7 +450,10 @@ internal sealed class StructuralHonestyIndentationWalker
 
             (
                 SyntaxKind.SemicolonToken,
-                MethodDeclarationSyntax or ConstructorDeclarationSyntax or DestructorDeclarationSyntax
+                MethodDeclarationSyntax
+                or ConstructorDeclarationSyntax
+                or DestructorDeclarationSyntax
+                or OperatorDeclarationSyntax
             )
                 => (parent, 0),
 

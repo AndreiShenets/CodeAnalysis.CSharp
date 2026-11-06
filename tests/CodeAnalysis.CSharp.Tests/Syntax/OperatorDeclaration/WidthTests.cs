@@ -346,22 +346,22 @@ public class WidthTests
             .WithMaxLineLength(16)
             .VerifyAsync(
                 """
-                class ResultWithLongName { }
+                class R { }
 
                 class C
                 {
-                    ↓public static ResultWithLongName operator -(C value)
+                    ↓public static R operator -(C value)
                         => null;↑
                 }
                 """,
                 """
-                class ResultWithLongName { }
+                class R { }
 
                 class C
                 {
                     public
                         static
-                        ResultWithLongName
+                        R
                         operator -(
                             C value
                         )

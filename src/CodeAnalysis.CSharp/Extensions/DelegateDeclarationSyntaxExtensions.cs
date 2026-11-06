@@ -59,7 +59,8 @@ internal static class DelegateDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Applies identifier and whole-return-type width fallbacks after owned placement and section width.
+        /// Applies identifier, whole-return-type, delegate-keyword and modifier width fallbacks, right to left,
+        /// after owned placement and section width. The first header part never moves.
         /// For an inline nonempty parameter list, measures the prefix retained through its opener after chopping.
         /// A fitting retained prefix leaves header placement unchanged for the independent child visitors.
         /// Reconciles owned section starts and exterior placement without changing attached-list interiors.
@@ -117,7 +118,37 @@ internal static class DelegateDeclarationSyntaxExtensions
                     result.ReformatStructure(options, indentCount, newLine, cancellationToken);
             }
 
-            return (result, identifierChanged || returnTypeChanged || reconciled);
+            bool keywordsChanged = false;
+
+            // Only an already moved return type leaves the keyword and modifiers alone on the first line.
+            for (int index = result.Modifiers.Count; returnTypeChanged && index > 0; index--)
+            {
+                SyntaxToken part =
+                    index == result.Modifiers.Count
+                        ? result.DelegateKeyword
+                        : result.Modifiers[index];
+
+                if (!part.GetPreviousToken().Span.ConnectsOnTheSameLineWith(part.Span, result.SyntaxTree, cancellationToken)
+                    || !result.IsMaxLineLengthExceeded(options, part, cancellationToken)
+                )
+                {
+                    continue;
+                }
+
+                (result, _) =
+                    result.ReformatBoundaries(
+                        [result.Modifiers[index - 1], part],
+                        BoundaryLayout.Structural(indentCount + 1, breakRequired: true),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                keywordsChanged = true;
+            }
+
+            return (result, identifierChanged || returnTypeChanged || reconciled || keywordsChanged);
         }
 
         /// <summary>
@@ -308,7 +339,7 @@ internal static class DelegateDeclarationSyntaxExtensions
 
         /// <summary>
         /// Moves the whole return type below the delegate keyword if its first line remains overlong after name movement.
-        /// Does not split modifiers, move an already-separated type, or alter type interiors.
+        /// Does not move an already-separated type or alter type interiors; keyword and modifier steps follow separately.
         /// </summary>
         /// <example>At baseline 0 and max_line_length = 38:
         /// <code><![CDATA[
