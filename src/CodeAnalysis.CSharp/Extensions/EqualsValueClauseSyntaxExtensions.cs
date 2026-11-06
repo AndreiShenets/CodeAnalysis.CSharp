@@ -31,28 +31,55 @@ internal static class EqualsValueClauseSyntaxExtensions
             FormattingOptions options,
             uint indentCount,
             CancellationToken cancellationToken
-        )
+        ) =>
+            clause.CanSplitAfterEquals(tokenOnLine, cancellationToken)
+            && !context.IsMaxLineLengthExceeded(options, tokenOnLine, indentCount, clause.EqualsToken, cancellationToken);
+
+        /// <summary>
+        /// Predicts the same split as the structural-indentation overload, measuring the line's current
+        /// indentation instead. Use it once the host has already placed that line.
+        /// </summary>
+        /// <example>With max_line_length = 30 and the declaration already placed at baseline 1:
+        /// <code>
+        /// // Input:     System.Int32 MemberName = 1;
+        /// // Result: true; "    System.Int32 MemberName =" fits.
+        /// </code></example>
+        internal bool FitsAfterValueSplit(
+            SyntaxNode context,
+            SyntaxToken tokenOnLine,
+            FormattingOptions options,
+            CancellationToken cancellationToken
+        ) =>
+            clause.CanSplitAfterEquals(tokenOnLine, cancellationToken)
+            && !context.IsMaxLineLengthExceeded(options, tokenOnLine, clause.EqualsToken, cancellationToken);
+
+        /// <summary>
+        /// Tests whether this clause can supply a split after an inline trailing equals on the token's line.
+        /// A leading equals, an already separated value or protected equals trivia cannot.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// // Input: int Value = 1; Result: true.
+        /// // Input: int Value =
+        /// //            1;
+        /// // Result: false; the value is already separated.
+        /// </code></example>
+        private bool CanSplitAfterEquals(SyntaxToken tokenOnLine, CancellationToken cancellationToken)
         {
             SyntaxToken equalsToken = clause.EqualsToken;
 
-            if (!equalsToken.GetPreviousToken().Span.ConnectsOnTheSameLineWith(
+            return equalsToken.GetPreviousToken().Span.ConnectsOnTheSameLineWith(
                     equalsToken.Span,
                     clause.SyntaxTree,
                     cancellationToken
                 )
-                || !equalsToken.Span.ConnectsOnTheSameLineWith(
+                && equalsToken.Span.ConnectsOnTheSameLineWith(
                     clause.Value.GetFirstToken().Span,
                     clause.SyntaxTree,
                     cancellationToken
                 )
-                || !tokenOnLine.Span.ConnectsOnTheSameLineWith(equalsToken.Span, clause.SyntaxTree, cancellationToken)
-                || equalsToken.TrailingTrivia.Any(static trivia => !trivia.IsKind(SyntaxKind.WhitespaceTrivia))
-            )
-            {
-                return false;
-            }
-
-            return !context.IsMaxLineLengthExceeded(options, tokenOnLine, indentCount, equalsToken, cancellationToken);
+                && tokenOnLine.Span.ConnectsOnTheSameLineWith(equalsToken.Span, clause.SyntaxTree, cancellationToken)
+                && equalsToken.TrailingTrivia.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia));
         }
 
         /// <summary>

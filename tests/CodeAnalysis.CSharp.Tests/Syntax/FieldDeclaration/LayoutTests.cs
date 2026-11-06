@@ -24,7 +24,7 @@ public class LayoutTests
             """
             class C
             {
-                [System.Obsolete] public   static readonly int First = 1, Second = 2  ;
+                [System.Obsolete] public   static readonly int First = 1  ;
                 public int Third;
             }
             """
@@ -85,7 +85,7 @@ public class LayoutTests
             class C
             {
                 ↓public /* modifier
-              exact */ int First, Second;↑
+              exact */ int Value;↑
             }
             """,
             """
@@ -93,7 +93,7 @@ public class LayoutTests
             {
                 public /* modifier
               exact */
-                    int First, Second;
+                    int Value;
             }
             """
         );

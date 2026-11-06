@@ -630,6 +630,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (EqualsValueClauseSyntax)base.VisitEqualsValueClause(current)!
         );
 
+    public override SyntaxNode VisitVariableDeclaration(VariableDeclarationSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (VariableDeclarationSyntax)base.VisitVariableDeclaration(current)!
+        );
+
     public override SyntaxNode VisitMethodDeclaration(MethodDeclarationSyntax node) =>
         VisitTwice(
             node,

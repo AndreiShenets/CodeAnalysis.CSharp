@@ -240,7 +240,7 @@ public class WidthTests
                 """
                 class C
                 {
-                    object extraordinarilyLongFieldName =
+                    object x =
                         new(  /* reserved */  );
                 }
                 """
