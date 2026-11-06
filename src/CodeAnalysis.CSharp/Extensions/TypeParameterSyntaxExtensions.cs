@@ -56,10 +56,10 @@ internal static class TypeParameterSyntaxExtensions
                 return (result, changed);
             }
 
-            (result, bool gapsChanged) =
-                result.RemoveAttributeExteriorGaps(options, indentCount, newLine, cancellationToken);
+            (result, bool boundariesChanged) =
+                result.ReformatAttributeExteriorBoundaries(options, indentCount, newLine, cancellationToken);
 
-            changed |= gapsChanged;
+            changed |= boundariesChanged;
 
             bool remainderMultiline =
                 !result.AttributeLists.Last().CloseBracketToken.GetNextToken().Span.ConnectsOnTheSameLineWith(
@@ -86,8 +86,9 @@ internal static class TypeParameterSyntaxExtensions
         }
 
         /// <summary>
-        /// Removes gaps at the inter-list and last-list/following-token boundaries at the entry baseline, preserving
-        /// inline placement and comments. The shared sequence operation then selects the split layout.
+        /// Normalizes indentation and comment placement and removes gaps at the inter-list and last-list/following-token
+        /// boundaries at the entry baseline, preserving inline placement and comment content.
+        /// The shared sequence operation then selects the split layout.
         /// </summary>
         /// <example>At entry baseline 1 with default options:
         /// <code><![CDATA[
@@ -101,7 +102,7 @@ internal static class TypeParameterSyntaxExtensions
         /// // Before and after (unchanged):
         ///     [A] [B] T
         /// ]]></code></example>
-        private (TypeParameterSyntax Node, bool Changed) RemoveAttributeExteriorGaps(
+        private (TypeParameterSyntax Node, bool Changed) ReformatAttributeExteriorBoundaries(
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
