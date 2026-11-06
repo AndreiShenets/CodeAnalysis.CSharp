@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -13,8 +14,8 @@ internal static class TypeParameterSyntaxExtensions
         /// Formats the entry's attribute exterior and variance/identifier boundary at the list-established entry
         /// baseline. A separated identifier keeps its authored break at baseline + 1 without gaps; variance is never
         /// joined. The whole attribute sequence splits at the baseline when physically multiline, when the remainder
-        /// is multiline, or when the entry starts its line and that line exceeds the width; authored blank-line
-        /// grouping between lists is preserved.
+        /// is multiline, or when the entry starts its line and that line exceeds the width. Unlike declaration hosts,
+        /// the entry keeps no blank-line grouping between its lists or before the following token.
         /// The containing list owns the entry start and separators; attribute-list interiors stay child-owned.
         /// </summary>
         /// <example>At entry baseline 1 with default options:
@@ -55,6 +56,11 @@ internal static class TypeParameterSyntaxExtensions
                 return (result, changed);
             }
 
+            (result, bool gapsChanged) =
+                result.RemoveAttributeExteriorGaps(options, indentCount, newLine, cancellationToken);
+
+            changed |= gapsChanged;
+
             bool remainderMultiline =
                 !result.AttributeLists.Last().CloseBracketToken.GetNextToken().Span.ConnectsOnTheSameLineWith(
                     result.Identifier.Span,
@@ -77,6 +83,47 @@ internal static class TypeParameterSyntaxExtensions
                 );
 
             return (sequenced, changed || sequenceChanged);
+        }
+
+        /// <summary>
+        /// Removes gaps at the inter-list and last-list/following-token boundaries at the entry baseline, preserving
+        /// inline placement and comments. The shared sequence operation then selects the split layout.
+        /// </summary>
+        /// <example>At entry baseline 1 with default options:
+        /// <code><![CDATA[
+        /// // Before:
+        ///     [A]
+        ///
+        ///     [B] T
+        /// // After:
+        ///     [A]
+        ///     [B] T
+        /// // Before and after (unchanged):
+        ///     [A] [B] T
+        /// ]]></code></example>
+        private (TypeParameterSyntax Node, bool Changed) RemoveAttributeExteriorGaps(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            List<SyntaxNodeOrToken> parts = [];
+
+            foreach (AttributeListSyntax list in node.AttributeLists)
+            {
+                parts.Add(list);
+            }
+
+            parts.Add(node.AttributeLists.Last().CloseBracketToken.GetNextToken());
+
+            return node.ReformatBoundaries(
+                parts,
+                BoundaryLayout.Attached(indentCount, breakRequired: false),
+                options,
+                newLine,
+                cancellationToken
+            );
         }
 
         /// <summary>
