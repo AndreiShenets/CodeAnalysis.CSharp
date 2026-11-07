@@ -367,6 +367,58 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (TryStatementSyntax)base.VisitTryStatement(current)!
         );
 
+    /// <summary>
+    /// Places the if parentheses, condition start, embedded statement and else clause before visiting their
+    /// interiors, then reconciles after child changes such as a condition becoming multiline.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         if (a) M(); else return;
+    /// // After:
+    ///         if (a)
+    ///             M();
+    ///         else
+    ///             return;
+    /// </code></example>
+    public override SyntaxNode VisitIfStatement(IfStatementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (IfStatementSyntax)base.VisitIfStatement(current)!
+        );
+
+    /// <summary>
+    /// Places the else clause's statement before visiting it, keeping a nested if on the <c>else</c> line.
+    /// </summary>
+    /// <example>With default options at clause level 2:
+    /// <code>
+    /// // Before:
+    ///         else
+    ///             if (b) M();
+    /// // After:
+    ///         else if (b)
+    ///             M();
+    /// </code></example>
+    public override SyntaxNode VisitElseClause(ElseClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ElseClauseSyntax)base.VisitElseClause(current)!
+        );
+
     public override SyntaxNode VisitConstructorDeclaration(ConstructorDeclarationSyntax node) =>
         VisitTwice(
             node,

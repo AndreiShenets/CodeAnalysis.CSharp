@@ -28,34 +28,34 @@ public partial class WidthTests
                 """
                 interface I
                 {
-                    int M(int value);
+                    object M(int value);
                 }
 
                 class C : I
                 {
-                    ↓int I /* interface explanation */
+                    ↓object I /* interface explanation */
                         .
                         M(
                             int value
                         )
-                        => 0;↑
+                        => null;↑
                 }
                 """,
                 """
                 interface I
                 {
-                    int M(int value);
+                    object M(int value);
                 }
 
                 class C : I
                 {
-                    int
+                    object
                         I /* interface explanation */
                             .
                             M(
                                 int value
                             )
-                        => 0;
+                        => null;
                 }
                 """
             );
