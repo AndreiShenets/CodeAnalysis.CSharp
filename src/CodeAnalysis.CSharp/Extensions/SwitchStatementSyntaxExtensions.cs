@@ -46,7 +46,7 @@ internal static class SwitchStatementSyntaxExtensions
             bool leading = indentationWalker.IsLeading(node);
 
             (SwitchStatementSyntax result, bool headerChanged) =
-                node.ReformatHeader(options, indentCount, leading, newLine, cancellationToken, forWidth: false);
+                node.ReformatHeader(options, indentCount, leading, newLine, forWidth: false, cancellationToken);
 
             (result, bool bodyChanged) =
                 result.ReformatBody(options, indentCount, newLine, cancellationToken);
@@ -63,7 +63,7 @@ internal static class SwitchStatementSyntaxExtensions
             )
             {
                 (result, widthChanged) =
-                    result.ReformatHeader(options, indentCount, leading, newLine, cancellationToken, forWidth: true);
+                    result.ReformatHeader(options, indentCount, leading, newLine, forWidth: true, cancellationToken);
             }
 
             return (result, headerChanged || bodyChanged || widthChanged);
@@ -104,8 +104,8 @@ internal static class SwitchStatementSyntaxExtensions
             uint indentCount,
             bool leading,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken,
-            bool forWidth
+            bool forWidth,
+            CancellationToken cancellationToken
         )
         {
             bool hasParens = node.OpenParenToken.RawKind != 0;
