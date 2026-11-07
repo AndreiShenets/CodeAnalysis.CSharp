@@ -572,6 +572,10 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.ElseClause or SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, IfStatementSyntax)
                 => (parent, 0),
 
+            // While parentheses, including a guarded opener, stay at the while baseline.
+            (SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, WhileStatementSyntax)
+                => (parent, 0),
+
             // For parentheses, including a guarded opener, stay at the for baseline.
             (SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, ForStatementSyntax)
                 => (parent, 0),

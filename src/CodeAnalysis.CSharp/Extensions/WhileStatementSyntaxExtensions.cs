@@ -1,0 +1,255 @@
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class WhileStatementSyntaxExtensions
+{
+    extension(WhileStatementSyntax node)
+    {
+        /// <summary>
+        /// Places the while statement's parentheses, condition start and embedded statement.
+        /// Joins a whitespace-only <c>while</c>/<c>(</c> break with one space; protective trivia keeps <c>(</c>
+        /// on its own line at the statement baseline. The body always starts its own line: a block at the
+        /// statement baseline, any other statement, including an empty one, at baseline + 1.
+        /// Removes blank lines at these boundaries; standalone comments use the following part's baseline.
+        /// </summary>
+        /// <remarks>
+        /// Authored breaks after <c>(</c> and before <c>)</c> are preserved, using baseline + 1 and baseline.
+        /// A multiline condition puts <c>)</c> on its own line and also starts the condition on its own line,
+        /// unless it already starts exactly one indentation level after a line-leading <c>while</c>, so its
+        /// continuation lines align with it. Finally, an over-width header line breaks after <c>(</c> and
+        /// before <c>)</c> unless the condition follows a narrow left part.
+        /// The containing owner places the statement start; condition, block and nested statement interiors
+        /// remain unchanged.
+        /// </remarks>
+        /// <example>With statement level 2 and default options:
+        /// <code>
+        /// // Before:
+        ///         while
+        ///             (a) continue;
+        /// // After (Changed = true):
+        ///         while (a)
+        ///             continue;
+        /// // Before:
+        ///         while // keep
+        ///             (a
+        ///             &amp;&amp; b) continue;
+        /// // After (Changed = true; the condition interior is unchanged):
+        ///         while // keep
+        ///         (
+        ///             a
+        ///             &amp;&amp; b
+        ///         )
+        ///             continue;
+        /// </code>
+        /// </example>
+        internal (WhileStatementSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+            bool leading = indentationWalker.IsLeading(node);
+
+            (SyntaxTriviaList trailing, SyntaxTriviaList leadingTrivia, bool joined) =
+                node.WhileKeyword.JoinWhitespaceOnlyBoundary(
+                    node.OpenParenToken,
+                    SyntaxFactory.TriviaList(SyntaxFactory.Space),
+                    cancellationToken
+                );
+
+            WhileStatementSyntax result =
+                joined
+                    ? node.WithWhileKeyword(node.WhileKeyword.WithTrailingTrivia(trailing))
+                        .WithOpenParenToken(node.OpenParenToken.WithLeadingTrivia(leadingTrivia))
+                    : node;
+
+            bool multilineCondition = result.Condition.HasMultilineSpan(cancellationToken);
+
+            // A condition one level after a line-leading 'while' aligns with its continuation lines.
+            bool conditionAligned =
+                leading
+                && result.Condition.GetFirstToken().StartsOneIndentLevelAfter(
+                    result.WhileKeyword,
+                    options,
+                    cancellationToken
+                );
+
+            (result, bool openerChanged) =
+                result.ReformatBoundaries(
+                    [result.WhileKeyword, result.OpenParenToken],
+                    BoundaryLayout.Structural(indentCount, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            (result, bool conditionChanged) =
+                result.ReformatBoundaries(
+                    [result.OpenParenToken, result.Condition],
+                    BoundaryLayout.Structural(
+                        indentCount + 1,
+                        breakRequired: multilineCondition && !conditionAligned
+                    ),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            // A separated ')' balances a separated condition; otherwise a whitespace-only break joins back.
+            bool closerSeparated =
+                multilineCondition
+                || !result.OpenParenToken.Span.ConnectsOnTheSameLineWith(
+                    result.Condition.GetFirstToken().Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                );
+
+            (result, bool closerJoined) =
+                closerSeparated
+                    ? (result, false)
+                    : result.JoinCloseParen(cancellationToken);
+
+            (result, bool closerChanged) =
+                result.ReformatBoundaries(
+                    [result.Condition, result.CloseParenToken],
+                    BoundaryLayout.Structural(indentCount, breakRequired: closerSeparated),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            uint statementIndentCount =
+                result.Statement is BlockSyntax
+                    ? indentCount
+                    : indentCount + 1;
+
+            (result, bool statementChanged) =
+                result.ReformatBoundaries(
+                    [result.CloseParenToken, result.Statement],
+                    BoundaryLayout.Structural(statementIndentCount, breakRequired: true),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            bool widthChanged = false;
+
+            // Measured last: the body always starts its own line, so only the header line remains.
+            if (result.CanBreakConditionForWidth(leading, options, cancellationToken)
+                && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+            )
+            {
+                (result, bool conditionBroken) =
+                    result.ReformatBoundaries(
+                        [result.OpenParenToken, result.Condition],
+                        BoundaryLayout.Structural(indentCount + 1, breakRequired: true),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                (result, bool closerBroken) =
+                    result.ReformatBoundaries(
+                        [result.Condition, result.CloseParenToken],
+                        BoundaryLayout.Structural(indentCount, breakRequired: true),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                widthChanged = conditionBroken || closerBroken;
+            }
+
+            return (
+                result,
+                joined
+                || openerChanged
+                || conditionChanged
+                || closerJoined
+                || closerChanged
+                || statementChanged
+                || widthChanged
+            );
+        }
+
+        /// <summary>
+        /// Joins a whitespace-only break between the condition and <c>)</c> with no separator.
+        /// Protective trivia leaves the boundary unchanged; the condition interior is unchanged.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// // Before:
+        /// while (a &amp;&amp; b
+        /// )
+        /// // After (Changed = true):
+        /// while (a &amp;&amp; b)
+        /// </code>
+        /// <c>while (a &amp;&amp; b // keep</c> followed by <c>)</c> is unchanged.
+        /// </example>
+        private (WhileStatementSyntax Node, bool Changed) JoinCloseParen(CancellationToken cancellationToken)
+        {
+            SyntaxToken last = node.Condition.GetLastToken();
+
+            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
+                last.JoinWhitespaceOnlyBoundary(node.CloseParenToken, default, cancellationToken);
+
+            return joined
+                ? (
+                    node.ReplaceTokens(
+                        [last, node.CloseParenToken],
+                        (original, _) =>
+                            original == last
+                                ? original.WithTrailingTrivia(trailing)
+                                : original.WithLeadingTrivia(leading)
+                    ),
+                    true
+                )
+                : (node, false);
+        }
+
+        /// <summary>
+        /// Identifies an inline <c>while (condition</c> header line whose width break would gain width: the
+        /// condition shares the <c>(</c> line, <c>(</c> shares the <c>while</c> line, and the code before the
+        /// condition is wider than one indentation level or the <c>while</c> does not lead its line.
+        /// </summary>
+        /// <example>With four-space indentation:
+        /// <code>
+        /// // while (a &amp;&amp; b)  → true; "while (" is wider than one level
+        /// // while (
+        /// //     a &amp;&amp; b      → false; the condition already starts its own line
+        /// </code></example>
+        private bool CanBreakConditionForWidth(
+            bool leading,
+            FormattingOptions options,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxToken conditionStart = node.Condition.GetFirstToken();
+
+            bool openerInline =
+                node.WhileKeyword.Span.ConnectsOnTheSameLineWith(
+                    node.OpenParenToken.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                );
+
+            bool conditionInline =
+                node.OpenParenToken.Span.ConnectsOnTheSameLineWith(
+                    conditionStart.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                );
+
+            return openerInline
+                && conditionInline
+                && !(leading && conditionStart.FollowsNarrowLeftPart(options, cancellationToken));
+        }
+    }
+}
