@@ -261,7 +261,7 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_authored_header_part_breaks_expand_header_join_within_parts_and_remove_owned_gaps() =>
+    public Task Fix_authored_header_part_breaks_expand_header_join_within_parts_and_continue_guarded_name() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -311,7 +311,7 @@ public class LayoutTests
 
                     foreach (
                         int // keep
-                        item
+                            item
                         in values
                     )
                         continue;

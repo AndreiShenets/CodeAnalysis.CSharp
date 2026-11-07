@@ -20,7 +20,7 @@ public class WalkerTests
                     {
                         foreach (
                             int // keep
-                            item
+                                item
                             in values
                         )
                             continue;
@@ -41,7 +41,7 @@ public class WalkerTests
 
         await Assert.That(walker.GetIndentCount(statement)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(statement.Type)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(statement.Identifier)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(statement.Identifier)).IsEqualTo(4u);
         await Assert.That(walker.GetIndentCount(statement.InKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(statement.CloseParenToken)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(statement.Statement)).IsEqualTo(3u);
