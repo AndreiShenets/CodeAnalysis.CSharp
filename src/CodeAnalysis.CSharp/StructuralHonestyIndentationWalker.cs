@@ -557,6 +557,16 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.ElseClause or SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, IfStatementSyntax)
                 => (parent, 0),
 
+            // Switch braces and parentheses, including a guarded opener, stay at the switch baseline.
+            (
+                SyntaxKind.OpenBraceToken
+                or SyntaxKind.CloseBraceToken
+                or SyntaxKind.OpenParenToken
+                or SyntaxKind.CloseParenToken,
+                SwitchStatementSyntax
+            )
+                => (parent, 0),
+
             (SyntaxKind.TypeParameterConstraintClause, _)
                 => isFirstCodeOnLine
                     ? (GetDeclarationNameComponent(parent), 1u)
