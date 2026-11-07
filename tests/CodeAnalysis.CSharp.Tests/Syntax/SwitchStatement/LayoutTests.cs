@@ -333,7 +333,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_multiline_condition_puts_closer_on_its_own_line_at_statement_baseline() =>
+    public Task Fix_multiline_condition_starts_after_opener_and_puts_closer_at_statement_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -353,7 +353,8 @@ public class LayoutTests
             {
                 void M(bool first, bool second)
                 {
-                    switch (first
+                    switch (
+                        first
                         && second
                     )
                     {
