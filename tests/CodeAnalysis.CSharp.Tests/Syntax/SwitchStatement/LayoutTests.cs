@@ -20,14 +20,15 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.MultipleBlankLines
     )]
-    public Task No_diagnostic_for_formatted_bodies_and_preserved_section_grouping() =>
+    public Task No_diagnostic_for_chopped_bodies_and_preserved_section_grouping() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 void M(int value)
                 {
-                    switch (value) { }
+                    switch (value)
+                    { }
 
                     switch(value)
                     {
@@ -406,6 +407,40 @@ public class LayoutTests
                         default: break;
                         // End.
                     }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_fitting_compact_empty_body_always_moves_intact_below_header() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    ↓switch (value) {  }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    {  }
                 }
             }
             """

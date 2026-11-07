@@ -118,41 +118,4 @@ public class WidthTests
                 }
                 """
             );
-
-    [Test]
-    [TestArea(
-        typeof(SwitchStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.Above,
-        Items = ItemCount.Empty,
-        MaxLineLength = 25
-    )]
-    public Task Fix_over_width_compact_empty_body_moves_intact_before_header_breaks() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(25)
-            .VerifyAsync(
-                """
-                class C
-                {
-                    void M(int value)
-                    {
-                        ↓switch (value) { }↑
-                    }
-                }
-                """,
-                """
-                class C
-                {
-                    void M(int value)
-                    {
-                        switch (value)
-                        { }
-                    }
-                }
-                """
-            );
 }
