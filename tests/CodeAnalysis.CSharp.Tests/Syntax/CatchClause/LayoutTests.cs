@@ -30,7 +30,7 @@ public class LayoutTests
                     { }
                     catch when (a)
                     { }
-                    catch (System.InvalidOperationException e) when (e.Data != null)
+                    catch (System.Exception e) when (e.Data != null)
                     { }
                     catch (System.Exception e)
                         when (e.Data != null)

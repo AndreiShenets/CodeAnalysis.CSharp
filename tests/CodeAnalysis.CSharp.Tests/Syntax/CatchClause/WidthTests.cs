@@ -86,6 +86,73 @@ public class WidthTests
         typeof(CatchClauseSyntax),
         typeof(TryStatementSyntax),
         AssertionKind.NoDiagnostic,
+        Trigger.CompactExpansionThreshold,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.Below,
+        Items = ItemCount.Single
+    )]
+    public Task No_diagnostic_for_inline_filter_header_at_fifty_characters() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    try
+                    { }
+                    catch (System.Exception e) when (e.Source != null)
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CatchClauseSyntax),
+        typeof(TryStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Below,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_inline_filter_header_at_fifty_one_characters_moves_when_below_maximum_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    try
+                    { }
+                    ↓catch (System.Exception e) when (e.Message != null)
+                    { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    try
+                    { }
+                    catch (System.Exception e)
+                        when (e.Message != null)
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CatchClauseSyntax),
+        typeof(TryStatementSyntax),
+        AssertionKind.NoDiagnostic,
         Trigger.OverWidth,
         Layout.Multiline,
         ExpectedAction.NoAction,
