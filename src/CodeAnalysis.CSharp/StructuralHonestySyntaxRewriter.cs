@@ -395,6 +395,31 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
 
     /// <summary>
+    /// Places the while parentheses, condition start and body before visiting their interiors, then reconciles
+    /// after child changes such as the condition becoming multiline.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         while (a) continue;
+    /// // After:
+    ///         while (a)
+    ///             continue;
+    /// </code></example>
+    public override SyntaxNode VisitWhileStatement(WhileStatementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (WhileStatementSyntax)base.VisitWhileStatement(current)!
+        );
+
+    /// <summary>
     /// Places the for header sections and body before visiting their interiors, then reconciles after
     /// child changes such as a header part becoming multiline.
     /// </summary>
