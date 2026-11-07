@@ -70,6 +70,42 @@ public class WalkerTests
     }
 
     [Test]
+    public async Task Multiline_if_and_else_if_conditions_close_at_the_first_if_baseline()
+    {
+        MethodDeclarationSyntax method =
+            CSharpSyntaxTree.ParseFirst<MethodDeclarationSyntax>(
+                """
+                class C
+                {
+                    void M(bool a, bool b)
+                    {
+                        if (a
+                            && b
+                        )
+                            return;
+                        else if (
+                            a
+                            && b
+                        )
+                            return;
+                    }
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+        IfStatementSyntax statement = (IfStatementSyntax)method.Body!.Statements[0];
+        IfStatementSyntax nested = (IfStatementSyntax)statement.Else!.Statement;
+
+        await Assert.That(walker.GetIndentCount(statement.Condition)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(statement.CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(statement.Statement)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(nested.Condition)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(nested.CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(nested.Statement)).IsEqualTo(3u);
+    }
+
+    [Test]
     public async Task Else_if_chain_links_share_the_first_if_baseline()
     {
         MethodDeclarationSyntax method =
