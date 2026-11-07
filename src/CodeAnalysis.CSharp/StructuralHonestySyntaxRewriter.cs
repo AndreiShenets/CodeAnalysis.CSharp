@@ -420,6 +420,32 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
 
     /// <summary>
+    /// Places the do body, trailing while, condition start and terminator before visiting their interiors,
+    /// then reconciles after child changes such as the condition becoming multiline.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         do continue; while (a);
+    /// // After:
+    ///         do
+    ///             continue;
+    ///         while (a);
+    /// </code></example>
+    public override SyntaxNode VisitDoStatement(DoStatementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (DoStatementSyntax)base.VisitDoStatement(current)!
+        );
+
+    /// <summary>
     /// Places the for header sections and body before visiting their interiors, then reconciles after
     /// child changes such as a header part becoming multiline.
     /// </summary>
