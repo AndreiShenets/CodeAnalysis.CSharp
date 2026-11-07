@@ -250,7 +250,7 @@ public class LayoutTests
         Items = ItemCount.Single,
         Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_whitespace_only_keyword_paren_break_joins_but_comment_keeps_paren_at_baseline_plus_one() =>
+    public Task Fix_whitespace_only_keyword_paren_break_joins_but_comment_keeps_paren_at_if_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -262,7 +262,7 @@ public class LayoutTests
                         return;↑
 
                     ↓if // keep
-                    (a)
+                        (a)
                         return;↑
                 }
             }
@@ -276,7 +276,49 @@ public class LayoutTests
                         return;
 
                     if // keep
-                        (a)
+                    (a)
+                        return;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(IfStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_guarded_open_paren_with_multiline_condition_separates_condition_and_close_paren() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool a, bool b)
+                {
+                    ↓if // keep
+                        (a
+                        && b)
+                        return;↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool a, bool b)
+                {
+                    if // keep
+                    (
+                        a
+                        && b
+                    )
                         return;
                 }
             }
