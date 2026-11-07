@@ -139,7 +139,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_multiline_type_starts_its_own_line_unless_it_starts_one_indent_after_ref() =>
+    public Task Fix_multiline_underlying_type_starts_its_own_line_after_ref_or_readonly() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             delegate
@@ -149,9 +149,9 @@ public class LayoutTests
                 D();
 
             delegate
-                ref System.Collections.Generic.List<
+                ↓ref System.Collections.Generic.List<
                     int
-                >
+                >↑
                 E();
             """,
             """
@@ -163,7 +163,8 @@ public class LayoutTests
                 D();
 
             delegate
-                ref System.Collections.Generic.List<
+                ref
+                System.Collections.Generic.List<
                     int
                 >
                 E();
