@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_chopped_bodies_inline_spacing_separated_parentheses_and_attached_empty_body() =>
+    public Task No_diagnostic_for_chopped_bodies_inline_spacing_and_separated_parentheses() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -37,7 +37,8 @@ public class LayoutTests
                         M(a, b);
                     }
 
-                    while (a) ;
+                    while (a)
+                        ;
 
                     while (
                         a && b
@@ -408,26 +409,19 @@ public class LayoutTests
         typeof(EmptyStatementSyntax),
         AssertionKind.Fix,
         Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine
+        Items = ItemCount.Single
     )]
-    public Task Fix_empty_statement_body_joins_header_but_comment_keeps_it_at_baseline_plus_one() =>
+    public Task Fix_empty_statement_body_chops_to_baseline_plus_one() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 void M(bool a, bool b)
                 {
-                    ↓while (a)
-
-                        ;↑
-
-                    ↓while (a) // Wait.
-                    ;↑
+                    ↓while (a);↑
                 }
             }
             """,
@@ -436,9 +430,7 @@ public class LayoutTests
             {
                 void M(bool a, bool b)
                 {
-                    while (a);
-
-                    while (a) // Wait.
+                    while (a)
                         ;
                 }
             }

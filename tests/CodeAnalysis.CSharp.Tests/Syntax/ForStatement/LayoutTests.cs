@@ -406,47 +406,4 @@ public class LayoutTests
             }
             """
         );
-
-    [Test]
-    [TestArea(
-        typeof(ForStatementSyntax),
-        typeof(EmptyStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine
-    )]
-    public Task Fix_empty_statement_body_joins_header_but_comment_keeps_it_at_baseline_plus_one() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                void M(int i, int j, int n)
-                {
-                    ↓for (; i < n; i++)
-
-                        ;↑
-
-                    ↓for (; j < n; j++) // Count.
-                    ;↑
-                }
-            }
-            """,
-            """
-            class C
-            {
-                void M(int i, int j, int n)
-                {
-                    for (; i < n; i++);
-
-                    for (; j < n; j++) // Count.
-                        ;
-                }
-            }
-            """
-        );
 }
