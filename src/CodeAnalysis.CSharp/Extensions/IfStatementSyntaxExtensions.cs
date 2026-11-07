@@ -13,7 +13,8 @@ internal static class IfStatementSyntaxExtensions
         /// <summary>
         /// Places the if statement's parentheses, condition start, embedded statement and else clause.
         /// Joins a whitespace-only <c>if</c>/<c>(</c> break with one space; protective trivia keeps <c>(</c>
-        /// on its own line at the statement baseline. The body and else always start their own lines:
+        /// on its own line at the statement baseline + 1, where the parentheses then take their baseline.
+        /// The body and else always start their own lines:
         /// a block and <c>else</c> at the statement baseline, any other statement at baseline + 1.
         /// Removes blank lines at these boundaries; standalone comments use the following part's baseline.
         /// </summary>
@@ -40,13 +41,13 @@ internal static class IfStatementSyntaxExtensions
         /// // Before:
         ///         if // keep
         ///             (a
-        ///             &amp;&amp; b) return;
+        ///                 &amp;&amp; b) return;
         /// // After (Changed = true; the condition interior is unchanged):
         ///         if // keep
-        ///         (
-        ///             a
-        ///             &amp;&amp; b
-        ///         )
+        ///             (
+        ///                 a
+        ///                 &amp;&amp; b
+        ///             )
         ///             return;
         /// </code>
         /// </example>
@@ -84,10 +85,20 @@ internal static class IfStatementSyntaxExtensions
                     cancellationToken
                 );
 
+            // Protective trivia keeps '(' below the keyword, moving the parentheses one level in.
+            uint parenIndentCount =
+                result.IfKeyword.Span.ConnectsOnTheSameLineWith(
+                    result.OpenParenToken.Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                )
+                    ? indentCount
+                    : indentCount + 1;
+
             (result, bool openerChanged) =
                 result.ReformatBoundaries(
                     [result.IfKeyword, result.OpenParenToken],
-                    BoundaryLayout.Structural(indentCount, breakRequired: false),
+                    BoundaryLayout.Structural(parenIndentCount, breakRequired: false),
                     options,
                     newLine,
                     cancellationToken
@@ -97,7 +108,7 @@ internal static class IfStatementSyntaxExtensions
                 result.ReformatBoundaries(
                     [result.OpenParenToken, result.Condition],
                     BoundaryLayout.Structural(
-                        indentCount + 1,
+                        parenIndentCount + 1,
                         breakRequired: multilineCondition && !conditionAligned
                     ),
                     options,
@@ -122,7 +133,7 @@ internal static class IfStatementSyntaxExtensions
             (result, bool closerChanged) =
                 result.ReformatBoundaries(
                     [result.Condition, result.CloseParenToken],
-                    BoundaryLayout.Structural(indentCount, breakRequired: closerSeparated),
+                    BoundaryLayout.Structural(parenIndentCount, breakRequired: closerSeparated),
                     options,
                     newLine,
                     cancellationToken

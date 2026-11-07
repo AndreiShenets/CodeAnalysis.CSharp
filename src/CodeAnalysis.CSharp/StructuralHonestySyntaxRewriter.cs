@@ -368,6 +368,55 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
 
     /// <summary>
+    /// Places the catch declaration start, filter start and block before visiting their interiors, then
+    /// reconciles after child changes such as the filter becoming multiline.
+    /// </summary>
+    /// <example>With default options at clause level 2:
+    /// <code>
+    /// // Before:
+    ///         catch (System.Exception) { }
+    /// // After:
+    ///         catch (System.Exception)
+    ///         { }
+    /// </code></example>
+    public override SyntaxNode VisitCatchClause(CatchClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (CatchClauseSyntax)base.VisitCatchClause(current)!
+        );
+
+    /// <summary>
+    /// Places the finally block before visiting its interior, then reconciles after child changes.
+    /// </summary>
+    /// <example>With default options at clause level 2:
+    /// <code>
+    /// // Before:
+    ///         finally { }
+    /// // After:
+    ///         finally
+    ///         { }
+    /// </code></example>
+    public override SyntaxNode VisitFinallyClause(FinallyClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (FinallyClauseSyntax)base.VisitFinallyClause(current)!
+        );
+
+    /// <summary>
     /// Places the if parentheses, condition start, embedded statement and else clause before visiting their
     /// interiors, then reconciles after child changes such as a condition becoming multiline.
     /// </summary>

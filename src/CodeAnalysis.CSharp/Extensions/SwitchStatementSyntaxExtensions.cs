@@ -114,8 +114,8 @@ internal static class SwitchStatementSyntaxExtensions
         /// <summary>
         /// Places the header parts from <c>switch</c> through the opening brace.
         /// With parentheses: a whitespace-only <c>switch</c>/<c>(</c> break joins with one space and protective
-        /// trivia keeps <c>(</c> at the statement baseline; a separated expression uses baseline + 1 and a separated
-        /// <c>)</c> the baseline. A multiline expression puts <c>)</c> on its own line and also starts below
+        /// trivia keeps <c>(</c> at the statement baseline + 1, where the parentheses then take their baseline;
+        /// a separated expression uses the parentheses baseline + 1 and a separated <c>)</c> that baseline. A multiline expression puts <c>)</c> on its own line and also starts below
         /// <c>(</c> unless it starts exactly one indentation level after a line-leading <c>switch</c>.
         /// <paramref name="forWidth"/> requests both breaks. A tuple expression owns its parentheses: it joins
         /// <c>switch</c>, or moves intact to baseline + 1 when multiline.
@@ -176,10 +176,20 @@ internal static class SwitchStatementSyntaxExtensions
                 return (result, joined || tupleChanged);
             }
 
+            // Protective trivia keeps '(' below the keyword, moving the parentheses one level in.
+            uint parenIndentCount =
+                result.SwitchKeyword.Span.ConnectsOnTheSameLineWith(
+                    result.OpenParenToken.Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                )
+                    ? indentCount
+                    : indentCount + 1;
+
             (result, bool openerChanged) =
                 result.ReformatBoundaries(
                     [result.SwitchKeyword, result.OpenParenToken],
-                    BoundaryLayout.Structural(indentCount, breakRequired: false),
+                    BoundaryLayout.Structural(parenIndentCount, breakRequired: false),
                     options,
                     newLine,
                     cancellationToken
@@ -197,7 +207,7 @@ internal static class SwitchStatementSyntaxExtensions
                 result.ReformatBoundaries(
                     [result.OpenParenToken, result.Expression],
                     BoundaryLayout.Structural(
-                        indentCount + 1,
+                        parenIndentCount + 1,
                         breakRequired:
                             forWidth
                             || (multilineExpression && !expressionAligned)
@@ -225,7 +235,7 @@ internal static class SwitchStatementSyntaxExtensions
             (result, bool closerChanged) =
                 result.ReformatBoundaries(
                     [result.Expression, result.CloseParenToken],
-                    BoundaryLayout.Structural(indentCount, breakRequired: closerSeparated),
+                    BoundaryLayout.Structural(parenIndentCount, breakRequired: closerSeparated),
                     options,
                     newLine,
                     cancellationToken
