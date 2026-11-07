@@ -108,7 +108,7 @@ public class WidthTests
                     {
                         fixed (
                             int* pointerToTheFirstElement =
-                                a
+                                    a
                         )
                             return;
                     }
