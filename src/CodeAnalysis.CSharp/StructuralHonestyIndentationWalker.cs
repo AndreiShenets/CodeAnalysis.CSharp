@@ -86,6 +86,63 @@ internal sealed class StructuralHonestyIndentationWalker
         return GetFirstToken(contextualCandidate).IsMaxLineLengthExceeded(options, _cancellationToken);
     }
 
+    /// <summary>
+    /// Tests the line containing a chosen candidate token in the original node's available enclosing context,
+    /// like the first-token overload. The target must belong to the candidate; nothing is registered or cached.
+    /// </summary>
+    /// <example>
+    /// For a candidate <c>await // keep</c> ⏎ <c>foreach (var item in items)</c> with target <c>(</c>,
+    /// measures the <c>foreach</c> line rather than the <c>await</c> line.
+    /// </example>
+    internal bool IsMaxLineLengthExceeded(
+        SyntaxNode original,
+        SyntaxNode candidate,
+        SyntaxToken target,
+        FormattingOptions options
+    )
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        SyntaxNode contextualCandidate =
+            ReplaceInContext(GetPartWithParent(original), candidate, restoreParentContext: true).AsNode()!;
+
+        SyntaxToken contextualTarget =
+            contextualCandidate.FindToken(contextualCandidate.SpanStart + (target.SpanStart - candidate.SpanStart));
+
+        return contextualTarget.IsMaxLineLengthExceeded(options, _cancellationToken);
+    }
+
+    /// <summary>
+    /// Tests whether a part starts the header of its nearest enclosing statement or member declaration, so
+    /// nothing of that host precedes it. Reads only first tokens along the available enclosing context.
+    /// </summary>
+    /// <example>
+    /// <c>ref readonly int M();</c> and <c>ref int x = ref y;</c> return true for their ref type;
+    /// <c>public ref int M();</c>, <c>scoped ref int x = ref y;</c> and <c>foreach (ref int x in s)</c> return false.
+    /// </example>
+    internal bool StartsHost(SyntaxNodeOrToken part)
+    {
+        SyntaxNodeOrToken contextual = ReplaceInContext(GetPartWithParent(part), part, restoreParentContext: true);
+        SyntaxToken first = GetFirstToken(contextual);
+
+        for (SyntaxNode? ancestor = contextual.Parent; ancestor is not null; ancestor = ancestor.Parent)
+        {
+            _cancellationToken.ThrowIfCancellationRequested();
+
+            if (GetFirstHeaderToken(ancestor) != first)
+            {
+                return false;
+            }
+
+            if (ancestor is StatementSyntax or MemberDeclarationSyntax)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Returns the cached part with its preserved parent, or the supplied syntax when uncached.</summary>
     /// <example>A rewritten using directive resolves to its current contents inside its preserved namespace.</example>
     private SyntaxNodeOrToken GetPartWithParent(SyntaxNodeOrToken part) =>
@@ -236,9 +293,9 @@ internal sealed class StructuralHonestyIndentationWalker
     /// after an inline colon, but no extra level after a leading colon.
     /// Variable declarations and scoped/ref types inherit their immediate parent's baseline;
     /// ref-type internal keywords and the underlying type use one flat continuation beyond it.
-    /// Placement before ref remains with the enclosing owner. A for declaration starting its own line is a header
-    /// section one level beyond the statement, while its scoped ref type continues from the statement itself;
-    /// later separated initializer/incrementor entries use two levels.
+    /// Placement before ref remains with the enclosing owner. A for declaration or foreach iteration type starting
+    /// its own line is a header section one level beyond the statement; later separated initializer/incrementor
+    /// entries use two levels, and a guarded foreach name continues its type one level in.
     /// An inline declarator continues a declaration separated from its host's start one level beyond
     /// that host, so a split value adds a level to the declaration line; leading declarators stay flat.
     /// An explicit-interface following token uses the specifier's baseline + 1 when separated, or inherits
@@ -394,13 +451,10 @@ internal sealed class StructuralHonestyIndentationWalker
                 when isFirstCodeOnLine
                 => (parent, 1),
 
-            // A scoped ref type in a for declaration continues from the statement, keeping its continuations
-            // flat at the header-section level even when the declaration itself starts a section line.
-            (
-                SyntaxKind.RefType,
-                ScopedTypeSyntax { Parent: VariableDeclarationSyntax { Parent: ForStatementSyntax statement } }
-            )
-                => (statement, 0),
+            // A separated foreach iteration type is a header section one level beyond the statement.
+            (SyntaxKind.RefType or SyntaxKind.ScopedType, CommonForEachStatementSyntax)
+                when isFirstCodeOnLine
+                => (parent, 1),
 
             (SyntaxKind.VariableDeclaration or SyntaxKind.ScopedType or SyntaxKind.RefType, _)
                 => (parent, 0),
@@ -590,6 +644,15 @@ internal sealed class StructuralHonestyIndentationWalker
             )
                 => (parent, 0),
 
+            // Unguarded foreach parentheses stay at the foreach baseline.
+            (SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, CommonForEachStatementSyntax)
+                => (parent, 0),
+
+            // A foreach name separated from its type by protective trivia continues the type.
+            (SyntaxKind.IdentifierToken, ForEachStatementSyntax statement)
+                when isFirstCodeOnLine
+                => (statement.Type, 1),
+
             // Unguarded for parentheses stay at the for baseline.
             (SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, ForStatementSyntax)
                 => (parent, 0),
@@ -695,7 +758,9 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <summary>
     /// Moves guarded control-flow parentheses one level in. When protective trivia keeps <c>(</c> below its
     /// keyword, <c>(</c> uses the statement baseline + 1, and parts after it through <c>)</c> resolve from
-    /// <c>(</c> instead of the statement. Other relations, including bodies after <c>)</c>, are unchanged.
+    /// <c>(</c> instead of the statement. Likewise, when protective trivia keeps <c>foreach</c> below
+    /// <c>await</c>, <c>(</c> follows the <c>foreach</c> line. Other relations, including bodies after <c>)</c>,
+    /// are unchanged.
     /// </summary>
     /// <example>At statement level 2, <c>(</c> and <c>)</c> use level 3 and the condition level 4:
     /// <code>
@@ -726,19 +791,43 @@ internal sealed class StructuralHonestyIndentationWalker
                     => (statement.ForKeyword, statement.OpenParenToken, statement.CloseParenToken),
                 SwitchStatementSyntax statement
                     => (statement.SwitchKeyword, statement.OpenParenToken, statement.CloseParenToken),
+                CommonForEachStatementSyntax statement
+                    => (statement.ForEachKeyword, statement.OpenParenToken, statement.CloseParenToken),
                 _ => default
             };
 
-        if (openParen.RawKind == 0
-            || keyword.Span.ConnectsOnTheSameLineWith(openParen.Span, parent.SyntaxTree, _cancellationToken)
-        )
+        if (openParen.RawKind == 0)
+        {
+            return relation;
+        }
+
+        bool parenGuarded =
+            !keyword.Span.ConnectsOnTheSameLineWith(openParen.Span, parent.SyntaxTree, _cancellationToken);
+
+        // Protective trivia after await keeps foreach one level in; its parentheses follow that line.
+        bool keywordGuarded =
+            parent is CommonForEachStatementSyntax { AwaitKeyword.RawKind: not 0 } forEach
+            && !forEach.AwaitKeyword.Span.ConnectsOnTheSameLineWith(
+                keyword.Span,
+                parent.SyntaxTree,
+                _cancellationToken
+            );
+
+        if (!parenGuarded && !keywordGuarded)
         {
             return relation;
         }
 
         if (part == openParen)
         {
-            return (parent, 1);
+            if (!keywordGuarded)
+            {
+                return (parent, 1);
+            }
+
+            return parenGuarded
+                ? (keyword, 1u)
+                : (keyword, 0u);
         }
 
         int start = GetFirstToken(part).SpanStart;
