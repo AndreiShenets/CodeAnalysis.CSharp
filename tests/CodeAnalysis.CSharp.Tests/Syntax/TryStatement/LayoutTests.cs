@@ -114,9 +114,9 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single
+        Items = ItemCount.Multiple
     )]
-    public Task Fix_authored_clause_break_separates_compact_try_block() =>
+    public Task Fix_authored_clause_break_separates_compact_try_block_and_inline_clause() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -124,7 +124,7 @@ public class LayoutTests
                 void M()
                 {
                     ↓try { }
-                    catch { }↑
+                    catch { } finally { }↑
                 }
             }
             """,
@@ -136,6 +136,7 @@ public class LayoutTests
                     try
                     { }
                     catch { }
+                    finally { }
                 }
             }
             """
