@@ -31,7 +31,8 @@ public class WidthTests
                     {
                         switch (value + value)
                         {
-                            default: break;
+                            default:
+                                break;
                         }
                     }
                 }
@@ -61,7 +62,8 @@ public class WidthTests
                     {
                         ↓switch (value + value)
                         {
-                            default: break;
+                            default:
+                                break;
                         }↑
                     }
                 }
@@ -75,7 +77,8 @@ public class WidthTests
                             value + value
                         )
                         {
-                            default: break;
+                            default:
+                                break;
                         }
                     }
                 }
@@ -107,12 +110,14 @@ public class WidthTests
                             value + value + value + value
                         )
                         {
-                            default: break;
+                            default:
+                                break;
                         }
 
                         switch (value, value, value)
                         {
-                            default: break;
+                            default:
+                                break;
                         }
                     }
                 }

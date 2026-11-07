@@ -36,8 +36,11 @@ public class LayoutTests
 
                     switch (value)
                     {
-                        case 1: break;
-                        case 2: break;
+                        case 1:
+                            break;
+
+                        case 2:
+                            break;
 
                         case 3:
                         case 4:
@@ -58,19 +61,23 @@ public class LayoutTests
         typeof(BlockSyntax),
         AssertionKind.Fix,
         Trigger.None,
-        Layout.SingleLine,
+        Layout.Multiline,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_compact_nonempty_body_expands_with_one_section_per_line() =>
+    public Task Fix_sections_sharing_brace_lines_start_own_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 void M(int value)
                 {
-                    ↓switch (value) { case 1: break; default: return; }↑
+                    ↓switch (value) { case 1:
+                            break;
+
+                        default:
+                            return; }↑
                 }
             }
             """,
@@ -81,8 +88,11 @@ public class LayoutTests
                 {
                     switch (value)
                     {
-                        case 1: break;
-                        default: return;
+                        case 1:
+                            break;
+
+                        default:
+                            return;
                     }
                 }
             }
@@ -110,8 +120,10 @@ public class LayoutTests
                 {
                     ↓switch (value) {
 
-              case 1: break;
-                            default: break;
+              case 1:
+                            break;
+                            default:
+                            break;
 
                 }↑
                 }
@@ -124,8 +136,11 @@ public class LayoutTests
                 {
                     switch (value)
                     {
-                        case 1: break;
-                        default: break;
+                        case 1:
+                            break;
+
+                        default:
+                            break;
                     }
                 }
             }
@@ -144,7 +159,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.NoBlankLines
     )]
-    public Task Fix_multiline_sections_require_blank_line_while_single_line_sections_stay_grouped() =>
+    public Task Fix_adjacent_multiline_sections_require_blank_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -157,8 +172,9 @@ public class LayoutTests
                             break;
                         case 2:
                             break;
-                        case 3: break;
-                        case 4: break;
+                        case 3:
+                        case 4:
+                            break;
                         default:
                             return;
                     }↑
@@ -178,8 +194,9 @@ public class LayoutTests
                         case 2:
                             break;
 
-                        case 3: break;
-                        case 4: break;
+                        case 3:
+                        case 4:
+                            break;
 
                         default:
                             return;
@@ -211,7 +228,8 @@ public class LayoutTests
             value
                             )
                     {
-                        default: break;
+                        default:
+                            break;
                     }↑
                 }
             }
@@ -225,7 +243,8 @@ public class LayoutTests
                         value
                     )
                     {
-                        default: break;
+                        default:
+                            break;
                     }
                 }
             }
@@ -254,12 +273,14 @@ public class LayoutTests
                 {
                     ↓switch
 
-            (value) { default: break; }↑
+            (value) { default:
+                            break; }↑
 
                     ↓switch // Keep.
                     (value)
                     {
-                        default: break;
+                        default:
+                            break;
                     }↑
                 }
             }
@@ -271,13 +292,15 @@ public class LayoutTests
                 {
                     switch (value)
                     {
-                        default: break;
+                        default:
+                            break;
                     }
 
                     switch // Keep.
                         (value)
                     {
-                        default: break;
+                        default:
+                            break;
                     }
                 }
             }
@@ -304,7 +327,8 @@ public class LayoutTests
                 void M(int value)
                 {
                     ↓switch
-            (value,  value) { default: break; }↑
+            (value,  value) { default:
+                            break; }↑
                 }
             }
             """,
@@ -315,7 +339,8 @@ public class LayoutTests
                 {
                     switch (value,  value)
                     {
-                        default: break;
+                        default:
+                            break;
                     }
                 }
             }
@@ -344,7 +369,8 @@ public class LayoutTests
                     ↓switch (value,
                             value)
                     {
-                        default: break;
+                        default:
+                            break;
                     }↑
                 }
             }
@@ -358,7 +384,8 @@ public class LayoutTests
                         (value,
                             value)
                     {
-                        default: break;
+                        default:
+                            break;
                     }
                 }
             }
@@ -386,7 +413,8 @@ public class LayoutTests
                     ↓switch (first
                         && second)
                     {
-                        default: break;
+                        default:
+                            break;
                     }↑
                 }
             }
@@ -401,7 +429,8 @@ public class LayoutTests
                         && second
                     )
                     {
-                        default: break;
+                        default:
+                            break;
                     }
                 }
             }
@@ -431,7 +460,8 @@ public class LayoutTests
                         (first
                             && second)
                     {
-                        default: break;
+                        default:
+                            break;
                     }↑
                 }
             }
@@ -447,7 +477,8 @@ public class LayoutTests
                             && second
                         )
                     {
-                        default: break;
+                        default:
+                            break;
                     }
                 }
             }
@@ -476,9 +507,11 @@ public class LayoutTests
                     ↓switch (value)
                     { // Dispatch.
             // First.
-                            case 1: break;
+                            case 1:
+                            break;
                 /* Rest. */
-                        default: break;
+                        default:
+                            break;
             // End.
                     }↑
                 }
@@ -492,9 +525,12 @@ public class LayoutTests
                     switch (value)
                     { // Dispatch.
                         // First.
-                        case 1: break;
+                        case 1:
+                            break;
+
                         /* Rest. */
-                        default: break;
+                        default:
+                            break;
                         // End.
                     }
                 }
@@ -596,13 +632,15 @@ public class LayoutTests
                     ↓switch (value
                     )
                     {
-                        default: break;
+                        default:
+                            break;
                     }↑
 
                     ↓switch (
                         value)
                     {
-                        default: break;
+                        default:
+                            break;
                     }↑
                 }
             }
@@ -614,14 +652,16 @@ public class LayoutTests
                 {
                     switch (value)
                     {
-                        default: break;
+                        default:
+                            break;
                     }
 
                     switch (
                         value
                     )
                     {
-                        default: break;
+                        default:
+                            break;
                     }
                 }
             }
