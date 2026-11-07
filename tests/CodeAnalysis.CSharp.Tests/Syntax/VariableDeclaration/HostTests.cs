@@ -88,9 +88,9 @@ public class HostTests
             {
                 void M()
                 {
-                    for (↓int i = 0, j = 10↑; i < j; i++)
+                    ↓for (int i = 0, j = 10; i < j; i++)
                     {
-                    }
+                    }↑
                 }
             }
             """,
@@ -99,8 +99,12 @@ public class HostTests
             {
                 void M()
                 {
-                    for (int i = 0,
-                        j = 10; i < j; i++)
+                    for (
+                        int i = 0,
+                            j = 10;
+                        i < j;
+                        i++
+                    )
                     {
                     }
                 }

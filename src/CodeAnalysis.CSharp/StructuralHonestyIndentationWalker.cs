@@ -236,7 +236,9 @@ internal sealed class StructuralHonestyIndentationWalker
     /// after an inline colon, but no extra level after a leading colon.
     /// Variable declarations and scoped/ref types inherit their immediate parent's baseline;
     /// ref-type internal keywords and the underlying type use one flat continuation beyond it.
-    /// Placement before ref remains with the enclosing owner.
+    /// Placement before ref remains with the enclosing owner. A for declaration starting its own line is a header
+    /// section one level beyond the statement, while its scoped ref type continues from the statement itself;
+    /// later separated initializer/incrementor entries use two levels.
     /// An inline declarator continues a declaration separated from its host's start one level beyond
     /// that host, so a split value adds a level to the declaration line; leading declarators stay flat.
     /// An explicit-interface following token uses the specifier's baseline + 1 when separated, or inherits
@@ -387,6 +389,19 @@ internal sealed class StructuralHonestyIndentationWalker
 
         return (part.Kind(), parent) switch
         {
+            // An expanded for header places its declaration as a section one level beyond the statement.
+            (SyntaxKind.VariableDeclaration, ForStatementSyntax)
+                when isFirstCodeOnLine
+                => (parent, 1),
+
+            // A scoped ref type in a for declaration continues from the statement, keeping its continuations
+            // flat at the header-section level even when the declaration itself starts a section line.
+            (
+                SyntaxKind.RefType,
+                ScopedTypeSyntax { Parent: VariableDeclarationSyntax { Parent: ForStatementSyntax statement } }
+            )
+                => (statement, 0),
+
             (SyntaxKind.VariableDeclaration or SyntaxKind.ScopedType or SyntaxKind.RefType, _)
                 => (parent, 0),
 
@@ -557,6 +572,15 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.ElseClause or SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, IfStatementSyntax)
                 => (parent, 0),
 
+            // For parentheses, including a guarded opener, stay at the for baseline.
+            (SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, ForStatementSyntax)
+                => (parent, 0),
+
+            // Separated initializer and incrementor entries after the first continue their section.
+            (_, ForStatementSyntax statement)
+                when isFirstCodeOnLine && IsLaterForListEntry(statement, part)
+                => (parent, 2),
+
             // Switch braces and parentheses, including a guarded opener, stay at the switch baseline.
             (
                 SyntaxKind.OpenBraceToken
@@ -624,6 +648,15 @@ internal sealed class StructuralHonestyIndentationWalker
             _ => (parent, 1)
         };
     }
+
+    /// <summary>Tests whether a part is an initializer or incrementor entry after its list's first entry.</summary>
+    /// <example>In <c>for (i = 0, j = n; i &lt; j; i++, j--)</c>, true for <c>j = n</c> and <c>j--</c> only.</example>
+    private static bool IsLaterForListEntry(ForStatementSyntax statement, SyntaxNodeOrToken part) =>
+        part.AsNode() is ExpressionSyntax expression
+        && (
+            statement.Initializers.IndexOf(expression) > 0
+            || statement.Incrementors.IndexOf(expression) > 0
+        );
 
     private SyntaxNodeOrToken GetPrecedingDirectComponent(SyntaxNode parent, SyntaxNodeOrToken part)
     {

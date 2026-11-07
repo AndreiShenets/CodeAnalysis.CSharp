@@ -483,4 +483,50 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(IfStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "Close paren follows the open paren break"
+    )]
+    public Task Fix_close_paren_joins_back_without_open_paren_break_and_separates_with_it() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool a, bool b)
+                {
+                    ↓if (a && b
+                    )
+                        return;↑
+
+                    ↓if (
+                        a && b)
+                        return;↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool a, bool b)
+                {
+                    if (a && b)
+                        return;
+
+                    if (
+                        a && b
+                    )
+                        return;
+                }
+            }
+            """
+        );
 }

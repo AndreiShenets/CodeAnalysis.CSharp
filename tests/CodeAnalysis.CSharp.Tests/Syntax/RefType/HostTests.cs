@@ -111,12 +111,12 @@ public class HostTests
                 {
                     int value = 0;
 
-                    for (
+                    ↓for (
                         scoped
-                        ↓ref
+                        ref
             readonly
-            int↑ alias = ref value; false;)
-                    { }
+            int alias = ref value; false;)
+                    { }↑
                 }
             }
             """,
@@ -131,7 +131,9 @@ public class HostTests
                         scoped
                         ref
                         readonly
-                        int alias = ref value; false;)
+                        int alias = ref value;
+                        false;
+                    )
                     { }
                 }
             }

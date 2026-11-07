@@ -105,10 +105,24 @@ internal static class IfStatementSyntaxExtensions
                     cancellationToken
                 );
 
+            // A separated ')' balances a separated condition; otherwise a whitespace-only break joins back.
+            bool closerSeparated =
+                multilineCondition
+                || !result.OpenParenToken.Span.ConnectsOnTheSameLineWith(
+                    result.Condition.GetFirstToken().Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                );
+
+            (result, bool closerJoined) =
+                closerSeparated
+                    ? (result, false)
+                    : result.JoinCloseParen(cancellationToken);
+
             (result, bool closerChanged) =
                 result.ReformatBoundaries(
                     [result.Condition, result.CloseParenToken],
-                    BoundaryLayout.Structural(indentCount, breakRequired: multilineCondition),
+                    BoundaryLayout.Structural(indentCount, breakRequired: closerSeparated),
                     options,
                     newLine,
                     cancellationToken
@@ -175,11 +189,47 @@ internal static class IfStatementSyntaxExtensions
                 joined
                 || openerChanged
                 || conditionChanged
+                || closerJoined
                 || closerChanged
                 || statementChanged
                 || elseChanged
                 || widthChanged
             );
+        }
+
+        /// <summary>
+        /// Joins a whitespace-only break between the condition and <c>)</c> with no separator.
+        /// Protective trivia leaves the boundary unchanged; the condition interior is unchanged.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// // Before:
+        /// if (a &amp;&amp; b
+        /// )
+        /// // After (Changed = true):
+        /// if (a &amp;&amp; b)
+        /// </code>
+        /// <c>if (a &amp;&amp; b // keep</c> followed by <c>)</c> is unchanged.
+        /// </example>
+        private (IfStatementSyntax Node, bool Changed) JoinCloseParen(CancellationToken cancellationToken)
+        {
+            SyntaxToken last = node.Condition.GetLastToken();
+
+            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
+                last.JoinWhitespaceOnlyBoundary(node.CloseParenToken, default, cancellationToken);
+
+            return joined
+                ? (
+                    node.ReplaceTokens(
+                        [last, node.CloseParenToken],
+                        (original, _) =>
+                            original == last
+                                ? original.WithTrailingTrivia(trailing)
+                                : original.WithLeadingTrivia(leading)
+                    ),
+                    true
+                )
+                : (node, false);
         }
 
         /// <summary>
