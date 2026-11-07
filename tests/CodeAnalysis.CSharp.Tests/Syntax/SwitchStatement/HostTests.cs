@@ -25,14 +25,20 @@ public class HostTests
             .VerifyAsync(
                 """
                 ↓switch (args.Length) {
-                        case 0: break;
-                        default: break; }↑
+                        case 0:
+                        break;
+
+                        default:
+                        break; }↑
                 """,
                 """
                 switch (args.Length)
                 {
-                    case 0: break;
-                    default: break;
+                    case 0:
+                        break;
+
+                    default:
+                        break;
                 }
                 """
             );
@@ -43,7 +49,7 @@ public class HostTests
         typeof(SwitchSectionSyntax),
         AssertionKind.Fix,
         Trigger.None,
-        Layout.SingleLine,
+        Layout.Multiline,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
@@ -58,7 +64,9 @@ public class HostTests
                     switch (value)
                     {
                         default:
-                            ↓switch (value) { case 1: break; }↑
+                            ↓switch (value) { case 1:
+                                    break; }↑
+
                             break;
                     }
                 }
@@ -74,8 +82,10 @@ public class HostTests
                         default:
                             switch (value)
                             {
-                                case 1: break;
+                                case 1:
+                                    break;
                             }
+
                             break;
                     }
                 }

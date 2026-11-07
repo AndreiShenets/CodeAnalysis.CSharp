@@ -548,6 +548,32 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
 
     /// <summary>
+    /// Places the section's labels and statements before visiting their interiors, then reconciles after child
+    /// changes such as a statement becoming multiline.
+    /// </summary>
+    /// <example>With default options at section level 3:
+    /// <code>
+    /// // Before:
+    ///             case 1: M(); break;
+    /// // After:
+    ///             case 1:
+    ///                 M();
+    ///                 break;
+    /// </code></example>
+    public override SyntaxNode VisitSwitchSection(SwitchSectionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (SwitchSectionSyntax)base.VisitSwitchSection(current)!
+        );
+
+    /// <summary>
     /// Places the else clause's statement before visiting it, keeping a nested if on the <c>else</c> line.
     /// </summary>
     /// <example>With default options at clause level 2:
