@@ -339,6 +339,34 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (BlockSyntax)base.VisitBlock(current)!
         );
 
+    /// <summary>
+    /// Places the try block and immediate catch/finally clauses before visiting their interiors, then
+    /// reconciles after child changes such as try-block expansion make the statement multiline.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         try { M(); } catch { }
+    /// // After:
+    ///         try
+    ///         {
+    ///             M();
+    ///         }
+    ///         catch { }
+    /// </code></example>
+    public override SyntaxNode VisitTryStatement(TryStatementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (TryStatementSyntax)base.VisitTryStatement(current)!
+        );
+
     public override SyntaxNode VisitConstructorDeclaration(ConstructorDeclarationSyntax node) =>
         VisitTwice(
             node,
