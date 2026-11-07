@@ -207,16 +207,73 @@ internal static class SwitchStatementSyntaxExtensions
                     cancellationToken
                 );
 
+            // A separated ')' balances a separated expression; otherwise a whitespace-only break joins back.
+            bool closerSeparated =
+                forWidth
+                || multilineExpression
+                || !result.OpenParenToken.Span.ConnectsOnTheSameLineWith(
+                    result.Expression.GetFirstToken().Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                );
+
+            (result, bool closerJoined) =
+                closerSeparated
+                    ? (result, false)
+                    : result.JoinCloseParen(cancellationToken);
+
             (result, bool closerChanged) =
                 result.ReformatBoundaries(
                     [result.Expression, result.CloseParenToken],
-                    BoundaryLayout.Structural(indentCount, breakRequired: forWidth || multilineExpression),
+                    BoundaryLayout.Structural(indentCount, breakRequired: closerSeparated),
                     options,
                     newLine,
                     cancellationToken
                 );
 
-            return (result, joined || openerChanged || expressionChanged || closerChanged);
+            return (
+                result,
+                joined
+                || openerChanged
+                || expressionChanged
+                || closerJoined
+                || closerChanged
+            );
+        }
+
+        /// <summary>
+        /// Joins a whitespace-only break between the governing expression and <c>)</c> with no separator.
+        /// Protective trivia leaves the boundary unchanged; the expression interior is unchanged.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// // Before:
+        /// switch (value
+        /// )
+        /// // After (Changed = true):
+        /// switch (value)
+        /// </code>
+        /// <c>switch (value // keep</c> followed by <c>)</c> is unchanged.
+        /// </example>
+        private (SwitchStatementSyntax Node, bool Changed) JoinCloseParen(CancellationToken cancellationToken)
+        {
+            SyntaxToken last = node.Expression.GetLastToken();
+
+            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
+                last.JoinWhitespaceOnlyBoundary(node.CloseParenToken, default, cancellationToken);
+
+            return joined
+                ? (
+                    node.ReplaceTokens(
+                        [last, node.CloseParenToken],
+                        (original, _) =>
+                            original == last
+                                ? original.WithTrailingTrivia(trailing)
+                                : original.WithLeadingTrivia(leading)
+                    ),
+                    true
+                )
+                : (node, false);
         }
 
         /// <summary>

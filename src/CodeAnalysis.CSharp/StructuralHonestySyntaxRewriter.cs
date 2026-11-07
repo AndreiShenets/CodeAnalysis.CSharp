@@ -395,6 +395,31 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
 
     /// <summary>
+    /// Places the for header sections and body before visiting their interiors, then reconciles after
+    /// child changes such as a header part becoming multiline.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         for (int i = 0; i &lt; n; i++) continue;
+    /// // After:
+    ///         for (int i = 0; i &lt; n; i++)
+    ///             continue;
+    /// </code></example>
+    public override SyntaxNode VisitForStatement(ForStatementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ForStatementSyntax)base.VisitForStatement(current)!
+        );
+
+    /// <summary>
     /// Places the switch header, braces and whole sections before visiting their interiors, then reconciles
     /// after child changes such as a governing expression or section becoming multiline.
     /// </summary>
