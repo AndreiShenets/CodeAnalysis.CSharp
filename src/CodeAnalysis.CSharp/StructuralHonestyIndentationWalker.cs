@@ -237,6 +237,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Variable declarations and scoped/ref types inherit their immediate parent's baseline;
     /// ref-type internal keywords and the underlying type use one flat continuation beyond it.
     /// Placement before ref remains with the enclosing owner.
+    /// An inline declarator continues a declaration separated from its host's start one level beyond
+    /// that host, so a split value adds a level to the declaration line; leading declarators stay flat.
     /// An explicit-interface following token uses the specifier's baseline + 1 when separated, or inherits
     /// its terminal dot's baseline when inline. Inline operator tails inherit the preceding component.
     /// Explicit-method parameter lists, including protected detached openers, follow the preceding name
@@ -387,6 +389,13 @@ internal sealed class StructuralHonestyIndentationWalker
         {
             (SyntaxKind.VariableDeclaration or SyntaxKind.ScopedType or SyntaxKind.RefType, _)
                 => (parent, 0),
+
+            (SyntaxKind.VariableDeclarator, VariableDeclarationSyntax declaration)
+                when !isFirstCodeOnLine
+                    && declaration.Parent is { } host
+                    && GetFirstToken(declaration) != GetFirstHeaderToken(host)
+                    && IsFirstCodeOnLine(declaration)
+                => (parent, 1),
 
             (_, RefTypeSyntax)
                 => (parent, 1),
