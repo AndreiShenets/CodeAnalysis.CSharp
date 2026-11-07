@@ -121,33 +121,36 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 34,
+        MaxLineLength = 28,
         Items = ItemCount.Single
     )]
-    public Task Fix_lambda_list_width_includes_enclosing_if_header() =>
+    public Task Fix_lambda_list_width_includes_preceding_text_on_embedded_statement_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(34)
+            .WithMaxLineLength(28)
             .VerifyAsync(
                 """
                 class C
                 {
+                    System.Func<int, int> f;
+
                     void M()
                     {
-                        System.Func<int, int> f;
-                        if (true) f = ↓(int x)↑ => x;
+                        if (true)
+                            f = ↓(int x)↑ => x;
                     }
                 }
                 """,
                 """
                 class C
                 {
+                    System.Func<int, int> f;
+
                     void M()
                     {
-                        System.Func<int, int> f;
-
-                        if (true) f = (
-                            int x
-                        ) => x;
+                        if (true)
+                            f = (
+                                int x
+                            ) => x;
                     }
                 }
                 """

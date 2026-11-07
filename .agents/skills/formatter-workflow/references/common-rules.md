@@ -17,6 +17,19 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 - Attached blocks share the preceding component's baseline. Ordinary entries use baseline +1; closers use baseline. Apply contract offsets for continuations/sections.
 - **Braced-body placement:** the host moves a braced body below its header when either is multiline, contents require expansion, or shared comment placement requires separation. Remove structural header/body gaps; move compact empty braces intact.
 - **Sibling clauses:** a statement's continuation clauses (`catch`/`finally`, `else`) stay inline or start a line at the statement's baseline. Remove gaps before them; standalone comments before a clause use that baseline. The statement owns this placement and its separation triggers; clause interiors stay with their owners.
+- **Control-flow bodies:** embedded-statement bodies of control-flow statements and clauses (`if`, `else`, loops) are always chopped: braced bodies start a line at the statement baseline, other statements at baseline + 1. Remove gaps before them. Never insert or remove braces.
+- **Control-flow parentheses:** applies to every control-flow statement/clause keyword and its `(` (`if`, `while`, `for`, `foreach`, `switch`, `using`, `lock`, `catch`, …). A whitespace-only keyword/`(` break joins with one space. Preserve authored breaks after `(` and before `)`: a separated header uses baseline + 1, a separated `)` the statement baseline. A multiline header puts `)` on its own line; unless its line starts with the keyword and `(` (e.g. `else if`), the header also starts a line. The statement owns no width step here.
+- **Guarded control-flow parentheses:** protective trivia between the keyword and `(` keeps `(` on its own line at the statement baseline; a multiline header then also starts a line after `(`.
+
+  ```csharp
+  while // keep
+  (
+      a
+      && b
+  )
+      M();
+  ```
+
 - **Method-like bodies:** methods, constructors and destructors share body and arrow-clause placement. Braced bodies follow braced-body placement. An arrow clause keeps its authored position unless a host separation trigger applies; a compact over-width clause moves intact to the header baseline + 1 before header width reductions. Clause interiors stay with ArrowExpressionClause.
 - **Compact expansion threshold:** where compact nonempty layout is allowed, chop when **both** direct-entry count and local construct length exceed their thresholds. Neither alone requires expansion; maximum line width triggers independently. Preserve authored multiline layouts and chop entries rather than join them back.
 - Trailing comments stay with their token/entry, including openers. Standalone inter-entry comments accompany the next entry.
