@@ -209,4 +209,63 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_whitespace_only_break_after_host_leading_ref_joins_next_part() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            interface I
+            {
+                ↓ref
+                    readonly
+                    int↑ M();
+
+                ↓ref
+                    int↑ N();
+            }
+            """,
+            """
+            interface I
+            {
+                ref readonly
+                    int M();
+
+                ref int N();
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        IndentSize = 2
+    )]
+    public Task No_diagnostic_for_break_after_host_leading_ref_wider_than_one_indent() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithIndentSize(2)
+            .VerifyAsync(
+                """
+                interface I
+                {
+                  ref
+                    readonly int M();
+                }
+                """
+            );
 }
