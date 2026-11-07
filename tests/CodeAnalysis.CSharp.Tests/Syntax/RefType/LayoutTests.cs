@@ -132,20 +132,41 @@ public class LayoutTests
     [TestArea(
         typeof(RefTypeSyntax),
         typeof(DelegateDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
+        AssertionKind.Fix,
+        Trigger.Multiline,
         Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_multiline_type_content_attached_to_the_last_keyword() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
+    public Task Fix_multiline_type_starts_its_own_line_unless_it_starts_one_indent_after_ref() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             delegate
-                ref readonly System.Collections.Generic.List<
+                ↓ref readonly System.Collections.Generic.List<
+                    int
+                >↑
+                D();
+
+            delegate
+                ref System.Collections.Generic.List<
+                    int
+                >
+                E();
+            """,
+            """
+            delegate
+                ref readonly
+                System.Collections.Generic.List<
                     int
                 >
                 D();
+
+            delegate
+                ref System.Collections.Generic.List<
+                    int
+                >
+                E();
             """
         );
 

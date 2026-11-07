@@ -49,16 +49,16 @@ public class WidthTests
     [TestArea(
         typeof(RefTypeSyntax),
         typeof(MethodDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
+        AssertionKind.Fix,
+        Trigger.OverWidth,
         Layout.Multiline,
-        ExpectedAction.NoAction,
+        ExpectedAction.Expand,
         WidthPosition.Above,
         Items = ItemCount.Multiple,
         MaxLineLength = 18
     )]
-    public Task No_diagnostic_for_overlong_ref_and_ref_readonly_interiors() =>
-        StructuralHonestyAnalyzer.CreateTest()
+    public Task Fix_continued_ref_type_moves_underlying_type_then_readonly_flat_below_ref() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(18)
             .VerifyAsync(
                 """
@@ -66,12 +66,29 @@ public class WidthTests
                 {
                     public
                         abstract
-                        ref decimal
+                        ↓ref decimal↑
                         M();
 
                     public
                         abstract
-                        ref readonly int
+                        ↓ref readonly int↑
+                        N();
+                }
+                """,
+                """
+                abstract class C
+                {
+                    public
+                        abstract
+                        ref
+                        decimal
+                        M();
+
+                    public
+                        abstract
+                        ref
+                        readonly
+                        int
                         N();
                 }
                 """
@@ -88,7 +105,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 18
     )]
-    public Task Fix_indentation_crossing_width_limit_does_not_split_the_inline_keyword_type_boundary() =>
+    public Task Fix_indentation_crossing_width_limit_moves_underlying_type_below_readonly() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(18)
             .VerifyAsync(
@@ -108,8 +125,142 @@ public class WidthTests
                     public
                         abstract
                         ref
-                        readonly int
+                        readonly
+                        int
                         M();
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Single,
+        MaxLineLength = 24
+    )]
+    public Task Fix_underlying_type_moves_after_name_and_stops_before_whole_ref_type() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(24)
+            .VerifyAsync(
+                """
+                interface I
+                {
+                    ↓public ref readonly int M();↑
+                }
+                """,
+                """
+                interface I
+                {
+                    public ref readonly
+                        int
+                        M();
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Single,
+        MaxLineLength = 16
+    )]
+    public Task Fix_ref_type_parts_move_right_to_left_below_a_leading_modifier() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(16)
+            .VerifyAsync(
+                """
+                interface I
+                {
+                    ↓public ref readonly int M();↑
+                }
+                """,
+                """
+                interface I
+                {
+                    public
+                        ref
+                        readonly
+                        int
+                        M();
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Single,
+        MaxLineLength = 15
+    )]
+    public Task Fix_readonly_stays_after_host_leading_ref_not_wider_than_one_indent() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(15)
+            .VerifyAsync(
+                """
+                interface I
+                {
+                    ↓ref readonly int M();↑
+                }
+                """,
+                """
+                interface I
+                {
+                    ref readonly
+                        int
+                        M();
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Single,
+        IndentSize = 2,
+        MaxLineLength = 13
+    )]
+    public Task Fix_readonly_moves_after_host_leading_ref_wider_than_one_indent() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentSize(2)
+            .WithMaxLineLength(13)
+            .VerifyAsync(
+                """
+                interface I
+                {
+                  ↓ref readonly int M();↑
+                }
+                """,
+                """
+                interface I
+                {
+                  ref
+                    readonly
+                    int
+                    M();
                 }
                 """
             );
