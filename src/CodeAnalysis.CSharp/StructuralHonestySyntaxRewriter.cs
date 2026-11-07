@@ -327,6 +327,33 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (RefTypeSyntax)base.VisitRefType(current)!
         );
 
+    /// <summary>
+    /// Places the type after <c>scoped</c> before visiting it, then reconciles after child changes such as the
+    /// type becoming multiline.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         scoped
+    ///         ref int alias = ref f;
+    /// // After:
+    ///         scoped
+    ///             ref int alias = ref f;
+    /// </code></example>
+    public override SyntaxNode VisitScopedType(ScopedTypeSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current) + 1,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ScopedTypeSyntax)base.VisitScopedType(current)!
+        );
+
     public override SyntaxNode VisitBlock(BlockSyntax node) =>
         VisitTwice(
             node,

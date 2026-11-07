@@ -1,0 +1,84 @@
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class ScopedTypeSyntaxExtensions
+{
+    extension(ScopedTypeSyntax node)
+    {
+        /// <summary>
+        /// Normalizes the <c>scoped</c>/type boundary at the continuation level, starting a line before a
+        /// multiline type, then moves the type below <c>scoped</c> while its line is still over width.
+        /// Preserves authored code-line separation, inline spacing, exterior trivia and the type's interior;
+        /// the host owns placement before <c>scoped</c>, and a ref type keeps its own parts.
+        /// </summary>
+        /// <example>With statement level 2 and continuationIndentCount = 3:
+        /// <code>
+        /// // Before:
+        ///         scoped
+        ///
+        ///         ref readonly int alias = ref f;
+        /// // After (Changed = true):
+        ///         scoped
+        ///             ref readonly int alias = ref f;
+        /// </code>
+        /// With max_line_length = 30, after the declaration moved its declarator:
+        /// <code>
+        /// // Before:
+        ///         scoped ref readonly int
+        ///             alias = ref f;
+        /// // After (Changed = true):
+        ///         scoped
+        ///             ref readonly int
+        ///             alias = ref f;
+        /// </code>
+        /// </example>
+        internal (ScopedTypeSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            uint continuationIndentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            (ScopedTypeSyntax result, bool changed) =
+                node.ReformatBoundaries(
+                    [node.ScopedKeyword, node.Type],
+                    BoundaryLayout.Structural(
+                        continuationIndentCount,
+                        breakRequired: node.Type.Span.IsMultiline(node.SyntaxTree, cancellationToken)
+                    ),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            SyntaxToken typeStart = result.Type.GetFirstToken();
+
+            bool typeInline =
+                result.ScopedKeyword.Span.ConnectsOnTheSameLineWith(typeStart.Span, result.SyntaxTree, cancellationToken);
+
+            if (typeInline
+                && indentationWalker.IsMaxLineLengthExceeded(node, result, typeStart, options)
+                && !(indentationWalker.StartsHost(node) && typeStart.FollowsNarrowLeftPart(options, cancellationToken))
+            )
+            {
+                (result, _) =
+                    result.ReformatBoundaries(
+                        [result.ScopedKeyword, result.Type],
+                        BoundaryLayout.Structural(continuationIndentCount, breakRequired: true),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                changed = true;
+            }
+
+            return (result, changed);
+        }
+    }
+}

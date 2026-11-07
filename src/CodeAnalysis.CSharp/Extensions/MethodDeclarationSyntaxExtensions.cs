@@ -16,8 +16,7 @@ internal static class MethodDeclarationSyntaxExtensions
         /// <summary>
         /// Formats method-owned header, attribute, constraint-start, body-start and terminator boundaries.
         /// Applies body and section width reductions, then moves the name, the return type and modifiers
-        /// after the first one, right to left, as needed. A ref return type whose own underlying-type move would
-        /// make the line fit stays in place for its owner.
+        /// after the first one, right to left, as needed.
         /// A fitting prefix through a compact nonempty parameter opener leaves header placement unchanged
         /// for the parameter owner's independent chopping; it does not force or remember that chopping.
         /// Child interiors remain opaque; their formatters run only through ordinary rewriter traversal.
@@ -82,14 +81,6 @@ internal static class MethodDeclarationSyntaxExtensions
                     result.ReformatNamePlacement(options, indentCount, newLine, cancellationToken);
 
                 (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
-            }
-
-            // The ref type's own underlying-type move comes before moving the whole return type.
-            if (result.ReturnType is RefTypeSyntax refType
-                && refType.FitsAfterUnderlyingTypeSplit(result, options, indentCount, cancellationToken)
-            )
-            {
-                return (result, changed || sectionChanged || nameChanged);
             }
 
             bool returnTypeChanged = false;

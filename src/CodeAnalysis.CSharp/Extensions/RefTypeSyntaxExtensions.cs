@@ -114,35 +114,6 @@ internal static class RefTypeSyntaxExtensions
         }
 
         /// <summary>
-        /// Predicts whether this ref type's own underlying-type move leaves the host's current line fitting, so
-        /// the host can keep the whole ref type in place. Measures the line through the last keyword at the
-        /// supplied structural level; an already separated underlying type predicts no fit.
-        /// No layout is generated, applied or requested.
-        /// </summary>
-        /// <example>With a method host at baseline 1 and max_line_length = 24, after the name moved:
-        /// <code>
-        ///     public ref readonly int
-        ///         M();
-        /// </code>
-        /// Result: true; <c>    public ref readonly</c> is 23 columns.</example>
-        internal bool FitsAfterUnderlyingTypeSplit(
-            SyntaxNode context,
-            FormattingOptions options,
-            uint indentCount,
-            CancellationToken cancellationToken
-        )
-        {
-            SyntaxToken lastKeyword = node.GetLastKeyword();
-
-            return lastKeyword.Span.ConnectsOnTheSameLineWith(
-                    node.Type.GetFirstToken().Span,
-                    node.SyntaxTree,
-                    cancellationToken
-                )
-                && !context.IsMaxLineLengthExceeded(options, lastKeyword, indentCount, lastKeyword, cancellationToken);
-        }
-
-        /// <summary>
         /// Normalizes only the ref/readonly and last-keyword/type boundaries at the continuation level, starting a
         /// line before a multiline underlying type. Other authored code-line separation and inline spacing stay.
         /// </summary>
