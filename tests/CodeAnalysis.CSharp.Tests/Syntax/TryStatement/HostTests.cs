@@ -28,10 +28,7 @@ public class HostTests
                     {
                         System.Console.WriteLine();
                     }
-                    catch (System.Exception)
-                    {
-                        System.Console.WriteLine();
-                    }
+                    catch (System.Exception) { }
                     finally { }↑
                 """,
                 """
@@ -39,10 +36,7 @@ public class HostTests
                 {
                     System.Console.WriteLine();
                 }
-                catch (System.Exception)
-                {
-                    System.Console.WriteLine();
-                }
+                catch (System.Exception) { }
                 finally { }
                 """
             );

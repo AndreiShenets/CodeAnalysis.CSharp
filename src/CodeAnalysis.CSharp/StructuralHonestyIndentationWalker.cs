@@ -540,6 +540,10 @@ internal sealed class StructuralHonestyIndentationWalker
             )
                 => (parent, 0),
 
+            // Separated catch and finally clauses continue the try statement at its baseline.
+            (SyntaxKind.CatchClause or SyntaxKind.FinallyClause, TryStatementSyntax)
+                => (parent, 0),
+
             (SyntaxKind.TypeParameterConstraintClause, _)
                 => isFirstCodeOnLine
                     ? (GetDeclarationNameComponent(parent), 1u)
