@@ -73,7 +73,9 @@ internal static class MethodDeclarationSyntaxExtensions
             }
 
             bool nameChanged = false;
-            SyntaxToken name = result.ExplicitInterfaceSpecifier?.GetFirstToken() ?? result.Identifier;
+
+            SyntaxNodeOrToken name =
+                result.ExplicitInterfaceSpecifier?.AsSyntaxNodeOrToken() ?? result.Identifier;
 
             if (result.CanWrap(name, options, indentCount, cancellationToken))
             {
@@ -86,7 +88,7 @@ internal static class MethodDeclarationSyntaxExtensions
             bool returnTypeChanged = false;
 
             if (result.Modifiers.Count > 0
-                && result.CanWrap(result.ReturnType.GetFirstToken(), options, indentCount, cancellationToken)
+                && result.CanWrap(result.ReturnType, options, indentCount, cancellationToken)
             )
             {
                 (result, returnTypeChanged) =
@@ -255,19 +257,26 @@ internal static class MethodDeclarationSyntaxExtensions
         /// <summary>
         /// Tests only the line that moving this still-inline component can shorten, at its structural header level.
         /// Excess authored indentation is not header-width pressure; code and interior spacing remain measured.
-        /// A component after code not wider than one indentation level stays, since moving it gains no width.
+        /// A single-line component after code not wider than one indentation level stays, since moving it gains
+        /// no width. A multiline component still moves so its continuations align with its new start.
         /// </summary>
         /// <example>An overlong name line returns true; an over-indented otherwise fitting line returns false.</example>
         private bool CanWrap(
-            SyntaxToken first,
+            SyntaxNodeOrToken part,
             FormattingOptions options,
             uint indentCount,
             CancellationToken cancellationToken
         )
         {
+            SyntaxToken first = part.IsToken ? part.AsToken() : part.AsNode()!.GetFirstToken();
+
+            bool multiline =
+                part.IsNode
+                && part.AsNode()!.Span.IsMultiline(node.SyntaxTree, cancellationToken);
+
             if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
                 || !node.IsMaxLineLengthExceeded(options, first, cancellationToken)
-                || first.FollowsNarrowLeftPart(options, cancellationToken)
+                || (!multiline && first.FollowsNarrowLeftPart(options, cancellationToken))
             )
             {
                 return false;
