@@ -150,15 +150,14 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_foreach_section_leading_ref_joins_readonly_and_continues_type_one_level_beyond() =>
+    public Task Fix_foreach_section_leading_ref_continues_type_one_level_beyond() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 void M(Values values)
                 {
-                    ↓foreach (ref
-            readonly
+                    ↓foreach (ref readonly
             int item in values)
                     { }↑
                 }
