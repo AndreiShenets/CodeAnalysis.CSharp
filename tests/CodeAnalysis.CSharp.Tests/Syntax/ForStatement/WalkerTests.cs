@@ -75,7 +75,7 @@ public class WalkerTests
     }
 
     [Test]
-    public async Task Guarded_open_paren_and_empty_section_semicolon_use_for_relative_levels()
+    public async Task Guarded_parens_and_empty_section_semicolon_use_for_baseline_plus_one_relative_levels()
     {
         ForStatementSyntax statement =
             CSharpSyntaxTree.ParseFirst<ForStatementSyntax>(
@@ -85,10 +85,10 @@ public class WalkerTests
                     void M(int i, int n)
                     {
                         for // keep
-                        (
-                            ;
-                            i < n;
-                        )
+                            (
+                                ;
+                                i < n;
+                            )
                             i++;
                     }
                 }
@@ -97,9 +97,9 @@ public class WalkerTests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(statement.OpenParenToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(statement.FirstSemicolonToken)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(statement.Condition)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(statement.CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(statement.OpenParenToken)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(statement.FirstSemicolonToken)).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(statement.Condition)).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(statement.CloseParenToken)).IsEqualTo(3u);
     }
 }

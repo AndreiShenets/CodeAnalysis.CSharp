@@ -153,7 +153,7 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_whitespace_only_keyword_paren_break_joins_but_comment_keeps_paren_at_for_baseline() =>
+    public Task Fix_whitespace_only_keyword_paren_break_joins_but_comment_indents_guarded_paren_one_level() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -166,7 +166,7 @@ public class LayoutTests
                         continue;↑
 
                     ↓for // keep
-                        (int i = 0; i < n; i++)
+                    (int i = 0; i < n; i++)
                         continue;↑
                 }
             }
@@ -180,7 +180,7 @@ public class LayoutTests
                         continue;
 
                     for // keep
-                    (int i = 0; i < n; i++)
+                        (int i = 0; i < n; i++)
                         continue;
                 }
             }

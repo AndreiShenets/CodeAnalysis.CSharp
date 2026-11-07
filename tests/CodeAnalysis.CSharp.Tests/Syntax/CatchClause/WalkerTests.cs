@@ -9,7 +9,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.CatchClause;
 public class WalkerTests
 {
     [Test]
-    public async Task Guarded_declaration_and_block_use_catch_baseline_and_separated_filter_adds_one_level()
+    public async Task Guarded_declaration_and_separated_filter_add_one_level_and_block_uses_catch_baseline()
     {
         CatchClauseSyntax catchClause =
             CSharpSyntaxTree.ParseFirst<CatchClauseSyntax>(
@@ -21,7 +21,9 @@ public class WalkerTests
                         try
                         { }
                         catch // keep
-                        (System.Exception e)
+                            (
+                                System.Exception e
+                            )
                             when (e.Data != null)
                         { }
                     }
@@ -32,7 +34,7 @@ public class WalkerTests
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
         await Assert.That(walker.GetIndentCount(catchClause)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(catchClause.Declaration)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(catchClause.Declaration)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(catchClause.Filter)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(catchClause.Block)).IsEqualTo(2u);
     }

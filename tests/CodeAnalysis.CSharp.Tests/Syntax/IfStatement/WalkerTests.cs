@@ -41,7 +41,7 @@ public class WalkerTests
     }
 
     [Test]
-    public async Task Guarded_open_paren_and_close_paren_use_if_baseline_around_separated_condition()
+    public async Task Guarded_parens_use_if_baseline_plus_one_around_separated_condition()
     {
         IfStatementSyntax statement =
             CSharpSyntaxTree.ParseFirst<IfStatementSyntax>(
@@ -51,10 +51,10 @@ public class WalkerTests
                     void M(bool a, bool b)
                     {
                         if // keep
-                        (
-                            a
-                            && b
-                        )
+                            (
+                                a
+                                && b
+                            )
                             return;
                     }
                 }
@@ -63,9 +63,9 @@ public class WalkerTests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(statement.OpenParenToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(statement.Condition)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(statement.CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(statement.OpenParenToken)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(statement.Condition)).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(statement.CloseParenToken)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(statement.Statement)).IsEqualTo(3u);
     }
 

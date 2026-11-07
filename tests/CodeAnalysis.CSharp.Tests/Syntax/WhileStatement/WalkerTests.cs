@@ -46,7 +46,7 @@ public class WalkerTests
     }
 
     [Test]
-    public async Task Guarded_open_paren_and_close_paren_use_while_baseline_around_separated_condition()
+    public async Task Guarded_parens_use_while_baseline_plus_one_around_separated_condition()
     {
         WhileStatementSyntax statement =
             CSharpSyntaxTree.ParseFirst<WhileStatementSyntax>(
@@ -56,10 +56,10 @@ public class WalkerTests
                     void M(bool a, bool b)
                     {
                         while // keep
-                        (
-                            a
-                            && b
-                        )
+                            (
+                                a
+                                && b
+                            )
                             continue;
                     }
                 }
@@ -68,9 +68,9 @@ public class WalkerTests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(statement.OpenParenToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(statement.Condition)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(statement.CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(statement.OpenParenToken)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(statement.Condition)).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(statement.CloseParenToken)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(statement.Statement)).IsEqualTo(3u);
     }
 }

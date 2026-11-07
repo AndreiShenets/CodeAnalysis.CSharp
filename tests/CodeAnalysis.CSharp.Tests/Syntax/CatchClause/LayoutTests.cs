@@ -99,7 +99,7 @@ public class LayoutTests
         Items = ItemCount.Single,
         Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_comment_guarded_open_paren_uses_catch_baseline_and_moves_block_below() =>
+    public Task Fix_comment_guarded_open_paren_indents_one_level_and_moves_block_below() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -109,7 +109,7 @@ public class LayoutTests
                     try
                     { }
                     ↓catch // keep
-                        (System.Exception) { }↑
+                    (System.Exception) { }↑
                 }
             }
             """,
@@ -121,7 +121,7 @@ public class LayoutTests
                     try
                     { }
                     catch // keep
-                    (System.Exception)
+                        (System.Exception)
                     { }
                 }
             }
