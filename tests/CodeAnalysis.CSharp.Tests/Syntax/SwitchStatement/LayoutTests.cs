@@ -329,6 +329,49 @@ public class LayoutTests
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "Multiline tuple governing expression without switch-owned parens"
+    )]
+    public Task Fix_multiline_tuple_governing_expression_moves_intact_to_continuation_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    ↓switch (value,
+                            value)
+                    {
+                        default: break;
+                    }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch
+                        (value,
+                            value)
+                    {
+                        default: break;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
