@@ -605,6 +605,16 @@ internal sealed class StructuralHonestyIndentationWalker
             )
                 => (parent, 0),
 
+            // Later labels and directly contained blocks stay at the section baseline.
+            (
+                SyntaxKind.CaseSwitchLabel
+                or SyntaxKind.CasePatternSwitchLabel
+                or SyntaxKind.DefaultSwitchLabel
+                or SyntaxKind.Block,
+                SwitchSectionSyntax
+            )
+                => (parent, 0),
+
             (SyntaxKind.TypeParameterConstraintClause, _)
                 => isFirstCodeOnLine
                     ? (GetDeclarationNameComponent(parent), 1u)
