@@ -36,6 +36,7 @@ internal static class StructuralHonesty
             SyntaxKind.RecordStructDeclaration,
             SyntaxKind.Block,
             SyntaxKind.RefType,
+            SyntaxKind.ScopedType,
             SyntaxKind.AttributeList,
             SyntaxKind.CompilationUnit,
             SyntaxKind.NamespaceDeclaration,

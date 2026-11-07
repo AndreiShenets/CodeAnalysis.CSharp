@@ -320,10 +320,38 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 current.ReformatLayout(
                     _formattingOptions,
                     _indentationWalker.GetIndentCount(current.Type),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
             current => (RefTypeSyntax)base.VisitRefType(current)!
+        );
+
+    /// <summary>
+    /// Places the type after <c>scoped</c> before visiting it, then reconciles after child changes such as the
+    /// type becoming multiline.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         scoped
+    ///         ref int alias = ref f;
+    /// // After:
+    ///         scoped
+    ///             ref int alias = ref f;
+    /// </code></example>
+    public override SyntaxNode VisitScopedType(ScopedTypeSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current) + 1,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ScopedTypeSyntax)base.VisitScopedType(current)!
         );
 
     public override SyntaxNode VisitBlock(BlockSyntax node) =>
@@ -517,6 +545,56 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _cancellationToken
                 ),
             current => (ForStatementSyntax)base.VisitForStatement(current)!
+        );
+
+    /// <summary>
+    /// Places the foreach keywords, header sections and body before visiting their interiors, then reconciles
+    /// after child changes such as the type or source expression becoming multiline.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         foreach (var item in items) continue;
+    /// // After:
+    ///         foreach (var item in items)
+    ///             continue;
+    /// </code></example>
+    public override SyntaxNode VisitForEachStatement(ForEachStatementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ForEachStatementSyntax)base.VisitForEachStatement(current)!
+        );
+
+    /// <summary>
+    /// Places the deconstruction foreach keywords, header sections and body before visiting their interiors,
+    /// then reconciles after child changes such as the variable or source expression becoming multiline.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         foreach (var (key, value) in pairs) continue;
+    /// // After:
+    ///         foreach (var (key, value) in pairs)
+    ///             continue;
+    /// </code></example>
+    public override SyntaxNode VisitForEachVariableStatement(ForEachVariableStatementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ForEachVariableStatementSyntax)base.VisitForEachVariableStatement(current)!
         );
 
     /// <summary>

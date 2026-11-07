@@ -102,7 +102,7 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_continued_scoped_for_initializer_uses_the_statement_host_without_an_extra_level() =>
+    public Task Fix_scoped_for_initializer_continues_ref_one_level_beyond_its_section_start() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -129,9 +129,9 @@ public class HostTests
 
                     for (
                         scoped
-                        ref
-                        readonly
-                        int alias = ref value;
+                            ref
+                            readonly
+                            int alias = ref value;
                         false;
                     )
                     { }
@@ -150,17 +150,16 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_inline_foreach_type_uses_the_loop_continuation() =>
+    public Task Fix_foreach_section_leading_ref_continues_type_one_level_beyond() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 void M(Values values)
                 {
-                    foreach (↓ref
-            readonly
-            int↑ item in values)
-                    { }
+                    ↓foreach (ref readonly
+            int item in values)
+                    { }↑
                 }
             }
 
@@ -180,9 +179,11 @@ public class HostTests
             {
                 void M(Values values)
                 {
-                    foreach (ref
-                        readonly
-                        int item in values)
+                    foreach (
+                        ref readonly
+                            int item
+                        in values
+                    )
                     { }
                 }
             }

@@ -132,20 +132,42 @@ public class LayoutTests
     [TestArea(
         typeof(RefTypeSyntax),
         typeof(DelegateDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
+        AssertionKind.Fix,
+        Trigger.Multiline,
         Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_multiline_type_content_attached_to_the_last_keyword() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
+    public Task Fix_multiline_underlying_type_starts_its_own_line_after_ref_or_readonly() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             delegate
-                ref readonly System.Collections.Generic.List<
+                ↓ref readonly System.Collections.Generic.List<
+                    int
+                >↑
+                D();
+
+            delegate
+                ↓ref System.Collections.Generic.List<
+                    int
+                >↑
+                E();
+            """,
+            """
+            delegate
+                ref readonly
+                System.Collections.Generic.List<
                     int
                 >
                 D();
+
+            delegate
+                ref
+                System.Collections.Generic.List<
+                    int
+                >
+                E();
             """
         );
 
@@ -185,6 +207,32 @@ public class LayoutTests
                         readonly
                         int M();
                 }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_authored_break_after_host_leading_ref_continuing_one_level_beyond() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            interface I
+            {
+                ref
+                    readonly
+                    int M();
+
+                ref
+                    int N();
             }
             """
         );
