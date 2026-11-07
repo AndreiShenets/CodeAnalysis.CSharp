@@ -26,7 +26,7 @@ public class LayoutTests
             {
                 void M()
                 {
-                    ↓try { } finally { }↑
+                    try { } ↓finally { }↑
                 }
             }
             """,

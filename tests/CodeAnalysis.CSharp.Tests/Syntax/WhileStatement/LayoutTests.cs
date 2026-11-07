@@ -258,7 +258,7 @@ public class LayoutTests
                 {
                     ↓while // keep
                         (a
-                        && b)
+                            && b)
                         continue;↑
                 }
             }

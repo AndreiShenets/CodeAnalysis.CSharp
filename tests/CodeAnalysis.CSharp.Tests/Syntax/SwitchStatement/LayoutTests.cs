@@ -429,7 +429,7 @@ public class LayoutTests
                 {
                     ↓switch // Keep.
                         (first
-                        && second)
+                            && second)
                     {
                         default: break;
                     }↑

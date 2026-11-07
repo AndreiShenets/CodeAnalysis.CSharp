@@ -304,7 +304,7 @@ public class LayoutTests
                 {
                     ↓if // keep
                         (a
-                        && b)
+                            && b)
                         return;↑
                 }
             }

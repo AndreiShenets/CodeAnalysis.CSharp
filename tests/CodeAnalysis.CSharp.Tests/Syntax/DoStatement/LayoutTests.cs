@@ -285,7 +285,7 @@ public class LayoutTests
                         continue;
                     while // keep
                         (a
-                        && b);↑
+                            && b);↑
                 }
             }
             """,
