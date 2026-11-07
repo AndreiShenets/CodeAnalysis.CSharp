@@ -457,9 +457,12 @@ internal sealed class StructuralHonestyIndentationWalker
                 when isFirstCodeOnLine
                 => (parent, 1),
 
-            // A foreach iteration type keeps the ordinary relation: a separated type is a header section.
+            // A separated foreach iteration type is a header section one level beyond the statement.
+            (SyntaxKind.RefType or SyntaxKind.ScopedType, CommonForEachStatementSyntax)
+                when isFirstCodeOnLine
+                => (parent, 1),
+
             (SyntaxKind.VariableDeclaration or SyntaxKind.ScopedType or SyntaxKind.RefType, _)
-                when parent is not CommonForEachStatementSyntax
                 => (parent, 0),
 
             (SyntaxKind.VariableDeclarator, VariableDeclarationSyntax declaration)
