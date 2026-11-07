@@ -157,10 +157,10 @@ public class HostTests
             {
                 void M(Values values)
                 {
-                    foreach (↓ref
+                    ↓foreach (ref
             readonly
-            int↑ item in values)
-                    { }
+            int item in values)
+                    { }↑
                 }
             }
 
@@ -180,9 +180,12 @@ public class HostTests
             {
                 void M(Values values)
                 {
-                    foreach (ref
+                    foreach (
+                        ref
                         readonly
-                        int item in values)
+                        int item
+                        in values
+                    )
                     { }
                 }
             }
