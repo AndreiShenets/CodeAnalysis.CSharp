@@ -554,6 +554,10 @@ internal sealed class StructuralHonestyIndentationWalker
             )
                 => (parent, 0),
 
+            // A block in a switch section is an ordinary section statement, not an attached body.
+            (SyntaxKind.Block, SwitchSectionSyntax)
+                => (parent, 1),
+
             (
                 SyntaxKind.Block
                 or SyntaxKind.AccessorList
@@ -605,12 +609,11 @@ internal sealed class StructuralHonestyIndentationWalker
             )
                 => (parent, 0),
 
-            // Later labels and directly contained blocks stay at the section baseline.
+            // Later labels stay at the section baseline.
             (
                 SyntaxKind.CaseSwitchLabel
                 or SyntaxKind.CasePatternSwitchLabel
-                or SyntaxKind.DefaultSwitchLabel
-                or SyntaxKind.Block,
+                or SyntaxKind.DefaultSwitchLabel,
                 SwitchSectionSyntax
             )
                 => (parent, 0),

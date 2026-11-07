@@ -9,7 +9,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.SwitchSection;
 public class WalkerTests
 {
     [Test]
-    public async Task Later_labels_and_blocks_use_section_baseline_while_other_statements_add_one_level()
+    public async Task Later_labels_use_section_baseline_while_statements_including_blocks_add_one_level()
     {
         SwitchSectionSyntax section =
             CSharpSyntaxTree.ParseFirst<SwitchSectionSyntax>(
@@ -22,9 +22,10 @@ public class WalkerTests
                         {
                             case 1:
                             case 2:
-                            {
-                                M(value);
-                            }
+                                {
+                                    M(value);
+                                }
+
                                 break;
                         }
                     }
@@ -37,9 +38,9 @@ public class WalkerTests
 
         await Assert.That(walker.GetIndentCount(section)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(section.Labels[1])).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(block)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(block.Statements[0])).IsEqualTo(4u);
-        await Assert.That(walker.GetIndentCount(block.CloseBraceToken)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(block)).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(block.Statements[0])).IsEqualTo(5u);
+        await Assert.That(walker.GetIndentCount(block.CloseBraceToken)).IsEqualTo(4u);
         await Assert.That(walker.GetIndentCount(section.Statements[1])).IsEqualTo(4u);
     }
 }

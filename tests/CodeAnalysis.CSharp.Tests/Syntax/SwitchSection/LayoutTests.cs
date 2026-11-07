@@ -20,7 +20,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.MultipleBlankLines
     )]
-    public Task No_diagnostic_for_chopped_labels_statements_and_blocks_at_section_baselines() =>
+    public Task No_diagnostic_for_chopped_labels_at_section_baseline_and_statements_one_level_in() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -35,15 +35,16 @@ public class LayoutTests
                             break;
 
                         case 3:
-                        {
-                            M(value);
-                            break;
-                        }
+                            {
+                                M(value);
+                                break;
+                            }
 
                         case 4:
-                        {
-                            M(value);
-                        }
+                            {
+                                M(value);
+                            }
+
                             goto case 1;
 
                         case var other when other > 9:
@@ -275,7 +276,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "Braced block statement"
     )]
-    public Task Fix_block_statement_uses_section_baseline_while_following_statement_stays_one_level_in() =>
+    public Task Fix_block_statement_starts_one_level_in_and_is_separated_like_any_multiline_statement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -285,15 +286,15 @@ public class LayoutTests
                     switch (value)
                     {
                         ↓case 1: {
-                            M(value);
-                            break;
-                        }↑
+                                M(value);
+                                break;
+                            }↑
 
                         ↓case 2:
-                            {
-                            M(value);
-                        }
-                        break;↑
+                        {
+                                M(value);
+                            }
+                            break;↑
                     }
                 }
             }
@@ -306,15 +307,16 @@ public class LayoutTests
                     switch (value)
                     {
                         case 1:
-                        {
-                            M(value);
-                            break;
-                        }
+                            {
+                                M(value);
+                                break;
+                            }
 
                         case 2:
-                        {
-                            M(value);
-                        }
+                            {
+                                M(value);
+                            }
+
                             break;
                     }
                 }
@@ -352,11 +354,11 @@ public class LayoutTests
                             break;↑
 
                         ↓case 3:
-                                // Scoped.
-                        {
-                            M(value);
-                            return;
-                        }↑
+                        // Scoped.
+                            {
+                                M(value);
+                                return;
+                            }↑
                     }
                 }
             }
@@ -377,11 +379,11 @@ public class LayoutTests
                             break;
 
                         case 3:
-                        // Scoped.
-                        {
-                            M(value);
-                            return;
-                        }
+                            // Scoped.
+                            {
+                                M(value);
+                                return;
+                            }
                     }
                 }
             }

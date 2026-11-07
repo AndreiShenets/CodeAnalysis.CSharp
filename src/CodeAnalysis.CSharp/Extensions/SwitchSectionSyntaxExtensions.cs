@@ -11,10 +11,10 @@ internal static class SwitchSectionSyntaxExtensions
     extension(SwitchSectionSyntax node)
     {
         /// <summary>
-        /// Chops the section: each label starts its own line at the section baseline, each statement its own
-        /// line one level in, and a directly contained block at the section baseline. Removes gaps between
-        /// labels and before the first statement; adjacent statements need a blank line when either is multiline,
-        /// and larger authored gaps between statements are preserved.
+        /// Chops the section: each label starts its own line at the section baseline and each statement, including
+        /// a block, its own line one level in. Removes gaps between labels and before the first statement;
+        /// adjacent statements need a blank line when either is multiline, and larger authored gaps between
+        /// statements are preserved.
         /// </summary>
         /// <remarks>
         /// The containing switch places the section start. Label and statement interiors remain unchanged for
@@ -23,20 +23,16 @@ internal static class SwitchSectionSyntaxExtensions
         /// <example>With section level 3 and default options:
         /// <code>
         /// // Before:
-        ///             case 1: case 2: M(); break;
-        ///             case 3: {
-        ///                 M();
-        ///             }
-        ///                 break;
-        /// // After (Changed = true for both sections):
+        ///             case 1: case 2: {
+        ///                     M();
+        ///                 } break;
+        /// // After (Changed = true):
         ///             case 1:
         ///             case 2:
-        ///                 M();
-        ///                 break;
-        ///             case 3:
-        ///             {
-        ///                 M();
-        ///             }
+        ///                 {
+        ///                     M();
+        ///                 }
+        ///
         ///                 break;
         /// </code>
         /// An already chopped <c>default:</c> followed by <c>return;</c> one level in is unchanged.
