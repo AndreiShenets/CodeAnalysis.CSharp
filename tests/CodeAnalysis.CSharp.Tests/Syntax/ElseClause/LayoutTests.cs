@@ -195,4 +195,55 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ElseClauseSyntax),
+        typeof(EmptyStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.LineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_empty_statement_body_joins_header_but_comment_keeps_it_at_baseline_plus_one() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool a, bool b)
+                {
+                    if (a)
+                        return;
+                    ↓else
+
+                        ;↑
+
+                    if (a)
+                        return;
+                    ↓else // Skip.
+                    ;↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool a, bool b)
+                {
+                    if (a)
+                        return;
+                    else;
+
+                    if (a)
+                        return;
+                    else // Skip.
+                        ;
+                }
+            }
+            """
+        );
 }
