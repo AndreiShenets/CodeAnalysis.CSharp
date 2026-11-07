@@ -113,7 +113,7 @@ public class HostTests
 
                     ↓for (
                         scoped
-                            ref
+                        ref
             readonly
             int alias = ref value; false;)
                     { }↑

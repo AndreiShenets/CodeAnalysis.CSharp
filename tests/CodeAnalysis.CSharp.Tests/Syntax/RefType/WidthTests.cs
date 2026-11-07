@@ -144,7 +144,7 @@ public class WidthTests
         Items = ItemCount.Single,
         MaxLineLength = 24
     )]
-    public Task Fix_underlying_type_moves_after_name_and_stops_before_whole_ref_type() =>
+    public Task Fix_host_moves_whole_ref_type_after_name_and_ref_type_keeps_fitting_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(24)
             .VerifyAsync(
@@ -157,8 +157,8 @@ public class WidthTests
                 """
                 interface I
                 {
-                    public ref readonly
-                        int
+                    public
+                        ref readonly int
                         M();
                 }
                 """
