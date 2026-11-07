@@ -19,19 +19,18 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_inline_and_separated_catch_forms() =>
+    public Task No_diagnostic_for_chopped_blocks_with_inline_and_separated_filters() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 void M(bool a)
                 {
-                    try { } catch (System.Exception e) when (e.Data != null) { }
-
                     try
                     { }
-                    catch when (a) { }
-                    catch (System.InvalidOperationException)
+                    catch when (a)
+                    { }
+                    catch (System.InvalidOperationException e) when (e.Data != null)
                     { }
                     catch (System.Exception e)
                         when (e.Data != null)
@@ -41,6 +40,51 @@ public class LayoutTests
                     catch
                     {
                         M(a);
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CatchClauseSyntax),
+        typeof(TryStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_compact_and_multiline_blocks_always_start_their_own_line_at_catch_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    try
+                    { }
+                    ↓catch (System.InvalidOperationException) { }↑
+                    ↓catch (System.Exception) {
+                        M();
+                    }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    try
+                    { }
+                    catch (System.InvalidOperationException)
+                    { }
+                    catch (System.Exception)
+                    {
+                        M();
                     }
                 }
             }
@@ -70,7 +114,8 @@ public class LayoutTests
                     { }
                     ↓catch
 
-                        (System.Exception) { }↑
+                        (System.Exception)
+                    { }↑
                 }
             }
             """,
@@ -81,7 +126,8 @@ public class LayoutTests
                 {
                     try
                     { }
-                    catch (System.Exception) { }
+                    catch (System.Exception)
+                    { }
                 }
             }
             """
@@ -99,7 +145,7 @@ public class LayoutTests
         Items = ItemCount.Single,
         Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_comment_guarded_open_paren_indents_one_level_and_moves_block_below() =>
+    public Task Fix_comment_guarded_open_paren_indents_one_level() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -109,7 +155,8 @@ public class LayoutTests
                     try
                     { }
                     ↓catch // keep
-                    (System.Exception) { }↑
+                    (System.Exception)
+                    { }↑
                 }
             }
             """,
@@ -133,48 +180,6 @@ public class LayoutTests
         typeof(CatchClauseSyntax),
         typeof(TryStatementSyntax),
         AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    public Task Fix_multiline_block_moves_below_header_at_catch_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                void M()
-                {
-                    try
-                    { }
-                    ↓catch (System.InvalidOperationException) {
-                        M();
-                    }↑
-                }
-            }
-            """,
-            """
-            class C
-            {
-                void M()
-                {
-                    try
-                    { }
-                    catch (System.InvalidOperationException)
-                    {
-                        M();
-                    }
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(CatchClauseSyntax),
-        typeof(TryStatementSyntax),
-        AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
@@ -182,7 +187,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_authored_breaks_before_when_and_block_are_kept_and_gaps_removed() =>
+    public Task Fix_separated_when_uses_catch_baseline_plus_one_and_gaps_are_removed() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -193,10 +198,10 @@ public class LayoutTests
                     { }
                     ↓catch (System.Exception e)
 
-                    when (e.Data != null) { }↑
+                    when (e.Data != null)
+                    { }↑
                     ↓catch
-                    when (a) { }↑
-                    ↓catch
+                    when (a)
 
                     { }↑
                 }
@@ -215,8 +220,6 @@ public class LayoutTests
                     catch
                         when (a)
                     { }
-                    catch
-                    { }
                 }
             }
             """
@@ -233,7 +236,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_multiline_declaration_or_filter_moves_when_to_catch_baseline_plus_one_and_block_below() =>
+    public Task Fix_multiline_declaration_or_filter_moves_when_to_catch_baseline_plus_one() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -245,10 +248,12 @@ public class LayoutTests
                     ↓catch (System.InvalidOperationException) when (
                             a
                             && b
-                        ) { }↑
+                        )
+                    { }↑
                     ↓catch (
                         System.Exception
-                    ) when (a) { }↑
+                    ) when (a)
+                    { }↑
                 }
             }
             """,

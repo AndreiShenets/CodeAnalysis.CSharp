@@ -12,21 +12,33 @@ public class LayoutTests
     [TestArea(
         typeof(TryStatementSyntax),
         typeof(BlockSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
         Layout.SingleLine,
-        ExpectedAction.NoAction,
+        ExpectedAction.Expand,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task No_diagnostic_for_compact_fitting_try() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
+    public Task Fix_compact_try_separates_its_block_after_finally_block_chops() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 void M()
                 {
-                    try { } finally { }
+                    ↓try { } finally { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    try
+                    { }
+                    finally
+                    { }
                 }
             }
             """
@@ -57,7 +69,8 @@ public class LayoutTests
                     {
                         M();
                     }
-                    catch (System.Exception) { }
+                    catch (System.Exception)
+                    { }
                     finally
                     {
                         M();
@@ -98,8 +111,10 @@ public class LayoutTests
                     {
                         M();
                     }
-                    catch (System.Exception) { }
-                    finally { }
+                    catch (System.Exception)
+                    { }
+                    finally
+                    { }
                 }
             }
             """
@@ -135,8 +150,10 @@ public class LayoutTests
                 {
                     try
                     { }
-                    catch { }
-                    finally { }
+                    catch
+                    { }
+                    finally
+                    { }
                 }
             }
             """
@@ -186,8 +203,10 @@ public class LayoutTests
                         M();
                     }
                     // Log failures.
-                    catch (System.Exception) { }
-                    finally { }
+                    catch (System.Exception)
+                    { }
+                    finally
+                    { }
                 }
             }
             """

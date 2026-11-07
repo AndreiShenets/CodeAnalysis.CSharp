@@ -36,8 +36,10 @@ public class HostTests
                 {
                     System.Console.WriteLine();
                 }
-                catch (System.Exception) { }
-                finally { }
+                catch (System.Exception)
+                { }
+                finally
+                { }
                 """
             );
 }

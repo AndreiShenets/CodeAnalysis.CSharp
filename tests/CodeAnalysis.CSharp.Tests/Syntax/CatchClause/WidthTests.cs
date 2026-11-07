@@ -14,56 +14,16 @@ public class WidthTests
         typeof(TryStatementSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.OverWidth,
-        Layout.SingleLine,
+        Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.At,
         Items = ItemCount.Single,
-        MaxLineLength = 60
+        MaxLineLength = 56
     )]
-    public Task No_diagnostic_for_inline_filter_and_block_at_limit() =>
+    public Task No_diagnostic_for_inline_filter_at_limit() =>
         StructuralHonestyAnalyzer.CreateTest()
-            .WithMaxLineLength(60)
+            .WithMaxLineLength(56)
             .VerifyAsync(
-                """
-                class C
-                {
-                    void M()
-                    {
-                        try
-                        { }
-                        catch (System.Exception e) when (e.Data != null) { }
-                    }
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(CatchClauseSyntax),
-        typeof(TryStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        Items = ItemCount.Single,
-        MaxLineLength = 59
-    )]
-    public Task Fix_one_above_limit_moves_only_compact_block_below() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(59)
-            .VerifyAsync(
-                """
-                class C
-                {
-                    void M()
-                    {
-                        try
-                        { }
-                        ↓catch (System.Exception e) when (e.Data != null) { }↑
-                    }
-                }
-                """,
                 """
                 class C
                 {
@@ -84,13 +44,13 @@ public class WidthTests
         typeof(TryStatementSyntax),
         AssertionKind.Fix,
         Trigger.OverWidth,
-        Layout.SingleLine,
+        Layout.Multiline,
         ExpectedAction.Expand,
         WidthPosition.Above,
         Items = ItemCount.Single,
         MaxLineLength = 55
     )]
-    public Task Fix_still_over_width_after_block_move_moves_when_to_catch_baseline_plus_one() =>
+    public Task Fix_inline_filter_one_above_limit_moves_when_to_catch_baseline_plus_one() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(55)
             .VerifyAsync(
@@ -101,7 +61,8 @@ public class WidthTests
                     {
                         try
                         { }
-                        ↓catch (System.Exception e) when (e.Data != null) { }↑
+                        ↓catch (System.Exception e) when (e.Data != null)
+                        { }↑
                     }
                 }
                 """,
