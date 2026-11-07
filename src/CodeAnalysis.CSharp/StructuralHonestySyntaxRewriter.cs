@@ -497,6 +497,31 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
 
     /// <summary>
+    /// Places the using keywords, parentheses, resource start and body before visiting their interiors, then
+    /// reconciles after child changes such as the resource becoming multiline.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         using (var a = A()) a.M();
+    /// // After:
+    ///         using (var a = A())
+    ///             a.M();
+    /// </code></example>
+    public override SyntaxNode VisitUsingStatement(UsingStatementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (UsingStatementSyntax)base.VisitUsingStatement(current)!
+        );
+
+    /// <summary>
     /// Places the do body, trailing while, condition start and terminator before visiting their interiors,
     /// then reconciles after child changes such as the condition becoming multiline.
     /// </summary>

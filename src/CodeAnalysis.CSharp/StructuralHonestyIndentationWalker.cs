@@ -452,8 +452,8 @@ internal sealed class StructuralHonestyIndentationWalker
 
         return (part.Kind(), parent) switch
         {
-            // An expanded for header places its declaration as a section one level beyond the statement.
-            (SyntaxKind.VariableDeclaration, ForStatementSyntax)
+            // An expanded for or using header places its declaration one level beyond the statement.
+            (SyntaxKind.VariableDeclaration, ForStatementSyntax or UsingStatementSyntax)
                 when isFirstCodeOnLine
                 => (parent, 1),
 
@@ -650,6 +650,15 @@ internal sealed class StructuralHonestyIndentationWalker
             )
                 => (parent, 0),
 
+            // Unguarded using parentheses and a stacked using body stay at the using baseline.
+            (
+                SyntaxKind.OpenParenToken
+                or SyntaxKind.CloseParenToken
+                or SyntaxKind.UsingStatement,
+                UsingStatementSyntax
+            )
+                => (parent, 0),
+
             // Unguarded foreach parentheses stay at the foreach baseline.
             (SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, CommonForEachStatementSyntax)
                 => (parent, 0),
@@ -764,8 +773,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <summary>
     /// Moves guarded control-flow parentheses one level in. When protective trivia keeps <c>(</c> below its
     /// keyword, <c>(</c> uses the statement baseline + 1, and parts after it through <c>)</c> resolve from
-    /// <c>(</c> instead of the statement. Likewise, when protective trivia keeps <c>foreach</c> below
-    /// <c>await</c>, <c>(</c> follows the <c>foreach</c> line. Other relations, including bodies after <c>)</c>,
+    /// <c>(</c> instead of the statement. Likewise, when protective trivia keeps <c>foreach</c> or <c>using</c>
+    /// below <c>await</c>, <c>(</c> follows that keyword's line. Other relations, including bodies after <c>)</c>,
     /// are unchanged.
     /// </summary>
     /// <example>At statement level 2, <c>(</c> and <c>)</c> use level 3 and the condition level 4:
@@ -799,6 +808,8 @@ internal sealed class StructuralHonestyIndentationWalker
                     => (statement.SwitchKeyword, statement.OpenParenToken, statement.CloseParenToken),
                 CommonForEachStatementSyntax statement
                     => (statement.ForEachKeyword, statement.OpenParenToken, statement.CloseParenToken),
+                UsingStatementSyntax statement
+                    => (statement.UsingKeyword, statement.OpenParenToken, statement.CloseParenToken),
                 _ => default
             };
 
@@ -810,10 +821,18 @@ internal sealed class StructuralHonestyIndentationWalker
         bool parenGuarded =
             !keyword.Span.ConnectsOnTheSameLineWith(openParen.Span, parent.SyntaxTree, _cancellationToken);
 
-        // Protective trivia after await keeps foreach one level in; its parentheses follow that line.
+        SyntaxToken awaitKeyword =
+            parent switch
+            {
+                CommonForEachStatementSyntax statement => statement.AwaitKeyword,
+                UsingStatementSyntax statement => statement.AwaitKeyword,
+                _ => default
+            };
+
+        // Protective trivia after await keeps foreach or using one level in; its parentheses follow that line.
         bool keywordGuarded =
-            parent is CommonForEachStatementSyntax { AwaitKeyword.RawKind: not 0 } forEach
-            && !forEach.AwaitKeyword.Span.ConnectsOnTheSameLineWith(
+            awaitKeyword.RawKind != 0
+            && !awaitKeyword.Span.ConnectsOnTheSameLineWith(
                 keyword.Span,
                 parent.SyntaxTree,
                 _cancellationToken
