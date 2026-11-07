@@ -19,10 +19,12 @@ internal static class IfStatementSyntaxExtensions
         /// </summary>
         /// <remarks>
         /// Authored breaks after <c>(</c> and before <c>)</c> are preserved, using baseline + 1 and baseline.
-        /// A multiline condition puts <c>)</c> on its own line and, unless the line starts with <c>if (</c>,
-        /// also starts the condition on its own line. The leading query uses the walker's available context,
-        /// so <c>else if</c> and <c>label: if</c> are not leading. The containing owner places the statement
-        /// start; condition, block, nested statement and else-clause interiors remain unchanged.
+        /// A multiline condition puts <c>)</c> on its own line and also starts the condition on its own line,
+        /// unless it already starts exactly one indentation level after a line-leading <c>if</c>
+        /// (<c>if (</c> with <c>indent_size = 4</c>), so its continuation lines align with it. The leading query
+        /// uses the walker's available context, so <c>else if</c> and <c>label: if</c> are not leading.
+        /// The containing owner places the statement start; condition, block, nested statement and else-clause
+        /// interiors remain unchanged.
         /// </remarks>
         /// <example>With statement level 2 and default options:
         /// <code>
@@ -71,11 +73,12 @@ internal static class IfStatementSyntaxExtensions
 
             bool multilineCondition = result.Condition.HasMultilineSpan(cancellationToken);
 
-            bool openerStartsHeaderLine =
+            // A condition one level after a line-leading 'if' aligns with its continuation lines.
+            bool conditionAligned =
                 leading
-                && result.IfKeyword.Span.ConnectsOnTheSameLineWith(
-                    result.OpenParenToken.Span,
-                    result.SyntaxTree,
+                && result.Condition.GetFirstToken().StartsOneIndentLevelAfter(
+                    result.IfKeyword,
+                    options,
                     cancellationToken
                 );
 
@@ -93,7 +96,7 @@ internal static class IfStatementSyntaxExtensions
                     [result.OpenParenToken, result.Condition],
                     BoundaryLayout.Structural(
                         indentCount + 1,
-                        breakRequired: multilineCondition && !openerStartsHeaderLine
+                        breakRequired: multilineCondition && !conditionAligned
                     ),
                     options,
                     newLine,

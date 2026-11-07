@@ -223,6 +223,25 @@ internal static class HeaderPartWidthExtensions
 
             return previous.Span.End - lineStart.SpanStart <= options.IndentSize;
         }
+
+        /// <summary>
+        /// Tests whether this token shares the supplied line-leading token's line and starts exactly one
+        /// indentation level (<c>indent_size</c> columns) after it, so continuation lines at the next level
+        /// align with this token. Reads only the two tokens' positions; inline tabs count as one column.
+        /// </summary>
+        /// <example>With four-space indentation, for the condition's first token and the keyword:
+        /// <code><![CDATA[
+        /// // if (a            → true; "if (" is four columns wide
+        /// // switch (a        → false; "switch (" is eight columns wide
+        /// // if(a             → false; "if(" is three columns wide
+        /// ]]></code></example>
+        internal bool StartsOneIndentLevelAfter(
+            SyntaxToken lineStart,
+            FormattingOptions options,
+            CancellationToken cancellationToken
+        ) =>
+            lineStart.Span.ConnectsOnTheSameLineWith(token.Span, token.SyntaxTree!, cancellationToken)
+            && token.SpanStart - lineStart.SpanStart == options.IndentSize;
     }
 
     extension(SyntaxNodeOrToken part)

@@ -86,13 +86,17 @@ internal static class EntrySpacingExtensions
     /// <example>
     /// For successive entries in a container:
     /// using A / using B returns false; using B / struct S returns true;
-    /// compact struct S / compact struct T returns false; struct T / class C returns true.
+    /// compact struct S / compact struct T returns false; struct T / class C returns true;
+    /// single-line case 1: break; / case 2: break; returns false; a multiline switch section beside either returns true.
     /// </example>
     private static bool RequiresGap(SyntaxNode previous, SyntaxNode following, CancellationToken cancellationToken) =>
         (previous, following) switch
         {
             (ExternAliasDirectiveSyntax, ExternAliasDirectiveSyntax) => false,
             (UsingDirectiveSyntax, UsingDirectiveSyntax) => false,
+            (SwitchSectionSyntax, SwitchSectionSyntax) =>
+                previous.HasMultilineSpan(cancellationToken)
+                || following.HasMultilineSpan(cancellationToken),
             (AttributeListSyntax, AttributeListSyntax) => false,
             (MemberDeclarationSyntax, MemberDeclarationSyntax) =>
                 previous is ClassDeclarationSyntax

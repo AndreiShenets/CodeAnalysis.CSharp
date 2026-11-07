@@ -395,6 +395,34 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
 
     /// <summary>
+    /// Places the switch header, braces and whole sections before visiting their interiors, then reconciles
+    /// after child changes such as a governing expression or section becoming multiline.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         switch (value) { case 1: break; default: return; }
+    /// // After:
+    ///         switch (value)
+    ///         {
+    ///             case 1: break;
+    ///             default: return;
+    ///         }
+    /// </code></example>
+    public override SyntaxNode VisitSwitchStatement(SwitchStatementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (SwitchStatementSyntax)base.VisitSwitchStatement(current)!
+        );
+
+    /// <summary>
     /// Places the else clause's statement before visiting it, keeping a nested if on the <c>else</c> line.
     /// </summary>
     /// <example>With default options at clause level 2:
