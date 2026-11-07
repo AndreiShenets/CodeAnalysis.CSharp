@@ -553,6 +553,10 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.CatchClause or SyntaxKind.FinallyClause, TryStatementSyntax)
                 => (parent, 0),
 
+            // A separated else and the if parentheses, including a guarded opener, stay at the if baseline.
+            (SyntaxKind.ElseClause or SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, IfStatementSyntax)
+                => (parent, 0),
+
             (SyntaxKind.TypeParameterConstraintClause, _)
                 => isFirstCodeOnLine
                     ? (GetDeclarationNameComponent(parent), 1u)
