@@ -306,6 +306,7 @@ internal static class IndexerDeclarationSyntaxExtensions
         /// <summary>
         /// Tests only the line that moving this still-inline component can shorten, at its structural header level.
         /// Excess authored indentation is not header-width pressure; code and interior spacing remain measured.
+        /// A component after code not wider than one indentation level stays, since moving it gains no width.
         /// </summary>
         /// <example>An overlong name line returns true; an over-indented otherwise fitting line returns false.</example>
         private bool CanWrap(
@@ -317,6 +318,7 @@ internal static class IndexerDeclarationSyntaxExtensions
         {
             if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
                 || !node.IsMaxLineLengthExceeded(options, first, cancellationToken)
+                || first.FollowsNarrowLeftPart(options, cancellationToken)
             )
             {
                 return false;

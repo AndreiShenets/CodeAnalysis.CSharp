@@ -283,17 +283,60 @@ public partial class WidthTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                class C : System.IDisposable
+                interface I
                 {
-                    ↓void System.IDisposable.Dispose() { }↑
+                    static abstract void
+                        LongMethodName();
+                }
+
+                class C : I
+                {
+                    ↓static void I.LongMethodName() { }↑
                 }
                 """,
                 """
-                class C : System.IDisposable
+                interface I
                 {
-                    void
-                        System.IDisposable.Dispose()
+                    static abstract void
+                        LongMethodName();
+                }
+
+                class C : I
+                {
+                    static void
+                        I.LongMethodName()
                     { }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(InterfaceDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 20,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_return_type_as_first_component_does_not_gain_a_blank_first_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                interface I
+                {
+                    ↓object MethodWithAVeryLongName();↑
+                }
+                """,
+                """
+                interface I
+                {
+                    object
+                        MethodWithAVeryLongName();
                 }
                 """
             );
@@ -310,7 +353,7 @@ public partial class WidthTests
         MaxLineLength = 20,
         Items = ItemCount.Empty
     )]
-    public Task Fix_return_type_as_first_component_does_not_gain_a_blank_first_line() =>
+    public Task Fix_name_stays_after_return_type_not_wider_than_one_indent() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
@@ -323,8 +366,7 @@ public partial class WidthTests
                 """
                 class C
                 {
-                    void
-                        MethodWithAVeryLongName()
+                    void MethodWithAVeryLongName()
                     { }
                 }
                 """

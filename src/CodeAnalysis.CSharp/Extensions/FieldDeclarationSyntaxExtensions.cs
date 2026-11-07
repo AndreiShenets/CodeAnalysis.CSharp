@@ -156,6 +156,7 @@ internal static class FieldDeclarationSyntaxExtensions
         /// <summary>
         /// Tests only the line that moving this still-inline component can shorten, at its structural header level.
         /// Excess authored indentation is not header-width pressure; code and interior spacing remain measured.
+        /// A component after code not wider than one indentation level stays, since moving it gains no width.
         /// </summary>
         /// <example>At field baseline 1 with max_line_length = 30:
         /// <code>
@@ -173,6 +174,7 @@ internal static class FieldDeclarationSyntaxExtensions
         {
             if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
                 || !node.IsMaxLineLengthExceeded(options, first, cancellationToken)
+                || first.FollowsNarrowLeftPart(options, cancellationToken)
             )
             {
                 return false;

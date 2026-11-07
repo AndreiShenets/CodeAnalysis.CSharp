@@ -564,7 +564,7 @@ public class HostTests
                 delegate void D  ↓(
                 [System.Runtime.InteropServices.In]
                     ref
-                 int first,
+                        int first,
                 string second =
                         @"first
 
@@ -577,7 +577,7 @@ public class HostTests
                 delegate void D  (
                     [System.Runtime.InteropServices.In]
                     ref
-                 int first,
+                        int first,
                     string second =
                         @"first
 

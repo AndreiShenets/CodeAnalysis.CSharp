@@ -454,6 +454,38 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (TypeParameterSyntax)base.VisitTypeParameter(current)!
         );
 
+    /// <summary>
+    /// Applies parameter-owned part and attribute-exterior layout before ordinary child traversal and reconciles it
+    /// afterward. The containing list establishes the entry start; type, default and attribute interiors stay with
+    /// their owners.
+    /// </summary>
+    /// <example>With default options and list-established entry baseline 2:
+    /// <code><![CDATA[
+    /// // Before:
+    ///     void M(
+    ///         [In] ref
+    ///     int value
+    ///     ) { }
+    /// // After:
+    ///     void M(
+    ///         [In]
+    ///         ref
+    ///             int value
+    ///     ) { }
+    /// ]]></code></example>
+    public override SyntaxNode VisitParameter(ParameterSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ParameterSyntax)base.VisitParameter(current)!
+        );
+
     public override SyntaxNode VisitParameterList(ParameterListSyntax node) =>
         VisitTwice(
             node,
