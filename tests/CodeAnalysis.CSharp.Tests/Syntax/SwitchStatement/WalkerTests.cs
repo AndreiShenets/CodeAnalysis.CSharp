@@ -39,36 +39,6 @@ public class WalkerTests
     }
 
     [Test]
-    public async Task Separated_expression_and_closer_follow_the_opener_line()
-    {
-        SwitchStatementSyntax statement =
-            CSharpSyntaxTree.ParseFirst<SwitchStatementSyntax>(
-                """
-                class C
-                {
-                    void M(int value)
-                    {
-                        switch
-                            (
-                                value
-                            )
-                        {
-                            default: break;
-                        }
-                    }
-                }
-                """
-            );
-
-        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
-
-        await Assert.That(walker.GetIndentCount(statement.OpenParenToken)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(statement.Expression)).IsEqualTo(4u);
-        await Assert.That(walker.GetIndentCount(statement.CloseParenToken)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(statement.OpenBraceToken)).IsEqualTo(2u);
-    }
-
-    [Test]
     public async Task Inline_opener_places_separated_expression_one_level_in_and_closer_at_switch_baseline()
     {
         SwitchStatementSyntax statement =

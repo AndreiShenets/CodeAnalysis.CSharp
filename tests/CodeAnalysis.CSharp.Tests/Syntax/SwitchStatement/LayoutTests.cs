@@ -241,9 +241,10 @@ public class LayoutTests
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single,
-        Gaps = Gap.SingleBlankLine
+        Gaps = Gap.SingleBlankLine,
+        Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_separated_opener_uses_flat_continuation_and_its_expression_and_closer_follow_the_opener() =>
+    public Task Fix_whitespace_only_keyword_paren_break_joins_while_comment_keeps_opener_at_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -254,10 +255,8 @@ public class LayoutTests
 
             (value) { default: break; }↑
 
-                    ↓switch
-                    (
-                    value
-                    )
+                    ↓switch // Keep.
+                    (value)
                     {
                         default: break;
                     }↑
@@ -269,16 +268,13 @@ public class LayoutTests
             {
                 void M(int value)
                 {
-                    switch
-                        (value)
+                    switch (value)
                     {
                         default: break;
                     }
 
-                    switch
-                        (
-                            value
-                        )
+                    switch // Keep.
+                        (value)
                     {
                         default: break;
                     }
@@ -299,7 +295,7 @@ public class LayoutTests
         Items = ItemCount.Single,
         Gaps = Gap.NoBlankLines
     )]
-    public Task Fix_tuple_governing_expression_without_owned_parens_uses_flat_continuation() =>
+    public Task Fix_tuple_governing_expression_without_owned_parens_joins_keyword() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -316,8 +312,49 @@ public class LayoutTests
             {
                 void M(int value)
                 {
-                    switch
-                        (value,  value)
+                    switch (value,  value)
+                    {
+                        default: break;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_multiline_condition_puts_closer_on_its_own_line_at_statement_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool first, bool second)
+                {
+                    ↓switch (first
+                        && second)
+                    {
+                        default: break;
+                    }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool first, bool second)
+                {
+                    switch (first
+                        && second
+                    )
                     {
                         default: break;
                     }
