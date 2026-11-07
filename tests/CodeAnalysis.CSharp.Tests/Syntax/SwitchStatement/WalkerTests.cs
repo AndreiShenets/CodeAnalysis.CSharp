@@ -66,6 +66,37 @@ public class WalkerTests
     }
 
     [Test]
+    public async Task Guarded_opener_and_closer_use_switch_baseline_around_separated_condition()
+    {
+        SwitchStatementSyntax statement =
+            CSharpSyntaxTree.ParseFirst<SwitchStatementSyntax>(
+                """
+                class C
+                {
+                    void M(bool first, bool second)
+                    {
+                        switch // Keep.
+                        (
+                            first
+                            && second
+                        )
+                        {
+                            default: break;
+                        }
+                    }
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(statement.OpenParenToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(statement.Expression)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(statement.CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(statement.OpenBraceToken)).IsEqualTo(2u);
+    }
+
+    [Test]
     public async Task Tuple_governing_expression_has_no_switch_parens_and_continues_at_one_level_in()
     {
         SwitchStatementSyntax statement =
