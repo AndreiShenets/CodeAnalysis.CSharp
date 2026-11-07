@@ -109,7 +109,7 @@ public class WidthTests
                     {
                         const
                             int Value =
-                            1;
+                                1;
                     }
                 }
                 """
@@ -145,7 +145,7 @@ public class WidthTests
                 await
                     using
                     var t =
-                    s;
+                        s;
                 """
             );
 }

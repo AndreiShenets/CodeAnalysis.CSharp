@@ -44,4 +44,35 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(VariableDeclaratorSyntax),
+        typeof(FieldDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Inline declarator continues a separated declaration line"
+    )]
+    public Task Fix_value_after_separated_field_declaration_continues_declaration_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                public
+                    int Value ↓=
+                    1↑;
+            }
+            """,
+            """
+            class C
+            {
+                public
+                    int Value =
+                        1;
+            }
+            """
+        );
 }
