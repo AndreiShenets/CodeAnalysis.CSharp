@@ -90,10 +90,12 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Tests the line containing a chosen candidate token in the original node's available enclosing context,
     /// like the first-token overload. The target must belong to the candidate; nothing is registered or cached.
     /// </summary>
-    /// <example>
-    /// For a candidate <c>await // keep</c> ⏎ <c>foreach (var item in items)</c> with target <c>(</c>,
-    /// measures the <c>foreach</c> line rather than the <c>await</c> line.
-    /// </example>
+    /// <example>For this candidate with target <c>(</c>, measures the <c>foreach</c> line rather than the
+    /// <c>await</c> line:
+    /// <code>
+    /// await // keep
+    ///     foreach (var item in items)
+    /// </code></example>
     internal bool IsMaxLineLengthExceeded(
         SyntaxNode original,
         SyntaxNode candidate,
@@ -116,10 +118,14 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Tests whether a part starts the header of its nearest enclosing statement or member declaration, so
     /// nothing of that host precedes it. Reads only first tokens along the available enclosing context.
     /// </summary>
-    /// <example>
-    /// <c>ref readonly int M();</c> and <c>ref int x = ref y;</c> return true for their ref type;
-    /// <c>public ref int M();</c>, <c>scoped ref int x = ref y;</c> and <c>foreach (ref int x in s)</c> return false.
-    /// </example>
+    /// <example>For the ref type in each declaration:
+    /// <code>
+    /// ref readonly int M();          // true
+    /// ref int x = ref y;             // true
+    /// public ref int M();            // false; public starts the method
+    /// scoped ref int x = ref y;      // false; scoped starts the local
+    /// foreach (ref int x in values)  // false; foreach starts the statement
+    /// </code></example>
     internal bool StartsHost(SyntaxNodeOrToken part)
     {
         SyntaxNodeOrToken contextual = ReplaceInContext(GetPartWithParent(part), part, restoreParentContext: true);

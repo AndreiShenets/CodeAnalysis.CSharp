@@ -119,12 +119,12 @@ internal static class RefTypeSyntaxExtensions
         /// supplied structural level; an already separated underlying type predicts no fit.
         /// No layout is generated, applied or requested.
         /// </summary>
-        /// <example>With a method host at baseline 1 and max_line_length = 24:
+        /// <example>With a method host at baseline 1 and max_line_length = 24, after the name moved:
         /// <code>
-        /// // Input: public ref readonly int
-        /// //            M();
-        /// // Result: true; "    public ref readonly" is 23 columns.
-        /// </code></example>
+        ///     public ref readonly int
+        ///         M();
+        /// </code>
+        /// Result: true; <c>    public ref readonly</c> is 23 columns.</example>
         internal bool FitsAfterUnderlyingTypeSplit(
             SyntaxNode context,
             FormattingOptions options,

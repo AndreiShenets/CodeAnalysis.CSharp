@@ -175,8 +175,17 @@ internal static class CommonForEachStatementSyntaxExtensions
         /// Joins a whitespace-only boundary between two of this statement's tokens with the separator.
         /// Protective trivia leaves the boundary unchanged.
         /// </summary>
-        /// <example><c>foreach</c> ⏎ <c>(</c> with a space separator becomes <c>foreach (</c>;
-        /// <c>foreach // keep</c> ⏎ <c>(</c> is unchanged.</example>
+        /// <example>With a space separator:
+        /// <code>
+        /// // Before:
+        /// foreach
+        ///     (var item in items)
+        /// // After (Changed = true):
+        /// foreach (var item in items)
+        /// // Before and After (Changed = false; the comment protects the break):
+        /// foreach // keep
+        ///     (var item in items)
+        /// </code></example>
         private (TNode Node, bool Changed) JoinTokens(
             SyntaxToken preceding,
             SyntaxToken following,
