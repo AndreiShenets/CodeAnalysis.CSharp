@@ -1,0 +1,414 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.SwitchStatement;
+
+public class LayoutTests
+{
+    [Test]
+    [TestArea(
+        typeof(SwitchStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.MultipleBlankLines
+    )]
+    public Task No_diagnostic_for_formatted_bodies_and_preserved_section_grouping() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value) { }
+
+                    switch(value)
+                    {
+                    }
+
+                    switch (value)
+                    {
+                        case 1: break;
+                        case 2: break;
+
+                        case 3:
+                        case 4:
+                            return;
+
+
+                        default:
+                            return;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_compact_nonempty_body_expands_with_one_section_per_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    ↓switch (value) { case 1: break; default: return; }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    {
+                        case 1: break;
+                        default: return;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_header_line_opener_and_misplaced_sections_use_structural_baselines_without_brace_edge_gaps() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    ↓switch (value) {
+
+              case 1: break;
+                            default: break;
+
+                }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    {
+                        case 1: break;
+                        default: break;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.NoBlankLines
+    )]
+    public Task Fix_multiline_sections_require_blank_line_while_single_line_sections_stay_grouped() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    ↓switch (value)
+                    {
+                        case 1:
+                            break;
+                        case 2:
+                            break;
+                        case 3: break;
+                        case 4: break;
+                        default:
+                            return;
+                    }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    {
+                        case 1:
+                            break;
+
+                        case 2:
+                            break;
+
+                        case 3: break;
+                        case 4: break;
+
+                        default:
+                            return;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_authored_paren_breaks_place_expression_one_level_in_and_closer_at_statement_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    ↓switch (
+            value
+                            )
+                    {
+                        default: break;
+                    }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (
+                        value
+                    )
+                    {
+                        default: break;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_separated_opener_uses_flat_continuation_and_its_expression_and_closer_follow_the_opener() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    ↓switch
+
+            (value) { default: break; }↑
+
+                    ↓switch
+                    (
+                    value
+                    )
+                    {
+                        default: break;
+                    }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch
+                        (value)
+                    {
+                        default: break;
+                    }
+
+                    switch
+                        (
+                            value
+                        )
+                    {
+                        default: break;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        Gaps = Gap.NoBlankLines
+    )]
+    public Task Fix_tuple_governing_expression_without_owned_parens_uses_flat_continuation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    ↓switch
+            (value,  value) { default: break; }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch
+                        (value,  value)
+                    {
+                        default: break;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment
+    )]
+    public Task Fix_standalone_comments_use_section_baseline_and_opener_comment_stays_attached() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    ↓switch (value)
+                    { // Dispatch.
+            // First.
+                            case 1: break;
+                /* Rest. */
+                        default: break;
+            // End.
+                    }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    { // Dispatch.
+                        // First.
+                        case 1: break;
+                        /* Rest. */
+                        default: break;
+                        // End.
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_multiline_empty_body_moves_opener_below_header_and_removes_gap_without_joining() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    ↓switch (value) {
+
+                    }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    {
+                    }
+                }
+            }
+            """
+        );
+}
