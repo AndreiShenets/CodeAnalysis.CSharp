@@ -13,7 +13,8 @@ internal static class WhileStatementSyntaxExtensions
         /// <summary>
         /// Places the while statement's parentheses, condition start and embedded statement.
         /// Joins a whitespace-only <c>while</c>/<c>(</c> break with one space; protective trivia keeps <c>(</c>
-        /// on its own line at the statement baseline. The body always starts its own line: a block at the
+        /// on its own line at the statement baseline + 1, where the parentheses then take their baseline.
+        /// The body always starts its own line: a block at the
         /// statement baseline, any other statement, including an empty one, at baseline + 1.
         /// Removes blank lines at these boundaries; standalone comments use the following part's baseline.
         /// </summary>
@@ -37,13 +38,13 @@ internal static class WhileStatementSyntaxExtensions
         /// // Before:
         ///         while // keep
         ///             (a
-        ///             &amp;&amp; b) continue;
+        ///                 &amp;&amp; b) continue;
         /// // After (Changed = true; the condition interior is unchanged):
         ///         while // keep
-        ///         (
-        ///             a
-        ///             &amp;&amp; b
-        ///         )
+        ///             (
+        ///                 a
+        ///                 &amp;&amp; b
+        ///             )
         ///             continue;
         /// </code>
         /// </example>
@@ -81,10 +82,20 @@ internal static class WhileStatementSyntaxExtensions
                     cancellationToken
                 );
 
+            // Protective trivia keeps '(' below the keyword, moving the parentheses one level in.
+            uint parenIndentCount =
+                result.WhileKeyword.Span.ConnectsOnTheSameLineWith(
+                    result.OpenParenToken.Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                )
+                    ? indentCount
+                    : indentCount + 1;
+
             (result, bool openerChanged) =
                 result.ReformatBoundaries(
                     [result.WhileKeyword, result.OpenParenToken],
-                    BoundaryLayout.Structural(indentCount, breakRequired: false),
+                    BoundaryLayout.Structural(parenIndentCount, breakRequired: false),
                     options,
                     newLine,
                     cancellationToken
@@ -94,7 +105,7 @@ internal static class WhileStatementSyntaxExtensions
                 result.ReformatBoundaries(
                     [result.OpenParenToken, result.Condition],
                     BoundaryLayout.Structural(
-                        indentCount + 1,
+                        parenIndentCount + 1,
                         breakRequired: multilineCondition && !conditionAligned
                     ),
                     options,
@@ -119,7 +130,7 @@ internal static class WhileStatementSyntaxExtensions
             (result, bool closerChanged) =
                 result.ReformatBoundaries(
                     [result.Condition, result.CloseParenToken],
-                    BoundaryLayout.Structural(indentCount, breakRequired: closerSeparated),
+                    BoundaryLayout.Structural(parenIndentCount, breakRequired: closerSeparated),
                     options,
                     newLine,
                     cancellationToken

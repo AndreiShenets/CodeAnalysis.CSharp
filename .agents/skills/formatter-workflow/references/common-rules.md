@@ -17,16 +17,16 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 - Attached blocks share the preceding component's baseline. Ordinary entries use baseline +1; closers use baseline. Apply contract offsets for continuations/sections.
 - **Braced-body placement:** the host moves a braced body below its header when either is multiline, contents require expansion, or shared comment placement requires separation. Remove structural header/body gaps; move compact empty braces intact.
 - **Sibling clauses:** a statement's continuation clauses (`catch`/`finally`, `else`) stay inline or start a line at the statement's baseline. Remove gaps before them; standalone comments before a clause use that baseline. The statement owns this placement and its separation triggers; clause interiors stay with their owners.
-- **Control-flow bodies:** embedded-statement bodies of control-flow statements and clauses (`if`, `else`, loops) are always chopped: braced bodies start a line at the statement baseline, other statements at baseline + 1. Remove gaps before them. Never insert or remove braces.
+- **Control-flow bodies:** embedded-statement bodies of control-flow statements and clauses (`if`, `else`, loops) are always chopped: braced bodies start a line at the statement baseline, other statements at baseline + 1. `catch` and `finally` blocks are likewise always chopped, starting a line at the clause baseline, even when compact (`{ }`); a try statement is therefore always multiline. Remove gaps before them. Never insert or remove braces.
 - **Control-flow parentheses:** applies to every control-flow statement/clause keyword and its `(` (`if`, `while`, `for`, `foreach`, `switch`, `using`, `lock`, `catch`, …). A whitespace-only keyword/`(` break joins with one space. Preserve authored breaks after `(` and before `)`: a separated header uses baseline + 1, a separated `)` the statement baseline. A multiline header puts `)` on its own line and also starts a line after `(`, unless it starts exactly one indentation level (`indent_size`) after its line's first code, so its continuation lines at baseline + 1 align with it: `if (` stays with `indent_size = 4`; `if(`, `else if (`, `switch (` and `while (` break. Separately, an over-width `(` line breaks after `(` and before `)` unless the header follows a [narrow left part](#width) (`if (`, `if(`). Width never breaks inside the header.
-- **Guarded control-flow parentheses:** protective trivia between the keyword and `(` keeps `(` on its own line at the statement baseline; a multiline header then also starts a line after `(`.
+- **Guarded control-flow parentheses:** protective trivia between the keyword and `(` keeps `(` on its own line at the statement baseline + 1; the parentheses use that level as their baseline, so a separated `)` also uses baseline + 1 and a separated header baseline + 2. A multiline header then also starts a line after `(`. Bodies and following parts keep their statement-relative placement.
 
   ```csharp
   while // keep
-  (
-      a
-      && b
-  )
+      (
+          a
+          && b
+      )
       M();
   ```
 

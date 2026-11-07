@@ -17,7 +17,8 @@ internal static class ForStatementSyntaxExtensions
         /// <summary>
         /// Places the for statement's parentheses, header sections, initializer/incrementor entries and body.
         /// Joins a whitespace-only <c>for</c>/<c>(</c> break with one space; protective trivia keeps <c>(</c>
-        /// on its own line at the statement baseline. The body always starts its own line: a block at the
+        /// on its own line at the statement baseline + 1, where the parentheses then take their baseline.
+        /// The body always starts its own line: a block at the
         /// statement baseline, any other statement at baseline + 1, without blank lines before it.
         /// </summary>
         /// <remarks>
@@ -73,10 +74,20 @@ internal static class ForStatementSyntaxExtensions
                         .WithOpenParenToken(node.OpenParenToken.WithLeadingTrivia(leadingTrivia))
                     : node;
 
+            // Protective trivia keeps '(' below the keyword, moving the parentheses one level in.
+            uint parenIndentCount =
+                result.ForKeyword.Span.ConnectsOnTheSameLineWith(
+                    result.OpenParenToken.Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                )
+                    ? indentCount
+                    : indentCount + 1;
+
             (result, bool openerChanged) =
                 result.ReformatBoundaries(
                     [result.ForKeyword, result.OpenParenToken],
-                    BoundaryLayout.Structural(indentCount, breakRequired: false),
+                    BoundaryLayout.Structural(parenIndentCount, breakRequired: false),
                     options,
                     newLine,
                     cancellationToken
@@ -99,7 +110,7 @@ internal static class ForStatementSyntaxExtensions
             bool expanded = result.RequiresHeaderExpansion(options, cancellationToken);
 
             (result, bool headerChanged) =
-                result.ReformatHeader(options, indentCount, expanded, newLine, cancellationToken);
+                result.ReformatHeader(options, parenIndentCount, expanded, newLine, cancellationToken);
 
             bool widthChanged = false;
 
@@ -110,7 +121,7 @@ internal static class ForStatementSyntaxExtensions
             )
             {
                 (result, widthChanged) =
-                    result.ReformatHeader(options, indentCount, expanded: true, newLine, cancellationToken);
+                    result.ReformatHeader(options, parenIndentCount, expanded: true, newLine, cancellationToken);
             }
 
             return (
@@ -184,7 +195,7 @@ internal static class ForStatementSyntaxExtensions
         /// <code>
         /// // for (int i = 0; i &lt; n; i++) → true; "for (" is five columns wide
         /// // for // keep
-        /// // (int i = 0; i &lt; n; i++)     → false; "(" is a narrow left part
+        /// //     (int i = 0; i &lt; n; i++) → false; "(" is a narrow left part
         /// </code></example>
         private bool CanExpandHeaderForWidth(
             bool leading,
@@ -210,7 +221,8 @@ internal static class ForStatementSyntaxExtensions
         /// <c>,</c> join the preceding part. When <paramref name="expanded"/> is true, a line starts after
         /// <c>(</c> and after each <c>;</c> at baseline + 1, after each list comma at baseline + 2, and before
         /// <c>)</c> at the baseline; otherwise authored placement is kept and a whitespace-only break before
-        /// <c>)</c> joins. Part interiors and inline spacing remain unchanged.
+        /// <c>)</c> joins. Part interiors and inline spacing remain unchanged. <paramref name="indentCount"/> is
+        /// the parentheses baseline: the statement baseline, or one level more after a guarded <c>(</c>.
         /// </summary>
         /// <example>With statement level 2, four-space indentation and <c>expanded = true</c>:
         /// <code>

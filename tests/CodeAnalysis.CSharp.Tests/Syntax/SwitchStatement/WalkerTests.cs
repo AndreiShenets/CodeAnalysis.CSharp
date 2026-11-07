@@ -66,7 +66,7 @@ public class WalkerTests
     }
 
     [Test]
-    public async Task Guarded_opener_and_closer_use_switch_baseline_around_separated_condition()
+    public async Task Guarded_parens_use_switch_baseline_plus_one_around_separated_condition()
     {
         SwitchStatementSyntax statement =
             CSharpSyntaxTree.ParseFirst<SwitchStatementSyntax>(
@@ -76,10 +76,10 @@ public class WalkerTests
                     void M(bool first, bool second)
                     {
                         switch // Keep.
-                        (
-                            first
-                            && second
-                        )
+                            (
+                                first
+                                && second
+                            )
                         {
                             default: break;
                         }
@@ -90,9 +90,9 @@ public class WalkerTests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(statement.OpenParenToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(statement.Expression)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(statement.CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(statement.OpenParenToken)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(statement.Expression)).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(statement.CloseParenToken)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(statement.OpenBraceToken)).IsEqualTo(2u);
     }
 

@@ -50,7 +50,7 @@ public class WalkerTests
     }
 
     [Test]
-    public async Task Guarded_open_paren_and_guarded_semicolon_use_do_baseline()
+    public async Task Guarded_parens_use_do_baseline_plus_one_and_guarded_semicolon_uses_do_baseline()
     {
         DoStatementSyntax statement =
             CSharpSyntaxTree.ParseFirst<DoStatementSyntax>(
@@ -62,10 +62,10 @@ public class WalkerTests
                         do
                             continue;
                         while // keep
-                        (
-                            a
-                            && b
-                        ) // keep
+                            (
+                                a
+                                && b
+                            ) // keep
                         ;
                     }
                 }
@@ -74,9 +74,9 @@ public class WalkerTests
 
         StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
 
-        await Assert.That(walker.GetIndentCount(statement.OpenParenToken)).IsEqualTo(2u);
-        await Assert.That(walker.GetIndentCount(statement.Condition)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(statement.CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(statement.OpenParenToken)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(statement.Condition)).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(statement.CloseParenToken)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(statement.SemicolonToken)).IsEqualTo(2u);
     }
 }

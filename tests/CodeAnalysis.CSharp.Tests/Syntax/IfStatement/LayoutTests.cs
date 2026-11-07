@@ -250,7 +250,7 @@ public class LayoutTests
         Items = ItemCount.Single,
         Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_whitespace_only_keyword_paren_break_joins_but_comment_keeps_paren_at_if_baseline() =>
+    public Task Fix_whitespace_only_keyword_paren_break_joins_but_comment_indents_guarded_paren_one_level() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -262,7 +262,7 @@ public class LayoutTests
                         return;↑
 
                     ↓if // keep
-                        (a)
+                    (a)
                         return;↑
                 }
             }
@@ -276,7 +276,7 @@ public class LayoutTests
                         return;
 
                     if // keep
-                    (a)
+                        (a)
                         return;
                 }
             }
@@ -304,7 +304,7 @@ public class LayoutTests
                 {
                     ↓if // keep
                         (a
-                        && b)
+                            && b)
                         return;↑
                 }
             }
@@ -315,10 +315,10 @@ public class LayoutTests
                 void M(bool a, bool b)
                 {
                     if // keep
-                    (
-                        a
-                        && b
-                    )
+                        (
+                            a
+                            && b
+                        )
                         return;
                 }
             }

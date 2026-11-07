@@ -370,7 +370,7 @@ internal sealed class StructuralHonestyIndentationWalker
     ///     { }
     /// }
     /// </code></example>
-    private (SyntaxNodeOrToken Source, uint Offset) GetIndentationRelation(SyntaxNodeOrToken part)
+    private (SyntaxNodeOrToken Source, uint Offset) GetStructuralRelation(SyntaxNodeOrToken part)
     {
         SyntaxNode? parent = part.Parent;
 
@@ -568,15 +568,15 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.CatchClause or SyntaxKind.FinallyClause, TryStatementSyntax)
                 => (parent, 0),
 
-            // A separated else and the if parentheses, including a guarded opener, stay at the if baseline.
+            // A separated else and unguarded if parentheses stay at the if baseline.
             (SyntaxKind.ElseClause or SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, IfStatementSyntax)
                 => (parent, 0),
 
-            // While parentheses, including a guarded opener, stay at the while baseline.
+            // Unguarded while parentheses stay at the while baseline.
             (SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, WhileStatementSyntax)
                 => (parent, 0),
 
-            // The trailing while, its parentheses and a separated terminator stay at the do baseline.
+            // The trailing while, its unguarded parentheses and a separated terminator stay at the do baseline.
             (
                 SyntaxKind.WhileKeyword
                 or SyntaxKind.OpenParenToken
@@ -586,7 +586,7 @@ internal sealed class StructuralHonestyIndentationWalker
             )
                 => (parent, 0),
 
-            // For parentheses, including a guarded opener, stay at the for baseline.
+            // Unguarded for parentheses stay at the for baseline.
             (SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, ForStatementSyntax)
                 => (parent, 0),
 
@@ -595,7 +595,7 @@ internal sealed class StructuralHonestyIndentationWalker
                 when isFirstCodeOnLine && IsLaterForListEntry(statement, part)
                 => (parent, 2),
 
-            // Switch braces and parentheses, including a guarded opener, stay at the switch baseline.
+            // Switch braces and unguarded parentheses stay at the switch baseline.
             (
                 SyntaxKind.OpenBraceToken
                 or SyntaxKind.CloseBraceToken
@@ -661,6 +661,82 @@ internal sealed class StructuralHonestyIndentationWalker
 
             _ => (parent, 1)
         };
+    }
+
+    /// <summary>
+    /// Resolves a part's structural relation, then applies the guarded control-flow parentheses offset.
+    /// </summary>
+    /// <example>
+    /// For <c>while (a)</c>, returns the structural relation unchanged; see
+    /// <see cref="ApplyGuardedParentheses"/> for the guarded case.
+    /// </example>
+    private (SyntaxNodeOrToken Source, uint Offset) GetIndentationRelation(SyntaxNodeOrToken part)
+    {
+        (SyntaxNodeOrToken Source, uint Offset) relation = GetStructuralRelation(part);
+
+        return part.Parent is { } parent
+            ? ApplyGuardedParentheses(parent, part, relation)
+            : relation;
+    }
+
+    /// <summary>
+    /// Moves guarded control-flow parentheses one level in. When protective trivia keeps <c>(</c> below its
+    /// keyword, <c>(</c> uses the statement baseline + 1, and parts after it through <c>)</c> resolve from
+    /// <c>(</c> instead of the statement. Other relations, including bodies after <c>)</c>, are unchanged.
+    /// </summary>
+    /// <example>At statement level 2, <c>(</c> and <c>)</c> use level 3 and the condition level 4:
+    /// <code>
+    /// while // keep
+    ///     (
+    ///         a
+    ///     )
+    ///     M();
+    /// </code>
+    /// For <c>while (a)</c>, the relation is returned unchanged.
+    /// </example>
+    private (SyntaxNodeOrToken Source, uint Offset) ApplyGuardedParentheses(
+        SyntaxNode parent,
+        SyntaxNodeOrToken part,
+        (SyntaxNodeOrToken Source, uint Offset) relation
+    )
+    {
+        (SyntaxToken keyword, SyntaxToken openParen, SyntaxToken closeParen) =
+            parent switch
+            {
+                IfStatementSyntax statement
+                    => (statement.IfKeyword, statement.OpenParenToken, statement.CloseParenToken),
+                WhileStatementSyntax statement
+                    => (statement.WhileKeyword, statement.OpenParenToken, statement.CloseParenToken),
+                DoStatementSyntax statement
+                    => (statement.WhileKeyword, statement.OpenParenToken, statement.CloseParenToken),
+                ForStatementSyntax statement
+                    => (statement.ForKeyword, statement.OpenParenToken, statement.CloseParenToken),
+                SwitchStatementSyntax statement
+                    => (statement.SwitchKeyword, statement.OpenParenToken, statement.CloseParenToken),
+                _ => default
+            };
+
+        if (openParen.RawKind == 0
+            || keyword.Span.ConnectsOnTheSameLineWith(openParen.Span, parent.SyntaxTree, _cancellationToken)
+        )
+        {
+            return relation;
+        }
+
+        if (part == openParen)
+        {
+            return (parent, 1);
+        }
+
+        int start = GetFirstToken(part).SpanStart;
+
+        bool inside =
+            start > openParen.SpanStart
+            && start <= closeParen.SpanStart;
+
+        return inside && relation.Source == parent
+            ? (openParen, relation.Offset)
+            : relation;
     }
 
     /// <summary>Tests whether a part is an initializer or incrementor entry after its list's first entry.</summary>

@@ -245,7 +245,7 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine,
         Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_whitespace_only_keyword_paren_break_joins_while_comment_keeps_opener_at_statement_baseline() =>
+    public Task Fix_whitespace_only_keyword_paren_break_joins_while_comment_indents_guarded_opener_one_level() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -257,7 +257,7 @@ public class LayoutTests
             (value) { default: break; }↑
 
                     ↓switch // Keep.
-                        (value)
+                    (value)
                     {
                         default: break;
                     }↑
@@ -275,7 +275,7 @@ public class LayoutTests
                     }
 
                     switch // Keep.
-                    (value)
+                        (value)
                     {
                         default: break;
                     }
@@ -429,7 +429,7 @@ public class LayoutTests
                 {
                     ↓switch // Keep.
                         (first
-                        && second)
+                            && second)
                     {
                         default: break;
                     }↑
@@ -442,10 +442,10 @@ public class LayoutTests
                 void M(bool first, bool second)
                 {
                     switch // Keep.
-                    (
-                        first
-                        && second
-                    )
+                        (
+                            first
+                            && second
+                        )
                     {
                         default: break;
                     }
