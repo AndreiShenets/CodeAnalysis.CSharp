@@ -83,4 +83,33 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(IfStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        Items = ItemCount.Single,
+        MaxLineLength = 30,
+        ExplicitUniqueAttribute = "Unspaced if( is a narrow left part"
+    )]
+    public Task No_diagnostic_for_overlong_condition_after_unspaced_paren_where_moving_gains_no_width() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M(bool a, bool b)
+                    {
+                        if(a && b && a && b && a)
+                            return;
+                    }
+                }
+                """
+            );
 }
