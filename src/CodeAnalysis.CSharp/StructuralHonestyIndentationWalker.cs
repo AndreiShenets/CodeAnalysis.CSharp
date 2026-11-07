@@ -452,8 +452,8 @@ internal sealed class StructuralHonestyIndentationWalker
 
         return (part.Kind(), parent) switch
         {
-            // An expanded for or using header places its declaration one level beyond the statement.
-            (SyntaxKind.VariableDeclaration, ForStatementSyntax or UsingStatementSyntax)
+            // An expanded for, using or fixed header places its declaration one level beyond the statement.
+            (SyntaxKind.VariableDeclaration, ForStatementSyntax or UsingStatementSyntax or FixedStatementSyntax)
                 when isFirstCodeOnLine
                 => (parent, 1),
 
@@ -659,6 +659,24 @@ internal sealed class StructuralHonestyIndentationWalker
             )
                 => (parent, 0),
 
+            // Unguarded lock parentheses and a stacked lock body stay at the lock baseline.
+            (
+                SyntaxKind.OpenParenToken
+                or SyntaxKind.CloseParenToken
+                or SyntaxKind.LockStatement,
+                LockStatementSyntax
+            )
+                => (parent, 0),
+
+            // Unguarded fixed parentheses and a stacked fixed body stay at the fixed baseline.
+            (
+                SyntaxKind.OpenParenToken
+                or SyntaxKind.CloseParenToken
+                or SyntaxKind.FixedStatement,
+                FixedStatementSyntax
+            )
+                => (parent, 0),
+
             // Unguarded foreach parentheses stay at the foreach baseline.
             (SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, CommonForEachStatementSyntax)
                 => (parent, 0),
@@ -810,6 +828,10 @@ internal sealed class StructuralHonestyIndentationWalker
                     => (statement.ForEachKeyword, statement.OpenParenToken, statement.CloseParenToken),
                 UsingStatementSyntax statement
                     => (statement.UsingKeyword, statement.OpenParenToken, statement.CloseParenToken),
+                LockStatementSyntax statement
+                    => (statement.LockKeyword, statement.OpenParenToken, statement.CloseParenToken),
+                FixedStatementSyntax statement
+                    => (statement.FixedKeyword, statement.OpenParenToken, statement.CloseParenToken),
                 _ => default
             };
 
