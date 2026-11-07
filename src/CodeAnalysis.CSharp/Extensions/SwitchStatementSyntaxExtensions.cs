@@ -15,7 +15,8 @@ internal static class SwitchStatementSyntaxExtensions
         /// Places the switch header, braces and whole direct sections. Joins a whitespace-only break after
         /// <c>switch</c> with one space; the body always starts below the header at the statement baseline;
         /// sections start their own lines at baseline + 1, with a blank line between two sections when either
-        /// is multiline. An over-width <c>(</c> line finally breaks after <c>(</c> and before <c>)</c>.
+        /// is multiline. An over-width <c>(</c> line finally breaks after <c>(</c> and before <c>)</c> unless
+        /// the expression follows a narrow left part.
         /// </summary>
         /// <remarks>
         /// The containing owner places the statement start. Governing-expression, section, label and statement
@@ -53,13 +54,9 @@ internal static class SwitchStatementSyntaxExtensions
 
             bool widthChanged = false;
 
-            if (result.OpenParenToken.RawKind != 0
-                && result.OpenParenToken.Span.ConnectsOnTheSameLineWith(
-                    result.Expression.GetFirstToken().Span,
-                    result.SyntaxTree,
-                    cancellationToken
-                )
-                && result.IsMaxLineLengthExceeded(options, result.OpenParenToken, cancellationToken)
+            // Measured last: the body always starts below the header, so only the header line remains.
+            if (result.CanBreakExpressionForWidth(leading, options, cancellationToken)
+                && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
             )
             {
                 (result, widthChanged) =
@@ -67,6 +64,51 @@ internal static class SwitchStatementSyntaxExtensions
             }
 
             return (result, headerChanged || bodyChanged || widthChanged);
+        }
+
+        /// <summary>
+        /// Identifies an inline <c>switch (expression</c> header line whose width break would gain width: the
+        /// expression shares the <c>(</c> line, <c>(</c> shares the <c>switch</c> line, and the code before the
+        /// expression is wider than one indentation level or the switch does not lead its line.
+        /// A tuple expression owns its parentheses, so there is no such break.
+        /// </summary>
+        /// <example>With four-space indentation:
+        /// <code>
+        /// // switch (value + value)  → true; "switch (" is wider than four columns
+        /// // switch (value, value)   → false; no switch-owned parentheses
+        /// // switch (
+        /// //     value + value       → false; the expression already starts its own line
+        /// </code></example>
+        private bool CanBreakExpressionForWidth(
+            bool leading,
+            FormattingOptions options,
+            CancellationToken cancellationToken
+        )
+        {
+            if (node.OpenParenToken.RawKind == 0)
+            {
+                return false;
+            }
+
+            SyntaxToken expressionStart = node.Expression.GetFirstToken();
+
+            bool openerInline =
+                node.SwitchKeyword.Span.ConnectsOnTheSameLineWith(
+                    node.OpenParenToken.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                );
+
+            bool expressionInline =
+                node.OpenParenToken.Span.ConnectsOnTheSameLineWith(
+                    expressionStart.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                );
+
+            return openerInline
+                && expressionInline
+                && !(leading && expressionStart.FollowsNarrowLeftPart(options, cancellationToken));
         }
 
         /// <summary>

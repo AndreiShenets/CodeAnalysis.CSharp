@@ -23,6 +23,8 @@ internal static class IfStatementSyntaxExtensions
         /// unless it already starts exactly one indentation level after a line-leading <c>if</c>
         /// (<c>if (</c> with <c>indent_size = 4</c>), so its continuation lines align with it. The leading query
         /// uses the walker's available context, so <c>else if</c> and <c>label: if</c> are not leading.
+        /// Finally, an over-width header line breaks after <c>(</c> and before <c>)</c> unless the condition
+        /// follows a narrow left part such as a line-leading <c>if (</c>.
         /// The containing owner places the statement start; condition, block, nested statement and else-clause
         /// interiors remain unchanged.
         /// </remarks>
@@ -140,6 +142,34 @@ internal static class IfStatementSyntaxExtensions
                     );
             }
 
+            bool widthChanged = false;
+
+            // Measured last: the body and else always start their own lines, so only the header line remains.
+            if (result.CanBreakConditionForWidth(leading, options, cancellationToken)
+                && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+            )
+            {
+                (result, bool conditionBroken) =
+                    result.ReformatBoundaries(
+                        [result.OpenParenToken, result.Condition],
+                        BoundaryLayout.Structural(indentCount + 1, breakRequired: true),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                (result, bool closerBroken) =
+                    result.ReformatBoundaries(
+                        [result.Condition, result.CloseParenToken],
+                        BoundaryLayout.Structural(indentCount, breakRequired: true),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                widthChanged = conditionBroken || closerBroken;
+            }
+
             return (
                 result,
                 joined
@@ -148,7 +178,47 @@ internal static class IfStatementSyntaxExtensions
                 || closerChanged
                 || statementChanged
                 || elseChanged
+                || widthChanged
             );
+        }
+
+        /// <summary>
+        /// Identifies an inline <c>if (condition</c> header line whose width break would gain width: the condition
+        /// shares the <c>(</c> line, <c>(</c> shares the <c>if</c> line, and the code before the condition is wider
+        /// than one indentation level or the <c>if</c> does not lead its line.
+        /// </summary>
+        /// <example>With four-space indentation:
+        /// <code>
+        /// // if (a &amp;&amp; b)      → false; "if (" is a narrow left part
+        /// // else if (a &amp;&amp; b) → true; the nested if does not lead its line
+        /// // if (
+        /// //     a &amp;&amp; b       → false; the condition already starts its own line
+        /// </code></example>
+        private bool CanBreakConditionForWidth(
+            bool leading,
+            FormattingOptions options,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxToken conditionStart = node.Condition.GetFirstToken();
+
+            bool openerInline =
+                node.IfKeyword.Span.ConnectsOnTheSameLineWith(
+                    node.OpenParenToken.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                );
+
+            bool conditionInline =
+                node.OpenParenToken.Span.ConnectsOnTheSameLineWith(
+                    conditionStart.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                );
+
+            return openerInline
+                && conditionInline
+                && !(leading && conditionStart.FollowsNarrowLeftPart(options, cancellationToken));
         }
     }
 }
