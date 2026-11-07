@@ -41,6 +41,35 @@ public class WalkerTests
     }
 
     [Test]
+    public async Task Guarded_open_paren_and_close_paren_use_if_baseline_around_separated_condition()
+    {
+        IfStatementSyntax statement =
+            CSharpSyntaxTree.ParseFirst<IfStatementSyntax>(
+                """
+                class C
+                {
+                    void M(bool a, bool b)
+                    {
+                        if // keep
+                        (
+                            a
+                            && b
+                        )
+                            return;
+                    }
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(statement.OpenParenToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(statement.Condition)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(statement.CloseParenToken)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(statement.Statement)).IsEqualTo(3u);
+    }
+
+    [Test]
     public async Task Else_if_chain_links_share_the_first_if_baseline()
     {
         MethodDeclarationSyntax method =
