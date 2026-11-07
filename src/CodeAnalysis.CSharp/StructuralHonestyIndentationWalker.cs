@@ -237,7 +237,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Variable declarations and scoped/ref types inherit their immediate parent's baseline;
     /// ref-type internal keywords and the underlying type use one flat continuation beyond it.
     /// Placement before ref remains with the enclosing owner. A for declaration starting its own line is a header
-    /// section one level beyond the statement; later separated initializer/incrementor entries use two levels.
+    /// section one level beyond the statement, while its scoped/ref type continues from the statement itself;
+    /// later separated initializer/incrementor entries use two levels.
     /// An inline declarator continues a declaration separated from its host's start one level beyond
     /// that host, so a split value adds a level to the declaration line; leading declarators stay flat.
     /// An explicit-interface following token uses the specifier's baseline + 1 when separated, or inherits
@@ -376,6 +377,15 @@ internal sealed class StructuralHonestyIndentationWalker
         if (parent is null)
         {
             return (default(SyntaxNodeOrToken), 0);
+        }
+
+        // A for declaration's scoped/ref type continues from the statement, keeping its continuations flat
+        // at the header-section level even when the declaration itself starts a section line.
+        if (part.Kind() is SyntaxKind.ScopedType or SyntaxKind.RefType
+            && parent is VariableDeclarationSyntax { Parent: ForStatementSyntax forStatement }
+        )
+        {
+            return (forStatement, 0);
         }
 
         // Resolve a shared beginning through the parent, never back through its own first token.

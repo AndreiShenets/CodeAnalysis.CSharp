@@ -102,7 +102,7 @@ public class HostTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_continued_scoped_for_initializer_continues_one_level_beyond_its_header_section() =>
+    public Task Fix_continued_scoped_for_initializer_uses_the_statement_host_without_an_extra_level() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -130,8 +130,8 @@ public class HostTests
                     for (
                         scoped
                         ref
-                            readonly
-                            int alias = ref value;
+                        readonly
+                        int alias = ref value;
                         false;
                     )
                     { }
