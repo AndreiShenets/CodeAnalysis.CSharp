@@ -717,6 +717,11 @@ internal sealed class StructuralHonestyIndentationWalker
             )
                 => (parent, 0),
 
+            // A separated label colon and when clause stay at the label baseline.
+            (SyntaxKind.ColonToken, SwitchLabelSyntax)
+                or (SyntaxKind.WhenClause, CasePatternSwitchLabelSyntax)
+                => (parent, 0),
+
             (SyntaxKind.TypeParameterConstraintClause, _)
                 => isFirstCodeOnLine
                     ? (GetDeclarationNameComponent(parent), 1u)
