@@ -154,7 +154,7 @@ public class LayoutTests
         Items = ItemCount.Single,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_header_breaks_use_lambda_continuation_and_remove_gaps() =>
+    public Task Fix_misplaced_attribute_header_parameter_list_and_body_boundaries_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -162,10 +162,12 @@ public class LayoutTests
                 void M()
                 {
                     System.Func<int, int> f =
-                        ↓static
+                        ↓[System.Obsolete] static
                     int
 
-                                (int x) => x↑;
+                (int x) => {
+                            return x;
+                        }↑;
                 }
             }
             """,
@@ -175,9 +177,12 @@ public class LayoutTests
                 void M()
                 {
                     System.Func<int, int> f =
+                        [System.Obsolete]
                         static
-                            int
-                            (int x) => x;
+                            int (int x) =>
+                        {
+                            return x;
+                        };
                 }
             }
             """

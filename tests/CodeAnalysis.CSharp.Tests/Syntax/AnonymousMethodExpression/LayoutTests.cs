@@ -106,7 +106,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_header_breaks_use_continuation_and_move_compact_body_below() =>
+    public Task Fix_header_breaks_use_continuation_join_parameter_list_and_move_compact_body_below() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -127,9 +127,52 @@ public class LayoutTests
                 {
                     System.Action<int> f =
                         static
-                            delegate
-                            (int x)
+                            delegate (int x)
                         { };
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AnonymousMethodExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "AllOwnedBoundaries"
+    )]
+    public Task Fix_misplaced_modifier_parameter_list_and_body_boundaries_in_one_fix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Func<int, int> f =
+                        ↓static
+                    delegate
+                (int x) {
+                            return x;
+                        }↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Func<int, int> f =
+                        static
+                            delegate (int x)
+                        {
+                            return x;
+                        };
                 }
             }
             """

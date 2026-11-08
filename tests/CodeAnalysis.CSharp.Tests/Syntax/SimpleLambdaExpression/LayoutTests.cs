@@ -55,7 +55,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_modifier_break_uses_lambda_continuation() =>
+    public Task Fix_misplaced_modifier_parameter_and_body_boundaries_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -64,7 +64,9 @@ public class LayoutTests
                 {
                     System.Func<int, int> f =
                         ↓static
-                    x => x↑;
+                    x => {
+                            return x;
+                        }↑;
                 }
             }
             """,
@@ -75,7 +77,10 @@ public class LayoutTests
                 {
                     System.Func<int, int> f =
                         static
-                            x => x;
+                            x =>
+                        {
+                            return x;
+                        };
                 }
             }
             """

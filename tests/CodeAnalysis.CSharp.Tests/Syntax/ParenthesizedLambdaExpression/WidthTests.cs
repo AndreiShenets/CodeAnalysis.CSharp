@@ -141,4 +141,71 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(BlockSyntax),
+        typeof(ParenthesizedLambdaExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_overlong_compact_block_body_moves_below_header_before_parameter_list_chops() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        System.Action<int, int> f =
+                            ↓(int first, int second) => { }↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        System.Action<int, int> f =
+                            (int first, int second) =>
+                            { };
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(BlockSyntax),
+        typeof(ParenthesizedLambdaExpressionSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.At,
+        MaxLineLength = 43,
+        Items = ItemCount.Empty
+    )]
+    public Task No_diagnostic_for_compact_block_body_at_line_limit() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(43)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        System.Action<int, int> f =
+                            (int first, int second) => { };
+                    }
+                }
+                """
+            );
 }
