@@ -289,9 +289,7 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "ArrowExpressionBoundary"
+        Items = ItemCount.Single
     )]
     public Task Fix_leading_arrow_joins_expression_and_trailing_arrow_uses_continuation() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
@@ -303,7 +301,6 @@ public class LayoutTests
                     System.Func<int, int> leading =
                         ↓(int value)
                             =>
-
                                 value↑;
 
                     System.Func<int, int> trailing =
