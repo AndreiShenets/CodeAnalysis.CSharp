@@ -1421,6 +1421,82 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (LocalDeclarationStatementSyntax)base.VisitLocalDeclarationStatement(current)!
         );
 
+    /// <summary>
+    /// Places the return value start and terminator before visiting the value, then reconciles after child
+    /// changes such as the value becoming multiline.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         return 1
+    ///                 ;
+    /// // After:
+    ///         return 1;
+    /// </code></example>
+    public override SyntaxNode VisitReturnStatement(ReturnStatementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ReturnStatementSyntax)base.VisitReturnStatement(current)!
+        );
+
+    /// <summary>
+    /// Places the thrown value start and terminator before visiting the value, then reconciles after child
+    /// changes such as the value becoming multiline.
+    /// </summary>
+    /// <example>With default options at statement level 3:
+    /// <code>
+    /// // Before:
+    ///             throw
+    ///                 ;
+    /// // After:
+    ///             throw;
+    /// </code></example>
+    public override SyntaxNode VisitThrowStatement(ThrowStatementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ThrowStatementSyntax)base.VisitThrowStatement(current)!
+        );
+
+    /// <summary>
+    /// Places the yield return or break keyword, value start and terminator before visiting the value, then
+    /// reconciles after child changes such as the value becoming multiline.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         yield
+    ///   return 1;
+    /// // After:
+    ///         yield
+    ///             return 1;
+    /// </code></example>
+    public override SyntaxNode VisitYieldStatement(YieldStatementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (YieldStatementSyntax)base.VisitYieldStatement(current)!
+        );
+
     public override SyntaxNode VisitPropertyDeclaration(PropertyDeclarationSyntax node) =>
         VisitTwice(
             node,
