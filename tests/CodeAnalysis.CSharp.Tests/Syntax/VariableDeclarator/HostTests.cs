@@ -75,4 +75,45 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(VariableDeclaratorSyntax),
+        typeof(UsingStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Inline declarator continues a separated header declaration line"
+    )]
+    public Task Fix_value_after_separated_using_header_declaration_continues_declaration_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    using (
+                        System.IDisposable d ↓=
+                        null↑
+                    )
+                        return;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    using (
+                        System.IDisposable d =
+                            null
+                    )
+                        return;
+                }
+            }
+            """
+        );
 }
