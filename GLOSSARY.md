@@ -159,6 +159,16 @@ _Avoid_: Method body (when the rule applies to any method-like member)
 **Compact empty body**:
 A comment-free braced body with no statements or members, written on a single line as `{ }` or `{}`. Its compactness describes the body's interior, independently of whether it shares a line with its header.
 
+### Assignments
+
+**Assignment target**:
+The operand that receives the value of an assignment, such as `value` in `value += 1` or the tuple in `(a, b) = (b, a)`.
+_Avoid_: Left side, receiver (a chain's starting expression)
+
+**Chained assignment**:
+An assignment whose assigned value is itself an assignment, as in `first = second = 0`. Each assignment in it contributes one assignment target; the innermost assignment holds the final value.
+_Avoid_: Assignment chain (a chain is an access sequence), nested assignment
+
 ### Chains
 
 **Chain**:

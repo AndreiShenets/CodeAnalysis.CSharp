@@ -197,4 +197,36 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(VariableDeclaratorSyntax),
+        typeof(FieldDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine,
+        ExplicitUniqueAttribute = "Lone equals joins the name"
+    )]
+    public Task Fix_lone_equals_joins_name_and_value_moves_to_continuation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int ↓Value
+                    =
+
+              1↑;
+            }
+            """,
+            """
+            class C
+            {
+                int Value =
+                    1;
+            }
+            """
+        );
 }

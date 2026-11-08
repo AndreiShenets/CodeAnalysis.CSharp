@@ -124,4 +124,35 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(EnumMemberDeclarationSyntax),
+        typeof(EnumDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_lone_value_equals_joins_name_and_value_moves_to_continuation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            enum E
+            {
+                ↓Value
+                    =
+
+              1↑,
+            }
+            """,
+            """
+            enum E
+            {
+                Value =
+                    1,
+            }
+            """
+        );
 }

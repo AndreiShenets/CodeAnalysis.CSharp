@@ -11,6 +11,7 @@ internal static class VariableDeclaratorSyntaxExtensions
     {
         /// <summary>
         /// Formats the boundary from the identifier to its initializer or fixed-buffer argument list.
+        /// An initializer equals alone on its line joins the identifier with one space at a whitespace-only boundary.
         /// Separated initializers retain their authored break at one level beyond the supplied declarator
         /// baseline, with structural gaps removed. Whitespace-only breaks before a fixed-buffer bracket
         /// join without a separator; protective trivia keeps the bracket at the continuation level.
@@ -77,11 +78,18 @@ internal static class VariableDeclaratorSyntaxExtensions
                 }
             }
 
+            if (node.Initializer is { } initializer)
+            {
+                (node, bool equalsJoined) = node.JoinLoneEquals(initializer, cancellationToken);
+
+                joined |= equalsJoined;
+            }
+
             SyntaxNode? child = node.ArgumentList ?? (SyntaxNode?)node.Initializer;
 
             if (child is null)
             {
-                return (node, false);
+                return (node, joined);
             }
 
             (VariableDeclaratorSyntax result, bool boundaryChanged) =
