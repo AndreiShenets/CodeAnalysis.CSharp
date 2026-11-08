@@ -162,7 +162,8 @@ public class LayoutTests
                     public static implicit operator
                         System.Collections.Generic.List<
                             C
-                        >(C value) => null;
+                        >(C value)
+                            => null;
                 }
                 """
             );
