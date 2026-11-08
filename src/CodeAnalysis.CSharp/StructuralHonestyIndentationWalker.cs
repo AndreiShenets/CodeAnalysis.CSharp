@@ -635,6 +635,19 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.CatchClause or SyntaxKind.FinallyClause, TryStatementSyntax)
                 => (parent, 0),
 
+            // A separated catch-declaration ')' stays at the declaration baseline.
+            (SyntaxKind.CloseParenToken, CatchDeclarationSyntax)
+                => (parent, 0),
+
+            // A catch name separated from its type by protective trivia continues the type.
+            (SyntaxKind.IdentifierToken, CatchDeclarationSyntax declaration)
+                when isFirstCodeOnLine
+                => (declaration.Type, 1),
+
+            // Unguarded catch-filter parentheses stay at the filter baseline.
+            (SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, CatchFilterClauseSyntax)
+                => (parent, 0),
+
             // A separated else and unguarded if parentheses stay at the if baseline.
             (SyntaxKind.ElseClause or SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, IfStatementSyntax)
                 => (parent, 0),
@@ -792,11 +805,11 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
-    /// Moves guarded control-flow parentheses one level in. When protective trivia keeps <c>(</c> below its
-    /// keyword, <c>(</c> uses the statement baseline + 1, and parts after it through <c>)</c> resolve from
-    /// <c>(</c> instead of the statement. Likewise, when protective trivia keeps <c>foreach</c> or <c>using</c>
-    /// below <c>await</c>, <c>(</c> follows that keyword's line. Other relations, including bodies after <c>)</c>,
-    /// are unchanged.
+    /// Moves guarded control-flow and catch-filter parentheses one level in. When protective trivia keeps
+    /// <c>(</c> below its keyword, <c>(</c> uses the statement or filter baseline + 1, and parts after it through
+    /// <c>)</c> resolve from <c>(</c> instead of the statement or filter. Likewise, when protective trivia keeps
+    /// <c>foreach</c> or <c>using</c> below <c>await</c>, <c>(</c> follows that keyword's line. Other relations,
+    /// including bodies after <c>)</c>, are unchanged.
     /// </summary>
     /// <example>At statement level 2, <c>(</c> and <c>)</c> use level 3 and the condition level 4:
     /// <code>
@@ -835,6 +848,8 @@ internal sealed class StructuralHonestyIndentationWalker
                     => (statement.LockKeyword, statement.OpenParenToken, statement.CloseParenToken),
                 FixedStatementSyntax statement
                     => (statement.FixedKeyword, statement.OpenParenToken, statement.CloseParenToken),
+                CatchFilterClauseSyntax filter
+                    => (filter.WhenKeyword, filter.OpenParenToken, filter.CloseParenToken),
                 _ => default
             };
 
