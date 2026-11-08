@@ -42,7 +42,7 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 ## Joining
 
 - Join explicitly selected whitespace-only boundaries with their specified separator. Non-whitespace trivia protects separation.
-- **Lone leading `=` / assignment operator:** one with code after it on its line is an author choice; one alone on its line joins the preceding part with one space when that boundary is whitespace-only, otherwise the following value. It stays alone only between two protective comments. Applies to assignment operators and every `=` / value clause host.
+- **Lone leading `=` / assignment operator:** one with code after it on its line is an author choice; one alone on its line joins the preceding part with one space when that boundary is whitespace-only, otherwise the following value. It stays alone only between two protective comments. Applies to assignment operators and every `=` / value clause host; name-equals `=` (using aliases, named attribute arguments, anonymous-object members) is tracked in [#330](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/330).
 - **Empty-list joining:** join multiline empty interiors with no separator only where the owning contract selects them and the whitespace-only rule permits. Preserve already-inline spacing; other kinds retain their empty-layout rules.
 - Join before multiline classification and width decisions. Reconcile required joins and changed baselines after child moves.
 

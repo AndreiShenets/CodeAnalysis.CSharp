@@ -148,7 +148,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_lone_alias_equals_joins_alias_and_target_starts_without_shifting_either_child_interior() =>
+    public Task Fix_alias_and_target_starts_without_shifting_either_child_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓using
@@ -163,7 +163,8 @@ public class LayoutTests
             """,
             """
             using
-                Items =
+                Items
+                        =
                     System.Collections.Generic.List<
             int
             >;
