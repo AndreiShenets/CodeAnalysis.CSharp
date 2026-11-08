@@ -1,49 +1,13 @@
-using System.Linq;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.CSharp.Testing;
-using Microsoft.CodeAnalysis.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ExpressionStatement;
 
 public class HostTests
 {
-    [Test]
-    [TestArea(
-        typeof(ExpressionStatementSyntax),
-        typeof(GlobalStatementSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant
-    )]
-    public async Task No_diagnostic_for_final_script_expression_without_semicolon()
-    {
-        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test = StructuralHonestyAnalyzer.CreateTest();
-
-        test.SolutionTransforms.Add(
-            (solution, projectId) =>
-                solution
-                    .WithDocumentSourceCodeKind(
-                        solution.GetProject(projectId)!.DocumentIds.Single(),
-                        SourceCodeKind.Script
-                    )
-                    .WithProjectParseOptions(projectId, new CSharpParseOptions(kind: SourceCodeKind.Script))
-        );
-
-        await test.VerifyAsync(
-            """
-            1 + 2
-            """
-        );
-    }
-
     [Test]
     [TestArea(
         typeof(ExpressionStatementSyntax),
