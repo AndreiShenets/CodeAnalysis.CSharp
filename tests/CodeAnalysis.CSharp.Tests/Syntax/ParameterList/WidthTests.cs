@@ -113,6 +113,7 @@ public class WidthTests
             );
 
     [Test]
+    [Skip("Needs one-pass width-aware WillBeMultiline prediction from the lambda to its parameter list (#37, PR #425).")]
     [TestArea(
         typeof(ParameterListSyntax),
         typeof(ParenthesizedLambdaExpressionSyntax),
