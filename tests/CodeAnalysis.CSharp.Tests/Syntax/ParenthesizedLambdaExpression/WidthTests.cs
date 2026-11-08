@@ -20,7 +20,7 @@ public class WidthTests
         MaxLineLength = 40,
         Items = ItemCount.Single
     )]
-    public Task Fix_over_width_compact_arrow_body_moves_before_parameter_list_chops() =>
+    public Task Fix_overlong_compact_arrow_body_moves_before_parameter_list_chops() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(40)
             .VerifyAsync(

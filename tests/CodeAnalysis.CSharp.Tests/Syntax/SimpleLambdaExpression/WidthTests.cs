@@ -19,7 +19,7 @@ public class WidthTests
         MaxLineLength = 30,
         Items = ItemCount.Single
     )]
-    public Task No_diagnostic_for_over_width_arrow_body_after_narrow_parameter() =>
+    public Task No_diagnostic_for_overlong_arrow_body_after_narrow_left_part() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
