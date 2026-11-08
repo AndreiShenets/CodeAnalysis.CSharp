@@ -228,7 +228,8 @@ public class LayoutTests
                 {
                     switch (value)
                     {
-                        ↓case int x when x > 9
+                        ↓case int x when
+                            x > 9
                             || x < 0:↑
                             break;
                     }
@@ -243,7 +244,8 @@ public class LayoutTests
                     switch (value)
                     {
                         case int x
-                        when x > 9
+                        when
+                            x > 9
                             || x < 0
                         :
                             break;
