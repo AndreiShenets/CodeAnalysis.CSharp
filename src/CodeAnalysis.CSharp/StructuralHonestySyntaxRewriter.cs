@@ -522,6 +522,105 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
 
     /// <summary>
+    /// Places the lock parentheses, expression start and body before visiting their interiors, then reconciles
+    /// after child changes such as the expression becoming multiline.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         lock (a) M();
+    /// // After:
+    ///         lock (a)
+    ///             M();
+    /// </code></example>
+    public override SyntaxNode VisitLockStatement(LockStatementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (LockStatementSyntax)base.VisitLockStatement(current)!
+        );
+
+    /// <summary>
+    /// Places the fixed parentheses, declaration start and body before visiting their interiors, then
+    /// reconciles after child changes such as the declaration becoming multiline.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         fixed (int* p = a) *p = 0;
+    /// // After:
+    ///         fixed (int* p = a)
+    ///             *p = 0;
+    /// </code></example>
+    public override SyntaxNode VisitFixedStatement(FixedStatementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (FixedStatementSyntax)base.VisitFixedStatement(current)!
+        );
+
+    /// <summary>
+    /// Starts the checked or unchecked block on its own line before visiting it, then reconciles after child
+    /// changes.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         checked { }
+    /// // After:
+    ///         checked
+    ///         { }
+    /// </code></example>
+    public override SyntaxNode VisitCheckedStatement(CheckedStatementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (CheckedStatementSyntax)base.VisitCheckedStatement(current)!
+        );
+
+    /// <summary>
+    /// Starts the unsafe block on its own line before visiting it, then reconciles after child changes.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         unsafe { }
+    /// // After:
+    ///         unsafe
+    ///         { }
+    /// </code></example>
+    public override SyntaxNode VisitUnsafeStatement(UnsafeStatementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (UnsafeStatementSyntax)base.VisitUnsafeStatement(current)!
+        );
+
+    /// <summary>
     /// Places the do body, trailing while, condition start and terminator before visiting their interiors,
     /// then reconciles after child changes such as the condition becoming multiline.
     /// </summary>

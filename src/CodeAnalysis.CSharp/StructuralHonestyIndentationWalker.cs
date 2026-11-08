@@ -304,6 +304,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// entries use two levels, and a guarded foreach name continues its type one level in.
     /// An inline declarator continues a declaration separated from its host's start one level beyond
     /// that host, so a split value adds a level to the declaration line; leading declarators stay flat.
+    /// A separated for, using or fixed header declaration already has that level, so its declarators add none.
     /// An explicit-interface following token uses the specifier's baseline + 1 when separated, or inherits
     /// its terminal dot's baseline when inline. Inline operator tails inherit the preceding component.
     /// Explicit-method parameter lists, including protected detached openers, follow the preceding name
@@ -452,8 +453,8 @@ internal sealed class StructuralHonestyIndentationWalker
 
         return (part.Kind(), parent) switch
         {
-            // An expanded for or using header places its declaration one level beyond the statement.
-            (SyntaxKind.VariableDeclaration, ForStatementSyntax or UsingStatementSyntax)
+            // An expanded for, using or fixed header places its declaration one level beyond the statement.
+            (SyntaxKind.VariableDeclaration, ForStatementSyntax or UsingStatementSyntax or FixedStatementSyntax)
                 when isFirstCodeOnLine
                 => (parent, 1),
 
@@ -465,9 +466,11 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.VariableDeclaration or SyntaxKind.ScopedType or SyntaxKind.RefType, _)
                 => (parent, 0),
 
+            // A header-section declaration already sits one level beyond its statement.
             (SyntaxKind.VariableDeclarator, VariableDeclarationSyntax declaration)
                 when !isFirstCodeOnLine
                     && declaration.Parent is { } host
+                    && host is not (ForStatementSyntax or UsingStatementSyntax or FixedStatementSyntax)
                     && GetFirstToken(declaration) != GetFirstHeaderToken(host)
                     && IsFirstCodeOnLine(declaration)
                 => (parent, 1),
@@ -659,6 +662,24 @@ internal sealed class StructuralHonestyIndentationWalker
             )
                 => (parent, 0),
 
+            // Unguarded lock parentheses and a stacked lock body stay at the lock baseline.
+            (
+                SyntaxKind.OpenParenToken
+                or SyntaxKind.CloseParenToken
+                or SyntaxKind.LockStatement,
+                LockStatementSyntax
+            )
+                => (parent, 0),
+
+            // Unguarded fixed parentheses and a stacked fixed body stay at the fixed baseline.
+            (
+                SyntaxKind.OpenParenToken
+                or SyntaxKind.CloseParenToken
+                or SyntaxKind.FixedStatement,
+                FixedStatementSyntax
+            )
+                => (parent, 0),
+
             // Unguarded foreach parentheses stay at the foreach baseline.
             (SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, CommonForEachStatementSyntax)
                 => (parent, 0),
@@ -810,6 +831,10 @@ internal sealed class StructuralHonestyIndentationWalker
                     => (statement.ForEachKeyword, statement.OpenParenToken, statement.CloseParenToken),
                 UsingStatementSyntax statement
                     => (statement.UsingKeyword, statement.OpenParenToken, statement.CloseParenToken),
+                LockStatementSyntax statement
+                    => (statement.LockKeyword, statement.OpenParenToken, statement.CloseParenToken),
+                FixedStatementSyntax statement
+                    => (statement.FixedKeyword, statement.OpenParenToken, statement.CloseParenToken),
                 _ => default
             };
 
