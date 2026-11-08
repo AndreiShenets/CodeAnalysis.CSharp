@@ -111,6 +111,8 @@ Each owning syntax contract explicitly selects the boundaries that join. At a se
 | Selected boundary | Spacing when joined | Owning contract |
 | --- | --- | --- |
 | Leading `=>` / expression | One space | [Arrow-clause tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArrowExpressionClause/LayoutTests.cs), independently of host |
+| Preceding part / lone `=` or assignment operator | One space | [Common rules](../../../.agents/skills/formatter-workflow/references/common-rules.md#joining); [AssignmentExpression](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/AssignmentExpression/LayoutTests.cs) and `=` / value clause hosts |
+| Lone `=` or assignment operator / value, after a protected preceding boundary | One space | [Common rules](../../../.agents/skills/formatter-workflow/references/common-rules.md#joining); [AssignmentExpression](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/AssignmentExpression/LayoutTests.cs) and [EqualsValueClause](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/EqualsValueClause/LayoutTests.cs) |
 | Leading initializer `:` / `base` or `this` | One space | [Deferred joining delivery #45](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/45); outside the reviewed initializer-owned placement/attachment migration |
 | Leading constraint-clause `:` / first constraint | One space | [Reviewed constraint-clause layout tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterConstraintClause/LayoutTests.cs) |
 | Leading base-list `:` / first base entry | One space | [Base-list tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/BaseList/) |
