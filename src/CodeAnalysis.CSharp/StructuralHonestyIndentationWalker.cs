@@ -614,6 +614,7 @@ internal sealed class StructuralHonestyIndentationWalker
                 or DestructorDeclarationSyntax
                 or OperatorDeclarationSyntax
                 or ConversionOperatorDeclarationSyntax
+                or ExpressionStatementSyntax
             )
                 => (parent, 0),
 

@@ -67,6 +67,7 @@ internal static class StructuralHonesty
             SyntaxKind.EqualsValueClause,
             SyntaxKind.VariableDeclaration,
             SyntaxKind.VariableDeclarator,
+            SyntaxKind.ExpressionStatement,
             // SyntaxKind.SimpleAssignmentExpression,
             // SyntaxKind.AddAssignmentExpression,
             // SyntaxKind.SubtractAssignmentExpression,

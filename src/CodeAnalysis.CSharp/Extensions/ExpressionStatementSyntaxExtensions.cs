@@ -1,0 +1,90 @@
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class ExpressionStatementSyntaxExtensions
+{
+    extension(ExpressionStatementSyntax node)
+    {
+        /// <summary>
+        /// Joins a whitespace-only expression/semicolon break with no separator, then normalizes
+        /// the remaining boundary at the supplied statement baseline. Protective trivia prevents joining;
+        /// standalone guarding comments precede the semicolon at that same baseline.
+        /// The containing owner places the statement; expression interiors and inline spacing stay unchanged.
+        /// No expression width reductions are performed, and missing terminators are left untouched.
+        /// </summary>
+        /// <example>At statement baseline 2 with default options:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     void M()
+        ///     {
+        ///         System.Console.WriteLine()
+        ///                 ;
+        ///
+        ///         System.Console.WriteLine() // keep
+        ///                 /* terminator */ ;
+        ///     }
+        /// }
+        /// // After:
+        /// class C
+        /// {
+        ///     void M()
+        ///     {
+        ///         System.Console.WriteLine();
+        ///
+        ///         System.Console.WriteLine() // keep
+        ///         /* terminator */
+        ///         ;
+        ///     }
+        /// }
+        /// </code>
+        /// An already-inline <c>System.Console.WriteLine()  ;</c> is unchanged, as is an already
+        /// separated guarded semicolon at the supplied baseline.
+        /// </example>
+        internal (ExpressionStatementSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            if (node.SemicolonToken.IsMissing)
+            {
+                return (node, false);
+            }
+
+            SyntaxToken expressionEnd = node.Expression.GetLastToken();
+            SyntaxToken semicolon = node.SemicolonToken;
+
+            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
+                expressionEnd.JoinWhitespaceOnlyBoundary(semicolon, default, cancellationToken);
+
+            ExpressionStatementSyntax result =
+                joined
+                    ? node.ReplaceTokens(
+                        [expressionEnd, semicolon],
+                        (original, _) =>
+                            original == expressionEnd
+                                ? original.WithTrailingTrivia(trailing)
+                                : original.WithLeadingTrivia(leading)
+                    )
+                    : node;
+
+            (result, bool boundaryChanged) =
+                result.ReformatBoundaries(
+                    [result.Expression, result.SemicolonToken],
+                    BoundaryLayout.Structural(indentCount, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, joined || boundaryChanged);
+        }
+    }
+}

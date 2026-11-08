@@ -1271,6 +1271,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (LocalFunctionStatementSyntax)base.VisitLocalFunctionStatement(current)!
         );
 
+    public override SyntaxNode VisitExpressionStatement(ExpressionStatementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker.GetIndentCount(current),
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ExpressionStatementSyntax)base.VisitExpressionStatement(current)!
+        );
+
     public override SyntaxNode VisitLocalDeclarationStatement(LocalDeclarationStatementSyntax node) =>
         VisitTwice(
             node,
