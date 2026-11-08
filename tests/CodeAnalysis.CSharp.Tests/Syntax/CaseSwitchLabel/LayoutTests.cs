@@ -1,0 +1,203 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.CaseSwitchLabel;
+
+public class LayoutTests
+{
+    [Test]
+    [TestArea(
+        typeof(CaseSwitchLabelSyntax),
+        typeof(SwitchSectionSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_inline_spacing_and_separated_value_with_colon_at_label_baseline() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    {
+                        case   1  :
+                            break;
+
+                        case
+                            2
+                        :
+                            break;
+
+                        case
+                            3 +
+                                4
+                        :
+                            break;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CaseSwitchLabelSyntax),
+        typeof(SwitchSectionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_colon_joins_back_without_keyword_break_and_separated_value_uses_label_baselines_without_gaps() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    {
+                        ↓case 1
+
+                                :↑
+                            break;
+
+                        ↓case
+
+                  2
+
+                                :↑
+                            break;
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    {
+                        case 1:
+                            break;
+
+                        case
+                            2
+                        :
+                            break;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CaseSwitchLabelSyntax),
+        typeof(SwitchSectionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_multiline_value_starts_below_keyword_and_colon_uses_label_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    {
+                        ↓case 1 +
+                                2:↑
+                            break;
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    {
+                        case
+                            1 +
+                                2
+                        :
+                            break;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CaseSwitchLabelSyntax),
+        typeof(SwitchSectionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_comment_after_keyword_separates_value_and_comment_before_colon_keeps_it_on_label_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    {
+                        ↓case // One.
+                        1:↑
+                            break;
+
+                        ↓case 2 // Two.
+                                :↑
+                            break;
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    {
+                        case // One.
+                            1
+                        :
+                            break;
+
+                        case 2 // Two.
+                        :
+                            break;
+                    }
+                }
+            }
+            """
+        );
+}

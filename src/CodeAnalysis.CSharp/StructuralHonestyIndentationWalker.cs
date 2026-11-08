@@ -614,6 +614,7 @@ internal sealed class StructuralHonestyIndentationWalker
                 or DestructorDeclarationSyntax
                 or OperatorDeclarationSyntax
                 or ConversionOperatorDeclarationSyntax
+                or ExpressionStatementSyntax
             )
                 => (parent, 0),
 
@@ -735,6 +736,11 @@ internal sealed class StructuralHonestyIndentationWalker
                 or SyntaxKind.DefaultSwitchLabel,
                 SwitchSectionSyntax
             )
+                => (parent, 0),
+
+            // A separated label colon and when clause stay at the label baseline.
+            (SyntaxKind.ColonToken, SwitchLabelSyntax)
+                or (SyntaxKind.WhenClause, CasePatternSwitchLabelSyntax)
                 => (parent, 0),
 
             (SyntaxKind.TypeParameterConstraintClause, _)
