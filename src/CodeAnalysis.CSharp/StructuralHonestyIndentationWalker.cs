@@ -568,6 +568,11 @@ internal sealed class StructuralHonestyIndentationWalker
                     ? (declaration.Identifier, 1u)
                     : (GetPrecedingDirectComponent(parent, part), 0u),
 
+            // A protected invocation opener on its own line continues the line where the callee ends.
+            (SyntaxKind.ArgumentList, InvocationExpressionSyntax invocation)
+                when isFirstCodeOnLine
+                => (GetLineLeadingToken(invocation.Expression.GetLastToken()), 1),
+
             (SyntaxKind.CloseParenToken, ArgumentListSyntax) => (parent, 0),
 
             (SyntaxKind.CommaToken, ArgumentListSyntax) => (parent, 1),
@@ -986,6 +991,24 @@ internal sealed class StructuralHonestyIndentationWalker
             statement.Initializers.IndexOf(expression) > 0
             || statement.Incrementors.IndexOf(expression) > 0
         );
+
+    /// <summary>Returns the first code token on the line holding the supplied token.</summary>
+    /// <example>For <c>CompareTo</c> in <c>value</c> / <c>.CompareTo // guard</c>, returns the dot.</example>
+    private SyntaxToken GetLineLeadingToken(SyntaxToken token)
+    {
+        SyntaxToken leading = token;
+
+        for (SyntaxToken previous = leading.GetPreviousToken();
+            previous.RawKind != 0
+            && previous.Span.ConnectsOnTheSameLineWith(leading.Span, token.SyntaxTree!, _cancellationToken);
+            previous = leading.GetPreviousToken())
+        {
+            _cancellationToken.ThrowIfCancellationRequested();
+            leading = previous;
+        }
+
+        return leading;
+    }
 
     private SyntaxNodeOrToken GetPrecedingDirectComponent(SyntaxNode parent, SyntaxNodeOrToken part)
     {

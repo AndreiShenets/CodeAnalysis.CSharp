@@ -101,6 +101,7 @@ internal static class AssignmentExpressionSyntaxExtensions
                 && rightInline
                 && (
                     result.Right.HasMultilineSpan(cancellationToken)
+                    || node.Right.WillBeMultiline(options, indentationWalker, cancellationToken)
                     || node.CanSplitForWidth(result, options, indentationWalker, cancellationToken)
                 );
 

@@ -418,10 +418,11 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
                     if (arrowLeading || moveArrow)
                     {
                         result = result.JoinArrowExpression(cancellationToken);
+                        LambdaExpressionSyntax joined = (LambdaExpressionSyntax)(SyntaxNode)result;
 
                         (result, _) =
                             result.ReformatBoundaries(
-                                [((LambdaExpressionSyntax)(SyntaxNode)result).ArrowToken, ((LambdaExpressionSyntax)(SyntaxNode)result).ExpressionBody!],
+                                [joined.ArrowToken, joined.ExpressionBody!],
                                 BoundaryLayout.Structural(arrowIndentCount + 1, breakRequired: false),
                                 options,
                                 newLine,

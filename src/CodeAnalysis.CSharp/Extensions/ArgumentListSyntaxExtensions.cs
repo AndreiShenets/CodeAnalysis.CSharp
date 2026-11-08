@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -44,7 +45,10 @@ internal static class ArgumentListSyntaxExtensions
             if (!result.ContainsDiagnostics
                 && result.Arguments.Count > 0
                 && !result.IsMultiline(cancellationToken)
-                && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                && (
+                    node.Arguments.Any(argument => argument.WillBeMultiline(options, indentationWalker, cancellationToken))
+                    || indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                )
             )
             {
                 (result, widthChanged) =

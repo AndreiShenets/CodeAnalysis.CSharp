@@ -56,6 +56,7 @@ internal static class ArrowExpressionClauseSyntaxExtensions
             if (!leadingArrow
                 && (
                     result.HasMultilineSpan(cancellationToken)
+                    || clause.Expression.WillBeMultiline(options, indentationWalker, cancellationToken)
                     || indentationWalker.IsMaxLineLengthExceeded(clause, result, options)
                 )
             )
