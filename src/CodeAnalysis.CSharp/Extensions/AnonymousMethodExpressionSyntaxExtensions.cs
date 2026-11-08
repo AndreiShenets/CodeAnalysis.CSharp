@@ -1,0 +1,69 @@
+using System.Collections.Generic;
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class AnonymousMethodExpressionSyntaxExtensions
+{
+    /// <summary>
+    /// Header parts are the modifiers, <c>delegate</c> and the optional parameter list, which stays attached to
+    /// <c>delegate</c>: a whitespace-only break before it joins, and width moves <c>delegate</c> with its list.
+    /// </summary>
+    private static readonly AnonymousFunctionShape<AnonymousMethodExpressionSyntax> Shape =
+        new(
+            GetHeader: static method => GetHeaderParts(method),
+            GetNameComponent: static _ => null,
+            GetWidthParts: static method => [.. method.Modifiers, method.DelegateKeyword],
+            GetJoinedOpener: static method => method.ParameterList?.OpenParenToken ?? default,
+            GetParameterList: static method => method.ParameterList,
+            GetReturnType: static _ => null
+        );
+
+    extension(AnonymousMethodExpressionSyntax node)
+    {
+        /// <summary>
+        /// Formats the anonymous method's header and block boundaries through the shared anonymous-function layout.
+        /// </summary>
+        /// <example>At B = 0:
+        /// <code><![CDATA[
+        /// // Before:
+        /// static
+        /// delegate
+        ///     (int x) { }
+        /// // After:
+        /// static
+        ///     delegate (int x)
+        /// { }
+        /// ]]></code></example>
+        internal (AnonymousMethodExpressionSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.ReformatFunctionLayout(Shape, options, indentationWalker, newLine, cancellationToken);
+
+        /// <summary>Predicts multiline layout through the shared anonymous-function prediction.</summary>
+        internal bool WillMethodBeMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.WillFunctionBeMultiline(Shape, options, indentationWalker, cancellationToken);
+    }
+
+    private static List<SyntaxNodeOrToken> GetHeaderParts(AnonymousMethodExpressionSyntax method)
+    {
+        List<SyntaxNodeOrToken> parts = [.. method.Modifiers, method.DelegateKeyword];
+
+        if (method.ParameterList is not null)
+        {
+            parts.Add(method.ParameterList);
+        }
+
+        return parts;
+    }
+}

@@ -59,6 +59,22 @@ internal static class BlockSyntaxExtensions
         }
 
         /// <summary>
+        /// Predicts whether this block will be multiline after its own layout: it has statements, already spans
+        /// several lines, or is a compact comment-only block whose line exceeds width. Read-only.
+        /// </summary>
+        /// <example><code>
+        /// { return 0; }   // true: statements expand
+        /// { }             // false
+        /// </code></example>
+        internal bool WillBlockBeMultiline(FormattingOptions options, CancellationToken cancellationToken) =>
+            body.Statements.Count > 0
+            || !body.OpenBraceToken.Span.ConnectsOnTheSameLineWith(body.CloseBraceToken.Span, body.SyntaxTree, cancellationToken)
+            || (
+                body.IsCompactCommentOnly(cancellationToken)
+                && body.IsMaxLineLengthExceeded(options, body.OpenBraceToken, cancellationToken)
+            );
+
+        /// <summary>
         /// Identifies a statement-free block whose braces share a line and enclose an ordinary comment.
         /// Used to decide whether closing-brace expansion is an available width step.
         /// </summary>

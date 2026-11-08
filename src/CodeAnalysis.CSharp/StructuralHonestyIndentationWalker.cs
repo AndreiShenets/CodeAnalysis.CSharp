@@ -618,6 +618,11 @@ internal sealed class StructuralHonestyIndentationWalker
             )
                 => (parent, 0),
 
+            // A block below a leading lambda arrow shares the arrow's level.
+            (SyntaxKind.Block, LambdaExpressionSyntax lambda)
+                when IsFirstCodeOnLine(lambda.ArrowToken)
+                => (lambda.ArrowToken, 0),
+
             // A block in a switch section is an ordinary section statement, not an attached body.
             (SyntaxKind.Block, SwitchSectionSyntax)
                 => (parent, 1),
@@ -747,6 +752,40 @@ internal sealed class StructuralHonestyIndentationWalker
                 => isFirstCodeOnLine
                     ? (GetDeclarationNameComponent(parent), 1u)
                     : (GetPrecedingDirectComponent(parent, part), 0u),
+
+            // A parameter list separated from a multiline lambda return type continues at the type's own start.
+            (SyntaxKind.ParameterList, ParenthesizedLambdaExpressionSyntax { ReturnType: { } returnType })
+                when isFirstCodeOnLine && returnType.IsMultilineReturnType(_cancellationToken)
+                => (returnType, 0),
+
+            // A leading lambda arrow continues the line where the parameter list or parameter starts.
+            (SyntaxKind.EqualsGreaterThanToken, ParenthesizedLambdaExpressionSyntax lambda)
+                when isFirstCodeOnLine
+                => (lambda.ParameterList, 1),
+
+            (SyntaxKind.EqualsGreaterThanToken, SimpleLambdaExpressionSyntax lambda)
+                when isFirstCodeOnLine
+                => (lambda.Parameter, 1),
+
+            // A separated expression below a leading arrow continues the arrow's line.
+            (_, LambdaExpressionSyntax lambda)
+                when isFirstCodeOnLine
+                    && part == lambda.ExpressionBody
+                    && IsFirstCodeOnLine(lambda.ArrowToken)
+                => (lambda.ArrowToken, 1),
+
+            // After a multiline signature, a leading arrow continues the line where the parameter list starts.
+            (
+                SyntaxKind.ArrowExpressionClause,
+                MethodDeclarationSyntax
+                or LocalFunctionStatementSyntax
+                or ConstructorDeclarationSyntax
+                or OperatorDeclarationSyntax
+                or ConversionOperatorDeclarationSyntax
+                or IndexerDeclarationSyntax
+            )
+                when isFirstCodeOnLine && parent.GetMultilineSignatureList(_cancellationToken) is { } signatureList
+                => (signatureList, 1),
 
             // A trailing arrow continues the line it ends, which may itself be a header continuation.
             (

@@ -957,6 +957,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 current.ReformatLayout(
                     _formattingOptions,
                     _indentationWalker.GetIndentCount(current),
+                    _indentationWalker.GetIndentCount(current.ParameterList),
                     _newLine,
                     _cancellationToken
                 ),
@@ -970,6 +971,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 current.ReformatLayout(
                     _formattingOptions,
                     _indentationWalker.GetIndentCount(current),
+                    _indentationWalker.GetIndentCount(current.ParameterList),
                     _newLine,
                     _cancellationToken
                 ),
@@ -1337,6 +1339,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 current.ReformatLayout(
                     _formattingOptions,
                     _indentationWalker.GetIndentCount(current),
+                    _indentationWalker.GetIndentCount(current.ParameterList),
                     _newLine,
                     _cancellationToken
                 ),
@@ -1389,6 +1392,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 current.ReformatLayout(
                     _formattingOptions,
                     _indentationWalker.GetIndentCount(current),
+                    _indentationWalker.GetIndentCount(current.ParameterList),
                     _newLine,
                     _cancellationToken
                 ),
@@ -1419,6 +1423,45 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _cancellationToken
                 ),
             current => (AssignmentExpressionSyntax)base.VisitAssignmentExpression(current)!
+        );
+
+    public override SyntaxNode VisitParenthesizedLambdaExpression(ParenthesizedLambdaExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ParenthesizedLambdaExpressionSyntax)base.VisitParenthesizedLambdaExpression(current)!
+        );
+
+    public override SyntaxNode VisitSimpleLambdaExpression(SimpleLambdaExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (SimpleLambdaExpressionSyntax)base.VisitSimpleLambdaExpression(current)!
+        );
+
+    public override SyntaxNode VisitAnonymousMethodExpression(AnonymousMethodExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (AnonymousMethodExpressionSyntax)base.VisitAnonymousMethodExpression(current)!
         );
 
     public override SyntaxNode VisitLocalDeclarationStatement(LocalDeclarationStatementSyntax node) =>
@@ -1530,6 +1573,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 current.ReformatLayout(
                     _formattingOptions,
                     _indentationWalker.GetIndentCount(current),
+                    _indentationWalker.GetIndentCount(current.ParameterList),
                     _newLine,
                     _cancellationToken
                 ),
