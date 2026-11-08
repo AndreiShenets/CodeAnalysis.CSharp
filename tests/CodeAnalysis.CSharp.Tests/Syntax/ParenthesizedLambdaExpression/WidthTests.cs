@@ -208,4 +208,42 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ParenthesizedLambdaExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 20,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_parameter_list_moves_after_arrow_when_empty_list_cannot_chop() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                using System;
+
+                class C
+                {
+                    Func<int> f =
+                        ↓static int () => 0↑;
+                }
+                """,
+                """
+                using System;
+
+                class C
+                {
+                    Func<int> f =
+                        static int
+                            ()
+                                => 0;
+                }
+                """
+            );
 }

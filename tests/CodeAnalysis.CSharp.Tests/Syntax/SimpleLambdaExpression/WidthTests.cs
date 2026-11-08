@@ -90,4 +90,42 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(SimpleLambdaExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 30,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_parameter_moves_after_arrow_and_accepts_unavoidable_overlong_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                using System;
+
+                class C
+                {
+                    Func<int, int> f =
+                        ↓static parameterWithLongName => 0↑;
+                }
+                """,
+                """
+                using System;
+
+                class C
+                {
+                    Func<int, int> f =
+                        static
+                            parameterWithLongName
+                                => 0;
+                }
+                """
+            );
 }

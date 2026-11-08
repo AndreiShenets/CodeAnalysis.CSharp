@@ -59,7 +59,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_motivating_multiline_parameter_list_keeps_inline_arrow_body_after_value_moves() =>
+    public Task Fix_motivating_multiline_parameter_list_moves_arrow_body_below_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -82,7 +82,8 @@ public class LayoutTests
                         (
                             int first,
                             int second
-                        ) => first;
+                        )
+                            => first;
                 }
             }
             """
@@ -371,14 +372,16 @@ public class LayoutTests
                                 string,
                                 int
                             >
-                            () => null;
+                            ()
+                                => null;
 
                     System.Func<System.Collections.Generic.Dictionary<string, int>> plain =
                         System.Collections.Generic.Dictionary<
                             string,
                             int
                         >
-                            () => null;
+                            ()
+                                => null;
                 }
             }
             """

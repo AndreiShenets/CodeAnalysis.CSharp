@@ -30,7 +30,8 @@ public class LayoutTests
                             string,
                             int
                         >
-                        Local() => null;
+                        Local()
+                            => null;
                 }
             }
             """
@@ -70,7 +71,8 @@ public class LayoutTests
                             string,
                             int
                         >
-                        Local() => null;
+                        Local()
+                            => null;
                 }
             }
             """

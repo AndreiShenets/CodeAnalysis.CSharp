@@ -38,7 +38,8 @@ public class HostTests
                         static C operator +(
                             C first,
                             C second
-                        ) => first;
+                        )
+                            => first;
                 }
                 """
             );

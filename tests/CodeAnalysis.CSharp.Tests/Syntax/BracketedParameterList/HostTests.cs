@@ -27,7 +27,8 @@ public class HostTests
             {
                 public int this // key
                     ↓[string key,
-            long other]↑ => 0;
+            long other]↑
+                    => 0;
             }
             """,
             """
@@ -37,7 +38,8 @@ public class HostTests
                     [
                         string key,
                         long other
-                    ] => 0;
+                    ]
+                    => 0;
             }
             """
         );
@@ -67,7 +69,8 @@ public class HostTests
                     I.this↓[
                 int i,
                 int j
-                ]↑ => i;
+                ]↑
+                        => i;
 
                 public
                     System.Collections.Generic.Dictionary<
@@ -75,7 +78,8 @@ public class HostTests
                         int
                     >
                     this↓[short key,
-            short other]↑ => null;
+            short other]↑
+                        => null;
             }
             """,
             """
@@ -90,7 +94,8 @@ public class HostTests
                     I.this[
                         int i,
                         int j
-                    ] => i;
+                    ]
+                        => i;
 
                 public
                     System.Collections.Generic.Dictionary<
@@ -100,7 +105,8 @@ public class HostTests
                     this[
                         short key,
                         short other
-                    ] => null;
+                    ]
+                        => null;
             }
             """
         );

@@ -144,7 +144,8 @@ public class WidthTests
                     public System.Collections.IList
                         this[
                             int i
-                        ] => null;
+                        ]
+                            => null;
                 }
                 """
             );

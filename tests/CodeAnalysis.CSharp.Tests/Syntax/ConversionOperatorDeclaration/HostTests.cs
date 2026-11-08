@@ -36,7 +36,8 @@ public class HostTests
                     public
                         static implicit operator int(
                             S value
-                        ) => 0;
+                        )
+                            => 0;
                 }
                 """
             );
