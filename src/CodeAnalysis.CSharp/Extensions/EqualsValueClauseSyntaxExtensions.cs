@@ -9,6 +9,67 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
 internal static class EqualsValueClauseSyntaxExtensions
 {
+    extension<THost>(THost host) where THost : SyntaxNode
+    {
+        /// <summary>
+        /// Joins an equals that is alone on its line to the host token before it with one space, when that
+        /// boundary is whitespace-only. The clause must belong to this host snapshot; the host owns the
+        /// boundary before the clause. Protective trivia, or code after the equals on its line, leaves it unchanged.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// // Before:
+        /// int Value
+        ///     =
+        ///         1;
+        /// // After (Changed = true):
+        /// int Value =
+        ///         1;
+        /// // Before and after (unchanged: the value follows the equals):
+        /// int Value
+        ///     = 1;
+        /// </code></example>
+        internal (THost Node, bool Changed) JoinLoneEquals(
+            EqualsValueClauseSyntax clause,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxToken equalsToken = clause.EqualsToken;
+            SyntaxToken preceding = equalsToken.GetPreviousToken();
+
+            if (preceding.RawKind == 0
+                || equalsToken.Span.ConnectsOnTheSameLineWith(
+                    clause.Value.GetFirstToken().Span,
+                    host.SyntaxTree,
+                    cancellationToken
+                )
+            )
+            {
+                return (host, false);
+            }
+
+            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
+                preceding.JoinWhitespaceOnlyBoundary(
+                    equalsToken,
+                    SyntaxFactory.TriviaList(SyntaxFactory.Space),
+                    cancellationToken
+                );
+
+            return joined
+                ? (
+                    host.ReplaceTokens(
+                        [preceding, equalsToken],
+                        (original, _) =>
+                            original == preceding
+                                ? original.WithTrailingTrivia(trailing)
+                                : original.WithLeadingTrivia(leading)
+                    ),
+                    true
+                )
+                : (host, false);
+        }
+    }
+
     extension(EqualsValueClauseSyntax clause)
     {
         /// <summary>
@@ -84,10 +145,11 @@ internal static class EqualsValueClauseSyntaxExtensions
 
         /// <summary>
         /// Formats only the equals/value boundary after the host establishes clause placement.
+        /// A leading equals alone on its line joins the value with one space at a whitespace-only boundary.
         /// Normalizes a separated value start, then moves the value below a non-leading equals when
         /// the value is multiline or the full line exceeds the maximum width.
-        /// Inline spacing, an authored leading equals, the value's interior, and both host-owned
-        /// exterior boundaries remain unchanged.
+        /// Inline spacing, an authored leading equals with code after it, the value's interior, and both
+        /// host-owned exterior boundaries remain unchanged.
         /// </summary>
         /// <example>With default indentation and max_line_length = 26:
         /// <code>
@@ -108,6 +170,19 @@ internal static class EqualsValueClauseSyntaxExtensions
         ///     string Text
         ///         = "A string longer than the configured limit";
         /// }
+        /// // Before (a comment protects the host boundary, so the lone equals joins its value):
+        /// class C
+        /// {
+        ///     int Value // keep
+        ///         =
+        ///             0;
+        /// }
+        /// // After:
+        /// class C
+        /// {
+        ///     int Value // keep
+        ///         = 0;
+        /// }
         /// </code></example>
         internal (EqualsValueClauseSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
@@ -119,8 +194,22 @@ internal static class EqualsValueClauseSyntaxExtensions
             bool leadingEquals = indentationWalker.IsLeading(clause);
             uint continuationIndentCount = indentationWalker.GetIndentCount(clause) + (leadingEquals ? 0u : 1u);
 
+            (EqualsValueClauseSyntax joinedClause, bool joined) =
+                leadingEquals
+                    ? clause.JoinLoneEqualsToValue(cancellationToken)
+                    : (clause, false);
+
             (EqualsValueClauseSyntax result, bool changed) =
-                clause.Reformat(options, continuationIndentCount, leadingEquals, false, newLine, cancellationToken);
+                joinedClause.Reformat(
+                    options,
+                    continuationIndentCount,
+                    leadingEquals,
+                    false,
+                    newLine,
+                    cancellationToken
+                );
+
+            changed |= joined;
 
             bool expanded = false;
 
@@ -136,6 +225,45 @@ internal static class EqualsValueClauseSyntaxExtensions
             }
 
             return (result, changed || expanded);
+        }
+
+        /// <summary>
+        /// Joins a separated value to a leading equals with one space when their boundary is whitespace-only.
+        /// The caller establishes that the equals leads its line; protective trivia keeps the value separated.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// // Before:
+        /// int Value // keep
+        ///     =
+        ///
+        ///         0;
+        /// // After (Changed = true):
+        /// int Value // keep
+        ///     = 0;
+        /// // Before and after (unchanged: a comment follows the equals):
+        /// int Value // keep
+        ///     = // reason
+        ///         0;
+        /// </code></example>
+        private (EqualsValueClauseSyntax Node, bool Changed) JoinLoneEqualsToValue(CancellationToken cancellationToken)
+        {
+            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
+                clause.EqualsToken.JoinWhitespaceOnlyBoundary(
+                    clause.Value,
+                    SyntaxFactory.TriviaList(SyntaxFactory.Space),
+                    cancellationToken
+                );
+
+            return joined
+                ? (
+                    clause.Update(
+                        clause.EqualsToken.WithTrailingTrivia(trailing),
+                        clause.Value.WithLeadingTrivia(leading)
+                    ),
+                    true
+                )
+                : (clause, false);
         }
 
         /// <summary>

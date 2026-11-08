@@ -1,0 +1,241 @@
+using System.Linq;
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class AssignmentExpressionSyntaxExtensions
+{
+    extension(AssignmentExpressionSyntax node)
+    {
+        /// <summary>
+        /// Formats the assignment target / operator and operator / value boundaries for every assignment kind.
+        /// An operator alone on its line joins the target, or else the value, at a whitespace-only boundary.
+        /// A separated operator starts at the assignment baseline + 1. A separated value starts one level beyond
+        /// a trailing operator, two levels beyond the baseline after a leading operator, or at the enclosing target's
+        /// level for a chained-assignment target. A multiline or over-width value moves below a trailing operator,
+        /// unless width alone cannot gain after a narrow target. The containing owner places the assignment's start
+        /// and end; operand interiors and inline spacing stay unchanged.
+        /// </summary>
+        /// <example>At assignment baseline 2 with default options and max_line_length = 20:
+        /// <code>
+        /// // Before:
+        /// class C
+        /// {
+        ///     void M(int a, int b, int total)
+        ///     {
+        ///         a
+        ///             +=
+        ///
+        ///       1;
+        ///
+        ///         total = 1234567;
+        ///
+        ///         a =
+        ///             b =
+        ///                 a = 1;
+        ///     }
+        /// }
+        /// // After:
+        /// class C
+        /// {
+        ///     void M(int a, int b, int total)
+        ///     {
+        ///         a +=
+        ///             1;
+        ///
+        ///         total =
+        ///             1234567;
+        ///
+        ///         a =
+        ///             b =
+        ///             a = 1;
+        ///     }
+        /// }
+        /// // Before and after (unchanged: an authored leading operator keeps its inline value):
+        ///         a
+        ///             = "A string longer than the configured limit";
+        /// </code></example>
+        internal (AssignmentExpressionSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
+            (AssignmentExpressionSyntax result, bool joined) = node.JoinLoneOperator(cancellationToken);
+
+            bool leadingOperator =
+                !result.Left.GetLastToken()
+                    .Span
+                    .ConnectsOnTheSameLineWith(result.OperatorToken.Span, result.SyntaxTree, cancellationToken);
+
+            (result, bool operatorChanged) =
+                result.ReformatBoundaries(
+                    [result.Left, result.OperatorToken],
+                    BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            uint rightIndentCount =
+                leadingOperator
+                    ? indentCount + 2
+                    : node.GetTrailingRightIndentCount(indentationWalker, indentCount, cancellationToken);
+
+            bool rightInline =
+                result.OperatorToken.Span.ConnectsOnTheSameLineWith(
+                    result.Right.GetFirstToken().Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                );
+
+            bool breakRequired =
+                !leadingOperator
+                && rightInline
+                && (
+                    result.Right.HasMultilineSpan(cancellationToken)
+                    || node.CanSplitForWidth(result, options, indentationWalker, cancellationToken)
+                );
+
+            (result, bool rightChanged) =
+                result.ReformatBoundaries(
+                    [result.OperatorToken, result.Right],
+                    BoundaryLayout.Structural(rightIndentCount, breakRequired),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, joined || operatorChanged || rightChanged);
+        }
+
+        /// <summary>
+        /// Joins an operator that is alone on its line to the target with one space when that boundary is
+        /// whitespace-only, otherwise to the value. Protective trivia on both sides keeps it alone.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// // Before:
+        /// a
+        ///     /=
+        ///         1;
+        /// a // keep
+        ///     /=
+        ///         1;
+        /// // After (Changed = true for both):
+        /// a /=
+        ///         1;
+        /// a // keep
+        ///     /= 1;
+        /// // Before and after (unchanged: code follows the operator on its line):
+        /// a
+        ///     /= 1;
+        /// </code></example>
+        private (AssignmentExpressionSyntax Node, bool Changed) JoinLoneOperator(CancellationToken cancellationToken)
+        {
+            SyntaxToken targetEnd = node.Left.GetLastToken();
+            SyntaxToken operatorToken = node.OperatorToken;
+            SyntaxToken valueStart = node.Right.GetFirstToken();
+
+            if (targetEnd.Span.ConnectsOnTheSameLineWith(operatorToken.Span, node.SyntaxTree, cancellationToken)
+                || operatorToken.Span.ConnectsOnTheSameLineWith(valueStart.Span, node.SyntaxTree, cancellationToken)
+            )
+            {
+                return (node, false);
+            }
+
+            SyntaxTriviaList space = SyntaxFactory.TriviaList(SyntaxFactory.Space);
+
+            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
+                targetEnd.JoinWhitespaceOnlyBoundary(operatorToken, space, cancellationToken);
+
+            SyntaxToken preceding = targetEnd;
+            SyntaxToken following = operatorToken;
+
+            if (!joined)
+            {
+                (trailing, leading, joined) =
+                    operatorToken.JoinWhitespaceOnlyBoundary(node.Right, space, cancellationToken);
+
+                preceding = operatorToken;
+                following = valueStart;
+            }
+
+            return joined
+                ? (
+                    node.ReplaceTokens(
+                        [preceding, following],
+                        (original, _) =>
+                            original == preceding
+                                ? original.WithTrailingTrivia(trailing)
+                                : original.WithLeadingTrivia(leading)
+                    ),
+                    true
+                )
+                : (node, false);
+        }
+
+        /// <summary>
+        /// Resolves the value's level after a trailing operator. An already-separated value takes its structural
+        /// level from the walker; an inline value about to move uses the assignment baseline + 1, or the baseline
+        /// itself when the value is an assignment and this assignment is the value of its direct parent assignment.
+        /// </summary>
+        /// <example>At baseline 3 for <c>second</c> below, an inline <c>third = 1</c> moves to level 3, while the
+        /// inline value of an outermost assignment moves to its baseline + 1:
+        /// <code>
+        /// first =
+        ///     second = third = 1;
+        /// </code></example>
+        private uint GetTrailingRightIndentCount(
+            StructuralHonestyIndentationWalker indentationWalker,
+            uint indentCount,
+            CancellationToken cancellationToken
+        )
+        {
+            if (!node.OperatorToken.Span.ConnectsOnTheSameLineWith(
+                    node.Right.GetFirstToken().Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                )
+            )
+            {
+                return indentationWalker.GetIndentCount(node.Right);
+            }
+
+            bool chainedTarget =
+                node.Right is AssignmentExpressionSyntax
+                && node.Parent is AssignmentExpressionSyntax parent
+                && parent.Right == node;
+
+            return chainedTarget ? indentCount : indentCount + 1;
+        }
+
+        /// <summary>
+        /// Tests whether width allows separating an inline value from its trailing operator: the operator's line
+        /// exceeds the limit, the operator has only whitespace after it, and the code before the value is wider
+        /// than one indentation level.
+        /// </summary>
+        /// <example>At baseline 2 with max_line_length = 30:
+        /// <code>
+        /// // total += "A string longer than the limit";  → true
+        /// // ab = "A string longer than the limit";     → false; "ab =" is a narrow left part
+        /// // total += /* c */ "A string longer than";   → false; the comment protects the boundary
+        /// </code></example>
+        private bool CanSplitForWidth(
+            AssignmentExpressionSyntax candidate,
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            candidate.OperatorToken.TrailingTrivia.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+            && !node.Right.GetFirstToken().FollowsNarrowLeftPart(options, cancellationToken)
+            && indentationWalker.IsMaxLineLengthExceeded(node, candidate, candidate.OperatorToken, options);
+    }
+}

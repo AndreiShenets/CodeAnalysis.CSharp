@@ -1,0 +1,546 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.AssignmentExpression;
+
+public class LayoutTests
+{
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment
+    )]
+    public Task No_diagnostic_for_inline_and_authored_operator_placements_preserving_spacing() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M(ref int a, ref int r)
+                {
+                    a=1;
+                    a +=/* value */  1;
+                    r = ref a;
+
+                    a -=
+                        1;
+
+                    a
+                        *=  1;
+
+                    a // target
+                        /= // operator
+                            1;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.Literal
+    )]
+    public Task No_diagnostic_for_multiline_right_below_trailing_or_beside_leading_operator() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M(string text)
+                {
+                    text =
+                        @"first
+            exact second line";
+
+                    text
+                        += @"first
+            exact second line";
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant
+    )]
+    public Task No_diagnostic_for_multiline_target_with_inline_right() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M(int a, int b)
+                {
+                    (
+                        a,
+                        b
+                    ) = (b, a);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.MultipleBlankLines
+    )]
+    public Task Fix_removes_right_gaps_after_trailing_operator_in_every_kind() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int a, object o)
+                {
+                    ↓a =
+
+
+              1↑;
+
+                    ↓a +=
+            1↑;
+
+                    ↓a -=
+
+                            1↑;
+
+                    ↓a *=
+            1↑;
+
+                    ↓a /=
+            1↑;
+
+                    ↓a %=
+            1↑;
+
+                    ↓a &=
+            1↑;
+
+                    ↓a ^=
+            1↑;
+
+                    ↓a |=
+            1↑;
+
+                    ↓a <<=
+            1↑;
+
+                    ↓a >>=
+            1↑;
+
+                    ↓a >>>=
+            1↑;
+
+                    ↓o ??=
+            o↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int a, object o)
+                {
+                    a =
+                        1;
+
+                    a +=
+                        1;
+
+                    a -=
+                        1;
+
+                    a *=
+                        1;
+
+                    a /=
+                        1;
+
+                    a %=
+                        1;
+
+                    a &=
+                        1;
+
+                    a ^=
+                        1;
+
+                    a |=
+                        1;
+
+                    a <<=
+                        1;
+
+                    a >>=
+                        1;
+
+                    a >>>=
+                        1;
+
+                    o ??=
+                        o;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.NoBlankLines
+    )]
+    public Task Fix_misaligned_leading_operator_uses_continuation_in_every_kind() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int a, object o)
+                {
+                    ↓a
+            = 1↑;
+
+                    ↓a
+              += 1↑;
+
+                    ↓a
+                    -= 1↑;
+
+                    ↓a
+                            *= 1↑;
+
+                    ↓a
+                  /= 1↑;
+
+                    ↓a
+            %= 1↑;
+
+                    ↓a
+              &= 1↑;
+
+                    ↓a
+                    ^= 1↑;
+
+                    ↓a
+                            |= 1↑;
+
+                    ↓a
+                  <<= 1↑;
+
+                    ↓a
+            >>= 1↑;
+
+                    ↓a
+              >>>= 1↑;
+
+                    ↓o
+                    ??= o↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int a, object o)
+                {
+                    a
+                        = 1;
+
+                    a
+                        += 1;
+
+                    a
+                        -= 1;
+
+                    a
+                        *= 1;
+
+                    a
+                        /= 1;
+
+                    a
+                        %= 1;
+
+                    a
+                        &= 1;
+
+                    a
+                        ^= 1;
+
+                    a
+                        |= 1;
+
+                    a
+                        <<= 1;
+
+                    a
+                        >>= 1;
+
+                    a
+                        >>>= 1;
+
+                    o
+                        ??= o;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Literal
+    )]
+    public Task Fix_trailing_operator_moves_multiline_right_below_without_shifting_its_interior() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(string text)
+                {
+                    ↓text += @"first
+            exact second line"↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(string text)
+                {
+                    text +=
+                        @"first
+            exact second line";
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment,
+        Gaps = Gap.MultipleBlankLines
+    )]
+    public Task Fix_lone_operator_joins_target_or_after_protected_target_joins_right() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int a)
+                {
+                    ↓a
+
+                        -=
+
+
+                  1↑;
+
+                    ↓a // keep
+                        -=
+
+                  1↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int a)
+                {
+                    a -=
+                        1;
+
+                    a // keep
+                        -= 1;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_separated_operator_removes_target_gap_without_joining() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int a)
+                {
+                    ↓a
+
+              = 1↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int a)
+                {
+                    a
+                        = 1;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_trailing_comment_stays_after_operator_and_right_is_reindented() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int a)
+                {
+                    ↓a |= // reason
+            1↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int a)
+                {
+                    a |= // reason
+                        1;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(AssignmentExpressionSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_chained_targets_sharing_one_continuation_level() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M(int first, int second, int third)
+                {
+                    first =
+                        second =
+                        third =
+                            1;
+
+                    first
+                        = second
+                        = third = 1;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(AssignmentExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_chained_assignment_staircase_aligns_targets() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int first, int second, int third)
+                {
+                    first =
+                        ↓second =
+                            third = 1↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int first, int second, int third)
+                {
+                    first =
+                        second =
+                        third = 1;
+                }
+            }
+            """
+        );
+}

@@ -18,7 +18,7 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.BlockComment
+        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment
     )]
     public Task No_diagnostic_for_inline_and_authored_equals_choices_preserving_spacing() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -34,8 +34,8 @@ public class LayoutTests
                 int Leading
                     =  0;
 
-                int LeadingSeparated
-                    =
+                int LeadingSeparated // name
+                    = // equals
                         0;
             }
             """
@@ -139,14 +139,15 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_leading_equals_removes_value_gap_without_joining() =>
+    public Task Fix_lone_equals_after_protected_name_joins_value() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
-                int Value
+                int Value // keep
                     ↓=
 
               0↑;
@@ -155,9 +156,8 @@ public class LayoutTests
             """
             class C
             {
-                int Value
-                    =
-                        0;
+                int Value // keep
+                    = 0;
             }
             """
         );

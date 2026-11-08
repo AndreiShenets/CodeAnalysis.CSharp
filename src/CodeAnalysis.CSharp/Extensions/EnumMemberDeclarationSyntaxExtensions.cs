@@ -11,13 +11,39 @@ internal static class EnumMemberDeclarationSyntaxExtensions
     /// Formats exterior attribute-sequence boundaries and the following identifier at the member baseline.
     /// The containing enum places the first member token and separators; attribute-list and value-clause
     /// interiors remain child-owned. Shared sequence formatting preserves inline layouts that fit.
+    /// A value equals alone on its line joins the identifier with one space at a whitespace-only boundary.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// // Before:
+    /// enum E
+    /// {
+    ///     Value
+    ///         =
+    ///             1,
+    /// }
+    /// // After the member's join; the value clause then places its value:
+    /// enum E
+    /// {
+    ///     Value =
+    ///             1,
+    /// }
+    /// </code></example>
     internal static (EnumMemberDeclarationSyntax Node, bool Changed) ReformatLayout(
         this EnumMemberDeclarationSyntax node,
         FormattingOptions options,
         uint indentCount,
         SyntaxTrivia newLine,
         CancellationToken cancellationToken
-    ) =>
-        node.ReformatAttributeSequence(options, indentCount, newLine, cancellationToken);
+    )
+    {
+        (EnumMemberDeclarationSyntax result, bool joined) =
+            node.EqualsValue is { } clause
+                ? node.JoinLoneEquals(clause, cancellationToken)
+                : (node, false);
+
+        (result, bool changed) = result.ReformatAttributeSequence(options, indentCount, newLine, cancellationToken);
+
+        return (result, joined || changed);
+    }
 }
