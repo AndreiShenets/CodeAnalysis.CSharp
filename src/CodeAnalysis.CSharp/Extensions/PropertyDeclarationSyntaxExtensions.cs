@@ -16,7 +16,8 @@ internal static class PropertyDeclarationSyntaxExtensions
         /// boundaries. Applies attribute and rightmost arrow/initializer width reductions first, then moves the name
         /// component, the type and finally modifiers from right to left as needed, remeasuring after each step.
         /// Header moves are skipped while a compact accessor list still shares the identifier's line, because they
-        /// would only move the intact list below it.
+        /// would only move the intact list below it. An initializer equals alone on its line first joins the token
+        /// before it with one space at a whitespace-only boundary.
         /// Child interiors remain opaque; their formatters run only through ordinary rewriter traversal.
         /// </summary>
         /// <example>At declaration level 1, with max_line_length = 29 and default indentation:
@@ -66,8 +67,15 @@ internal static class PropertyDeclarationSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
+            (PropertyDeclarationSyntax joinedNode, bool equalsJoined) =
+                node.Initializer is { } initializer
+                    ? node.JoinLoneEquals(initializer, cancellationToken)
+                    : (node, false);
+
             (PropertyDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                joinedNode.ReformatStructure(options, indentCount, newLine, cancellationToken);
+
+            changed |= equalsJoined;
 
             // A compact list's own width expansion belongs to the accessor-list owner; header breaks
             // would only move the intact list below the header.

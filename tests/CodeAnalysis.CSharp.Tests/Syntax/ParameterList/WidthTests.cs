@@ -148,9 +148,10 @@ public class WidthTests
                     void M()
                     {
                         if (true)
-                            f = (
-                                int x
-                            ) => x;
+                            f =
+                                (
+                                    int x
+                                ) => x;
                     }
                 }
                 """

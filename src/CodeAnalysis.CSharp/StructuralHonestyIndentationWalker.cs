@@ -786,6 +786,14 @@ internal sealed class StructuralHonestyIndentationWalker
                                 : 1u
                 ),
 
+            // A separated chained-assignment target after the first shares its enclosing target's level.
+            (_, AssignmentExpressionSyntax assignment)
+                when isFirstCodeOnLine
+                    && part.AsNode() is AssignmentExpressionSyntax
+                    && part == assignment.Right
+                    && IsChainedAssignmentTarget(assignment)
+                => (parent, 0),
+
             _ when !isFirstCodeOnLine
                 => (parent, 0),
 
@@ -918,6 +926,18 @@ internal sealed class StructuralHonestyIndentationWalker
             ? (openParen, relation.Offset)
             : relation;
     }
+
+    /// <summary>
+    /// Tests whether an assignment is the assigned value of another assignment, using its registered
+    /// immediate-parent context when it has been replaced.
+    /// </summary>
+    /// <example>
+    /// In <c>first = second = third = 0</c>, true for <c>second = …</c> and <c>third = 0</c>; false for the
+    /// outermost assignment.
+    /// </example>
+    private bool IsChainedAssignmentTarget(AssignmentExpressionSyntax assignment) =>
+        GetPartWithParent(assignment).AsNode() is { Parent: AssignmentExpressionSyntax outer } contextual
+        && outer.Right == contextual;
 
     /// <summary>Tests whether a part is an initializer or incrementor entry after its list's first entry.</summary>
     /// <example>In <c>for (i = 0, j = n; i &lt; j; i++, j--)</c>, true for <c>j = n</c> and <c>j--</c> only.</example>

@@ -17,7 +17,8 @@ internal static class ParameterSyntaxExtensions
         /// attribute sequence splits at the baseline when physically multiline, when the remainder is multiline, or
         /// when the parameter starts its line and that line exceeds the width. A still-overlong leading parameter
         /// then moves its name, type and modifiers to baseline + 1, right to left, unless its default value's own
-        /// split after <c>=</c> would fit. The containing list owns the parameter start and separators;
+        /// split after <c>=</c> would fit. A default equals alone on its line first joins the name with one space at a
+        /// whitespace-only boundary. The containing list owns the parameter start and separators;
         /// attribute-list, type and default interiors stay child-owned.
         /// </summary>
         /// <example>At parameter baseline 2 with default options and max_line_length = 40:
@@ -60,8 +61,15 @@ internal static class ParameterSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
+            (ParameterSyntax joinedNode, bool equalsJoined) =
+                node.Default is { } initializer
+                    ? node.JoinLoneEquals(initializer, cancellationToken)
+                    : (node, false);
+
             (ParameterSyntax result, bool changed) =
-                node.ReformatPartBoundaries(options, indentCount + 1, newLine, cancellationToken);
+                joinedNode.ReformatPartBoundaries(options, indentCount + 1, newLine, cancellationToken);
+
+            changed |= equalsJoined;
 
             bool leading = indentationWalker.IsLeading(node);
 
