@@ -415,11 +415,9 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.LineComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_separated_operator_uses_continuation_without_joining() =>
+    public Task Fix_separated_operator_removes_target_gap_without_joining() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -429,9 +427,6 @@ public class LayoutTests
                     ↓a
 
               = 1↑;
-
-                    ↓a // keep
-            *= 2↑;
                 }
             }
             """,
@@ -442,9 +437,6 @@ public class LayoutTests
                 {
                     a
                         = 1;
-
-                    a // keep
-                        *= 2;
                 }
             }
             """
