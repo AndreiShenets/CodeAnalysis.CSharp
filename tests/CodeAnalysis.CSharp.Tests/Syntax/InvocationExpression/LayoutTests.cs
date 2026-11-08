@@ -1,0 +1,135 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.InvocationExpression;
+
+public class LayoutTests
+{
+    [Test]
+    [TestArea(
+        typeof(InvocationExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant
+    )]
+    public Task No_diagnostic_for_attached_inline_spaced_conditional_and_multiline_generic_callees() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                static T Id<T>(T value) => value;
+
+                void M(int value, string text)
+                {
+                    System.Math.Abs(value);
+                    System.Math.Abs  (value);
+                    text?.CompareTo(text);
+
+                    Id<
+                        int
+                    >(value);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(InvocationExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_whitespace_only_callee_opener_boundaries_join_without_separator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value, string text)
+                {
+                    ↓System.Math.Abs
+                        (value)↑;
+
+                    ↓System.Math.Max
+
+                        (
+                            value,
+                            value
+                        )↑;
+
+                    text?↓.CompareTo
+                        (text)↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value, string text)
+                {
+                    System.Math.Abs(value);
+
+                    System.Math.Max(
+                        value,
+                        value
+                    );
+
+                    text?.CompareTo(text);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(InvocationExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_protected_opener_uses_one_level_below_callee_last_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    ↓System.Math.Abs // guard
+                    (value)↑;
+
+                    ↓value
+                        .CompareTo // guard
+                    (value)↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    System.Math.Abs // guard
+                        (value);
+
+                    value
+                        .CompareTo // guard
+                            (value);
+                }
+            }
+            """
+        );
+}

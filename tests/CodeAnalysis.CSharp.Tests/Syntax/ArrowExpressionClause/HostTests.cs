@@ -43,4 +43,34 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_predicted_multiline_lambda_expression_moves_below_trailing_arrow_in_one_fix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                System.Func<int> M() ↓=> () => { return 0; }↑;
+            }
+            """,
+            """
+            class C
+            {
+                System.Func<int> M() =>
+                    () =>
+                    {
+                        return 0;
+                    };
+            }
+            """
+        );
 }

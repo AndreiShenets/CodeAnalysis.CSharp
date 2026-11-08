@@ -173,4 +173,42 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_predicted_multiline_lambda_argument_chops_list_in_one_fix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(System.Func<int, int> f)
+                {
+                    M↓(x => { return x; })↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(System.Func<int, int> f)
+                {
+                    M(
+                        x =>
+                        {
+                            return x;
+                        }
+                    );
+                }
+            }
+            """
+        );
 }

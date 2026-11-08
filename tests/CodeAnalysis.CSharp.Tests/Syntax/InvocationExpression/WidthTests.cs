@@ -1,0 +1,91 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.InvocationExpression;
+
+public class WidthTests
+{
+    [Test]
+    [TestArea(
+        typeof(InvocationExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40
+    )]
+    public Task Fix_callee_opener_join_precedes_argument_list_width_chopping() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        ↓string.Concat
+                            ("first", "second")↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        string.Concat(
+                            "first",
+                            "second"
+                        );
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(InvocationExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 36
+    )]
+    public Task Fix_generic_callee_keeps_attached_opener_while_argument_list_chops() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(36)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    static int J<T>(T a, T b) => 0;
+
+                    void M()
+                    {
+                        J<string>↓("first", "second")↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    static int J<T>(T a, T b) => 0;
+
+                    void M()
+                    {
+                        J<string>(
+                            "first",
+                            "second"
+                        );
+                    }
+                }
+                """
+            );
+}
