@@ -1,0 +1,159 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ThrowStatement;
+
+public class LayoutTests
+{
+    [Test]
+    [TestArea(
+        typeof(ThrowStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_inline_spacing_separated_value_and_rethrow() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool a)
+                {
+                    try
+                    {
+                        if (a)
+                        {
+                            throw  new System.InvalidOperationException()  ;
+                        }
+
+                        throw
+                            new System.ArgumentException();
+                    }
+                    catch (System.ArgumentException)
+                    {
+                        throw;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ThrowStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_separated_value_uses_baseline_plus_one_and_removes_gaps() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool a)
+                {
+                    if (a)
+                    {
+                        ↓throw
+
+                                new System.InvalidOperationException();↑
+                    }
+
+                    ↓throw // value
+                    new System.ArgumentException();↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool a)
+                {
+                    if (a)
+                    {
+                        throw
+                            new System.InvalidOperationException();
+                    }
+
+                    throw // value
+                        new System.ArgumentException();
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ThrowStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_whitespace_only_terminator_break_joins_but_comment_keeps_terminator_at_statement_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool a)
+                {
+                    try
+                    {
+                        if (a)
+                        {
+                            ↓throw new System.InvalidOperationException()
+                                    ;↑
+                        }
+
+                        ↓throw new System.ArgumentException() // keep
+                                ;↑
+                    }
+                    catch (System.ArgumentException)
+                    {
+                        ↓throw
+                            ;↑
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool a)
+                {
+                    try
+                    {
+                        if (a)
+                        {
+                            throw new System.InvalidOperationException();
+                        }
+
+                        throw new System.ArgumentException() // keep
+                        ;
+                    }
+                    catch (System.ArgumentException)
+                    {
+                        throw;
+                    }
+                }
+            }
+            """
+        );
+}
