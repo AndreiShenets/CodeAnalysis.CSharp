@@ -8,7 +8,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ParenthesizedLambdaExpr
 
 public class HostTests
 {
-    // Expects the AssignmentExpression owner from #424.
     [Test]
     [TestArea(
         typeof(ParenthesizedLambdaExpressionSyntax),
