@@ -304,6 +304,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// entries use two levels, and a guarded foreach name continues its type one level in.
     /// An inline declarator continues a declaration separated from its host's start one level beyond
     /// that host, so a split value adds a level to the declaration line; leading declarators stay flat.
+    /// A separated for, using or fixed header declaration already has that level, so its declarators add none.
     /// An explicit-interface following token uses the specifier's baseline + 1 when separated, or inherits
     /// its terminal dot's baseline when inline. Inline operator tails inherit the preceding component.
     /// Explicit-method parameter lists, including protected detached openers, follow the preceding name
@@ -465,9 +466,11 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.VariableDeclaration or SyntaxKind.ScopedType or SyntaxKind.RefType, _)
                 => (parent, 0),
 
+            // A header-section declaration already sits one level beyond its statement.
             (SyntaxKind.VariableDeclarator, VariableDeclarationSyntax declaration)
                 when !isFirstCodeOnLine
                     && declaration.Parent is { } host
+                    && host is not (ForStatementSyntax or UsingStatementSyntax or FixedStatementSyntax)
                     && GetFirstToken(declaration) != GetFirstHeaderToken(host)
                     && IsFirstCodeOnLine(declaration)
                 => (parent, 1),
