@@ -51,7 +51,7 @@ public class WidthTests
         Items = ItemCount.Single,
         MaxLineLength = 43
     )]
-    public Task Fix_label_one_above_limit_moves_when_clause_one_level_in_and_colon_to_label_baseline() =>
+    public Task Fix_label_one_above_limit_moves_when_clause_to_label_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(43)
             .VerifyAsync(
@@ -76,8 +76,7 @@ public class WidthTests
                         switch (value)
                         {
                             case int x
-                                when x > 9 && x < 99
-                            :
+                            when x > 9 && x < 99:
                                 break;
                         }
                     }
@@ -109,8 +108,7 @@ public class WidthTests
                         switch (value)
                         {
                             case int x
-                                when x > 9 && x < 99
-                            :
+                            when x > 9 && x < 99:
                                 break;
 
                             case > 1000 and < 99999:

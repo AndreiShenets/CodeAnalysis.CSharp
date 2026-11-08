@@ -32,23 +32,21 @@ public class LayoutTests
                             break;
 
                         case int b
-                            when b > 9
-                        :
+                        when b > 9:
                             break;
 
                         case
                             > 0
                             and < 9
-                            when value > 5
-                        :
+                        when value > 5:
                             break;
 
                         case
                             < 0
                             or > 100
-                            when
-                                value > -9
-                                || value < -99
+                        when
+                            value > -9
+                            || value < -99
                         :
                             break;
 
@@ -119,7 +117,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "Separated or multiline pattern followed by when clause"
     )]
-    public Task Fix_separated_or_multiline_pattern_moves_when_clause_one_level_in_and_colon_to_label_baseline() =>
+    public Task Fix_separated_or_multiline_pattern_moves_when_clause_to_label_baseline_keeping_colon_after_it() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -149,14 +147,12 @@ public class LayoutTests
                         case
                             > 0
                             and < 99
-                            when value > 9
-                        :
+                        when value > 9:
                             break;
 
                         case
                             int x
-                            when x < 0
-                        :
+                        when x < 0:
                             break;
                     }
                 }
@@ -176,7 +172,7 @@ public class LayoutTests
         Items = ItemCount.Single,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_separated_when_clause_continues_one_level_in_and_colon_uses_label_baseline_without_gaps() =>
+    public Task Fix_separated_when_clause_uses_label_baseline_and_colon_joins_back_without_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -203,8 +199,7 @@ public class LayoutTests
                     switch (value)
                     {
                         case int x
-                            when x > 0
-                        :
+                        when x > 0:
                             break;
                     }
                 }
@@ -224,7 +219,7 @@ public class LayoutTests
         Items = ItemCount.Single,
         ExplicitUniqueAttribute = "Multiline when clause"
     )]
-    public Task Fix_multiline_when_clause_starts_one_level_in_and_puts_colon_on_label_baseline() =>
+    public Task Fix_multiline_when_clause_starts_at_label_baseline_and_puts_colon_on_own_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -234,7 +229,7 @@ public class LayoutTests
                     switch (value)
                     {
                         ↓case int x when x > 9
-                                || x < 0:↑
+                            || x < 0:↑
                             break;
                     }
                 }
@@ -248,8 +243,8 @@ public class LayoutTests
                     switch (value)
                     {
                         case int x
-                            when x > 9
-                                || x < 0
+                        when x > 9
+                            || x < 0
                         :
                             break;
                     }
