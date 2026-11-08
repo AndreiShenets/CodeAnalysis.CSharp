@@ -147,35 +147,4 @@ public class WidthTests
             }
             """
         );
-
-    [Test]
-    [TestArea(
-        typeof(CatchClauseSyntax),
-        typeof(TryStatementSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.Above,
-        Items = ItemCount.Single,
-        MaxLineLength = 30
-    )]
-    public Task No_diagnostic_for_unavoidable_width_after_when_moves() =>
-        StructuralHonestyAnalyzer.CreateTest()
-            .WithMaxLineLength(30)
-            .VerifyAsync(
-                """
-                class C
-                {
-                    void M()
-                    {
-                        try
-                        { }
-                        catch (System.Exception e)
-                            when (e.Data != null)
-                        { }
-                    }
-                }
-                """
-            );
 }

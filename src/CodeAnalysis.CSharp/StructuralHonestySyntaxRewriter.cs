@@ -421,6 +421,56 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
 
     /// <summary>
+    /// Places the catch declaration's type, name and closing parenthesis before visiting their interiors, then
+    /// reconciles after child changes such as the type becoming multiline.
+    /// </summary>
+    /// <example>With default options at clause level 2:
+    /// <code>
+    /// // Before:
+    ///         catch (System.Exception
+    ///             e)
+    /// // After:
+    ///         catch (System.Exception e)
+    /// </code></example>
+    public override SyntaxNode VisitCatchDeclaration(CatchDeclarationSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (CatchDeclarationSyntax)base.VisitCatchDeclaration(current)!
+        );
+
+    /// <summary>
+    /// Places the catch filter's parentheses and expression start before visiting the expression, then
+    /// reconciles after child changes such as the expression becoming multiline.
+    /// </summary>
+    /// <example>With default options at filter level 3:
+    /// <code>
+    /// // Before:
+    ///             when
+    ///             (a)
+    /// // After:
+    ///             when (a)
+    /// </code></example>
+    public override SyntaxNode VisitCatchFilterClause(CatchFilterClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (CatchFilterClauseSyntax)base.VisitCatchFilterClause(current)!
+        );
+
+    /// <summary>
     /// Places the finally block before visiting its interior, then reconciles after child changes.
     /// </summary>
     /// <example>With default options at clause level 2:
