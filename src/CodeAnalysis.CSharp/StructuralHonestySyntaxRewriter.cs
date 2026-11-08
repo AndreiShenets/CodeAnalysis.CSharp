@@ -826,6 +826,80 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
 
     /// <summary>
+    /// Places the case value and colon before visiting the value, then reconciles after value changes such as
+    /// the value becoming multiline.
+    /// </summary>
+    /// <example>With default options at label level 3:
+    /// <code>
+    /// // Before:
+    ///             case 1
+    ///             :
+    /// // After:
+    ///             case 1:
+    /// </code></example>
+    public override SyntaxNode VisitCaseSwitchLabel(CaseSwitchLabelSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (CaseSwitchLabelSyntax)base.VisitCaseSwitchLabel(current)!
+        );
+
+    /// <summary>
+    /// Places the pattern, when clause and colon before visiting them, then reconciles after child changes such
+    /// as the when clause becoming multiline.
+    /// </summary>
+    /// <example>With default options at label level 3:
+    /// <code>
+    /// // Before:
+    ///             case
+    ///                 int x when x &gt; 0:
+    /// // After:
+    ///             case
+    ///                 int x
+    ///             when x &gt; 0:
+    /// </code></example>
+    public override SyntaxNode VisitCasePatternSwitchLabel(CasePatternSwitchLabelSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (CasePatternSwitchLabelSyntax)base.VisitCasePatternSwitchLabel(current)!
+        );
+
+    /// <summary>Places the default label's colon; the label has no child nodes.</summary>
+    /// <example>With default options at label level 3:
+    /// <code>
+    /// // Before:
+    ///             default
+    ///             :
+    /// // After:
+    ///             default:
+    /// </code></example>
+    public override SyntaxNode VisitDefaultSwitchLabel(DefaultSwitchLabelSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (DefaultSwitchLabelSyntax)base.VisitDefaultSwitchLabel(current)!
+        );
+
+    /// <summary>
     /// Places the else clause's statement before visiting it, keeping a nested if on the <c>else</c> line.
     /// </summary>
     /// <example>With default options at clause level 2:
