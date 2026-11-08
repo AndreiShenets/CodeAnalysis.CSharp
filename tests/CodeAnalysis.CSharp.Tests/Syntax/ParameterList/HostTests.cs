@@ -379,7 +379,7 @@ public class HostTests
                         ↓(
                 C value
                 )↑
-                        => 0;
+                            => 0;
                 }
                 """,
                 """
@@ -389,7 +389,7 @@ public class HostTests
                         (
                             C value
                         )
-                        => 0;
+                            => 0;
                 }
                 """
             );

@@ -55,7 +55,7 @@ public partial class WidthTests
                             M(
                                 int value
                             )
-                        => null;
+                                => null;
                 }
                 """
             );

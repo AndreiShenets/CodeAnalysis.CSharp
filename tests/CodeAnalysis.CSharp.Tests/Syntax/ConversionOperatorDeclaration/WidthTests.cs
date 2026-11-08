@@ -212,7 +212,7 @@ public class WidthTests
                         int(
                             C value
                         )
-                        => 0;
+                            => 0;
                 }
                 """
             );

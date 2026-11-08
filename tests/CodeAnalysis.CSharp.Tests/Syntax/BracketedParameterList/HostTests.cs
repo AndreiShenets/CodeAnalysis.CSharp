@@ -28,7 +28,7 @@ public class HostTests
                 public int this // key
                     ↓[string key,
             long other]↑
-                    => 0;
+                        => 0;
             }
             """,
             """
@@ -39,7 +39,7 @@ public class HostTests
                         string key,
                         long other
                     ]
-                    => 0;
+                        => 0;
             }
             """
         );
