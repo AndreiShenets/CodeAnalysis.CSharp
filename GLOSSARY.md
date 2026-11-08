@@ -24,7 +24,15 @@ _Avoid_: Canonical layout, canonical style (when referring to the whole line or 
 A layout transformation that changes a single-line layout block into a multiline one. Expansion does not necessarily chop its entries.
 
 **Chopping**:
-A list layout transformation that places each entry on its own line. Chopping can expand a single-line list or normalize an already multiline list; moving an intact list onto a continuation line is not chopping.
+A layout transformation that places each entry of a list, or a body, on its own line. Chopping can expand a single-line layout or normalize an already multiline one; moving an intact list onto a continuation line is not chopping.
+
+**Joining**:
+A layout transformation that removes a whitespace-only break between two parts and puts them on one line with a specified separator: none or one space. Protective trivia prevents joining.
+_Avoid_: Collapse, unwrap
+
+**Structural gap**:
+A blank or whitespace-only line at a boundary where the formatting rules do not preserve grouping, such as between a header and its body or before a sibling clause. It is not an authored break.
+_Avoid_: Structural blank line, blank-line gap
 
 **Trigger**:
 A condition that requires a layout block to take its canonical shape: exceeding the line length, containing a multiline part, meeting a family-specific expansion condition such as the chain expansion threshold, or violating indentation, line-ending, or comment-placement rules.
@@ -32,22 +40,38 @@ A condition that requires a layout block to take its canonical shape: exceeding 
 **Compact expansion threshold**:
 A construct-specific length threshold that combines with an entry-count condition to require expansion of a single-line layout. It is distinct from the maximum source-line length; exceeding either the local length or entry count alone need not trigger expansion.
 
-**Author-selected line break**:
-A separation of code components onto different physical source lines, introduced by the author as a layout choice. It is distinct from a structural blank line or an incorrect continuation indentation.
+**Authored break**:
+A separation of code components onto different physical source lines, introduced by the author as a layout choice. It is distinct from a structural gap or an incorrect continuation indentation.
+_Avoid_: Author-selected line break
+
+**Separated part**:
+A part that starts its own line instead of continuing the line of the part before it. An attached block whose opener starts its own line is separated, yet still attached.
+_Avoid_: Detached part, detached opener
 
 **Short line**:
 A source line whose length does not exceed the configured maximum line length.
 
+**Overlong line**:
+A source line whose length exceeds the configured maximum line length.
+_Avoid_: Over-width line, overlength line
+
 **Line length**:
 The length of the entire source line from its beginning, including leading whitespace and all text preceding the construct being considered.
 
-**Indentation baseline**:
+**Width reduction**:
+A layout transformation applied only because a line is overlong, such as moving a header part to a continuation line or chopping a list.
+_Avoid_: Width fallback, width movement, width split
+
+**Narrow left part**:
+A host's first part that is no wider than one indentation level, so moving the part after it to a continuation line gains no width. The following part therefore stays on the same line.
+
+**Structural baseline**:
 The reference indentation level for a construct's placement, established by its structural or attachment relationship. It is expressed as a whole number of indentation levels, not measured from authored whitespace or the horizontal position where an inline part happens to begin.
-_Avoid_: Indentation start (ambiguous with the beginning of visible code)
+_Avoid_: Indentation baseline, indentation start (ambiguous with the beginning of visible code)
 
 **Line-leading code**:
 A construct whose first token is the first code token on its physical source line, ignoring preceding whitespace and comments. This describes position, not whether the construct introduces another indentation level.
-_Avoid_: Leading part (a separate structural role)
+_Avoid_: Leading part, leading/non-leading (for position; these describe a separate structural role)
 
 **Stable indentation**:
 Indentation based on structural relationships rather than the width of preceding text. Changing a declaration from `var` to an explicit type does not shift the layout block of its assigned expression.
@@ -77,19 +101,34 @@ _Avoid_: Item, element (ambiguous with element access)
 **Continuation line**:
 A source line of a multiline layout block after its first line that carries part of the block's contents. Continuations at the same structural level align; additional indentation represents nesting or an explicitly specified section, not the number of preceding line breaks.
 
+**Flat continuation**:
+The single continuation level, one level past the host's structural baseline, shared by all separated parts of one host. Successive authored breaks add no further levels.
+_Avoid_: Accumulated indentation
+
 **Closing delimiter**:
-The token that ends a multiline attached block. It starts its own line at the indentation baseline of the block's beginning, so both boundaries of the block can be read vertically.
+The token that ends a multiline attached block. It starts its own line at the structural baseline of the block's beginning, so both boundaries of the block can be read vertically.
 
 **Host**:
-The construct that owns where a layout block begins: a declaration or assignment, an expression-bodied member header, a statement header such as `if` or `catch`, or a lambda.
+The construct a child part belongs to, which decides where that child's layout block begins: a declaration or assignment, an expression-bodied member header, a control-flow statement or clause such as `if` or `catch`, or a lambda. A syntax kind's valid hosts are all the constructs it can appear in.
 _Avoid_: Anchor, host anchor, value anchor
+
+**Owner**:
+The construct whose formatting rules decide a given boundary. Every boundary has one owner; boundaries inside a child, its child interior, belong to the child.
 
 **Leading part**:
 A prefix that visually belongs to the beginning of the following layout block rather than forming a separate host for it. `await`, `return`, and `yield return` are leading parts despite their different roles in C# syntax; combined prefixes such as `return await` belong to the same block beginning. `=` and `=>` are leading parts when they introduce a value or body that continues on the next line; a base-list `:` is also a leading part.
+_Avoid_: Leading/non-leading (for line position; use leading-part placement or line-leading code)
 
 **Leading-part placement**:
 The position of a leading part such as `=` or `=>` at the end of the host line or beginning of the continuation line. This is an author choice where the agreed formatting rules accept both positions; a required position is part of that construct's canonical shape.
 _Avoid_: Trailing arrow, leading arrow (when speaking about the rule rather than one concrete placement)
+
+**Protective trivia**:
+Non-whitespace trivia, such as a comment, directive, or disabled text, on a boundary; it keeps the parts it separates on different lines. A boundary carrying it is guarded.
+_Avoid_: Guarding trivia, protected trivia
+
+**Protected content**:
+Literal contents, documentation comments, directives, and disabled text, which formatting keeps verbatim.
 
 **Comment ownership**:
 The association between a comment and the token or block entry it accompanies during formatting. Same-line trailing comments belong to their preceding token or entry, including opening delimiters; standalone comments between entries belong to the following entry.
@@ -99,6 +138,9 @@ The association between a comment and the token or block entry it accompanies du
 **Declaration header**:
 The part of a member declaration from its first non-attribute component (a modifier, return type, or constructor name) through the last token before its body or bodyless terminator, such as the parameter-list closer, last `where` constraint, or constructor initializer. Attribute lists are not part of the header, whether inline or on preceding lines, so the header beginning need not be line-leading code.
 _Avoid_: Signature (when the body boundary matters), method head
+
+**Header part**:
+One whole component of a declaration header, such as its modifiers and keywords, type, or name, which moves as a unit when the header wraps. The first header part never moves.
 
 **Base list**:
 A colon-led layout block containing a declaration's base-type entries, or an enum's underlying type. It has no closing delimiter.
@@ -141,3 +183,17 @@ The first invocation in a chain, which can form its single-line beginning even w
 
 **Chain expansion threshold**:
 A line-length threshold used together with the number of chain hops to determine whether an otherwise single-line chain needs a multiline layout. It is distinct from the overall maximum line length.
+
+### Statements
+
+**Control-flow header**:
+The contents of the parentheses that follow a control-flow keyword, such as the condition of `if (a && b)`, the sections of a `for`, or the declaration of a `catch`.
+_Avoid_: Condition (when the header is not a single condition)
+
+**Control-flow body**:
+The embedded statement governed by a control-flow statement or clause such as `if`, `else`, or a loop. It is always chopped onto its own line; braces are never added or removed.
+_Avoid_: Embedded statement, statement body
+
+**Sibling clause**:
+A continuation clause of a statement, such as `else`, `catch`, or `finally`, placed relative to the statement's baseline rather than nested inside the preceding body.
+_Avoid_: Continuation clause, trailing clause
