@@ -9,7 +9,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.CasePatternSwitchLabel;
 public class WalkerTests
 {
     [Test]
-    public async Task Separated_pattern_adds_one_level_while_when_clause_and_colon_stay_at_label_baseline()
+    public async Task Separated_pattern_and_when_clause_add_one_level_while_colon_stays_at_label_baseline()
     {
         CasePatternSwitchLabelSyntax label =
             CSharpSyntaxTree.ParseFirst<CasePatternSwitchLabelSyntax>(
@@ -22,8 +22,7 @@ public class WalkerTests
                         {
                             case
                                 int x
-                            when
-                                x > 0
+                                when x > 0
                             :
                                 break;
                         }
@@ -36,7 +35,7 @@ public class WalkerTests
 
         await Assert.That(walker.GetIndentCount(label)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(label.Pattern)).IsEqualTo(4u);
-        await Assert.That(walker.GetIndentCount(label.WhenClause)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(label.WhenClause)).IsEqualTo(4u);
         await Assert.That(walker.GetIndentCount(label.ColonToken)).IsEqualTo(3u);
     }
 }
