@@ -1,0 +1,263 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.CatchFilterClause;
+
+public class LayoutTests
+{
+    [Test]
+    [TestArea(
+        typeof(CatchFilterClauseSyntax),
+        typeof(CatchClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task No_diagnostic_for_inline_separated_guarded_and_spaced_filters() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool a, bool b)
+                {
+                    try
+                    { }
+                    catch when(a)
+                    { }
+                    catch (System.InvalidOperationException)
+                        when (
+                            a
+                            && b
+                        )
+                    { }
+                    catch (System.Exception)
+                        when // keep
+                            (
+                                a
+                                && b
+                            )
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CatchFilterClauseSyntax),
+        typeof(CatchClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_whitespace_only_when_paren_break_joins_but_comment_indents_guarded_paren_one_level() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool a)
+                {
+                    try
+                    { }
+                    catch (System.InvalidOperationException)
+                        ↓when
+
+                    (a)↑
+                    { }
+                    catch (System.Exception)
+                        ↓when // keep
+                        (a)↑
+                    { }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool a)
+                {
+                    try
+                    { }
+                    catch (System.InvalidOperationException)
+                        when (a)
+                    { }
+                    catch (System.Exception)
+                        when // keep
+                            (a)
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CatchFilterClauseSyntax),
+        typeof(CatchClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_authored_open_paren_break_uses_filter_baselines_and_separates_close_paren() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool a)
+                {
+                    try
+                    { }
+                    catch (System.InvalidOperationException)
+                        ↓when (
+
+                                a)↑
+                    { }
+                    catch (System.Exception)
+                        ↓when (
+                            a
+                                )↑
+                    { }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool a)
+                {
+                    try
+                    { }
+                    catch (System.InvalidOperationException)
+                        when (
+                            a
+                        )
+                    { }
+                    catch (System.Exception)
+                        when (
+                            a
+                        )
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CatchFilterClauseSyntax),
+        typeof(CatchClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_multiline_expression_or_comment_before_close_paren_expands_filter() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool a, bool b)
+                {
+                    try
+                    { }
+                    catch (System.InvalidOperationException)
+                        ↓when (a
+                            && b)↑
+                    { }
+                    catch (System.Exception)
+                        ↓when (a // keep
+                        )↑
+                    { }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool a, bool b)
+                {
+                    try
+                    { }
+                    catch (System.InvalidOperationException)
+                        when (
+                            a
+                            && b
+                        )
+                    { }
+                    catch (System.Exception)
+                        when (
+                            a // keep
+                        )
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CatchFilterClauseSyntax),
+        typeof(CatchClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_guarded_open_paren_with_multiline_expression_separates_expression_and_close_paren() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool a, bool b)
+                {
+                    try
+                    { }
+                    catch (System.Exception)
+                        ↓when // keep
+                            (a
+                                && b)↑
+                    { }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool a, bool b)
+                {
+                    try
+                    { }
+                    catch (System.Exception)
+                        when // keep
+                            (
+                                a
+                                && b
+                            )
+                    { }
+                }
+            }
+            """
+        );
+}
