@@ -377,8 +377,8 @@ public class LayoutTests
                             string,
                             int
                         >
-                            ()
-                                => null;
+                        ()
+                            => null;
                 }
             }
             """
