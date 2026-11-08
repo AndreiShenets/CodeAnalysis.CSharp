@@ -18,7 +18,7 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.BlockComment
+        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment
     )]
     public Task No_diagnostic_for_inline_and_authored_operator_placements_preserving_spacing() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -37,8 +37,8 @@ public class LayoutTests
                     a
                         *=  1;
 
-                    a
-                        /=
+                    a // target
+                        /= // operator
                             1;
                 }
             }
@@ -258,9 +258,11 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Gaps = Gap.SingleBlankLine
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment,
+        Gaps = Gap.MultipleBlankLines
     )]
-    public Task Fix_leading_operator_removes_right_gap_without_joining() =>
+    public Task Fix_lone_operator_joins_target_or_after_protected_target_joins_right() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -268,6 +270,13 @@ public class LayoutTests
                 void M(int a)
                 {
                     ↓a
+
+                        -=
+
+
+                  1↑;
+
+                    ↓a // keep
                         -=
 
                   1↑;
@@ -279,9 +288,11 @@ public class LayoutTests
             {
                 void M(int a)
                 {
-                    a
-                        -=
-                            1;
+                    a -=
+                        1;
+
+                    a // keep
+                        -= 1;
                 }
             }
             """

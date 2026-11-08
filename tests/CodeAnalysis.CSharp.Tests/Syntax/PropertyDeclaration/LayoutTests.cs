@@ -451,4 +451,35 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_lone_initializer_equals_joins_accessor_list_and_value_moves_to_continuation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓public int P { get; }
+                    =
+
+              1;↑
+            }
+            """,
+            """
+            class C
+            {
+                public int P { get; } =
+                    1;
+            }
+            """
+        );
 }
