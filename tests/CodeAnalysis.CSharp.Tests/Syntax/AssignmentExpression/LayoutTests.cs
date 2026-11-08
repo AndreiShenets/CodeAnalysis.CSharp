@@ -220,6 +220,114 @@ public class LayoutTests
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.NoBlankLines
+    )]
+    public Task Fix_misaligned_leading_operator_uses_continuation_in_every_kind() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int a, object o)
+                {
+                    ↓a
+            = 1↑;
+
+                    ↓a
+              += 1↑;
+
+                    ↓a
+                    -= 1↑;
+
+                    ↓a
+                            *= 1↑;
+
+                    ↓a
+                  /= 1↑;
+
+                    ↓a
+            %= 1↑;
+
+                    ↓a
+              &= 1↑;
+
+                    ↓a
+                    ^= 1↑;
+
+                    ↓a
+                            |= 1↑;
+
+                    ↓a
+                  <<= 1↑;
+
+                    ↓a
+            >>= 1↑;
+
+                    ↓a
+              >>>= 1↑;
+
+                    ↓o
+                    ??= o↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int a, object o)
+                {
+                    a
+                        = 1;
+
+                    a
+                        += 1;
+
+                    a
+                        -= 1;
+
+                    a
+                        *= 1;
+
+                    a
+                        /= 1;
+
+                    a
+                        %= 1;
+
+                    a
+                        &= 1;
+
+                    a
+                        ^= 1;
+
+                    a
+                        |= 1;
+
+                    a
+                        <<= 1;
+
+                    a
+                        >>= 1;
+
+                    a
+                        >>>= 1;
+
+                    o
+                        ??= o;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.Literal
