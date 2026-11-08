@@ -1,0 +1,99 @@
+using System.Collections.Generic;
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class ThrowStatementSyntaxExtensions
+{
+    extension(ThrowStatementSyntax node)
+    {
+        /// <summary>
+        /// Joins a whitespace-only break before <c>;</c> with no space, places a separated value at the statement
+        /// baseline +1 and a protected standalone <c>;</c> at the statement baseline, removing structural gaps.
+        /// Preserves authored keyword/value separation and inline spacing; a rethrow has no value. No width-driven
+        /// break is selected: <c>throw</c> leads its value. The containing owner places the statement; the value
+        /// keeps its interior.
+        /// </summary>
+        /// <example>At statement baseline 2 with default options:
+        /// <code>
+        /// // Before:
+        ///         throw
+        ///
+        ///                 new System.InvalidOperationException()
+        ///                 ;
+        /// // After:
+        ///         throw
+        ///             new System.InvalidOperationException();
+        /// // Before:
+        ///         throw
+        ///             ;
+        /// // After:
+        ///         throw;
+        /// // Before and after (unchanged: the comment protects the terminator):
+        ///         throw e // keep
+        ///         ;
+        /// </code></example>
+        internal (ThrowStatementSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            uint indentCount,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxToken semicolon = node.SemicolonToken;
+            SyntaxToken preceding = semicolon.GetPreviousToken();
+
+            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
+                preceding.JoinWhitespaceOnlyBoundary(semicolon, default, cancellationToken);
+
+            ThrowStatementSyntax result = node;
+
+            if (joined)
+            {
+                result =
+                    node.ReplaceTokens(
+                        [preceding, semicolon],
+                        (original, _) =>
+                            original == preceding
+                                ? original.WithTrailingTrivia(trailing)
+                                : original.WithLeadingTrivia(leading)
+                    );
+            }
+
+            List<SyntaxNodeOrToken> parts = [result.ThrowKeyword];
+
+            if (result.Expression is { } expression)
+            {
+                parts.Add(expression);
+            }
+
+            (result, bool valueChanged) =
+                result.ReformatBoundaries(
+                    parts,
+                    BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            SyntaxNodeOrToken last =
+                result.Expression is { } current
+                    ? current
+                    : result.ThrowKeyword;
+
+            (result, bool terminatorChanged) =
+                result.ReformatBoundaries(
+                    [last, result.SemicolonToken],
+                    BoundaryLayout.Structural(indentCount, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, joined || valueChanged || terminatorChanged);
+        }
+    }
+}

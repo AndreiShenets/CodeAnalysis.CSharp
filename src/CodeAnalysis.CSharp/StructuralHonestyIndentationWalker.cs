@@ -693,6 +693,13 @@ internal sealed class StructuralHonestyIndentationWalker
             )
                 => (parent, 0),
 
+            // A separated return, throw or yield terminator stays at the statement baseline.
+            (
+                SyntaxKind.SemicolonToken,
+                ReturnStatementSyntax or ThrowStatementSyntax or YieldStatementSyntax
+            )
+                => (parent, 0),
+
             // Unguarded foreach parentheses stay at the foreach baseline.
             (SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, CommonForEachStatementSyntax)
                 => (parent, 0),
