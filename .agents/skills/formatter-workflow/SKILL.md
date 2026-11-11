@@ -7,6 +7,8 @@ description: Use when discussing formatter behavior, migrating a syntax-class fo
 
 Prepare tests before implementation unless the human explicitly changes the sequence. For an untracked behavior question, start at step 2; answering it needs no delivery ticket.
 
+Use $domain-modeling skill together with this workflow. No need for ADRs.
+
 ## 1. Select the next unfinished step
 
 Read the issue, dependencies, diff, review history, and human-referenced threads. Recover approved behavior and architecture before proposing changes. Identify this delivery's hosts/interactions and last human-reviewed commit, separately from the eventual all-host contract. Recheck old readiness labels and deliverables against this workflow.
