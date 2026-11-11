@@ -43,11 +43,13 @@ internal static class AccessorDeclarationSyntaxExtensions
         /// </code></example>
         internal (AccessorDeclarationSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
             (AccessorDeclarationSyntax result, bool changed) =
                 node.ReformatStructure(options, indentCount, newLine, cancellationToken);
 

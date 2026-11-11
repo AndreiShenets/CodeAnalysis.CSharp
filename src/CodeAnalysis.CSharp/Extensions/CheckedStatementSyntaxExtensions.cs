@@ -27,13 +27,13 @@ internal static class CheckedStatementSyntaxExtensions
         /// </example>
         internal (CheckedStatementSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
             node.ReformatBoundaries(
                 [node.Keyword, node.Block],
-                BoundaryLayout.Structural(indentCount, breakRequired: true),
+                BoundaryLayout.Structural(indentationWalker.GetIndentCount(node), breakRequired: true),
                 options,
                 newLine,
                 cancellationToken

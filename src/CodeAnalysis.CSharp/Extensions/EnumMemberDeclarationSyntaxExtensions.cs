@@ -32,11 +32,13 @@ internal static class EnumMemberDeclarationSyntaxExtensions
     internal static (EnumMemberDeclarationSyntax Node, bool Changed) ReformatLayout(
         this EnumMemberDeclarationSyntax node,
         FormattingOptions options,
-        uint indentCount,
+        StructuralHonestyIndentationWalker indentationWalker,
         SyntaxTrivia newLine,
         CancellationToken cancellationToken
     )
     {
+        uint indentCount = indentationWalker.GetIndentCount(node);
+
         (EnumMemberDeclarationSyntax result, bool joined) =
             node.EqualsValue is { } clause
                 ? node.JoinLoneEquals(clause, cancellationToken)

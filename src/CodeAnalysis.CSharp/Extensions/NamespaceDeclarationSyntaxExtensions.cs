@@ -34,11 +34,13 @@ internal static class NamespaceDeclarationSyntaxExtensions
     internal static (NamespaceDeclarationSyntax Node, bool Changed) ReformatLayout(
         this NamespaceDeclarationSyntax node,
         FormattingOptions options,
-        uint indentCount,
+        StructuralHonestyIndentationWalker indentationWalker,
         SyntaxTrivia newLine,
         CancellationToken cancellationToken
     )
     {
+        uint indentCount = indentationWalker.GetIndentCount(node);
+
         (NamespaceDeclarationSyntax result, bool changed) =
             node.ReformatBoundaries(
                 [node.NamespaceKeyword, node.Name],

@@ -32,11 +32,13 @@ internal static class FileScopedNamespaceDeclarationSyntaxExtensions
     internal static (FileScopedNamespaceDeclarationSyntax Node, bool Changed) ReformatLayout(
         this FileScopedNamespaceDeclarationSyntax node,
         FormattingOptions options,
-        uint indentCount,
+        StructuralHonestyIndentationWalker indentationWalker,
         SyntaxTrivia newLine,
         CancellationToken cancellationToken
     )
     {
+        uint indentCount = indentationWalker.GetIndentCount(node);
+
         (FileScopedNamespaceDeclarationSyntax result, bool changed) =
             node.ReformatBoundaries(
                 [node.NamespaceKeyword, node.Name],

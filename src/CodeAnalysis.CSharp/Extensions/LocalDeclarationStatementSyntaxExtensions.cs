@@ -30,11 +30,13 @@ internal static class LocalDeclarationStatementSyntaxExtensions
         /// </code></example>
         internal (LocalDeclarationStatementSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
             (LocalDeclarationStatementSyntax result, bool changed) =
                 node.ReformatStructure(options, indentCount, newLine, cancellationToken);
 

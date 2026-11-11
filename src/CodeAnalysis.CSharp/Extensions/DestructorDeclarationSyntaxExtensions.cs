@@ -29,11 +29,13 @@ internal static class DestructorDeclarationSyntaxExtensions
         /// </code></example>
         internal (DestructorDeclarationSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
             (DestructorDeclarationSyntax result, bool changed) =
                 node.ReformatStructure(options, indentCount, newLine, cancellationToken);
 

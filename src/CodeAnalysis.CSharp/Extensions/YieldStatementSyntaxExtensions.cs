@@ -41,11 +41,13 @@ internal static class YieldStatementSyntaxExtensions
         /// </code></example>
         internal (YieldStatementSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
             SyntaxToken semicolon = node.SemicolonToken;
             SyntaxToken preceding = semicolon.GetPreviousToken();
 

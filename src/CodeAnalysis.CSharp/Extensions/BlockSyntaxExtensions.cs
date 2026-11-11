@@ -37,11 +37,13 @@ internal static class BlockSyntaxExtensions
         /// </example>
         internal (BlockSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(body);
+
             (BlockSyntax result, bool normalized) =
                 body.ReformatInterior(options, indentCount, newLine, cancellationToken);
 

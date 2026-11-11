@@ -38,11 +38,13 @@ internal static class UsingDirectiveSyntaxExtensions
         /// </code></example>
         internal (UsingDirectiveSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
             SyntaxToken lastTargetToken = node.NamespaceOrType.GetLastToken();
             SyntaxToken semicolon = node.SemicolonToken;
 

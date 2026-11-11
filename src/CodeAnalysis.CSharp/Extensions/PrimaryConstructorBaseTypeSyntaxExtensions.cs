@@ -49,11 +49,13 @@ internal static class PrimaryConstructorBaseTypeSyntaxExtensions
         /// </example>
         internal (PrimaryConstructorBaseTypeSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
-            uint entryIndentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint entryIndentCount = indentationWalker.GetIndentCount(node);
+
             (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
                 node.Type.GetLastToken().JoinWhitespaceOnlyBoundary(
                     node.ArgumentList,

@@ -38,13 +38,13 @@ internal static class ExplicitInterfaceSpecifierSyntaxExtensions
         /// ]]></code></example>
         internal (ExplicitInterfaceSpecifierSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
             node.ReformatBoundaries(
                 [node.Name, node.DotToken],
-                BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
+                BoundaryLayout.Structural(indentationWalker.GetIndentCount(node) + 1, breakRequired: false),
                 options,
                 newLine,
                 cancellationToken

@@ -38,12 +38,13 @@ internal static class ScopedTypeSyntaxExtensions
         /// </example>
         internal (ScopedTypeSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint continuationIndentCount,
             StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint continuationIndentCount = indentationWalker.GetIndentCount(node) + 1;
+
             (ScopedTypeSyntax result, bool changed) =
                 node.ReformatBoundaries(
                     [node.ScopedKeyword, node.Type],

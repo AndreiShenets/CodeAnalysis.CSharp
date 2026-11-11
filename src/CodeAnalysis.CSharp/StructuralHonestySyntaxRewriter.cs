@@ -142,7 +142,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -155,7 +155,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -168,7 +168,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -181,7 +181,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -194,7 +194,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -207,7 +207,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -220,7 +220,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -233,7 +233,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -276,7 +276,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.Reformat(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -293,7 +293,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -306,7 +306,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -319,7 +319,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current.Type),
                     _indentationWalker,
                     _newLine,
                     _cancellationToken
@@ -346,7 +345,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current) + 1,
                     _indentationWalker,
                     _newLine,
                     _cancellationToken
@@ -360,7 +358,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -388,7 +386,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -487,7 +485,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -639,7 +637,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -663,7 +661,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -917,7 +915,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -930,7 +928,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -943,7 +941,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1001,7 +999,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.Reformat(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1077,7 +1075,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.Reformat(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1134,7 +1132,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1231,7 +1229,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.Reformat(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1244,7 +1242,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1271,7 +1269,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1323,7 +1321,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1349,7 +1347,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1375,7 +1373,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1401,7 +1399,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1492,7 +1490,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1517,7 +1515,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1542,7 +1540,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1568,7 +1566,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1581,7 +1579,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1607,7 +1605,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1620,7 +1618,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1633,7 +1631,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
-                    _indentationWalker.GetIndentCount(current),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
