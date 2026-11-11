@@ -43,11 +43,13 @@ internal static class IndexerDeclarationSyntaxExtensions
         internal (IndexerDeclarationSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
             uint indentCount,
-            uint parameterListIndentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
+
             (IndexerDeclarationSyntax result, bool changed) =
                 node.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
 

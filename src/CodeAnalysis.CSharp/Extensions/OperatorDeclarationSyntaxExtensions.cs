@@ -40,11 +40,13 @@ internal static class OperatorDeclarationSyntaxExtensions
         internal (OperatorDeclarationSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
             uint indentCount,
-            uint parameterListIndentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
+
             (OperatorDeclarationSyntax result, bool changed) =
                 node.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
 

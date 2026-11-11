@@ -40,11 +40,13 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
         internal (ConversionOperatorDeclarationSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
             uint indentCount,
-            uint parameterListIndentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
+
             (ConversionOperatorDeclarationSyntax result, bool changed) =
                 node.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
 
@@ -63,7 +65,15 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
             (result, bool headerChanged) =
                 result.ReformatHeaderPartsForWidth(
                     current => current.GetHeaderParts(),
-                    current => current.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken).Node,
+                    current =>
+                        current.ReformatStructure(
+                                options,
+                                indentCount,
+                                parameterListIndentCount,
+                                newLine,
+                                cancellationToken
+                            )
+                            .Node,
                     indentCount,
                     options,
                     newLine,

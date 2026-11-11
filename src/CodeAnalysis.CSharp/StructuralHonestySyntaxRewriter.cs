@@ -957,7 +957,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 current.ReformatLayout(
                     _formattingOptions,
                     _indentationWalker.GetIndentCount(current),
-                    _indentationWalker.GetIndentCount(current.ParameterList),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -971,7 +971,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 current.ReformatLayout(
                     _formattingOptions,
                     _indentationWalker.GetIndentCount(current),
-                    _indentationWalker.GetIndentCount(current.ParameterList),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1339,7 +1339,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 current.ReformatLayout(
                     _formattingOptions,
                     _indentationWalker.GetIndentCount(current),
-                    _indentationWalker.GetIndentCount(current.ParameterList),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1392,7 +1392,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 current.ReformatLayout(
                     _formattingOptions,
                     _indentationWalker.GetIndentCount(current),
-                    _indentationWalker.GetIndentCount(current.ParameterList),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
@@ -1599,7 +1599,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 current.ReformatLayout(
                     _formattingOptions,
                     _indentationWalker.GetIndentCount(current),
-                    _indentationWalker.GetIndentCount(current.ParameterList),
+                    _indentationWalker,
                     _newLine,
                     _cancellationToken
                 ),
