@@ -45,12 +45,12 @@ internal static class LocalFunctionStatementSyntaxExtensions
         /// </code></example>
         internal (LocalFunctionStatementSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
             StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
             uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
 
             (LocalFunctionStatementSyntax result, bool changed) =

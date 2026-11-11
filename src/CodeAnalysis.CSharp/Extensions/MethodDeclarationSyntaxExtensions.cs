@@ -38,12 +38,12 @@ internal static class MethodDeclarationSyntaxExtensions
         /// </code></example>
         internal (MethodDeclarationSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
             StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
             uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
 
             (MethodDeclarationSyntax result, bool changed) =

@@ -39,12 +39,12 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
         /// ]]></code></example>
         internal (ConversionOperatorDeclarationSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
             StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
             uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
 
             (ConversionOperatorDeclarationSyntax result, bool changed) =
