@@ -9,58 +9,32 @@ internal static class MultilineSignatureExtensions
     extension(SyntaxNode host)
     {
         /// <summary>
-        /// Returns a method-like host's parameter list when its signature is multiline: the return type, or the
-        /// parameter or bracket list, spans several lines. Separated modifiers and ref/readonly keyword breaks do
-        /// not count; an empty list counts as it will be after its own whitespace-only interior join.
-        /// Reads only the host's direct return type and list spans; returns null for other hosts.
+        /// Checks whether a method-like host's signature is multiline: the return type, or the parameter or bracket
+        /// list, spans several lines. Separated modifiers and ref/readonly keyword breaks do not count; an empty list
+        /// counts as it will be after its own whitespace-only interior join. Reads only the host's direct return type
+        /// and list spans; other hosts return false.
         /// </summary>
         /// <example><code><![CDATA[
-        /// // Returns the list:
+        /// // true (multiline parameter list):
         /// int M(
         ///     int value
         /// ) => value;
-        /// // Returns the list (multiline return type):
+        /// // true (multiline return type):
         /// System.Collections.Generic.List<
         ///     int
         /// >
         /// M() => null;
-        /// // Returns null (separated modifier only):
+        /// // false (separated modifier only):
         /// public
         ///     int M() => 0;
         /// ]]></code></example>
-        internal SyntaxNode? GetMultilineSignatureList(CancellationToken cancellationToken)
+        internal bool HasMultilineSignature(CancellationToken cancellationToken)
         {
-            TypeSyntax? returnType = null;
-            SyntaxNode? list = null;
-
-            switch (host)
-            {
-                case MethodDeclarationSyntax method:
-                    (returnType, list) = (method.ReturnType, method.ParameterList);
-                    break;
-                case LocalFunctionStatementSyntax function:
-                    (returnType, list) = (function.ReturnType, function.ParameterList);
-                    break;
-                case ConstructorDeclarationSyntax constructor:
-                    list = constructor.ParameterList;
-                    break;
-                case OperatorDeclarationSyntax @operator:
-                    (returnType, list) = (@operator.ReturnType, @operator.ParameterList);
-                    break;
-                case ConversionOperatorDeclarationSyntax conversion:
-                    (returnType, list) = (conversion.Type, conversion.ParameterList);
-                    break;
-                case IndexerDeclarationSyntax indexer:
-                    (returnType, list) = (indexer.Type, indexer.ParameterList);
-                    break;
-                case ParenthesizedLambdaExpressionSyntax lambda:
-                    (returnType, list) = (lambda.ReturnType, lambda.ParameterList);
-                    break;
-            }
+            (TypeSyntax? returnType, SyntaxNode? list) = host.GetSignatureParts();
 
             if (list is null)
             {
-                return null;
+                return false;
             }
 
             bool multilineList =
@@ -68,9 +42,33 @@ internal static class MultilineSignatureExtensions
                     ? !parameterList.IsSingleLineAfterEmptyJoin(cancellationToken)
                     : list.Span.IsMultiline(host.SyntaxTree, cancellationToken);
 
-            bool multilineType = returnType.IsMultilineReturnType(cancellationToken);
-
-            return multilineList || multilineType ? list : null;
+            return multilineList || returnType.IsMultilineReturnType(cancellationToken);
         }
+
+        /// <summary>
+        /// Returns a method-like host's parameter list, or an indexer's bracket list; null for other hosts.
+        /// </summary>
+        /// <example><c>int M(int value) =&gt; value;</c> returns <c>(int value)</c>;
+        /// <c>int this[int i] =&gt; i;</c> returns <c>[int i]</c>.</example>
+        internal SyntaxNode? GetSignatureList() => host.GetSignatureParts().List;
+
+        /// <summary>
+        /// Returns a method-like host's return type (null for constructors) and its parameter or bracket list;
+        /// both null for other hosts.
+        /// </summary>
+        /// <example><c>int M(int value)</c> returns <c>(int, (int value))</c>;
+        /// <c>C(int value)</c> returns <c>(null, (int value))</c>.</example>
+        private (TypeSyntax? ReturnType, SyntaxNode? List) GetSignatureParts() =>
+            host switch
+            {
+                MethodDeclarationSyntax method => (method.ReturnType, method.ParameterList),
+                LocalFunctionStatementSyntax function => (function.ReturnType, function.ParameterList),
+                ConstructorDeclarationSyntax constructor => (null, constructor.ParameterList),
+                OperatorDeclarationSyntax @operator => (@operator.ReturnType, @operator.ParameterList),
+                ConversionOperatorDeclarationSyntax conversion => (conversion.Type, conversion.ParameterList),
+                IndexerDeclarationSyntax indexer => (indexer.Type, indexer.ParameterList),
+                ParenthesizedLambdaExpressionSyntax lambda => (lambda.ReturnType, lambda.ParameterList),
+                _ => (null, null)
+            };
     }
 }

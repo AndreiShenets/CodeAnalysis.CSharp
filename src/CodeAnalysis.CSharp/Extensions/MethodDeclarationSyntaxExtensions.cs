@@ -184,7 +184,7 @@ internal static class MethodDeclarationSyntaxExtensions
                 // An already separated expression belongs to the clause's interior layout.
                 // Move a compact clause intact before considering earlier header boundaries.
                 // After a multiline signature, it continues the line where the parameter list starts.
-                bool multilineSignature = result.GetMultilineSignatureList(cancellationToken) is not null;
+                bool multilineSignature = result.HasMultilineSignature(cancellationToken);
 
                 bool separate =
                     result.HasExpandedConstraintSection(cancellationToken)

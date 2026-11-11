@@ -789,7 +789,9 @@ internal sealed class StructuralHonestyIndentationWalker
                 or ConversionOperatorDeclarationSyntax
                 or IndexerDeclarationSyntax
             )
-                when isFirstCodeOnLine && parent.GetMultilineSignatureList(_cancellationToken) is { } signatureList
+                when isFirstCodeOnLine
+                    && parent.HasMultilineSignature(_cancellationToken)
+                    && parent.GetSignatureList() is { } signatureList
                 => (signatureList, 1),
 
             // A trailing arrow continues the line it ends, which may itself be a header continuation.
