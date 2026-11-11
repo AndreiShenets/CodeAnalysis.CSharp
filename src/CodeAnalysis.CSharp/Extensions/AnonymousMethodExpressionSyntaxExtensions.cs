@@ -47,7 +47,7 @@ internal static class AnonymousMethodExpressionSyntaxExtensions
             node.ReformatFunctionLayout(Shape, options, indentationWalker, newLine, cancellationToken);
 
         /// <summary>Predicts multiline layout through the shared anonymous-function prediction.</summary>
-        internal bool WillMethodBeMultiline(
+        internal bool WillBeMultiline(
             FormattingOptions options,
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken

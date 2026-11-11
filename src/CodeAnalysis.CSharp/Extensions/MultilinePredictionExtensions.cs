@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -30,42 +29,20 @@ internal static class MultilinePredictionExtensions
             node switch
             {
                 ParenthesizedLambdaExpressionSyntax lambda
-                    => lambda.WillLambdaBeMultiline(options, indentationWalker, cancellationToken),
+                    => lambda.WillBeMultiline(options, indentationWalker, cancellationToken),
                 SimpleLambdaExpressionSyntax lambda
-                    => lambda.WillLambdaBeMultiline(options, indentationWalker, cancellationToken),
+                    => lambda.WillBeMultiline(options, indentationWalker, cancellationToken),
                 AnonymousMethodExpressionSyntax method
-                    => method.WillMethodBeMultiline(options, indentationWalker, cancellationToken),
+                    => method.WillBeMultiline(options, indentationWalker, cancellationToken),
                 BlockSyntax block
-                    => block.WillBlockBeMultiline(options, cancellationToken),
+                    => block.WillBeMultiline(options, cancellationToken),
                 InvocationExpressionSyntax invocation
-                    => invocation.HasMultilineSpan(cancellationToken)
-                        || invocation.ArgumentList.WillBeMultiline(options, indentationWalker, cancellationToken),
+                    => invocation.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ArgumentListSyntax list
-                    => list.WillListBeMultiline(options, indentationWalker, cancellationToken),
+                    => list.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ArgumentSyntax argument
-                    => argument.HasMultilineSpan(cancellationToken)
-                        || argument.Expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                    => argument.WillBeMultiline(options, indentationWalker, cancellationToken),
                 _ => node.HasMultilineSpan(cancellationToken)
             };
-    }
-
-    extension(ArgumentListSyntax list)
-    {
-        /// <summary>
-        /// Predicts argument-list chopping: the list already spans lines, an argument will become multiline, or a
-        /// nonempty list's line exceeds width in its parent context.
-        /// </summary>
-        /// <example><c>M(x =&gt; { return x; })</c> returns true; <c>M(1)</c> at default width returns false.</example>
-        private bool WillListBeMultiline(
-            FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker,
-            CancellationToken cancellationToken
-        ) =>
-            list.HasMultilineSpan(cancellationToken)
-            || list.Arguments.Any(argument => argument.WillBeMultiline(options, indentationWalker, cancellationToken))
-            || (
-                list.Arguments.Count > 0
-                && indentationWalker.IsMaxLineLengthExceeded(list, list, options)
-            );
     }
 }

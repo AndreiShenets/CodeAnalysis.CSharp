@@ -57,7 +57,7 @@ internal static class ParenthesizedLambdaExpressionSyntaxExtensions
             node.ReformatFunctionLayout(Shape, options, indentationWalker, newLine, cancellationToken);
 
         /// <summary>Predicts multiline layout through the shared anonymous-function prediction.</summary>
-        internal bool WillLambdaBeMultiline(
+        internal bool WillBeMultiline(
             FormattingOptions options,
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken

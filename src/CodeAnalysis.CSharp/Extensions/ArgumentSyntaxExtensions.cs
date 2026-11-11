@@ -87,5 +87,18 @@ internal static class ArgumentSyntaxExtensions
 
             return (result, spaced || changed);
         }
+
+        /// <summary>
+        /// Predicts whether this argument will be multiline after formatting: it already spans lines, or its
+        /// expression will. The argument never breaks on its own. Read-only.
+        /// </summary>
+        /// <example><c>x =&gt; { return x; }</c> returns true; <c>value: 1</c> returns false.</example>
+        internal bool WillBeMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.HasMultilineSpan(cancellationToken)
+            || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
     }
 }

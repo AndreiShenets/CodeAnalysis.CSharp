@@ -66,7 +66,7 @@ internal static class BlockSyntaxExtensions
         /// { return 0; }   // true: statements expand
         /// { }             // false
         /// </code></example>
-        internal bool WillBlockBeMultiline(FormattingOptions options, CancellationToken cancellationToken) =>
+        internal bool WillBeMultiline(FormattingOptions options, CancellationToken cancellationToken) =>
             body.Statements.Count > 0
             || !body.OpenBraceToken.Span.ConnectsOnTheSameLineWith(body.CloseBraceToken.Span, body.SyntaxTree, cancellationToken)
             || (
