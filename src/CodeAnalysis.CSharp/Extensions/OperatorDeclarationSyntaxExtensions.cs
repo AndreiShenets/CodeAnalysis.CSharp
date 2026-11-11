@@ -140,7 +140,7 @@ internal static class OperatorDeclarationSyntaxExtensions
             {
                 // An already separated expression belongs to the clause's interior layout.
                 // After a multiline signature, a compact clause continues the line where the parameter list starts.
-                bool multilineSignature = result.GetMultilineSignatureList(cancellationToken) is not null;
+                bool multilineSignature = result.HasMultilineSignature(cancellationToken);
 
                 bool separate =
                     expressionBody.Span.IsSingleLine(result.SyntaxTree, cancellationToken)

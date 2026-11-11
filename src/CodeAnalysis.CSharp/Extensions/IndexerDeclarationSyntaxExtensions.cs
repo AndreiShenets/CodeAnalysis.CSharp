@@ -177,7 +177,7 @@ internal static class IndexerDeclarationSyntaxExtensions
             else if (result.ExpressionBody is { } expressionBody)
             {
                 // After a multiline signature, a compact clause continues the line where the bracket list starts.
-                bool multilineSignature = result.GetMultilineSignatureList(cancellationToken) is not null;
+                bool multilineSignature = result.HasMultilineSignature(cancellationToken);
 
                 (result, bodyChanged) =
                     result.ReformatChildStart(

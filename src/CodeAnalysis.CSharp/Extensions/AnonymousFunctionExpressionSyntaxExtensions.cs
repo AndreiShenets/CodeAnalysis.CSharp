@@ -399,7 +399,7 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
                         !arrowLeading
                         && compact
                         && (
-                            result.GetMultilineSignatureList(cancellationToken) is not null
+                            result.HasMultilineSignature(cancellationToken)
                             || (
                                 indentationWalker.IsMaxLineLengthExceeded(original, result, arrow, options)
                                 && !arrow.FollowsNarrowLeftPart(options, cancellationToken)
