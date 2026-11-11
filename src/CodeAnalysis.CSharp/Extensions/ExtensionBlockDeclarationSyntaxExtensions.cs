@@ -27,11 +27,13 @@ internal static class ExtensionBlockDeclarationSyntaxExtensions
         /// ]]></code></example>
         internal (ExtensionBlockDeclarationSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
             (ExtensionBlockDeclarationSyntax result, bool changed) =
                 node.ReformatStructure(options, indentCount, newLine, cancellationToken);
 

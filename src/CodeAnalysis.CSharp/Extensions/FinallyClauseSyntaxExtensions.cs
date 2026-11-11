@@ -26,13 +26,13 @@ internal static class FinallyClauseSyntaxExtensions
         /// </example>
         internal (FinallyClauseSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
             node.ReformatBoundaries(
                 [node.FinallyKeyword, node.Block],
-                BoundaryLayout.Structural(indentCount, breakRequired: true),
+                BoundaryLayout.Structural(indentationWalker.GetIndentCount(node), breakRequired: true),
                 options,
                 newLine,
                 cancellationToken

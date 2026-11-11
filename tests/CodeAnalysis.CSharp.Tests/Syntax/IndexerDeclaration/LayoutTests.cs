@@ -57,7 +57,8 @@ public class LayoutTests
             {
                 public int this[
                     int i
-                ] => i;
+                ]
+                    => i;
 
                 public int this[
                     long i
@@ -253,7 +254,8 @@ public class LayoutTests
                         string,
                         int
                     >
-                    this[int key] => null;
+                    this[int key]
+                        => null;
             }
             """
         );

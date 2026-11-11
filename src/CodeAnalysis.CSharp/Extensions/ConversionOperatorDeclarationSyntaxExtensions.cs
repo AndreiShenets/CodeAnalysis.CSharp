@@ -39,13 +39,16 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
         /// ]]></code></example>
         internal (ConversionOperatorDeclarationSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+            uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
+
             (ConversionOperatorDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
 
             if (result.ParameterList.FitsAfterParameterChopping(
                     result,
@@ -62,7 +65,15 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
             (result, bool headerChanged) =
                 result.ReformatHeaderPartsForWidth(
                     current => current.GetHeaderParts(),
-                    current => current.ReformatStructure(options, indentCount, newLine, cancellationToken).Node,
+                    current =>
+                        current.ReformatStructure(
+                                options,
+                                indentCount,
+                                parameterListIndentCount,
+                                newLine,
+                                cancellationToken
+                            )
+                            .Node,
                     indentCount,
                     options,
                     newLine,
@@ -101,6 +112,7 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
         private (ConversionOperatorDeclarationSyntax Node, bool Changed) ReformatStructure(
             FormattingOptions options,
             uint indentCount,
+            uint parameterListIndentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -139,14 +151,20 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
             else if (result.ExpressionBody is { } expressionBody)
             {
                 // An already separated expression belongs to the clause's interior layout.
+                // After a multiline signature, a compact clause continues the line where the parameter list starts.
+                bool multilineSignature = result.GetMultilineSignatureList(cancellationToken) is not null;
+
                 bool separate =
                     expressionBody.Span.IsSingleLine(result.SyntaxTree, cancellationToken)
-                    && result.IsMaxLineLengthExceeded(options, expressionBody.GetFirstToken(), cancellationToken);
+                    && (
+                        multilineSignature
+                        || result.IsMaxLineLengthExceeded(options, expressionBody.GetFirstToken(), cancellationToken)
+                    );
 
                 (result, bodyChanged) =
                     result.ReformatBoundaries(
                         [result.ParameterList, expressionBody],
-                        BoundaryLayout.Structural(indentCount + 1, separate),
+                        BoundaryLayout.Structural((multilineSignature ? parameterListIndentCount : indentCount) + 1, separate),
                         options,
                         newLine,
                         cancellationToken

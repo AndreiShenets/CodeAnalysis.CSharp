@@ -37,11 +37,13 @@ internal static class BlockSyntaxExtensions
         /// </example>
         internal (BlockSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(body);
+
             (BlockSyntax result, bool normalized) =
                 body.ReformatInterior(options, indentCount, newLine, cancellationToken);
 
@@ -57,6 +59,22 @@ internal static class BlockSyntaxExtensions
 
             return (result, normalized || widthChanged);
         }
+
+        /// <summary>
+        /// Predicts whether this block will be multiline after its own layout: it has statements, already spans
+        /// several lines, or is a compact comment-only block whose line exceeds width. Read-only.
+        /// </summary>
+        /// <example><code>
+        /// { return 0; }   // true: statements expand
+        /// { }             // false
+        /// </code></example>
+        internal bool WillBeMultiline(FormattingOptions options, CancellationToken cancellationToken) =>
+            body.Statements.Count > 0
+            || !body.OpenBraceToken.Span.ConnectsOnTheSameLineWith(body.CloseBraceToken.Span, body.SyntaxTree, cancellationToken)
+            || (
+                body.IsCompactCommentOnly(cancellationToken)
+                && body.IsMaxLineLengthExceeded(options, body.OpenBraceToken, cancellationToken)
+            );
 
         /// <summary>
         /// Identifies a statement-free block whose braces share a line and enclose an ordinary comment.

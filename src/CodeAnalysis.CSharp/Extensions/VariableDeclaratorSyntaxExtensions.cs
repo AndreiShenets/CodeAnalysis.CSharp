@@ -56,11 +56,13 @@ internal static class VariableDeclaratorSyntaxExtensions
         /// </code></example>
         internal (VariableDeclaratorSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
             bool joined = false;
 
             if (node.ArgumentList is { } argumentList)

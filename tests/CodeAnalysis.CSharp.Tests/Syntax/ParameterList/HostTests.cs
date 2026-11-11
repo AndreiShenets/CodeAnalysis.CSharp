@@ -167,7 +167,8 @@ public class HostTests
                         I<C>.
                             operator -↓(
                 C value
-                )↑ => value;
+                )↑
+                                => value;
                 }
                 """,
                 """
@@ -182,7 +183,8 @@ public class HostTests
                         I<C>.
                             operator -(
                                 C value
-                            ) => value;
+                            )
+                                => value;
                 }
                 """
             );
@@ -214,7 +216,8 @@ public class HostTests
                         I<C>.
                             operator int↓(
                 C value
-                )↑ => 0;
+                )↑
+                                => 0;
                 }
                 """,
                 """
@@ -229,7 +232,8 @@ public class HostTests
                         I<C>.
                             operator int(
                                 C value
-                            ) => 0;
+                            )
+                                => 0;
                 }
                 """
             );
@@ -336,7 +340,8 @@ public class HostTests
                         +↓(
                 C first,
                 C second
-                )↑ => first;
+                )↑
+                            => first;
                 }
                 """,
                 """
@@ -346,7 +351,8 @@ public class HostTests
                         +(
                             C first,
                             C second
-                        ) => first;
+                        )
+                            => first;
                 }
                 """
             );
@@ -372,7 +378,8 @@ public class HostTests
                     public static explicit operator int // detached
                         ↓(
                 C value
-                )↑ => 0;
+                )↑
+                            => 0;
                 }
                 """,
                 """
@@ -381,7 +388,8 @@ public class HostTests
                     public static explicit operator int // detached
                         (
                             C value
-                        ) => 0;
+                        )
+                            => 0;
                 }
                 """
             );
@@ -406,7 +414,8 @@ public class HostTests
                     System.Func<int, int> action =
                         ↓(
                 int value
-                )↑ => value;
+                )↑
+                            => value;
                 }
                 """,
                 """
@@ -415,7 +424,8 @@ public class HostTests
                     System.Func<int, int> action =
                         (
                             int value
-                        ) => value;
+                        )
+                            => value;
                 }
                 """
             );

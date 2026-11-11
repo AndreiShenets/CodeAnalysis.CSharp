@@ -37,11 +37,13 @@ internal static class ElseClauseSyntaxExtensions
         /// </example>
         internal (ElseClauseSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
             if (node.Statement is IfStatementSyntax)
             {
                 (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =

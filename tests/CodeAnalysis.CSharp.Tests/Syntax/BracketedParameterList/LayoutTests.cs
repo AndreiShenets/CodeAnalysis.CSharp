@@ -29,7 +29,8 @@ public class LayoutTests
                 public int this[
                     string first,
                     long second
-                ] => 0;
+                ]
+                    => 0;
             }
             """
         );
@@ -57,7 +58,8 @@ public class LayoutTests
 
                     , string third
 
-                        ]↑ => 0;
+                        ]↑
+                    => 0;
             }
             """,
             """
@@ -67,7 +69,8 @@ public class LayoutTests
                     int first,
                     long second,
                     string third
-                ] => 0;
+                ]
+                    => 0;
             }
             """
         );
@@ -95,7 +98,8 @@ public class LayoutTests
                 , long second
 
                     // closer
-                        ]↑ => 0;
+                        ]↑
+                    => 0;
             }
             """,
             """
@@ -106,7 +110,8 @@ public class LayoutTests
                     ,
                     long second
                     // closer
-                ] => 0;
+                ]
+                    => 0;
             }
             """
         );

@@ -45,13 +45,16 @@ internal static class LocalFunctionStatementSyntaxExtensions
         /// </code></example>
         internal (LocalFunctionStatementSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+            uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
+
             (LocalFunctionStatementSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
 
             (result, bool sectionChanged) =
                 result.ReformatConstraintSectionForWidth(
@@ -64,7 +67,7 @@ internal static class LocalFunctionStatementSyntaxExtensions
 
             if (sectionChanged)
             {
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
             }
 
             if (result.ParameterList.FitsAfterParameterChopping(
@@ -86,7 +89,7 @@ internal static class LocalFunctionStatementSyntaxExtensions
                 (result, nameChanged) =
                     result.ReformatNamePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
             }
 
             bool returnTypeChanged = false;
@@ -98,7 +101,7 @@ internal static class LocalFunctionStatementSyntaxExtensions
                 (result, returnTypeChanged) =
                     result.ReformatReturnTypePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
             }
 
             bool modifiersChanged = false;
@@ -120,7 +123,7 @@ internal static class LocalFunctionStatementSyntaxExtensions
                 (result, _) =
                     result.ReformatModifierPlacement(index, options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
                 modifiersChanged = true;
             }
 
@@ -158,6 +161,7 @@ internal static class LocalFunctionStatementSyntaxExtensions
         private (LocalFunctionStatementSyntax Node, bool Changed) ReformatStructure(
             FormattingOptions options,
             uint indentCount,
+            uint parameterListIndentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -191,17 +195,23 @@ internal static class LocalFunctionStatementSyntaxExtensions
             {
                 // An already separated expression belongs to the clause's interior layout.
                 // Move a compact clause intact before considering earlier header boundaries.
+                // After a multiline signature, it continues the line where the parameter list starts.
+                bool multilineSignature = result.GetMultilineSignatureList(cancellationToken) is not null;
+
                 bool separate =
                     result.HasExpandedConstraintSection(cancellationToken)
                     || (
                         result.ExpressionBody.Span.IsSingleLine(result.SyntaxTree, cancellationToken)
-                        && result.IsMaxLineLengthExceeded(options, result.ExpressionBody.GetFirstToken(), cancellationToken)
+                        && (
+                            multilineSignature
+                            || result.IsMaxLineLengthExceeded(options, result.ExpressionBody.GetFirstToken(), cancellationToken)
+                        )
                     );
 
                 (result, bodyChanged) =
                     result.ReformatExpressionBodyPlacement(
                         options,
-                        indentCount,
+                        multilineSignature ? parameterListIndentCount : indentCount,
                         separate,
                         newLine,
                         cancellationToken

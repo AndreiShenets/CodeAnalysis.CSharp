@@ -216,6 +216,7 @@ internal static class EqualsValueClauseSyntaxExtensions
             if (!leadingEquals
                 && (
                     result.HasMultilineSpan(cancellationToken)
+                    || clause.Value.WillBeMultiline(options, indentationWalker, cancellationToken)
                     || indentationWalker.IsMaxLineLengthExceeded(clause, result, options)
                 )
             )

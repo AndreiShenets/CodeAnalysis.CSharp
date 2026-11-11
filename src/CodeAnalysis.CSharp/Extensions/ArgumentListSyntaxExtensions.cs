@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -42,9 +43,8 @@ internal static class ArgumentListSyntaxExtensions
             bool widthChanged = false;
 
             if (!result.ContainsDiagnostics
-                && result.Arguments.Count > 0
                 && !result.IsMultiline(cancellationToken)
-                && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                && node.WillChop(result, options, indentationWalker, cancellationToken)
             )
             {
                 (result, widthChanged) =
@@ -53,6 +53,37 @@ internal static class ArgumentListSyntaxExtensions
 
             return (result, normalized || widthChanged);
         }
+
+        /// <summary>
+        /// Predicts whether this list will be multiline after its own formatting at its current position: it already
+        /// spans lines, or <see cref="WillChop"/> chops it. Read-only.
+        /// </summary>
+        /// <example><c>M(x =&gt; { return x; })</c> returns true; <c>M(1)</c> at default width returns false.</example>
+        internal bool WillBeMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.HasMultilineSpan(cancellationToken)
+            || node.WillChop(node, options, indentationWalker, cancellationToken);
+
+        /// <summary>
+        /// Decides chopping of a nonempty compact list: an argument will become multiline, or the candidate's line
+        /// exceeds width in the list's parent context. Arguments are asked on this original list, never on the
+        /// detached candidate.
+        /// </summary>
+        /// <example><c>M(x =&gt; { return x; })</c> returns true; <c>M()</c> always returns false.</example>
+        private bool WillChop(
+            ArgumentListSyntax candidate,
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            candidate.Arguments.Count > 0
+            && (
+                node.Arguments.Any(argument => argument.WillBeMultiline(options, indentationWalker, cancellationToken))
+                || indentationWalker.IsMaxLineLengthExceeded(node, candidate, options)
+            );
 
         /// <summary>
         /// Normalizes argument, comma and closer boundaries at the supplied opener baseline, with optional chopping.

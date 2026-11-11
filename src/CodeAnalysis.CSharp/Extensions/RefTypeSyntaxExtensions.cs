@@ -56,12 +56,13 @@ internal static class RefTypeSyntaxExtensions
         /// </example>
         internal (RefTypeSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint continuationIndentCount,
             StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint continuationIndentCount = indentationWalker.GetIndentCount(node.Type);
+
             (RefTypeSyntax result, bool changed) =
                 node.ReformatStructure(options, continuationIndentCount, newLine, cancellationToken);
 

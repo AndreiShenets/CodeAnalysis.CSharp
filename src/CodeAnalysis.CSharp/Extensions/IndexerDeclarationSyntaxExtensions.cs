@@ -42,13 +42,16 @@ internal static class IndexerDeclarationSyntaxExtensions
         /// </code></example>
         internal (IndexerDeclarationSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+            uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
+
             (IndexerDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
 
             // A compact list's own width expansion belongs to the accessor-list owner; header breaks
             // would only move the intact list below the header.
@@ -76,7 +79,7 @@ internal static class IndexerDeclarationSyntaxExtensions
                 (result, nameChanged) =
                     result.ReformatNamePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
             }
 
             bool typeChanged = false;
@@ -88,7 +91,7 @@ internal static class IndexerDeclarationSyntaxExtensions
                 (result, typeChanged) =
                     result.ReformatTypePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
             }
 
             bool modifiersChanged = false;
@@ -110,7 +113,7 @@ internal static class IndexerDeclarationSyntaxExtensions
                 (result, _) =
                     result.ReformatModifierPlacement(index, options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
                 modifiersChanged = true;
             }
 
@@ -142,6 +145,7 @@ internal static class IndexerDeclarationSyntaxExtensions
         private (IndexerDeclarationSyntax Node, bool Changed) ReformatStructure(
             FormattingOptions options,
             uint indentCount,
+            uint parameterListIndentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -172,11 +176,18 @@ internal static class IndexerDeclarationSyntaxExtensions
             }
             else if (result.ExpressionBody is { } expressionBody)
             {
+                // After a multiline signature, a compact clause continues the line where the bracket list starts.
+                bool multilineSignature = result.GetMultilineSignatureList(cancellationToken) is not null;
+
                 (result, bodyChanged) =
                     result.ReformatChildStart(
                         expressionBody,
-                        indentCount + 1,
-                        result.IsJoinedArrowClauseOverWidth(expressionBody, options, cancellationToken),
+                        (multilineSignature ? parameterListIndentCount : indentCount) + 1,
+                        (
+                            multilineSignature
+                            && expressionBody.Span.IsSingleLine(result.SyntaxTree, cancellationToken)
+                        )
+                        || result.IsJoinedArrowClauseOverWidth(expressionBody, options, cancellationToken),
                         options,
                         newLine,
                         cancellationToken

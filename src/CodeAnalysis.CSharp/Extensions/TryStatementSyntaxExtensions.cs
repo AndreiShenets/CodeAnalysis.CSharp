@@ -35,11 +35,13 @@ internal static class TryStatementSyntaxExtensions
         /// </example>
         internal (TryStatementSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
             bool separate =
                 node.HasMultilineSpan(cancellationToken)
                 || node.Block.HasChildrenOrComments(cancellationToken)

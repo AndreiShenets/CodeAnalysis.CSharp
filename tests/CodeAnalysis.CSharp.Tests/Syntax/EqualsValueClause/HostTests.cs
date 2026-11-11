@@ -141,4 +141,40 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(EqualsValueClauseSyntax),
+        typeof(LocalDeclarationStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_predicted_multiline_lambda_value_moves_below_equals_in_one_fix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Func<int> f ↓= () => { return 0; }↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Func<int> f =
+                        () =>
+                        {
+                            return 0;
+                        };
+                }
+            }
+            """
+        );
 }

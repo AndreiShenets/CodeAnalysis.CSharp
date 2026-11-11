@@ -369,7 +369,7 @@ public class WidthTests
                         -(
                             C value
                         )
-                        => null;
+                            => null;
                 }
                 """
             );

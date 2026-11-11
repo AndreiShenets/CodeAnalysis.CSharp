@@ -34,11 +34,13 @@ internal static class ExternAliasDirectiveSyntaxExtensions
     internal static (ExternAliasDirectiveSyntax Node, bool Changed) ReformatLayout(
         this ExternAliasDirectiveSyntax node,
         FormattingOptions options,
-        uint indentCount,
+        StructuralHonestyIndentationWalker indentationWalker,
         SyntaxTrivia newLine,
         CancellationToken cancellationToken
     )
     {
+        uint indentCount = indentationWalker.GetIndentCount(node);
+
         SyntaxToken identifier = node.Identifier;
         SyntaxToken semicolon = node.SemicolonToken;
 

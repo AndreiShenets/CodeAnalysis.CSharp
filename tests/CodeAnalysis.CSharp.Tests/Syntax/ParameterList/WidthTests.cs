@@ -113,52 +113,6 @@ public class WidthTests
             );
 
     [Test]
-    [Skip("Needs one-pass width-aware WillBeMultiline prediction from the lambda to its parameter list (#37, PR #425).")]
-    [TestArea(
-        typeof(ParameterListSyntax),
-        typeof(ParenthesizedLambdaExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 28,
-        Items = ItemCount.Single
-    )]
-    public Task Fix_lambda_list_width_includes_preceding_text_on_embedded_statement_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(28)
-            .VerifyAsync(
-                """
-                class C
-                {
-                    System.Func<int, int> f;
-
-                    void M()
-                    {
-                        if (true)
-                            f = ↓(int x)↑ => x;
-                    }
-                }
-                """,
-                """
-                class C
-                {
-                    System.Func<int, int> f;
-
-                    void M()
-                    {
-                        if (true)
-                            f =
-                                (
-                                    int x
-                                ) => x;
-                    }
-                }
-                """
-            );
-
-    [Test]
     [TestArea(
         typeof(ParameterListSyntax),
         typeof(DelegateDeclarationSyntax),

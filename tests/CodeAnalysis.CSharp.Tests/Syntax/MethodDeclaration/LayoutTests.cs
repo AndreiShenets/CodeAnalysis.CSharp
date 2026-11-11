@@ -28,7 +28,8 @@ public class LayoutTests
                         string,
                         int
                     >
-                    M() => null;
+                    M()
+                        => null;
             }
             """
         );
@@ -62,7 +63,8 @@ public class LayoutTests
                         string,
                         int
                     >
-                    M() => null;
+                    M()
+                        => null;
             }
             """
         );

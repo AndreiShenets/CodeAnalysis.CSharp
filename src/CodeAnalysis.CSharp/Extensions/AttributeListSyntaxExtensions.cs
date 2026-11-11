@@ -30,11 +30,13 @@ internal static class AttributeListSyntaxExtensions
         /// </code></example>
         internal (AttributeListSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
             (AttributeListSyntax normalized, bool changed) =
                 node.Reformat(options, indentCount, false, newLine, cancellationToken);
 

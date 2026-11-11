@@ -35,11 +35,13 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
         /// ]]></code></example>
         internal (TypeParameterConstraintClauseSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
             (TypeParameterConstraintClauseSyntax normalized, bool changed) =
                 node.ReformatStructure(options, indentCount, newLine, cancellationToken);
 

@@ -62,11 +62,13 @@ internal static class PropertyDeclarationSyntaxExtensions
         /// </code></example>
         internal (PropertyDeclarationSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
             (PropertyDeclarationSyntax joinedNode, bool equalsJoined) =
                 node.Initializer is { } initializer
                     ? node.JoinLoneEquals(initializer, cancellationToken)

@@ -194,7 +194,8 @@ public class LayoutTests
                         System.Collections.Generic.IEnumerable<
                             C
                         >
-                        operator -(C value) => null;
+                        operator -(C value)
+                            => null;
                 }
                 """
             );

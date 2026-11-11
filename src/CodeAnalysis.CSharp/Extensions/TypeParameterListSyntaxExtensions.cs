@@ -34,11 +34,13 @@ internal static class TypeParameterListSyntaxExtensions
         /// </code></example>
         internal (TypeParameterListSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
             (TypeParameterListSyntax normalized, bool changed) =
                 node.ReformatLayout(options, indentCount, newLine, cancellationToken);
 

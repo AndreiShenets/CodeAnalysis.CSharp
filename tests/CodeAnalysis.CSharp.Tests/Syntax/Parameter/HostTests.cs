@@ -67,7 +67,8 @@ public class HostTests
                 int this[
                     ↓[In] in
                 int index↑
-                ] => index;
+                ]
+                    => index;
             }
             """,
             """
@@ -79,7 +80,8 @@ public class HostTests
                     [In]
                     in
                         int index
-                ] => index;
+                ]
+                    => index;
             }
             """
         );
@@ -108,7 +110,8 @@ public class HostTests
                         (
                             ↓[In] int
                         x↑
-                        ) => x;
+                        )
+                            => x;
                 }
             }
             """,
@@ -124,7 +127,8 @@ public class HostTests
                             [In]
                             int
                                 x
-                        ) => x;
+                        )
+                            => x;
                 }
             }
             """

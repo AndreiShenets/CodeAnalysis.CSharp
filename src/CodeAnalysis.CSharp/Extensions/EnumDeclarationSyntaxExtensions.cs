@@ -32,11 +32,13 @@ internal static class EnumDeclarationSyntaxExtensions
         /// </code></example>
         internal (EnumDeclarationSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            uint indentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
             bool preserveMultiline =
                 TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.GetLastToken().Span.End)
                     .IsMultiline(node.SyntaxTree, cancellationToken);
