@@ -94,8 +94,8 @@ public class LayoutTests
 
     [Test]
     [TestArea(
-        typeof(NameEqualsSyntax),
         typeof(UsingDirectiveSyntax),
+        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -104,14 +104,14 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment | TriviaKind.BlockComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_guarded_lone_equals_and_standalone_comments_use_the_same_continuation() =>
+    public Task Fix_guarded_equals_and_comments_then_indents_the_target_one_level_further() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            using ↓Text // name
+            ↓using Text // name
 
                         /* keep */
-                        =↑ // target
-                    System.String;
+                        = // target
+                System.String;↑
             """,
             """
             using Text // name
