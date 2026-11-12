@@ -62,7 +62,7 @@ internal static class NameEqualsSyntaxExtensions
 
         /// <summary>
         /// Predicts whether this name/equals pair stays multiline after its own formatting:
-        /// a separated equals that cannot join its name, or a multiline name.
+        /// a separated equals that cannot join its name.
         /// </summary>
         /// <example>
         /// <code>

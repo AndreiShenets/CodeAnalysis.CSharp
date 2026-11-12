@@ -175,6 +175,7 @@ internal static class UsingDirectiveSyntaxExtensions
         /// Moves only an inline alias target's start when its current directive-bounded line exceeds the limit.
         /// Measures after required joins and indentation, including inline spacing and boundary/trailing comments.
         /// Does not split the alias header or target interiors, or move an already-separated target again.
+        /// An alias that stays multiline (an authored leading equals with its target) is left unchanged.
         /// </summary>
         /// <example>At directive baseline 0 and max_line_length = 43:
         /// <code>
@@ -186,6 +187,11 @@ internal static class UsingDirectiveSyntaxExtensions
         /// </code>
         /// A previously continued alias adds another level to its target. Width cannot further split
         /// an already-separated target or the remaining overlong header.
+        /// Unchanged (barrier: the authored leading equals keeps its target):
+        /// <code>
+        /// using Name
+        ///     = System.Collections.Specialized;
+        /// </code>
         /// </example>
         private (UsingDirectiveSyntax Node, bool Changed) ReformatAliasTargetForWidth(
             FormattingOptions options,
@@ -196,6 +202,7 @@ internal static class UsingDirectiveSyntaxExtensions
         )
         {
             if (node.Alias is not { } alias
+                || aliasWillBeMultiline
                 || !alias.Span.ConnectsOnTheSameLineWith(node.NamespaceOrType.Span, node.SyntaxTree, cancellationToken)
                 || !node.IsMaxLineLengthExceeded(options, node.NamespaceOrType.GetFirstToken(), cancellationToken)
             )
