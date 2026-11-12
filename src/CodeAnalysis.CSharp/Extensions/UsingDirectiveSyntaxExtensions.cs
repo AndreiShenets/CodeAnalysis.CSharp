@@ -45,6 +45,9 @@ internal static class UsingDirectiveSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
+            bool aliasWillBeMultiline =
+                node.Alias?.WillBeMultiline(options, indentationWalker, cancellationToken) == true;
+
             SyntaxToken lastTargetToken = node.NamespaceOrType.GetLastToken();
             SyntaxToken semicolon = node.SemicolonToken;
 
@@ -74,7 +77,7 @@ internal static class UsingDirectiveSyntaxExtensions
                     result.ReformatBoundaries(
                         [alias, result.NamespaceOrType],
                         BoundaryLayout.Structural(
-                            result.GetAliasTargetIndentCount(indentCount, cancellationToken),
+                            result.GetAliasTargetIndentCount(indentCount, aliasWillBeMultiline, cancellationToken),
                             breakRequired: false
                         ),
                         options,
@@ -93,7 +96,13 @@ internal static class UsingDirectiveSyntaxExtensions
                 );
 
             (result, bool widthChanged) =
-                result.ReformatAliasTargetForWidth(options, indentCount, newLine, cancellationToken);
+                result.ReformatAliasTargetForWidth(
+                    options,
+                    indentCount,
+                    aliasWillBeMultiline,
+                    newLine,
+                    cancellationToken
+                );
 
             return (result, joined || headerChanged || targetChanged || terminatorChanged || widthChanged);
         }
@@ -181,6 +190,7 @@ internal static class UsingDirectiveSyntaxExtensions
         private (UsingDirectiveSyntax Node, bool Changed) ReformatAliasTargetForWidth(
             FormattingOptions options,
             uint indentCount,
+            bool aliasWillBeMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -196,7 +206,7 @@ internal static class UsingDirectiveSyntaxExtensions
             return node.ReformatBoundaries(
                 [alias, node.NamespaceOrType],
                 BoundaryLayout.Structural(
-                    node.GetAliasTargetIndentCount(indentCount, cancellationToken),
+                    node.GetAliasTargetIndentCount(indentCount, aliasWillBeMultiline, cancellationToken),
                     breakRequired: true
                 ),
                 options,
@@ -207,8 +217,9 @@ internal static class UsingDirectiveSyntaxExtensions
 
         /// <summary>
         /// Resolves a separated alias target one level beyond the alias component's structural start,
-        /// using only the directive and alias starts, never authored indentation or the equals token's column.
-        /// Requires an alias child in the supplied snapshot.
+        /// or two levels when the alias will stay multiline (its equals continues below the name).
+        /// Uses only the directive and alias starts and the alias's own multiline prediction, never authored
+        /// indentation or the equals token's column. Requires an alias child in the supplied snapshot.
         /// </summary>
         /// <example>
         /// At directive baseline 0, using Text = System.String; gives target continuation 1.
@@ -217,8 +228,18 @@ internal static class UsingDirectiveSyntaxExtensions
         /// using
         ///     Text = System.String;
         /// </code>
+        /// A separated equals below a protected alias name gives target continuation 2 at directive baseline 0:
+        /// <code>
+        /// using Text // name
+        ///     = // target
+        ///         System.String;
+        /// </code>
         /// </example>
-        private uint GetAliasTargetIndentCount(uint indentCount, CancellationToken cancellationToken) =>
+        private uint GetAliasTargetIndentCount(
+            uint indentCount,
+            bool aliasWillBeMultiline,
+            CancellationToken cancellationToken
+        ) =>
             indentCount
             + (
                 node.GetFirstToken()
@@ -226,6 +247,7 @@ internal static class UsingDirectiveSyntaxExtensions
                     .ConnectsOnTheSameLineWith(node.Alias!.Span, node.SyntaxTree, cancellationToken)
                         ? 1u
                         : 2u
-            );
+            )
+            + (aliasWillBeMultiline ? 1u : 0u);
     }
 }

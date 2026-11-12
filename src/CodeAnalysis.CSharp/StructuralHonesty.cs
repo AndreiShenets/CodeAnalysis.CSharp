@@ -67,6 +67,8 @@ internal static class StructuralHonesty
             SyntaxKind.InvocationExpression,
             SyntaxKind.Argument,
             SyntaxKind.EqualsValueClause,
+            SyntaxKind.NameEquals,
+            SyntaxKind.AnonymousObjectMemberDeclarator,
             SyntaxKind.VariableDeclaration,
             SyntaxKind.VariableDeclarator,
             SyntaxKind.ExpressionStatement,
