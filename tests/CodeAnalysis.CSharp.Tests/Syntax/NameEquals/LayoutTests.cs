@@ -111,13 +111,13 @@ public class LayoutTests
 
                         /* keep */
                         =↑ // target
-                System.String;
+                    System.String;
             """,
             """
             using Text // name
                 /* keep */
                 = // target
-                System.String;
+                    System.String;
             """
         );
 
