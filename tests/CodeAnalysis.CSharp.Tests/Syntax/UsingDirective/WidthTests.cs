@@ -164,13 +164,15 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 32
     )]
-    public Task No_diagnostic_for_already_separated_target_and_unavoidably_overlong_alias_header() =>
+    public Task No_diagnostic_for_already_separated_or_authored_leading_equals_targets_and_unavoidably_overlong_alias_header() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
                 using LongAliasWithAnIntentionallyLongName =
                     System.Collections.Specialized;
+                using Text
+                    = System.Collections.Specialized;
                 """
             );
 

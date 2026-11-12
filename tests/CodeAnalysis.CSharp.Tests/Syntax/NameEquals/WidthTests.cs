@@ -93,4 +93,33 @@ public class WidthTests
                     System.String;
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(AnonymousObjectMemberDeclaratorSyntax),
+        typeof(AnonymousObjectCreationExpressionSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        MaxLineLength = 45,
+        Trivia = TriviaKind.Literal
+    )]
+    public Task No_diagnostic_for_overlong_anonymous_member_expression_after_authored_leading_equals() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(45)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    object item =
+                        new
+                        {
+                            Name
+                                = "A deliberately longer value"
+                        };
+                }
+                """
+            );
 }
