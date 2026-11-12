@@ -131,7 +131,7 @@ public class LayoutTests
             using
                 Name = System.Collections.Specialized;
             using Items
-                    = System.Collections.Generic.List<
+                = System.Collections.Generic.List<
             int
             >;
             """
@@ -148,7 +148,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_alias_and_target_starts_without_shifting_either_child_interior() =>
+    public Task Fix_alias_and_target_starts_and_lone_equals_without_shifting_target_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓using
@@ -163,8 +163,7 @@ public class LayoutTests
             """,
             """
             using
-                Items
-                        =
+                Items =
                     System.Collections.Generic.List<
             int
             >;

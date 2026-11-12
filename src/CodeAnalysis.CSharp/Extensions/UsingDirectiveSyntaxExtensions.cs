@@ -45,6 +45,9 @@ internal static class UsingDirectiveSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
+            bool aliasWillBeMultiline =
+                node.Alias?.WillBeMultiline(options, indentationWalker, cancellationToken) == true;
+
             SyntaxToken lastTargetToken = node.NamespaceOrType.GetLastToken();
             SyntaxToken semicolon = node.SemicolonToken;
 
@@ -74,7 +77,7 @@ internal static class UsingDirectiveSyntaxExtensions
                     result.ReformatBoundaries(
                         [alias, result.NamespaceOrType],
                         BoundaryLayout.Structural(
-                            result.GetAliasTargetIndentCount(indentCount, cancellationToken),
+                            result.GetAliasTargetIndentCount(indentCount, aliasWillBeMultiline, cancellationToken),
                             breakRequired: false
                         ),
                         options,
@@ -93,7 +96,13 @@ internal static class UsingDirectiveSyntaxExtensions
                 );
 
             (result, bool widthChanged) =
-                result.ReformatAliasTargetForWidth(options, indentCount, newLine, cancellationToken);
+                result.ReformatAliasTargetForWidth(
+                    options,
+                    indentCount,
+                    aliasWillBeMultiline,
+                    newLine,
+                    cancellationToken
+                );
 
             return (result, joined || headerChanged || targetChanged || terminatorChanged || widthChanged);
         }
@@ -166,6 +175,7 @@ internal static class UsingDirectiveSyntaxExtensions
         /// Moves only an inline alias target's start when its current directive-bounded line exceeds the limit.
         /// Measures after required joins and indentation, including inline spacing and boundary/trailing comments.
         /// Does not split the alias header or target interiors, or move an already-separated target again.
+        /// An alias that stays multiline (an authored leading equals with its target) is left unchanged.
         /// </summary>
         /// <example>At directive baseline 0 and max_line_length = 43:
         /// <code>
@@ -177,15 +187,22 @@ internal static class UsingDirectiveSyntaxExtensions
         /// </code>
         /// A previously continued alias adds another level to its target. Width cannot further split
         /// an already-separated target or the remaining overlong header.
+        /// Unchanged (barrier: the authored leading equals keeps its target):
+        /// <code>
+        /// using Name
+        ///     = System.Collections.Specialized;
+        /// </code>
         /// </example>
         private (UsingDirectiveSyntax Node, bool Changed) ReformatAliasTargetForWidth(
             FormattingOptions options,
             uint indentCount,
+            bool aliasWillBeMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
             if (node.Alias is not { } alias
+                || aliasWillBeMultiline
                 || !alias.Span.ConnectsOnTheSameLineWith(node.NamespaceOrType.Span, node.SyntaxTree, cancellationToken)
                 || !node.IsMaxLineLengthExceeded(options, node.NamespaceOrType.GetFirstToken(), cancellationToken)
             )
@@ -196,7 +213,7 @@ internal static class UsingDirectiveSyntaxExtensions
             return node.ReformatBoundaries(
                 [alias, node.NamespaceOrType],
                 BoundaryLayout.Structural(
-                    node.GetAliasTargetIndentCount(indentCount, cancellationToken),
+                    node.GetAliasTargetIndentCount(indentCount, aliasWillBeMultiline, cancellationToken),
                     breakRequired: true
                 ),
                 options,
@@ -207,8 +224,9 @@ internal static class UsingDirectiveSyntaxExtensions
 
         /// <summary>
         /// Resolves a separated alias target one level beyond the alias component's structural start,
-        /// using only the directive and alias starts, never authored indentation or the equals token's column.
-        /// Requires an alias child in the supplied snapshot.
+        /// or two levels when the alias will stay multiline (its equals continues below the name).
+        /// Uses only the directive and alias starts and the alias's own multiline prediction, never authored
+        /// indentation or the equals token's column. Requires an alias child in the supplied snapshot.
         /// </summary>
         /// <example>
         /// At directive baseline 0, using Text = System.String; gives target continuation 1.
@@ -217,8 +235,18 @@ internal static class UsingDirectiveSyntaxExtensions
         /// using
         ///     Text = System.String;
         /// </code>
+        /// A separated equals below a protected alias name gives target continuation 2 at directive baseline 0:
+        /// <code>
+        /// using Text // name
+        ///     = // target
+        ///         System.String;
+        /// </code>
         /// </example>
-        private uint GetAliasTargetIndentCount(uint indentCount, CancellationToken cancellationToken) =>
+        private uint GetAliasTargetIndentCount(
+            uint indentCount,
+            bool aliasWillBeMultiline,
+            CancellationToken cancellationToken
+        ) =>
             indentCount
             + (
                 node.GetFirstToken()
@@ -226,6 +254,7 @@ internal static class UsingDirectiveSyntaxExtensions
                     .ConnectsOnTheSameLineWith(node.Alias!.Span, node.SyntaxTree, cancellationToken)
                         ? 1u
                         : 2u
-            );
+            )
+            + (aliasWillBeMultiline ? 1u : 0u);
     }
 }

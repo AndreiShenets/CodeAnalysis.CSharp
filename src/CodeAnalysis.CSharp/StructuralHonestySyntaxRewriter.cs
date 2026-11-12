@@ -1302,6 +1302,32 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (EqualsValueClauseSyntax)base.VisitEqualsValueClause(current)!
         );
 
+    public override SyntaxNode VisitNameEquals(NameEqualsSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (NameEqualsSyntax)base.VisitNameEquals(current)!
+        );
+
+    public override SyntaxNode VisitAnonymousObjectMemberDeclarator(AnonymousObjectMemberDeclaratorSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (AnonymousObjectMemberDeclaratorSyntax)base.VisitAnonymousObjectMemberDeclarator(current)!
+        );
+
     public override SyntaxNode VisitVariableDeclaration(VariableDeclarationSyntax node) =>
         VisitTwice(
             node,
