@@ -169,6 +169,15 @@ _Avoid_: Left side, receiver (a chain's starting expression)
 An assignment whose assigned value is itself an assignment, as in `first = second = 0`. Each assignment in it contributes one assignment target; the innermost assignment holds the final value.
 _Avoid_: Assignment chain (a chain is an access sequence), nested assignment
 
+### Binary expressions
+
+**Binary unit**:
+A topmost binary expression together with every binary expression reachable through its direct left and right operands, of any operator kind. It is chopped as a whole. A parenthesized operand starts a separate unit.
+_Avoid_: Operator chain (a chain is an access sequence), flattened expression
+
+**Operand**:
+An expression on either side of a binary operator that is not itself part of the unit. A unit has one more operand than it has operators.
+
 ### Chains
 
 **Chain**:
