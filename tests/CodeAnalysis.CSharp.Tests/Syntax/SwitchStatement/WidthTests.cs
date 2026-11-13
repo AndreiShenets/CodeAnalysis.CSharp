@@ -107,7 +107,7 @@ public class WidthTests
                     void M(int value)
                     {
                         switch (
-                            value + value + value + value
+                            ((((((((((((value))))))))))))
                         )
                         {
                             default:

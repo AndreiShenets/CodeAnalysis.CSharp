@@ -103,12 +103,12 @@ public class WidthTests
                 """
                 class C
                 {
-                    void M(int value)
+                    void M(int value, bool b)
                     {
                         switch (value)
                         {
                             case int x
-                            when x > 9 && x < 99:
+                            when !!!!!!!!!!!!!!b:
                                 break;
 
                             case > 1000 and < 99999:

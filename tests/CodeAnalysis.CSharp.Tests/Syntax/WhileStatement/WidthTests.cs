@@ -27,9 +27,11 @@ public class WidthTests
                 """
                 class C
                 {
-                    void M(bool a, bool b)
+                    bool abababababababab;
+
+                    void M()
                     {
-                        while (a && b && a && b)
+                        while (abababababababab)
                             continue;
                     }
                 }
@@ -55,9 +57,11 @@ public class WidthTests
                 """
                 class C
                 {
-                    void M(bool a, bool b)
+                    bool abababababababab;
+
+                    void M()
                     {
-                        ↓while (a && b && a && b)
+                        ↓while (abababababababab)
                             continue;↑
                     }
                 }
@@ -65,10 +69,12 @@ public class WidthTests
                 """
                 class C
                 {
-                    void M(bool a, bool b)
+                    bool abababababababab;
+
+                    void M()
                     {
                         while (
-                            a && b && a && b
+                            abababababababab
                         )
                             continue;
                     }
@@ -95,10 +101,12 @@ public class WidthTests
                 """
                 class C
                 {
-                    void M(bool a, bool b)
+                    bool abababababababab;
+
+                    void M()
                     {
                         while (
-                            a && b && a && b
+                            abababababababab
                         )
                             continue;
                     }

@@ -98,13 +98,13 @@ public class WidthTests
                 class C
                 {
                     int index;
-                    int count;
+                    bool abcdefghijklm;
 
                     void M()
                     {
                         for (
                             index = 0;
-                            index < count;
+                            abcdefghijklm;
                             index++
                         )
                             continue;
