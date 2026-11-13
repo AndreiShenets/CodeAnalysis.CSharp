@@ -30,7 +30,7 @@ public class LayoutTests
                 int value
             )
                 : B  (value,  value, value),
-                IMarker
+                    IMarker
             { }
             """
         );
@@ -103,7 +103,7 @@ public class LayoutTests
                         first: value,
                         second: value
                     )↑,
-                    IMarker
+                        IMarker
                 { }
                 """,
                 """
@@ -118,7 +118,7 @@ public class LayoutTests
                         first: value,
                         second: value
                     ),
-                    IMarker
+                        IMarker
                 { }
                 """
             );

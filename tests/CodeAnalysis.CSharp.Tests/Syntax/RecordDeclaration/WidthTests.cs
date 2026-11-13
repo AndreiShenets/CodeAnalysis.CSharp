@@ -245,8 +245,8 @@ public class WidthTests
                     where T : class, new()
                     where U
                         : class,
-                        System.Collections.Generic.IEnumerable<T>,
-                        new()
+                            System.Collections.Generic.IEnumerable<T>,
+                            new()
                 { }
                 """
             );

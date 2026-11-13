@@ -20,7 +20,7 @@ public class WalkerTests
                     void M<T>()
                         where T
                             : class,
-                            new() { }
+                                new() { }
                 }
                 """
             );
@@ -34,9 +34,9 @@ public class WalkerTests
         await Assert.That(walker.GetIndentCount(replacement)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(replacement.Name)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(replacement.ColonToken)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(replacement.Constraints[0])).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(replacement.Constraints.GetSeparator(0))).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(replacement.Constraints[1])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(replacement.Constraints[0])).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(replacement.Constraints.GetSeparator(0))).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(replacement.Constraints[1])).IsEqualTo(4u);
     }
 
     [Test]
@@ -67,11 +67,11 @@ public class WalkerTests
         await Assert.That(walker.GetIndentCount(clause)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(clause.Name)).IsEqualTo(4u);
         await Assert.That(walker.GetIndentCount(clause.ColonToken)).IsEqualTo(4u);
-        await Assert.That(walker.GetIndentCount(clause.Constraints[1])).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(clause.Constraints[1])).IsEqualTo(5u);
     }
 
     [Test]
-    public async Task GetIndentCount_separated_parts_share_flat_clause_continuation()
+    public async Task GetIndentCount_separated_constraints_continue_one_level_past_colon()
     {
         TypeParameterConstraintClauseSyntax clause =
             CSharpSyntaxTree.ParseFirst<TypeParameterConstraintClauseSyntax>(
@@ -96,9 +96,9 @@ public class WalkerTests
         await Assert.That(walker.GetIndentCount(clause.WhereKeyword)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(clause.Name)).IsEqualTo(4u);
         await Assert.That(walker.GetIndentCount(clause.ColonToken)).IsEqualTo(4u);
-        await Assert.That(walker.GetIndentCount(clause.Constraints[0])).IsEqualTo(4u);
-        await Assert.That(walker.GetIndentCount(clause.Constraints.GetSeparator(0))).IsEqualTo(4u);
-        await Assert.That(walker.GetIndentCount(clause.Constraints[1])).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(clause.Constraints[0])).IsEqualTo(5u);
+        await Assert.That(walker.GetIndentCount(clause.Constraints.GetSeparator(0))).IsEqualTo(5u);
+        await Assert.That(walker.GetIndentCount(clause.Constraints[1])).IsEqualTo(5u);
     }
 
     [Test]
@@ -121,8 +121,8 @@ public class WalkerTests
         await Assert.That(walker.GetIndentCount(clause.WhereKeyword)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(clause.Name)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(clause.ColonToken)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(clause.Constraints[0])).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(clause.Constraints.GetSeparator(0))).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(clause.Constraints[1])).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(clause.Constraints[0])).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(clause.Constraints.GetSeparator(0))).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(clause.Constraints[1])).IsEqualTo(4u);
     }
 }

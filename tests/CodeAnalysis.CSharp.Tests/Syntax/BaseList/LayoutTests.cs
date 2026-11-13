@@ -62,7 +62,7 @@ public class LayoutTests
                 """
                 interface I
                     : System.Collections.ICollection,
-                    System.ICloneable
+                        System.ICloneable
                 { }
                 """
             );
@@ -118,7 +118,7 @@ public class LayoutTests
                     public interface
                         Leading
                             : A,
-                            B
+                                B
                     { }
                 }
                 """
@@ -152,7 +152,7 @@ public class LayoutTests
                 """
                 interface I<T>
                     : System.IDisposable,
-                    System.ICloneable /* exterior */
+                        System.ICloneable /* exterior */
                     where T : class
                 { }
                 """
@@ -191,15 +191,15 @@ public class LayoutTests
                 """
                 interface I
                     : // base
-                    System.IDisposable,
-                    System.ICloneable
+                        System.IDisposable,
+                        System.ICloneable
                 { }
 
                 interface J
                     : System.IDisposable // entry
-                    // comma
-                    ,
-                    System.ICloneable
+                        // comma
+                        ,
+                        System.ICloneable
                 { }
                 """
             );
@@ -231,7 +231,7 @@ public class LayoutTests
 
                 interface I
                     : System.IDisposable,
-                    IG<
+                        IG<
                         int
                     >
                 { }

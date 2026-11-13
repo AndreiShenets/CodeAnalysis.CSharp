@@ -55,8 +55,8 @@ public class LayoutTests
                 class C<T>
                     where T
                         : class,
-                        System.IDisposable,
-                        new()
+                            System.IDisposable,
+                            new()
                 { }
                 """
             );
@@ -161,8 +161,8 @@ public class LayoutTests
                     where
                         T
                         : class,
-                        System.IDisposable,
-                        new()
+                            System.IDisposable,
+                            new()
                 { }
                 """
             );
@@ -205,13 +205,13 @@ public class LayoutTests
                         T // name
                         /* colon */
                         : // colon
-                        class // first constraint
-                        /* comma */
-                        , // comma
-                        /* next */
-                        System.IDisposable /* trailing */
-                        ,
-                        new()
+                            class // first constraint
+                            /* comma */
+                            , // comma
+                            /* next */
+                            System.IDisposable /* trailing */
+                            ,
+                            new()
                 { }
                 """
             );
@@ -234,10 +234,10 @@ public class LayoutTests
             class C<T>
                 where T
                     : /* first */
-                    class // preserve separation
-                    ,
-                    System.IDisposable /* inline */ ,
-                    new()
+                        class // preserve separation
+                        ,
+                        System.IDisposable /* inline */ ,
+                        new()
             { }
             """
         );
@@ -275,11 +275,11 @@ public class LayoutTests
                   exact */
                         : /* colon
                 exact */
-                        class /* constraint
+                            class /* constraint
                  exact */
-                        , /* comma
+                            , /* comma
                 exact */
-                        new()
+                            new()
                 { }
                 """
             );
@@ -334,14 +334,14 @@ public class LayoutTests
                 #nullable enable
                         :
                 #if FIRST
-                        System.IDisposable
+                            System.IDisposable
                 #else
                  System.IComparable /* disabled */
 
                 #endif
-                        ,
+                            ,
                 #region Constructor
-                        new()
+                            new()
                 #endregion
                 { }
                 """
@@ -409,7 +409,7 @@ public class LayoutTests
                 where T
                     : class
              ?,
-                    new
+                        new
               (
 
                )
@@ -419,7 +419,7 @@ public class LayoutTests
                 where T
                     : System.IDisposable
              ?,
-                    allows
+                        allows
              ref
 
               struct
@@ -513,6 +513,6 @@ public class LayoutTests
             .WithEndOfLine("lf")
             .VerifyAsync(
                 "class C<T>\n    ↓where T : class,\r\nnew\r(\r\n)↑\n{ }",
-                "class C<T>\n    where T\n        : class,\n        new\r(\r\n)\n{ }"
+                "class C<T>\n    where T\n        : class,\n            new\r(\r\n)\n{ }"
             );
 }

@@ -209,7 +209,7 @@ public class LayoutTests
 
                 record C<T>(int Value)
                     : B<T, int>(Value),
-                    IMarker
+                        IMarker
                     where T : class;
                 """
             );
