@@ -299,7 +299,7 @@ internal static class EnumDeclarationSyntaxExtensions
                 && (
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.Identifier.Span.End)
                         .IsMultiline(node.SyntaxTree, cancellationToken)
-                    || baseList.HasMultilineSpan(cancellationToken)
+                    || baseList.RequiresChopping(cancellationToken)
                     || (forWidth && node.IsMaxLineLengthExceeded(options, baseList.ColonToken, cancellationToken))
                 );
 

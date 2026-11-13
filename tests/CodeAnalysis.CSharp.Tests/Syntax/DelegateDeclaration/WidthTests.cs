@@ -126,8 +126,8 @@ public class WidthTests
                     where T : class
                     where U
                         : class,
-                        System.IDisposable,
-                        new();
+                            System.IDisposable,
+                            new();
                 """
             );
 

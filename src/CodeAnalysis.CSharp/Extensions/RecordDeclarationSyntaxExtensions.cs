@@ -374,7 +374,8 @@ internal static class RecordDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Places the whole base list after a multiline preceding header/list or an overlong shared line.
+        /// Places the whole base list after a multiline preceding header, a list that is or will be chopped,
+        /// or an overlong shared line.
         /// An authored trailing colon stays attached; entries and their interiors remain base-list-owned.
         /// </summary>
         /// <example>At baseline 0 with default indentation:
@@ -412,7 +413,7 @@ internal static class RecordDeclarationSyntaxExtensions
                 && (
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, preceding.Span.End)
                         .IsMultilineAfterEmptyJoin(node.ParameterList, node.SyntaxTree, cancellationToken)
-                    || baseList.HasMultilineSpan(cancellationToken)
+                    || baseList.RequiresChopping(cancellationToken)
                     || (forWidth && node.IsMaxLineLengthExceeded(options, baseList.ColonToken, cancellationToken))
                 );
 

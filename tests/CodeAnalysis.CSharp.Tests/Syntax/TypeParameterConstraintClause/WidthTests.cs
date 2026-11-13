@@ -56,7 +56,7 @@ public class WidthTests
                 class C<T>
                     where T
                         : class,
-                        new()
+                            new()
                 { }
                 """
             );
@@ -116,7 +116,7 @@ public class WidthTests
                 class C<T>
                     where T
                         : class,
-                        new()
+                            new()
                 { }
                 """
             );

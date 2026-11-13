@@ -577,9 +577,10 @@ internal sealed class StructuralHonestyIndentationWalker
                     ? (declaration.Identifier, 1u)
                     : (GetPrecedingDirectComponent(parent, part), 0u),
 
-            (_, BaseListSyntax { Parent: BaseTypeDeclarationSyntax declaration })
+            // Separated entries and commas continue one level past the colon's line.
+            (_, BaseListSyntax { Parent: BaseTypeDeclarationSyntax } list)
                 => isFirstCodeOnLine
-                    ? (declaration.Identifier, 1u)
+                    ? (list, 1u)
                     : (GetPrecedingDirectComponent(parent, part), 0u),
 
             // A protected invocation opener on its own line continues the line where the callee ends.
@@ -603,6 +604,14 @@ internal sealed class StructuralHonestyIndentationWalker
 
             (SyntaxKind.TypeParameter or SyntaxKind.CommaToken, TypeParameterListSyntax)
                 => (parent, 1),
+
+            // Constraints and their commas continue one level past the colon's prefix level.
+            (SyntaxKind.CommaToken, TypeParameterConstraintClauseSyntax)
+                => (parent, 2),
+
+            (_, TypeParameterConstraintClauseSyntax)
+                when part.IsNode && part.AsNode() is TypeParameterConstraintSyntax
+                => (parent, 2),
 
             (_, TypeParameterConstraintClauseSyntax) => (parent, 1),
 

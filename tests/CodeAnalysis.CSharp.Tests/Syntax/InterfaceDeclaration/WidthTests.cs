@@ -149,8 +149,8 @@ public class WidthTests
                     where T : class
                     where U
                         : class,
-                        System.IDisposable,
-                        new()
+                            System.IDisposable,
+                            new()
                 { }
                 """
             );
@@ -242,7 +242,7 @@ public class WidthTests
                 """
                 interface I
                     : System.IDisposable,
-                    System.ICloneable
+                        System.ICloneable
                 { }
                 """
             );

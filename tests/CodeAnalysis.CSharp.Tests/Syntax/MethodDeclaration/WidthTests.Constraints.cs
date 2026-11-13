@@ -30,8 +30,8 @@ public partial class WidthTests
                     void M<T>(int x)
                         where T
                             : class,
-                            System.IDisposable,
-                            new()
+                                System.IDisposable,
+                                new()
                     { }
                 }
                 """

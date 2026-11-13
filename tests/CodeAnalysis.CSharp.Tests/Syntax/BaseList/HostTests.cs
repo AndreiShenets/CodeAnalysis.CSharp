@@ -40,8 +40,8 @@ public class HostTests
 
                 class C()
                     : Parent(1,  2, 3),
-                    A,
-                    B
+                        A,
+                        B
                 { }
                 """
             );
@@ -64,7 +64,7 @@ public class HostTests
                 interface A { }
                 interface B { }
                 interface D { }
-                struct S ↓: A, B, D↑ { }
+                ↓struct S : A, B, D { }↑
                 """,
                 """
                 interface A { }
@@ -73,8 +73,8 @@ public class HostTests
 
                 struct S
                     : A,
-                    B,
-                    D
+                        B,
+                        D
                 { }
                 """
             );
@@ -111,13 +111,13 @@ public class HostTests
 
                 record class R(int Value)
                     : A,
-                    B,
-                    D;
+                        B,
+                        D;
 
                 record struct S(int Value)
                     : A,
-                    B,
-                    D;
+                        B,
+                        D;
                 """
             );
 

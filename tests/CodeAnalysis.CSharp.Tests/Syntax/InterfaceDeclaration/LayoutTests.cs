@@ -138,7 +138,7 @@ public class LayoutTests
                 interface I<T, U, V>
                     where T
                         : class,
-                        new()
+                            new()
                     where U : class
                     /* sibling
                       explanation */
@@ -270,7 +270,7 @@ public class LayoutTests
                 """
                 interface I<T>
                     : System.Collections.Generic.IEnumerable<T>,
-                    System.IDisposable
+                        System.IDisposable
                     where T : class
                 { }
                 """
@@ -291,13 +291,13 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                interface I ↓: System.IDisposable, System.ICloneable, System.IComparable↑ { }
+                ↓interface I : System.IDisposable, System.ICloneable, System.IComparable { }↑
                 """,
                 """
                 interface I
                     : System.IDisposable,
-                    System.ICloneable,
-                    System.IComparable
+                        System.ICloneable,
+                        System.IComparable
                 { }
                 """
             );
@@ -347,7 +347,7 @@ public class LayoutTests
                 interface I<T>
                     where T
                         : class,
-                        new()
+                            new()
                 { }
                 """
             );
