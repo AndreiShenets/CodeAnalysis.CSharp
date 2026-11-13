@@ -64,7 +64,7 @@ public class HostTests
                 interface A { }
                 interface B { }
                 interface D { }
-                struct S ↓: A, B, D↑ { }
+                ↓struct S : A, B, D { }↑
                 """,
                 """
                 interface A { }

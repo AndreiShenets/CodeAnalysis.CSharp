@@ -26,7 +26,7 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
         /// class C<T>
         ///     where T
         ///         : class,
-        ///         new()
+        ///             new()
         /// { }
         /// // Before and after (unchanged at max_line_length = 26):
         /// class C<T>
@@ -59,7 +59,8 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
         }
 
         /// <summary>
-        /// Normalizes direct prefix, constraint, and comma boundaries one level beyond where.
+        /// Normalizes direct prefix boundaries one level beyond where, and constraint/comma boundaries one level beyond
+        /// the colon.
         /// Preserves parent-owned clause placement, exterior trivia, and opaque constraint interiors.
         /// </summary>
         /// <example>With default options and parent-established baseline 1:
@@ -73,19 +74,19 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
         /// class C<T>
         ///     where T
         ///         : class,
-        ///         new()
+        ///             new()
         /// { }
         /// // Before (the clause is canonical and a comment protects the first constraint's separation):
         /// class C<T>
         ///     where T
         ///         : // guard
-        ///         class
+        ///             class
         /// { }
         /// // After (unchanged, Changed = false):
         /// class C<T>
         ///     where T
         ///         : // guard
-        ///         class
+        ///             class
         /// { }
         /// ]]></code></example>
         internal (TypeParameterConstraintClauseSyntax Node, bool Changed) ReformatStructure(
@@ -112,14 +113,14 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
         /// class C<T>
         ///     where T
         ///         : class,
-        ///         new()
+        ///             new()
         /// { }
         /// // Before and after (unchanged: the comment protects comma separation):
         /// class C<T>
         ///     where T
         ///         : class // guard
-        ///         ,
-        ///         new()
+        ///             ,
+        ///             new()
         /// { }
         /// ]]></code></example>
         private (TypeParameterConstraintClauseSyntax Node, bool Changed) ReformatCore(
@@ -133,8 +134,10 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
             (node, bool joined) = node.JoinFirstConstraint(cancellationToken);
             bool expanded = expandForWidth || node.Span.IsMultiline(node.SyntaxTree, cancellationToken);
             Dictionary<SyntaxToken, SyntaxToken> replacements = [];
-            NormalizeBoundary(node.WhereKeyword, node.Name, false);
-            NormalizeBoundary(node.Name.GetLastToken(), node.ColonToken, expanded);
+            uint prefixIndentCount = indentCount + 1;
+            uint constraintIndentCount = prefixIndentCount + 1;
+            NormalizeBoundary(node.WhereKeyword, node.Name, prefixIndentCount, false);
+            NormalizeBoundary(node.Name.GetLastToken(), node.ColonToken, prefixIndentCount, expanded);
             SyntaxToken previous = node.ColonToken;
             bool first = true;
 
@@ -142,7 +145,15 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
             foreach (SyntaxNodeOrToken part in node.Constraints.GetWithSeparators())
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                NormalizeBoundary(previous, part, expanded && part.IsNode && !first, joinComma: part.IsToken);
+
+                NormalizeBoundary(
+                    previous,
+                    part,
+                    constraintIndentCount,
+                    expanded && part.IsNode && !first,
+                    joinComma: part.IsToken
+                );
+
                 previous = part.IsNode ? part.AsNode()!.GetLastToken() : part.AsToken();
                 first = false;
             }
@@ -160,6 +171,7 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
             void NormalizeBoundary(
                 SyntaxToken preceding,
                 SyntaxNodeOrToken following,
+                uint boundaryIndentCount,
                 bool required,
                 bool joinComma = false
             )
@@ -167,7 +179,7 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
                 (SyntaxTriviaList trailing, bool trailingChanged, SyntaxTriviaList leading, bool leadingChanged) =
                     preceding.ReformatBoundaryTrivia(
                         following,
-                        BoundaryLayout.Structural(indentCount + 1, required),
+                        BoundaryLayout.Structural(boundaryIndentCount, required),
                         options,
                         newLine,
                         cancellationToken
@@ -228,13 +240,13 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
         /// class C<T>
         ///     where T
         ///         : // guard
-        ///         class
+        ///             class
         /// { }
         /// // After (unchanged, Changed = false):
         /// class C<T>
         ///     where T
         ///         : // guard
-        ///         class
+        ///             class
         /// { }
         /// ]]></code></example>
         internal (TypeParameterConstraintClauseSyntax Node, bool Changed) JoinFirstConstraint(CancellationToken cancellationToken)

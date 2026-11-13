@@ -291,7 +291,7 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                interface I ↓: System.IDisposable, System.ICloneable, System.IComparable↑ { }
+                ↓interface I : System.IDisposable, System.ICloneable, System.IComparable { }↑
                 """,
                 """
                 interface I

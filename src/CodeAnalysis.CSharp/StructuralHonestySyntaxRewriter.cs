@@ -1187,8 +1187,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// // After:
     /// interface I
     ///     : System.IDisposable,
-    ///     System.ICloneable,
-    ///     System.IComparable
+    ///         System.ICloneable,
+    ///         System.IComparable
     /// { }
     /// </code></example>
     public override SyntaxNode VisitBaseList(BaseListSyntax node) =>

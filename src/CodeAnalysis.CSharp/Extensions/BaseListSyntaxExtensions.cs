@@ -15,8 +15,8 @@ internal static class BaseListSyntaxExtensions
         /// Normalizes owned boundaries before width measurement. Chops more than two direct entries,
         /// a local span longer than 50 characters, authored multiline lists, or a remaining overlong compact pair.
         /// Walker queries supply the list's current start, contextual leading placement, and normalized line width.
-        /// Width measurement retains available parent-owned text such as a record's semicolon. Separated entries align
-        /// with a leading colon or use one additional level after an inline colon.
+        /// Width measurement retains available parent-owned text such as a record's semicolon. Separated entries use
+        /// the colon line's baseline + 1 for both colon positions.
         /// Exterior boundaries and entry interiors remain unchanged.
         /// </summary>
         /// <example>At list baseline 1 with a leading colon and default options:
@@ -28,7 +28,7 @@ internal static class BaseListSyntaxExtensions
         /// // After:
         /// interface I
         ///     : System.Collections.ICollection,
-        ///     System.ICloneable
+        ///         System.ICloneable
         /// { }
         /// // Before and after (unchanged: the local span is exactly 50 characters):
         /// interface J
@@ -42,9 +42,8 @@ internal static class BaseListSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            uint indentCount = indentationWalker.GetIndentCount(node);
+            uint continuationIndentCount = indentationWalker.GetIndentCount(node) + 1;
             bool leadingColon = indentationWalker.IsLeading(node);
-            uint continuationIndentCount = indentCount + (leadingColon ? 0u : 1u);
 
             (BaseListSyntax normalized, bool changed) =
                 node.Normalize(options, continuationIndentCount, leadingColon, false, newLine, cancellationToken);
@@ -64,11 +63,27 @@ internal static class BaseListSyntaxExtensions
         }
 
         /// <summary>
+        /// Predicts chopping from entry count, local length, or authored multiline shape, without width measurement.
+        /// Hosts use it to place the list before its entries are chopped; overlong compact lists follow host width order.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// // true: more than two entries:
+        /// class C : IFirst, ISecond, IThird { }
+        /// // false: two entries within 50 characters:
+        /// class C : IFirst, ISecond { }
+        /// </code></example>
+        internal bool RequiresChopping(CancellationToken cancellationToken) =>
+            node.Types.Count > 2
+            || (node.Types.Count > 1 && node.Span.Length > 50)
+            || node.Span.IsMultiline(node.SyntaxTree, cancellationToken);
+
+        /// <summary>
         /// Normalizes colon/entry/comma boundaries at the selected entry level.
         /// Joins unguarded entry/comma boundaries while retaining authored multiline shape.
         /// Preserves the colon start, final exterior trivia, protected comma separation, and entry interiors.
         /// </summary>
-        /// <example>At declaration level zero with default options:
+        /// <example>At entry level one with default options:
         /// <code>
         /// // Before:
         /// class C :
@@ -77,39 +92,39 @@ internal static class BaseListSyntaxExtensions
         /// class C :
         ///     IFirst,
         ///     ISecond { }
-        /// // Before (leading colon, whitespace-only join):
+        /// </code></example>
+        /// <example>At entry level two after a leading colon:
+        /// <code>
+        /// // Before (whitespace-only join):
         /// class C
         ///     :
         ///     IFirst, ISecond { }
         /// // After:
         /// class C
         ///     : IFirst, ISecond { }
-        /// // Before (a comment guards the join):
+        /// // Before (a comment guards the join; only the entry start moves):
         /// class C
         ///     : // guard
         ///     IFirst { }
-        /// // After (unchanged, Changed = false):
+        /// // After:
         /// class C
         ///     : // guard
-        ///     IFirst { }
-        /// </code></example>
-        /// <example>Comma joining preserves the authored multiline list:
-        /// <code>
-        /// // Before:
+        ///         IFirst { }
+        /// // Before (comma joining preserves the authored multiline list):
         /// interface I
         ///     : System.IDisposable
-        ///     , System.ICloneable
+        ///         , System.ICloneable
         /// { }
         /// // After:
         /// interface I
         ///     : System.IDisposable,
-        ///     System.ICloneable
+        ///         System.ICloneable
         /// { }
         /// // Before and after (unchanged: the trailing comment protects comma separation):
         /// interface J
         ///     : System.IDisposable // guard
-        ///     ,
-        ///     System.ICloneable
+        ///         ,
+        ///         System.ICloneable
         /// { }
         /// </code></example>
         private (BaseListSyntax Node, bool Changed) Normalize(
@@ -123,11 +138,7 @@ internal static class BaseListSyntaxExtensions
         {
             (node, bool joined) = node.JoinFirstBaseType(leadingColon, cancellationToken);
 
-            bool expanded =
-                expandForWidth
-                || node.Types.Count > 2
-                || (node.Types.Count > 1 && node.Span.Length > 50)
-                || node.Span.IsMultiline(node.SyntaxTree, cancellationToken);
+            bool expanded = expandForWidth || node.RequiresChopping(cancellationToken);
 
             Dictionary<SyntaxToken, SyntaxToken> replacements = [];
             SyntaxToken previous = node.ColonToken;
@@ -201,11 +212,11 @@ internal static class BaseListSyntaxExtensions
         /// // Before (comment barrier):
         /// class C
         ///     : // guard
-        ///     B { }
+        ///         B { }
         /// // After (unchanged, Changed = false):
         /// class C
         ///     : // guard
-        ///     B { }
+        ///         B { }
         /// </code></example>
         private (BaseListSyntax Node, bool Changed) JoinFirstBaseType(bool leadingColon, CancellationToken cancellationToken)
         {
