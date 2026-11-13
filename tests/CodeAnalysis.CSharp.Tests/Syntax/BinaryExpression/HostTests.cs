@@ -239,4 +239,75 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_leading_arrow_joins_first_operand_and_unit_operators_get_extra_level() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                bool Ok(bool isA, bool isB, bool isC, bool isD)
+                    ↓=> 
+                        isA
+                    && isB
+                            && isC
+                && isD↑;
+            }
+            """,
+            """
+            class C
+            {
+                bool Ok(bool isA, bool isB, bool isC, bool isD)
+                    => isA
+                        && isB
+                        && isC
+                        && isD;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryExpressionSyntax),
+        typeof(ReturnStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.EntryCount,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_return_keeps_first_operand_inline_and_unit_operators_get_extra_level() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                bool M(bool isA, bool isB, bool isC, bool isD)
+                {
+                    return ↓isA && isB && isC && isD↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                bool M(bool isA, bool isB, bool isC, bool isD)
+                {
+                    return isA
+                        && isB
+                        && isC
+                        && isD;
+                }
+            }
+            """
+        );
 }
