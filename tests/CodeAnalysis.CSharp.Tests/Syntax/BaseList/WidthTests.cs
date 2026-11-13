@@ -59,7 +59,7 @@ public class WidthTests
                 """
                 interface I
                     : System.IDisposable,
-                    System.ICloneable
+                        System.ICloneable
                 { }
                 """
             );
@@ -120,7 +120,7 @@ public class WidthTests
                 """
                 interface I
                     : System.IDisposable,
-                    System.ICloneable /* suffix */
+                        System.ICloneable /* suffix */
                 { }
                 """
             );
@@ -155,7 +155,7 @@ public class WidthTests
 
                 record R
                     : ILongMarkerA,
-                    ILongMarkerB;
+                        ILongMarkerB;
                 """
             );
 
@@ -239,7 +239,7 @@ public class WidthTests
 
                 class C()
                     : Parent(1, 2),
-                    ILongMarkerName
+                        ILongMarkerName
                 { }
                 """
             );

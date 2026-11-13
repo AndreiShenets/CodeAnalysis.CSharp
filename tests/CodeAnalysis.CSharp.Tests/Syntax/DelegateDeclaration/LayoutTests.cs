@@ -408,7 +408,7 @@ public class LayoutTests
                 delegate void D<T, U>()
                     where T
                         : class,
-                        new()
+                            new()
                     where U : class;
                 """
             );

@@ -151,7 +151,7 @@ public class LayoutTests
 
                 struct S<T>(int value)
                     : IGeneric<T, int>,
-                    IMarker
+                        IMarker
                     where T : class;
                 """
             );

@@ -155,7 +155,7 @@ public class LayoutTests
 
                 class C<T>(int value)
                     : B<T, int>(value),
-                    IMarker
+                        IMarker
                     where T : class;
                 """
             );

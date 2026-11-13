@@ -108,35 +108,35 @@ public class HostTests
                 class C<T>
                     where T
                         : class,
-                        new()
+                            new()
                 { }
 
                 struct S<T>
                     where T
                         : class,
-                        new()
+                            new()
                 { }
 
                 interface I<T>
                     where T
                         : class,
-                        new()
+                            new()
                 { }
 
                 record class RC<T>
                     where T
                         : class,
-                        new();
+                            new();
 
                 record struct RS<T>
                     where T
                         : class,
-                        new();
+                            new();
 
                 delegate void D<T>()
                     where T
                         : class,
-                        new()
+                            new()
                 ;
 
                 abstract class Methods
@@ -144,23 +144,23 @@ public class HostTests
                     public abstract void Abstract<T>()
                         where T
                             : class,
-                            new();
+                                new();
 
                     public static extern void Extern<T>()
                         where T
                             : class,
-                            new();
+                                new();
 
                     void Block<T>()
                         where T
                             : class,
-                            new()
+                                new()
                     { }
 
                     T Expression<T>()
                         where T
                             : class,
-                            new()
+                                new()
                         => new T();
 
                     void Outer()
@@ -168,7 +168,7 @@ public class HostTests
                         void Local<T>()
                             where T
                                 : class,
-                                new()
+                                    new()
                         { }
                     }
                 }
@@ -178,7 +178,7 @@ public class HostTests
                     void M<T>()
                         where T
                             : class,
-                            new();
+                                new();
                 }
 
                 partial class Partial
@@ -186,7 +186,7 @@ public class HostTests
                     partial void M<T>()
                         where T
                             : class,
-                            new();
+                                new();
                 }
 
                 static class Extensions
@@ -194,7 +194,7 @@ public class HostTests
                     extension<T>(T value)
                         where T
                             : class,
-                            System.IDisposable
+                                System.IDisposable
                     {
                         public void DisposeNow() => value.Dispose();
                     }
@@ -291,10 +291,10 @@ public class HostTests
                     T M<T, U>()
                         where T
                             : class,
-                            new()
+                                new()
                         where U
                             : class,
-                            new() /* header
+                                new() /* header
                  unchanged */
                         => /* guard
                  exact */ /* next */
