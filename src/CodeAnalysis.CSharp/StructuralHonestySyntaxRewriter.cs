@@ -1445,6 +1445,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (AssignmentExpressionSyntax)base.VisitAssignmentExpression(current)!
         );
 
+    public override SyntaxNode VisitBinaryExpression(BinaryExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (BinaryExpressionSyntax)base.VisitBinaryExpression(current)!
+        );
+
     public override SyntaxNode VisitParenthesizedLambdaExpression(ParenthesizedLambdaExpressionSyntax node) =>
         VisitTwice(
             node,

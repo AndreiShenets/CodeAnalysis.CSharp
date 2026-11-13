@@ -29,6 +29,12 @@ internal sealed class StructuralHonestyIndentationWalker
     /// </summary>
     private readonly Dictionary<SyntaxNodeOrToken, State> _stateCache = new(SyntaxPartComparer.Instance);
 
+    /// <summary>
+    /// Extra operator level per binary node: one when its unit's first operand does not start its line.
+    /// Keys are nodes by reference, including detached replacements that inherit the replaced node's value.
+    /// </summary>
+    private readonly Dictionary<SyntaxNodeOrToken, uint> _binaryExtraLevels = new(SyntaxPartComparer.Instance);
+
     internal StructuralHonestyIndentationWalker(CancellationToken cancellationToken)
     {
         _cancellationToken = cancellationToken;
@@ -56,6 +62,14 @@ internal sealed class StructuralHonestyIndentationWalker
 
         SyntaxNodeOrToken partWithParent = ReplaceInContext(GetPartWithParent(oldPart), newPart);
         _stateCache[newPart] = new(indentCount, partWithParent);
+
+        if (oldPart.AsNode() is { } oldNode
+            && newPart.AsNode() is { } newNode
+            && _binaryExtraLevels.TryGetValue(oldNode, out uint extraLevel)
+        )
+        {
+            _binaryExtraLevels[newNode] = extraLevel;
+        }
     }
 
     /// <summary>Checks leading placement in the available enclosing context without changing the cache.</summary>
@@ -832,6 +846,12 @@ internal sealed class StructuralHonestyIndentationWalker
                                 : 1u
                 ),
 
+            // A binary's operator and separated right operand sit at the unit's operator level.
+            (_, BinaryExpressionSyntax binary)
+                when IsBinaryOperatorOrRight(part, binary)
+                    && (isFirstCodeOnLine || IsBinaryOperatorLineLeading(part, binary))
+                => (parent, GetBinaryExtraLevel(binary)),
+
             // A separated chained-assignment target after the first shares its enclosing target's level.
             (_, AssignmentExpressionSyntax assignment)
                 when isFirstCodeOnLine
@@ -972,6 +992,78 @@ internal sealed class StructuralHonestyIndentationWalker
             ? (openParen, relation.Offset)
             : relation;
     }
+
+    /// <summary>
+    /// Returns the topmost binary of the unit containing a binary, resolved in its registered context.
+    /// Reads only the chain of same-level binary parents; nothing is registered or cached.
+    /// </summary>
+    /// <example>For the <c>a &amp;&amp; b</c> inside <c>a &amp;&amp; b || c</c>, returns the <c>||</c> binary;
+    /// for the one inside <c>(a &amp;&amp; b) || c</c>, returns the <c>&amp;&amp;</c> binary itself.</example>
+    internal BinaryExpressionSyntax GetBinaryUnitRoot(BinaryExpressionSyntax node)
+    {
+        BinaryExpressionSyntax current =
+            ReplaceInContext(GetPartWithParent(node), node, restoreParentContext: true).AsNode() as BinaryExpressionSyntax
+            ?? node;
+
+        while (current.Parent is BinaryExpressionSyntax parent && parent.IsUnitMember(current))
+        {
+            _cancellationToken.ThrowIfCancellationRequested();
+
+            current = parent;
+        }
+
+        return current;
+    }
+
+    /// <summary>
+    /// Returns the level at which a binary's operators start when they lead a line: the binary's baseline,
+    /// plus one when its unit's first operand does not start its line.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// return isA        // baseline + 1: isA follows return
+    ///     &amp;&amp; isB;
+    /// var ok =
+    ///     isA           // baseline: isA starts its line
+    ///     &amp;&amp; isB;
+    /// </code></example>
+    internal uint GetBinaryOperatorIndentCount(BinaryExpressionSyntax node) =>
+        GetIndentCount(node) + GetBinaryExtraLevel(node);
+
+    /// <summary>
+    /// Resolves a binary's extra operator level from its unit's first operand, caching it by node so detached
+    /// unit members, whose enclosing context is gone, still agree with the unit's root.
+    /// </summary>
+    /// <example>For <c>return isA &amp;&amp; isB</c> every member of the unit resolves 1; for a unit whose
+    /// first operand starts its line, 0.</example>
+    private uint GetBinaryExtraLevel(BinaryExpressionSyntax node)
+    {
+        if (_binaryExtraLevels.TryGetValue(node, out uint cached))
+        {
+            return cached;
+        }
+
+        uint extraLevel =
+            node.Parent is BinaryExpressionSyntax parent && parent.IsUnitMember(node)
+                ? GetBinaryExtraLevel(parent)
+                : IsLeading(node) ? 0u : 1u;
+
+        _binaryExtraLevels[node] = extraLevel;
+
+        return extraLevel;
+    }
+
+    private static bool IsBinaryOperatorOrRight(SyntaxNodeOrToken part, BinaryExpressionSyntax binary) =>
+        part.IsNode
+            ? part.AsNode() == binary.Right
+            : part.AsToken() == binary.OperatorToken;
+
+    /// <summary>
+    /// Tests whether an inline right operand follows an operator that itself starts its line.
+    /// </summary>
+    /// <example>In <c>&amp;&amp; Check(x)</c> on its own line, <c>Check(x)</c> inherits the operator's level.</example>
+    private bool IsBinaryOperatorLineLeading(SyntaxNodeOrToken part, BinaryExpressionSyntax binary) =>
+        part.IsNode && IsFirstCodeOnLine(binary.OperatorToken);
 
     /// <summary>
     /// Tests whether an assignment is the assigned value of another assignment, using its registered

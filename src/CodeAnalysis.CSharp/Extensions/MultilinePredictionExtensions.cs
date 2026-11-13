@@ -42,6 +42,8 @@ internal static class MultilinePredictionExtensions
                     => list.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ArgumentSyntax argument
                     => argument.WillBeMultiline(options, indentationWalker, cancellationToken),
+                BinaryExpressionSyntax binary
+                    => binary.WillBeMultiline(options, indentationWalker, cancellationToken),
                 NameEqualsSyntax nameEquals
                     => nameEquals.WillBeMultiline(cancellationToken),
                 _ => node.HasMultilineSpan(cancellationToken)
