@@ -17,7 +17,8 @@ public class HostTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.LineComment
     )]
     public Task Fix_list_boundaries_use_attached_or_detached_opener_baseline_and_preserve_exterior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -26,14 +27,14 @@ public class HostTests
                 class C
                 {
                     object attached =
-                        new
+                        new // keep
                             System.Tuple<
                                 int
                             >↓(
                 1)↑;
 
                     object detached =
-                        new System.Tuple<int>
+                        new System.Tuple<int> // keep
                             ↓(
                 1)↑ /* exterior */;
                 }
@@ -42,7 +43,7 @@ public class HostTests
                 class C
                 {
                     object attached =
-                        new
+                        new // keep
                             System.Tuple<
                                 int
                             >(
@@ -50,7 +51,7 @@ public class HostTests
                             );
 
                     object detached =
-                        new System.Tuple<int>
+                        new System.Tuple<int> // keep
                             (
                                 1
                             ) /* exterior */;
