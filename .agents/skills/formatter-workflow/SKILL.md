@@ -65,7 +65,7 @@ After approval, record the commit and **delete the migrated kinds' spec files**.
 
 ## 4. Implement the reviewed scope
 
-Run this step through `implement`; the approved tests are its TDD red tests. Read the [architecture reference](references/architecture.md). Check the visitor/extension call sequence against approved decisions before editing and again before reporting completion, including indirect helper calls. Reuse existing operations. Missing child formatting remains a dependency, not parent-owned work.
+Read the [architecture reference](references/architecture.md). Check the visitor/extension call sequence against approved decisions before editing and again before reporting completion, including indirect helper calls. Reuse existing operations. Missing child formatting remains a dependency, not parent-owned work.
 
 New or changed tests—including helper/ownership tests—return to step 3 for human review before dependent implementation continues. Delegated implementation briefs must preserve this checkpoint.
 
