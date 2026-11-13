@@ -7,8 +7,6 @@ description: Use when discussing formatter behavior, migrating a syntax-class fo
 
 Prepare tests before implementation unless the human explicitly changes the sequence. For an untracked behavior question, start at step 2; answering it needs no delivery ticket.
 
-Use $domain-modeling skill together with this workflow. No need for ADRs.
-
 ## 1. Select the next unfinished step
 
 Read the issue, dependencies, diff, review history, and human-referenced threads. Recover approved behavior and architecture before proposing changes. Identify this delivery's hosts/interactions and last human-reviewed commit, separately from the eventual all-host contract. Recheck old readiness labels and deliverables against this workflow.
@@ -28,7 +26,7 @@ A parent issue must encompass the child's deliverable; discovery during its audi
 
 Read the [common rules](references/common-rules.md). Derive applicability, thresholds, and exceptions from reviewed tests before syntax-specific grilling; pending decisions belong in the owning issue. Map the class and its kinds to agreed patterns by roles, triggers, layouts, indentation, joining, width order, preservation, and ownership—not visual similarity alone.
 
-Present a compact mapping with sources, complete representative Before/After examples, and kind-specific differences. State inherited rules and proceed without reconfirming direct applications. Use `grilling` only for new patterns, ambiguous mappings, conflicts, or exceptions; group related differences into one pattern-level decision. Distinguish current-kind output from composed output. Use `domain-modeling` for terminology/glossary work.
+Present a compact mapping with sources, complete representative Before/After examples, and kind-specific differences. State inherited rules and proceed without reconfirming direct applications. Use `grilling` only for new patterns, ambiguous mappings, conflicts, or exceptions; group related differences into one pattern-level decision. Distinguish current-kind output from composed output. Use `domain-modeling` while grilling or adjusting rules and for terminology/glossary work; skip its ADRs.
 
 Keep temporary decisions/open questions in the tracked issue. Ask the human about uncertain generalizations. Record agreed syntax-neutral patterns in common rules; syntax-specific applicability, thresholds, exceptions, and outcomes belong in reviewed tests. Pending test approval, keep those decisions in the owning issue. Implementation explains mechanics, not intended behavior.
 
