@@ -63,7 +63,9 @@ public class HostTests
                 """
                 class C
                 {
-                    int alpha, beta, gamma;
+                    int alpha;
+                    int beta;
+                    int gamma;
 
                     void M()
                     {
@@ -74,7 +76,9 @@ public class HostTests
                 """
                 class C
                 {
-                    int alpha, beta, gamma;
+                    int alpha;
+                    int beta;
+                    int gamma;
 
                     void M()
                     {
@@ -104,7 +108,9 @@ public class HostTests
                 """
                 class C
                 {
-                    int a, b, c;
+                    int a;
+                    int b;
+                    int c;
 
                     void M()
                     {
@@ -115,7 +121,9 @@ public class HostTests
                 """
                 class C
                 {
-                    int a, b, c;
+                    int a;
+                    int b;
+                    int c;
 
                     void M()
                     {
@@ -209,7 +217,7 @@ public class HostTests
         ExpectedAction.Expand,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_if_header_chopped_unit_expands_header() =>
+    public Task Fix_if_header_keeps_aligned_first_operand_and_chops_unit_with_extra_level() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -227,8 +235,7 @@ public class HostTests
             {
                 void M(bool isA, bool isB, bool isC, bool isD)
                 {
-                    if (
-                        isA
+                    if (isA
                         && isB
                         && isC
                         && isD

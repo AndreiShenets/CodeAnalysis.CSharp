@@ -210,8 +210,8 @@ public class LayoutTests
                 void M(bool isA, bool isB, bool isC, object o, object p, string s)
                 {
                     var ok =
-                        ↓isA && isB
-                        && isC↑;
+                        ↓isA && isB↑
+                        && isC;
 
                     var chosen =
                         ↓o ?? p
