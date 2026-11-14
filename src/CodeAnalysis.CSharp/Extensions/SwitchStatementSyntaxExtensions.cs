@@ -172,7 +172,7 @@ internal static class SwitchStatementSyntaxExtensions
         )
         {
             bool hasParens = node.OpenParenToken.RawKind != 0;
-            bool multilineExpression = node.Expression.HasMultilineSpan(cancellationToken) || expressionWillBeMultiline;
+            bool multilineExpression = expressionWillBeMultiline || node.Expression.HasMultilineSpan(cancellationToken);
             SyntaxNodeOrToken afterKeyword = hasParens ? node.OpenParenToken : node.Expression;
 
             (SwitchStatementSyntax result, bool joined) =

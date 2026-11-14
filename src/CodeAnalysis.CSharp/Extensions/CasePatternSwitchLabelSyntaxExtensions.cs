@@ -128,7 +128,7 @@ internal static class CasePatternSwitchLabelSyntaxExtensions
 
             if (result.WhenClause is { } whenClause)
             {
-                bool multilineWhen = whenClause.HasMultilineSpan(cancellationToken) || whenWillBeMultiline;
+                bool multilineWhen = whenWillBeMultiline || whenClause.HasMultilineSpan(cancellationToken);
 
                 (result, whenChanged) =
                     result.ReformatBoundaries(
