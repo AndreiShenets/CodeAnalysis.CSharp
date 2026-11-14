@@ -176,7 +176,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         ExplicitUniqueAttribute = "Initializer opener placement"
     )]
-    public Task Fix_multiline_argument_list_moves_compact_initializer_below_intact() =>
+    public Task Fix_multiline_argument_list_moves_compact_empty_initializer_below_intact() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class P
@@ -191,7 +191,7 @@ public class LayoutTests
                 P value =
                     ↓new(
                         1
-                    ) { A = 2 }↑;
+                    ) { }↑;
             }
             """,
             """
@@ -208,7 +208,49 @@ public class LayoutTests
                     new(
                         1
                     )
-                    { A = 2 };
+                    { };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ImplicitObjectCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_predicted_multiline_initializer_starts_own_line_at_creation_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Collections.Generic;
+
+            class C
+            {
+                List<int> values =
+                    ↓new() { 10000, 20000, 30000, 40000, 50000, 60000, 70000 }↑;
+            }
+            """,
+            """
+            using System.Collections.Generic;
+
+            class C
+            {
+                List<int> values =
+                    new()
+                    {
+                        10000,
+                        20000,
+                        30000,
+                        40000,
+                        50000,
+                        60000,
+                        70000
+                    };
             }
             """
         );

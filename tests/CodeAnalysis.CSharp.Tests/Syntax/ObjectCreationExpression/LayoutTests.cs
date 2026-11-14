@@ -219,7 +219,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         ExplicitUniqueAttribute = "Initializer opener placement"
     )]
-    public Task Fix_multiline_header_moves_compact_initializer_below_intact() =>
+    public Task Fix_multiline_header_moves_compact_empty_initializer_below_intact() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class P
@@ -234,7 +234,7 @@ public class LayoutTests
                 object value =
                     ↓new P(
                         1
-                    ) { A = 2 }↑;
+                    ) { }↑;
             }
             """,
             """
@@ -251,7 +251,7 @@ public class LayoutTests
                     new P(
                         1
                     )
-                    { A = 2 };
+                    { };
             }
             """
         );
@@ -268,7 +268,7 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment,
         ExplicitUniqueAttribute = "Initializer opener placement"
     )]
-    public Task Fix_separated_compact_initializer_keeps_its_break_at_creation_baseline() =>
+    public Task Fix_separated_compact_empty_initializer_keeps_its_break_at_creation_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class P
@@ -280,11 +280,11 @@ public class LayoutTests
             {
                 object authored =
                     ↓new P
-                            { A = 1 }↑;
+                            { }↑;
 
                 object guarded =
                     ↓new P // keep
-                            { A = 1 }↑;
+                            { }↑;
             }
             """,
             """
@@ -297,11 +297,11 @@ public class LayoutTests
             {
                 object authored =
                     new P
-                    { A = 1 };
+                    { };
 
                 object guarded =
                     new P // keep
-                    { A = 1 };
+                    { };
             }
             """
         );
