@@ -80,7 +80,7 @@ internal static class CatchClauseSyntaxExtensions
                     options,
                     indentCount,
                     newLine,
-                    breakRequired: result.RequiresFilterSeparation(cancellationToken),
+                    breakRequired: result.RequiresFilterSeparation(options, indentationWalker, cancellationToken),
                     cancellationToken
                 );
 
@@ -221,12 +221,17 @@ internal static class CatchClauseSyntaxExtensions
         /// // ) when (a)                                           → true; multiline declaration
         /// </code>
         /// </example>
-        private bool RequiresFilterSeparation(CancellationToken cancellationToken)
+        private bool RequiresFilterSeparation(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        )
         {
             CatchFilterClauseSyntax filter = node.Filter!;
 
             bool multilineHeader =
                 filter.HasMultilineSpan(cancellationToken)
+                || filter.FilterExpression.WillBeMultiline(options, indentationWalker, cancellationToken)
                 || (
                     node.Declaration is { } declaration
                     && (
