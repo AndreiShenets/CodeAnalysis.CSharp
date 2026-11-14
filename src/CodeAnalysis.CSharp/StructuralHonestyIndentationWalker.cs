@@ -54,8 +54,7 @@ internal sealed class StructuralHonestyIndentationWalker
             return;
         }
 
-        SyntaxNodeOrToken partWithParent =
-            ReplaceInContext(GetPartWithParent(oldPart), newPart, restoreParentContext: true);
+        SyntaxNodeOrToken partWithParent = ReplaceInContext(GetPartWithParent(oldPart), newPart);
 
         _stateCache[newPart] = new(indentCount, partWithParent);
     }
@@ -63,7 +62,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <summary>Checks leading placement in the available enclosing context without changing the cache.</summary>
     /// <example><c>using System;</c> has a leading directive but an inline semicolon.</example>
     internal bool IsLeading(SyntaxNodeOrToken part) =>
-        ReplaceInContext(GetPartWithParent(part), part, restoreParentContext: true).IsLeading(_cancellationToken);
+        ReplaceInContext(GetPartWithParent(part), part).IsLeading(_cancellationToken);
 
     /// <summary>
     /// Tests the line containing a candidate's first token in the original node's available enclosing context.
@@ -83,7 +82,7 @@ internal sealed class StructuralHonestyIndentationWalker
         _cancellationToken.ThrowIfCancellationRequested();
 
         SyntaxNodeOrToken contextualCandidate =
-            ReplaceInContext(GetPartWithParent(original), candidate, restoreParentContext: true);
+            ReplaceInContext(GetPartWithParent(original), candidate);
 
         return GetFirstToken(contextualCandidate).IsMaxLineLengthExceeded(options, _cancellationToken);
     }
@@ -108,7 +107,7 @@ internal sealed class StructuralHonestyIndentationWalker
         _cancellationToken.ThrowIfCancellationRequested();
 
         SyntaxNode contextualCandidate =
-            ReplaceInContext(GetPartWithParent(original), candidate, restoreParentContext: true).AsNode()!;
+            ReplaceInContext(GetPartWithParent(original), candidate).AsNode()!;
 
         SyntaxToken contextualTarget =
             contextualCandidate.FindToken(contextualCandidate.SpanStart + (target.SpanStart - candidate.SpanStart));
@@ -130,7 +129,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// </code></example>
     internal bool StartsHost(SyntaxNodeOrToken part)
     {
-        SyntaxNodeOrToken contextual = ReplaceInContext(GetPartWithParent(part), part, restoreParentContext: true);
+        SyntaxNodeOrToken contextual = ReplaceInContext(GetPartWithParent(part), part);
         SyntaxToken first = GetFirstToken(contextual);
 
         for (SyntaxNode? ancestor = contextual.Parent; ancestor is not null; ancestor = ancestor.Parent)
@@ -163,19 +162,15 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Nodes and tokens use the same child ordinal; parentless parts retain their own syntax.
     /// </summary>
     /// <remarks>
-    /// Registration (<see cref="UpdateKey"/>) restores the available enclosing chain around the updated parent,
-    /// so a replacement nested below other replacements still sees its ancestors, such as a return statement.
-    /// Read-only queries restore the chain the same way. Neither path changes the cache beyond registration.
+    /// Always restores the available enclosing chain around the updated parent, using registered counterparts
+    /// where present, so a replacement nested below other replacements still sees its ancestors, such as a
+    /// return statement. Only <see cref="UpdateKey"/> registers the result; queries leave the cache unchanged.
     /// </remarks>
     /// <example>
     /// Replacing a directive in <c>namespace N { using System; }</c> with <c>using System.Text;</c>
     /// returns that new directive with the updated namespace as its parent, without mutating either input.
     /// </example>
-    private SyntaxNodeOrToken ReplaceInContext(
-        SyntaxNodeOrToken oldContext,
-        SyntaxNodeOrToken newPart,
-        bool restoreParentContext = false
-    )
+    private SyntaxNodeOrToken ReplaceInContext(SyntaxNodeOrToken oldContext, SyntaxNodeOrToken newPart)
     {
         if (oldContext.Parent is not { } parent)
         {
@@ -203,12 +198,9 @@ internal sealed class StructuralHonestyIndentationWalker
                     ? parent.ReplaceNode(oldContext.AsNode()!, newPart.AsNode()!)
                     : parent.ReplaceToken(oldContext.AsToken(), newPart.AsToken());
 
-            if (restoreParentContext
-                && GetPartWithParent(parent) is { Parent: not null } parentWithContext
-            )
+            if (GetPartWithParent(parent) is { Parent: not null } parentWithContext)
             {
-                updatedParent =
-                    ReplaceInContext(parentWithContext, updatedParent, restoreParentContext: true).AsNode()!;
+                updatedParent = ReplaceInContext(parentWithContext, updatedParent).AsNode()!;
             }
 
             return updatedParent.ChildNodesAndTokens()[index];
@@ -1000,7 +992,7 @@ internal sealed class StructuralHonestyIndentationWalker
     internal BinaryExpressionSyntax GetBinaryUnitRoot(BinaryExpressionSyntax node)
     {
         BinaryExpressionSyntax current =
-            ReplaceInContext(GetPartWithParent(node), node, restoreParentContext: true).AsNode() as BinaryExpressionSyntax
+            ReplaceInContext(GetPartWithParent(node), node).AsNode() as BinaryExpressionSyntax
             ?? node;
 
         while (current.Parent is BinaryExpressionSyntax parent && parent.IsUnitMember(current))
