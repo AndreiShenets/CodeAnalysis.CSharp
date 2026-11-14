@@ -55,8 +55,13 @@ internal static class CasePatternSwitchLabelSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
+            // Predicted on the original node, the walker's cache key, so a rewritten copy needs no context.
+            bool whenWillBeMultiline =
+                node.WhenClause is { } predicted
+                && predicted.Condition.WillBeMultiline(options, indentationWalker, cancellationToken);
+
             (CasePatternSwitchLabelSyntax result, bool changed) =
-                node.ReformatParts(options, indentationWalker, indentCount, newLine, forWidth: false, cancellationToken);
+                node.ReformatParts(options, indentCount, whenWillBeMultiline, newLine, forWidth: false, cancellationToken);
 
             if (result.WhenClause is { } whenClause
                 && result.Pattern.GetLastToken().Span.ConnectsOnTheSameLineWith(
@@ -68,7 +73,7 @@ internal static class CasePatternSwitchLabelSyntaxExtensions
             )
             {
                 (result, bool widthChanged) =
-                    result.ReformatParts(options, indentationWalker, indentCount, newLine, forWidth: true, cancellationToken);
+                    result.ReformatParts(options, indentCount, whenWillBeMultiline, newLine, forWidth: true, cancellationToken);
 
                 changed |= widthChanged;
             }
@@ -92,8 +97,8 @@ internal static class CasePatternSwitchLabelSyntaxExtensions
         /// </example>
         private (CasePatternSwitchLabelSyntax Node, bool Changed) ReformatParts(
             FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker,
             uint indentCount,
+            bool whenWillBeMultiline,
             SyntaxTrivia newLine,
             bool forWidth,
             CancellationToken cancellationToken
@@ -123,9 +128,7 @@ internal static class CasePatternSwitchLabelSyntaxExtensions
 
             if (result.WhenClause is { } whenClause)
             {
-                bool multilineWhen =
-                    whenClause.HasMultilineSpan(cancellationToken)
-                    || whenClause.Condition.WillBeMultiline(options, indentationWalker, cancellationToken);
+                bool multilineWhen = whenClause.HasMultilineSpan(cancellationToken) || whenWillBeMultiline;
 
                 (result, whenChanged) =
                     result.ReformatBoundaries(
