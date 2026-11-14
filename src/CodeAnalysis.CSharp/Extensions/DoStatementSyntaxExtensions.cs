@@ -101,7 +101,9 @@ internal static class DoStatementSyntaxExtensions
                         .WithOpenParenToken(result.OpenParenToken.WithLeadingTrivia(leadingTrivia));
             }
 
-            bool multilineCondition = result.Condition.HasMultilineSpan(cancellationToken);
+            bool multilineCondition =
+                result.Condition.HasMultilineSpan(cancellationToken)
+                || node.Condition.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             // A condition one level after the line-leading 'while' aligns with its continuation lines.
             bool conditionAligned =

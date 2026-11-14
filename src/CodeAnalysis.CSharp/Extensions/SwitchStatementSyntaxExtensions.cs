@@ -47,7 +47,15 @@ internal static class SwitchStatementSyntaxExtensions
             bool leading = indentationWalker.IsLeading(node);
 
             (SwitchStatementSyntax result, bool headerChanged) =
-                node.ReformatHeader(options, indentCount, leading, newLine, forWidth: false, cancellationToken);
+                node.ReformatHeader(
+                    options,
+                    indentationWalker,
+                    indentCount,
+                    leading,
+                    newLine,
+                    forWidth: false,
+                    cancellationToken
+                );
 
             (result, bool bodyChanged) =
                 result.ReformatBody(options, indentCount, newLine, cancellationToken);
@@ -60,7 +68,15 @@ internal static class SwitchStatementSyntaxExtensions
             )
             {
                 (result, widthChanged) =
-                    result.ReformatHeader(options, indentCount, leading, newLine, forWidth: true, cancellationToken);
+                    result.ReformatHeader(
+                        options,
+                        indentationWalker,
+                        indentCount,
+                        leading,
+                        newLine,
+                        forWidth: true,
+                        cancellationToken
+                    );
             }
 
             return (result, headerChanged || bodyChanged || widthChanged);
@@ -143,6 +159,7 @@ internal static class SwitchStatementSyntaxExtensions
         /// </example>
         private (SwitchStatementSyntax Node, bool Changed) ReformatHeader(
             FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
             uint indentCount,
             bool leading,
             SyntaxTrivia newLine,
@@ -151,7 +168,9 @@ internal static class SwitchStatementSyntaxExtensions
         )
         {
             bool hasParens = node.OpenParenToken.RawKind != 0;
-            bool multilineExpression = node.Expression.HasMultilineSpan(cancellationToken);
+            bool multilineExpression =
+                node.Expression.HasMultilineSpan(cancellationToken)
+                || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
             SyntaxNodeOrToken afterKeyword = hasParens ? node.OpenParenToken : node.Expression;
 
             (SwitchStatementSyntax result, bool joined) =

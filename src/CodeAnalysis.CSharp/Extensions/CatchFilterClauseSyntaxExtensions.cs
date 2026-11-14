@@ -65,7 +65,9 @@ internal static class CatchFilterClauseSyntaxExtensions
                         .WithOpenParenToken(node.OpenParenToken.WithLeadingTrivia(leadingTrivia))
                     : node;
 
-            bool multilineExpression = result.FilterExpression.HasMultilineSpan(cancellationToken);
+            bool multilineExpression =
+                result.FilterExpression.HasMultilineSpan(cancellationToken)
+                || node.FilterExpression.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             // Protective trivia keeps '(' below the keyword, moving the parentheses one level in.
             uint parenIndentCount =

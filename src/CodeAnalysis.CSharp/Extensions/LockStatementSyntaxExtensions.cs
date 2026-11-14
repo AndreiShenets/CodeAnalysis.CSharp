@@ -79,7 +79,9 @@ internal static class LockStatementSyntaxExtensions
                         .WithOpenParenToken(node.OpenParenToken.WithLeadingTrivia(leadingTrivia))
                     : node;
 
-            bool multilineExpression = result.Expression.HasMultilineSpan(cancellationToken);
+            bool multilineExpression =
+                result.Expression.HasMultilineSpan(cancellationToken)
+                || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             // A expression one level after a line-leading 'lock' aligns with its continuation lines.
             bool expressionAligned =
