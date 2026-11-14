@@ -218,8 +218,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single,
-        Trivia = TriviaKind.LineComment,
-        ExplicitUniqueAttribute = "Trailing comma and closer comment"
+        Trivia = TriviaKind.LineComment
     )]
     public Task Fix_trailing_comma_is_kept_and_closer_comment_uses_entry_level() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(

@@ -17,8 +17,7 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.NoAction,
         WidthPosition.Below,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Array and collection length threshold"
+        Items = ItemCount.Multiple
     )]
     public Task No_diagnostic_for_array_and_collection_length_boundary_without_count_threshold() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -48,8 +47,7 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Below,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Array and collection length threshold"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_three_array_entries_at_fifty_one_characters_expand_below_maximum_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
@@ -82,8 +80,7 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Below,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Array and collection length threshold"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_three_collection_entries_at_fifty_one_characters_expand_below_maximum_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
@@ -121,8 +118,7 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.NoAction,
         WidthPosition.Below,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Object and complex element combined threshold"
+        Items = ItemCount.Multiple
     )]
     public Task No_diagnostic_for_object_with_and_complex_element_combined_threshold_boundaries() =>
         StructuralHonestyAnalyzer.VerifyAsync(
@@ -191,8 +187,7 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Below,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Object and complex element combined threshold"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_four_object_entries_at_fifty_one_characters_expand_below_maximum_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
@@ -243,8 +238,7 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Below,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Object and complex element combined threshold"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_four_complex_element_entries_at_fifty_one_characters_expand_below_maximum_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(

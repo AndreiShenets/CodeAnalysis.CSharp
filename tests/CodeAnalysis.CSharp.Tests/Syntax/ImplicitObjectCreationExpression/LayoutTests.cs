@@ -173,8 +173,7 @@ public class LayoutTests
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Initializer opener placement"
+        WidthPosition.NotRelevant
     )]
     public Task Fix_multiline_argument_list_moves_compact_empty_initializer_below_intact() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
