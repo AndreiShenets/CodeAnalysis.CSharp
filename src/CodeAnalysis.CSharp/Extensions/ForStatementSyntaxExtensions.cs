@@ -107,7 +107,7 @@ internal static class ForStatementSyntaxExtensions
                     cancellationToken
                 );
 
-            bool expanded = result.RequiresHeaderExpansion(options, cancellationToken);
+            bool expanded = result.RequiresHeaderExpansion(options, indentationWalker, cancellationToken);
 
             (result, bool headerChanged) =
                 result.ReformatHeader(options, parenIndentCount, expanded, newLine, cancellationToken);
@@ -147,7 +147,11 @@ internal static class ForStatementSyntaxExtensions
         /// // for (i = 0; i &lt; n; i++ // keep
         /// // )                                                        → true; the comment guards ")"
         /// </code></example>
-        private bool RequiresHeaderExpansion(FormattingOptions options, CancellationToken cancellationToken)
+        private bool RequiresHeaderExpansion(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        )
         {
             SyntaxToken firstContent = node.OpenParenToken.GetNextToken();
             SyntaxToken lastContent = node.CloseParenToken.GetPreviousToken();
@@ -164,6 +168,14 @@ internal static class ForStatementSyntaxExtensions
 
             if (closerSeparated
                 && !lastContent.JoinWhitespaceOnlyBoundary(node.CloseParenToken, default, cancellationToken).Changed
+            )
+            {
+                return true;
+            }
+
+            // A header expression that will be multiline, such as a binary unit that chops, expands the header.
+            if (node.Condition is { } condition
+                && condition.WillBeMultiline(options, indentationWalker, cancellationToken)
             )
             {
                 return true;

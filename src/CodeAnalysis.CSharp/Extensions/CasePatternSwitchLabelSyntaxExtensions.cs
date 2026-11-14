@@ -56,7 +56,7 @@ internal static class CasePatternSwitchLabelSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             (CasePatternSwitchLabelSyntax result, bool changed) =
-                node.ReformatParts(options, indentCount, newLine, forWidth: false, cancellationToken);
+                node.ReformatParts(options, indentationWalker, indentCount, newLine, forWidth: false, cancellationToken);
 
             if (result.WhenClause is { } whenClause
                 && result.Pattern.GetLastToken().Span.ConnectsOnTheSameLineWith(
@@ -68,7 +68,7 @@ internal static class CasePatternSwitchLabelSyntaxExtensions
             )
             {
                 (result, bool widthChanged) =
-                    result.ReformatParts(options, indentCount, newLine, forWidth: true, cancellationToken);
+                    result.ReformatParts(options, indentationWalker, indentCount, newLine, forWidth: true, cancellationToken);
 
                 changed |= widthChanged;
             }
@@ -92,6 +92,7 @@ internal static class CasePatternSwitchLabelSyntaxExtensions
         /// </example>
         private (CasePatternSwitchLabelSyntax Node, bool Changed) ReformatParts(
             FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
             uint indentCount,
             SyntaxTrivia newLine,
             bool forWidth,
@@ -122,7 +123,9 @@ internal static class CasePatternSwitchLabelSyntaxExtensions
 
             if (result.WhenClause is { } whenClause)
             {
-                bool multilineWhen = whenClause.HasMultilineSpan(cancellationToken);
+                bool multilineWhen =
+                    whenClause.HasMultilineSpan(cancellationToken)
+                    || whenClause.Condition.WillBeMultiline(options, indentationWalker, cancellationToken);
 
                 (result, whenChanged) =
                     result.ReformatBoundaries(

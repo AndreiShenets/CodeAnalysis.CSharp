@@ -222,4 +222,91 @@ public class ControlFlowHeaderTests
             """
         );
 
+    [Test]
+    [TestArea(
+        typeof(BinaryExpressionSyntax),
+        typeof(ForStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.EntryCount,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_for_header_chops_unit_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool isA, bool isB, bool isC, bool isD)
+                {
+                    ↓for (var i = 0; isA && isB && isC && isD; i++)
+                    {
+                    }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool isA, bool isB, bool isC, bool isD)
+                {
+                    for (
+                        var i = 0;
+                        isA
+                        && isB
+                        && isC
+                        && isD;
+                        i++
+                    )
+                    {
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryExpressionSyntax),
+        typeof(CasePatternSwitchLabelSyntax),
+        AssertionKind.Fix,
+        Trigger.EntryCount,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_case_when_chops_unit_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool isA, bool isB, bool isC, bool isD)
+                {
+                    switch (1)
+                    {
+                        ↓case int n when isA && isB && isC && isD:↑
+                            break;
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool isA, bool isB, bool isC, bool isD)
+                {
+                    switch (1)
+                    {
+                        case int n
+                        when isA
+                            && isB
+                            && isC
+                            && isD
+                        :
+                            break;
+                    }
+                }
+            }
+            """
+        );
 }
