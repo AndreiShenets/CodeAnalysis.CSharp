@@ -123,42 +123,6 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Trivia = TriviaKind.LineComment
-    )]
-    public Task Fix_protected_opener_stays_separated_at_creation_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                object value =
-                    ↓new // keep
-                        {
-                            First = 1
-                        }↑;
-            }
-            """,
-            """
-            class C
-            {
-                object value =
-                    new // keep
-                    {
-                        First = 1
-                    };
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(AnonymousObjectCreationExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
         Items = ItemCount.Empty
     )]
     public Task Fix_multiline_empty_body_moves_opener_and_keeps_multiline_shape() =>
@@ -192,15 +156,20 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single,
-        Trivia = TriviaKind.LineComment,
-        ExplicitUniqueAttribute = "Trailing comma and closer comment"
+        Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_trailing_comma_is_kept_and_closer_comment_uses_member_level() =>
+    public Task Fix_protected_opener_trailing_comma_and_closer_comment_use_creation_relative_levels() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
-                object value =
+                object protectedOpener =
+                    ↓new // keep
+                        {
+                            First = 1
+                        }↑;
+
+                object closerComment =
                     ↓new
                     {
                         First = 1,
@@ -211,7 +180,13 @@ public class LayoutTests
             """
             class C
             {
-                object value =
+                object protectedOpener =
+                    new // keep
+                    {
+                        First = 1
+                    };
+
+                object closerComment =
                     new
                     {
                         First = 1,

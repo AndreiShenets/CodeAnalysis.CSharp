@@ -11,57 +11,6 @@ public class HostTests
     [Test]
     [TestArea(
         typeof(InitializerExpressionSyntax),
-        typeof(ObjectCreationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Host moves the compact body below"
-    )]
-    public Task Fix_compact_body_moved_below_multiline_header_expands() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class P
-            {
-                public P(int a) { }
-
-                public int A { get; set; }
-            }
-
-            class C
-            {
-                object value =
-                    ↓new P(
-                        1
-                    ) { A = 2 }↑;
-            }
-            """,
-            """
-            class P
-            {
-                public P(int a) { }
-
-                public int A { get; set; }
-            }
-
-            class C
-            {
-                object value =
-                    new P(
-                        1
-                    )
-                    {
-                        A = 2
-                    };
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(InitializerExpressionSyntax),
         typeof(AssignmentExpressionSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,

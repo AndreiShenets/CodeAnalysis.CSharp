@@ -62,9 +62,14 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_whitespace_only_new_type_and_type_opener_breaks_join() =>
+    public Task Fix_whitespace_only_header_breaks_join_and_multiline_initializer_starts_own_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
+            class P
+            {
+                public int A { get; set; }
+            }
+
             class C
             {
                 object type =
@@ -82,102 +87,13 @@ public class LayoutTests
                         int
                     >
                     (1)↑;
-            }
-            """,
-            """
-            class C
-            {
-                object type =
-                    new System.Version(1, 2);
 
-                object opener =
-                    new System.Version(1, 2);
-
-                object multilineType =
-                    new System.Tuple<
-                        int
-                    >(1);
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(ObjectCreationExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment
-    )]
-    public Task Fix_protected_type_and_opener_stay_separated_one_level_beyond_preceding_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                object type =
-                    ↓new // keep
-                    System.Version(1, 2)↑;
-
-                object opener =
-                    ↓new System.Version // keep
-                    (1, 2)↑;
-
-                object both =
-                    ↓new // keep
-                        System.Version // keep
-                    (1, 2)↑;
-            }
-            """,
-            """
-            class C
-            {
-                object type =
-                    new // keep
-                        System.Version(1, 2);
-
-                object opener =
-                    new System.Version // keep
-                        (1, 2);
-
-                object both =
-                    new // keep
-                        System.Version // keep
-                            (1, 2);
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(ObjectCreationExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "Initializer opener placement"
-    )]
-    public Task Fix_multiline_initializer_starts_own_line_at_creation_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class P
-            {
-                public int A { get; set; }
-            }
-
-            class C
-            {
-                object trailing =
+                object trailingInitializer =
                     ↓new P {
                         A = 1
                     }↑;
 
-                object separated =
+                object separatedInitializer =
                     ↓new P()
 
                         {
@@ -193,17 +109,101 @@ public class LayoutTests
 
             class C
             {
-                object trailing =
+                object type =
+                    new System.Version(1, 2);
+
+                object opener =
+                    new System.Version(1, 2);
+
+                object multilineType =
+                    new System.Tuple<
+                        int
+                    >(1);
+
+                object trailingInitializer =
                     new P
                     {
                         A = 1
                     };
 
-                object separated =
+                object separatedInitializer =
                     new P()
                     {
                         A = 1
                     };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ObjectCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_protected_parts_and_separated_initializer_keep_their_breaks_at_creation_relative_levels() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class P
+            {
+            }
+
+            class C
+            {
+                object type =
+                    ↓new // keep
+                    System.Version(1, 2)↑;
+
+                object opener =
+                    ↓new System.Version // keep
+                    (1, 2)↑;
+
+                object both =
+                    ↓new // keep
+                        System.Version // keep
+                    (1, 2)↑;
+
+                object authoredInitializer =
+                    ↓new P
+                            { }↑;
+
+                object guardedInitializer =
+                    ↓new P // keep
+                            { }↑;
+            }
+            """,
+            """
+            class P
+            {
+            }
+
+            class C
+            {
+                object type =
+                    new // keep
+                        System.Version(1, 2);
+
+                object opener =
+                    new System.Version // keep
+                        (1, 2);
+
+                object both =
+                    new // keep
+                        System.Version // keep
+                            (1, 2);
+
+                object authoredInitializer =
+                    new P
+                    { };
+
+                object guardedInitializer =
+                    new P // keep
+                    { };
             }
             """
         );
@@ -250,56 +250,6 @@ public class LayoutTests
                     new P(
                         1
                     )
-                    { };
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(ObjectCreationExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment,
-        ExplicitUniqueAttribute = "Initializer opener placement"
-    )]
-    public Task Fix_separated_compact_empty_initializer_keeps_its_break_at_creation_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class P
-            {
-                public int A { get; set; }
-            }
-
-            class C
-            {
-                object authored =
-                    ↓new P
-                            { }↑;
-
-                object guarded =
-                    ↓new P // keep
-                            { }↑;
-            }
-            """,
-            """
-            class P
-            {
-                public int A { get; set; }
-            }
-
-            class C
-            {
-                object authored =
-                    new P
-                    { };
-
-                object guarded =
-                    new P // keep
                     { };
             }
             """

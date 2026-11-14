@@ -56,22 +56,56 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_whitespace_only_new_opener_break_joins_without_separator() =>
+    public Task Fix_whitespace_only_opener_break_joins_and_multiline_initializer_starts_own_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
+            class P
+            {
+                public int A { get; set; }
+            }
+
             class C
             {
-                System.Version value =
+                System.Version opener =
                     ↓new
 
                         (1, 2)↑;
+
+                P trailingInitializer =
+                    ↓new() {
+                        A = 1
+                    }↑;
+
+                P separatedInitializer =
+                    ↓new()
+
+                        {
+                        A = 1
+                    }↑;
             }
             """,
             """
+            class P
+            {
+                public int A { get; set; }
+            }
+
             class C
             {
-                System.Version value =
+                System.Version opener =
                     new(1, 2);
+
+                P trailingInitializer =
+                    new()
+                    {
+                        A = 1
+                    };
+
+                P separatedInitializer =
+                    new()
+                    {
+                        A = 1
+                    };
             }
             """
         );
@@ -103,64 +137,6 @@ public class LayoutTests
                 System.Version value =
                     new // keep
                         (1, 2);
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(ImplicitObjectCreationExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "Initializer opener placement"
-    )]
-    public Task Fix_multiline_initializer_starts_own_line_at_creation_baseline() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class P
-            {
-                public int A { get; set; }
-            }
-
-            class C
-            {
-                P trailing =
-                    ↓new() {
-                        A = 1
-                    }↑;
-
-                P separated =
-                    ↓new()
-
-                        {
-                        A = 1
-                    }↑;
-            }
-            """,
-            """
-            class P
-            {
-                public int A { get; set; }
-            }
-
-            class C
-            {
-                P trailing =
-                    new()
-                    {
-                        A = 1
-                    };
-
-                P separated =
-                    new()
-                    {
-                        A = 1
-                    };
             }
             """
         );

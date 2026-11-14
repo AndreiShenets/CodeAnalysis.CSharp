@@ -133,33 +133,54 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_separated_compact_body_expands_at_host_baseline() =>
+    public Task Fix_separated_or_host_moved_compact_body_expands_at_host_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class P
             {
+                public P() { }
+
+                public P(int a) { }
+
                 public int A { get; set; }
             }
 
             class C
             {
-                object value =
+                object separated =
                     new P
                     ↓{ A = 1 }↑;
+
+                object movedBelow =
+                    ↓new P(
+                        1
+                    ) { A = 2 }↑;
             }
             """,
             """
             class P
             {
+                public P() { }
+
+                public P(int a) { }
+
                 public int A { get; set; }
             }
 
             class C
             {
-                object value =
+                object separated =
                     new P
                     {
                         A = 1
+                    };
+
+                object movedBelow =
+                    new P(
+                        1
+                    )
+                    {
+                        A = 2
                     };
             }
             """

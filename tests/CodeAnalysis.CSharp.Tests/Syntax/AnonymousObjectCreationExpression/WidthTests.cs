@@ -47,13 +47,15 @@ public class WidthTests
         WidthPosition.Below,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_four_members_at_fifty_one_characters_expand_below_maximum_width() =>
+    public Task Fix_four_members_over_fifty_characters_expand_in_place_or_below_equals() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 object value =
                     ↓new { Alpha = 1, Bravo = 2, Charlie = 3, Delt = 4 }↑;
+
+                object inline ↓= new { First = 1, Second = 2, Third = 3, Fourth = 4 }↑;
             }
             """,
             """
@@ -66,6 +68,15 @@ public class WidthTests
                         Bravo = 2,
                         Charlie = 3,
                         Delt = 4
+                    };
+
+                object inline =
+                    new
+                    {
+                        First = 1,
+                        Second = 2,
+                        Third = 3,
+                        Fourth = 4
                     };
             }
             """
