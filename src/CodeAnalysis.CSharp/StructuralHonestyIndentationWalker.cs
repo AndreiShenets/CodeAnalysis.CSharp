@@ -25,15 +25,9 @@ internal sealed class StructuralHonestyIndentationWalker
 
     /// <summary>
     /// Keys are syntax parts (nodes or tokens), including detached replacements. Values hold each part's
-    /// indentation and counterpart in the updated immediate parent. For roots, PartWithParent is the root itself.
+    /// indentation and counterpart in the updated enclosing context. For roots, PartWithParent is the root itself.
     /// </summary>
     private readonly Dictionary<SyntaxNodeOrToken, State> _stateCache = new(SyntaxPartComparer.Instance);
-
-    /// <summary>
-    /// Extra operator level per binary node: one when its unit's first operand does not start its line.
-    /// Keys are nodes by reference, including detached replacements that inherit the replaced node's value.
-    /// </summary>
-    private readonly Dictionary<SyntaxNodeOrToken, uint> _binaryExtraLevels = new(SyntaxPartComparer.Instance);
 
     internal StructuralHonestyIndentationWalker(CancellationToken cancellationToken)
     {
@@ -41,7 +35,7 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
-    /// Associates a replacement with the original part's indentation level and an updated immediate-parent context.
+    /// Associates a replacement with the original part's indentation level and its updated enclosing context.
     /// </summary>
     /// <remarks>
     /// Call after a rewrite that preserves the part's indentation baseline and before querying the
@@ -60,16 +54,10 @@ internal sealed class StructuralHonestyIndentationWalker
             return;
         }
 
-        SyntaxNodeOrToken partWithParent = ReplaceInContext(GetPartWithParent(oldPart), newPart);
-        _stateCache[newPart] = new(indentCount, partWithParent);
+        SyntaxNodeOrToken partWithParent =
+            ReplaceInContext(GetPartWithParent(oldPart), newPart, restoreParentContext: true);
 
-        if (oldPart.AsNode() is { } oldNode
-            && newPart.AsNode() is { } newNode
-            && _binaryExtraLevels.TryGetValue(oldNode, out uint extraLevel)
-        )
-        {
-            _binaryExtraLevels[newNode] = extraLevel;
-        }
+        _stateCache[newPart] = new(indentCount, partWithParent);
     }
 
     /// <summary>Checks leading placement in the available enclosing context without changing the cache.</summary>
@@ -175,8 +163,9 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Nodes and tokens use the same child ordinal; parentless parts retain their own syntax.
     /// </summary>
     /// <remarks>
-    /// Registration retains only the immediate parent. Read-only queries can restore the available enclosing
-    /// chain around each updated parent, using registered counterparts where present. Neither path changes the cache.
+    /// Registration (<see cref="UpdateKey"/>) restores the available enclosing chain around the updated parent,
+    /// so a replacement nested below other replacements still sees its ancestors, such as a return statement.
+    /// Read-only queries restore the chain the same way. Neither path changes the cache beyond registration.
     /// </remarks>
     /// <example>
     /// Replacing a directive in <c>namespace N { using System; }</c> with <c>using System.Text;</c>
@@ -1040,27 +1029,13 @@ internal sealed class StructuralHonestyIndentationWalker
         GetIndentCount(node) + GetBinaryExtraLevel(node);
 
     /// <summary>
-    /// Resolves a binary's extra operator level from its unit's first operand, caching it by node so detached
-    /// unit members, whose enclosing context is gone, still agree with the unit's root.
+    /// Resolves a binary's extra operator level from its unit's first operand, read in the unit root's
+    /// restored context, so every member of a unit agrees without extra state.
     /// </summary>
     /// <example>For <c>return isA &amp;&amp; isB</c> every member of the unit resolves 1; for a unit whose
     /// first operand starts its line, 0.</example>
-    private uint GetBinaryExtraLevel(BinaryExpressionSyntax node)
-    {
-        if (_binaryExtraLevels.TryGetValue(node, out uint cached))
-        {
-            return cached;
-        }
-
-        uint extraLevel =
-            node.Parent is BinaryExpressionSyntax parent && parent.IsUnitMember(node)
-                ? GetBinaryExtraLevel(parent)
-                : IsLeading(node) ? 0u : 1u;
-
-        _binaryExtraLevels[node] = extraLevel;
-
-        return extraLevel;
-    }
+    private uint GetBinaryExtraLevel(BinaryExpressionSyntax node) =>
+        IsLeading(GetBinaryUnitRoot(node)) ? 0u : 1u;
 
     private static bool IsBinaryOperatorOrRight(SyntaxNodeOrToken part, BinaryExpressionSyntax binary) =>
         part.IsNode
@@ -1101,10 +1076,12 @@ internal sealed class StructuralHonestyIndentationWalker
     {
         SyntaxToken leading = token;
 
-        for (SyntaxToken previous = leading.GetPreviousToken();
+        for (
+            SyntaxToken previous = leading.GetPreviousToken();
             previous.RawKind != 0
             && previous.Span.ConnectsOnTheSameLineWith(leading.Span, token.SyntaxTree!, _cancellationToken);
-            previous = leading.GetPreviousToken())
+            previous = leading.GetPreviousToken()
+        )
         {
             _cancellationToken.ThrowIfCancellationRequested();
             leading = previous;
