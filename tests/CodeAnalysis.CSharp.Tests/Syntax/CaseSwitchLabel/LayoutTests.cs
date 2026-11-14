@@ -37,8 +37,8 @@ public class LayoutTests
                             break;
 
                         case
-                            3 +
-                                4
+                            3
+                            + 4
                         :
                             break;
                     }
@@ -138,8 +138,8 @@ public class LayoutTests
                     switch (value)
                     {
                         case
-                            1 +
-                                2
+                            1
+                            + 2
                         :
                             break;
                     }

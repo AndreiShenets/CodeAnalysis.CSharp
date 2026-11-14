@@ -28,7 +28,7 @@ public class WidthTests
                 class C
                 {
                     System.Func<int, int> f =
-                        x => x + x + x + 1000000000;
+                        x => ((((((((((x ))))))))));
                 }
                 """
             );

@@ -158,7 +158,7 @@ public class WidthTests
                         { }
                         catch (System.Exception e)
                             when // keep
-                                (e.Data != null && e.HResult != 0)
+                                (!!!!!!!!!!!!!!!e.Data.IsReadOnly)
                         { }
                     }
                 }
@@ -190,7 +190,7 @@ public class WidthTests
                         { }
                         catch (System.Exception e)
                             when (
-                                e.Data != null && e.HResult != 0
+                                !!!!!!!!!!!!!!!e.Data.IsReadOnly
                             )
                         { }
                     }

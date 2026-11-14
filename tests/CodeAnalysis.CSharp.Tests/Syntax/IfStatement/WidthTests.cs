@@ -29,7 +29,7 @@ public class WidthTests
                 {
                     void M(bool a, bool b)
                     {
-                        if (a && b && a && b && a)
+                        if (!!!!!!!!!!!!!!!!!!!!a)
                             return;
                     }
                 }
@@ -106,7 +106,7 @@ public class WidthTests
                 {
                     void M(bool a, bool b)
                     {
-                        if(a && b && a && b && a)
+                        if(!!!!!!!!!!!!!!!!!!!!a)
                             return;
                     }
                 }

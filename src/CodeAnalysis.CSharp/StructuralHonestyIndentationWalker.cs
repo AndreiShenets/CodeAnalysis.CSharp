@@ -25,7 +25,7 @@ internal sealed class StructuralHonestyIndentationWalker
 
     /// <summary>
     /// Keys are syntax parts (nodes or tokens), including detached replacements. Values hold each part's
-    /// indentation and counterpart in the updated immediate parent. For roots, PartWithParent is the root itself.
+    /// indentation and counterpart in the updated enclosing context. For roots, PartWithParent is the root itself.
     /// </summary>
     private readonly Dictionary<SyntaxNodeOrToken, State> _stateCache = new(SyntaxPartComparer.Instance);
 
@@ -35,7 +35,7 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
-    /// Associates a replacement with the original part's indentation level and an updated immediate-parent context.
+    /// Associates a replacement with the original part's indentation level and its updated enclosing context.
     /// </summary>
     /// <remarks>
     /// Call after a rewrite that preserves the part's indentation baseline and before querying the
@@ -55,13 +55,14 @@ internal sealed class StructuralHonestyIndentationWalker
         }
 
         SyntaxNodeOrToken partWithParent = ReplaceInContext(GetPartWithParent(oldPart), newPart);
+
         _stateCache[newPart] = new(indentCount, partWithParent);
     }
 
     /// <summary>Checks leading placement in the available enclosing context without changing the cache.</summary>
     /// <example><c>using System;</c> has a leading directive but an inline semicolon.</example>
     internal bool IsLeading(SyntaxNodeOrToken part) =>
-        ReplaceInContext(GetPartWithParent(part), part, restoreParentContext: true).IsLeading(_cancellationToken);
+        ReplaceInContext(GetPartWithParent(part), part).IsLeading(_cancellationToken);
 
     /// <summary>
     /// Tests the line containing a candidate's first token in the original node's available enclosing context.
@@ -81,7 +82,7 @@ internal sealed class StructuralHonestyIndentationWalker
         _cancellationToken.ThrowIfCancellationRequested();
 
         SyntaxNodeOrToken contextualCandidate =
-            ReplaceInContext(GetPartWithParent(original), candidate, restoreParentContext: true);
+            ReplaceInContext(GetPartWithParent(original), candidate);
 
         return GetFirstToken(contextualCandidate).IsMaxLineLengthExceeded(options, _cancellationToken);
     }
@@ -106,7 +107,7 @@ internal sealed class StructuralHonestyIndentationWalker
         _cancellationToken.ThrowIfCancellationRequested();
 
         SyntaxNode contextualCandidate =
-            ReplaceInContext(GetPartWithParent(original), candidate, restoreParentContext: true).AsNode()!;
+            ReplaceInContext(GetPartWithParent(original), candidate).AsNode()!;
 
         SyntaxToken contextualTarget =
             contextualCandidate.FindToken(contextualCandidate.SpanStart + (target.SpanStart - candidate.SpanStart));
@@ -128,7 +129,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// </code></example>
     internal bool StartsHost(SyntaxNodeOrToken part)
     {
-        SyntaxNodeOrToken contextual = ReplaceInContext(GetPartWithParent(part), part, restoreParentContext: true);
+        SyntaxNodeOrToken contextual = ReplaceInContext(GetPartWithParent(part), part);
         SyntaxToken first = GetFirstToken(contextual);
 
         for (SyntaxNode? ancestor = contextual.Parent; ancestor is not null; ancestor = ancestor.Parent)
@@ -161,18 +162,15 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Nodes and tokens use the same child ordinal; parentless parts retain their own syntax.
     /// </summary>
     /// <remarks>
-    /// Registration retains only the immediate parent. Read-only queries can restore the available enclosing
-    /// chain around each updated parent, using registered counterparts where present. Neither path changes the cache.
+    /// Always restores the available enclosing chain around the updated parent, using registered counterparts
+    /// where present, so a replacement nested below other replacements still sees its ancestors, such as a
+    /// return statement. Only <see cref="UpdateKey"/> registers the result; queries leave the cache unchanged.
     /// </remarks>
     /// <example>
     /// Replacing a directive in <c>namespace N { using System; }</c> with <c>using System.Text;</c>
     /// returns that new directive with the updated namespace as its parent, without mutating either input.
     /// </example>
-    private SyntaxNodeOrToken ReplaceInContext(
-        SyntaxNodeOrToken oldContext,
-        SyntaxNodeOrToken newPart,
-        bool restoreParentContext = false
-    )
+    private SyntaxNodeOrToken ReplaceInContext(SyntaxNodeOrToken oldContext, SyntaxNodeOrToken newPart)
     {
         if (oldContext.Parent is not { } parent)
         {
@@ -200,12 +198,9 @@ internal sealed class StructuralHonestyIndentationWalker
                     ? parent.ReplaceNode(oldContext.AsNode()!, newPart.AsNode()!)
                     : parent.ReplaceToken(oldContext.AsToken(), newPart.AsToken());
 
-            if (restoreParentContext
-                && GetPartWithParent(parent) is { Parent: not null } parentWithContext
-            )
+            if (GetPartWithParent(parent) is { Parent: not null } parentWithContext)
             {
-                updatedParent =
-                    ReplaceInContext(parentWithContext, updatedParent, restoreParentContext: true).AsNode()!;
+                updatedParent = ReplaceInContext(parentWithContext, updatedParent).AsNode()!;
             }
 
             return updatedParent.ChildNodesAndTokens()[index];
@@ -841,6 +836,12 @@ internal sealed class StructuralHonestyIndentationWalker
                                 : 1u
                 ),
 
+            // A binary's operator and separated right operand sit at the unit's operator level.
+            (_, BinaryExpressionSyntax binary)
+                when IsBinaryOperatorOrRight(part, binary)
+                    && (isFirstCodeOnLine || IsBinaryOperatorLineLeading(part, binary))
+                => (parent, GetBinaryExtraLevel(binary)),
+
             // A separated chained-assignment target after the first shares its enclosing target's level.
             (_, AssignmentExpressionSyntax assignment)
                 when isFirstCodeOnLine
@@ -983,6 +984,64 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
+    /// Returns the topmost binary of the unit containing a binary, resolved in its registered context.
+    /// Reads only the chain of same-level binary parents; nothing is registered or cached.
+    /// </summary>
+    /// <example>For the <c>a &amp;&amp; b</c> inside <c>a &amp;&amp; b || c</c>, returns the <c>||</c> binary;
+    /// for the one inside <c>(a &amp;&amp; b) || c</c>, returns the <c>&amp;&amp;</c> binary itself.</example>
+    internal BinaryExpressionSyntax GetBinaryUnitRoot(BinaryExpressionSyntax node)
+    {
+        BinaryExpressionSyntax current =
+            ReplaceInContext(GetPartWithParent(node), node).AsNode() as BinaryExpressionSyntax
+            ?? node;
+
+        while (current.Parent is BinaryExpressionSyntax parent && parent.IsUnitMember(current))
+        {
+            _cancellationToken.ThrowIfCancellationRequested();
+
+            current = parent;
+        }
+
+        return current;
+    }
+
+    /// <summary>
+    /// Returns the level at which a binary's operators start when they lead a line: the binary's baseline,
+    /// plus one when its unit's first operand does not start its line.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// return isA        // baseline + 1: isA follows return
+    ///     &amp;&amp; isB;
+    /// var ok =
+    ///     isA           // baseline: isA starts its line
+    ///     &amp;&amp; isB;
+    /// </code></example>
+    internal uint GetBinaryOperatorIndentCount(BinaryExpressionSyntax node) =>
+        GetIndentCount(node) + GetBinaryExtraLevel(node);
+
+    /// <summary>
+    /// Resolves a binary's extra operator level from its unit's first operand, read in the unit root's
+    /// restored context, so every member of a unit agrees without extra state.
+    /// </summary>
+    /// <example>For <c>return isA &amp;&amp; isB</c> every member of the unit resolves 1; for a unit whose
+    /// first operand starts its line, 0.</example>
+    private uint GetBinaryExtraLevel(BinaryExpressionSyntax node) =>
+        IsLeading(GetBinaryUnitRoot(node)) ? 0u : 1u;
+
+    private static bool IsBinaryOperatorOrRight(SyntaxNodeOrToken part, BinaryExpressionSyntax binary) =>
+        part.IsNode
+            ? part.AsNode() == binary.Right
+            : part.AsToken() == binary.OperatorToken;
+
+    /// <summary>
+    /// Tests whether an inline right operand follows an operator that itself starts its line.
+    /// </summary>
+    /// <example>In <c>&amp;&amp; Check(x)</c> on its own line, <c>Check(x)</c> inherits the operator's level.</example>
+    private bool IsBinaryOperatorLineLeading(SyntaxNodeOrToken part, BinaryExpressionSyntax binary) =>
+        part.IsNode && IsFirstCodeOnLine(binary.OperatorToken);
+
+    /// <summary>
     /// Tests whether an assignment is the assigned value of another assignment, using its registered
     /// immediate-parent context when it has been replaced.
     /// </summary>
@@ -1009,10 +1068,12 @@ internal sealed class StructuralHonestyIndentationWalker
     {
         SyntaxToken leading = token;
 
-        for (SyntaxToken previous = leading.GetPreviousToken();
+        for (
+            SyntaxToken previous = leading.GetPreviousToken();
             previous.RawKind != 0
             && previous.Span.ConnectsOnTheSameLineWith(leading.Span, token.SyntaxTree!, _cancellationToken);
-            previous = leading.GetPreviousToken())
+            previous = leading.GetPreviousToken()
+        )
         {
             _cancellationToken.ThrowIfCancellationRequested();
             leading = previous;

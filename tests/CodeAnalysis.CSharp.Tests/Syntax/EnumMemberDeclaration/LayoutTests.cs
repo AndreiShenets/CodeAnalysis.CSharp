@@ -76,7 +76,7 @@ public class LayoutTests
                 {
                     ↓[System.Obsolete] A =
                         1
-                          + 2↑,
+                        + 2↑,
                     [System.Obsolete] B = 4
                 }
                 """,
@@ -86,7 +86,7 @@ public class LayoutTests
                     [System.Obsolete]
                     A =
                         1
-                          + 2,
+                        + 2,
                     [System.Obsolete] B = 4
                 }
                 """

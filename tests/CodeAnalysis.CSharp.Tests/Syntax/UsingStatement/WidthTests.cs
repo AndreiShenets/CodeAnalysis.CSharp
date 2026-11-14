@@ -126,10 +126,10 @@ public class WidthTests
 
                 class C
                 {
-                    void M(IDisposable d)
+                    void M(IDisposable dd)
                     {
                         using (
-                            d ?? d ?? d ?? d
+                            (((((((dd)))))))
                         )
                             return;
                     }

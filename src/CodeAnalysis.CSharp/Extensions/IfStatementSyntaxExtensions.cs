@@ -74,7 +74,9 @@ internal static class IfStatementSyntaxExtensions
                         .WithOpenParenToken(node.OpenParenToken.WithLeadingTrivia(leadingTrivia))
                     : node;
 
-            bool multilineCondition = result.Condition.HasMultilineSpan(cancellationToken);
+            bool multilineCondition =
+                result.Condition.HasMultilineSpan(cancellationToken)
+                || node.Condition.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             // A condition one level after a line-leading 'if' aligns with its continuation lines.
             bool conditionAligned =

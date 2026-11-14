@@ -101,10 +101,10 @@ public class WidthTests
                 """
                 class C
                 {
-                    void M(object a)
+                    void M(object aa)
                     {
                         lock (
-                            a ?? a ?? a ?? a
+                            (((((((aa)))))))
                         )
                             return;
                     }

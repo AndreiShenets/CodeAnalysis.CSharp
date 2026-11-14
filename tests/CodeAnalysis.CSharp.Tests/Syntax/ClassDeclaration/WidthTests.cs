@@ -63,7 +63,7 @@ public class WidthTests
 
                 interface IFirstLongMarker { }
 
-                ↓[System.Obsolete][System.Serializable] public partial class LongName<T>(int x, int y) : B(x + y + x + y + x, x + y + x + y + x), IFirstLongMarker where T : class { }↑
+                ↓[System.Obsolete][System.Serializable] public partial class LongName<T>(int x, int y) : B(((((((((x)))))))), ((((((((x))))))))), IFirstLongMarker where T : class { }↑
                 """,
                 """
                 public class B(int x, int y);
@@ -75,8 +75,8 @@ public class WidthTests
                 public partial class
                     LongName<T>(int x, int y)
                         : B(
-                            x + y + x + y + x,
-                            x + y + x + y + x
+                            ((((((((x)))))))),
+                            ((((((((x))))))))
                         ),
                             IFirstLongMarker
                         where T : class
@@ -243,7 +243,7 @@ public class WidthTests
 
                 interface IFirstLongMarker { }
 
-                ↓[System.Obsolete][System.Serializable] public partial class C<T>(int x, int y) : B(x + y + x + y + x, x + y + x + y + x), IFirstLongMarker where T : class { }↑
+                ↓[System.Obsolete][System.Serializable] public partial class C<T>(int x, int y) : B(((((((((x)))))))), ((((((((x))))))))), IFirstLongMarker where T : class { }↑
                 """,
                 """
                 public class B(int x, int y);
@@ -257,8 +257,8 @@ public class WidthTests
                     int y
                 )
                     : B(
-                        x + y + x + y + x,
-                        x + y + x + y + x
+                        ((((((((x)))))))),
+                        ((((((((x))))))))
                     ),
                         IFirstLongMarker
                     where T : class
