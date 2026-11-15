@@ -251,8 +251,7 @@ public class HostTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Unbound nameof operand"
+        Items = ItemCount.Single
     )]
     public Task Fix_unbound_nameof_omitted_interior_collapses_inside_chopped_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
