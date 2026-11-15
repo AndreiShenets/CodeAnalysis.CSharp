@@ -37,6 +37,7 @@ public class LayoutTests
                     var nested = items.FilterBy(other.FilterBy(key).OrderBy(key));
                     var text = items.FilterBy("a.b.c.d").OrderBy(value) /* .x.y.z */;
                     var spaced = items .FilterBy(value) .OrderBy(value);
+                    var named = items.FilterBy(nameof(value)).OrderBy(value);
                     var staticPath = System.Linq.Enumerable.Empty<int>().ToString();
                 }
             }
