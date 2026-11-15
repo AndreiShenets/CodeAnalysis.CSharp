@@ -46,7 +46,8 @@ public class LayoutTests
                     Create(
                         1
                     )
-                    with { };
+                    with
+                    { };
             }
             """
         );
@@ -158,7 +159,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_multiline_receiver_moves_with_below_at_receiver_baseline() =>
+    public Task Fix_multiline_receiver_moves_with_and_initializer_to_own_lines_at_receiver_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             record R(int A);
@@ -171,6 +172,11 @@ public class LayoutTests
                     ↓Create(
                         1
                     ) with { }↑;
+
+                R compact =
+                    ↓Create(
+                        1
+                    ) with { A = 1 }↑;
 
                 R multiline =
                     ↓Create(
@@ -191,7 +197,17 @@ public class LayoutTests
                     Create(
                         1
                     )
-                    with { };
+                    with
+                    { };
+
+                R compact =
+                    Create(
+                        1
+                    )
+                    with
+                    {
+                        A = 1
+                    };
 
                 R multiline =
                     Create(
