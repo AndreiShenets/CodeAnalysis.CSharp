@@ -211,6 +211,50 @@ public class WidthTests
     [Test]
     [TestArea(
         typeof(TypeArgumentListSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 36,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_opener_join_keeps_value_arguments_first_in_one_fix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(36)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    static int J<T>(T a, T b) => 0;
+
+                    void M()
+                    {
+                        ↓J
+                            <string>↑↓("first", "second")↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    static int J<T>(T a, T b) => 0;
+
+                    void M()
+                    {
+                        J<string>(
+                            "first",
+                            "second"
+                        );
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeArgumentListSyntax),
         typeof(ObjectCreationExpressionSyntax),
         AssertionKind.Fix,
         Trigger.OverWidth,
