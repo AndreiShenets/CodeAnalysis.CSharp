@@ -30,32 +30,7 @@ internal static class InvocationExpressionSyntaxExtensions
         ///             .CompareTo // guard
         ///                 (value);
         /// ]]></code></example>
-        /// <remarks>When the argument list will be multiline, the callee is recorded so width checks inside it
-        /// measure only up to <c>(</c>; see <see cref="PredictedArgumentBreakExtensions"/>.</remarks>
         internal (InvocationExpressionSyntax Node, bool Changed) ReformatLayout(
-            FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker,
-            SyntaxTrivia newLine,
-            CancellationToken cancellationToken
-        )
-        {
-            (InvocationExpressionSyntax result, bool changed) =
-                node.ReformatOwnedLayout(options, indentationWalker, newLine, cancellationToken);
-
-            if (!node.ContainsDiagnostics)
-            {
-                node.ArgumentList.RecordPredictedBreakAfter(
-                    result.Expression,
-                    options,
-                    indentationWalker,
-                    cancellationToken
-                );
-            }
-
-            return (result, changed);
-        }
-
-        private (InvocationExpressionSyntax Node, bool Changed) ReformatOwnedLayout(
             FormattingOptions options,
             StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,

@@ -47,29 +47,7 @@ internal static class PrimaryConstructorBaseTypeSyntaxExtensions
         /// { }
         /// </code>
         /// </example>
-        /// <remarks>When the argument list will be multiline, the type is recorded so width checks inside it measure
-        /// only up to <c>(</c>; see <see cref="PredictedArgumentBreakExtensions"/>.</remarks>
         internal (PrimaryConstructorBaseTypeSyntax Node, bool Changed) Reformat(
-            FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker,
-            SyntaxTrivia newLine,
-            CancellationToken cancellationToken
-        )
-        {
-            (PrimaryConstructorBaseTypeSyntax result, bool changed) =
-                node.ReformatOwnedLayout(options, indentationWalker, newLine, cancellationToken);
-
-            node.ArgumentList.RecordPredictedBreakAfter(
-                result.Type,
-                options,
-                indentationWalker,
-                cancellationToken
-            );
-
-            return (result, changed);
-        }
-
-        private (PrimaryConstructorBaseTypeSyntax Node, bool Changed) ReformatOwnedLayout(
             FormattingOptions options,
             StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,

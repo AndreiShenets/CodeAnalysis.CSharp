@@ -34,8 +34,6 @@ internal static class ObjectCreationExpressionSyntaxExtensions
         ///         new // keep
         ///             P(1)
         /// </code></example>
-        /// <remarks>When the argument list will be multiline, the type is recorded so width checks inside it measure
-        /// only up to <c>(</c>; see <see cref="PredictedArgumentBreakExtensions"/>.</remarks>
         internal (ObjectCreationExpressionSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
             StructuralHonestyIndentationWalker indentationWalker,
@@ -48,26 +46,6 @@ internal static class ObjectCreationExpressionSyntaxExtensions
                 return (node, false);
             }
 
-            (ObjectCreationExpressionSyntax result, bool changed) =
-                node.ReformatOwnedLayout(options, indentationWalker, newLine, cancellationToken);
-
-            node.ArgumentList?.RecordPredictedBreakAfter(
-                result.Type,
-                options,
-                indentationWalker,
-                cancellationToken
-            );
-
-            return (result, changed);
-        }
-
-        private (ObjectCreationExpressionSyntax Node, bool Changed) ReformatOwnedLayout(
-            FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker,
-            SyntaxTrivia newLine,
-            CancellationToken cancellationToken
-        )
-        {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             bool initializerMultiline =

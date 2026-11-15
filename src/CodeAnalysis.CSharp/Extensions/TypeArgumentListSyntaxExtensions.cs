@@ -17,8 +17,8 @@ internal static class TypeArgumentListSyntaxExtensions
         /// whose current line is too long. Omitted-only lists collapse or keep protected arity instead and never
         /// expand for width. Opener placement belongs to the generic name; entry interiors keep their owners.
         /// </summary>
-        /// <remarks>Width is measured on the opener's current line in its available parent context, ending at a
-        /// following argument opener that its host predicts will break, so value arguments chop first.</remarks>
+        /// <remarks>Width is measured on the opener's current line in its available parent context, ending at the
+        /// opener of a following argument list that will be multiline, so value arguments chop first.</remarks>
         /// <example>At field level 1 and max_line_length = 26:
         /// <code><![CDATA[
         /// // Before:
@@ -62,7 +62,7 @@ internal static class TypeArgumentListSyntaxExtensions
             bool widthChanged = false;
 
             if (!result.IsMultiline(cancellationToken)
-                && node.WillChopForWidth(result, options, indentationWalker)
+                && node.WillChopForWidth(result, options, indentationWalker, cancellationToken)
             )
             {
                 (result, widthChanged) =
@@ -94,7 +94,7 @@ internal static class TypeArgumentListSyntaxExtensions
         {
             if (!node.IsMultiline(cancellationToken))
             {
-                return !node.IsOmittedOnly() && node.WillChopForWidth(node, options, indentationWalker);
+                return !node.IsOmittedOnly() && node.WillChopForWidth(node, options, indentationWalker, cancellationToken);
             }
 
             return !node.IsOmittedOnly() || !node.HasWhitespaceOnlyInterior();
@@ -102,17 +102,82 @@ internal static class TypeArgumentListSyntaxExtensions
 
         /// <summary>
         /// Decides width chopping of a compact ordinary list: the candidate's current line, measured in the list's
-        /// parent context up to a predicted argument opener, exceeds the maximum length. Equality fits.
+        /// parent context, exceeds the maximum length. Equality fits. When the name is the callee or type of a call,
+        /// creation or primary base whose argument list will be multiline, the line ends at that list's opener,
+        /// so value arguments chop first.
         /// </summary>
-        /// <example>At max_line_length = 36, <c>J&lt;string&gt;("first", "second");</c> at level 2 returns false
-        /// (the arguments chop first); <c>System.Tuple.Create&lt;int, string&gt;(1, "a");</c> returns true.</example>
+        /// <example>At max_line_length = 36 and statement level 2:
+        /// <code><![CDATA[
+        /// J<string>("first", "second");         // false: measures "J<string>(" after the arguments chop
+        /// System.Tuple.Create<int, string>(1, "a"); // true: "System.Tuple.Create<int, string>(" is still too long
+        /// ]]></code></example>
         private bool WillChopForWidth(
             TypeArgumentListSyntax candidate,
             FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker
-        ) =>
-            candidate.Arguments.Count > 0
-            && indentationWalker.IsMaxLineLengthExceededBeforePredictedArgumentBreak(node, candidate, options);
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        )
+        {
+            if (candidate.Arguments.Count == 0)
+            {
+                return false;
+            }
+
+            TypeArgumentListSyntax contextual = (TypeArgumentListSyntax)indentationWalker.GetInContext(node, candidate);
+            SyntaxToken first = contextual.GetFirstToken();
+
+            if (contextual.GetFollowingArgumentList() is { } arguments
+                && first.Span.ConnectsOnTheSameLineWith(arguments.OpenParenToken.Span, contextual.SyntaxTree, cancellationToken)
+                && arguments.WillBeMultiline(options, indentationWalker, cancellationToken)
+            )
+            {
+                return contextual.AncestorsAndSelf()
+                    .Last()
+                    .IsMaxLineLengthExceeded(options, first, arguments.OpenParenToken, cancellationToken);
+            }
+
+            return first.IsMaxLineLengthExceeded(options, cancellationToken);
+        }
+
+        /// <summary>
+        /// Finds the argument list that directly follows the name owning this list: the name, possibly reached
+        /// through qualified, alias-qualified, member-access or member-binding names, must be the callee of an
+        /// invocation or the type of an object creation or primary base. This is an approved syntax-structure
+        /// exception: it reads ancestors and that sibling list only, and never formats them.
+        /// </summary>
+        /// <example>
+        /// <code><![CDATA[
+        /// J<string>("first", "second")      // the invocation's ("first", "second")
+        /// a.b.M<int>(1)                     // the invocation's (1)
+        /// new System.Tuple<int, string>(1, "a") // the creation's (1, "a")
+        /// System.Tuple<int> value;          // null: no argument list follows
+        /// ]]></code></example>
+        private ArgumentListSyntax? GetFollowingArgumentList()
+        {
+            SyntaxNode? name = node.Parent;
+
+            while (name?.Parent is { } parent
+                && parent switch
+                {
+                    QualifiedNameSyntax qualified => qualified.Right == name,
+                    AliasQualifiedNameSyntax aliased => aliased.Name == name,
+                    MemberAccessExpressionSyntax access => access.Name == name,
+                    MemberBindingExpressionSyntax binding => binding.Name == name,
+                    _ => false
+                }
+            )
+            {
+                name = parent;
+            }
+
+            return name?.Parent switch
+            {
+                InvocationExpressionSyntax invocation when invocation.Expression == name => invocation.ArgumentList,
+                ObjectCreationExpressionSyntax creation when creation.Type == name => creation.ArgumentList,
+                PrimaryConstructorBaseTypeSyntax entry when entry.Type == name => entry.ArgumentList,
+                _ => null
+            };
+        }
 
         /// <summary>
         /// Normalizes entry, comma and closer boundaries at the supplied opener baseline, with optional chopping.
