@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_two_hop_and_independently_counted_chains() =>
+    public Task No_diagnostic_for_short_two_hop_and_independently_counted_chains() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -32,13 +32,12 @@ public class LayoutTests
                 C OrderBy(int first, int second) => this;
                 C ThenBy(int value) => this;
 
-                void M(C items, C other, int value, int values, int first, int second)
+                void M(C items, C other, int value, int key)
                 {
-                    var twoHops = items.FilterBy(value, values).OrderBy(value, value);
-                    var nested = items.FilterBy(other.FilterBy(value).OrderBy(value)).OrderBy(values);
-                    var text = items.FilterBy("a.b.c.d.e.f.g.h.i.j.k.l.m.n").OrderBy(value) /* .x.y.z */;
+                    var nested = items.FilterBy(other.FilterBy(key)).OrderBy(key);
+                    var text = items.FilterBy("a.b.c.d").OrderBy(value) /* .x.y.z */;
                     var spaced = items .FilterBy(value) .OrderBy(value);
-                    var staticPath = System.Linq.Enumerable.Range(first, second).GetEnumerator();
+                    var staticPath = System.Linq.Enumerable.Empty<int>().ToString();
                 }
             }
             """
@@ -94,27 +93,32 @@ public class LayoutTests
         typeof(MemberAccessExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.Fix,
-        Trigger.EntryCount,
+        Trigger.CompactExpansionThreshold,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_more_than_two_hops_expand_regardless_of_length_keeping_short_first_hop() =>
+    public Task Fix_more_than_two_hops_or_over_fifty_characters_expand_keeping_short_first_hop() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 C Next => this;
                 C FilterBy(int value) => this;
+                C FilterBy(int first, int second) => this;
                 C OrderBy(int value) => this;
+                C OrderBy(int first, int second) => this;
                 C ThenBy(int value) => this;
 
-                void M(C items, int value)
+                void M(C items, int value, int values)
                 {
-                    var twoHops =
-                        items.FilterBy(value).OrderBy(value);
+                    var exact =
+                        items.FilterBy(value, value).OrderBy(value, value);
+
+                    var longer =
+                        ↓items.FilterBy(value, values).OrderBy↑(value, value);
 
                     var threeHops =
                         ↓items.FilterBy(value).OrderBy(value).ThenBy↑(value);
@@ -129,13 +133,19 @@ public class LayoutTests
             {
                 C Next => this;
                 C FilterBy(int value) => this;
+                C FilterBy(int first, int second) => this;
                 C OrderBy(int value) => this;
+                C OrderBy(int first, int second) => this;
                 C ThenBy(int value) => this;
 
-                void M(C items, int value)
+                void M(C items, int value, int values)
                 {
-                    var twoHops =
-                        items.FilterBy(value).OrderBy(value);
+                    var exact =
+                        items.FilterBy(value, value).OrderBy(value, value);
+
+                    var longer =
+                        items.FilterBy(value, values)
+                            .OrderBy(value, value);
 
                     var threeHops =
                         items.FilterBy(value)
@@ -281,7 +291,7 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine,
         ExplicitUniqueAttribute = "StaticPathHead"
     )]
-    public Task Fix_static_path_forms_chain_head_while_variable_receiver_hops_all_count() =>
+    public Task Fix_static_path_acts_as_receiver_while_variable_receiver_hops_all_count() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             using System.Linq;
@@ -318,8 +328,7 @@ public class LayoutTests
                 void M(C items, int first, int second, int value)
                 {
                     var range =
-                        System.Linq.Enumerable
-                            .Range(first, second)
+                        System.Linq.Enumerable.Range(first, second)
                             .Where(IsPositive)
                             .ToList();
 

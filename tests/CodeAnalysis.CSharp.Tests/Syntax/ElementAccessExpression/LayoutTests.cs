@@ -28,12 +28,12 @@ public class LayoutTests
                 C FilterBy(int value) => this;
                 C OrderBy(int value) => this;
 
-                void M(C items, int value, int index)
+                void M(C items, int value, int key)
                 {
                     var attached = items[value];
                     var spaced = items [value];
                     var called = items.FilterBy(value)[value];
-                    var twoHops = items[index].FilterBy(value).OrderBy(value)[index];
+                    var twoHops = items[key].FilterBy(value).OrderBy(value)[key];
                 }
             }
             """
