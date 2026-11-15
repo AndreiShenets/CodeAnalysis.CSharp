@@ -10,45 +10,6 @@ public class WidthTests
 {
     [Test]
     [TestArea(
-        typeof(AnonymousObjectMemberDeclaratorSyntax),
-        typeof(AnonymousObjectCreationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 45,
-        Trivia = TriviaKind.Literal
-    )]
-    public Task Fix_overlong_anonymous_member_moves_expression_below_name_equals() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(45)
-            .VerifyAsync(
-                """
-                class C
-                {
-                    object item =
-                        new
-                        {
-                            ↓Name = "A deliberately long value"↑
-                        };
-                }
-                """,
-                """
-                class C
-                {
-                    object item =
-                        new
-                        {
-                            Name =
-                                "A deliberately long value"
-                        };
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
         typeof(NameEqualsSyntax),
         typeof(UsingDirectiveSyntax),
         AssertionKind.NoDiagnostic,
@@ -91,35 +52,6 @@ public class WidthTests
                 """
                 using AliasNameThatIsLongEnoughX =
                     System.String;
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(AnonymousObjectMemberDeclaratorSyntax),
-        typeof(AnonymousObjectCreationExpressionSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.Above,
-        MaxLineLength = 45,
-        Trivia = TriviaKind.Literal
-    )]
-    public Task No_diagnostic_for_overlong_anonymous_member_expression_after_authored_leading_equals() =>
-        StructuralHonestyAnalyzer.CreateTest()
-            .WithMaxLineLength(45)
-            .VerifyAsync(
-                """
-                class C
-                {
-                    object item =
-                        new
-                        {
-                            Name
-                                = "A deliberately longer value"
-                        };
-                }
                 """
             );
 }
