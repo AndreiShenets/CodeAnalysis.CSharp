@@ -70,6 +70,10 @@ internal static class MultilinePredictionExtensions
                     => with.WillBeMultiline(options, indentationWalker, cancellationToken),
                 InitializerExpressionSyntax initializer
                     => initializer.WillBeMultiline(options, indentationWalker, cancellationToken),
+                GenericNameSyntax name
+                    => name.WillBeMultiline(options, indentationWalker, cancellationToken),
+                TypeArgumentListSyntax list
+                    => list.WillBeMultiline(options, indentationWalker, cancellationToken),
                 _ => node.HasMultilineSpan(cancellationToken)
             };
     }

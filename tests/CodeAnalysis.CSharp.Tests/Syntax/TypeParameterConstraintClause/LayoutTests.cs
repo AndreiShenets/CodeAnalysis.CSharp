@@ -371,11 +371,10 @@ public class LayoutTests
             """
             #nullable enable
             class Types<T>
-                ↓where T : System.Collections.Generic.IEnumerable<
+                ↓where T : System.Collections
 
-              int /* interior
+              .IEnumerable↑ /* interior
              unchanged */
-              >↑
             { }
 
             class Constructor<T>
@@ -398,11 +397,10 @@ public class LayoutTests
             #nullable enable
             class Types<T>
                 where T
-                    : System.Collections.Generic.IEnumerable<
+                    : System.Collections
 
-              int /* interior
+              .IEnumerable /* interior
              unchanged */
-              >
             { }
 
             class Constructor<T>

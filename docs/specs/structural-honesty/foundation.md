@@ -27,7 +27,7 @@ The [all-host constraint-section contract](constraint-sections.md) authorizes pa
 
 The [attribute-list executable contract](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/AttributeList/) supplies the reviewed list-interior rules; [retained host-owned exterior requirements](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/360#issuecomment-6636919265) apply even when the host's other formatting is unspecified or unimplemented. The containing parent owns the first list's start; the attribute host owns inter-list and final-list / following-code boundaries. This authorization does not extend to other host boundaries or attribute-entry interiors.
 
-[Generic-name attachment](syntax/generic-name.md) and [type-argument formatting](syntax/type-argument-list.md) retain all-host behavior through otherwise unformatted parents. Their [direct-owner cooperation requirements](syntax/type-argument-list.md#owner-to-owner-cooperation) include value-argument-before-type-argument width ordering and reconciliation. Historical child-request wording is not implementation permission under the architecture; reconcile it in [#242](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/242). This does not enable other enclosing-kind boundaries; excluded using-directive child interiors and documentation interiors remain protected.
+[Generic-name](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/GenericName/) and [type-argument-list](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeArgumentList/) tests define all-host behavior, including through otherwise unformatted parents and inside using-directive targets. A host's predicted argument-list chop ends the measured line of its callee or type at `(`, so value arguments chop before type arguments. This does not enable other enclosing-kind boundaries; documentation interiors remain protected.
 
 ### Rewrite ownership and contextual observation
 
@@ -123,8 +123,8 @@ Each owning syntax contract explicitly selects the boundaries that join. At a se
 | Empty parameter-list `(` / `)` interior, in every host | No space | [ParameterList executable contract](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/LayoutTests.cs); other list classes retain their own profiles |
 | Initializer `base` or `this` / argument `(` | No space | [ConstructorInitializer executable contract](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ConstructorInitializer/LayoutTests.cs), including [join-induced argument-width integration](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ConstructorInitializer/WidthTests.cs) |
 | Primary-base type / argument `(` | No space | [Primary-constructor base-type tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/PrimaryConstructorBaseType/) |
-| Generic-name identifier / type-argument `<` | No space | [Generic name](syntax/generic-name.md#attachment-and-baselines) |
-| Separated interior token boundaries of an unprotected omitted-only type-argument list | No space | [Type-argument list](syntax/type-argument-list.md#omitted-only-lists); the complete interior must qualify |
+| Generic-name identifier / type-argument `<` | No space | [GenericName tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/GenericName/LayoutTests.cs) |
+| Separated interior token boundaries of an unprotected omitted-only type-argument list | No space | [TypeArgumentList tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeArgumentList/LayoutTests.cs); the complete interior must qualify |
 
 Trailing `=>`, initializer `:`, and base-list `:` do not join a separated operand. Method-name and class/struct/record-name / type-parameter `<` boundaries remain unchanged. Other parameter-list hosts do not acquire opener joining from the shared list contract.
 

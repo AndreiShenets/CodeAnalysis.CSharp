@@ -7,7 +7,7 @@ Start formatter work with the [formatter workflow](../../../.agents/skills/forma
 | Source | Authority |
 | --- | --- |
 | Human-reviewed executable tests | Detailed behavioral contract for their explicitly reviewed scope; a committed or passing test alone is not approval |
-| [Retained syntax requirements](#syntax-specs) and [shared rules](#shared-rules) | Unmigrated requirements until they have reviewed durable homes or explicit linked unresolved work |
+| [Shared rules](#shared-rules) | Unmigrated requirements until they have reviewed durable homes or explicit linked unresolved work |
 | [Common defaults](../../../.agents/skills/formatter-workflow/references/common-rules.md) | Agreed cross-cutting defaults; syntax-specific exceptions stay with their owning contracts |
 | [Architecture reference](../../../.agents/skills/formatter-workflow/references/architecture.md) | Implementation ownership; historical child requests or contextual-observation prose grants no exception |
 | [Glossary](../../../GLOSSARY.md) | Agreed terminology, not a behavioral contract |
@@ -45,22 +45,13 @@ Suites are grouped by [concrete syntax class](../../../.agents/skills/formatter-
 | AttributeList | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/AttributeList/) | List interiors: [#261](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/261); [retained host exteriors and concrete owners](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/360#issuecomment-6636919265), not all-host delivery |
 | ParameterList | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ParameterList/) | List-owned layout: [#264](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/264); host-deferral accounting [#361](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/361), specifier [#51](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/51) |
 | TypeParameterList | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterList/) | List interiors: [#265](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/265); local host [#132](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/132); entry interiors [#335](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/335) |
+| GenericName | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/GenericName/) | Identifier/opener attachment: [#77](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/77), delivered under [#242](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/242) |
+| TypeArgumentList | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeArgumentList/) | Supplied/omitted list layout, width and value-before-type ordering: [#242](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/242) |
 | TypeParameterConstraintClause | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeParameterConstraintClause/) | Clause interiors: [#266](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/266); parent-owned [section contract](constraint-sections.md), retained host [#132](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/132) |
 | RefType | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/RefType/) | Owned ref/readonly/type boundaries and regression accounting: [#263](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/263) |
 | ArgumentList | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArgumentList/) | List-owned boundaries/width: [#259](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/259) |
 | ArrowExpressionClause | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArrowExpressionClause/) | Host-independent clause interiors: [#260](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/260); whole-clause placement stays host-owned |
 | Block | [Tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/Block/) | Braces/direct statements and retained mixed-owner requirements: [#262](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/262); body-start placement stays host-owned |
-
-## Syntax Specs
-
-These files retain unmigrated requirements, not current implementation descriptions or new Markdown publication tasks. Do not infer a complete-kind contract from a narrow cooperation rule.
-
-| Retained contract | Scope and owner |
-| --- | --- |
-| [GenericName](syntax/generic-name.md) | Identifier/opener attachment: [#242](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/242), remaining discussion [#77](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/77) |
-| [TypeArgumentList](syntax/type-argument-list.md) | Supplied/omitted list profiles and [invocation](syntax/type-argument-list.md#invocation-cooperation)/[explicit creation](syntax/type-argument-list.md#object-creation-cooperation) cooperation: [#242](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/242); broader owners [#109](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/109)/[#134](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/134) |
-
-The using-host source conflict remains with [#242](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/242); its closed-unmerged PR #243 does not establish target delivery or override the [using-interior exclusion](exclusions.md#using-directives). Historical child-formatting requests retain behavioral ordering requirements, not permission to bypass the architecture.
 
 ## Shared Rules
 

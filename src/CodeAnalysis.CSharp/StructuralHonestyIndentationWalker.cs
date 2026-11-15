@@ -88,6 +88,20 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
+    /// Returns a candidate replacement placed in the original node's available enclosing context, restoring
+    /// registered parent context without registering the result or changing the cache. Use it for read-only
+    /// queries that need the candidate's current ancestors and following code.
+    /// </summary>
+    /// <example>For a candidate <c>&lt;string&gt;</c> replacing the type list of <c>J&lt;string&gt;</c> in
+    /// <c>J&lt;string&gt;("first", "second");</c>, returns that list whose ancestors include the invocation.</example>
+    internal SyntaxNode GetInContext(SyntaxNode original, SyntaxNode candidate)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        return ReplaceInContext(GetPartWithParent(original), candidate).AsNode()!;
+    }
+
+    /// <summary>
     /// Tests the line containing a chosen candidate token in the original node's available enclosing context,
     /// like the first-token overload. The target must belong to the candidate; nothing is registered or cached.
     /// </summary>
@@ -280,6 +294,9 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Argument-list closers return to that baseline and standalone commas use one additional level.
     /// Type-parameter entries and commas use one level beyond the list start even when inline;
     /// the closing angle bracket returns to the list baseline without observing entry interiors.
+    /// A type-argument list starts at the level of the code leading its generic name's line, one level in
+    /// when protective trivia keeps its opener on its own line; entries and commas add one level and the
+    /// closer returns to the list baseline.
     /// Clause direct continuations use one flat level beyond where; inline clauses inherit the
     /// preceding direct header component's start, not a closing line inside that component.
     /// Attribute lists inherit the host start; entries and commas use B + 1, or B + 2 when
@@ -613,6 +630,18 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.GreaterThanToken, TypeParameterListSyntax) => (parent, 0),
 
             (SyntaxKind.TypeParameter or SyntaxKind.CommaToken, TypeParameterListSyntax)
+                => (parent, 1),
+
+            // A type-argument list starts at the level of the code leading its name's line, one level in when
+            // protective trivia keeps the opener on its own line.
+            (SyntaxKind.TypeArgumentList, GenericNameSyntax name)
+                => (GetLineLeadingToken(name.Identifier), isFirstCodeOnLine ? 1u : 0u),
+
+            // Type-argument entries and commas use one level beyond the list; the closer returns to it.
+            (SyntaxKind.GreaterThanToken, TypeArgumentListSyntax) => (parent, 0),
+
+            (_, TypeArgumentListSyntax)
+                when part.IsNode || part.IsKind(SyntaxKind.CommaToken)
                 => (parent, 1),
 
             // Constraints and their commas continue one level past the colon's prefix level.

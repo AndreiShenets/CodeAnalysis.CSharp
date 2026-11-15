@@ -218,22 +218,16 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                interface IG<T> { }
-
                 interface I
-                    ↓: System.IDisposable, IG<
-                        int
-                    >↑
+                    ↓: System.IDisposable, System
+                        .ICloneable↑
                 { }
                 """,
                 """
-                interface IG<T> { }
-
                 interface I
                     : System.IDisposable,
-                        IG<
-                        int
-                    >
+                        System
+                        .ICloneable
                 { }
                 """
             );
