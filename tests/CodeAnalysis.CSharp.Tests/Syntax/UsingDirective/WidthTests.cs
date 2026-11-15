@@ -140,16 +140,16 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 32
     )]
-    public Task Fix_alias_target_moves_once_without_splitting_an_unavoidably_overlong_generic_interior() =>
+    public Task Fix_alias_target_moves_once_without_splitting_an_unavoidably_overlong_target() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
-                ↓global using Items = System.Collections.Generic.Dictionary<string, int>;↑
+                ↓global using Items = System.Collections.Specialized.StringCollection;↑
                 """,
                 """
                 global using Items =
-                    System.Collections.Generic.Dictionary<string, int>;
+                    System.Collections.Specialized.StringCollection;
                 """
             );
 

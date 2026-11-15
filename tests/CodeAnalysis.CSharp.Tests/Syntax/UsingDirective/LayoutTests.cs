@@ -130,10 +130,9 @@ public class LayoutTests
             """
             using
                 Name = System.Collections.Specialized;
-            using Items
-                = System.Collections.Generic.List<
-            int
-            >;
+            using Pair
+                = (int First,
+            int Second);
             """
         );
 
@@ -152,21 +151,19 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             ↓using
-                    Items
+                    Pair
                         =
 
-                        System.Collections.Generic.List<
-            int
-            >
+                        (int First,
+            int Second)
 
                     ;↑
             """,
             """
             using
-                Items =
-                    System.Collections.Generic.List<
-            int
-            >;
+                Pair =
+                    (int First,
+            int Second);
             """
         );
 }
