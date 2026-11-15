@@ -120,19 +120,10 @@ public class WidthTests
         WidthPosition.Below,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_object_with_and_complex_element_combined_threshold_boundaries() =>
+    public Task No_diagnostic_for_three_object_with_and_complex_element_entries_at_fifty_characters() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             using System.Collections;
-            using System.Collections.Generic;
-
-            class P
-            {
-                public int Alpha { get; set; }
-                public int Bravo { get; set; }
-                public int Charlie { get; set; }
-                public int Delta { get; set; }
-            }
 
             class Q
             {
@@ -141,38 +132,29 @@ public class WidthTests
                 public long Third { get; set; }
             }
 
-            record R(int Alpha, int Bravo, int Charlie, int Delta);
+            record R(long First, long Second, long Third);
 
             class Table : IEnumerable
             {
-                public void Add(long a, long b, long c, long d) { }
+                public void Add(long a, long b, long c) { }
 
                 public IEnumerator GetEnumerator() => null!;
             }
 
             class C
             {
-                static R Seed = new(1, 2, 3, 4);
+                static R Seed = new(1, 2, 3);
 
-                P objectExactlyFifty =
-                    new P { Alpha = 1, Bravo = 2, Charlie = 3, Delta = 400 };
-
-                Q threeLongEntries =
-                    new Q { First = 1000000000, Second = 2000000000, Third = 3 };
+                Q objectExactlyFifty =
+                    new Q { First = 10000000, Second = 20000000, Third = 3 };
 
                 R withExactlyFifty =
-                    Seed with { Alpha = 1, Bravo = 2, Charlie = 3, Delta = 400 };
-
-                Dictionary<string, string> twoLongComplexEntries =
-                    new()
-                    {
-                        { "first-long-dictionary-key", "second-long-value" }
-                    };
+                    Seed with { First = 10000000, Second = 20000000, Third = 3 };
 
                 Table complexExactlyFifty =
                     new()
                     {
-                        { 1000000000, 2000000000, 3000000000, 4000000000 }
+                        { 1000000000000000, 2000000000000000, 3000000000 }
                     };
             }
             """
@@ -189,41 +171,66 @@ public class WidthTests
         WidthPosition.Below,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_four_object_entries_at_fifty_one_characters_expand_below_maximum_width() =>
+    public Task Fix_four_object_entries_or_fifty_one_characters_expand_below_maximum_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class P
             {
-                public int Alpha { get; set; }
-                public int Bravo { get; set; }
-                public int Charlie { get; set; }
-                public int Delta { get; set; }
+                public int A { get; set; }
+                public int B { get; set; }
+                public int C { get; set; }
+                public int D { get; set; }
+            }
+
+            class Q
+            {
+                public long First { get; set; }
+                public long Second { get; set; }
+                public long Third { get; set; }
             }
 
             class C
             {
-                P value =
-                    ↓new P { Alpha = 1, Bravo = 2, Charlie = 3, Delta = 4000 }↑;
+                P fourShort =
+                    ↓new P { A = 1, B = 2, C = 3, D = 4 }↑;
+
+                Q fiftyOne =
+                    ↓new Q { First = 10000000, Second = 20000000, Third = 30 }↑;
             }
             """,
             """
             class P
             {
-                public int Alpha { get; set; }
-                public int Bravo { get; set; }
-                public int Charlie { get; set; }
-                public int Delta { get; set; }
+                public int A { get; set; }
+                public int B { get; set; }
+                public int C { get; set; }
+                public int D { get; set; }
+            }
+
+            class Q
+            {
+                public long First { get; set; }
+                public long Second { get; set; }
+                public long Third { get; set; }
             }
 
             class C
             {
-                P value =
+                P fourShort =
                     new P
                     {
-                        Alpha = 1,
-                        Bravo = 2,
-                        Charlie = 3,
-                        Delta = 4000
+                        A = 1,
+                        B = 2,
+                        C = 3,
+                        D = 4
+                    };
+
+                Q fiftyOne =
+                    new Q
+                    {
+                        First = 10000000,
+                        Second = 20000000,
+                        Third = 30
                     };
             }
             """
@@ -240,13 +247,15 @@ public class WidthTests
         WidthPosition.Below,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_four_complex_element_entries_at_fifty_one_characters_expand_below_maximum_width() =>
+    public Task Fix_four_complex_element_entries_or_fifty_one_characters_expand_below_maximum_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             using System.Collections;
 
             class Table : IEnumerable
             {
+                public void Add(long a, long b, long c) { }
+
                 public void Add(long a, long b, long c, long d) { }
 
                 public IEnumerator GetEnumerator() => null!;
@@ -257,7 +266,8 @@ public class WidthTests
                 Table value =
                     new()
                     {
-                        ↓{ 1000000000, 2000000000, 3000000000, 40000000000 }↑
+                        ↓{ 1, 2, 3, 4 }↑,
+                        ↓{ 1000000000000000, 2000000000000000, 30000000000 }↑
                     };
             }
             """,
@@ -266,6 +276,8 @@ public class WidthTests
 
             class Table : IEnumerable
             {
+                public void Add(long a, long b, long c) { }
+
                 public void Add(long a, long b, long c, long d) { }
 
                 public IEnumerator GetEnumerator() => null!;
@@ -277,10 +289,15 @@ public class WidthTests
                     new()
                     {
                         {
-                            1000000000,
-                            2000000000,
-                            3000000000,
-                            40000000000
+                            1,
+                            2,
+                            3,
+                            4
+                        },
+                        {
+                            1000000000000000,
+                            2000000000000000,
+                            30000000000
                         }
                     };
             }

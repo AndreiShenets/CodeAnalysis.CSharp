@@ -19,19 +19,13 @@ public class WidthTests
         WidthPosition.Below,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_combined_count_and_length_threshold_boundaries() =>
+    public Task No_diagnostic_for_three_members_at_fifty_characters() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 object exactlyFifty =
-                    new { Alpha = 1, Bravo = 2, Charlie = 3, Del = 4 };
-
-                object threeLongMembers =
-                    new { FirstLongName = 1, SecondLongName = 2, ThirdLongName = 3 };
-
-                object manyShortMembers =
-                    new { A = 1, B = 2, C = 3, D = 4, E = 5, F = 6 };
+                    new { Alpha = 1, Bravo = 2, CharlieDelta = 30000 };
             }
             """
         );
@@ -47,13 +41,16 @@ public class WidthTests
         WidthPosition.Below,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_four_members_over_fifty_characters_expand_in_place_or_below_equals() =>
+    public Task Fix_four_members_or_fifty_one_characters_expand_in_place_or_below_equals() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
-                object value =
-                    ↓new { Alpha = 1, Bravo = 2, Charlie = 3, Delt = 4 }↑;
+                object fourShort =
+                    ↓new { A = 1, B = 2, C = 3, D = 4 }↑;
+
+                object fiftyOne =
+                    ↓new { Alpha = 1, Bravo = 2, CharlieDelta = 300000 }↑;
 
                 object inline ↓= new { First = 1, Second = 2, Third = 3, Fourth = 4 }↑;
             }
@@ -61,13 +58,21 @@ public class WidthTests
             """
             class C
             {
-                object value =
+                object fourShort =
+                    new
+                    {
+                        A = 1,
+                        B = 2,
+                        C = 3,
+                        D = 4
+                    };
+
+                object fiftyOne =
                     new
                     {
                         Alpha = 1,
                         Bravo = 2,
-                        Charlie = 3,
-                        Delt = 4
+                        CharlieDelta = 300000
                     };
 
                 object inline =

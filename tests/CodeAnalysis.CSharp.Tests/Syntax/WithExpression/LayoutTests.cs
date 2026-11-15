@@ -118,7 +118,7 @@ public class LayoutTests
                 static R Seed = new(1, 2, 3, 4);
 
                 R value =
-                    ↓Seed with { Alpha = 1, Bravo = 2, Charlie = 3, Delta = 4000 }↑;
+                    ↓Seed with { Alpha = 1, Bravo = 2, Charlie = 3, Delta = 4 }↑;
             }
             """,
             """
@@ -134,7 +134,7 @@ public class LayoutTests
                         Alpha = 1,
                         Bravo = 2,
                         Charlie = 3,
-                        Delta = 4000
+                        Delta = 4
                     };
             }
             """
