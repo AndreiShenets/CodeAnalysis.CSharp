@@ -24,6 +24,8 @@ public class LayoutTests
             """
             class C
             {
+                C Settings => this;
+                C Display => this;
                 C FilterBy(int value) => this;
                 C FilterBy(int first, int second) => this;
                 C FilterBy(string text) => this;
@@ -39,6 +41,7 @@ public class LayoutTests
                     var nested = items.FilterBy(other.FilterBy(value).OrderBy(value)).OrderBy(values);
                     var text = items.FilterBy("a.b.c.d.e.f.g.h.i.j.k.l.m.n").OrderBy(value) /* .x.y.z */;
                     var spaced = items .FilterBy(value) .OrderBy(value);
+                    var staticPath = items.Settings.Display.FilterBy(values).OrderBy(values);
                 }
             }
             """
@@ -253,6 +256,54 @@ public class LayoutTests
                         GetItems()[first]
                             .FilterBy(value)
                             .OrderBy(value);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "StaticPathHead"
+    )]
+    public Task Fix_static_path_forms_chain_head_and_first_counted_hop_breaks() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C Settings => this;
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+                C ThenBy(int value) => this;
+
+                void M(C items, int value)
+                {
+                    var sorted =
+                        ↓items.Settings.FilterBy(value).OrderBy(value).ThenBy↑(value);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C Settings => this;
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+                C ThenBy(int value) => this;
+
+                void M(C items, int value)
+                {
+                    var sorted =
+                        items.Settings
+                            .FilterBy(value)
+                            .OrderBy(value)
+                            .ThenBy(value);
                 }
             }
             """
@@ -692,12 +743,14 @@ public class LayoutTests
                     public Node* Next;
                     public int Value;
 
-                    static int Read(Node* first)
-                    {
-                        var value =
-                            ↓first->Next->Next->Next->Next->Next->Next->Next->Value↑;
+                    public Node* Find(int key) => Next;
 
-                        return value;
+                    static int Read(Node* first, int value)
+                    {
+                        var result =
+                            ↓first->Find(value)->Find(value)->Find(value)->Value↑;
+
+                        return result;
                     }
                 }
                 """,
@@ -707,19 +760,17 @@ public class LayoutTests
                     public Node* Next;
                     public int Value;
 
-                    static int Read(Node* first)
+                    public Node* Find(int key) => Next;
+
+                    static int Read(Node* first, int value)
                     {
-                        var value =
-                            first->Next
-                                ->Next
-                                ->Next
-                                ->Next
-                                ->Next
-                                ->Next
-                                ->Next
+                        var result =
+                            first->Find(value)
+                                ->Find(value)
+                                ->Find(value)
                                 ->Value;
 
-                        return value;
+                        return result;
                     }
                 }
                 """

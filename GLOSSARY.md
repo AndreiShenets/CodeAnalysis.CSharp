@@ -198,7 +198,7 @@ A chain segment without attached blocks, such as `.Console` or `.Libraries`.
 A chain segment with at least one attached block, such as `.Where(IsActive)` or `items[index]`.
 
 **Segment complexity**:
-The number of attached blocks and null-conditional, null-forgiving or pointer operators in one chain segment: `.FilterBy(value)[first][second]` and `?.Next[second]?[0]` have complexity three, `.Console` zero.
+The number of attached blocks and leading `?.` or `!.` operators in one chain segment: `.FilterBy(value)[first][second]` and `?.Next[second][0]` have complexity three, `.Console` and `->Next` zero.
 
 **Static path**:
 The leading name segments of a chain, such as `System.Console` in `System.Console.WriteLine(value)`, read as one qualified path whether they name a namespace, a type, or a member.
@@ -208,7 +208,7 @@ _Avoid_: Type chain
 A chain with at least two hops after its static path, such as `items.FilterBy(value).OrderBy(value)`; `System.Console.WriteLine(value)` and `GetItems().Where(IsActive)` are not call chains.
 
 **Chain head**:
-The receiver together with the first hop's segment when both share the chain's first line, as `state.Libraries` above its continued hops.
+The part of a chain that stays on its first line when the chain expands: a static path of several segments, such as `state.Libraries`, or the receiver together with its first hop's segment.
 _Avoid_: Initial call
 
 **Chain expansion threshold**:
