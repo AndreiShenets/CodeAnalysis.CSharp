@@ -1734,6 +1734,32 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (InitializerExpressionSyntax)base.VisitInitializerExpression(current)!
         );
 
+    public override SyntaxNode VisitCollectionExpression(CollectionExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (CollectionExpressionSyntax)base.VisitCollectionExpression(current)!
+        );
+
+    public override SyntaxNode VisitSpreadElement(SpreadElementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (SpreadElementSyntax)base.VisitSpreadElement(current)!
+        );
+
     public override SyntaxNode VisitArgument(ArgumentSyntax node) =>
         VisitTwice(
             node,

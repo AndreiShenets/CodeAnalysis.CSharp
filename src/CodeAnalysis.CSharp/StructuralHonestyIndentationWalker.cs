@@ -307,6 +307,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// inline entries inherit their preceding colon or entry's structural start.
     /// A primary-base argument opener inherits the entry type's start when attached,
     /// or its ordinary continuation level when detached, never the type's last-token level.
+    /// Collection-expression closers return to the collection baseline; entries and commas use one more level.
     /// Initializer children inherit the initializer baseline. A separated child adds one level
     /// after an inline colon, but no extra level after a leading colon.
     /// Variable declarations and scoped/ref types inherit their immediate parent's baseline;
@@ -605,6 +606,8 @@ internal sealed class StructuralHonestyIndentationWalker
                 => (parent, 0),
 
             (SyntaxKind.CloseBraceToken, InitializerExpressionSyntax) => (parent, 0),
+
+            (SyntaxKind.CloseBracketToken, CollectionExpressionSyntax) => (parent, 0),
 
             (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, AnonymousObjectCreationExpressionSyntax)
                 => (parent, 0),

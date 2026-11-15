@@ -127,6 +127,8 @@ internal static class StructuralHonesty
             SyntaxKind.ArrayInitializerExpression,
             SyntaxKind.ComplexElementInitializerExpression,
             SyntaxKind.WithInitializerExpression,
+            SyntaxKind.CollectionExpression,
+            SyntaxKind.SpreadElement,
             // SyntaxKind.QueryExpression,
             // SyntaxKind.SwitchExpression,
             // SyntaxKind.TupleExpression,
