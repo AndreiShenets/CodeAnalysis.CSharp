@@ -28,7 +28,7 @@ internal static class EnumDeclarationSyntaxExtensions
         ///     B
         /// }
         /// // Before and after (unchanged):
-        /// enum E { A, B, C, D }
+        /// enum E { A, B, C }
         /// </code></example>
         internal (EnumDeclarationSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
@@ -219,29 +219,35 @@ internal static class EnumDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Applies the combined direct-member-count and local-length trigger to an otherwise single-line enum.
+        /// Applies the direct-member-count or local-length trigger to an otherwise single-line nonempty enum:
+        /// more than three members, or local text longer than 50 characters.
         /// Measurement includes same-line leading attributes and the optional semicolon, but excludes indentation
         /// and exterior trailing trivia. Uses shared measurement of the selected token range.
         /// </summary>
         /// <example>
         /// <code>
-        /// enum ExactlyFiftyCharactersLongName { A, B, C, D }
-        /// // False: four members, exactly 50 units.
-        /// enum ExactlyFiftyCharactersLongNameX { A, B, C, D }
-        /// // True: four members, 51 units.
-        /// enum ThreeEntriesWithLongNames { First, Second, Third }
-        /// // False: only three members, despite exceeding 50 units.
+        /// enum ExactlyFiftyCharactersLongNameABC { A, B, C }
+        /// // False: three members, exactly 50 units.
+        /// enum ExactlyFiftyCharactersLongNameABCD { A, B, C }
+        /// // True: 51 units.
+        /// enum E { A, B, C, D }
+        /// // True: four members, despite the short text.
         /// </code></example>
         private bool ExceedsCompactThreshold(FormattingOptions options, CancellationToken cancellationToken)
         {
             SyntaxToken first = node.GetFirstHeaderToken();
             SyntaxToken last = node.SemicolonToken.RawKind != 0 ? node.SemicolonToken : node.CloseBraceToken;
 
-            if (node.Members.Count <= 3
+            if (node.Members.Count == 0
                 || !first.Span.ConnectsOnTheSameLineWith(last.Span, node.SyntaxTree, cancellationToken)
             )
             {
                 return false;
+            }
+
+            if (node.Members.Count > 3)
+            {
+                return true;
             }
 
             foreach (AttributeListSyntax list in node.AttributeLists)

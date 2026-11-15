@@ -1,0 +1,37 @@
+using System.Threading;
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.WithExpression;
+
+public class WalkerTests
+{
+    [Test]
+    public async Task Separated_initializer_uses_with_baseline()
+    {
+        WithExpressionSyntax with =
+            CSharpSyntaxTree.ParseFirst<WithExpressionSyntax>(
+                """
+                record R(int A);
+
+                class C
+                {
+                    static R Seed = new(1);
+
+                    R value =
+                        Seed with
+                            {
+                    A = 1
+                            };
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(with)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(with.Initializer)).IsEqualTo(2u);
+    }
+}

@@ -569,6 +569,32 @@ internal sealed class StructuralHonestyIndentationWalker
                 when isFirstCodeOnLine
                 => (GetLineLeadingToken(invocation.Expression.GetLastToken()), 1),
 
+            // A protected creation opener on its own line continues the line where the preceding header part ends.
+            (SyntaxKind.ArgumentList, BaseObjectCreationExpressionSyntax)
+                when isFirstCodeOnLine
+                => (GetLineLeadingToken(GetFirstToken(part).GetPreviousToken()), 1),
+
+            // A body initializer shares its creation or with expression's baseline.
+            (
+                _,
+                BaseObjectCreationExpressionSyntax
+                or WithExpressionSyntax
+                or ArrayCreationExpressionSyntax
+                or ImplicitArrayCreationExpressionSyntax
+                or StackAllocArrayCreationExpressionSyntax
+                or ImplicitStackAllocArrayCreationExpressionSyntax
+            )
+                when part.IsNode && part.AsNode() is InitializerExpressionSyntax
+                => (parent, 0),
+
+            (SyntaxKind.CloseBraceToken, InitializerExpressionSyntax) => (parent, 0),
+
+            (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, AnonymousObjectCreationExpressionSyntax)
+                => (parent, 0),
+
+            // A with keyword below a multiline receiver stays at the expression baseline.
+            (SyntaxKind.WithKeyword, WithExpressionSyntax) => (parent, 0),
+
             (SyntaxKind.CloseParenToken, ArgumentListSyntax) => (parent, 0),
 
             (SyntaxKind.CommaToken, ArgumentListSyntax) => (parent, 1),

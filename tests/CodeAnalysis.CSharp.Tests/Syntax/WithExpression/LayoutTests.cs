@@ -1,0 +1,223 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.WithExpression;
+
+public class LayoutTests
+{
+    [Test]
+    [TestArea(
+        typeof(WithExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant
+    )]
+    public Task No_diagnostic_for_compact_separated_empty_and_canonical_multiline_initializers() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            record R(int A, int B);
+
+            class C
+            {
+                static R Seed = new(1, 2);
+
+                static R Create(int a) => new(a, a);
+
+                R compact = Seed with { A = 1 };
+
+                R separatedEmpty =
+                    Seed with
+                    { };
+
+                R multiline =
+                    Seed with
+                    {
+                        A = 1,
+                        B = 2
+                    };
+
+                R multilineReceiver =
+                    Create(
+                        1
+                    )
+                    with
+                    { };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(WithExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_multiline_initializer_starts_own_line_at_with_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            record R(int A);
+
+            class C
+            {
+                static R Seed = new(1);
+
+                R trailing =
+                    ↓Seed with {
+                        A = 1
+                    }↑;
+
+                R separated =
+                    ↓Seed with
+
+                        {
+                        A = 1
+                    }↑;
+            }
+            """,
+            """
+            record R(int A);
+
+            class C
+            {
+                static R Seed = new(1);
+
+                R trailing =
+                    Seed with
+                    {
+                        A = 1
+                    };
+
+                R separated =
+                    Seed with
+                    {
+                        A = 1
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(WithExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_predicted_multiline_initializer_starts_own_line_at_with_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            record R(int Alpha, int Bravo, int Charlie, int Delta);
+
+            class C
+            {
+                static R Seed = new(1, 2, 3, 4);
+
+                R value =
+                    ↓Seed with { Alpha = 1, Bravo = 2, Charlie = 3, Delta = 4 }↑;
+            }
+            """,
+            """
+            record R(int Alpha, int Bravo, int Charlie, int Delta);
+
+            class C
+            {
+                static R Seed = new(1, 2, 3, 4);
+
+                R value =
+                    Seed with
+                    {
+                        Alpha = 1,
+                        Bravo = 2,
+                        Charlie = 3,
+                        Delta = 4
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(WithExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_multiline_receiver_moves_with_and_initializer_to_own_lines_at_receiver_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            record R(int A);
+
+            class C
+            {
+                static R Create(int a) => new(a);
+
+                R empty =
+                    ↓Create(
+                        1
+                    ) with { }↑;
+
+                R compact =
+                    ↓Create(
+                        1
+                    ) with { A = 1 }↑;
+
+                R multiline =
+                    ↓Create(
+                        1
+                    ) with {
+                        A = 1
+                    }↑;
+            }
+            """,
+            """
+            record R(int A);
+
+            class C
+            {
+                static R Create(int a) => new(a);
+
+                R empty =
+                    Create(
+                        1
+                    )
+                    with
+                    { };
+
+                R compact =
+                    Create(
+                        1
+                    )
+                    with
+                    {
+                        A = 1
+                    };
+
+                R multiline =
+                    Create(
+                        1
+                    )
+                    with
+                    {
+                        A = 1
+                    };
+            }
+            """
+        );
+}
