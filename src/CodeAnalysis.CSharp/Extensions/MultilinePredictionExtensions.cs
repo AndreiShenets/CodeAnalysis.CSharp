@@ -52,6 +52,8 @@ internal static class MultilinePredictionExtensions
                     => creation.WillBeMultiline(options, indentationWalker, cancellationToken),
                 AnonymousObjectCreationExpressionSyntax creation
                     => creation.WillBeMultiline(options, indentationWalker, cancellationToken),
+                AnonymousObjectMemberDeclaratorSyntax member
+                    => member.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ArrayCreationExpressionSyntax creation
                     => creation.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ImplicitArrayCreationExpressionSyntax creation
