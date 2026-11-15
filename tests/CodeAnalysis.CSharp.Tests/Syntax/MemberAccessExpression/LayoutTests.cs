@@ -370,13 +370,16 @@ public class LayoutTests
         Trigger.ChildExpansion,
         Layout.Multiline,
         ExpectedAction.Expand,
-        WidthPosition.NotRelevant
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_multiline_final_hop_list_expands_chain_keeping_short_first_hop() =>
+    public Task Fix_multiline_final_hop_list_expands_call_chain_keeping_short_first_hop() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
+                C Settings => this;
                 C FilterBy(int value) => this;
                 C OrderBy(int first, int second) => this;
 
@@ -386,12 +389,18 @@ public class LayoutTests
                         first,
                         second
                     );
+
+                    ↓items.FilterBy(value).Settings.OrderBy↑(
+                        first,
+                        second
+                    );
                 }
             }
             """,
             """
             class C
             {
+                C Settings => this;
                 C FilterBy(int value) => this;
                 C OrderBy(int first, int second) => this;
 
@@ -402,6 +411,52 @@ public class LayoutTests
                             first,
                             second
                         );
+
+                    items.FilterBy(value)
+                        .Settings
+                        .OrderBy(
+                            first,
+                            second
+                        );
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_static_paths_and_single_hop_calls_with_multiline_final_list() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                C FilterBy(int value) => this;
+                static C GetItems() => new();
+
+                void M(C service, int value, bool condition)
+                {
+                    System.Diagnostics.Debug.Assert(condition, "The repository must contain active customers");
+
+                    System.Console.WriteLine(
+                        value
+                    );
+
+                    service.FilterBy(
+                        value
+                    );
+
+                    GetItems().FilterBy(
+                        value
+                    );
                 }
             }
             """

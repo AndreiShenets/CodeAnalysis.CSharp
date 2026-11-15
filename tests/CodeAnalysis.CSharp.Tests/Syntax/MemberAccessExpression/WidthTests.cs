@@ -50,41 +50,34 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 45
+        MaxLineLength = 36,
+        ExplicitUniqueAttribute = "StaticPath"
     )]
-    public Task Fix_over_width_chops_final_hop_list_before_breaking_dots() =>
+    public Task Fix_over_width_static_path_call_chops_its_list_and_keeps_dots() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(45)
+            .WithMaxLineLength(36)
             .VerifyAsync(
                 """
                 class C
                 {
-                    C source;
                     int first;
                     int second;
 
-                    C Filter(int v) => this;
-                    C Sort(int a, int b) => this;
-
                     void M()
                     {
-                        source.Filter(first).Sort↓(first, second)↑;
+                        System.Math.Max↓(first, second)↑;
                     }
                 }
                 """,
                 """
                 class C
                 {
-                    C source;
                     int first;
                     int second;
 
-                    C Filter(int v) => this;
-                    C Sort(int a, int b) => this;
-
                     void M()
                     {
-                        source.Filter(first).Sort(
+                        System.Math.Max(
                             first,
                             second
                         );
@@ -102,11 +95,11 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 33
+        MaxLineLength = 45
     )]
-    public Task Fix_over_width_breaks_dots_when_line_through_final_opener_is_too_long() =>
+    public Task Fix_over_width_call_chain_breaks_dots_before_chopping_a_fitting_final_list() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(33)
+            .WithMaxLineLength(45)
             .VerifyAsync(
                 """
                 class C

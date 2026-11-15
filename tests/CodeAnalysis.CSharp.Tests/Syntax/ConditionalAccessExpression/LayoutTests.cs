@@ -31,12 +31,13 @@ public class LayoutTests
 
                 void M(C items, int value)
                 {
-                    var member = items?.FilterBy(value).OrderBy(value);
+                    var member = items?.FilterBy(value);
                     var element = items?[value];
                     var spaced = items ?.FilterBy(value);
 
                     var canonical =
-                        items?.FilterBy(value)
+                        items
+                            ?.FilterBy(value)
                             ?.OrderBy(value)
                             .ThenBy(value);
                 }
@@ -59,14 +60,60 @@ public class LayoutTests
             """
             class C
             {
+                C? Next => this;
+                string? DisplayName => "";
+
+                void M(C items)
+                {
+                    var name =
+                        items?↓.Next?.Next?.Next?.Next?.Next?.Next?.DisplayName↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C? Next => this;
+                string? DisplayName => "";
+
+                void M(C items)
+                {
+                    var name =
+                        items?.Next
+                            ?.Next
+                            ?.Next
+                            ?.Next
+                            ?.Next
+                            ?.Next
+                            ?.DisplayName;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ConditionalAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "SegmentComplexity"
+    )]
+    public Task Fix_question_dot_with_attached_list_has_complexity_two_and_expands_chain() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
                 C FilterBy(int value) => this;
                 C OrderBy(int value) => this;
-                C ThenBy(int value) => this;
 
-                void M(C items, int value, int values)
+                void M(C items, int value)
                 {
                     var sorted =
-                        items?↓.FilterBy(values)?.OrderBy(value)?.ThenBy(value)↑;
+                        ↓items?.FilterBy(value).OrderBy(value)↑;
                 }
             }
             """,
@@ -75,14 +122,13 @@ public class LayoutTests
             {
                 C FilterBy(int value) => this;
                 C OrderBy(int value) => this;
-                C ThenBy(int value) => this;
 
-                void M(C items, int value, int values)
+                void M(C items, int value)
                 {
                     var sorted =
-                        items?.FilterBy(values)
-                            ?.OrderBy(value)
-                            ?.ThenBy(value);
+                        items
+                            ?.FilterBy(value)
+                            .OrderBy(value);
                 }
             }
             """

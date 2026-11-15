@@ -187,11 +187,32 @@ A layout block consisting of a receiver followed by successive accesses and thei
 An access step within a chain, independent of whether it shares a line with the receiver or occupies a continuation line. `.`, `?.`, `!.`, and `->` are equivalent hop forms for layout purposes, despite their different C# semantics.
 _Avoid_: Dot count
 
-**Initial call**:
-The first invocation in a chain, which can form its single-line beginning even when later hops occupy separate lines.
+**Chain segment**:
+The receiver, or one chain hop together with the attached `(...)` and `[...]` blocks that follow it before the next hop. `.FilterBy(value)[first]` is one segment; `[...]` and `?[...]` never start a segment of their own.
+_Avoid_: Link, step
+
+**Name segment**:
+A chain segment without attached blocks, such as `.Console` or `.Libraries`.
+
+**Operation segment**:
+A chain segment with at least one attached block, such as `.Where(IsActive)` or `items[index]`.
+
+**Segment complexity**:
+The number of attached blocks and null-conditional, null-forgiving or pointer operators in one chain segment: `.FilterBy(value)[first][second]` and `?.Next[second]?[0]` have complexity three, `.Console` zero.
+
+**Static path**:
+The leading name segments of a chain, such as `System.Console` in `System.Console.WriteLine(value)`, read as one qualified path whether they name a namespace, a type, or a member.
+_Avoid_: Type chain
+
+**Call chain**:
+A chain with at least two hops after its static path, such as `items.FilterBy(value).OrderBy(value)`; `System.Console.WriteLine(value)` and `GetItems().Where(IsActive)` are not call chains.
+
+**Chain head**:
+The receiver together with the first hop's segment when both share the chain's first line, as `state.Libraries` above its continued hops.
+_Avoid_: Initial call
 
 **Chain expansion threshold**:
-A line-length threshold used together with the number of chain hops to determine whether an otherwise single-line chain needs a multiline layout. It is distinct from the overall maximum line length.
+A length threshold on a chain's own single-line text, used together with the number of chain hops to determine whether an otherwise single-line chain needs a multiline layout. It is distinct from the maximum line length.
 
 ### Statements
 
