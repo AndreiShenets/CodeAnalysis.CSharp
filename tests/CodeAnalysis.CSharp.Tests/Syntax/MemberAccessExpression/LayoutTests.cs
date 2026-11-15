@@ -1,0 +1,599 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.MemberAccessExpression;
+
+public class LayoutTests
+{
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_threshold_boundary_two_hop_and_independently_counted_chains() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                C FilterBy(int value) => this;
+                C FilterBy(int first, int second) => this;
+                C FilterBy(string text) => this;
+                C FilterBy(C other) => this;
+                C OrderBy(int value) => this;
+                C OrderBy(int first, int second) => this;
+                C ThenBy(int value) => this;
+
+                void M(C items, C other, int value, int values)
+                {
+                    var exact = items.FilterBy(value).OrderBy(value).ThenBy(value);
+                    var twoHops = items.FilterBy(value, values).OrderBy(value, value);
+                    var nested = items.FilterBy(other.FilterBy(value).OrderBy(value)).OrderBy(values);
+                    var text = items.FilterBy("a.b.c.d.e.f.g.h.i.j.k.l.m.n").OrderBy(value) /* .x.y.z */;
+                    var spaced = items .FilterBy(value) .OrderBy(value);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_canonical_chains_with_inline_or_separated_first_hop() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                C FilterBy(int value) => this;
+                C FilterBy(int first, int second) => this;
+                C OrderBy(int value) => this;
+                C ThenBy(int value) => this;
+
+                void M(C items, int value, int first, int second)
+                {
+                    var inlineFirst =
+                        items.FilterBy(value)
+                            .OrderBy(value)
+                            .ThenBy(value);
+
+                    var separatedFirst =
+                        items
+                            .FilterBy(value)
+                            .OrderBy(value);
+
+                    var multilineFirst =
+                        items
+                            .FilterBy(
+                                first,
+                                second
+                            )
+                            .OrderBy(value);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_three_hops_over_fifty_characters_expand_keeping_short_first_hop() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+                C ThenBy(int value) => this;
+
+                void M(C items, int value, int values)
+                {
+                    var exact =
+                        items.FilterBy(value).OrderBy(value).ThenBy(value);
+
+                    var longer =
+                        ↓items.FilterBy(value).OrderBy(value).ThenBy↑(values);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+                C ThenBy(int value) => this;
+
+                void M(C items, int value, int values)
+                {
+                    var exact =
+                        items.FilterBy(value).OrderBy(value).ThenBy(value);
+
+                    var longer =
+                        items.FilterBy(value)
+                            .OrderBy(value)
+                            .ThenBy(values);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine,
+        ExplicitUniqueAttribute = "FirstSegmentThreshold"
+    )]
+    public Task Fix_first_hop_moves_only_when_its_segment_exceeds_fifty_characters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C FilterByEverySelectedCategoryAndRegion(int value) => this;
+                C OrderBy(int value) => this;
+                C ThenBy(int value) => this;
+
+                void M(C item, C items, int value)
+                {
+                    var exact =
+                        ↓item.FilterByEverySelectedCategoryAndRegion(value).OrderBy(value).ThenBy↑(value);
+
+                    var longer =
+                        ↓items.FilterByEverySelectedCategoryAndRegion(value).OrderBy(value).ThenBy↑(value);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C FilterByEverySelectedCategoryAndRegion(int value) => this;
+                C OrderBy(int value) => this;
+                C ThenBy(int value) => this;
+
+                void M(C item, C items, int value)
+                {
+                    var exact =
+                        item.FilterByEverySelectedCategoryAndRegion(value)
+                            .OrderBy(value)
+                            .ThenBy(value);
+
+                    var longer =
+                        items
+                            .FilterByEverySelectedCategoryAndRegion(value)
+                            .OrderBy(value)
+                            .ThenBy(value);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_authored_hop_break_expands_whole_chain_preserving_first_hop_placement() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+                C ThenBy(int value) => this;
+
+                void M(C items, int value)
+                {
+                    var inlineFirst =
+                        ↓items.FilterBy(value)
+                            .OrderBy(value).ThenBy↑(value);
+
+                    var separatedFirst =
+                        ↓items
+                        .FilterBy(value).OrderBy↑(value);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+                C ThenBy(int value) => this;
+
+                void M(C items, int value)
+                {
+                    var inlineFirst =
+                        items.FilterBy(value)
+                            .OrderBy(value)
+                            .ThenBy(value);
+
+                    var separatedFirst =
+                        items
+                            .FilterBy(value)
+                            .OrderBy(value);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_multiline_earlier_hop_expands_chain_and_moves_first_hop() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C FilterBy(int first, int second) => this;
+                C OrderBy(int value) => this;
+
+                void M(C items, int first, int second)
+                {
+                    var value =
+                        ↓items.FilterBy(
+                            first,
+                            second
+                        ).OrderBy↑(first);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C FilterBy(int first, int second) => this;
+                C OrderBy(int value) => this;
+
+                void M(C items, int first, int second)
+                {
+                    var value =
+                        items
+                            .FilterBy(
+                                first,
+                                second
+                            )
+                            .OrderBy(first);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant
+    )]
+    public Task No_diagnostic_when_only_final_hop_lists_are_multiline() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                C FilterBy(int value) => this;
+                C OrderBy(int first, int second) => this;
+
+                void M(C items, int value, int first, int second)
+                {
+                    items.FilterBy(value).OrderBy(
+                        first,
+                        second
+                    );
+
+                    System.Console.WriteLine(
+                        value
+                    );
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_misindented_hops_use_flat_chain_baseline_and_lose_structural_gaps() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+                C ThenBy(int value) => this;
+
+                void M(C items, int value)
+                {
+                    var sorted =
+                        ↓items.FilterBy(value)
+
+                                .OrderBy(value)
+                                    .ThenBy↑(value);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+                C ThenBy(int value) => this;
+
+                void M(C items, int value)
+                {
+                    var sorted =
+                        items.FilterBy(value)
+                            .OrderBy(value)
+                            .ThenBy(value);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_whitespace_only_dot_name_break_joins_and_protected_name_continues_dot_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+
+                void M(C items, int value)
+                {
+                    var joined =
+                        ↓items.FilterBy(value)
+                            .
+                            OrderBy↑(value);
+
+                    var guarded =
+                        ↓items.FilterBy(value)
+                            . // keep
+                            OrderBy↑(value);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+
+                void M(C items, int value)
+                {
+                    var joined =
+                        items.FilterBy(value)
+                            .OrderBy(value);
+
+                    var guarded =
+                        items.FilterBy(value)
+                            . // keep
+                                OrderBy(value);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment
+    )]
+    public Task Fix_comments_between_hops_keep_ownership_and_standalone_comment_accompanies_next_hop() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+
+                void M(C items, int value)
+                {
+                    var sorted =
+                        ↓items.FilterBy(value) /* first */
+                                // before order
+                        .OrderBy↑(value);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+
+                void M(C items, int value)
+                {
+                    var sorted =
+                        items.FilterBy(value) /* first */
+                            // before order
+                            .OrderBy(value);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine,
+        ExplicitUniqueAttribute = "NullForgivingHop"
+    )]
+    public Task Fix_null_forgiving_hops_lead_with_bang_dot_and_split_bang_moves_to_hop_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C? Next => this;
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+                C ThenBy(int value) => this;
+
+                void M(C items, int value)
+                {
+                    var threshold =
+                        ↓items!.Next!.Next!.FilterBy(value).OrderBy(value).ThenBy↑(value);
+
+                    var split =
+                        ↓items!
+                            .Next!
+                            .FilterBy↑(value);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C? Next => this;
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+                C ThenBy(int value) => this;
+
+                void M(C items, int value)
+                {
+                    var threshold =
+                        items!.Next
+                            !.Next
+                            !.FilterBy(value)
+                            .OrderBy(value)
+                            .ThenBy(value);
+
+                    var split =
+                        items
+                            !.Next
+                            !.FilterBy(value);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine,
+        ExplicitUniqueAttribute = "PointerMemberAccess"
+    )]
+    public Task Fix_pointer_member_access_hops_lead_with_arrow() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                unsafe struct Node
+                {
+                    public Node* Next;
+                    public int Value;
+
+                    static int Read(Node* first)
+                    {
+                        var value =
+                            ↓first->Next->Next->Next->Next->Next->Next->Next->Value↑;
+
+                        return value;
+                    }
+                }
+                """,
+                """
+                unsafe struct Node
+                {
+                    public Node* Next;
+                    public int Value;
+
+                    static int Read(Node* first)
+                    {
+                        var value =
+                            first->Next
+                                ->Next
+                                ->Next
+                                ->Next
+                                ->Next
+                                ->Next
+                                ->Next
+                                ->Value;
+
+                        return value;
+                    }
+                }
+                """
+            );
+}
