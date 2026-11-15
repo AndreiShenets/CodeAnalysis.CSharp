@@ -366,14 +366,14 @@ public class LayoutTests
     [TestArea(
         typeof(MemberAccessExpressionSyntax),
         typeof(ExpressionStatementSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
         Layout.Multiline,
-        ExpectedAction.NoAction,
+        ExpectedAction.Expand,
         WidthPosition.NotRelevant
     )]
-    public Task No_diagnostic_when_only_final_hop_lists_are_multiline() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
+    public Task Fix_multiline_final_hop_list_expands_chain_keeping_short_first_hop() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
@@ -382,14 +382,26 @@ public class LayoutTests
 
                 void M(C items, int value, int first, int second)
                 {
-                    items.FilterBy(value).OrderBy(
+                    ↓items.FilterBy(value).OrderBy↑(
                         first,
                         second
                     );
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C FilterBy(int value) => this;
+                C OrderBy(int first, int second) => this;
 
-                    System.Console.WriteLine(
-                        value
-                    );
+                void M(C items, int value, int first, int second)
+                {
+                    items.FilterBy(value)
+                        .OrderBy(
+                            first,
+                            second
+                        );
                 }
             }
             """
