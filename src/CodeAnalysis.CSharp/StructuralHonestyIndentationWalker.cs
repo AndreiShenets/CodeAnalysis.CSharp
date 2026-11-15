@@ -597,6 +597,9 @@ internal sealed class StructuralHonestyIndentationWalker
 
             (SyntaxKind.CloseParenToken, ArgumentListSyntax) => (parent, 0),
 
+            // A separated ')' closes multiline parentheses at their baseline.
+            (SyntaxKind.CloseParenToken, ParenthesizedExpressionSyntax) => (parent, 0),
+
             (SyntaxKind.CommaToken, ArgumentListSyntax) => (parent, 1),
 
             (SyntaxKind.CloseParenToken, ParameterListSyntax) => (parent, 0),
