@@ -27,6 +27,8 @@ public class LayoutTests
             {
                 static R Seed = new(1, 2);
 
+                static R Create(int a) => new(a, a);
+
                 R compact = Seed with { A = 1 };
 
                 R separatedEmpty =
@@ -39,6 +41,12 @@ public class LayoutTests
                         A = 1,
                         B = 2
                     };
+
+                R multilineReceiver =
+                    Create(
+                        1
+                    )
+                    with { };
             }
             """
         );
@@ -148,10 +156,9 @@ public class LayoutTests
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Empty
+        WidthPosition.NotRelevant
     )]
-    public Task Fix_multiline_receiver_moves_compact_empty_initializer_below_intact() =>
+    public Task Fix_multiline_receiver_moves_with_below_at_receiver_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             record R(int A);
@@ -160,10 +167,17 @@ public class LayoutTests
             {
                 static R Create(int a) => new(a);
 
-                R value =
+                R empty =
                     ↓Create(
                         1
                     ) with { }↑;
+
+                R multiline =
+                    ↓Create(
+                        1
+                    ) with {
+                        A = 1
+                    }↑;
             }
             """,
             """
@@ -173,11 +187,20 @@ public class LayoutTests
             {
                 static R Create(int a) => new(a);
 
-                R value =
+                R empty =
                     Create(
                         1
-                    ) with
-                    { };
+                    )
+                    with { };
+
+                R multiline =
+                    Create(
+                        1
+                    )
+                    with
+                    {
+                        A = 1
+                    };
             }
             """
         );
