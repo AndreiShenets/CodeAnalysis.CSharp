@@ -9,7 +9,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ConditionalAccessExpres
 public class WalkerTests
 {
     [Test]
-    public async Task Separated_question_uses_chain_start_plus_one_and_only_a_separated_binding_continues_its_line()
+    public async Task Separated_question_uses_chain_start_plus_one_and_a_separated_binding_keeps_its_level()
     {
         ConditionalAccessExpressionSyntax[] accesses =
             CSharpSyntaxTree.ParseText(
@@ -37,6 +37,6 @@ public class WalkerTests
         await Assert.That(walker.GetIndentCount(accesses[0].OperatorToken)).IsEqualTo(4u);
         await Assert.That(walker.GetIndentCount(accesses[0].WhenNotNull)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(accesses[1].OperatorToken)).IsEqualTo(4u);
-        await Assert.That(walker.GetIndentCount(accesses[1].WhenNotNull)).IsEqualTo(5u);
+        await Assert.That(walker.GetIndentCount(accesses[1].WhenNotNull)).IsEqualTo(4u);
     }
 }

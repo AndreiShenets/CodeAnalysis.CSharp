@@ -100,7 +100,7 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_split_question_moves_to_hop_line_and_protected_binding_continues_question_line() =>
+    public Task Fix_split_question_moves_to_hop_line_and_protected_binding_stays_at_question_level() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -117,7 +117,7 @@ public class LayoutTests
                     var guarded =
                         ↓items.FilterBy(value)
                             ? // keep
-                            .OrderBy(value)↑;
+                                    .OrderBy(value)↑;
                 }
             }
             """,
@@ -136,7 +136,7 @@ public class LayoutTests
                     var guarded =
                         items.FilterBy(value)
                             ? // keep
-                                .OrderBy(value);
+                            .OrderBy(value);
                 }
             }
             """
@@ -179,7 +179,8 @@ public class LayoutTests
                 void M(C items, int first, int second)
                 {
                     var name =
-                        items[first]?.Next[second]
+                        items[first]
+                            ?.Next[second]
                             ?.Next[first]
                             .GetDisplayName();
                 }

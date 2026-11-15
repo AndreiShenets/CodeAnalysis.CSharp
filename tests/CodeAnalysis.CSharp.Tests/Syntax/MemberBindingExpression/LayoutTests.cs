@@ -49,7 +49,7 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_whitespace_only_dot_name_break_joins_and_protected_name_continues_dot_line() =>
+    public Task Fix_whitespace_only_dot_name_break_joins_and_protected_name_stays_at_dot_line_level() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -65,7 +65,7 @@ public class LayoutTests
 
                     var guarded =
                         items?↓. // keep
-                        FilterBy↑(value);
+                                FilterBy↑(value);
                 }
             }
             """,
@@ -81,7 +81,7 @@ public class LayoutTests
 
                     var guarded =
                         items?. // keep
-                            FilterBy(value);
+                        FilterBy(value);
                 }
             }
             """

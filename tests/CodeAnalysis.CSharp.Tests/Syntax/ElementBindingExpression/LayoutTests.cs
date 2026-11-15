@@ -39,7 +39,8 @@ public class LayoutTests
                         ];
 
                     var attached =
-                        items.FilterBy(value)?[first, second]
+                        items
+                            .FilterBy(value)?[first, second]
                             .OrderBy(value);
                 }
             }

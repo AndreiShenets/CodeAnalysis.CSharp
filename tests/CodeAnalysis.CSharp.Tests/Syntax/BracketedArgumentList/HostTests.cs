@@ -97,7 +97,8 @@ public class HostTests
                         [
                             first,
                             second
-                        ] = 1
+                        ]
+                            = 1
                     };
             }
             """

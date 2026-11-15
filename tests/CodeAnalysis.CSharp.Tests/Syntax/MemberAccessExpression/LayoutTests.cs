@@ -202,6 +202,67 @@ public class LayoutTests
         typeof(MemberAccessExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine,
+        ExplicitUniqueAttribute = "SegmentComplexity"
+    )]
+    public Task Fix_segment_with_more_than_one_attached_block_expands_chain_and_moves_first_hop() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C this[int index] => this;
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+                static C GetItems() => new();
+
+                void M(C items, int value, int first, int second)
+                {
+                    var simple = items[first].FilterBy(value).OrderBy(value)[second];
+
+                    var hop =
+                        ↓items.FilterBy(value)[first][second].OrderBy↑(value)[first][second];
+
+                    var receiver =
+                        ↓GetItems()[first].FilterBy(value).OrderBy↑(value);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C this[int index] => this;
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+                static C GetItems() => new();
+
+                void M(C items, int value, int first, int second)
+                {
+                    var simple = items[first].FilterBy(value).OrderBy(value)[second];
+
+                    var hop =
+                        items
+                            .FilterBy(value)[first][second]
+                            .OrderBy(value)[first][second];
+
+                    var receiver =
+                        GetItems()[first]
+                            .FilterBy(value)
+                            .OrderBy(value);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Expand,
@@ -394,7 +455,7 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_whitespace_only_dot_name_break_joins_and_protected_name_continues_dot_line() =>
+    public Task Fix_whitespace_only_dot_name_break_joins_and_protected_name_stays_at_dot_level() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -412,7 +473,7 @@ public class LayoutTests
                     var guarded =
                         ↓items.FilterBy(value)
                             . // keep
-                            OrderBy↑(value);
+                                    OrderBy↑(value);
                 }
             }
             """,
@@ -431,7 +492,7 @@ public class LayoutTests
                     var guarded =
                         items.FilterBy(value)
                             . // keep
-                                OrderBy(value);
+                            OrderBy(value);
                 }
             }
             """

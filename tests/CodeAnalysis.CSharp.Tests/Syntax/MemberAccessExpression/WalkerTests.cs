@@ -10,7 +10,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.MemberAccessExpression;
 public class WalkerTests
 {
     [Test]
-    public async Task Separated_hops_use_chain_start_level_plus_one_and_separated_name_continues_its_dot_line()
+    public async Task Separated_hops_use_chain_start_level_plus_one_and_separated_name_keeps_its_dot_level()
     {
         MemberAccessExpressionSyntax[] accesses =
             CSharpSyntaxTree.ParseText(
@@ -45,7 +45,7 @@ public class WalkerTests
         await Assert.That(walker.GetIndentCount(orderBy.OperatorToken)).IsEqualTo(4u);
         await Assert.That(walker.GetIndentCount(thenBy.OperatorToken)).IsEqualTo(4u);
         await Assert.That(walker.GetIndentCount(name.OperatorToken)).IsEqualTo(4u);
-        await Assert.That(walker.GetIndentCount(name.Name)).IsEqualTo(5u);
+        await Assert.That(walker.GetIndentCount(name.Name)).IsEqualTo(4u);
     }
 
     [Test]
