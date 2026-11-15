@@ -109,7 +109,7 @@ public class HostTests
     [Test]
     [TestArea(
         typeof(ArgumentListSyntax),
-        typeof(BracketedArgumentListSyntax),
+        typeof(TupleExpressionSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -124,27 +124,29 @@ public class HostTests
                 """
                 class C
                 {
-                    int value =
-                        (new int[3])[
+                    (int, int) value =
+                        (
 
                             System.Math.Max↓(
                 0, 1)↑
 
-                          ];
+                            , 2
+                          );
                 }
                 """,
                 """
                 class C
                 {
-                    int value =
-                        (new int[3])[
+                    (int, int) value =
+                        (
 
                             System.Math.Max(
                                 0,
                                 1
                             )
 
-                          ];
+                            , 2
+                          );
                 }
                 """
             );

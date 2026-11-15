@@ -33,7 +33,7 @@ public class LayoutTests
                     var attached = items[value];
                     var spaced = items [value];
                     var called = items.FilterBy(value)[value];
-                    var twoHops = items[key].FilterBy(value).OrderBy(value)[key];
+                    var twoHops = items[key].FilterBy(value).OrderBy(value);
                 }
             }
             """

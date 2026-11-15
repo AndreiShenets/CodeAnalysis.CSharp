@@ -135,4 +135,54 @@ public class HostTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(BracketedArgumentListSyntax),
+        typeof(ElementAccessExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "NestedChainArgument"
+    )]
+    public Task Fix_chain_argument_of_more_than_one_hop_inside_expanded_chain_hop_chops_list() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C this[C other] => this;
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+
+                void M(C items, C other, int value)
+                {
+                    var nested =
+                        items
+                            .FilterBy(value)↓[other.FilterBy(value).OrderBy(value)]↑
+                            .OrderBy(value);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C this[C other] => this;
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+
+                void M(C items, C other, int value)
+                {
+                    var nested =
+                        items
+                            .FilterBy(value)[
+                                other.FilterBy(value).OrderBy(value)
+                            ]
+                            .OrderBy(value);
+                }
+            }
+            """
+        );
 }

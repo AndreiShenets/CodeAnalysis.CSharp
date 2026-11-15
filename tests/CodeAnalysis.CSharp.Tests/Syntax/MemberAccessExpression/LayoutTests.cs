@@ -34,7 +34,7 @@ public class LayoutTests
 
                 void M(C items, C other, int value, int key)
                 {
-                    var nested = items.FilterBy(other.FilterBy(key)).OrderBy(key);
+                    var nested = items.FilterBy(other.FilterBy(key).OrderBy(key));
                     var text = items.FilterBy("a.b.c.d").OrderBy(value) /* .x.y.z */;
                     var spaced = items .FilterBy(value) .OrderBy(value);
                     var staticPath = System.Linq.Enumerable.Empty<int>().ToString();
@@ -93,14 +93,14 @@ public class LayoutTests
         typeof(MemberAccessExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
+        Trigger.EntryCount,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_more_than_two_hops_or_over_fifty_characters_expand_keeping_short_first_hop() =>
+    public Task Fix_more_than_two_hops_expand_while_short_two_hop_chains_stay_inline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -114,11 +114,8 @@ public class LayoutTests
 
                 void M(C items, int value, int values)
                 {
-                    var exact =
-                        items.FilterBy(value, value).OrderBy(value, value);
-
-                    var longer =
-                        ↓items.FilterBy(value, values).OrderBy↑(value, value);
+                    var twoHops =
+                        items.FilterBy(value, values).OrderBy(value, values);
 
                     var threeHops =
                         ↓items.FilterBy(value).OrderBy(value).ThenBy↑(value);
@@ -140,12 +137,8 @@ public class LayoutTests
 
                 void M(C items, int value, int values)
                 {
-                    var exact =
-                        items.FilterBy(value, value).OrderBy(value, value);
-
-                    var longer =
-                        items.FilterBy(value, values)
-                            .OrderBy(value, value);
+                    var twoHops =
+                        items.FilterBy(value, values).OrderBy(value, values);
 
                     var threeHops =
                         items.FilterBy(value)
@@ -172,46 +165,47 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "FirstSegmentThreshold"
+        ExplicitUniqueAttribute = "SegmentLength"
     )]
-    public Task Fix_first_hop_moves_only_when_its_segment_exceeds_fifty_characters() =>
+    public Task Fix_segment_over_fifty_characters_is_complex_and_moves_first_hop() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
-                C FilterByEverySelectedCategoryAndRegion(int value) => this;
+                C FilterByEverySelectedCategoryRegionAndYear(int value) => this;
+                C FilterByEverySelectedCategoryRegionAndYears(int value) => this;
                 C OrderBy(int value) => this;
                 C ThenBy(int value) => this;
 
-                void M(C item, C items, int value)
+                void M(C items, int value)
                 {
                     var exact =
-                        ↓item.FilterByEverySelectedCategoryAndRegion(value).OrderBy(value).ThenBy↑(value);
+                        ↓items.FilterByEverySelectedCategoryRegionAndYear(value).OrderBy(value).ThenBy↑(value);
 
                     var longer =
-                        ↓items.FilterByEverySelectedCategoryAndRegion(value).OrderBy(value).ThenBy↑(value);
+                        ↓items.FilterByEverySelectedCategoryRegionAndYears(value).OrderBy↑(value);
                 }
             }
             """,
             """
             class C
             {
-                C FilterByEverySelectedCategoryAndRegion(int value) => this;
+                C FilterByEverySelectedCategoryRegionAndYear(int value) => this;
+                C FilterByEverySelectedCategoryRegionAndYears(int value) => this;
                 C OrderBy(int value) => this;
                 C ThenBy(int value) => this;
 
-                void M(C item, C items, int value)
+                void M(C items, int value)
                 {
                     var exact =
-                        item.FilterByEverySelectedCategoryAndRegion(value)
+                        items.FilterByEverySelectedCategoryRegionAndYear(value)
                             .OrderBy(value)
                             .ThenBy(value);
 
                     var longer =
                         items
-                            .FilterByEverySelectedCategoryAndRegion(value)
-                            .OrderBy(value)
-                            .ThenBy(value);
+                            .FilterByEverySelectedCategoryRegionAndYears(value)
+                            .OrderBy(value);
                 }
             }
             """
@@ -230,25 +224,32 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine,
         ExplicitUniqueAttribute = "SegmentComplexity"
     )]
-    public Task Fix_segment_with_more_than_one_attached_block_expands_chain_and_moves_first_hop() =>
+    public Task Fix_complex_segment_expands_two_hop_chain_and_complex_head_moves_first_hop() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 C this[int index] => this;
                 C FilterBy(int value) => this;
+                C FilterBy(C other) => this;
                 C OrderBy(int value) => this;
                 static C GetItems() => new();
 
-                void M(C items, int value, int first, int second)
+                void M(C items, C other, int value, int values, int first, int second)
                 {
-                    var simple = items[first].FilterBy(value).OrderBy(value)[second];
+                    var single = items.FilterBy(value)[first][second];
+
+                    var final =
+                        ↓items[first].FilterBy(value).OrderBy↑(value)[second];
 
                     var hop =
                         ↓items.FilterBy(value)[first][second].OrderBy↑(value)[first][second];
 
                     var receiver =
                         ↓GetItems()[first].FilterBy(value).OrderBy↑(value);
+
+                    var nested =
+                        ↓items.FilterBy(other.FilterBy(value).OrderBy(value)).OrderBy↑(values);
                 }
             }
             """,
@@ -257,12 +258,17 @@ public class LayoutTests
             {
                 C this[int index] => this;
                 C FilterBy(int value) => this;
+                C FilterBy(C other) => this;
                 C OrderBy(int value) => this;
                 static C GetItems() => new();
 
-                void M(C items, int value, int first, int second)
+                void M(C items, C other, int value, int values, int first, int second)
                 {
-                    var simple = items[first].FilterBy(value).OrderBy(value)[second];
+                    var single = items.FilterBy(value)[first][second];
+
+                    var final =
+                        items[first].FilterBy(value)
+                            .OrderBy(value)[second];
 
                     var hop =
                         items
@@ -273,6 +279,13 @@ public class LayoutTests
                         GetItems()[first]
                             .FilterBy(value)
                             .OrderBy(value);
+
+                    var nested =
+                        items
+                            .FilterBy(
+                                other.FilterBy(value).OrderBy(value)
+                            )
+                            .OrderBy(values);
                 }
             }
             """
