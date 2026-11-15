@@ -43,7 +43,7 @@ internal static class InitializerHostExtensions
             CancellationToken cancellationToken
         )
         {
-            if (initializer is null || node.ContainsDiagnostics)
+            if (initializer is null)
             {
                 return (node, false);
             }

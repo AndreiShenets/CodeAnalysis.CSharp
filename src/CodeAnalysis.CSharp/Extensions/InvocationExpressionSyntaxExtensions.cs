@@ -37,11 +37,6 @@ internal static class InvocationExpressionSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.ContainsDiagnostics)
-            {
-                return (node, false);
-            }
-
             SyntaxToken calleeEnd = node.Expression.GetLastToken();
             SyntaxToken opener = node.ArgumentList.OpenParenToken;
 

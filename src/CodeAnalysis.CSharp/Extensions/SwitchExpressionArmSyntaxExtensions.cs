@@ -39,11 +39,6 @@ internal static class SwitchExpressionArmSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.ContainsDiagnostics)
-            {
-                return (node, false);
-            }
-
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             // The arm's own width reductions precede its children's (right to left), but a child predicts from

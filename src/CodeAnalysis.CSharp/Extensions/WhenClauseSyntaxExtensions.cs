@@ -35,11 +35,6 @@ internal static class WhenClauseSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.ContainsDiagnostics)
-            {
-                return (node, false);
-            }
-
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             bool conditionMultiline =

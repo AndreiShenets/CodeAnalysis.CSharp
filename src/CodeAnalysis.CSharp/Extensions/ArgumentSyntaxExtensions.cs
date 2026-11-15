@@ -40,7 +40,7 @@ internal static class ArgumentSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.ContainsDiagnostics || (node.NameColon is null && node.RefKindKeyword.RawKind == 0))
+            if (node.NameColon is null && node.RefKindKeyword.RawKind == 0)
             {
                 return (node, false);
             }

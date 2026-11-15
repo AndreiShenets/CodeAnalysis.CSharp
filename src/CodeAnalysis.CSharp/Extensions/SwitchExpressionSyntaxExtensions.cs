@@ -39,11 +39,6 @@ internal static class SwitchExpressionSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.ContainsDiagnostics)
-            {
-                return (node, false);
-            }
-
             uint indentCount = indentationWalker.GetIndentCount(node);
             bool governingMultiline = node.GoverningExpression.HasMultilineSpan(cancellationToken);
 

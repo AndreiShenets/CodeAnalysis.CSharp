@@ -34,11 +34,6 @@ internal static class GenericNameSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.ContainsDiagnostics)
-            {
-                return (node, false);
-            }
-
             SyntaxToken identifier = node.Identifier;
             SyntaxToken opener = node.TypeArgumentList.LessThanToken;
 
