@@ -212,7 +212,7 @@ The part of a chain that stays on its first line when the chain expands: its sta
 _Avoid_: Initial call
 
 **Chain expansion threshold**:
-A length threshold on a chain's own single-line text, used together with the number of chain hops to determine whether an otherwise single-line chain needs a multiline layout. It is distinct from the maximum line length.
+The number of chain hops after the static path above which an otherwise single-line chain needs a multiline layout, independently of its length. It is distinct from the maximum line length.
 
 ### Statements
 

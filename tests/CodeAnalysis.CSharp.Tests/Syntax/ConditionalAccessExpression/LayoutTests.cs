@@ -50,12 +50,12 @@ public class LayoutTests
         typeof(ConditionalAccessExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
+        Trigger.EntryCount,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_three_hops_over_fifty_characters_expand_with_question_dot_leading_each_hop() =>
+    public Task Fix_more_than_two_hops_expand_with_question_dot_leading_each_hop() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -66,7 +66,7 @@ public class LayoutTests
                 void M(C items)
                 {
                     var name =
-                        items?↓.Next?.Next?.Next?.Next?.Next?.Next?.DisplayName↑;
+                        items?↓.Next?.Next?.DisplayName↑;
                 }
             }
             """,
@@ -80,10 +80,6 @@ public class LayoutTests
                 {
                     var name =
                         items?.Next
-                            ?.Next
-                            ?.Next
-                            ?.Next
-                            ?.Next
                             ?.Next
                             ?.DisplayName;
                 }

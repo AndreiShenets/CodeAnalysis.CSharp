@@ -13,7 +13,7 @@ public class HostTests
         typeof(MemberAccessExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
+        Trigger.EntryCount,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant
@@ -56,7 +56,7 @@ public class HostTests
         typeof(MemberAccessExpressionSyntax),
         typeof(ReturnStatementSyntax),
         AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
+        Trigger.EntryCount,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant
@@ -98,7 +98,7 @@ public class HostTests
         typeof(MemberAccessExpressionSyntax),
         typeof(ArgumentSyntax),
         AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
+        Trigger.EntryCount,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant
@@ -144,7 +144,7 @@ public class HostTests
         typeof(MemberAccessExpressionSyntax),
         typeof(ArrowExpressionClauseSyntax),
         AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
+        Trigger.EntryCount,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant

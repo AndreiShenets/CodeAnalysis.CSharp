@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_threshold_boundary_two_hop_and_independently_counted_chains() =>
+    public Task No_diagnostic_for_two_hop_and_independently_counted_chains() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -34,7 +34,6 @@ public class LayoutTests
 
                 void M(C items, C other, int value, int values, int first, int second)
                 {
-                    var exact = items.FilterBy(value).OrderBy(value).ThenBy(value);
                     var twoHops = items.FilterBy(value, values).OrderBy(value, value);
                     var nested = items.FilterBy(other.FilterBy(value).OrderBy(value)).OrderBy(values);
                     var text = items.FilterBy("a.b.c.d.e.f.g.h.i.j.k.l.m.n").OrderBy(value) /* .x.y.z */;
@@ -95,48 +94,58 @@ public class LayoutTests
         typeof(MemberAccessExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
+        Trigger.EntryCount,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_three_hops_over_fifty_characters_expand_keeping_short_first_hop() =>
+    public Task Fix_more_than_two_hops_expand_regardless_of_length_keeping_short_first_hop() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
+                C Next => this;
                 C FilterBy(int value) => this;
                 C OrderBy(int value) => this;
                 C ThenBy(int value) => this;
 
-                void M(C items, int value, int values)
+                void M(C items, int value)
                 {
-                    var exact =
-                        items.FilterBy(value).OrderBy(value).ThenBy(value);
+                    var twoHops =
+                        items.FilterBy(value).OrderBy(value);
 
-                    var longer =
-                        ↓items.FilterBy(value).OrderBy(value).ThenBy↑(values);
+                    var threeHops =
+                        ↓items.FilterBy(value).OrderBy(value).ThenBy↑(value);
+
+                    var properties =
+                        ↓items.Next.Next.Next↑;
                 }
             }
             """,
             """
             class C
             {
+                C Next => this;
                 C FilterBy(int value) => this;
                 C OrderBy(int value) => this;
                 C ThenBy(int value) => this;
 
-                void M(C items, int value, int values)
+                void M(C items, int value)
                 {
-                    var exact =
-                        items.FilterBy(value).OrderBy(value).ThenBy(value);
+                    var twoHops =
+                        items.FilterBy(value).OrderBy(value);
 
-                    var longer =
+                    var threeHops =
                         items.FilterBy(value)
                             .OrderBy(value)
-                            .ThenBy(values);
+                            .ThenBy(value);
+
+                    var properties =
+                        items.Next
+                            .Next
+                            .Next;
                 }
             }
             """
@@ -264,7 +273,7 @@ public class LayoutTests
         typeof(MemberAccessExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
+        Trigger.EntryCount,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
@@ -681,7 +690,7 @@ public class LayoutTests
         typeof(MemberAccessExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
+        Trigger.EntryCount,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
@@ -741,7 +750,7 @@ public class LayoutTests
         typeof(MemberAccessExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
+        Trigger.EntryCount,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
