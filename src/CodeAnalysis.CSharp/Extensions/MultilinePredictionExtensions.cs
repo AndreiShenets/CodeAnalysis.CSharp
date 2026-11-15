@@ -46,6 +46,24 @@ internal static class MultilinePredictionExtensions
                     => binary.WillBeMultiline(options, indentationWalker, cancellationToken),
                 NameEqualsSyntax nameEquals
                     => nameEquals.WillBeMultiline(cancellationToken),
+                ObjectCreationExpressionSyntax creation
+                    => creation.WillBeMultiline(options, indentationWalker, cancellationToken),
+                ImplicitObjectCreationExpressionSyntax creation
+                    => creation.WillBeMultiline(options, indentationWalker, cancellationToken),
+                AnonymousObjectCreationExpressionSyntax creation
+                    => creation.WillBeMultiline(options, indentationWalker, cancellationToken),
+                ArrayCreationExpressionSyntax creation
+                    => creation.WillBeMultiline(options, indentationWalker, cancellationToken),
+                ImplicitArrayCreationExpressionSyntax creation
+                    => creation.WillBeMultiline(options, indentationWalker, cancellationToken),
+                StackAllocArrayCreationExpressionSyntax creation
+                    => creation.WillBeMultiline(options, indentationWalker, cancellationToken),
+                ImplicitStackAllocArrayCreationExpressionSyntax creation
+                    => creation.WillBeMultiline(options, indentationWalker, cancellationToken),
+                WithExpressionSyntax with
+                    => with.WillBeMultiline(options, indentationWalker, cancellationToken),
+                InitializerExpressionSyntax initializer
+                    => initializer.WillBeMultiline(options, indentationWalker, cancellationToken),
                 _ => node.HasMultilineSpan(cancellationToken)
             };
     }

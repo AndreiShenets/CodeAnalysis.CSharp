@@ -1510,6 +1510,123 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (InvocationExpressionSyntax)base.VisitInvocationExpression(current)!
         );
 
+    public override SyntaxNode VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ObjectCreationExpressionSyntax)base.VisitObjectCreationExpression(current)!
+        );
+
+    public override SyntaxNode VisitImplicitObjectCreationExpression(ImplicitObjectCreationExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ImplicitObjectCreationExpressionSyntax)base.VisitImplicitObjectCreationExpression(current)!
+        );
+
+    public override SyntaxNode VisitAnonymousObjectCreationExpression(AnonymousObjectCreationExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (AnonymousObjectCreationExpressionSyntax)base.VisitAnonymousObjectCreationExpression(current)!
+        );
+
+    public override SyntaxNode VisitArrayCreationExpression(ArrayCreationExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ArrayCreationExpressionSyntax)base.VisitArrayCreationExpression(current)!
+        );
+
+    public override SyntaxNode VisitImplicitArrayCreationExpression(ImplicitArrayCreationExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ImplicitArrayCreationExpressionSyntax)base.VisitImplicitArrayCreationExpression(current)!
+        );
+
+    public override SyntaxNode VisitStackAllocArrayCreationExpression(StackAllocArrayCreationExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (StackAllocArrayCreationExpressionSyntax)base.VisitStackAllocArrayCreationExpression(current)!
+        );
+
+    public override SyntaxNode VisitImplicitStackAllocArrayCreationExpression(ImplicitStackAllocArrayCreationExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ImplicitStackAllocArrayCreationExpressionSyntax)base.VisitImplicitStackAllocArrayCreationExpression(current)!
+        );
+
+    public override SyntaxNode VisitWithExpression(WithExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (WithExpressionSyntax)base.VisitWithExpression(current)!
+        );
+
+    public override SyntaxNode VisitInitializerExpression(InitializerExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (InitializerExpressionSyntax)base.VisitInitializerExpression(current)!
+        );
+
     public override SyntaxNode VisitArgument(ArgumentSyntax node) =>
         VisitTwice(
             node,

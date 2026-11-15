@@ -52,6 +52,7 @@ public class WidthTests
                     C,
                     D
                 }
+
                 enum ExactlyFiftyCharactersLongNameABCD
                 {
                     A,
