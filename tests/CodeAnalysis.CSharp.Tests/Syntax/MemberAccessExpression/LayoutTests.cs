@@ -24,8 +24,6 @@ public class LayoutTests
             """
             class C
             {
-                C Settings => this;
-                C Display => this;
                 C FilterBy(int value) => this;
                 C FilterBy(int first, int second) => this;
                 C FilterBy(string text) => this;
@@ -34,14 +32,14 @@ public class LayoutTests
                 C OrderBy(int first, int second) => this;
                 C ThenBy(int value) => this;
 
-                void M(C items, C other, int value, int values)
+                void M(C items, C other, int value, int values, int first, int second)
                 {
                     var exact = items.FilterBy(value).OrderBy(value).ThenBy(value);
                     var twoHops = items.FilterBy(value, values).OrderBy(value, value);
                     var nested = items.FilterBy(other.FilterBy(value).OrderBy(value)).OrderBy(values);
                     var text = items.FilterBy("a.b.c.d.e.f.g.h.i.j.k.l.m.n").OrderBy(value) /* .x.y.z */;
                     var spaced = items .FilterBy(value) .OrderBy(value);
-                    var staticPath = items.Settings.Display.FilterBy(values).OrderBy(values);
+                    var staticPath = System.Linq.Enumerable.Range(first, second).GetEnumerator();
                 }
             }
             """
@@ -270,40 +268,57 @@ public class LayoutTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine,
         ExplicitUniqueAttribute = "StaticPathHead"
     )]
-    public Task Fix_static_path_forms_chain_head_and_first_counted_hop_breaks() =>
+    public Task Fix_static_path_forms_chain_head_while_variable_receiver_hops_all_count() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
+            using System.Linq;
+
             class C
             {
                 C Settings => this;
+                C Display => this;
                 C FilterBy(int value) => this;
                 C OrderBy(int value) => this;
-                C ThenBy(int value) => this;
+                static bool IsPositive(int value) => value > 0;
 
-                void M(C items, int value)
+                void M(C items, int first, int second, int value)
                 {
+                    var range =
+                        ↓System.Linq.Enumerable.Range(first, second).Where(IsPositive).ToList↑();
+
                     var sorted =
-                        ↓items.Settings.FilterBy(value).OrderBy(value).ThenBy↑(value);
+                        ↓items.Settings.Display.FilterBy(value).OrderBy↑(value);
                 }
             }
             """,
             """
+            using System.Linq;
+
             class C
             {
                 C Settings => this;
+                C Display => this;
                 C FilterBy(int value) => this;
                 C OrderBy(int value) => this;
-                C ThenBy(int value) => this;
+                static bool IsPositive(int value) => value > 0;
 
-                void M(C items, int value)
+                void M(C items, int first, int second, int value)
                 {
+                    var range =
+                        System.Linq.Enumerable
+                            .Range(first, second)
+                            .Where(IsPositive)
+                            .ToList();
+
                     var sorted =
                         items.Settings
+                            .Display
                             .FilterBy(value)
-                            .OrderBy(value)
-                            .ThenBy(value);
+                            .OrderBy(value);
                 }
             }
             """

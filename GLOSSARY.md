@@ -201,14 +201,14 @@ A chain segment with at least one attached block, such as `.Where(IsActive)` or 
 The number of attached blocks and leading `?.` or `!.` operators in one chain segment: `.FilterBy(value)[first][second]` and `?.Next[second][0]` have complexity three, `.Console` and `->Next` zero.
 
 **Static path**:
-The leading name segments of a chain, such as `System.Console` in `System.Console.WriteLine(value)`, read as one qualified path whether they name a namespace, a type, or a member.
+The leading namespace and type names of a chain, `Namespace.ClassName[.OtherClassName]`, such as `System.Console` in `System.Console.WriteLine(value)`. A variable, parameter, field, or property never belongs to one.
 _Avoid_: Type chain
 
 **Call chain**:
 A chain with at least two hops after its static path, such as `items.FilterBy(value).OrderBy(value)`; `System.Console.WriteLine(value)` and `GetItems().Where(IsActive)` are not call chains.
 
 **Chain head**:
-The part of a chain that stays on its first line when the chain expands: a static path of several segments, such as `state.Libraries`, or the receiver together with its first hop's segment.
+The part of a chain that stays on its first line when the chain expands: its static path, such as `System.Linq.Enumerable`, or otherwise the receiver together with its first hop's segment, such as `state.Libraries`.
 _Avoid_: Initial call
 
 **Chain expansion threshold**:
