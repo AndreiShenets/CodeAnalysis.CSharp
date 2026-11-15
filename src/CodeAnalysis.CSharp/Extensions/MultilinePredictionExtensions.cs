@@ -70,6 +70,13 @@ internal static class MultilinePredictionExtensions
                     => with.WillBeMultiline(options, indentationWalker, cancellationToken),
                 InitializerExpressionSyntax initializer
                     => initializer.WillBeMultiline(options, indentationWalker, cancellationToken),
+                CollectionExpressionSyntax collection
+                    => collection.WillBeMultiline(options, indentationWalker, cancellationToken),
+                // An expression element is an invisible wrapper: its expression answers for it.
+                ExpressionElementSyntax element
+                    => element.Expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                SpreadElementSyntax spread
+                    => spread.WillBeMultiline(options, indentationWalker, cancellationToken),
                 GenericNameSyntax name
                     => name.WillBeMultiline(options, indentationWalker, cancellationToken),
                 TypeArgumentListSyntax list
