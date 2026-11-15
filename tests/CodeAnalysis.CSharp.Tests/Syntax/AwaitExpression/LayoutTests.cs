@@ -17,9 +17,10 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_inline_spacing_separated_operand_and_multiline_operand_without_extra_level() =>
+    public Task No_diagnostic_for_inline_spacing_guarded_operand_and_multiline_operand_without_extra_level() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             using System.Threading.Tasks;
@@ -30,7 +31,7 @@ public class LayoutTests
                 {
                     await  t;
 
-                    await
+                    await // keep
                         t;
 
                     var value =
@@ -57,7 +58,7 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_separated_operand_uses_await_baseline_plus_one_and_removes_gaps() =>
+    public Task Fix_whitespace_only_operand_break_joins_but_comment_keeps_operand_at_await_baseline_plus_one() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             using System.Threading.Tasks;
@@ -71,6 +72,7 @@ public class LayoutTests
                                 t↑;
 
                     return ↓await // value
+
                     t↑;
                 }
             }
@@ -82,8 +84,7 @@ public class LayoutTests
             {
                 async Task<int> M(Task<int> t)
                 {
-                    await
-                        t;
+                    await t;
 
                     return await // value
                         t;
@@ -100,9 +101,10 @@ public class LayoutTests
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_separated_operand_after_separated_await_continues_the_await_line() =>
+    public Task Fix_guarded_operand_after_separated_await_continues_the_await_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             using System.Threading.Tasks;
@@ -112,7 +114,7 @@ public class LayoutTests
                 async Task<int> M(Task<int> t)
                 {
                     return
-                        ↓await
+                        ↓await // keep
                                 t↑;
                 }
             }
@@ -125,8 +127,48 @@ public class LayoutTests
                 async Task<int> M(Task<int> t)
                 {
                     return
-                        await
+                        await // keep
                             t;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AwaitExpressionSyntax),
+        typeof(ReturnStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.None
+    )]
+    public Task Fix_whitespace_only_break_after_separated_await_joins_operand() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Threading.Tasks;
+
+            class C
+            {
+                async Task<int> M(Task<int> t)
+                {
+                    return
+                        ↓await
+                            t↑;
+                }
+            }
+            """,
+            """
+            using System.Threading.Tasks;
+
+            class C
+            {
+                async Task<int> M(Task<int> t)
+                {
+                    return
+                        await t;
                 }
             }
             """

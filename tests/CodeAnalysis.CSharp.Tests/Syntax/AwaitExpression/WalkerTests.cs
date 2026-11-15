@@ -9,7 +9,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.AwaitExpression;
 public class WalkerTests
 {
     [Test]
-    public async Task Inline_await_after_return_shares_statement_baseline_and_separated_operand_adds_one_level()
+    public async Task Inline_await_after_return_shares_statement_baseline_and_guarded_operand_adds_one_level()
     {
         AwaitExpressionSyntax expression =
             CSharpSyntaxTree.ParseFirst<AwaitExpressionSyntax>(
@@ -18,7 +18,7 @@ public class WalkerTests
                 {
                     async System.Threading.Tasks.Task<int> M(System.Threading.Tasks.Task<int> t)
                     {
-                        return await
+                        return await // keep
                             t;
                     }
                 }
@@ -32,7 +32,7 @@ public class WalkerTests
     }
 
     [Test]
-    public async Task Separated_operand_after_separated_await_adds_one_level_to_the_await_line()
+    public async Task Guarded_operand_after_separated_await_adds_one_level_to_the_await_line()
     {
         AwaitExpressionSyntax expression =
             CSharpSyntaxTree.ParseFirst<AwaitExpressionSyntax>(
@@ -42,7 +42,7 @@ public class WalkerTests
                     async System.Threading.Tasks.Task<int> M(System.Threading.Tasks.Task<int> t)
                     {
                         return
-                            await
+                            await // keep
                                 t;
                     }
                 }
