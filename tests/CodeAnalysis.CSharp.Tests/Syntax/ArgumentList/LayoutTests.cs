@@ -252,36 +252,52 @@ public class LayoutTests
         Items = ItemCount.Single,
         ExplicitUniqueAttribute = "NestedChainArgument"
     )]
-    public Task Fix_chain_argument_of_more_than_one_hop_inside_expanded_chain_hop_chops_list() =>
+    public Task Fix_hop_list_chops_when_its_argument_chain_has_two_call_segments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
+                C Settings => this;
                 C FilterBy(int value) => this;
                 C FilterBy(C other) => this;
                 C OrderBy(int value) => this;
 
                 void M(C items, C other, int value)
                 {
-                    var single = items.FilterBy(other.FilterBy(value).OrderBy(value));
+                    var plain = items.FilterBy(other.Settings.OrderBy(value));
+
+                    var single =
+                        items.FilterBy↓(other.FilterBy(value).OrderBy(value))↑;
 
                     var nested =
                         items
                             .FilterBy↓(other.FilterBy(value).OrderBy(value))↑
                             .OrderBy(value);
+
+                    var authored =
+                        items.FilterBy(
+                            other.FilterBy(value)
+                                .OrderBy(value)
+                        );
                 }
             }
             """,
             """
             class C
             {
+                C Settings => this;
                 C FilterBy(int value) => this;
                 C FilterBy(C other) => this;
                 C OrderBy(int value) => this;
 
                 void M(C items, C other, int value)
                 {
-                    var single = items.FilterBy(other.FilterBy(value).OrderBy(value));
+                    var plain = items.FilterBy(other.Settings.OrderBy(value));
+
+                    var single =
+                        items.FilterBy(
+                            other.FilterBy(value).OrderBy(value)
+                        );
 
                     var nested =
                         items
@@ -289,8 +305,15 @@ public class LayoutTests
                                 other.FilterBy(value).OrderBy(value)
                             )
                             .OrderBy(value);
+
+                    var authored =
+                        items.FilterBy(
+                            other.FilterBy(value)
+                                .OrderBy(value)
+                        );
                 }
             }
             """
         );
+
 }

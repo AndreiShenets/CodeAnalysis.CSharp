@@ -148,7 +148,7 @@ public class HostTests
         Items = ItemCount.Single,
         ExplicitUniqueAttribute = "NestedChainArgument"
     )]
-    public Task Fix_chain_argument_of_more_than_one_hop_inside_expanded_chain_hop_chops_list() =>
+    public Task Fix_hop_list_chops_when_its_argument_chain_has_two_call_segments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
