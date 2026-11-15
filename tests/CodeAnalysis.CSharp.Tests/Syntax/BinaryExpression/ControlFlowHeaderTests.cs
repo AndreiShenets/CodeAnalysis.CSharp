@@ -298,7 +298,8 @@ public class ControlFlowHeaderTests
                     switch (1)
                     {
                         case int n
-                        when isA
+                        when
+                            isA
                             && isB
                             && isC
                             && isD
