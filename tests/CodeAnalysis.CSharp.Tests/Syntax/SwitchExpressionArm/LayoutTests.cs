@@ -38,7 +38,8 @@ public class LayoutTests
                             => "two",
 
                         int n
-                            when n > 99 => "big",
+                            when n > 99
+                            => "big",
 
                         > 2
                         and < 9
@@ -46,7 +47,8 @@ public class LayoutTests
 
                         > 9
                         and < 99
-                            when x > 50 => "upper",
+                            when x > 50
+                            => "upper",
 
                         int n
                             when
@@ -332,7 +334,8 @@ public class LayoutTests
                     {
                         > 0
                         and < 99
-                            when x > 50 => "upper",
+                            when x > 50
+                            => "upper",
 
                         < 0
                         or > 999
@@ -402,7 +405,7 @@ public class LayoutTests
         Items = ItemCount.Single,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_separated_when_clause_uses_arm_level_plus_one_removing_gaps_and_keeping_inline_arrow() =>
+    public Task Fix_separated_when_clause_uses_arm_level_plus_one_removing_gaps_and_moving_arrow_to_own_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -425,7 +428,8 @@ public class LayoutTests
                     x switch
                     {
                         int n
-                            when n > 99 => "big",
+                            when n > 99
+                            => "big",
 
                         _ => "other"
                     };
