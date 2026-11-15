@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -29,6 +30,12 @@ internal sealed class StructuralHonestyIndentationWalker
     /// </summary>
     private readonly Dictionary<SyntaxNodeOrToken, State> _stateCache = new(SyntaxPartComparer.Instance);
 
+    /// <summary>
+    /// Host children, such as a callee or creation type, whose line a host predicts will end at its following
+    /// argument opener. Keyed by node reference; see <see cref="RecordPredictedArgumentBreak"/>.
+    /// </summary>
+    private readonly HashSet<SyntaxNode> _predictedArgumentBreaks = [];
+
     internal StructuralHonestyIndentationWalker(CancellationToken cancellationToken)
     {
         _cancellationToken = cancellationToken;
@@ -56,8 +63,19 @@ internal sealed class StructuralHonestyIndentationWalker
 
         SyntaxNodeOrToken partWithParent = ReplaceInContext(GetPartWithParent(oldPart), newPart);
 
-        _stateCache[newPart] = new(indentCount, partWithParent);
+        _stateCache[newPart] = new(indentCount, partWithParent, oldPart);
     }
+
+    /// <summary>
+    /// Records a host's prediction that the line of its direct child ends at the argument opener that follows it,
+    /// because the host's argument list will be multiline. Only the host records this, for its own child;
+    /// <see cref="IsMaxLineLengthExceededBeforePredictedArgumentBreak"/> reads it for descendants of that child.
+    /// </summary>
+    /// <remarks>Record the child instance that traversal visits next, such as the host result's callee.</remarks>
+    /// <example>For <c>J&lt;string&gt;("first", "second");</c> at max_line_length = 36, the invocation records
+    /// its callee <c>J&lt;string&gt;</c>.</example>
+    internal void RecordPredictedArgumentBreak(SyntaxNode child) =>
+        _predictedArgumentBreaks.Add(child);
 
     /// <summary>Checks leading placement in the available enclosing context without changing the cache.</summary>
     /// <example><c>using System;</c> has a leading directive but an inline semicolon.</example>
@@ -85,6 +103,102 @@ internal sealed class StructuralHonestyIndentationWalker
             ReplaceInContext(GetPartWithParent(original), candidate);
 
         return GetFirstToken(contextualCandidate).IsMaxLineLengthExceeded(options, _cancellationToken);
+    }
+
+    /// <summary>
+    /// Tests the line containing a candidate's first token like the first-token overload, but ends measurement
+    /// at a predicted argument opener: when the nearest enclosing callee or type recorded by
+    /// <see cref="RecordPredictedArgumentBreak"/> is followed on that line by its argument list's opener,
+    /// the line is measured only through that opener. Without such a record, measures the full line.
+    /// Nothing is registered or cached.
+    /// </summary>
+    /// <example>At max_line_length = 36, the call's argument list will chop and records its callee, so the type
+    /// list measures <c>J&lt;string&gt;(</c> (18 columns) and returns false; unmarked, the full 37-column line
+    /// would return true:
+    /// <code><![CDATA[
+    ///         J<string>("first", "second");
+    /// ]]></code></example>
+    internal bool IsMaxLineLengthExceededBeforePredictedArgumentBreak(
+        SyntaxNode original,
+        SyntaxNode candidate,
+        FormattingOptions options
+    )
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        SyntaxNode contextualCandidate =
+            ReplaceInContext(GetPartWithParent(original), candidate).AsNode()!;
+
+        SyntaxToken first = contextualCandidate.GetFirstToken();
+        SyntaxToken opener = default;
+        int depth = GetPredictedArgumentBreakDepth(original);
+
+        if (depth > 0
+            && contextualCandidate.Ancestors().ElementAtOrDefault(depth - 1) is { } recordedCounterpart
+        )
+        {
+            opener = recordedCounterpart.GetLastToken().GetNextToken();
+        }
+
+        if (opener.RawKind == 0
+            || !first.Span.ConnectsOnTheSameLineWith(opener.Span, contextualCandidate.SyntaxTree, _cancellationToken)
+        )
+        {
+            return first.IsMaxLineLengthExceeded(options, _cancellationToken);
+        }
+
+        SyntaxNode root = contextualCandidate.AncestorsAndSelf().Last();
+
+        return root.IsMaxLineLengthExceeded(options, first, opener, _cancellationToken);
+    }
+
+    /// <summary>
+    /// Counts the ancestor levels from a part to its nearest recorded predicted-break child, following each
+    /// registered replacement back to the part it replaced, so the count matches the contextual chain rebuilt
+    /// around a candidate. Returns 0 when no ancestor is recorded.
+    /// </summary>
+    /// <example>For the type list in <c>J&lt;string&gt;(...)</c> with the recorded callee <c>J&lt;string&gt;</c>,
+    /// returns 1.</example>
+    private int GetPredictedArgumentBreakDepth(SyntaxNode part)
+    {
+        if (_predictedArgumentBreaks.Count == 0)
+        {
+            return 0;
+        }
+
+        SyntaxNode current = part;
+        int depth = 0;
+
+        while (true)
+        {
+            _cancellationToken.ThrowIfCancellationRequested();
+
+            SyntaxNode? parent = current.Parent;
+
+            while (parent is null
+                && _stateCache.TryGetValue(current, out State state)
+                && state.Original.AsNode() is { } replaced
+                && !ReferenceEquals(replaced, current)
+            )
+            {
+                current = replaced;
+                parent = current.Parent;
+            }
+
+            if (parent is null)
+            {
+                return 0;
+            }
+
+            depth++;
+
+            if (_predictedArgumentBreaks.Contains(parent))
+            {
+                return depth;
+            }
+
+            current = parent;
+        }
     }
 
     /// <summary>
@@ -280,6 +394,9 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Argument-list closers return to that baseline and standalone commas use one additional level.
     /// Type-parameter entries and commas use one level beyond the list start even when inline;
     /// the closing angle bracket returns to the list baseline without observing entry interiors.
+    /// A type-argument list starts at the level of the code leading its generic name's line, one level in
+    /// when protective trivia keeps its opener on its own line; entries and commas add one level and the
+    /// closer returns to the list baseline.
     /// Clause direct continuations use one flat level beyond where; inline clauses inherit the
     /// preceding direct header component's start, not a closing line inside that component.
     /// Attribute lists inherit the host start; entries and commas use B + 1, or B + 2 when
@@ -610,6 +727,18 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.GreaterThanToken, TypeParameterListSyntax) => (parent, 0),
 
             (SyntaxKind.TypeParameter or SyntaxKind.CommaToken, TypeParameterListSyntax)
+                => (parent, 1),
+
+            // A type-argument list starts at the level of the code leading its name's line, one level in when
+            // protective trivia keeps the opener on its own line.
+            (SyntaxKind.TypeArgumentList, GenericNameSyntax name)
+                => (GetLineLeadingToken(name.Identifier), isFirstCodeOnLine ? 1u : 0u),
+
+            // Type-argument entries and commas use one level beyond the list; the closer returns to it.
+            (SyntaxKind.GreaterThanToken, TypeArgumentListSyntax) => (parent, 0),
+
+            (_, TypeArgumentListSyntax)
+                when part.IsNode || part.IsKind(SyntaxKind.CommaToken)
                 => (parent, 1),
 
             // Constraints and their commas continue one level past the colon's prefix level.
@@ -1180,7 +1309,8 @@ internal sealed class StructuralHonestyIndentationWalker
             || !previous.Span.ConnectsOnTheSameLineWith(first.Span, part.Parent!.SyntaxTree, _cancellationToken);
     }
 
-    private readonly record struct State(uint IndentCount, SyntaxNodeOrToken PartWithParent);
+    /// <param name="Original">The part a registered replacement replaced; default for resolved parts.</param>
+    private readonly record struct State(uint IndentCount, SyntaxNodeOrToken PartWithParent, SyntaxNodeOrToken Original = default);
 
     private sealed class SyntaxPartComparer : IEqualityComparer<SyntaxNodeOrToken>
     {

@@ -41,7 +41,7 @@ public class WalkerTests
         await Assert.That(walker.GetIndentCount(entry.ArgumentList.OpenParenToken)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(entry.ArgumentList)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(entry.Type)).IsEqualTo(3u);
-        await Assert.That(walker.GetIndentCount(entry.Type.GetLastToken())).IsEqualTo(4u);
+        await Assert.That(walker.GetIndentCount(entry.Type.GetLastToken())).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(entry)).IsEqualTo(3u);
     }
 

@@ -140,9 +140,8 @@ public class WidthTests
                 """
                 class C<T>
                     where T
-                        : System.Collections.Generic.IEnumerable<
-                System.Collections.Generic.Dictionary<int, string>
-                >
+                        : System.Collections
+                .IEnumerable
                 { }
                 """
             );

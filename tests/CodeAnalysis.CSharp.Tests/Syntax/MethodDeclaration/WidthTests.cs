@@ -109,14 +109,14 @@ public partial class WidthTests
         WidthPosition.Above,
         MaxLineLength = 25
     )]
-    public Task Fix_whole_return_type_movement_preserves_delegated_name_and_type_argument_spacing() =>
+    public Task Fix_whole_return_type_movement_preserves_delegated_name_spacing() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(25)
             .VerifyAsync(
                 """
                 class C
                 {
-                    ↓public static System . Collections . Generic . List< int > M() =>
+                    ↓public static System . Collections . IList M() =>
                         null;↑
                 }
                 """,
@@ -124,7 +124,7 @@ public partial class WidthTests
                 class C
                 {
                     public static
-                        System . Collections . Generic . List< int >
+                        System . Collections . IList
                         M() =>
                             null;
                 }

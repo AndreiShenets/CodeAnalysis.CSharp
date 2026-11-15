@@ -107,29 +107,26 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Alias-qualified generic name interiors neither reset the baseline nor move with the dot"
+        ExplicitUniqueAttribute = "Alias-qualified name interiors neither reset the baseline nor move with the dot"
     )]
-    public Task Fix_terminal_dot_preserves_multiline_alias_qualified_generic_name_interior() =>
+    public Task Fix_terminal_dot_preserves_multiline_alias_qualified_name_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
                 namespace N
                 {
-                    interface I<T>
+                    interface I
                     {
                         void M();
                     }
                 }
 
-                class C : N.I<int>
+                class C : N.I
                 {
                     void
                         ↓global::
                   N.
-                           I<
-                 int
-
-                       >
+                           I
                 .↑M()
                     { }
                 }
@@ -137,21 +134,18 @@ public class LayoutTests
                 """
                 namespace N
                 {
-                    interface I<T>
+                    interface I
                     {
                         void M();
                     }
                 }
 
-                class C : N.I<int>
+                class C : N.I
                 {
                     void
                         global::
                   N.
-                           I<
-                 int
-
-                       >
+                           I
                             .M()
                     { }
                 }

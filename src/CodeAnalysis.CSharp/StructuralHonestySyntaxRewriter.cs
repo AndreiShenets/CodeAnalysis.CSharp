@@ -993,6 +993,59 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// { }
     /// ]]></code>
     /// </example>
+    /// <summary>
+    /// Places the type-argument opener against the identifier before visiting the list, then reconciles after the
+    /// list's own changes. The list formats its entries, commas and closer.
+    /// </summary>
+    /// <example>At field level 1:
+    /// <code><![CDATA[
+    /// // Before:
+    ///     System.Tuple
+    ///         <int> value;
+    /// // After:
+    ///     System.Tuple<int> value;
+    /// ]]></code></example>
+    public override SyntaxNode VisitGenericName(GenericNameSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (GenericNameSyntax)base.VisitGenericName(current)!
+        );
+
+    /// <summary>
+    /// Formats supplied type-argument entries and their closer before visiting entry types, so nested lists see
+    /// their actual new context, then reconciles after entry changes.
+    /// </summary>
+    /// <example>At field level 1:
+    /// <code><![CDATA[
+    /// // Before:
+    ///     System.Tuple<int,
+    /// long> value;
+    /// // After:
+    ///     System.Tuple<
+    ///         int,
+    ///         long
+    ///     > value;
+    /// ]]></code></example>
+    public override SyntaxNode VisitTypeArgumentList(TypeArgumentListSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.Reformat(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (TypeArgumentListSyntax)base.VisitTypeArgumentList(current)!
+        );
+
     public override SyntaxNode VisitTypeParameterList(TypeParameterListSyntax node) =>
         VisitTwice(
             node,

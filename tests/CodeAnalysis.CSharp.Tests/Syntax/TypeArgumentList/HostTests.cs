@@ -254,7 +254,7 @@ public class HostTests
         Items = ItemCount.Single,
         ExplicitUniqueAttribute = "Unbound nameof operand"
     )]
-    public Task Fix_unbound_nameof_collapse_is_predicted_so_argument_list_stays_compact() =>
+    public Task Fix_unbound_nameof_omitted_interior_collapses_inside_chopped_arguments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             using System.Collections.Generic;
@@ -262,8 +262,8 @@ public class HostTests
             class C
             {
                 string name =
-                    nameof(List↓<
-                    >↑);
+                    nameof↓(List<
+                    >)↑;
             }
             """,
             """
@@ -272,7 +272,9 @@ public class HostTests
             class C
             {
                 string name =
-                    nameof(List<>);
+                    nameof(
+                        List<>
+                    );
             }
             """
         );

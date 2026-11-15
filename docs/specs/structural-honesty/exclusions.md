@@ -11,9 +11,11 @@ Directive-owned keyword, direct-child-start and semicolon boundaries follow the 
 The formatter does not rewrite interiors of these delegated children:
 
 - `Alias` (`NameEqualsSyntax`), including the alias name / equals boundary; its own work remains [#330](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/330).
-- `NamespaceOrType`, including qualified names, alias-qualified names, generic names, type-argument lists and other alias-target type interiors.
+- `NamespaceOrType`, including qualified names, alias-qualified names and other alias-target type interiors.
 
-Direct-child placement may change exterior trivia without shifting descendant lines. Independently supported descendants do not bypass these interior exclusions.
+Generic names and type-argument lists inside a target are not excluded: they format through their own owners, as in every other host ([GenericName](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/GenericName/HostTests.cs), [TypeArgumentList](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/TypeArgumentList/HostTests.cs)).
+
+Direct-child placement may change exterior trivia without shifting descendant lines. Other independently supported descendants do not bypass these interior exclusions.
 
 ### Namespace declarations
 

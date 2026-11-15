@@ -32,6 +32,8 @@ internal static class StructuralHonesty
             SyntaxKind.ParameterList,
             SyntaxKind.BracketedParameterList,
             SyntaxKind.TypeParameterList,
+            SyntaxKind.GenericName,
+            SyntaxKind.TypeArgumentList,
             SyntaxKind.TypeParameterConstraintClause,
             SyntaxKind.RecordStructDeclaration,
             SyntaxKind.Block,

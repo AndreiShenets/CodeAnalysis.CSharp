@@ -93,7 +93,7 @@ public class WidthTests
                 class C
                 {
                     void M(
-                        ↓scoped ref System.ReadOnlySpan<int> values↑
+                        ↓scoped ref System.Int32 values↑
                     )
                     { }
                 }
@@ -104,7 +104,7 @@ public class WidthTests
                     void M(
                         scoped
                             ref
-                            System.ReadOnlySpan<int>
+                            System.Int32
                             values
                     )
                     { }
@@ -132,9 +132,9 @@ public class WidthTests
                 static class C
                 {
                     static void M(
-                        ↓this System.Collections.Generic.List<int> values↑,
+                        ↓this System.Collections.ArrayList values↑,
                         in System.Int32 valueName ↓= 12345↑,
-                        ↓in System.Collections.Generic.List<int> listName = null↑
+                        ↓in System.Collections.ArrayList listName = null↑
                     )
                     { }
                 }
@@ -143,11 +143,11 @@ public class WidthTests
                 static class C
                 {
                     static void M(
-                        this System.Collections.Generic.List<int>
+                        this System.Collections.ArrayList
                             values,
                         in System.Int32 valueName =
                             12345,
-                        in System.Collections.Generic.List<int>
+                        in System.Collections.ArrayList
                             listName = null
                     )
                     { }
@@ -174,7 +174,7 @@ public class WidthTests
                 """
                 class C
                 {
-                    int this↓[System.Collections.Generic.List<int> index]↑
+                    int this↓[System.Collections.Specialized.StringCollection index]↑
                         => 0;
                 }
                 """,
@@ -182,7 +182,7 @@ public class WidthTests
                 class C
                 {
                     int this[
-                        System.Collections.Generic.List<int>
+                        System.Collections.Specialized.StringCollection
                             index
                     ]
                         => 0;
