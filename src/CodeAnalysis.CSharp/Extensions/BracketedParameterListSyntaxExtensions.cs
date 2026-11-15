@@ -41,7 +41,7 @@ internal static class BracketedParameterListSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.Parameters.Count == 0 || node.ContainsDiagnostics)
+            if (node.Parameters.Count == 0)
             {
                 return (node, false);
             }

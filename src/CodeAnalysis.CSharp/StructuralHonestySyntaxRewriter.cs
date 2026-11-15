@@ -875,6 +875,88 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (CasePatternSwitchLabelSyntax)base.VisitCasePatternSwitchLabel(current)!
         );
 
+    /// <summary>
+    /// Places the switch keyword, braces, arm starts and commas before visiting the governing expression and
+    /// arms, then reconciles after child changes such as an arm becoming multiline.
+    /// </summary>
+    /// <example>With default options at expression level 2:
+    /// <code>
+    /// // Before:
+    ///         x switch { 1 =&gt; "a", _ =&gt; "b" }
+    /// // After:
+    ///         x switch
+    ///         {
+    ///             1 =&gt; "a",
+    ///             _ =&gt; "b"
+    ///         }
+    /// </code></example>
+    public override SyntaxNode VisitSwitchExpression(SwitchExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (SwitchExpressionSyntax)base.VisitSwitchExpression(current)!
+        );
+
+    /// <summary>
+    /// Places the arm's when clause, arrow and result before visiting them, then reconciles after child changes
+    /// such as the result becoming multiline.
+    /// </summary>
+    /// <example>With default options at arm level 3:
+    /// <code>
+    /// // Before:
+    ///             &gt; 0
+    ///             and &lt; 99 =&gt; "a"
+    /// // After:
+    ///             &gt; 0
+    ///             and &lt; 99
+    ///                 =&gt; "a"
+    /// </code></example>
+    public override SyntaxNode VisitSwitchExpressionArm(SwitchExpressionArmSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (SwitchExpressionArmSyntax)base.VisitSwitchExpressionArm(current)!
+        );
+
+    /// <summary>
+    /// Places the when clause's condition start before visiting it, then reconciles after condition changes
+    /// such as the condition becoming multiline.
+    /// </summary>
+    /// <example>With default options at clause level 3:
+    /// <code>
+    /// // Before:
+    ///             when a
+    ///                 || b
+    /// // After:
+    ///             when
+    ///                 a
+    ///                 || b
+    /// </code></example>
+    public override SyntaxNode VisitWhenClause(WhenClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (WhenClauseSyntax)base.VisitWhenClause(current)!
+        );
+
     /// <summary>Places the default label's colon; the label has no child nodes.</summary>
     /// <example>With default options at label level 3:
     /// <code>

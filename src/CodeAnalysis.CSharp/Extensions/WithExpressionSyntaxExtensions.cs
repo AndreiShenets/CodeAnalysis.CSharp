@@ -37,11 +37,6 @@ internal static class WithExpressionSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.ContainsDiagnostics)
-            {
-                return (node, false);
-            }
-
             uint indentCount = indentationWalker.GetIndentCount(node);
             bool initializerMultiline = node.Initializer.WillBeMultiline(options, indentationWalker, cancellationToken);
 

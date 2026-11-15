@@ -42,8 +42,7 @@ internal static class ArgumentListSyntaxExtensions
 
             bool widthChanged = false;
 
-            if (!result.ContainsDiagnostics
-                && !result.IsMultiline(cancellationToken)
+            if (!result.IsMultiline(cancellationToken)
                 && node.WillChop(result, options, indentationWalker, cancellationToken)
             )
             {
@@ -110,11 +109,6 @@ internal static class ArgumentListSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.ContainsDiagnostics)
-            {
-                return (node, false);
-            }
-
             bool expanded = node.IsMultiline(cancellationToken) || (expandForWidth && node.Arguments.Count > 0);
 
             (ArgumentListSyntax result, bool joined) = node.JoinOwnedBoundaries(cancellationToken);

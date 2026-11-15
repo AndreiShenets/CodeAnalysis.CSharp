@@ -58,7 +58,7 @@ internal static class CasePatternSwitchLabelSyntaxExtensions
             // Predicted on the original node, the walker's cache key, so a rewritten copy needs no context.
             bool whenWillBeMultiline =
                 node.WhenClause is { } predicted
-                && predicted.Condition.WillBeMultiline(options, indentationWalker, cancellationToken);
+                && predicted.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             (CasePatternSwitchLabelSyntax result, bool changed) =
                 node.ReformatParts(options, indentCount, whenWillBeMultiline, newLine, forWidth: false, cancellationToken);

@@ -54,7 +54,7 @@ internal static class AccessorListSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.Accessors.Count == 0 || node.ContainsDiagnostics)
+            if (node.Accessors.Count == 0)
             {
                 return (node, false);
             }

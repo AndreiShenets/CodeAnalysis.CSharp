@@ -44,11 +44,6 @@ internal static class TypeArgumentListSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.ContainsDiagnostics)
-            {
-                return (node, false);
-            }
-
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             if (node.IsOmittedOnly())

@@ -130,7 +130,7 @@ internal static class StructuralHonesty
             SyntaxKind.CollectionExpression,
             SyntaxKind.SpreadElement,
             // SyntaxKind.QueryExpression,
-            // SyntaxKind.SwitchExpression,
+            SyntaxKind.SwitchExpression,
             // SyntaxKind.TupleExpression,
             // SyntaxKind.ConditionalExpression,
             // SyntaxKind.MultiLineRawStringLiteralToken,
