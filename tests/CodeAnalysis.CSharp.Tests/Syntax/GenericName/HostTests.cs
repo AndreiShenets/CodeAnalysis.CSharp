@@ -63,4 +63,31 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(GenericNameSyntax),
+        typeof(ExplicitInterfaceSpecifierSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_explicit_interface_name_opener_joins() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C : System.IEquatable<int>
+            {
+                bool System.↓IEquatable
+                    <int>↑.Equals(int other) => true;
+            }
+            """,
+            """
+            class C : System.IEquatable<int>
+            {
+                bool System.IEquatable<int>.Equals(int other) => true;
+            }
+            """
+        );
 }
