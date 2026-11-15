@@ -36,7 +36,7 @@ public class LayoutTests
 
                 int[] multilineOperand =
                     [
-                        ..new[]
+                        .. new[]
                         {
                             1
                         }

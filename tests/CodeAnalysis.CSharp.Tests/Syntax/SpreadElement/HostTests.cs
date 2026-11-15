@@ -27,7 +27,7 @@ public class HostTests
                 static int[] M(System.Func<int, int> f) => [];
 
                 int[] values =
-                    ↓[..M(x => { return x; })]↑;
+                    ↓[.. M(x => { return x; })]↑;
             }
             """,
             """
@@ -37,7 +37,7 @@ public class HostTests
 
                 int[] values =
                     [
-                        ..M(
+                        .. M(
                             x =>
                             {
                                 return x;

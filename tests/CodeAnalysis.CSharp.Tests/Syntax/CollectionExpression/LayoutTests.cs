@@ -32,7 +32,7 @@ public class LayoutTests
                 int[] spaced = [ 1 , 2 ];
                 int[] empty = [];
                 int[] spacedEmpty = [ ];
-                List<int> spread = [..items, 3];
+                List<int> spread = [.. items, 3];
 
                 int[] belowEquals =
                     [1, 2];
