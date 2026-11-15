@@ -74,6 +74,12 @@ internal static class MultilinePredictionExtensions
                     => name.WillBeMultiline(options, indentationWalker, cancellationToken),
                 TypeArgumentListSyntax list
                     => list.WillBeMultiline(options, indentationWalker, cancellationToken),
+                SwitchExpressionSyntax switchExpression
+                    => switchExpression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                SwitchExpressionArmSyntax arm
+                    => arm.WillBeMultiline(options, indentationWalker, cancellationToken),
+                WhenClauseSyntax whenClause
+                    => whenClause.WillBeMultiline(options, indentationWalker, cancellationToken),
                 _ => node.HasMultilineSpan(cancellationToken)
             };
     }

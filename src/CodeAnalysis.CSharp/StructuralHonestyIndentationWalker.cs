@@ -810,6 +810,22 @@ internal sealed class StructuralHonestyIndentationWalker
             )
                 => (parent, 0),
 
+            // A separated switch keyword and the switch-expression braces stay at the expression baseline.
+            (
+                SyntaxKind.SwitchKeyword
+                or SyntaxKind.OpenBraceToken
+                or SyntaxKind.CloseBraceToken,
+                SwitchExpressionSyntax
+            )
+                => (parent, 0),
+
+            // A separated arm result below a leading arrow continues the arrow's line.
+            (_, SwitchExpressionArmSyntax arm)
+                when isFirstCodeOnLine
+                    && part == arm.Expression
+                    && IsFirstCodeOnLine(arm.EqualsGreaterThanToken)
+                => (arm.EqualsGreaterThanToken, 1),
+
             // A separated label colon and when clause stay at the label baseline.
             (SyntaxKind.ColonToken, SwitchLabelSyntax)
                 or (SyntaxKind.WhenClause, CasePatternSwitchLabelSyntax)
