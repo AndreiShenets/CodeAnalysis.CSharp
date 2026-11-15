@@ -1458,6 +1458,60 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (BinaryExpressionSyntax)base.VisitBinaryExpression(current)!
         );
 
+    /// <summary>
+    /// Places the expression start and <c>)</c> of multiline parentheses before visiting the expression, then
+    /// reconciles after it becomes multiline.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         return (isA || isB || isC || isD);
+    /// // After:
+    ///         return (
+    ///             isA
+    ///             || isB
+    ///             || isC
+    ///             || isD
+    ///         );
+    /// </code></example>
+    public override SyntaxNode VisitParenthesizedExpression(ParenthesizedExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ParenthesizedExpressionSyntax)base.VisitParenthesizedExpression(current)!
+        );
+
+    /// <summary>
+    /// Joins or places the operand after <c>await</c> before visiting the operand, then reconciles after child
+    /// changes.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         await
+    ///             t;
+    /// // After:
+    ///         await t;
+    /// </code></example>
+    public override SyntaxNode VisitAwaitExpression(AwaitExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (AwaitExpressionSyntax)base.VisitAwaitExpression(current)!
+        );
+
     public override SyntaxNode VisitParenthesizedLambdaExpression(ParenthesizedLambdaExpressionSyntax node) =>
         VisitTwice(
             node,
