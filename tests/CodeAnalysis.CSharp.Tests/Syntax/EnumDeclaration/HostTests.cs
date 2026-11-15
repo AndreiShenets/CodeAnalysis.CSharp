@@ -23,7 +23,7 @@ public class HostTests
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             [System.Flags]
-            public enum LongNameEnum { A, B, C, D }
+            public enum LongNameEnum { A, B, C }
             """
         );
 

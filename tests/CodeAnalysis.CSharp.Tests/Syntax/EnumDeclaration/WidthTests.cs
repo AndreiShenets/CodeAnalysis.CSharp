@@ -19,12 +19,10 @@ public class WidthTests
         WidthPosition.Below,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_combined_count_and_length_threshold_boundaries() =>
+    public Task No_diagnostic_for_three_members_at_fifty_characters() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            enum ExactlyFiftyCharactersLongName { A, B, C, D }
-            enum ThreeEntriesWithLongNames { First, Second, Third }
-            enum Many { A, B, C, D, E, F }
+            enum ExactlyFiftyCharactersLongNameABC { A, B, C }
             """
         );
 
@@ -39,19 +37,26 @@ public class WidthTests
         WidthPosition.Below,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_four_members_at_fifty_one_characters_chops_even_below_maximum_width() =>
+    public Task Fix_four_members_or_fifty_one_characters_chop_even_below_maximum_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                ↓enum ExactlyFiftyCharactersLongNameX { A, B, C, D }↑
+                ↓enum E { A, B, C, D }↑
+                ↓enum ExactlyFiftyCharactersLongNameABCD { A, B, C }↑
                 """,
                 """
-                enum ExactlyFiftyCharactersLongNameX
+                enum E
                 {
                     A,
                     B,
                     C,
                     D
+                }
+                enum ExactlyFiftyCharactersLongNameABCD
+                {
+                    A,
+                    B,
+                    C
                 }
                 """
             );
@@ -72,15 +77,14 @@ public class WidthTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                ↓enum E /*012345678901234567890123*/ { A, B, C, D };↑
+                ↓enum E /*012345678901234567890123456*/ { A, B, C };↑
                 """,
                 """
-                enum E /*012345678901234567890123*/
+                enum E /*012345678901234567890123456*/
                 {
                     A,
                     B,
-                    C,
-                    D
+                    C
                 };
                 """
             );
@@ -101,7 +105,7 @@ public class WidthTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                ↓[System.Flags] public enum LongNameEnum { A, B, C, D }↑ // choices
+                ↓[System.Flags] public enum LongNameEnum { A, B, C }↑ // choices
                 """,
                 """
                 [System.Flags]
@@ -109,8 +113,7 @@ public class WidthTests
                 {
                     A,
                     B,
-                    C,
-                    D
+                    C
                 } // choices
                 """
             );
@@ -130,7 +133,7 @@ public class WidthTests
     public Task No_diagnostic_for_trailing_comment_outside_local_measurement() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            [System.Flags] public enum E { A, B, C, D } // Available choices
+            [System.Flags] public enum E { A, B, C } // Available choices
             """
         );
 
@@ -150,7 +153,7 @@ public class WidthTests
             """
             class C
             {
-                enum ExactlyFiftyCharactersLongName { A, B, C, D }
+                enum ExactlyFiftyCharactersLongNameABC { A, B, C }
             }
             """
         );
@@ -333,11 +336,11 @@ public class WidthTests
             .WithMaxLineLength(30)
             .VerifyAsync(
                 """
-                ↓[System.Flags] public enum E { A, B, C, D }↑
+                ↓[System.Flags] public enum E { A, B, C }↑
                 """,
                 """
                 [System.Flags]
-                public enum E { A, B, C, D }
+                public enum E { A, B, C }
                 """
             );
 
