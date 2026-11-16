@@ -25,8 +25,7 @@ internal sealed class StructuralHonestyIndentationWalker
 
     /// <summary>
     /// Keys are syntax parts (nodes or tokens), including detached replacements. Values hold each part's
-    /// indentation, counterpart in the updated enclosing context and, once replaced, the replacement in that context.
-    /// For roots, PartWithParent is the root itself.
+    /// indentation and counterpart in the updated enclosing context. For roots, PartWithParent is the root itself.
     /// </summary>
     private readonly Dictionary<SyntaxNodeOrToken, State> _stateCache = new(SyntaxPartComparer.Instance);
 
@@ -41,11 +40,10 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <remarks>
     /// Call after a rewrite that preserves the part's indentation baseline and before querying the
     /// replacement or its descendants. This preserves context when the replacement has no parent.
-    /// The original cache entry is retained; descendant cache entries are not copied. The caller must
-    /// transfer a child's context separately when its source lies outside the replacement subtree.
+    /// The original part's entry also points to the replacement, so a sibling still attached to the pre-visit
+    /// parent reads the current layout of a part visited before it. Descendant cache entries are not copied. The
+    /// caller must transfer a child's context separately when its source lies outside the replacement subtree.
     /// Do not use this to carry indentation across a move to a different structural baseline.
-    /// The replacement is also recorded for the original, so relations that read a preceding sibling read its
-    /// current layout.
     /// </remarks>
     internal void UpdateKey(SyntaxNodeOrToken oldPart, SyntaxNodeOrToken newPart)
     {
@@ -60,7 +58,7 @@ internal sealed class StructuralHonestyIndentationWalker
         SyntaxNodeOrToken partWithParent = ReplaceInContext(GetPartWithParent(oldPart), newPart);
 
         _stateCache[newPart] = new(indentCount, partWithParent);
-        _stateCache[oldPart] = _stateCache[oldPart] with { Replacement = partWithParent };
+        _stateCache[oldPart] = _stateCache[newPart];
     }
 
     /// <summary>Checks leading placement in the available enclosing context without changing the cache.</summary>
@@ -563,7 +561,7 @@ internal sealed class StructuralHonestyIndentationWalker
             // An inline argument list continues the line where its callee ends, which may be a chain hop line.
             (SyntaxKind.ArgumentList, InvocationExpressionSyntax invocation)
                 when !isFirstCodeOnLine
-                => (GetLineLeadingToken(GetCurrent(invocation.Expression).GetLastToken()), 0),
+                => (GetLineLeadingToken(GetLastToken(GetPartWithParent(invocation.Expression))), 0),
 
             (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList or SyntaxKind.ArgumentList, _)
                 when !isFirstCodeOnLine
@@ -572,7 +570,7 @@ internal sealed class StructuralHonestyIndentationWalker
             // An element-access list continues the line where its receiver ends; a protected opener on its own
             // line adds one level.
             (SyntaxKind.BracketedArgumentList, ElementAccessExpressionSyntax access)
-                => (GetLineLeadingToken(GetCurrent(access.Expression).GetLastToken()), isFirstCodeOnLine ? 1u : 0u),
+                => (GetLineLeadingToken(GetLastToken(GetPartWithParent(access.Expression))), isFirstCodeOnLine ? 1u : 0u),
 
             // A hop leads its line one level beyond the chain's start.
             (SyntaxKind.DotToken or SyntaxKind.MinusGreaterThanToken, MemberAccessExpressionSyntax)
@@ -630,7 +628,7 @@ internal sealed class StructuralHonestyIndentationWalker
             // A protected invocation opener on its own line continues the line where the callee ends.
             (SyntaxKind.ArgumentList, InvocationExpressionSyntax invocation)
                 when isFirstCodeOnLine
-                => (GetLineLeadingToken(GetCurrent(invocation.Expression).GetLastToken()), 1),
+                => (GetLineLeadingToken(GetLastToken(GetPartWithParent(invocation.Expression))), 1),
 
             // A protected creation opener on its own line continues the line where the preceding header part ends.
             (SyntaxKind.ArgumentList, BaseObjectCreationExpressionSyntax)
@@ -1207,17 +1205,6 @@ internal sealed class StructuralHonestyIndentationWalker
 
     /// <summary>Returns the first code token on the line holding the supplied token.</summary>
     /// <example>For <c>CompareTo</c> in <c>value</c> / <c>.CompareTo // guard</c>, returns the dot.</example>
-    /// <summary>
-    /// Returns a node's registered replacement in its updated context, or the node itself, so a sibling still
-    /// attached to the pre-visit parent reads a part visited before it.
-    /// </summary>
-    /// <example>For the callee <c>source.Filter(first).Sort</c> of <c>(first, second)</c>, after the callee moved
-    /// <c>.Sort</c> to its own line: that moved callee.</example>
-    private SyntaxNode GetCurrent(SyntaxNode node) =>
-        _stateCache.TryGetValue(node, out State state) && state.Replacement.AsNode() is { } current
-            ? current
-            : node;
-
     private SyntaxToken GetLineLeadingToken(SyntaxToken token)
     {
         SyntaxToken leading = token;
@@ -1292,6 +1279,9 @@ internal sealed class StructuralHonestyIndentationWalker
     private static SyntaxToken GetFirstToken(SyntaxNodeOrToken part)
         => part.IsNode ? part.AsNode()!.GetFirstToken() : part.AsToken();
 
+    private static SyntaxToken GetLastToken(SyntaxNodeOrToken part)
+        => part.IsNode ? part.AsNode()!.GetLastToken() : part.AsToken();
+
     /// <summary>Reports code-line placement independently of indentation columns and comment prefixes.</summary>
     /// <example>
     /// <code>
@@ -1308,11 +1298,7 @@ internal sealed class StructuralHonestyIndentationWalker
             || !previous.Span.ConnectsOnTheSameLineWith(first.Span, part.Parent!.SyntaxTree, _cancellationToken);
     }
 
-    private readonly record struct State(
-        uint IndentCount,
-        SyntaxNodeOrToken PartWithParent,
-        SyntaxNodeOrToken Replacement = default
-    );
+    private readonly record struct State(uint IndentCount, SyntaxNodeOrToken PartWithParent);
 
     private sealed class SyntaxPartComparer : IEqualityComparer<SyntaxNodeOrToken>
     {
