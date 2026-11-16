@@ -1,0 +1,290 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.MemberAccessExpression;
+
+public class WidthTests
+{
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.At,
+        MaxLineLength = 49
+    )]
+    public Task No_diagnostic_for_full_line_exactly_at_limit() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(49)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    C source;
+                    int first;
+                    int second;
+
+                    C Filter(int v) => this;
+                    C Sort(int a, int b) => this;
+
+                    void M()
+                    {
+                        source.Filter(first).Sort(first, second);
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 36
+    )]
+    public Task Fix_over_width_static_path_call_chops_its_list_and_keeps_dots() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(36)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int first;
+                    int second;
+
+                    void M()
+                    {
+                        System.Math.Max↓(first, second)↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    int first;
+                    int second;
+
+                    void M()
+                    {
+                        System.Math.Max(
+                            first,
+                            second
+                        );
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 45
+    )]
+    public Task Fix_over_width_call_chain_breaks_dots_before_chopping_a_fitting_final_list() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(45)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    C source;
+                    int first;
+                    int second;
+
+                    C Filter(int v) => this;
+                    C Sort(int a, int b) => this;
+
+                    void M()
+                    {
+                        ↓source.Filter(first).Sort↑(first, second);
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    C source;
+                    int first;
+                    int second;
+
+                    C Filter(int v) => this;
+                    C Sort(int a, int b) => this;
+
+                    void M()
+                    {
+                        source.Filter(first)
+                            .Sort(first, second);
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 32
+    )]
+    public Task Fix_over_width_first_hop_line_moves_first_hop_before_chopping_its_list() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(32)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    C source;
+                    int first;
+                    int firstValue;
+
+                    C Filter(int v) => this;
+                    C Sort(int a) => this;
+
+                    void M()
+                    {
+                        ↓source.Filter(firstValue).Sort↑(first);
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    C source;
+                    int first;
+                    int firstValue;
+
+                    C Filter(int v) => this;
+                    C Sort(int a) => this;
+
+                    void M()
+                    {
+                        source
+                            .Filter(firstValue)
+                            .Sort(first);
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple,
+        MaxLineLength = 31
+    )]
+    public Task Fix_over_width_hop_line_chops_its_own_list_after_dots_break() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(31)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    C source;
+                    int first;
+                    int second;
+
+                    C Filter(int v) => this;
+
+                    C Sort(int a, int b) =>
+                        this;
+
+                    void M()
+                    {
+                        ↓source.Filter(first).Sort(first, second).Filter↑(first);
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    C source;
+                    int first;
+                    int second;
+
+                    C Filter(int v) => this;
+
+                    C Sort(int a, int b) =>
+                        this;
+
+                    void M()
+                    {
+                        source.Filter(first)
+                            .Sort(
+                                first,
+                                second
+                            )
+                            .Filter(first);
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above
+    )]
+    public Task Fix_over_width_with_empty_final_list_breaks_dots_without_chopping_fitting_lists() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C this[int first, int second, int third] => this;
+                C GetClients(int first, int second, int third) => this;
+                object GetValue() => this;
+
+                void M(C service, int firstArgument, int secondArgument, int thirdArgument)
+                {
+                    var value ↓= service.GetClients(firstArgument, secondArgument, thirdArgument)[firstArgument, secondArgument, thirdArgument].GetValue()↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C this[int first, int second, int third] => this;
+                C GetClients(int first, int second, int third) => this;
+                object GetValue() => this;
+
+                void M(C service, int firstArgument, int secondArgument, int thirdArgument)
+                {
+                    var value =
+                        service
+                            .GetClients(firstArgument, secondArgument, thirdArgument)[firstArgument, secondArgument, thirdArgument]
+                            .GetValue();
+                }
+            }
+            """
+        );
+}

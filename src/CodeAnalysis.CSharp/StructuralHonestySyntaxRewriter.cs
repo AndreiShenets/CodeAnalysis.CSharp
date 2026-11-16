@@ -1699,6 +1699,113 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (InvocationExpressionSyntax)base.VisitInvocationExpression(current)!
         );
 
+    /// <summary>
+    /// Places this access's own chain hop before visiting the receiver, so inner hops and hop lists read the
+    /// chain's settled outer layout; reconciles after child changes. The chain decision is shared: every hop owner
+    /// reads it from the same chain, and analysis reports the outermost owner whose hop changes.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         var sorted =
+    ///             items.FilterBy(value).OrderBy(value).ThenBy(value);
+    /// // After:
+    ///         var sorted =
+    ///             items.FilterBy(value)
+    ///                 .OrderBy(value)
+    ///                 .ThenBy(value);
+    /// </code></example>
+    public override SyntaxNode VisitMemberAccessExpression(MemberAccessExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (MemberAccessExpressionSyntax)base.VisitMemberAccessExpression(current)!
+        );
+
+    /// <summary>
+    /// Places the <c>?</c> of this conditional access (a <c>?.</c> hop or an attached <c>?[</c>) before visiting
+    /// its receiver and bound part, then reconciles after child changes.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         var name =
+    ///             items?.Next?.Next?.DisplayName;
+    /// // After:
+    ///         var name =
+    ///             items?.Next
+    ///                 ?.Next
+    ///                 ?.DisplayName;
+    /// </code></example>
+    public override SyntaxNode VisitConditionalAccessExpression(ConditionalAccessExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ConditionalAccessExpressionSyntax)base.VisitConditionalAccessExpression(current)!
+        );
+
+    /// <summary>Formats a member binding's dot / name boundary around ordinary child traversal.</summary>
+    /// <example><c>items?.</c> / <c>FilterBy(value)</c> joins to <c>items?.FilterBy(value)</c>.</example>
+    public override SyntaxNode VisitMemberBindingExpression(MemberBindingExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (MemberBindingExpressionSyntax)base.VisitMemberBindingExpression(current)!
+        );
+
+    /// <summary>
+    /// Attaches the bracket list to its receiver before visiting the receiver and list, then reconciles after
+    /// child changes such as the receiver becoming multiline.
+    /// </summary>
+    /// <example><c>items</c> / <c>[value]</c> joins to <c>items[value]</c>.</example>
+    public override SyntaxNode VisitElementAccessExpression(ElementAccessExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ElementAccessExpressionSyntax)base.VisitElementAccessExpression(current)!
+        );
+
+    /// <summary>
+    /// Schedules bracket-list-owned layout around ordinary child traversal, with the argument-list profile.
+    /// </summary>
+    /// <example>With max_line_length = 34, <c>return grid[first, second];</c> chops to one entry per line.</example>
+    public override SyntaxNode VisitBracketedArgumentList(BracketedArgumentListSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.Reformat(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (BracketedArgumentListSyntax)base.VisitBracketedArgumentList(current)!
+        );
+
     public override SyntaxNode VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) =>
         VisitTwice(
             node,

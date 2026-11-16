@@ -1,0 +1,191 @@
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class ConditionalAccessExpressionSyntaxExtensions
+{
+    extension(ConditionalAccessExpressionSyntax node)
+    {
+        /// <summary>
+        /// Formats the receiver / <c>?</c> and <c>?</c> / bound-part boundaries. Before a member binding, <c>?.</c>
+        /// is a hop: a whitespace-only <c>?</c> / <c>.</c> break moves <c>?</c> down to lead it, a protected
+        /// binding stays at the <c>?</c> line's level, and the hop starts its own line one level beyond the chain
+        /// start when the chain's shared decision breaks it. Before an element binding, <c>?[</c> is an attached
+        /// block: whitespace-only breaks around <c>?</c> join with no separator, and a protected <c>?</c> continues
+        /// the receiver's last line one level in. The receiver and bound-part interiors stay with their owners.
+        /// </summary>
+        /// <example>At chain level 3 with default options:
+        /// <code>
+        /// // Before:
+        ///             items?.Next?.Next?.DisplayName
+        /// // After (this access owns only the first ?. hop, which stays on the head line):
+        ///             items?.Next
+        ///                 ?.Next
+        ///                 ?.DisplayName
+        /// // Before:
+        ///             items.FilterBy(value)?
+        ///                 .OrderBy(value)
+        /// // After:
+        ///             items.FilterBy(value)
+        ///                 ?.OrderBy(value)
+        /// // Before:
+        ///             items
+        ///                 ?[first]
+        /// // After:
+        ///             items?[first]
+        /// </code></example>
+        internal (ConditionalAccessExpressionSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxToken question = node.OperatorToken;
+            SyntaxToken receiverEnd = node.Expression.GetLastToken();
+            SyntaxToken boundStart = node.WhenNotNull.GetFirstToken();
+
+            if (node.GetConditionalBinding() is not MemberBindingExpressionSyntax)
+            {
+                return node.JoinElementBinding(receiverEnd, question, boundStart, options, indentationWalker, newLine, cancellationToken);
+            }
+
+            ExpressionSyntax contextual = indentationWalker.GetInContext(node);
+            AccessChain chain = contextual.GetAccessChain();
+            AccessChain.Hop? hop = chain.FindCountedHop(contextual);
+
+            uint hopIndentCount = indentationWalker.GetIndentCount(node.GetAccessChainRoot()) + 1;
+
+            bool hopBreaks =
+                hop is not null
+                && chain.WillBreakBefore(hop, options, indentationWalker, cancellationToken);
+
+            ConditionalAccessExpressionSyntax result = node;
+            bool questionMoved = false;
+
+            (SyntaxTriviaList questionTrailing, SyntaxTriviaList boundLeading, bool joined) =
+                question.JoinWhitespaceOnlyBoundary(node.WhenNotNull, default, cancellationToken);
+
+            if (joined)
+            {
+                SyntaxTriviaList moved = question.TrailingTrivia.AddRange(boundStart.LeadingTrivia);
+
+                result =
+                    node.ReplaceTokens(
+                        [receiverEnd, question, boundStart],
+                        (original, _) =>
+                            original == receiverEnd
+                                ? original.WithTrailingTrivia(original.TrailingTrivia.AddRange(moved))
+                                : original == question
+                                    ? original.WithTrailingTrivia(questionTrailing)
+                                    : original.WithLeadingTrivia(boundLeading)
+                    );
+
+                questionMoved = true;
+            }
+
+            (result, bool hopChanged) =
+                result.ReformatBoundaries(
+                    [result.Expression, result.OperatorToken],
+                    BoundaryLayout.Structural(hopIndentCount, hopBreaks),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            uint boundIndentCount =
+                hopBreaks
+                    ? hopIndentCount
+                    : indentationWalker.GetIndentCount(((ConditionalAccessExpressionSyntax)contextual).WhenNotNull);
+
+            (result, bool boundChanged) =
+                result.ReformatBoundaries(
+                    [result.OperatorToken, result.WhenNotNull],
+                    BoundaryLayout.Structural(boundIndentCount, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, questionMoved || hopChanged || boundChanged);
+        }
+
+        /// <summary>
+        /// Predicts whether this conditional access will be multiline after formatting: it already spans lines, its
+        /// own <c>?.</c> hop breaks under the chain's decision, or its receiver or bound part will be multiline.
+        /// Read-only.
+        /// </summary>
+        /// <example>For <c>items?.Next?.Next?.DisplayName</c>: true. For <c>items?[first]</c>: false.</example>
+        internal bool WillBeMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        )
+        {
+            if (node.HasMultilineSpan(cancellationToken))
+            {
+                return true;
+            }
+
+            ExpressionSyntax contextual = indentationWalker.GetInContext(node);
+            AccessChain chain = contextual.GetAccessChain();
+
+            return (
+                    chain.FindCountedHop(contextual) is { } hop
+                    && chain.WillBreakBefore(hop, options, indentationWalker, cancellationToken)
+                )
+                || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken)
+                || node.WhenNotNull.WillBeMultiline(options, indentationWalker, cancellationToken);
+        }
+
+        /// <summary>
+        /// Joins whitespace-only breaks around the <c>?</c> of an element binding with no separator; a protected
+        /// <c>?</c> keeps its line, one level beyond the receiver's last line, with gaps removed.
+        /// </summary>
+        private (ConditionalAccessExpressionSyntax Node, bool Changed) JoinElementBinding(
+            SyntaxToken receiverEnd,
+            SyntaxToken question,
+            SyntaxToken boundStart,
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            (SyntaxTriviaList receiverTrailing, SyntaxTriviaList questionLeading, bool receiverJoined) =
+                receiverEnd.JoinWhitespaceOnlyBoundary(question, default, cancellationToken);
+
+            (SyntaxTriviaList questionTrailing, SyntaxTriviaList boundLeading, bool boundJoined) =
+                question.JoinWhitespaceOnlyBoundary(node.WhenNotNull, default, cancellationToken);
+
+            if (receiverJoined || boundJoined)
+            {
+                return (
+                    node.ReplaceTokens(
+                        [receiverEnd, question, boundStart],
+                        (original, _) =>
+                            original == receiverEnd
+                                ? receiverJoined ? original.WithTrailingTrivia(receiverTrailing) : original
+                                : original == question
+                                    ? original
+                                        .WithLeadingTrivia(receiverJoined ? questionLeading : original.LeadingTrivia)
+                                        .WithTrailingTrivia(boundJoined ? questionTrailing : original.TrailingTrivia)
+                                    : boundJoined ? original.WithLeadingTrivia(boundLeading) : original
+                    ),
+                    true
+                );
+            }
+
+            return node.ReformatBoundaries(
+                [node.Expression, node.OperatorToken],
+                BoundaryLayout.Structural(indentationWalker.GetIndentCount(node.OperatorToken), breakRequired: false),
+                options,
+                newLine,
+                cancellationToken
+            );
+        }
+    }
+}

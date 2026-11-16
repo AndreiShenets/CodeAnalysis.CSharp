@@ -239,4 +239,82 @@ public class LayoutTests
                 );
                 """"
             );
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_hop_list_chops_when_its_argument_chain_has_two_call_segments() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C Settings => this;
+                C FilterBy(int value) => this;
+                C FilterBy(C other) => this;
+                C OrderBy(int value) => this;
+
+                void M(C items, C other, int value)
+                {
+                    var plain = items.FilterBy(other.Settings.OrderBy(value));
+                    var named = items.FilterBy(nameof(other.Settings).Trim().Length);
+
+                    var single =
+                        items.FilterBy↓(other.FilterBy(value).OrderBy(value))↑;
+
+                    var nested =
+                        items
+                            .FilterBy↓(other.FilterBy(value).OrderBy(value))↑
+                            .OrderBy(value);
+
+                    var authored =
+                        items.FilterBy(
+                            other.FilterBy(value)
+                                .OrderBy(value)
+                        );
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C Settings => this;
+                C FilterBy(int value) => this;
+                C FilterBy(C other) => this;
+                C OrderBy(int value) => this;
+
+                void M(C items, C other, int value)
+                {
+                    var plain = items.FilterBy(other.Settings.OrderBy(value));
+                    var named = items.FilterBy(nameof(other.Settings).Trim().Length);
+
+                    var single =
+                        items.FilterBy(
+                            other.FilterBy(value).OrderBy(value)
+                        );
+
+                    var nested =
+                        items
+                            .FilterBy(
+                                other.FilterBy(value).OrderBy(value)
+                            )
+                            .OrderBy(value);
+
+                    var authored =
+                        items.FilterBy(
+                            other.FilterBy(value)
+                                .OrderBy(value)
+                        );
+                }
+            }
+            """
+        );
+
 }

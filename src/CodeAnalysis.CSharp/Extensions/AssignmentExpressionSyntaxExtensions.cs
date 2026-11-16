@@ -14,7 +14,8 @@ internal static class AssignmentExpressionSyntaxExtensions
         /// <summary>
         /// Formats the assignment target / operator and operator / value boundaries for every assignment kind.
         /// An operator alone on its line joins the target, or else the value, at a whitespace-only boundary.
-        /// A separated operator starts at the assignment baseline + 1. A separated value starts one level beyond
+        /// A separated operator starts at the assignment baseline + 1, and a multiline target moves its operator
+        /// there. A separated value starts one level beyond
         /// a trailing operator, two levels beyond the baseline after a leading operator, or at the enclosing target's
         /// level for a chained-assignment target. A multiline or over-width value moves below a trailing operator,
         /// unless width alone cannot gain after a narrow target. The containing owner places the assignment's start
@@ -70,19 +71,30 @@ internal static class AssignmentExpressionSyntaxExtensions
 
             (AssignmentExpressionSyntax result, bool joined) = node.JoinLoneOperator(cancellationToken);
 
-            bool leadingOperator =
-                !result.Left.GetLastToken()
-                    .Span
-                    .ConnectsOnTheSameLineWith(result.OperatorToken.Span, result.SyntaxTree, cancellationToken);
+            bool targetMultiline =
+                result.Left.HasMultilineSpan(cancellationToken)
+                || node.Left.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             (result, bool operatorChanged) =
                 result.ReformatBoundaries(
                     [result.Left, result.OperatorToken],
-                    BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
+                    BoundaryLayout.Structural(indentCount + 1, breakRequired: targetMultiline),
                     options,
                     newLine,
                     cancellationToken
                 );
+
+            // Read after the operator boundary: a multiline target has just moved its operator to its own line,
+            // which must keep its value inline instead of pushing it below the operator.
+            //     [
+            //         first,
+            //         second
+            //     ]
+            //         = 1    // leading operator: the value stays inline, at baseline + 2 if separated
+            bool leadingOperator =
+                !result.Left.GetLastToken()
+                    .Span
+                    .ConnectsOnTheSameLineWith(result.OperatorToken.Span, result.SyntaxTree, cancellationToken);
 
             uint rightIndentCount =
                 leadingOperator

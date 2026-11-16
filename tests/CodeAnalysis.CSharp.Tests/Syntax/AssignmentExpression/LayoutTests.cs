@@ -80,23 +80,47 @@ public class LayoutTests
     [TestArea(
         typeof(AssignmentExpressionSyntax),
         typeof(ExpressionStatementSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
+        AssertionKind.Fix,
+        Trigger.Multiline,
         Layout.Multiline,
-        ExpectedAction.NoAction,
+        ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
-    public Task No_diagnostic_for_multiline_target_with_inline_right() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
+    public Task Fix_multiline_target_moves_operator_below_at_target_baseline_plus_one() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
-                void M(int a, int b)
+                void M(int a, int b, int[,] grid)
+                {
+                    ↓(
+                        a,
+                        b
+                    ) = (b, a)↑;
+
+                    ↓grid[
+                        a,
+                        b
+                    ] += 1↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int a, int b, int[,] grid)
                 {
                     (
                         a,
                         b
-                    ) = (b, a);
+                    )
+                        = (b, a);
+
+                    grid[
+                        a,
+                        b
+                    ]
+                        += 1;
                 }
             }
             """

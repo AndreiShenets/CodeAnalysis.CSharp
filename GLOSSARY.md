@@ -187,11 +187,39 @@ A layout block consisting of a receiver followed by successive accesses and thei
 An access step within a chain, independent of whether it shares a line with the receiver or occupies a continuation line. `.`, `?.`, `!.`, and `->` are equivalent hop forms for layout purposes, despite their different C# semantics.
 _Avoid_: Dot count
 
-**Initial call**:
-The first invocation in a chain, which can form its single-line beginning even when later hops occupy separate lines.
+**Chain segment**:
+The receiver, or one chain hop together with the attached `(...)` and `[...]` blocks that follow it before the next hop. `.FilterBy(value)[first]` is one segment; `[...]` and `?[...]` never start a segment of their own.
+_Avoid_: Link, step
+
+**Name segment**:
+A chain segment without attached blocks, such as `.Console` or `.Libraries`.
+
+**Operation segment**:
+A chain segment with at least one attached block, such as `.Where(IsActive)` or `items[index]`.
+
+**Call segment**:
+An operation segment that invokes a method, such as `.Where(IsActive)`; `nameof(...)` names a symbol rather than calling one and is not a call.
+
+**Segment complexity**:
+The count of attached blocks, a leading `?.` or `!.`, and attached blocks that contain a chain with at least two call segments in one chain segment, counted only as far as needed to tell whether it exceeds one: `.FilterBy(value)[first]`, `?.Next[second]` and `.FilterBy(other.FilterBy(value).OrderBy(value))` exceed it; `.Console`, `->Next`, `.FilterBy(other.OrderBy(value))`, `.FilterBy(other[key])` and `.FilterBy(nameof(value))` do not.
+
+**Complex segment**:
+A chain segment whose own text is longer than fifty characters, whose complexity exceeds one, or that is multiline.
+_Avoid_: Heavy segment
+
+**Static path**:
+The leading namespace and type names of a chain, `Namespace.ClassName[.OtherClassName]`, such as `System.Console` in `System.Console.WriteLine(value)`. A variable, parameter, field, or property never belongs to one.
+_Avoid_: Type chain
+
+**Call chain**:
+A chain with at least two hops after its static path, such as `items.FilterBy(value).OrderBy(value)`; `System.Console.WriteLine(value)` and `GetItems().Where(IsActive)` are not call chains.
+
+**Chain head**:
+The part of a chain that stays on its first line when the chain expands: the receiver, or the static path standing in for it, together with the first hop's segment while neither is complex, such as `state.Libraries` or `System.Linq.Enumerable.Range(first, second)`.
+_Avoid_: Initial call
 
 **Chain expansion threshold**:
-A line-length threshold used together with the number of chain hops to determine whether an otherwise single-line chain needs a multiline layout. It is distinct from the overall maximum line length.
+The hop count after the static path above which an otherwise single-line chain takes a multiline layout; a chain of exactly two such hops does so only with a complex segment. It is distinct from the maximum line length.
 
 ### Statements
 

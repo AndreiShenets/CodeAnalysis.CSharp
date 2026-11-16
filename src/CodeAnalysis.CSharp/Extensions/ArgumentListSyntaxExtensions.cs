@@ -67,22 +67,41 @@ internal static class ArgumentListSyntaxExtensions
             || node.WillChop(node, options, indentationWalker, cancellationToken);
 
         /// <summary>
-        /// Decides chopping of a nonempty compact list: an argument will become multiline, or the candidate's line
-        /// exceeds width in the list's parent context. Arguments are asked on this original list, never on the
-        /// detached candidate.
+        /// Decides chopping of a nonempty compact list: an argument will become multiline, a chain hop's list holds
+        /// an argument chain of at least two call segments, or the candidate's line exceeds width in the list's
+        /// parent context. In an expanding call chain the line is the list's own hop line, as the chain lays it out.
+        /// Arguments are asked on this original list, never on the detached candidate.
         /// </summary>
-        /// <example><c>M(x =&gt; { return x; })</c> returns true; <c>M()</c> always returns false.</example>
+        /// <example><c>M(x =&gt; { return x; })</c> and <c>items.FilterBy(other.FilterBy(value).OrderBy(value))</c>
+        /// return true; <c>M()</c> always returns false.</example>
         private bool WillChop(
             ArgumentListSyntax candidate,
             FormattingOptions options,
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
-        ) =>
-            candidate.Arguments.Count > 0
-            && (
-                node.Arguments.Any(argument => argument.WillBeMultiline(options, indentationWalker, cancellationToken))
-                || indentationWalker.IsMaxLineLengthExceeded(node, candidate, options)
-            );
+        )
+        {
+            if (candidate.Arguments.Count == 0)
+            {
+                return false;
+            }
+
+            if (node.Arguments.Any(argument => argument.WillBeMultiline(options, indentationWalker, cancellationToken)))
+            {
+                return true;
+            }
+
+            SyntaxNode contextual = indentationWalker.GetInContext(node, candidate);
+            AccessChain? chain = contextual.GetAttachedAccessChain();
+
+            if (chain?.HasNestedCallChain(contextual) == true)
+            {
+                return true;
+            }
+
+            return chain?.IsBlockLineExceeded(contextual, options, indentationWalker, cancellationToken)
+                ?? indentationWalker.IsMaxLineLengthExceeded(node, candidate, options);
+        }
 
         /// <summary>
         /// Normalizes argument, comma and closer boundaries at the supplied opener baseline, with optional chopping.

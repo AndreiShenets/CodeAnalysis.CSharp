@@ -40,8 +40,9 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <remarks>
     /// Call after a rewrite that preserves the part's indentation baseline and before querying the
     /// replacement or its descendants. This preserves context when the replacement has no parent.
-    /// The original cache entry is retained; descendant cache entries are not copied. The caller must
-    /// transfer a child's context separately when its source lies outside the replacement subtree.
+    /// The original part's entry also points to the replacement, so a sibling still attached to the pre-visit
+    /// parent reads the current layout of a part visited before it. Descendant cache entries are not copied. The
+    /// caller must transfer a child's context separately when its source lies outside the replacement subtree.
     /// Do not use this to carry indentation across a move to a different structural baseline.
     /// </remarks>
     internal void UpdateKey(SyntaxNodeOrToken oldPart, SyntaxNodeOrToken newPart)
@@ -57,6 +58,7 @@ internal sealed class StructuralHonestyIndentationWalker
         SyntaxNodeOrToken partWithParent = ReplaceInContext(GetPartWithParent(oldPart), newPart);
 
         _stateCache[newPart] = new(indentCount, partWithParent);
+        _stateCache[oldPart] = _stateCache[newPart];
     }
 
     /// <summary>Checks leading placement in the available enclosing context without changing the cache.</summary>
@@ -100,6 +102,16 @@ internal sealed class StructuralHonestyIndentationWalker
 
         return ReplaceInContext(GetPartWithParent(original), candidate).AsNode()!;
     }
+
+    /// <summary>
+    /// Returns a node in its available enclosing context, restoring registered parents without registering
+    /// anything, so an owner can read the syntax around it, such as the access chain it belongs to.
+    /// </summary>
+    /// <example>For the replaced <c>items.FilterBy</c> of <c>items.FilterBy(value).OrderBy(value)</c>, returns
+    /// that access attached below the current <c>.OrderBy</c> access.</example>
+    internal TNode GetInContext<TNode>(TNode node)
+        where TNode : SyntaxNode =>
+        (TNode)GetInContext(node, node);
 
     /// <summary>
     /// Tests the line containing a chosen candidate token in the original node's available enclosing context,
@@ -556,9 +568,50 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.ParameterList, MethodDeclarationSyntax { ExplicitInterfaceSpecifier: not null })
                 => (GetPrecedingDirectComponent(parent, part), 0),
 
+            // An inline argument list continues the line where its callee ends, which may be a chain hop line.
+            (SyntaxKind.ArgumentList, InvocationExpressionSyntax invocation)
+                when !isFirstCodeOnLine
+                => (GetLineLeadingToken(GetLastToken(GetPartWithParent(invocation.Expression))), 0),
+
             (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList or SyntaxKind.ArgumentList, _)
                 when !isFirstCodeOnLine
                 => (GetPrecedingDirectComponent(parent, part), 0),
+
+            // An element-access list continues the line where its receiver ends; a protected opener on its own
+            // line adds one level.
+            (SyntaxKind.BracketedArgumentList, ElementAccessExpressionSyntax access)
+                => (GetLineLeadingToken(GetLastToken(GetPartWithParent(access.Expression))), isFirstCodeOnLine ? 1u : 0u),
+
+            // A hop leads its line one level beyond the chain's start.
+            (SyntaxKind.DotToken or SyntaxKind.MinusGreaterThanToken, MemberAccessExpressionSyntax)
+                when isFirstCodeOnLine
+                => (((ExpressionSyntax)parent).GetAccessChainRoot(), 1),
+
+            (SyntaxKind.ExclamationToken, PostfixUnaryExpressionSyntax bang)
+                when isFirstCodeOnLine
+                    && bang.Parent is MemberAccessExpressionSyntax access
+                    && access.Expression == bang
+                => (bang.GetAccessChainRoot(), 1),
+
+            // A ?. hop leads its line one level beyond the chain's start; a protected ?[ continues the receiver.
+            (SyntaxKind.QuestionToken, ConditionalAccessExpressionSyntax access)
+                when isFirstCodeOnLine
+                => access.GetConditionalBinding() is MemberBindingExpressionSyntax
+                    ? (access.GetAccessChainRoot(), 1u)
+                    : (GetLineLeadingToken(access.Expression.GetLastToken()), 1u),
+
+            // A binding or name kept below its protected ? or dot stays at that operator line's level.
+            (_, ConditionalAccessExpressionSyntax access)
+                when isFirstCodeOnLine && part == access.WhenNotNull
+                => (GetLineLeadingToken(access.OperatorToken), 0),
+
+            (_, MemberAccessExpressionSyntax access)
+                when isFirstCodeOnLine && part == access.Name
+                => (GetLineLeadingToken(access.OperatorToken), 0),
+
+            (_, MemberBindingExpressionSyntax binding)
+                when isFirstCodeOnLine && part == binding.Name
+                => (GetLineLeadingToken(binding.OperatorToken), 0),
 
             (
                 SyntaxKind.BaseConstructorInitializer or SyntaxKind.ThisConstructorInitializer,
@@ -585,7 +638,7 @@ internal sealed class StructuralHonestyIndentationWalker
             // A protected invocation opener on its own line continues the line where the callee ends.
             (SyntaxKind.ArgumentList, InvocationExpressionSyntax invocation)
                 when isFirstCodeOnLine
-                => (GetLineLeadingToken(invocation.Expression.GetLastToken()), 1),
+                => (GetLineLeadingToken(GetLastToken(GetPartWithParent(invocation.Expression))), 1),
 
             // A protected creation opener on its own line continues the line where the preceding header part ends.
             (SyntaxKind.ArgumentList, BaseObjectCreationExpressionSyntax)
@@ -621,6 +674,10 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.CloseParenToken, ParenthesizedExpressionSyntax) => (parent, 0),
 
             (SyntaxKind.CommaToken, ArgumentListSyntax) => (parent, 1),
+
+            (SyntaxKind.CloseBracketToken, BracketedArgumentListSyntax) => (parent, 0),
+
+            (SyntaxKind.CommaToken, BracketedArgumentListSyntax) => (parent, 1),
 
             (SyntaxKind.CloseParenToken, ParameterListSyntax) => (parent, 0),
 
@@ -927,6 +984,13 @@ internal sealed class StructuralHonestyIndentationWalker
                     && IsChainedAssignmentTarget(assignment)
                 => (parent, 0),
 
+            // An inline access chain with hops takes the level of the line it starts on, so its hops lead their
+            // lines one level beyond that line, such as after a foreach header's in.
+            _ when !isFirstCodeOnLine
+                    && part.AsNode() is ExpressionSyntax expression
+                    && expression.IsHopChainRoot()
+                => (GetLineLeadingToken(GetFirstToken(part)), 0),
+
             _ when !isFirstCodeOnLine
                 => (parent, 0),
 
@@ -1068,9 +1132,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// for the one inside <c>(a &amp;&amp; b) || c</c>, returns the <c>&amp;&amp;</c> binary itself.</example>
     internal BinaryExpressionSyntax GetBinaryUnitRoot(BinaryExpressionSyntax node)
     {
-        BinaryExpressionSyntax current =
-            ReplaceInContext(GetPartWithParent(node), node).AsNode() as BinaryExpressionSyntax
-            ?? node;
+        BinaryExpressionSyntax current = GetInContext(node);
 
         while (current.Parent is BinaryExpressionSyntax parent && parent.IsUnitMember(current))
         {
@@ -1214,6 +1276,9 @@ internal sealed class StructuralHonestyIndentationWalker
 
     private static SyntaxToken GetFirstToken(SyntaxNodeOrToken part)
         => part.IsNode ? part.AsNode()!.GetFirstToken() : part.AsToken();
+
+    private static SyntaxToken GetLastToken(SyntaxNodeOrToken part)
+        => part.IsNode ? part.AsNode()!.GetLastToken() : part.AsToken();
 
     /// <summary>Reports code-line placement independently of indentation columns and comment prefixes.</summary>
     /// <example>

@@ -38,6 +38,17 @@ internal static class MultilinePredictionExtensions
                     => block.WillBeMultiline(options, cancellationToken),
                 InvocationExpressionSyntax invocation
                     => invocation.WillBeMultiline(options, indentationWalker, cancellationToken),
+                MemberAccessExpressionSyntax access
+                    => access.WillBeMultiline(options, indentationWalker, cancellationToken),
+                ConditionalAccessExpressionSyntax access
+                    => access.WillBeMultiline(options, indentationWalker, cancellationToken),
+                ElementAccessExpressionSyntax access
+                    => access.WillBeMultiline(options, indentationWalker, cancellationToken),
+                // An element binding is an invisible wrapper: its bracket list answers for it.
+                ElementBindingExpressionSyntax binding
+                    => binding.ArgumentList.WillBeMultiline(options, indentationWalker, cancellationToken),
+                BracketedArgumentListSyntax list
+                    => list.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ArgumentListSyntax list
                     => list.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ArgumentSyntax argument

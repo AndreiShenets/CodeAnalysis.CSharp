@@ -1,0 +1,249 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ConditionalAccessExpression;
+
+public class LayoutTests
+{
+    [Test]
+    [TestArea(
+        typeof(ConditionalAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_short_and_canonical_conditional_chains() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                C this[int index] => this;
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+                C ThenBy(int value) => this;
+
+                void M(C items, int value)
+                {
+                    var member = items?.FilterBy(value);
+                    var element = items?[value];
+                    var spaced = items ?.FilterBy(value);
+
+                    var canonical =
+                        items
+                            ?.FilterBy(value)
+                            ?.OrderBy(value)
+                            .ThenBy(value);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ConditionalAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.EntryCount,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_more_than_two_hops_expand_with_question_dot_leading_each_hop() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C? Next => this;
+                string? DisplayName => "";
+
+                void M(C items)
+                {
+                    var name =
+                        items?↓.Next?.Next?.DisplayName↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C? Next => this;
+                string? DisplayName => "";
+
+                void M(C items)
+                {
+                    var name =
+                        items?.Next
+                            ?.Next
+                            ?.DisplayName;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ConditionalAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_split_question_moves_to_hop_line_and_protected_binding_stays_at_question_level() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+
+                void M(C items, int value)
+                {
+                    var split =
+                        ↓items.FilterBy(value)?
+                            .OrderBy(value)↑;
+
+                    var guarded =
+                        ↓items.FilterBy(value)
+                            ? // keep
+                                    .OrderBy(value)↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+
+                void M(C items, int value)
+                {
+                    var split =
+                        items.FilterBy(value)
+                            ?.OrderBy(value);
+
+                    var guarded =
+                        items.FilterBy(value)
+                            ? // keep
+                            .OrderBy(value);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ConditionalAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_question_dot_segments_with_attached_blocks_are_complex_and_expand_chain() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C? Next => this;
+                C this[int index] => this;
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+                string GetDisplayName() => "";
+
+                void M(C items, int value, int first, int second)
+                {
+                    var sorted =
+                        ↓items?.FilterBy(value).OrderBy(value)↑;
+
+                    var name =
+                        ↓items[first]?.Next[second]?.Next[first].GetDisplayName()↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C? Next => this;
+                C this[int index] => this;
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
+                string GetDisplayName() => "";
+
+                void M(C items, int value, int first, int second)
+                {
+                    var sorted =
+                        items
+                            ?.FilterBy(value)
+                            .OrderBy(value);
+
+                    var name =
+                        items[first]
+                            ?.Next[second]
+                            ?.Next[first]
+                            .GetDisplayName();
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ConditionalAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_whitespace_only_breaks_around_question_bracket_join_without_separator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C this[int index] => this;
+
+                void M(C items, int first)
+                {
+                    var receiverBreak =
+                        ↓items
+                            ?[first]↑;
+
+                    var questionBreak =
+                        ↓items?
+                            [first]↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C this[int index] => this;
+
+                void M(C items, int first)
+                {
+                    var receiverBreak =
+                        items?[first];
+
+                    var questionBreak =
+                        items?[first];
+                }
+            }
+            """
+        );
+}
