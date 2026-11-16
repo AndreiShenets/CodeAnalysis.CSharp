@@ -104,6 +104,16 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
+    /// Returns a node in its available enclosing context, restoring registered parents without registering
+    /// anything, so an owner can read the syntax around it, such as the access chain it belongs to.
+    /// </summary>
+    /// <example>For the replaced <c>items.FilterBy</c> of <c>items.FilterBy(value).OrderBy(value)</c>, returns
+    /// that access attached below the current <c>.OrderBy</c> access.</example>
+    internal TNode GetInContext<TNode>(TNode node)
+        where TNode : SyntaxNode =>
+        (TNode)GetInContext(node, node);
+
+    /// <summary>
     /// Tests the line containing a chosen candidate token in the original node's available enclosing context,
     /// like the first-token overload. The target must belong to the candidate; nothing is registered or cached.
     /// </summary>
@@ -1115,16 +1125,6 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
-    /// Returns an access-chain node in its available enclosing context, restoring registered parents without
-    /// registering anything, so the chain it belongs to can be read from any of its owners. This is the approved
-    /// chain read-back: owners read the chain around them and edit only their own boundaries.
-    /// </summary>
-    /// <example>For the replaced <c>items.FilterBy</c> of <c>items.FilterBy(value).OrderBy(value)</c>, returns
-    /// that access attached below the current <c>.OrderBy</c> access.</example>
-    internal ExpressionSyntax GetAccessChainInContext(ExpressionSyntax node) =>
-        ReplaceInContext(GetPartWithParent(node), node).AsNode() as ExpressionSyntax ?? node;
-
-    /// <summary>
     /// Returns the topmost binary of the unit containing a binary, resolved in its registered context.
     /// Reads only the chain of same-level binary parents; nothing is registered or cached.
     /// </summary>
@@ -1132,9 +1132,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// for the one inside <c>(a &amp;&amp; b) || c</c>, returns the <c>&amp;&amp;</c> binary itself.</example>
     internal BinaryExpressionSyntax GetBinaryUnitRoot(BinaryExpressionSyntax node)
     {
-        BinaryExpressionSyntax current =
-            ReplaceInContext(GetPartWithParent(node), node).AsNode() as BinaryExpressionSyntax
-            ?? node;
+        BinaryExpressionSyntax current = GetInContext(node);
 
         while (current.Parent is BinaryExpressionSyntax parent && parent.IsUnitMember(current))
         {

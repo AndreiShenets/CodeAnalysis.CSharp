@@ -53,7 +53,7 @@ internal static class ConditionalAccessExpressionSyntaxExtensions
                 return node.JoinElementBinding(receiverEnd, question, boundStart, options, indentationWalker, newLine, cancellationToken);
             }
 
-            ExpressionSyntax contextual = indentationWalker.GetAccessChainInContext(node);
+            ExpressionSyntax contextual = indentationWalker.GetInContext(node);
             AccessChain chain = AccessChain.Create(AccessChain.GetRoot(contextual));
             AccessChain.Hop? hop = chain.FindCountedHop(contextual);
 
@@ -130,7 +130,7 @@ internal static class ConditionalAccessExpressionSyntaxExtensions
                 return true;
             }
 
-            ExpressionSyntax contextual = indentationWalker.GetAccessChainInContext(node);
+            ExpressionSyntax contextual = indentationWalker.GetInContext(node);
             AccessChain chain = AccessChain.Create(AccessChain.GetRoot(contextual));
 
             return (

@@ -44,7 +44,7 @@ internal static class MemberAccessExpressionSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            ExpressionSyntax contextual = indentationWalker.GetAccessChainInContext(node);
+            ExpressionSyntax contextual = indentationWalker.GetInContext(node);
             AccessChain chain = AccessChain.Create(AccessChain.GetRoot(contextual));
             AccessChain.Hop? hop = chain.FindCountedHop(contextual);
 
@@ -107,7 +107,7 @@ internal static class MemberAccessExpressionSyntaxExtensions
                 return true;
             }
 
-            ExpressionSyntax contextual = indentationWalker.GetAccessChainInContext(node);
+            ExpressionSyntax contextual = indentationWalker.GetInContext(node);
             AccessChain chain = AccessChain.Create(AccessChain.GetRoot(contextual));
 
             return (
