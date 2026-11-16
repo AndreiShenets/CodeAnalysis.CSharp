@@ -84,6 +84,13 @@ internal static class AssignmentExpressionSyntaxExtensions
                     cancellationToken
                 );
 
+            // Read after the operator boundary: a multiline target has just moved its operator to its own line,
+            // which must keep its value inline instead of pushing it below the operator.
+            //     [
+            //         first,
+            //         second
+            //     ]
+            //         = 1    // leading operator: the value stays inline, at baseline + 2 if separated
             bool leadingOperator =
                 !result.Left.GetLastToken()
                     .Span
