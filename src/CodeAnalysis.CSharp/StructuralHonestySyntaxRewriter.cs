@@ -1696,16 +1696,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _newLine,
                     _cancellationToken
                 ),
-            current =>
-            {
-                // The list continues the line where the visited callee ends, so it is visited in the updated call.
-                InvocationExpressionSyntax updated =
-                    current.WithExpression((ExpressionSyntax)Visit(current.Expression)!);
-
-                _indentationWalker.UpdateKey(current, updated);
-
-                return updated.WithArgumentList((ArgumentListSyntax)Visit(updated.ArgumentList)!);
-            }
+            current => (InvocationExpressionSyntax)base.VisitInvocationExpression(current)!
         );
 
     /// <summary>
@@ -1795,16 +1786,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _newLine,
                     _cancellationToken
                 ),
-            current =>
-            {
-                // The list continues the line where the visited receiver ends, so it is visited in the updated access.
-                ElementAccessExpressionSyntax updated =
-                    current.WithExpression((ExpressionSyntax)Visit(current.Expression)!);
-
-                _indentationWalker.UpdateKey(current, updated);
-
-                return updated.WithArgumentList((BracketedArgumentListSyntax)Visit(updated.ArgumentList)!);
-            }
+            current => (ElementAccessExpressionSyntax)base.VisitElementAccessExpression(current)!
         );
 
     /// <summary>

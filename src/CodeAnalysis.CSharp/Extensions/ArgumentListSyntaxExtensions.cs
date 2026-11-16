@@ -100,7 +100,6 @@ internal static class ArgumentListSyntaxExtensions
             }
 
             return chain?.IsBlockLineExceeded(contextual, options, indentationWalker, cancellationToken)
-                ?? IsCompactTypeArgumentLineExceeded((ArgumentListSyntax)contextual, options, cancellationToken)
                 ?? indentationWalker.IsMaxLineLengthExceeded(node, candidate, options);
         }
 
@@ -218,69 +217,4 @@ internal static class ArgumentListSyntaxExtensions
                 cancellationToken
             );
     }
-
-    /// <summary>
-    /// Measures a list's line as if the multiline type argument list of its callee or created type were compact,
-    /// since type arguments chop only after value arguments: the list decides first, on the line it had before
-    /// them. Returns null when no multiline type list ends on the list's opener line.
-    /// </summary>
-    /// <example>At max_line_length = 36 and statement level 2, <c>(1, "a")</c> after
-    /// <c>System.Tuple.Create&lt;</c> / <c>int,</c> / <c>string</c> / <c>&gt;</c> measures
-    /// <c>System.Tuple.Create&lt;int, string&gt;(1, "a");</c>: true. <c>(1)</c> after <c>new System.Tuple&lt;</c> /
-    /// <c>int</c> / <c>&gt;</c> measures <c>new System.Tuple&lt;int&gt;(1);</c>: false.</example>
-    private static bool? IsCompactTypeArgumentLineExceeded(
-        ArgumentListSyntax list,
-        FormattingOptions options,
-        CancellationToken cancellationToken
-    )
-    {
-        if (GetTypeArgumentList(list.Parent) is not { } typeArguments
-            || !typeArguments.HasMultilineSpan(cancellationToken)
-            || !typeArguments.GreaterThanToken.Span.ConnectsOnTheSameLineWith(
-                list.OpenParenToken.Span,
-                list.SyntaxTree,
-                cancellationToken
-            )
-        )
-        {
-            return null;
-        }
-
-        TypeArgumentListSyntax compact =
-            typeArguments.NormalizeWhitespace()
-                .WithLeadingTrivia(typeArguments.GetLeadingTrivia())
-                .WithTrailingTrivia(typeArguments.GetTrailingTrivia());
-
-        SyntaxNode root = list.AncestorsAndSelf().Last().ReplaceNode(typeArguments, compact);
-        int shift = typeArguments.FullSpan.Length - compact.FullSpan.Length;
-
-        return root.FindToken(list.OpenParenToken.SpanStart - shift).IsMaxLineLengthExceeded(options, cancellationToken);
-    }
-
-    /// <summary>
-    /// Returns the type argument list of the name a call, creation or primary base applies its argument list to,
-    /// reached through qualified, alias-qualified, member-access or member-binding names, or null.
-    /// </summary>
-    /// <example><c>&lt;int, string&gt;</c> for the host of <c>(1, "a")</c> in
-    /// <c>System.Tuple.Create&lt;int, string&gt;(1, "a")</c>; null for <c>M(1)</c>.</example>
-    private static TypeArgumentListSyntax? GetTypeArgumentList(SyntaxNode? host) =>
-        host switch
-        {
-            InvocationExpressionSyntax invocation => GetNameTypeArgumentList(invocation.Expression),
-            ObjectCreationExpressionSyntax creation => GetNameTypeArgumentList(creation.Type),
-            PrimaryConstructorBaseTypeSyntax entry => GetNameTypeArgumentList(entry.Type),
-            _ => null
-        };
-
-    private static TypeArgumentListSyntax? GetNameTypeArgumentList(SyntaxNode name) =>
-        name switch
-        {
-            GenericNameSyntax generic => generic.TypeArgumentList,
-            QualifiedNameSyntax qualified => GetNameTypeArgumentList(qualified.Right),
-            AliasQualifiedNameSyntax alias => GetNameTypeArgumentList(alias.Name),
-            MemberAccessExpressionSyntax access => GetNameTypeArgumentList(access.Name),
-            MemberBindingExpressionSyntax binding => GetNameTypeArgumentList(binding.Name),
-            _ => null
-        };
-
 }

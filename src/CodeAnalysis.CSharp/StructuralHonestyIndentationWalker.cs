@@ -29,6 +29,12 @@ internal sealed class StructuralHonestyIndentationWalker
     /// </summary>
     private readonly Dictionary<SyntaxNodeOrToken, State> _stateCache = new(SyntaxPartComparer.Instance);
 
+    /// <summary>
+    /// Keys are replaced parts; values are their registered replacements, so a later sibling still attached to
+    /// the pre-visit parent can read the current layout of a part visited before it.
+    /// </summary>
+    private readonly Dictionary<SyntaxNodeOrToken, SyntaxNodeOrToken> _replacements = new(SyntaxPartComparer.Instance);
+
     internal StructuralHonestyIndentationWalker(CancellationToken cancellationToken)
     {
         _cancellationToken = cancellationToken;
@@ -43,6 +49,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// The original cache entry is retained; descendant cache entries are not copied. The caller must
     /// transfer a child's context separately when its source lies outside the replacement subtree.
     /// Do not use this to carry indentation across a move to a different structural baseline.
+    /// The replacement is also recorded for the original, so relations that read a preceding sibling read its
+    /// latest layout.
     /// </remarks>
     internal void UpdateKey(SyntaxNodeOrToken oldPart, SyntaxNodeOrToken newPart)
     {
@@ -57,6 +65,7 @@ internal sealed class StructuralHonestyIndentationWalker
         SyntaxNodeOrToken partWithParent = ReplaceInContext(GetPartWithParent(oldPart), newPart);
 
         _stateCache[newPart] = new(indentCount, partWithParent);
+        _replacements[oldPart] = newPart;
     }
 
     /// <summary>Checks leading placement in the available enclosing context without changing the cache.</summary>
@@ -559,7 +568,7 @@ internal sealed class StructuralHonestyIndentationWalker
             // An inline argument list continues the line where its callee ends, which may be a chain hop line.
             (SyntaxKind.ArgumentList, InvocationExpressionSyntax invocation)
                 when !isFirstCodeOnLine
-                => (GetLineLeadingToken(invocation.Expression.GetLastToken()), 0),
+                => (GetEndLineLeadingToken(invocation.Expression), 0),
 
             (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList or SyntaxKind.ArgumentList, _)
                 when !isFirstCodeOnLine
@@ -568,7 +577,7 @@ internal sealed class StructuralHonestyIndentationWalker
             // An element-access list continues the line where its receiver ends; a protected opener on its own
             // line adds one level.
             (SyntaxKind.BracketedArgumentList, ElementAccessExpressionSyntax access)
-                => (GetLineLeadingToken(access.Expression.GetLastToken()), isFirstCodeOnLine ? 1u : 0u),
+                => (GetEndLineLeadingToken(access.Expression), isFirstCodeOnLine ? 1u : 0u),
 
             // A hop leads its line one level beyond the chain's start.
             (SyntaxKind.DotToken or SyntaxKind.MinusGreaterThanToken, MemberAccessExpressionSyntax)
@@ -626,7 +635,7 @@ internal sealed class StructuralHonestyIndentationWalker
             // A protected invocation opener on its own line continues the line where the callee ends.
             (SyntaxKind.ArgumentList, InvocationExpressionSyntax invocation)
                 when isFirstCodeOnLine
-                => (GetLineLeadingToken(invocation.Expression.GetLastToken()), 1),
+                => (GetEndLineLeadingToken(invocation.Expression), 1),
 
             // A protected creation opener on its own line continues the line where the preceding header part ends.
             (SyntaxKind.ArgumentList, BaseObjectCreationExpressionSyntax)
@@ -1203,6 +1212,31 @@ internal sealed class StructuralHonestyIndentationWalker
 
     /// <summary>Returns the first code token on the line holding the supplied token.</summary>
     /// <example>For <c>CompareTo</c> in <c>value</c> / <c>.CompareTo // guard</c>, returns the dot.</example>
+    /// <summary>
+    /// Returns the leading token of the line where a preceding sibling ends, read from its latest registered
+    /// replacement in its updated context when it was visited first. Nothing is registered or cached.
+    /// </summary>
+    /// <example>For the callee of <c>(first, second)</c> in <c>source.Filter(first).Sort(first, second)</c>, after
+    /// the visited callee moved <c>.Sort</c> to its own line: the <c>.</c> of <c>.Sort</c>, not <c>source</c>.</example>
+    private SyntaxToken GetEndLineLeadingToken(SyntaxNode preceding)
+    {
+        SyntaxNodeOrToken latest = preceding;
+
+        while (_replacements.TryGetValue(latest, out SyntaxNodeOrToken replacement))
+        {
+            _cancellationToken.ThrowIfCancellationRequested();
+
+            latest = replacement;
+        }
+
+        SyntaxNodeOrToken contextual =
+            latest == preceding
+                ? preceding
+                : ReplaceInContext(GetPartWithParent(latest), latest);
+
+        return GetLineLeadingToken(contextual.AsNode()!.GetLastToken());
+    }
+
     private SyntaxToken GetLineLeadingToken(SyntaxToken token)
     {
         SyntaxToken leading = token;
