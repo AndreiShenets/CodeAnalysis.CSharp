@@ -24,6 +24,7 @@ public class LayoutTests
             """
             class C
             {
+                C this[int index] => this;
                 C FilterBy(int value) => this;
                 C FilterBy(int first, int second) => this;
                 C FilterBy(string text) => this;
@@ -38,6 +39,8 @@ public class LayoutTests
                     var text = items.FilterBy("a.b.c.d").OrderBy(value) /* .x.y.z */;
                     var spaced = items .FilterBy(value) .OrderBy(value);
                     var named = items.FilterBy(nameof(value)).OrderBy(value);
+                    var call = items.FilterBy(other.OrderBy(key)).OrderBy(key);
+                    var element = items.FilterBy(other[key]).OrderBy(key);
                     var staticPath = System.Linq.Enumerable.Empty<int>().ToString();
                 }
             }
