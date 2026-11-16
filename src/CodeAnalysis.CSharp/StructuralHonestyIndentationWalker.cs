@@ -25,15 +25,10 @@ internal sealed class StructuralHonestyIndentationWalker
 
     /// <summary>
     /// Keys are syntax parts (nodes or tokens), including detached replacements. Values hold each part's
-    /// indentation and counterpart in the updated enclosing context. For roots, PartWithParent is the root itself.
+    /// indentation, counterpart in the updated enclosing context and, once replaced, its registered replacement.
+    /// For roots, PartWithParent is the root itself.
     /// </summary>
     private readonly Dictionary<SyntaxNodeOrToken, State> _stateCache = new(SyntaxPartComparer.Instance);
-
-    /// <summary>
-    /// Keys are replaced parts; values are their registered replacements, so a later sibling still attached to
-    /// the pre-visit parent can read the current layout of a part visited before it.
-    /// </summary>
-    private readonly Dictionary<SyntaxNodeOrToken, SyntaxNodeOrToken> _replacements = new(SyntaxPartComparer.Instance);
 
     internal StructuralHonestyIndentationWalker(CancellationToken cancellationToken)
     {
@@ -65,7 +60,7 @@ internal sealed class StructuralHonestyIndentationWalker
         SyntaxNodeOrToken partWithParent = ReplaceInContext(GetPartWithParent(oldPart), newPart);
 
         _stateCache[newPart] = new(indentCount, partWithParent);
-        _replacements[oldPart] = newPart;
+        _stateCache[oldPart] = _stateCache[oldPart] with { Replacement = newPart };
     }
 
     /// <summary>Checks leading placement in the available enclosing context without changing the cache.</summary>
@@ -1223,7 +1218,7 @@ internal sealed class StructuralHonestyIndentationWalker
     {
         SyntaxNodeOrToken latest = node;
 
-        while (_replacements.TryGetValue(latest, out SyntaxNodeOrToken replacement))
+        while (_stateCache.TryGetValue(latest, out State state) && state.Replacement is { RawKind: not 0 } replacement)
         {
             _cancellationToken.ThrowIfCancellationRequested();
 
@@ -1325,7 +1320,11 @@ internal sealed class StructuralHonestyIndentationWalker
             || !previous.Span.ConnectsOnTheSameLineWith(first.Span, part.Parent!.SyntaxTree, _cancellationToken);
     }
 
-    private readonly record struct State(uint IndentCount, SyntaxNodeOrToken PartWithParent);
+    private readonly record struct State(
+        uint IndentCount,
+        SyntaxNodeOrToken PartWithParent,
+        SyntaxNodeOrToken Replacement = default
+    );
 
     private sealed class SyntaxPartComparer : IEqualityComparer<SyntaxNodeOrToken>
     {
