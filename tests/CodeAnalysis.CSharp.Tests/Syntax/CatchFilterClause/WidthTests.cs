@@ -158,7 +158,7 @@ public class WidthTests
                         { }
                         catch (System.Exception e)
                             when // keep
-                                (!!!!!!!!!!!!!!!e.Data.IsReadOnly)
+                                (System.Diagnostics.Debugger.IsAttached)
                         { }
                     }
                 }
@@ -190,7 +190,7 @@ public class WidthTests
                         { }
                         catch (System.Exception e)
                             when (
-                                !!!!!!!!!!!!!!!e.Data.IsReadOnly
+                                System.Diagnostics.Debugger.IsAttached
                             )
                         { }
                     }

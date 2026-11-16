@@ -30,13 +30,13 @@ public class TreeAnalysisTests
         CompilationWithAnalyzers analysis = CreateAnalysis(tree);
 
         ImmutableArray<Diagnostic> secondDiagnostics =
-            (await analysis.GetAnalysisResultAsync(tree, second.Name.Span, CancellationToken.None)).GetAllDiagnostics();
+            (await analysis.GetAnalysisResultAsync(analysis.Compilation.GetSemanticModel(tree), second.Name.Span, CancellationToken.None)).GetAllDiagnostics();
 
         ImmutableArray<Diagnostic> firstDiagnostics =
-            (await analysis.GetAnalysisResultAsync(tree, first.Name.Span, CancellationToken.None)).GetAllDiagnostics();
+            (await analysis.GetAnalysisResultAsync(analysis.Compilation.GetSemanticModel(tree), first.Name.Span, CancellationToken.None)).GetAllDiagnostics();
 
         ImmutableArray<Diagnostic> allDiagnostics =
-            (await analysis.GetAnalysisResultAsync(tree, filterSpan: null, CancellationToken.None)).GetAllDiagnostics();
+            (await analysis.GetAnalysisResultAsync(analysis.Compilation.GetSemanticModel(tree), filterSpan: null, CancellationToken.None)).GetAllDiagnostics();
 
         await Assert.That(secondDiagnostics.Length).IsEqualTo(1);
         await Assert.That(secondDiagnostics[0].Location.SourceSpan).IsEqualTo(second.Span);
@@ -69,7 +69,7 @@ public class TreeAnalysisTests
         ImmutableArray<Diagnostic> cursorDiagnostics =
             (
                 await analysis.GetAnalysisResultAsync(
-                    tree,
+                    analysis.Compilation.GetSemanticModel(tree),
                     new TextSpan(first.Name.SpanStart, 0),
                     CancellationToken.None
                 )
@@ -77,7 +77,7 @@ public class TreeAnalysisTests
             .GetAllDiagnostics();
 
         ImmutableArray<Diagnostic> cleanScopeDiagnostics =
-            (await analysis.GetAnalysisResultAsync(tree, second.Name.Span, CancellationToken.None)).GetAllDiagnostics();
+            (await analysis.GetAnalysisResultAsync(analysis.Compilation.GetSemanticModel(tree), second.Name.Span, CancellationToken.None)).GetAllDiagnostics();
 
         await Assert.That(cursorDiagnostics.Length).IsEqualTo(1);
         await Assert.That(cursorDiagnostics[0].Location.SourceSpan).IsEqualTo(first.Span);
@@ -102,7 +102,7 @@ public class TreeAnalysisTests
         CompilationWithAnalyzers analysis = CreateAnalysis(tree);
 
         ImmutableArray<Diagnostic> diagnostics =
-            (await analysis.GetAnalysisResultAsync(tree, inner.Name.Span, CancellationToken.None))
+            (await analysis.GetAnalysisResultAsync(analysis.Compilation.GetSemanticModel(tree), inner.Name.Span, CancellationToken.None))
                 .GetAllDiagnostics();
 
         await Assert.That(diagnostics.Length).IsEqualTo(1);

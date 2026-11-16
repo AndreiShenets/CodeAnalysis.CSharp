@@ -59,6 +59,36 @@ internal sealed class StructuralHonestyIndentationWalker
         _stateCache[newPart] = new(indentCount, partWithParent);
     }
 
+    /// <summary>
+    /// Gives a not-yet-visited part the structural level of its counterpart in an updated parent, keeping its own
+    /// enclosing context for width and placement queries. The rewriter uses it for a later sibling once an earlier
+    /// sibling has changed lines, such as an argument list after its callee's chain hop moved. When the level
+    /// changes, levels already cached inside the part, such as by predictions, are dropped and resolve again.
+    /// </summary>
+    /// <example>For <c>(other)</c> in <c>items.FilterBy(other)</c> after the callee becomes <c>items</c> /
+    /// <c>.FilterBy</c>, the list takes the hop line's level.</example>
+    internal void TakeIndentCount(SyntaxNodeOrToken stalePart, SyntaxNodeOrToken updatedPart)
+    {
+        uint indentCount = GetIndentCount(updatedPart);
+        bool cached = _stateCache.TryGetValue(stalePart, out State state);
+
+        if (cached && state.IndentCount == indentCount)
+        {
+            return;
+        }
+
+        if (cached && stalePart.AsNode() is { } staleNode)
+        {
+            foreach (SyntaxNodeOrToken descendant in staleNode.DescendantNodesAndTokens())
+            {
+                _cancellationToken.ThrowIfCancellationRequested();
+                _stateCache.Remove(descendant);
+            }
+        }
+
+        _stateCache[stalePart] = new(indentCount, GetPartWithParent(stalePart));
+    }
+
     /// <summary>Checks leading placement in the available enclosing context without changing the cache.</summary>
     /// <example><c>using System;</c> has a leading directive but an inline semicolon.</example>
     internal bool IsLeading(SyntaxNodeOrToken part) =>
@@ -556,9 +586,50 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.ParameterList, MethodDeclarationSyntax { ExplicitInterfaceSpecifier: not null })
                 => (GetPrecedingDirectComponent(parent, part), 0),
 
+            // An inline argument list continues the line where its callee ends, which may be a chain hop line.
+            (SyntaxKind.ArgumentList, InvocationExpressionSyntax invocation)
+                when !isFirstCodeOnLine
+                => (GetLineLeadingToken(invocation.Expression.GetLastToken()), 0),
+
             (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList or SyntaxKind.ArgumentList, _)
                 when !isFirstCodeOnLine
                 => (GetPrecedingDirectComponent(parent, part), 0),
+
+            // An element-access list continues the line where its receiver ends; a protected opener on its own
+            // line adds one level.
+            (SyntaxKind.BracketedArgumentList, ElementAccessExpressionSyntax access)
+                => (GetLineLeadingToken(access.Expression.GetLastToken()), isFirstCodeOnLine ? 1u : 0u),
+
+            // A hop leads its line one level beyond the chain's start.
+            (SyntaxKind.DotToken or SyntaxKind.MinusGreaterThanToken, MemberAccessExpressionSyntax)
+                when isFirstCodeOnLine
+                => (AccessChain.GetRoot((ExpressionSyntax)parent), 1),
+
+            (SyntaxKind.ExclamationToken, PostfixUnaryExpressionSyntax bang)
+                when isFirstCodeOnLine
+                    && bang.Parent is MemberAccessExpressionSyntax access
+                    && access.Expression == bang
+                => (AccessChain.GetRoot(bang), 1),
+
+            // A ?. hop leads its line one level beyond the chain's start; a protected ?[ continues the receiver.
+            (SyntaxKind.QuestionToken, ConditionalAccessExpressionSyntax access)
+                when isFirstCodeOnLine
+                => AccessChain.GetConditionalBinding(access) is MemberBindingExpressionSyntax
+                    ? (AccessChain.GetRoot(access), 1u)
+                    : (GetLineLeadingToken(access.Expression.GetLastToken()), 1u),
+
+            // A binding or name kept below its protected ? or dot stays at that operator line's level.
+            (_, ConditionalAccessExpressionSyntax access)
+                when isFirstCodeOnLine && part == access.WhenNotNull
+                => (GetLineLeadingToken(access.OperatorToken), 0),
+
+            (_, MemberAccessExpressionSyntax access)
+                when isFirstCodeOnLine && part == access.Name
+                => (GetLineLeadingToken(access.OperatorToken), 0),
+
+            (_, MemberBindingExpressionSyntax binding)
+                when isFirstCodeOnLine && part == binding.Name
+                => (GetLineLeadingToken(binding.OperatorToken), 0),
 
             (
                 SyntaxKind.BaseConstructorInitializer or SyntaxKind.ThisConstructorInitializer,
@@ -621,6 +692,10 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.CloseParenToken, ParenthesizedExpressionSyntax) => (parent, 0),
 
             (SyntaxKind.CommaToken, ArgumentListSyntax) => (parent, 1),
+
+            (SyntaxKind.CloseBracketToken, BracketedArgumentListSyntax) => (parent, 0),
+
+            (SyntaxKind.CommaToken, BracketedArgumentListSyntax) => (parent, 1),
 
             (SyntaxKind.CloseParenToken, ParameterListSyntax) => (parent, 0),
 
@@ -927,6 +1002,13 @@ internal sealed class StructuralHonestyIndentationWalker
                     && IsChainedAssignmentTarget(assignment)
                 => (parent, 0),
 
+            // An inline access chain with hops takes the level of the line it starts on, so its hops lead their
+            // lines one level beyond that line, such as after a foreach header's in.
+            _ when !isFirstCodeOnLine
+                    && part.AsNode() is ExpressionSyntax expression
+                    && AccessChain.IsHopChainRoot(expression)
+                => (GetLineLeadingToken(GetFirstToken(part)), 0),
+
             _ when !isFirstCodeOnLine
                 => (parent, 0),
 
@@ -1059,6 +1141,16 @@ internal sealed class StructuralHonestyIndentationWalker
             ? (openParen, relation.Offset)
             : relation;
     }
+
+    /// <summary>
+    /// Returns an access-chain node in its available enclosing context, restoring registered parents without
+    /// registering anything, so the chain it belongs to can be read from any of its owners. This is the approved
+    /// chain read-back: owners read the chain around them and edit only their own boundaries.
+    /// </summary>
+    /// <example>For the replaced <c>items.FilterBy</c> of <c>items.FilterBy(value).OrderBy(value)</c>, returns
+    /// that access attached below the current <c>.OrderBy</c> access.</example>
+    internal ExpressionSyntax GetAccessChainInContext(ExpressionSyntax node) =>
+        ReplaceInContext(GetPartWithParent(node), node).AsNode() as ExpressionSyntax ?? node;
 
     /// <summary>
     /// Returns the topmost binary of the unit containing a binary, resolved in its registered context.

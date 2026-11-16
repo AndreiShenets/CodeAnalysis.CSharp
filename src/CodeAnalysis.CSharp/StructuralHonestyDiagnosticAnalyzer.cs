@@ -18,31 +18,33 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
     {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
-        context.RegisterSyntaxTreeAction(static context => AnalyzeTree(context));
+        context.RegisterSemanticModelAction(static context => AnalyzeTree(context));
     }
 
     /// <summary>
     /// Reports layout diagnostics at original node locations within FilterSpan.
-    /// A changed owner stops its branch while sibling analysis continues.
+    /// A changed owner stops its branch while sibling analysis continues. The semantic model only classifies
+    /// static paths; locations map back to the analyzed tree by span.
     /// </summary>
     /// <example>
     /// For two independently overlong assembly lists on separate lines, reports each list. If their shared root
     /// also needs to separate them onto lines, reports the root instead.
     /// </example>
-    private static void AnalyzeTree(SyntaxTreeAnalysisContext context)
+    private static void AnalyzeTree(SemanticModelAnalysisContext context)
     {
-        SyntaxNode root = context.Tree.GetRoot(context.CancellationToken);
-        AnalyzerConfigOptions options = context.Options.AnalyzerConfigOptionsProvider.GetOptions(context.Tree);
+        SyntaxTree tree = context.SemanticModel.SyntaxTree;
+        SyntaxNode root = tree.GetRoot(context.CancellationToken);
+        AnalyzerConfigOptions options = context.Options.AnalyzerConfigOptionsProvider.GetOptions(tree);
 
         List<SyntaxNode> owners =
-            root.AnalyzeTree(options, context.CancellationToken, context.FilterSpan);
+            root.AnalyzeTree(options, context.CancellationToken, context.FilterSpan, context.SemanticModel);
 
         foreach (SyntaxNode owner in owners)
         {
             context.CancellationToken.ThrowIfCancellationRequested();
 
             context.ReportDiagnostic(
-                Diagnostic.Create(DiagnosticRules.StructurallyHonestLayout, owner.GetLocation())
+                Diagnostic.Create(DiagnosticRules.StructurallyHonestLayout, Location.Create(tree, owner.Span))
             );
         }
     }

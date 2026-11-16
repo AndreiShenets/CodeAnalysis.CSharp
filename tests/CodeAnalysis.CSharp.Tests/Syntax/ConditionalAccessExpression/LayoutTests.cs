@@ -170,7 +170,7 @@ public class LayoutTests
                         ↓items?.FilterBy(value).OrderBy(value)↑;
 
                     var name =
-                        items[first]?↓.Next[second]?.Next[first].GetDisplayName()↑;
+                        ↓items[first]?.Next[second]?.Next[first].GetDisplayName()↑;
                 }
             }
             """,

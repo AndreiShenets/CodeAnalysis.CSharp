@@ -111,9 +111,12 @@ internal static class StructuralHonesty
             SyntaxKind.CoalesceExpression,
             SyntaxKind.AwaitExpression,
             SyntaxKind.ParenthesizedExpression,
-            // SyntaxKind.SimpleMemberAccessExpression,
-            // SyntaxKind.ConditionalAccessExpression,
-            // SyntaxKind.MemberBindingExpression,
+            SyntaxKind.SimpleMemberAccessExpression,
+            SyntaxKind.PointerMemberAccessExpression,
+            SyntaxKind.ConditionalAccessExpression,
+            SyntaxKind.MemberBindingExpression,
+            SyntaxKind.ElementAccessExpression,
+            SyntaxKind.BracketedArgumentList,
             SyntaxKind.AnonymousObjectCreationExpression,
             SyntaxKind.ArrayCreationExpression,
             SyntaxKind.ObjectCreationExpression,
@@ -141,6 +144,8 @@ internal static class StructuralHonesty
     /// Returns original nodes requiring layout changes. Analysis checks owned layout before children,
     /// stopping below a changed owner while continuing siblings. FilterSpan prunes unrelated branches
     /// while retaining ancestor context. Trees with parser diagnostics return no owners.
+    /// A supplied semantic model classifies static paths first; owners then come from that annotated
+    /// snapshot, with the same spans as the analyzed tree.
     /// </summary>
     /// <example>
     /// With default formatting options, returns the inner namespace, not the unchanged outer namespace:
@@ -165,7 +170,8 @@ internal static class StructuralHonesty
         this SyntaxNode root,
         AnalyzerConfigOptions options,
         CancellationToken cancellationToken,
-        TextSpan? filterSpan = null
+        TextSpan? filterSpan = null,
+        SemanticModel? semanticModel = null
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -178,6 +184,11 @@ internal static class StructuralHonesty
         )
         {
             return [];
+        }
+
+        if (semanticModel is not null)
+        {
+            root = StaticPathClassification.AnnotateStaticPaths(root, semanticModel, cancellationToken);
         }
 
         StructuralHonestySyntaxRewriter rewriter =
@@ -195,6 +206,7 @@ internal static class StructuralHonesty
     /// <summary>
     /// Returns normalized syntax for the supplied node and its supported descendants.
     /// An unchanged visit normally returns the original node; null is not an unchanged-result sentinel.
+    /// A supplied semantic model for the node's tree classifies static paths before formatting.
     /// </summary>
     /// <example>
     /// Fixing the root with default formatting options:
@@ -217,9 +229,23 @@ internal static class StructuralHonesty
     internal static SyntaxNode? Fix(
         this SyntaxNode node,
         AnalyzerConfigOptions options,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        SemanticModel? semanticModel = null
     )
     {
+        if (semanticModel is not null)
+        {
+            SyntaxNode annotated = StaticPathClassification.AnnotateStaticPaths(node, semanticModel, cancellationToken);
+
+            if (!ReferenceEquals(annotated, node))
+            {
+                StructuralHonestySyntaxRewriter annotatedRewriter = annotated.CreateRewriter(options, cancellationToken);
+                SyntaxNode? result = annotatedRewriter.Visit(annotated);
+
+                return annotatedRewriter.ChangesApplied ? result : node;
+            }
+        }
+
         StructuralHonestySyntaxRewriter rewriter = node.CreateRewriter(options, cancellationToken);
         return rewriter.Visit(node);
     }

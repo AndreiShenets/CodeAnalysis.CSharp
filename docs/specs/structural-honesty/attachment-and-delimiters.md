@@ -142,36 +142,7 @@ class C
 
 ### Attached leading part
 
-The three-hop chain below exceeds the confirmed 80-character threshold under default configuration.
-
-Before:
-
-```csharp
-class C
-{
-    string M()
-    {
-        var value
-            = service.GetClientConfiguration().GetRepositoryConfiguration().GetCurrentValue();
-    }
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    string M()
-    {
-        var value
-            = service
-                .GetClientConfiguration()
-                .GetRepositoryConfiguration()
-                .GetCurrentValue();
-    }
-}
-```
+Access-chain layout follows the reviewed [chain contracts](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/MemberAccessExpression/).
 
 Before:
 
@@ -201,41 +172,6 @@ class C
                 (
                     1
                 );
-    }
-}
-```
-
-Before:
-
-```csharp
-class C
-{
-    void M()
-    {
-        var value = service.GetClients(firstArgument, secondArgument, thirdArgument)[firstArgument, secondArgument, thirdArgument].GetValue();
-    }
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    void M()
-    {
-        var value =
-            service
-                .GetClients(
-                    firstArgument,
-                    secondArgument,
-                    thirdArgument
-                )[
-                    firstArgument,
-                    secondArgument,
-                    thirdArgument
-                ]
-                .GetValue();
     }
 }
 ```

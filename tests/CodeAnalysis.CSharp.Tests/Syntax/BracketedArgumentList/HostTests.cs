@@ -81,7 +81,7 @@ public class HostTests
                     new C
                     {
                         ↓[first,
-                        second]↑ = 1
+                        second] = 1↑
                     };
             }
             """,

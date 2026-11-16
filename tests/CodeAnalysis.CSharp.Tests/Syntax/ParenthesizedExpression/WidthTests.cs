@@ -28,7 +28,7 @@ public class WidthTests
                 {
                     int M()
                     {
-                        return (System.Environment.NewLine.Length);
+                        return (System.Environment.ProcessorCount);
                     }
                 }
                 """

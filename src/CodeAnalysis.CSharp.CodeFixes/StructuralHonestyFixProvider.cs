@@ -66,7 +66,10 @@ internal sealed class StructuralHonestyFixProvider : CodeFixProvider
             return document;
         }
 
-        SyntaxNode? newRoot = root.Fix(configOptions, cancellationToken);
+        SemanticModel? semanticModel =
+            await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
+
+        SyntaxNode? newRoot = root.Fix(configOptions, cancellationToken, semanticModel);
 
         if (newRoot is null || ReferenceEquals(root, newRoot))
         {
