@@ -30,7 +30,7 @@ internal static class StaticPathClassification
     /// <example>For <c>System.Console.WriteLine(value)</c>, annotates <c>System</c> and <c>System.Console</c>;
     /// <c>System.Console.WriteLine</c> binds to a method and stays unannotated.</example>
     internal static SyntaxNode AnnotateStaticPaths(
-        SyntaxNode root,
+        this SyntaxNode root,
         SemanticModel semanticModel,
         CancellationToken cancellationToken
     )
