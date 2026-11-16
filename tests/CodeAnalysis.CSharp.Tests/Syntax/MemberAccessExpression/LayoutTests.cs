@@ -25,6 +25,7 @@ public class LayoutTests
             class C
             {
                 C this[int index] => this;
+                C Settings => this;
                 C FilterBy(int value) => this;
                 C FilterBy(int first, int second) => this;
                 C FilterBy(string text) => this;
@@ -35,7 +36,7 @@ public class LayoutTests
 
                 void M(C items, C other, int value, int key)
                 {
-                    var nested = items.FilterBy(other.FilterBy(key).OrderBy(key));
+                    var nested = items.FilterBy(other.Settings.OrderBy(key)).OrderBy(key);
                     var text = items.FilterBy("a.b.c.d").OrderBy(value) /* .x.y.z */;
                     var spaced = items .FilterBy(value) .OrderBy(value);
                     var named = items.FilterBy(nameof(value)).OrderBy(value);
