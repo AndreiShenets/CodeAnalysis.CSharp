@@ -568,7 +568,7 @@ internal sealed class StructuralHonestyIndentationWalker
             // An inline argument list continues the line where its callee ends, which may be a chain hop line.
             (SyntaxKind.ArgumentList, InvocationExpressionSyntax invocation)
                 when !isFirstCodeOnLine
-                => (GetEndLineLeadingToken(invocation.Expression), 0),
+                => (GetLineLeadingToken(GetLatest(invocation.Expression).GetLastToken()), 0),
 
             (SyntaxKind.ParameterList or SyntaxKind.TypeParameterList or SyntaxKind.ArgumentList, _)
                 when !isFirstCodeOnLine
@@ -577,7 +577,7 @@ internal sealed class StructuralHonestyIndentationWalker
             // An element-access list continues the line where its receiver ends; a protected opener on its own
             // line adds one level.
             (SyntaxKind.BracketedArgumentList, ElementAccessExpressionSyntax access)
-                => (GetEndLineLeadingToken(access.Expression), isFirstCodeOnLine ? 1u : 0u),
+                => (GetLineLeadingToken(GetLatest(access.Expression).GetLastToken()), isFirstCodeOnLine ? 1u : 0u),
 
             // A hop leads its line one level beyond the chain's start.
             (SyntaxKind.DotToken or SyntaxKind.MinusGreaterThanToken, MemberAccessExpressionSyntax)
@@ -635,7 +635,7 @@ internal sealed class StructuralHonestyIndentationWalker
             // A protected invocation opener on its own line continues the line where the callee ends.
             (SyntaxKind.ArgumentList, InvocationExpressionSyntax invocation)
                 when isFirstCodeOnLine
-                => (GetEndLineLeadingToken(invocation.Expression), 1),
+                => (GetLineLeadingToken(GetLatest(invocation.Expression).GetLastToken()), 1),
 
             // A protected creation opener on its own line continues the line where the preceding header part ends.
             (SyntaxKind.ArgumentList, BaseObjectCreationExpressionSyntax)
@@ -1213,14 +1213,15 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <summary>Returns the first code token on the line holding the supplied token.</summary>
     /// <example>For <c>CompareTo</c> in <c>value</c> / <c>.CompareTo // guard</c>, returns the dot.</example>
     /// <summary>
-    /// Returns the leading token of the line where a preceding sibling ends, read from its latest registered
-    /// replacement in its updated context when it was visited first. Nothing is registered or cached.
+    /// Returns a node's latest registered replacement in its updated context, or the node itself when it was not
+    /// replaced. Lets a sibling still attached to the pre-visit parent read a part visited before it.
+    /// Nothing is registered or cached.
     /// </summary>
-    /// <example>For the callee of <c>(first, second)</c> in <c>source.Filter(first).Sort(first, second)</c>, after
-    /// the visited callee moved <c>.Sort</c> to its own line: the <c>.</c> of <c>.Sort</c>, not <c>source</c>.</example>
-    private SyntaxToken GetEndLineLeadingToken(SyntaxNode preceding)
+    /// <example>For the callee <c>source.Filter(first).Sort</c> of <c>(first, second)</c>, after the visited callee
+    /// moved <c>.Sort</c> to its own line: that moved callee, so its last token's line starts at <c>.Sort</c>.</example>
+    private SyntaxNode GetLatest(SyntaxNode node)
     {
-        SyntaxNodeOrToken latest = preceding;
+        SyntaxNodeOrToken latest = node;
 
         while (_replacements.TryGetValue(latest, out SyntaxNodeOrToken replacement))
         {
@@ -1229,12 +1230,9 @@ internal sealed class StructuralHonestyIndentationWalker
             latest = replacement;
         }
 
-        SyntaxNodeOrToken contextual =
-            latest == preceding
-                ? preceding
-                : ReplaceInContext(GetPartWithParent(latest), latest);
-
-        return GetLineLeadingToken(contextual.AsNode()!.GetLastToken());
+        return latest == node
+            ? node
+            : ReplaceInContext(GetPartWithParent(latest), latest).AsNode()!;
     }
 
     private SyntaxToken GetLineLeadingToken(SyntaxToken token)
