@@ -92,49 +92,6 @@ public class LayoutTests
         typeof(ConditionalAccessExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "SegmentComplexity"
-    )]
-    public Task Fix_question_dot_with_attached_list_has_complexity_two_and_expands_chain() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                C FilterBy(int value) => this;
-                C OrderBy(int value) => this;
-
-                void M(C items, int value)
-                {
-                    var sorted =
-                        ↓items?.FilterBy(value).OrderBy(value)↑;
-                }
-            }
-            """,
-            """
-            class C
-            {
-                C FilterBy(int value) => this;
-                C OrderBy(int value) => this;
-
-                void M(C items, int value)
-                {
-                    var sorted =
-                        items
-                            ?.FilterBy(value)
-                            .OrderBy(value);
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(ConditionalAccessExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
@@ -193,19 +150,25 @@ public class LayoutTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_mixed_conditional_member_and_element_hops_expand_as_one_chain() =>
+    public Task Fix_question_dot_segments_with_attached_blocks_are_complex_and_expand_chain() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 C? Next => this;
                 C this[int index] => this;
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
                 string GetDisplayName() => "";
 
-                void M(C items, int first, int second)
+                void M(C items, int value, int first, int second)
                 {
+                    var sorted =
+                        ↓items?.FilterBy(value).OrderBy(value)↑;
+
                     var name =
                         items[first]?↓.Next[second]?.Next[first].GetDisplayName()↑;
                 }
@@ -216,10 +179,17 @@ public class LayoutTests
             {
                 C? Next => this;
                 C this[int index] => this;
+                C FilterBy(int value) => this;
+                C OrderBy(int value) => this;
                 string GetDisplayName() => "";
 
-                void M(C items, int first, int second)
+                void M(C items, int value, int first, int second)
                 {
+                    var sorted =
+                        items
+                            ?.FilterBy(value)
+                            .OrderBy(value);
+
                     var name =
                         items[first]
                             ?.Next[second]

@@ -105,19 +105,24 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_more_than_two_hops_expand_while_short_two_hop_chains_stay_inline() =>
+    public Task Fix_more_than_two_counted_hops_expand_and_static_path_hops_are_not_counted() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
+            using System.Linq;
+
             class C
             {
                 C Next => this;
+                C Settings => this;
+                C Display => this;
                 C FilterBy(int value) => this;
                 C FilterBy(int first, int second) => this;
                 C OrderBy(int value) => this;
                 C OrderBy(int first, int second) => this;
                 C ThenBy(int value) => this;
+                static bool IsPositive(int value) => value > 0;
 
-                void M(C items, int value, int values)
+                void M(C items, int value, int values, int first, int second)
                 {
                     var twoHops =
                         items.FilterBy(value, values).OrderBy(value, values);
@@ -127,20 +132,34 @@ public class LayoutTests
 
                     var properties =
                         ↓items.Next.Next.Next↑;
+
+                    var sorted =
+                        ↓items.Settings.Display.FilterBy(value).OrderBy↑(value);
+
+                    var range =
+                        ↓System.Linq.Enumerable.Range(first, second).Where(IsPositive).ToList↑();
+
+                    var forgiving =
+                        ↓items!.Next!.Next!.FilterBy↑(value);
                 }
             }
             """,
             """
+            using System.Linq;
+
             class C
             {
                 C Next => this;
+                C Settings => this;
+                C Display => this;
                 C FilterBy(int value) => this;
                 C FilterBy(int first, int second) => this;
                 C OrderBy(int value) => this;
                 C OrderBy(int first, int second) => this;
                 C ThenBy(int value) => this;
+                static bool IsPositive(int value) => value > 0;
 
-                void M(C items, int value, int values)
+                void M(C items, int value, int values, int first, int second)
                 {
                     var twoHops =
                         items.FilterBy(value, values).OrderBy(value, values);
@@ -154,63 +173,22 @@ public class LayoutTests
                         items.Next
                             .Next
                             .Next;
-                }
-            }
-            """
-        );
 
-    [Test]
-    [TestArea(
-        typeof(MemberAccessExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "SegmentLength"
-    )]
-    public Task Fix_segment_over_fifty_characters_is_complex_and_moves_first_hop() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                C FilterByEverySelectedCategoryRegionAndYear(int value) => this;
-                C FilterByEverySelectedCategoryRegionAndYears(int value) => this;
-                C OrderBy(int value) => this;
-                C ThenBy(int value) => this;
-
-                void M(C items, int value)
-                {
-                    var exact =
-                        ↓items.FilterByEverySelectedCategoryRegionAndYear(value).OrderBy(value).ThenBy↑(value);
-
-                    var longer =
-                        ↓items.FilterByEverySelectedCategoryRegionAndYears(value).OrderBy↑(value);
-                }
-            }
-            """,
-            """
-            class C
-            {
-                C FilterByEverySelectedCategoryRegionAndYear(int value) => this;
-                C FilterByEverySelectedCategoryRegionAndYears(int value) => this;
-                C OrderBy(int value) => this;
-                C ThenBy(int value) => this;
-
-                void M(C items, int value)
-                {
-                    var exact =
-                        items.FilterByEverySelectedCategoryRegionAndYear(value)
-                            .OrderBy(value)
-                            .ThenBy(value);
-
-                    var longer =
-                        items
-                            .FilterByEverySelectedCategoryRegionAndYears(value)
+                    var sorted =
+                        items.Settings
+                            .Display
+                            .FilterBy(value)
                             .OrderBy(value);
+
+                    var range =
+                        System.Linq.Enumerable.Range(first, second)
+                            .Where(IsPositive)
+                            .ToList();
+
+                    var forgiving =
+                        items!.Next
+                            !.Next
+                            !.FilterBy(value);
                 }
             }
             """
@@ -226,8 +204,7 @@ public class LayoutTests
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "SegmentComplexity"
+        Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_complex_segment_expands_two_hop_chain_and_complex_head_moves_first_hop() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
@@ -237,12 +214,21 @@ public class LayoutTests
                 C this[int index] => this;
                 C FilterBy(int value) => this;
                 C FilterBy(C other) => this;
+                C FilterByEverySelectedCategoryRegionAndYear(int value) => this;
+                C FilterByEverySelectedCategoryRegionAndYears(int value) => this;
                 C OrderBy(int value) => this;
+                C ThenBy(int value) => this;
                 static C GetItems() => new();
 
                 void M(C items, C other, int value, int values, int first, int second)
                 {
                     var single = items.FilterBy(value)[first][second];
+
+                    var exact =
+                        ↓items.FilterByEverySelectedCategoryRegionAndYear(value).OrderBy(value).ThenBy↑(value);
+
+                    var longer =
+                        ↓items.FilterByEverySelectedCategoryRegionAndYears(value).OrderBy↑(value);
 
                     var final =
                         ↓items[first].FilterBy(value).OrderBy↑(value)[second];
@@ -264,12 +250,25 @@ public class LayoutTests
                 C this[int index] => this;
                 C FilterBy(int value) => this;
                 C FilterBy(C other) => this;
+                C FilterByEverySelectedCategoryRegionAndYear(int value) => this;
+                C FilterByEverySelectedCategoryRegionAndYears(int value) => this;
                 C OrderBy(int value) => this;
+                C ThenBy(int value) => this;
                 static C GetItems() => new();
 
                 void M(C items, C other, int value, int values, int first, int second)
                 {
                     var single = items.FilterBy(value)[first][second];
+
+                    var exact =
+                        items.FilterByEverySelectedCategoryRegionAndYear(value)
+                            .OrderBy(value)
+                            .ThenBy(value);
+
+                    var longer =
+                        items
+                            .FilterByEverySelectedCategoryRegionAndYears(value)
+                            .OrderBy(value);
 
                     var final =
                         items[first].FilterBy(value)
@@ -291,70 +290,6 @@ public class LayoutTests
                                 other.FilterBy(value).OrderBy(value)
                             )
                             .OrderBy(values);
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(MemberAccessExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.EntryCount,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "StaticPathHead"
-    )]
-    public Task Fix_static_path_acts_as_receiver_while_variable_receiver_hops_all_count() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            using System.Linq;
-
-            class C
-            {
-                C Settings => this;
-                C Display => this;
-                C FilterBy(int value) => this;
-                C OrderBy(int value) => this;
-                static bool IsPositive(int value) => value > 0;
-
-                void M(C items, int first, int second, int value)
-                {
-                    var range =
-                        ↓System.Linq.Enumerable.Range(first, second).Where(IsPositive).ToList↑();
-
-                    var sorted =
-                        ↓items.Settings.Display.FilterBy(value).OrderBy↑(value);
-                }
-            }
-            """,
-            """
-            using System.Linq;
-
-            class C
-            {
-                C Settings => this;
-                C Display => this;
-                C FilterBy(int value) => this;
-                C OrderBy(int value) => this;
-                static bool IsPositive(int value) => value > 0;
-
-                void M(C items, int first, int second, int value)
-                {
-                    var range =
-                        System.Linq.Enumerable.Range(first, second)
-                            .Where(IsPositive)
-                            .ToList();
-
-                    var sorted =
-                        items.Settings
-                            .Display
-                            .FilterBy(value)
-                            .OrderBy(value);
                 }
             }
             """
@@ -624,11 +559,12 @@ public class LayoutTests
         Trivia = TriviaKind.LineComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_whitespace_only_dot_name_break_joins_and_protected_name_stays_at_dot_level() =>
+    public Task Fix_whitespace_only_hop_internal_breaks_join_and_protected_name_stays_at_dot_level() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
+                C Next => this;
                 C FilterBy(int value) => this;
                 C OrderBy(int value) => this;
 
@@ -643,12 +579,18 @@ public class LayoutTests
                         ↓items.FilterBy(value)
                             . // keep
                                     OrderBy↑(value);
+
+                    var split =
+                        ↓items!
+                            .Next!
+                            .FilterBy↑(value);
                 }
             }
             """,
             """
             class C
             {
+                C Next => this;
                 C FilterBy(int value) => this;
                 C OrderBy(int value) => this;
 
@@ -662,6 +604,11 @@ public class LayoutTests
                         items.FilterBy(value)
                             . // keep
                             OrderBy(value);
+
+                    var split =
+                        items
+                            !.Next
+                            !.FilterBy(value);
                 }
             }
             """
@@ -721,68 +668,7 @@ public class LayoutTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
-        Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "NullForgivingHop"
-    )]
-    public Task Fix_null_forgiving_hops_lead_with_bang_dot_and_split_bang_moves_to_hop_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                C? Next => this;
-                C FilterBy(int value) => this;
-                C OrderBy(int value) => this;
-                C ThenBy(int value) => this;
-
-                void M(C items, int value)
-                {
-                    var threshold =
-                        ↓items!.Next!.Next!.FilterBy(value).OrderBy(value).ThenBy↑(value);
-
-                    var split =
-                        ↓items!
-                            .Next!
-                            .FilterBy↑(value);
-                }
-            }
-            """,
-            """
-            class C
-            {
-                C? Next => this;
-                C FilterBy(int value) => this;
-                C OrderBy(int value) => this;
-                C ThenBy(int value) => this;
-
-                void M(C items, int value)
-                {
-                    var threshold =
-                        items!.Next
-                            !.Next
-                            !.FilterBy(value)
-                            .OrderBy(value)
-                            .ThenBy(value);
-
-                    var split =
-                        items
-                            !.Next
-                            !.FilterBy(value);
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(MemberAccessExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.EntryCount,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "PointerMemberAccess"
+        Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_pointer_member_access_hops_lead_with_arrow() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

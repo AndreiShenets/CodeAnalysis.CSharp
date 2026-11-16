@@ -17,8 +17,7 @@ public class HostTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "ChainHopLine"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_list_on_continued_hop_line_uses_hop_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
@@ -145,8 +144,7 @@ public class HostTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "NestedChainArgument"
+        Items = ItemCount.Single
     )]
     public Task Fix_hop_list_chops_when_its_argument_chain_has_two_call_segments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(

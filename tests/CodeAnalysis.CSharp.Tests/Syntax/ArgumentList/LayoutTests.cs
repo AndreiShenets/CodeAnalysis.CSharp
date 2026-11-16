@@ -249,8 +249,7 @@ public class LayoutTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "NestedChainArgument"
+        Items = ItemCount.Single
     )]
     public Task Fix_hop_list_chops_when_its_argument_chain_has_two_call_segments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(

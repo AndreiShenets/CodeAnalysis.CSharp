@@ -50,8 +50,7 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 36,
-        ExplicitUniqueAttribute = "StaticPath"
+        MaxLineLength = 36
     )]
     public Task Fix_over_width_static_path_call_chops_its_list_and_keeps_dots() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
