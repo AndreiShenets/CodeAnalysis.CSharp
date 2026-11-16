@@ -43,10 +43,12 @@ internal static class StaticPathClassification
 
             if (node is not MemberAccessExpressionSyntax access
                 || !access.IsKind(SyntaxKind.SimpleMemberAccessExpression)
-                || access.Expression is not (SimpleNameSyntax
+                || access.Expression is not (
+                    SimpleNameSyntax
                     or AliasQualifiedNameSyntax
                     or PredefinedTypeSyntax
-                    or MemberAccessExpressionSyntax)
+                    or MemberAccessExpressionSyntax
+                )
             )
             {
                 continue;

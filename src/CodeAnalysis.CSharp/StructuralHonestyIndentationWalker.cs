@@ -59,36 +59,6 @@ internal sealed class StructuralHonestyIndentationWalker
         _stateCache[newPart] = new(indentCount, partWithParent);
     }
 
-    /// <summary>
-    /// Gives a not-yet-visited part the structural level of its counterpart in an updated parent, keeping its own
-    /// enclosing context for width and placement queries. The rewriter uses it for a later sibling once an earlier
-    /// sibling has changed lines, such as an argument list after its callee's chain hop moved. When the level
-    /// changes, levels already cached inside the part, such as by predictions, are dropped and resolve again.
-    /// </summary>
-    /// <example>For <c>(other)</c> in <c>items.FilterBy(other)</c> after the callee becomes <c>items</c> /
-    /// <c>.FilterBy</c>, the list takes the hop line's level.</example>
-    internal void TakeIndentCount(SyntaxNodeOrToken stalePart, SyntaxNodeOrToken updatedPart)
-    {
-        uint indentCount = GetIndentCount(updatedPart);
-        bool cached = _stateCache.TryGetValue(stalePart, out State state);
-
-        if (cached && state.IndentCount == indentCount)
-        {
-            return;
-        }
-
-        if (cached && stalePart.AsNode() is { } staleNode)
-        {
-            foreach (SyntaxNodeOrToken descendant in staleNode.DescendantNodesAndTokens())
-            {
-                _cancellationToken.ThrowIfCancellationRequested();
-                _stateCache.Remove(descendant);
-            }
-        }
-
-        _stateCache[stalePart] = new(indentCount, GetPartWithParent(stalePart));
-    }
-
     /// <summary>Checks leading placement in the available enclosing context without changing the cache.</summary>
     /// <example><c>using System;</c> has a leading directive but an inline semicolon.</example>
     internal bool IsLeading(SyntaxNodeOrToken part) =>

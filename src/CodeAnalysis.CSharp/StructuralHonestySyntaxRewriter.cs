@@ -1696,7 +1696,16 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _newLine,
                     _cancellationToken
                 ),
-            VisitChildrenInOrder
+            current =>
+            {
+                // The list continues the line where the visited callee ends, so it is visited in the updated call.
+                InvocationExpressionSyntax updated =
+                    current.WithExpression((ExpressionSyntax)Visit(current.Expression)!);
+
+                _indentationWalker.UpdateKey(current, updated);
+
+                return updated.WithArgumentList((ArgumentListSyntax)Visit(updated.ArgumentList)!);
+            }
         );
 
     /// <summary>
@@ -1725,7 +1734,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _newLine,
                     _cancellationToken
                 ),
-            VisitChildrenInOrder
+            current => (MemberAccessExpressionSyntax)base.VisitMemberAccessExpression(current)!
         );
 
     /// <summary>
@@ -1753,7 +1762,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _newLine,
                     _cancellationToken
                 ),
-            VisitChildrenInOrder
+            current => (ConditionalAccessExpressionSyntax)base.VisitConditionalAccessExpression(current)!
         );
 
     /// <summary>Formats a member binding's dot / name boundary around ordinary child traversal.</summary>
@@ -1786,7 +1795,16 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _newLine,
                     _cancellationToken
                 ),
-            VisitChildrenInOrder
+            current =>
+            {
+                // The list continues the line where the visited receiver ends, so it is visited in the updated access.
+                ElementAccessExpressionSyntax updated =
+                    current.WithExpression((ExpressionSyntax)Visit(current.Expression)!);
+
+                _indentationWalker.UpdateKey(current, updated);
+
+                return updated.WithArgumentList((BracketedArgumentListSyntax)Visit(updated.ArgumentList)!);
+            }
         );
 
     /// <summary>
@@ -2115,54 +2133,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 ),
             current => (StructDeclarationSyntax)base.VisitStructDeclaration(current)!
         );
-
-    /// <summary>
-    /// Visits a node's children in source order like ordinary traversal, but once a child changes, each later
-    /// sibling takes its structural level from the node holding the earlier results. Width context stays the
-    /// pre-visit snapshot, so right-to-left width order is unchanged. Access chains need it: an argument list
-    /// follows its callee, whose hop may move to its own line in the same pass. Analysis never changes a child.
-    /// </summary>
-    /// <example>
-    /// In <c>items.FilterBy(other.FilterBy(value).OrderBy(value)).OrderBy(values)</c>, the inner invocation's
-    /// callee moves <c>.FilterBy</c> to its own line before the list <c>(other...)</c> is visited, so the list
-    /// chops at that hop line's level rather than the receiver's.
-    /// </example>
-    private TSyntaxNode VisitChildrenInOrder<TSyntaxNode>(TSyntaxNode node)
-        where TSyntaxNode : SyntaxNode
-    {
-        TSyntaxNode current = node;
-        ChildSyntaxList children = node.ChildNodesAndTokens();
-
-        for (int index = 0; index < children.Count; index++)
-        {
-            if (children[index].AsNode() is not { } original)
-            {
-                continue;
-            }
-
-            SyntaxNode? visited = Visit(original);
-
-            if (visited is null || ReferenceEquals(visited, original))
-            {
-                continue;
-            }
-
-            current = current.ReplaceNode(current.ChildNodesAndTokens()[index].AsNode()!, visited);
-            _indentationWalker.UpdateKey(node, current);
-
-            ChildSyntaxList updatedChildren = current.ChildNodesAndTokens();
-
-            for (int later = index + 1; later < children.Count; later++)
-            {
-                if (children[later].IsNode)
-                {
-                    _indentationWalker.TakeIndentCount(children[later], updatedChildren[later]);
-                }
-            }
-        }
-
-        return current;
-    }
 
     /// <summary>
     /// Formats owned layout before child traversal and reconciles it afterward, transferring indentation
