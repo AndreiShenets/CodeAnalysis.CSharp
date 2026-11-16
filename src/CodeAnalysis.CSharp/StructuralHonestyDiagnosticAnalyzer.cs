@@ -37,7 +37,7 @@ internal sealed class StructuralHonestyAnalyzer : DiagnosticAnalyzer
         AnalyzerConfigOptions options = context.Options.AnalyzerConfigOptionsProvider.GetOptions(tree);
 
         List<SyntaxNode> owners =
-            root.AnalyzeTree(options, context.CancellationToken, context.FilterSpan, context.SemanticModel);
+            root.AnalyzeTree(options, context.SemanticModel, context.CancellationToken, context.FilterSpan);
 
         foreach (SyntaxNode owner in owners)
         {
