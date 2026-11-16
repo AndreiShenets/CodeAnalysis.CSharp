@@ -62,11 +62,16 @@ internal sealed class StructuralHonestyFixProvider : CodeFixProvider
 
         SyntaxNode? root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
+        if (root is null)
+        {
+            return document;
+        }
+
         SemanticModel? semanticModel =
             await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
 
         // The diagnostic comes from a semantic-model action, so a document it fires on has both.
-        if (root is null || semanticModel is null)
+        if (semanticModel is null)
         {
             return document;
         }
