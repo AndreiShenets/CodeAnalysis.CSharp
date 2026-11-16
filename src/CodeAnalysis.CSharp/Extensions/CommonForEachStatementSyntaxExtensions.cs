@@ -129,7 +129,10 @@ internal static class CommonForEachStatementSyntaxExtensions
                     cancellationToken
                 );
 
-            bool expanded = result.RequiresHeaderExpansion(cancellationToken);
+            // A source that will become multiline after its own formatting expands the header now, not on a later fix.
+            bool expanded =
+                result.RequiresHeaderExpansion(cancellationToken)
+                || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             (result, bool headerChanged) =
                 result.ReformatHeader(

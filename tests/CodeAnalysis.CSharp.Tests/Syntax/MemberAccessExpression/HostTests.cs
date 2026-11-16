@@ -96,6 +96,49 @@ public class HostTests
     [Test]
     [TestArea(
         typeof(MemberAccessExpressionSyntax),
+        typeof(ForEachStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.EntryCount,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_foreach_expands_header_when_source_chain_expands() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] pairs)
+                {
+                    ↓foreach (var pair in pairs.Skip(1).Take(2).Reverse())
+                        continue;↑
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] pairs)
+                {
+                    foreach (
+                        var pair
+                        in pairs.Skip(1)
+                            .Take(2)
+                            .Reverse()
+                    )
+                        continue;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
         typeof(ArgumentSyntax),
         AssertionKind.Fix,
         Trigger.EntryCount,
