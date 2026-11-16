@@ -48,16 +48,16 @@ internal static class ConditionalAccessExpressionSyntaxExtensions
             SyntaxToken receiverEnd = node.Expression.GetLastToken();
             SyntaxToken boundStart = node.WhenNotNull.GetFirstToken();
 
-            if (AccessChain.GetConditionalBinding(node) is not MemberBindingExpressionSyntax)
+            if (node.GetConditionalBinding() is not MemberBindingExpressionSyntax)
             {
                 return node.JoinElementBinding(receiverEnd, question, boundStart, options, indentationWalker, newLine, cancellationToken);
             }
 
             ExpressionSyntax contextual = indentationWalker.GetInContext(node);
-            AccessChain chain = AccessChain.Create(AccessChain.GetRoot(contextual));
+            AccessChain chain = contextual.GetAccessChain();
             AccessChain.Hop? hop = chain.FindCountedHop(contextual);
 
-            uint hopIndentCount = indentationWalker.GetIndentCount(AccessChain.GetRoot(node)) + 1;
+            uint hopIndentCount = indentationWalker.GetIndentCount(node.GetAccessChainRoot()) + 1;
 
             bool hopBreaks =
                 hop is not null
@@ -131,7 +131,7 @@ internal static class ConditionalAccessExpressionSyntaxExtensions
             }
 
             ExpressionSyntax contextual = indentationWalker.GetInContext(node);
-            AccessChain chain = AccessChain.Create(AccessChain.GetRoot(contextual));
+            AccessChain chain = contextual.GetAccessChain();
 
             return (
                     chain.FindCountedHop(contextual) is { } hop

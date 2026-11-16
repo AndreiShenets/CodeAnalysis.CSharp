@@ -45,10 +45,10 @@ internal static class MemberAccessExpressionSyntaxExtensions
         )
         {
             ExpressionSyntax contextual = indentationWalker.GetInContext(node);
-            AccessChain chain = AccessChain.Create(AccessChain.GetRoot(contextual));
+            AccessChain chain = contextual.GetAccessChain();
             AccessChain.Hop? hop = chain.FindCountedHop(contextual);
 
-            uint hopIndentCount = indentationWalker.GetIndentCount(AccessChain.GetRoot(node)) + 1;
+            uint hopIndentCount = indentationWalker.GetIndentCount(node.GetAccessChainRoot()) + 1;
 
             bool hopBreaks =
                 hop is not null
@@ -108,7 +108,7 @@ internal static class MemberAccessExpressionSyntaxExtensions
             }
 
             ExpressionSyntax contextual = indentationWalker.GetInContext(node);
-            AccessChain chain = AccessChain.Create(AccessChain.GetRoot(contextual));
+            AccessChain chain = contextual.GetAccessChain();
 
             return (
                     chain.FindCountedHop(contextual) is { } hop

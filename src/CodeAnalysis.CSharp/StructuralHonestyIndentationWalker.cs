@@ -585,19 +585,19 @@ internal sealed class StructuralHonestyIndentationWalker
             // A hop leads its line one level beyond the chain's start.
             (SyntaxKind.DotToken or SyntaxKind.MinusGreaterThanToken, MemberAccessExpressionSyntax)
                 when isFirstCodeOnLine
-                => (AccessChain.GetRoot((ExpressionSyntax)parent), 1),
+                => (((ExpressionSyntax)parent).GetAccessChainRoot(), 1),
 
             (SyntaxKind.ExclamationToken, PostfixUnaryExpressionSyntax bang)
                 when isFirstCodeOnLine
                     && bang.Parent is MemberAccessExpressionSyntax access
                     && access.Expression == bang
-                => (AccessChain.GetRoot(bang), 1),
+                => (bang.GetAccessChainRoot(), 1),
 
             // A ?. hop leads its line one level beyond the chain's start; a protected ?[ continues the receiver.
             (SyntaxKind.QuestionToken, ConditionalAccessExpressionSyntax access)
                 when isFirstCodeOnLine
-                => AccessChain.GetConditionalBinding(access) is MemberBindingExpressionSyntax
-                    ? (AccessChain.GetRoot(access), 1u)
+                => access.GetConditionalBinding() is MemberBindingExpressionSyntax
+                    ? (access.GetAccessChainRoot(), 1u)
                     : (GetLineLeadingToken(access.Expression.GetLastToken()), 1u),
 
             // A binding or name kept below its protected ? or dot stays at that operator line's level.
@@ -988,7 +988,7 @@ internal sealed class StructuralHonestyIndentationWalker
             // lines one level beyond that line, such as after a foreach header's in.
             _ when !isFirstCodeOnLine
                     && part.AsNode() is ExpressionSyntax expression
-                    && AccessChain.IsHopChainRoot(expression)
+                    && expression.IsHopChainRoot()
                 => (GetLineLeadingToken(GetFirstToken(part)), 0),
 
             _ when !isFirstCodeOnLine

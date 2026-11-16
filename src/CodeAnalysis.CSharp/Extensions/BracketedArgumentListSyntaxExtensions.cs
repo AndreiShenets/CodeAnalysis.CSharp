@@ -90,7 +90,7 @@ internal static class BracketedArgumentListSyntaxExtensions
             }
 
             SyntaxNode contextual = indentationWalker.GetInContext(node, candidate);
-            AccessChain? chain = AccessChain.ForBlock(contextual);
+            AccessChain? chain = contextual.GetAttachedAccessChain();
 
             if (chain?.HasNestedCallChain(contextual) == true)
             {

@@ -50,115 +50,8 @@ internal sealed class AccessChain
     /// <summary>The chain's outermost expression.</summary>
     internal ExpressionSyntax Root { get; }
 
-    /// <summary>
-    /// Returns the outermost expression of the chain containing a node, following its actual parents.
-    /// A node outside any chain is its own root.
-    /// </summary>
-    /// <example>For <c>items.FilterBy</c> in <c>Use(items.FilterBy(value).OrderBy(value))</c>, returns
-    /// <c>items.FilterBy(value).OrderBy(value)</c>; the argument list of <c>Use</c> ends the chain.</example>
-    internal static ExpressionSyntax GetRoot(ExpressionSyntax node)
-    {
-        ExpressionSyntax current = node;
-
-        while (current.Parent is ExpressionSyntax parent && IsLink(parent, current))
-        {
-            current = parent;
-        }
-
-        return current;
-    }
-
-    /// <summary>
-    /// Tests whether an expression is the outermost expression of a chain with at least one member access or
-    /// <c>?.</c> hop.
-    /// </summary>
-    /// <example><c>items.Count</c> and <c>items?.Next</c>: true. <c>items.Count</c> inside
-    /// <c>items.Count.ToString()</c>, <c>GetItems()</c> and <c>items[0]</c>: false.</example>
-    internal static bool IsHopChainRoot(ExpressionSyntax expression)
-    {
-        if (expression.Parent is ExpressionSyntax parent && IsLink(parent, expression))
-        {
-            return false;
-        }
-
-        for (ExpressionSyntax? current = expression; current is not null;)
-        {
-            switch (current)
-            {
-                case MemberAccessExpressionSyntax:
-                    return true;
-                case ConditionalAccessExpressionSyntax access
-                    when GetConditionalBinding(access) is MemberBindingExpressionSyntax:
-                    return true;
-                case ConditionalAccessExpressionSyntax access:
-                    current = access.Expression;
-                    break;
-                case InvocationExpressionSyntax invocation:
-                    current = invocation.Expression;
-                    break;
-                case ElementAccessExpressionSyntax access:
-                    current = access.Expression;
-                    break;
-                case PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } postfix:
-                    current = postfix.Operand;
-                    break;
-                default:
-                    current = null;
-                    break;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>Returns the member or element binding that starts a conditional access's bound part.</summary>
-    /// <example>For <c>items?.Next.Value</c>, returns <c>.Next</c>; for <c>items?[0].Value</c>, <c>[0]</c>.</example>
-    internal static ExpressionSyntax GetConditionalBinding(ConditionalAccessExpressionSyntax access)
-    {
-        ExpressionSyntax current = access.WhenNotNull;
-
-        while (true)
-        {
-            switch (current)
-            {
-                case InvocationExpressionSyntax invocation:
-                    current = invocation.Expression;
-                    break;
-                case ElementAccessExpressionSyntax element:
-                    current = element.Expression;
-                    break;
-                case MemberAccessExpressionSyntax member:
-                    current = member.Expression;
-                    break;
-                case PostfixUnaryExpressionSyntax postfix:
-                    current = postfix.Operand;
-                    break;
-                case ConditionalAccessExpressionSyntax conditional:
-                    current = conditional.Expression;
-                    break;
-                default:
-                    return current;
-            }
-        }
-    }
-
-    /// <summary>
-    /// Tests whether a child continues its parent's chain: the receiver side of an access, invocation, element
-    /// access or <c>!</c>, or either side of a conditional access.
-    /// </summary>
-    /// <example><c>items</c> in <c>items.Count</c> and <c>items?.Count</c>: true. The argument in
-    /// <c>Use(items)</c>: false.</example>
-    internal static bool IsLink(ExpressionSyntax parent, SyntaxNode child) =>
-        parent switch
-        {
-            MemberAccessExpressionSyntax access => access.Expression == child,
-            InvocationExpressionSyntax invocation => invocation.Expression == child,
-            ElementAccessExpressionSyntax access => access.Expression == child,
-            PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } bang
-                => bang.Operand == child,
-            ConditionalAccessExpressionSyntax access => access.Expression == child || access.WhenNotNull == child,
-            _ => false
-        };
+    /// <summary>The number of segments that invoke a method; <c>nameof(...)</c> is not a call.</summary>
+    internal int CallSegmentCount => _segments.Count(segment => segment.IsCall);
 
     /// <summary>Builds the chain model of a chain root.</summary>
     /// <example>For <c>items!.Next?[0].FilterBy(value)</c>: receiver segment <c>items</c>, then
@@ -259,19 +152,6 @@ internal sealed class AccessChain
     }
 
     /// <summary>
-    /// Returns the chain a block (an argument list or bracketed argument list) is attached to, or null when its
-    /// host is not an invocation, element access or element binding.
-    /// </summary>
-    /// <example>For <c>(value)</c> in <c>Use(items.FilterBy(value))</c>, the chain <c>items.FilterBy(value)</c>;
-    /// for <c>[0]</c> in <c>fixed int buffer[4]</c>, null.</example>
-    internal static AccessChain? ForBlock(SyntaxNode block) =>
-        block.Parent is InvocationExpressionSyntax
-            or ElementAccessExpressionSyntax
-            or ElementBindingExpressionSyntax
-            ? Create(GetRoot((ExpressionSyntax)block.Parent))
-            : null;
-
-    /// <summary>
     /// Tests whether a block is a counted hop's list holding an argument that is itself a chain of at least two
     /// call segments, which makes the block chop so the inner chain does not run into the outer one.
     /// </summary>
@@ -280,21 +160,7 @@ internal sealed class AccessChain
     /// <c>(other.Settings.OrderBy(value))</c> and for <c>Use(other.FilterBy(value).OrderBy(value))</c>.</example>
     internal bool HasNestedCallChain(SyntaxNode block) =>
         IsHopBlock(block)
-        && GetArguments(block).Any(argument => CountCallSegments(argument.Expression) >= 2);
-
-    /// <summary>
-    /// Counts the chain segments of an expression that invoke a method; <c>nameof(...)</c> is not a call.
-    /// A non-chain expression has none.
-    /// </summary>
-    /// <example><c>other.FilterBy(value).OrderBy(value)</c>: 2. <c>other.Settings.OrderBy(value)</c>: 1.
-    /// <c>nameof(value)</c>: 0.</example>
-    internal static int CountCallSegments(ExpressionSyntax expression) =>
-        expression is InvocationExpressionSyntax
-            or MemberAccessExpressionSyntax
-            or ConditionalAccessExpressionSyntax
-            or ElementAccessExpressionSyntax
-            ? Create(expression)._segments.Count(segment => segment.IsCall)
-            : 0;
+        && GetArguments(block).Any(argument => argument.Expression.CountCallSegments() >= 2);
 
     /// <summary>
     /// Returns the hop owned by a member access or conditional access of this chain, or null when the node owns
@@ -528,7 +394,7 @@ internal sealed class AccessChain
                 return true;
             }
 
-            if (arguments.Any(argument => CountCallSegments(argument.Expression) >= 2))
+            if (arguments.Any(argument => argument.Expression.CountCallSegments() >= 2))
             {
                 complexity++;
 
