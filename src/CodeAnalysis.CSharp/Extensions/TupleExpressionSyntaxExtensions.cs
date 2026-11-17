@@ -83,13 +83,14 @@ internal static class TupleExpressionSyntaxExtensions
 
         /// <summary>
         /// Decides expansion of a compact tuple: it has more than three elements, the local <c>(…)</c> is longer
-        /// than 50 characters, an element will become multiline, or the line exceeds max width.
+        /// than 50 characters, or an element will become multiline. Line width alone never expands it.
         /// </summary>
         /// <example>
         /// <code>
         /// (1000000000000000, 2000000000000000, 300000000000)   // false: three elements, exactly 50 characters
         /// (1, 2, 3, 4)                                         // true: four elements
         /// (x => { return x; }, 1)                              // true: the first element will become multiline
+        /// (10, 20, 30)                                         // false at any max width
         /// </code></example>
         private bool WillExpand(
             FormattingOptions options,
@@ -108,7 +109,6 @@ internal static class TupleExpressionSyntaxExtensions
                 || node.Arguments.Any(
                     argument => argument.WillBeMultiline(options, indentationWalker, cancellationToken)
                 )
-                || indentationWalker.IsMaxLineLengthExceeded(node, node, options)
             );
 
         /// <summary>

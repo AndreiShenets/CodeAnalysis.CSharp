@@ -105,58 +105,22 @@ public class WidthTests
         typeof(TupleExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.At,
-        MaxLineLength = 21,
-        Items = ItemCount.Multiple
-    )]
-    public Task No_diagnostic_for_compact_tuple_at_maximum_width() =>
-        StructuralHonestyAnalyzer.CreateTest()
-            .WithMaxLineLength(21)
-            .VerifyAsync(
-                """
-                class C
-                {
-                    object values =
-                        (10, 20, 30);
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(TupleExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
         Trigger.OverWidth,
         Layout.SingleLine,
-        ExpectedAction.Expand,
+        ExpectedAction.NoAction,
         WidthPosition.Above,
         MaxLineLength = 20,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_overlong_compact_tuple_expands_in_one_step() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+    public Task No_diagnostic_for_overlong_compact_tuple_below_thresholds() =>
+        StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(20)
             .VerifyAsync(
                 """
                 class C
                 {
                     object values =
-                        ↓(10, 20, 30)↑;
-                }
-                """,
-                """
-                class C
-                {
-                    object values =
-                        (
-                            10,
-                            20,
-                            30
-                        );
+                        (10, 20, 30);
                 }
                 """
             );

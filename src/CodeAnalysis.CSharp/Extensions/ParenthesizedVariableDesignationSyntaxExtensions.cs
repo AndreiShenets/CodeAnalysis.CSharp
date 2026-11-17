@@ -84,13 +84,15 @@ internal static class ParenthesizedVariableDesignationSyntaxExtensions
 
         /// <summary>
         /// Decides expansion of a compact designation: it has more than three designations, the local <c>(…)</c>
-        /// is longer than 50 characters, a nested designation will become multiline, or the line exceeds max width.
+        /// is longer than 50 characters, or a nested designation will become multiline. Line width alone never
+        /// expands it.
         /// </summary>
         /// <example>
         /// <code>
         /// (firstValue, secondValue, thirdValueWithLongNames)    // false: three designations, exactly 50 characters
         /// (a, b, c, _)                                          // true: four designations
         /// (id, (first, second, third, fourth))                  // true: the nested designation will expand
+        /// (key, value)                                          // false at any max width
         /// </code></example>
         private bool WillExpand(
             FormattingOptions options,
@@ -109,7 +111,6 @@ internal static class ParenthesizedVariableDesignationSyntaxExtensions
                 || node.Variables.Any(
                     variable => variable.WillBeMultiline(options, indentationWalker, cancellationToken)
                 )
-                || indentationWalker.IsMaxLineLengthExceeded(node, node, options)
             );
 
         /// <summary>

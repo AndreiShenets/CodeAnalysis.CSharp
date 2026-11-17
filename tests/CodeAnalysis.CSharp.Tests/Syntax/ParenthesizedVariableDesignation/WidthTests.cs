@@ -116,16 +116,16 @@ public class WidthTests
     [TestArea(
         typeof(ParenthesizedVariableDesignationSyntax),
         typeof(DeclarationExpressionSyntax),
-        AssertionKind.Fix,
+        AssertionKind.NoDiagnostic,
         Trigger.OverWidth,
         Layout.SingleLine,
-        ExpectedAction.Expand,
+        ExpectedAction.NoAction,
         WidthPosition.Above,
         MaxLineLength = 26,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_overlong_compact_designation_expands_in_one_step() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+    public Task No_diagnostic_for_overlong_compact_designation_below_thresholds() =>
+        StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(26)
             .VerifyAsync(
                 """
@@ -133,20 +133,7 @@ public class WidthTests
                 {
                     void M((int, int) p)
                     {
-                        var ↓(first, second)↑
-                            = p;
-                    }
-                }
-                """,
-                """
-                class C
-                {
-                    void M((int, int) p)
-                    {
-                        var (
-                            first,
-                            second
-                        )
+                        var (first, second)
                             = p;
                     }
                 }
