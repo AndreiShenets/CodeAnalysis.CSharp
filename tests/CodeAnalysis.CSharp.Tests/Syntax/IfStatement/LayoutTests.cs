@@ -529,4 +529,44 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(IfStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "Inline tab after if counts as indent_size for alignment"
+    )]
+    public Task Fix_multiline_condition_after_tabbed_paren_is_not_aligned_and_starts_after_open_paren() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool a, bool b)
+                {
+                    ↓if	(a
+                        && b)
+                        return;↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool a, bool b)
+                {
+                    if	(
+                        a
+                        && b
+                    )
+                        return;
+                }
+            }
+            """
+        );
 }

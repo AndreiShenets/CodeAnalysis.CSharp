@@ -658,4 +658,42 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "Inline tab counts as indent_size toward unit text"
+    )]
+    public Task Fix_inline_tab_counts_as_indent_size_toward_fifty_character_text() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool isReadyForProcessing, bool hasPendingItems, bool isReady)
+                {
+                    var tabbed =
+                        ↓isReadyForProcessing	&& hasPendingItems && isReady↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool isReadyForProcessing, bool hasPendingItems, bool isReady)
+                {
+                    var tabbed =
+                        isReadyForProcessing
+                        && hasPendingItems
+                        && isReady;
+                }
+            }
+            """
+        );
 }

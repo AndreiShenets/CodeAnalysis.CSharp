@@ -712,4 +712,48 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "Inline tab counts as indent_size toward segment text"
+    )]
+    public Task Fix_inline_tab_counts_as_indent_size_toward_segment_length() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C FilterByEverySelectedCategoryRegionAndDay(int value) => this;
+                C OrderBy(int value) => this;
+
+                void M(C items, int value)
+                {
+                    var tabbed =
+                        ↓items.FilterByEverySelectedCategoryRegionAndDay(	value).OrderBy↑(value);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C FilterByEverySelectedCategoryRegionAndDay(int value) => this;
+                C OrderBy(int value) => this;
+
+                void M(C items, int value)
+                {
+                    var tabbed =
+                        items
+                            .FilterByEverySelectedCategoryRegionAndDay(	value)
+                            .OrderBy(value);
+                }
+            }
+            """
+        );
 }
