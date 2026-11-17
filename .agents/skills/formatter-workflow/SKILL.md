@@ -7,6 +7,8 @@ description: Use when discussing formatter behavior, migrating a syntax-class fo
 
 Prepare tests before implementation unless the human explicitly changes the sequence. For an untracked behavior question, start at step 2; answering it needs no delivery ticket.
 
+A **rule change** is any new or changed trigger, threshold, exception, baseline, or term, whatever its source: a human answer, a review comment, or a failing test. A rule change at any step re-enters step 2.
+
 ## 1. Select the next unfinished step
 
 Read the issue, dependencies, diff, review history, and human-referenced threads. Recover approved behavior and architecture before proposing changes. Identify this delivery's hosts/interactions and last human-reviewed commit, separately from the eventual all-host contract. Recheck old readiness labels and deliverables against this workflow.
@@ -24,15 +26,17 @@ A parent issue must encompass the child's deliverable; discovery during its audi
 
 ## 2. Settle expected behavior
 
+Load `domain-modeling` on entry and keep it active through delivery; skip its ADRs. Challenge every proposed term, trigger, threshold, and exception against `GLOSSARY.md` and common rules.
+
 Read the [common rules](references/common-rules.md). Derive applicability, thresholds, and exceptions from reviewed tests before syntax-specific grilling; pending decisions belong in the owning issue. Map the class and its kinds to agreed patterns by roles, triggers, layouts, indentation, joining, width order, preservation, and ownership—not visual similarity alone.
 
-Present a compact mapping with sources, complete representative Before/After examples, and kind-specific differences. State inherited rules and proceed without reconfirming direct applications. Use `grilling` only for new patterns, ambiguous mappings, conflicts, or exceptions; group related differences into one pattern-level decision. Distinguish current-kind output from composed output. Use `domain-modeling` while grilling or adjusting rules and for terminology/glossary work; skip its ADRs.
+Present a compact mapping with sources, complete representative Before/After examples, and kind-specific differences. State inherited rules and proceed without reconfirming direct applications. Use `grilling` only for new patterns, ambiguous mappings, conflicts, or exceptions; group related differences into one pattern-level decision. Distinguish current-kind output from composed output.
 
 Keep temporary decisions/open questions in the tracked issue. Ask the human about uncertain generalizations. Record agreed syntax-neutral patterns in common rules; syntax-specific applicability, thresholds, exceptions, and outcomes belong in reviewed tests. Pending test approval, keep those decisions in the owning issue. Implementation explains mechanics, not intended behavior.
 
 Reconcile specs, tests, and output before retiring requirements. Reviewed tests replace specs only for their migrated scope. Give every retiring requirement a durable home; unmigrated requirements remain in force.
 
-**Proceed when:** selected outputs are agreed; deferred behavior has explicit scope and linked work.
+**Proceed when:** selected outputs are agreed; deferred behavior has explicit scope and linked work; every new or changed term and syntax-neutral pattern is reflected in `GLOSSARY.md` and common rules.
 
 ## 3. Prepare the test diff
 
@@ -71,7 +75,7 @@ New or changed tests—including helper/ownership tests—return to step 3 for h
 
 Identify integrated metadata/architecture checks and human-required gates. Link missing required checks as prerequisites; respect manual-review or enforcement-deferral decisions. Run available behavior, metadata, and architecture checks separately, covering affected helpers/migrated consumers. Use existing helpers for compilation and required fix stability, including one-fix iteration settings. Remove completed-scope blanket skips; give deferred cases specific linked reasons. Fix agreed requirements rather than weaken checks.
 
-**Pause for human review of the actual implementation diff and check results, separately from test review.** Behavior questions return to step 2; changed expectations return to test review.
+**Pause for human review of the actual implementation diff and check results, separately from test review.** Behavior questions and rule changes return to step 2; changed expectations return to test review.
 
 ## 5. Deliver or hand off
 
@@ -79,4 +83,4 @@ Use normal Git/PR delivery and human-controlled merge, without another approval 
 
 Before reporting completion, account for every in-scope requirement and historical claim: delivery evidence, surviving coverage, approved retirement, or a concrete blocker. Blocked or uninvestigated scope is unfinished; a follow-up ticket does not complete its investigation.
 
-Before handoff, preserve conversation-only agreements: shared defaults in common rules, syntax-specific rules in their owning behavioral contracts.
+Before reporting completion or handoff, preserve conversation-only agreements: shared defaults in common rules, terms in `GLOSSARY.md`, syntax-specific rules in their owning behavioral contracts. Done when all three match the delivered behavior.
