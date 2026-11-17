@@ -37,8 +37,12 @@ _Avoid_: Structural blank line, blank-line gap
 **Trigger**:
 A condition that requires a layout block to take its canonical shape: exceeding the line length, containing a multiline part, meeting a family-specific expansion condition such as the chain expansion threshold, or violating indentation, line-ending, or comment-placement rules.
 
+**Syntax width**:
+The width of a construct's own text, from its first to its last token, excluding the code around it on the line.
+_Avoid_: Local length, local construct length
+
 **Compact expansion threshold**:
-A construct-specific length threshold that combines with an entry-count condition to require expansion of a single-line layout. It is distinct from the maximum source-line length; exceeding either the local length or entry count alone need not trigger expansion.
+A construct-specific syntax-width limit, entry-count limit, or combination of them, above which a single-line layout requires expansion. It is distinct from line length.
 
 **Authored break**:
 A separation of code components onto different physical source lines, introduced by the author as a layout choice. It is distinct from a structural gap or an incorrect continuation indentation.
@@ -63,7 +67,7 @@ A layout transformation applied only because a line is overlong, such as moving 
 _Avoid_: Width fallback, width movement, width split
 
 **Narrow left part**:
-A host's first part that is no wider than one indentation level, so moving the part after it to a continuation line gains no width. The following part therefore stays on the same line.
+A host's first part whose syntax width is no more than one indentation level, so moving the part after it to a continuation line gains no width. The following part therefore stays on the same line.
 
 **Structural baseline**:
 The reference indentation level for a construct's placement, established by its structural or attachment relationship. It is expressed as a whole number of indentation levels, not measured from authored whitespace or the horizontal position where an inline part happens to begin.
