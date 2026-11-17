@@ -1,0 +1,185 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.PropertyPatternClause;
+
+public class LayoutTests
+{
+    [Test]
+    [TestArea(
+        typeof(PropertyPatternClauseSyntax),
+        typeof(SwitchExpressionArmSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_compact_empty_short_and_canonical_multiline_clauses() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class P
+            {
+                public int A;
+                public int B;
+                public int C;
+                public int D;
+            }
+
+            class C
+            {
+                string M(P p) =>
+                    p switch
+                    {
+                        { A: 0 } => "compact",
+                        { A: 1 ,  B: 2 } => "spaced",
+                        { A: 2, B: 3, C: 4, D: 5 } => "four short entries",
+
+                        {
+                            A: 3,
+                            B: 4
+                        }
+                            => "chopped",
+
+                        {
+                            A: 5,
+                            B: 6,
+                        }
+                            => "trailing comma",
+
+                        { } => "empty",
+                        null => "null"
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyPatternClauseSyntax),
+        typeof(SwitchExpressionArmSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_multiline_clause_chops_joins_commas_and_removes_gaps() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class P
+            {
+                public int A;
+                public int B;
+                public int C;
+            }
+
+            class C
+            {
+                string M(P p) =>
+                    p switch
+                    {
+                        ↓{ A: 1,
+
+                            B: 2
+                        , C: 3 }↑
+                            => "a",
+
+                        _ => "b"
+                    };
+            }
+            """,
+            """
+            class P
+            {
+                public int A;
+                public int B;
+                public int C;
+            }
+
+            class C
+            {
+                string M(P p) =>
+                    p switch
+                    {
+                        {
+                            A: 1,
+                            B: 2,
+                            C: 3
+                        }
+                            => "a",
+
+                        _ => "b"
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyPatternClauseSyntax),
+        typeof(SwitchExpressionArmSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_trailing_comma_is_kept_and_closer_comment_uses_entry_level() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class P
+            {
+                public int A;
+                public int B;
+            }
+
+            class C
+            {
+                string M(P p) =>
+                    p switch
+                    {
+                        ↓{
+                            A: 1,
+                            B: 2,
+                        // last
+                        }↑
+                            => "a",
+
+                        _ => "b"
+                    };
+            }
+            """,
+            """
+            class P
+            {
+                public int A;
+                public int B;
+            }
+
+            class C
+            {
+                string M(P p) =>
+                    p switch
+                    {
+                        {
+                            A: 1,
+                            B: 2,
+                            // last
+                        }
+                            => "a",
+
+                        _ => "b"
+                    };
+            }
+            """
+        );
+}

@@ -80,8 +80,10 @@ public class LayoutTests
                 {
                     switch (value)
                     {
-                        ↓case { Length: > 0,
-                                Length: < 9 }:↑
+                        ↓case {
+                            Length: > 0,
+                            Length: < 9
+                        }:↑
                             break;
                     }
                 }
@@ -95,8 +97,10 @@ public class LayoutTests
                     switch (value)
                     {
                         case
-                            { Length: > 0,
-                                Length: < 9 }
+                            {
+                                Length: > 0,
+                                Length: < 9
+                            }
                         :
                             break;
                     }

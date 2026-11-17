@@ -1,0 +1,101 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.PositionalPatternClause;
+
+public class LayoutTests
+{
+    [Test]
+    [TestArea(
+        typeof(PositionalPatternClauseSyntax),
+        typeof(SwitchExpressionArmSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_compact_named_untyped_and_canonical_multiline_clauses() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            record Point(int X, int Y);
+
+            class C
+            {
+                string M(Point point) =>
+                    point switch
+                    {
+                        Point(0, 0) => "origin",
+                        Point( 1 ,  1 ) => "spaced",
+                        Point(X: 2, Y: 2) => "named",
+                        (3, 3) => "untyped",
+
+                        Point(
+                            X: 4,
+                            Y: 4
+                        )
+                            => "chopped",
+
+                        _ => "other"
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PositionalPatternClauseSyntax),
+        typeof(SwitchExpressionArmSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_multiline_clause_chops_named_subpatterns_joins_commas_and_removes_gaps() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            record Point(int X, int Y, int Z);
+
+            class C
+            {
+                string M(Point point) =>
+                    point switch
+                    {
+                        Point↓(X: 1,
+
+                            Y: 2
+                        , Z: 3)↑
+                            => "a",
+
+                        _ => "b"
+                    };
+            }
+            """,
+            """
+            record Point(int X, int Y, int Z);
+
+            class C
+            {
+                string M(Point point) =>
+                    point switch
+                    {
+                        Point(
+                            X: 1,
+                            Y: 2,
+                            Z: 3
+                        )
+                            => "a",
+
+                        _ => "b"
+                    };
+            }
+            """
+        );
+}
