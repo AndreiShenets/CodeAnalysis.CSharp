@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_inline_conditional_preserving_spacing_without_nested_branch() =>
+    public Task No_diagnostic_for_inline_conditional_preserving_spacing_without_nested_conditional_branch() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -31,7 +31,6 @@ public class LayoutTests
                     var plain = isA ? 1 : 2;
                     var tight = isA?1:2;
                     var wide = isA  ?  1  :  2;
-                    var parenthesized = isA ? (isB ? 1 : 2) : 3;
                     var inArgument = isA ? Pick(isB ? 1 : 2) : 3;
                     ref int chosen = ref isA ? ref first : ref second;
                 }
@@ -50,7 +49,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_chopped_conditionals_with_nested_branches_in_staircase() =>
+    public Task No_diagnostic_for_chopped_conditionals_with_inline_or_staircase_nested_branches() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -61,6 +60,16 @@ public class LayoutTests
                         isA
                             ? 1
                             : 2;
+
+                    var nestedInline =
+                        isA
+                            ? 1
+                            : isB ? 2 : 0;
+
+                    var parenthesizedInline =
+                        isA
+                            ? (isB ? 1 : 2)
+                            : 3;
 
                     var whenFalse =
                         isA
@@ -135,7 +144,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_nested_conditional_branch_chops_every_conditional_in_staircase() =>
+    public Task Fix_nested_conditional_branch_chops_outer_conditional_only() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -150,6 +159,9 @@ public class LayoutTests
 
                     var both =
                         ↓isA ? isB ? 1 : 2 : isC ? 3 : 4↑;
+
+                    var parenthesized =
+                        ↓isA ? 1 : (isB ? 2 : 0)↑;
                 }
             }
             """,
@@ -161,25 +173,22 @@ public class LayoutTests
                     var whenFalse =
                         isA
                             ? 1
-                            : isB
-                                ? 2
-                                : 0;
+                            : isB ? 2 : 0;
 
                     var whenTrue =
                         isA
-                            ? isB
-                                ? 1
-                                : 2
+                            ? isB ? 1 : 2
                             : 3;
 
                     var both =
                         isA
-                            ? isB
-                                ? 1
-                                : 2
-                            : isC
-                                ? 3
-                                : 4;
+                            ? isB ? 1 : 2
+                            : isC ? 3 : 4;
+
+                    var parenthesized =
+                        isA
+                            ? 1
+                            : (isB ? 2 : 0);
                 }
             }
             """

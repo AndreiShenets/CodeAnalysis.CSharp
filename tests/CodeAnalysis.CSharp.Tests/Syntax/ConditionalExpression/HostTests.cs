@@ -38,9 +38,7 @@ public class HostTests
                     var value =
                         isA
                             ? 1
-                            : isB
-                                ? 2
-                                : 0;
+                            : isB ? 2 : 0;
                 }
             }
             """
@@ -74,9 +72,7 @@ public class HostTests
                 {
                     return isA
                         ? 1
-                        : isB
-                            ? 2
-                            : 0;
+                        : isB ? 2 : 0;
                 }
             }
             """
@@ -115,9 +111,7 @@ public class HostTests
                     Use(
                         isA
                             ? 1
-                            : isB
-                                ? 2
-                                : 0
+                            : isB ? 2 : 0
                     );
                 }
             }
