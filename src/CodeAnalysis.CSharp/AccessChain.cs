@@ -32,7 +32,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp;
 /// ]]></code></example>
 internal sealed class AccessChain
 {
-    private const int SegmentLengthThreshold = 50;
+    private const uint SegmentLengthThreshold = 50;
     private const int ComplexityThreshold = 1;
 
     private readonly List<Segment> _segments;
@@ -320,7 +320,7 @@ internal sealed class AccessChain
         long indentWidth = (long)(indentationWalker.GetIndentCount(Root) + 1) * options.IndentSize;
 
         return indentWidth > options.MaxLineLength
-            || first.IsLineLengthExceeded(
+            || first.IsSyntaxWidthExceeded(
                 last,
                 (uint)(options.MaxLineLength - indentWidth),
                 options.IndentSize,
@@ -371,7 +371,14 @@ internal sealed class AccessChain
     {
         TextSpan span = TextSpan.FromBounds(segment.FirstToken.SpanStart, segment.LastToken.Span.End);
 
-        if (span.Length > SegmentLengthThreshold || span.IsMultiline(Root.SyntaxTree, cancellationToken))
+        if (segment.FirstToken.IsSyntaxWidthExceeded(
+                segment.LastToken,
+                SegmentLengthThreshold,
+                options.IndentSize,
+                cancellationToken
+            )
+            || span.IsMultiline(Root.SyntaxTree, cancellationToken)
+        )
         {
             return true;
         }

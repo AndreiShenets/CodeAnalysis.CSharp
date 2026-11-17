@@ -112,7 +112,7 @@ internal static class AnonymousObjectCreationExpressionSyntaxExtensions
             && !node.IsBodyMultiline(cancellationToken)
             && (
                 node.Initializers.Count > CompactMemberLimit
-                || node.NewKeyword.IsLineLengthExceeded(
+                || node.NewKeyword.IsSyntaxWidthExceeded(
                     node.CloseBraceToken,
                     CompactTextLimit,
                     options.IndentSize,

@@ -662,6 +662,9 @@ internal sealed class StructuralHonestyIndentationWalker
 
             (SyntaxKind.CloseBracketToken, CollectionExpressionSyntax) => (parent, 0),
 
+            (SyntaxKind.CloseParenToken, TupleExpressionSyntax or ParenthesizedVariableDesignationSyntax)
+                => (parent, 0),
+
             (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, AnonymousObjectCreationExpressionSyntax)
                 => (parent, 0),
 

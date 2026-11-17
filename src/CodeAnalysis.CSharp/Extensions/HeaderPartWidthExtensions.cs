@@ -221,13 +221,14 @@ internal static class HeaderPartWidthExtensions
                 earlier = earlier.GetPreviousToken();
             }
 
-            return previous.Span.End - lineStart.SpanStart <= options.IndentSize;
+            return !lineStart.IsSyntaxWidthExceeded(previous, options.IndentSize, options.IndentSize, cancellationToken);
         }
 
         /// <summary>
         /// Tests whether this token shares the supplied line-leading token's line and starts exactly one
         /// indentation level (<c>indent_size</c> columns) after it, so continuation lines at the next level
-        /// align with this token. Reads only the two tokens' positions; inline tabs count as one column.
+        /// align with this token. Measures the syntax width from the line-leading token through the code before
+        /// this token; inline tabs count as <c>indent_size</c>.
         /// </summary>
         /// <example>With four-space indentation, for the condition's first token and the keyword:
         /// <code><![CDATA[
@@ -241,7 +242,18 @@ internal static class HeaderPartWidthExtensions
             CancellationToken cancellationToken
         ) =>
             lineStart.Span.ConnectsOnTheSameLineWith(token.Span, token.SyntaxTree!, cancellationToken)
-            && token.SpanStart - lineStart.SpanStart == options.IndentSize;
+            && lineStart.IsSyntaxWidthExceeded(
+                token,
+                options.IndentSize - 1 + (uint)token.Span.Length,
+                options.IndentSize,
+                cancellationToken
+            )
+            && !lineStart.IsSyntaxWidthExceeded(
+                token,
+                options.IndentSize + (uint)token.Span.Length,
+                options.IndentSize,
+                cancellationToken
+            );
     }
 
     extension(SyntaxNodeOrToken part)

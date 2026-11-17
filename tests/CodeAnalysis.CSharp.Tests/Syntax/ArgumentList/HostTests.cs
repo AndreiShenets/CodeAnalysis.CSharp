@@ -109,7 +109,7 @@ public class HostTests
     [Test]
     [TestArea(
         typeof(ArgumentListSyntax),
-        typeof(TupleExpressionSyntax),
+        typeof(CheckedExpressionSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
@@ -124,28 +124,26 @@ public class HostTests
                 """
                 class C
                 {
-                    (int, int) value =
-                        (
+                    int value =
+                        checked(
 
                             System.Math.Max↓(
                 0, 1)↑
 
-                            , 2
                           );
                 }
                 """,
                 """
                 class C
                 {
-                    (int, int) value =
-                        (
+                    int value =
+                        checked(
 
                             System.Math.Max(
                                 0,
                                 1
                             )
 
-                            , 2
                           );
                 }
                 """

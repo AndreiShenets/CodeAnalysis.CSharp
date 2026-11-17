@@ -73,9 +73,17 @@ internal static class BaseListSyntaxExtensions
         /// // false: two entries within 50 characters:
         /// class C : IFirst, ISecond { }
         /// </code></example>
-        internal bool RequiresChopping(CancellationToken cancellationToken) =>
+        internal bool RequiresChopping(FormattingOptions options, CancellationToken cancellationToken) =>
             node.Types.Count > 2
-            || (node.Types.Count > 1 && node.Span.Length > 50)
+            || (
+                node.Types.Count > 1
+                && node.ColonToken.IsSyntaxWidthExceeded(
+                    node.GetLastToken(),
+                    50,
+                    options.IndentSize,
+                    cancellationToken
+                )
+            )
             || node.Span.IsMultiline(node.SyntaxTree, cancellationToken);
 
         /// <summary>
@@ -138,7 +146,7 @@ internal static class BaseListSyntaxExtensions
         {
             (node, bool joined) = node.JoinFirstBaseType(leadingColon, cancellationToken);
 
-            bool expanded = expandForWidth || node.RequiresChopping(cancellationToken);
+            bool expanded = expandForWidth || node.RequiresChopping(options, cancellationToken);
 
             Dictionary<SyntaxToken, SyntaxToken> replacements = [];
             SyntaxToken previous = node.ColonToken;

@@ -259,7 +259,7 @@ internal static class EnumDeclarationSyntaxExtensions
                 }
             }
 
-            return first.IsLineLengthExceeded(last, 50, options.IndentSize, cancellationToken);
+            return first.IsSyntaxWidthExceeded(last, 50, options.IndentSize, cancellationToken);
         }
 
         /// <summary>
@@ -305,7 +305,7 @@ internal static class EnumDeclarationSyntaxExtensions
                 && (
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.Identifier.Span.End)
                         .IsMultiline(node.SyntaxTree, cancellationToken)
-                    || baseList.RequiresChopping(cancellationToken)
+                    || baseList.RequiresChopping(options, cancellationToken)
                     || (forWidth && node.IsMaxLineLengthExceeded(options, baseList.ColonToken, cancellationToken))
                 );
 

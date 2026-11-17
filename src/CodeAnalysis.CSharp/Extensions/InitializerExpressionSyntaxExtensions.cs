@@ -134,7 +134,7 @@ internal static class InitializerExpressionSyntaxExtensions
                     or SyntaxKind.ComplexElementInitializerExpression
                 && node.Expressions.Count > CompactEntryLimit
             )
-            || node.OpenBraceToken.IsLineLengthExceeded(
+            || node.OpenBraceToken.IsSyntaxWidthExceeded(
                 node.CloseBraceToken,
                 CompactTextLimit,
                 options.IndentSize,

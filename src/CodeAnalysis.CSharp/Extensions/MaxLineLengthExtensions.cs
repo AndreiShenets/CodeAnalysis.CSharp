@@ -11,7 +11,7 @@ internal static class MaxLineLengthExtensions
     extension(SyntaxToken token)
     {
         /// <summary>
-        /// Tests the first physical line of an inclusive token range against a supplied length limit.
+        /// Tests the syntax width of an inclusive token range, on its first physical line, against a supplied limit.
         /// Excludes the first token's leading trivia and the last token's trailing trivia; equality fits.
         /// </summary>
         /// <remarks>
@@ -24,7 +24,7 @@ internal static class MaxLineLengthExtensions
         /// // Range: enum keyword through closing brace. Length: 21, excluding indentation and comment.
         /// // limit = 20: true; limit = 21: false.
         /// </code></example>
-        internal bool IsLineLengthExceeded(
+        internal bool IsSyntaxWidthExceeded(
             SyntaxToken last,
             uint limit,
             uint indentSize,

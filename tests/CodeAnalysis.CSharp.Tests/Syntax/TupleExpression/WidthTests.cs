@@ -1,0 +1,93 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.TupleExpression;
+
+public class WidthTests
+{
+    [Test]
+    [TestArea(
+        typeof(TupleExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Below,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_many_short_entries_and_exactly_fifty_characters() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                (long, long, long) exactlyFifty =
+                    (1000000000000000, 2000000000000000, 300000000000);
+
+                (int, int, int, int, int, int) manyEntries =
+                    (1, 2, 3, 4, 5, 6);
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TupleExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Below,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_three_entries_at_fifty_one_characters_expand_below_maximum_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                (long, long, long) values =
+                    ↓(1000000000000000, 2000000000000000, 3000000000000)↑;
+            }
+            """,
+            """
+            class C
+            {
+                (long, long, long) values =
+                    (
+                        1000000000000000,
+                        2000000000000000,
+                        3000000000000
+                    );
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TupleExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        MaxLineLength = 20,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_overlong_compact_tuple_below_thresholds() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    object values =
+                        (10, 20, 30);
+                }
+                """
+            );
+}

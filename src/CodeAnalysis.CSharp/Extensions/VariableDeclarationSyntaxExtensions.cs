@@ -266,7 +266,12 @@ internal static class VariableDeclarationSyntaxExtensions
                     .Span
                     .ConnectsOnTheSameLineWith(first.GetFirstToken().Span, node.SyntaxTree, cancellationToken)
                 || type.Span.IsMultiline(node.SyntaxTree, cancellationToken)
-                || type.Span.Length <= options.IndentSize
+                || !type.GetFirstToken().IsSyntaxWidthExceeded(
+                    type.GetLastToken(),
+                    options.IndentSize,
+                    options.IndentSize,
+                    cancellationToken
+                )
             )
             {
                 return false;

@@ -1936,6 +1936,32 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (CollectionExpressionSyntax)base.VisitCollectionExpression(current)!
         );
 
+    public override SyntaxNode VisitTupleExpression(TupleExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (TupleExpressionSyntax)base.VisitTupleExpression(current)!
+        );
+
+    public override SyntaxNode VisitParenthesizedVariableDesignation(ParenthesizedVariableDesignationSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ParenthesizedVariableDesignationSyntax)base.VisitParenthesizedVariableDesignation(current)!
+        );
+
     public override SyntaxNode VisitSpreadElement(SpreadElementSyntax node) =>
         VisitTwice(
             node,
