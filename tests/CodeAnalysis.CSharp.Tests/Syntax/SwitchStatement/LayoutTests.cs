@@ -381,8 +381,10 @@ public class LayoutTests
                 void M(int value)
                 {
                     switch
-                        (value,
-                            value)
+                        (
+                            value,
+                            value
+                        )
                     {
                         default:
                             break;
