@@ -56,6 +56,25 @@ public class MaxLineLengthExtensionsTests
     }
 
     [Test]
+    [Arguments(2u, 7u)]
+    [Arguments(4u, 9u)]
+    public async Task Syntax_width_counts_an_inner_tab_as_configured_size_and_excludes_boundary_trivia(
+        uint indentSize,
+        uint expectedWidth
+    )
+    {
+        BinaryExpressionSyntax binary =
+            (BinaryExpressionSyntax)SyntaxFactory.ParseExpression("\t a\t&& b \t// outside");
+
+        SyntaxToken first = binary.GetFirstToken();
+        SyntaxToken last = binary.GetLastToken();
+
+        // "a", a tab, "&& b": the tab between the tokens counts; the leading and trailing trivia do not.
+        await Assert.That(first.IsSyntaxWidthExceeded(last, expectedWidth, indentSize, CancellationToken.None)).IsFalse();
+        await Assert.That(first.IsSyntaxWidthExceeded(last, expectedWidth - 1, indentSize, CancellationToken.None)).IsTrue();
+    }
+
+    [Test]
     public async Task Scoped_line_width_uses_corrected_indentation()
     {
         MethodDeclarationSyntax original =

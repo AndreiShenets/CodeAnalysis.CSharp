@@ -231,37 +231,4 @@ public class LayoutTests
                 { }
                 """
             );
-
-    [Test]
-    [TestArea(
-        typeof(BaseListSyntax),
-        typeof(InterfaceDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Inline tab counts as indent_size toward local length"
-    )]
-    public Task Fix_inline_tab_counts_as_indent_size_toward_local_length_50() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            interface IAlphaBravoCharlieDeltas { }
-            interface IEchoFoxtrotGolfHotels { }
-
-            interface I
-                ↓: IAlphaBravoCharlieDeltas,	IEchoFoxtrotGolfHotels↑
-            { }
-            """,
-            """
-            interface IAlphaBravoCharlieDeltas { }
-            interface IEchoFoxtrotGolfHotels { }
-
-            interface I
-                : IAlphaBravoCharlieDeltas,
-                    IEchoFoxtrotGolfHotels
-            { }
-            """
-        );
 }

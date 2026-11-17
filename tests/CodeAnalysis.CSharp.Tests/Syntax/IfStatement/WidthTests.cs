@@ -112,45 +112,4 @@ public class WidthTests
                 }
                 """
             );
-
-    [Test]
-    [TestArea(
-        typeof(IfStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        Items = ItemCount.Single,
-        MaxLineLength = 30,
-        ExplicitUniqueAttribute = "Inline tab makes if left part wider than indent_size"
-    )]
-    public Task Fix_overlong_condition_after_tabbed_paren_breaks_because_left_part_is_not_narrow() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(30)
-            .VerifyAsync(
-                """
-                class C
-                {
-                    void M(bool a)
-                    {
-                        ↓if	(!!!!!!!!!!!!!!!!!!!!a)
-                            return;↑
-                    }
-                }
-                """,
-                """
-                class C
-                {
-                    void M(bool a)
-                    {
-                        if	(
-                            !!!!!!!!!!!!!!!!!!!!a
-                        )
-                            return;
-                    }
-                }
-                """
-            );
 }

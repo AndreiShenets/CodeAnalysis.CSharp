@@ -147,45 +147,4 @@ public class WidthTests
             }
             """
         );
-
-    [Test]
-    [TestArea(
-        typeof(CatchClauseSyntax),
-        typeof(TryStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.CompactExpansionThreshold,
-        Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.Below,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Inline tab counts as indent_size toward filter header text"
-    )]
-    public Task Fix_inline_tab_counts_as_indent_size_toward_inline_filter_header_length() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                void M()
-                {
-                    try
-                    { }
-                    ↓catch (System.Exception e)	when (e.Source != null)
-                    { }↑
-                }
-            }
-            """,
-            """
-            class C
-            {
-                void M()
-                {
-                    try
-                    { }
-                    catch (System.Exception e)
-                        when (e.Source != null)
-                    { }
-                }
-            }
-            """
-        );
 }

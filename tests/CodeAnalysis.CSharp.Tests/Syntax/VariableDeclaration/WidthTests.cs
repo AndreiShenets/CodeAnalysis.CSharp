@@ -329,40 +329,4 @@ public class WidthTests
                 }
                 """
             );
-
-    [Test]
-    [TestArea(
-        typeof(VariableDeclarationSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        Items = ItemCount.Single,
-        MaxLineLength = 30,
-        ExplicitUniqueAttribute = "Inline tab in type counts as indent_size"
-    )]
-    public Task Fix_name_moves_when_inline_tab_makes_type_wider_than_indent_size() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(30)
-            .VerifyAsync(
-                """
-                struct S { }
-
-                class C
-                {
-                    ↓S	? VeryLongFieldNameAbc↑;
-                }
-                """,
-                """
-                struct S { }
-
-                class C
-                {
-                    S	?
-                        VeryLongFieldNameAbc;
-                }
-                """
-            );
 }
