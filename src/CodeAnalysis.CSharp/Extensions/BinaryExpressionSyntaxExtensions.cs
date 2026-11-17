@@ -12,7 +12,7 @@ internal static class BinaryExpressionSyntaxExtensions
     private const int ChopOperandLimit = 3;
 
     /// <summary>A unit whose single-line text is longer than this chops.</summary>
-    private const int ChopTextLimit = 50;
+    private const uint ChopTextLimit = 50;
 
     extension(SyntaxKind kind)
     {
@@ -219,7 +219,12 @@ internal static class BinaryExpressionSyntaxExtensions
             return facts.Operators + 1 > ChopOperandLimit
                 || facts.HasBreak
                 || facts.HasMultilineOperand
-                || node.Span.Length > ChopTextLimit
+                || node.GetFirstToken().IsSyntaxWidthExceeded(
+                    node.GetLastToken(),
+                    ChopTextLimit,
+                    options.IndentSize,
+                    cancellationToken
+                )
                 || indentationWalker.IsMaxLineLengthExceeded(node, node, options);
         }
 

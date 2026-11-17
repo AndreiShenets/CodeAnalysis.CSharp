@@ -8,7 +8,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
 internal static class CatchClauseSyntaxExtensions
 {
-    private const int InlineFilterHeaderLengthThreshold = 50;
+    private const uint InlineFilterHeaderLengthThreshold = 50;
 
     extension(CatchClauseSyntax node)
     {
@@ -247,7 +247,12 @@ internal static class CatchClauseSyntaxExtensions
             return multilineHeader
                 || (
                     node.IsFilterInline(cancellationToken)
-                    && filter.Span.End - node.CatchKeyword.SpanStart > InlineFilterHeaderLengthThreshold
+                    && node.CatchKeyword.IsSyntaxWidthExceeded(
+                        filter.GetLastToken(),
+                        InlineFilterHeaderLengthThreshold,
+                        options.IndentSize,
+                        cancellationToken
+                    )
                 );
         }
 

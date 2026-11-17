@@ -306,7 +306,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
                 && (
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, preceding.Span.End)
                         .IsMultiline(node.SyntaxTree, cancellationToken)
-                    || baseList.RequiresChopping(cancellationToken)
+                    || baseList.RequiresChopping(options, cancellationToken)
                     || (forWidth && node.IsMaxLineLengthExceeded(options, baseList.ColonToken, cancellationToken))
                 );
 
