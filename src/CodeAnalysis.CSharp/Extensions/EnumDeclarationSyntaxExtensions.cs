@@ -259,7 +259,7 @@ internal static class EnumDeclarationSyntaxExtensions
                 }
             }
 
-            return first.IsLineLengthExceeded(last, 50, options.IndentSize, cancellationToken);
+            return first.IsSyntaxWidthExceeded(last, 50, options.IndentSize, cancellationToken);
         }
 
         /// <summary>

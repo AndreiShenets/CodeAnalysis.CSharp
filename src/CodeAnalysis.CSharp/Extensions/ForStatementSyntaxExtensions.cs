@@ -190,7 +190,7 @@ internal static class ForStatementSyntaxExtensions
             bool hasList = node.Initializers.Count > 1 || node.Incrementors.Count > 1;
 
             return hasList
-                && firstContent.IsLineLengthExceeded(
+                && firstContent.IsSyntaxWidthExceeded(
                     lastContent,
                     CompactHeaderLengthThreshold,
                     options.IndentSize,

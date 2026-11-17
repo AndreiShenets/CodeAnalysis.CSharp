@@ -320,7 +320,7 @@ internal sealed class AccessChain
         long indentWidth = (long)(indentationWalker.GetIndentCount(Root) + 1) * options.IndentSize;
 
         return indentWidth > options.MaxLineLength
-            || first.IsLineLengthExceeded(
+            || first.IsSyntaxWidthExceeded(
                 last,
                 (uint)(options.MaxLineLength - indentWidth),
                 options.IndentSize,

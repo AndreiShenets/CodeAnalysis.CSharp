@@ -106,7 +106,7 @@ internal static class CollectionExpressionSyntaxExtensions
             node.Elements.Count > 0
             && !node.IsMultiline(cancellationToken)
             && (
-                node.OpenBracketToken.IsLineLengthExceeded(
+                node.OpenBracketToken.IsSyntaxWidthExceeded(
                     node.CloseBracketToken,
                     CompactTextLimit,
                     options.IndentSize,

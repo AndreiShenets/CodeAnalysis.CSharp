@@ -102,7 +102,7 @@ internal static class ParenthesizedVariableDesignationSyntaxExtensions
             !node.IsMultiline(cancellationToken)
             && (
                 node.Variables.Count > CompactEntryLimit
-                || node.OpenParenToken.IsLineLengthExceeded(
+                || node.OpenParenToken.IsSyntaxWidthExceeded(
                     node.CloseParenToken,
                     CompactTextLimit,
                     options.IndentSize,

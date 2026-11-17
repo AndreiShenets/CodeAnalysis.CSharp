@@ -100,7 +100,7 @@ internal static class TupleExpressionSyntaxExtensions
             !node.IsMultiline(cancellationToken)
             && (
                 node.Arguments.Count > CompactEntryLimit
-                || node.OpenParenToken.IsLineLengthExceeded(
+                || node.OpenParenToken.IsSyntaxWidthExceeded(
                     node.CloseParenToken,
                     CompactTextLimit,
                     options.IndentSize,
