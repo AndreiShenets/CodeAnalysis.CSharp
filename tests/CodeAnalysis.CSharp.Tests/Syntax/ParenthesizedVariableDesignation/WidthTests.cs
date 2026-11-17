@@ -19,55 +19,15 @@ public class WidthTests
         WidthPosition.Below,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_three_entries_and_exactly_fifty_characters() =>
+    public Task No_diagnostic_for_many_short_entries_and_exactly_fifty_characters() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
-                void M((int, int, int) values)
+                void M((int, int, int) values, (int, int, int, int, int) many)
                 {
                     var (firstValue, secondValue, thirdValueWithLongNames) = values;
-                    var (a, b, _) = values;
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(ParenthesizedVariableDesignationSyntax),
-        typeof(DeclarationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.EntryCount,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Below,
-        Items = ItemCount.Multiple
-    )]
-    public Task Fix_four_short_entries_expand_below_maximum_width() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                void M((int, int, int, int) values)
-                {
-                    var ↓(a, b, c, _)↑
-                        = values;
-                }
-            }
-            """,
-            """
-            class C
-            {
-                void M((int, int, int, int) values)
-                {
-                    var (
-                        a,
-                        b,
-                        c,
-                        _
-                    )
-                        = values;
+                    var (a, b, c, d, _) = many;
                 }
             }
             """

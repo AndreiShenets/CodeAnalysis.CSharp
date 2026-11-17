@@ -19,7 +19,7 @@ public class WidthTests
         WidthPosition.Below,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_three_entries_and_exactly_fifty_characters() =>
+    public Task No_diagnostic_for_many_short_entries_and_exactly_fifty_characters() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -27,42 +27,8 @@ public class WidthTests
                 (long, long, long) exactlyFifty =
                     (1000000000000000, 2000000000000000, 300000000000);
 
-                (int, int, int) threeEntries =
-                    (1, 2, 3);
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(TupleExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.EntryCount,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Below,
-        Items = ItemCount.Multiple
-    )]
-    public Task Fix_four_short_entries_expand_below_maximum_width() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                (int, int, int, int) values =
-                    ↓(1, 2, 3, 4)↑;
-            }
-            """,
-            """
-            class C
-            {
-                (int, int, int, int) values =
-                    (
-                        1,
-                        2,
-                        3,
-                        4
-                    );
+                (int, int, int, int, int, int) manyEntries =
+                    (1, 2, 3, 4, 5, 6);
             }
             """
         );

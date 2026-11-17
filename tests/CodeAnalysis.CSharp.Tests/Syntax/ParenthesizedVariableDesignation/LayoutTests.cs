@@ -134,20 +134,20 @@ public class LayoutTests
         typeof(ParenthesizedVariableDesignationSyntax),
         typeof(ParenthesizedVariableDesignationSyntax),
         AssertionKind.Fix,
-        Trigger.ChildExpansion,
+        Trigger.CompactExpansionThreshold,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_predicted_multiline_nested_designation_expands_outer_in_one_fix() =>
+    public Task Fix_long_nested_designation_expands_itself_and_outer_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
-                void M((int, (int, int, int, int)) values)
+                void M((int, (int, int, int)) values)
                 {
-                    var ↓(id, (first, second, third, fourth))↑
+                    var ↓(id, (firstValue, secondValue, thirdValueWithLongerName))↑
                         = values;
                 }
             }
@@ -155,15 +155,14 @@ public class LayoutTests
             """
             class C
             {
-                void M((int, (int, int, int, int)) values)
+                void M((int, (int, int, int)) values)
                 {
                     var (
                         id,
                         (
-                            first,
-                            second,
-                            third,
-                            fourth
+                            firstValue,
+                            secondValue,
+                            thirdValueWithLongerName
                         )
                     )
                         = values;

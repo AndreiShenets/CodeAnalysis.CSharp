@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -9,7 +8,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
 internal static class ParenthesizedVariableDesignationSyntaxExtensions
 {
-    private const int CompactEntryLimit = 3;
     private const uint CompactTextLimit = 50;
 
     extension(ParenthesizedVariableDesignationSyntax node)
@@ -47,7 +45,7 @@ internal static class ParenthesizedVariableDesignationSyntaxExtensions
 
             bool expanded =
                 node.IsMultiline(cancellationToken)
-                || node.WillExpand(options, indentationWalker, cancellationToken);
+                || node.WillExpand(options, cancellationToken);
 
             (ParenthesizedVariableDesignationSyntax result, bool joined) = node.JoinCommas(cancellationToken);
 
@@ -71,46 +69,31 @@ internal static class ParenthesizedVariableDesignationSyntaxExtensions
         /// it already spans lines, or <see cref="WillExpand"/> expands it. Read-only.
         /// </summary>
         /// <example>
-        /// <c>(a, b, c, _)</c> returns true (more than three designations); <c>(key, value)</c> at default width
-        /// returns false.
+        /// <c>(firstValue, secondValue, thirdValueWithLongerName)</c> returns true (51 characters);
+        /// <c>(a, b, c, d, _)</c> returns false.
         /// </example>
-        internal bool WillBeMultiline(
-            FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker,
-            CancellationToken cancellationToken
-        ) =>
+        internal bool WillBeMultiline(FormattingOptions options, CancellationToken cancellationToken) =>
             node.HasMultilineSpan(cancellationToken)
-            || node.WillExpand(options, indentationWalker, cancellationToken);
+            || node.WillExpand(options, cancellationToken);
 
         /// <summary>
-        /// Decides expansion of a compact designation: it has more than three designations, the local <c>(…)</c>
-        /// is longer than 50 characters, or a nested designation will become multiline. Line width alone never
-        /// expands it.
+        /// Decides expansion of a compact designation: the local <c>(…)</c> is longer than 50 characters. Neither
+        /// designation count nor line width alone expands it. A nested designation cannot expand while this one
+        /// stays compact: it is shorter and multiline only if this one is.
         /// </summary>
         /// <example>
         /// <code>
-        /// (firstValue, secondValue, thirdValueWithLongNames)    // false: three designations, exactly 50 characters
-        /// (a, b, c, _)                                          // true: four designations
-        /// (id, (first, second, third, fourth))                  // true: the nested designation will expand
-        /// (key, value)                                          // false at any max width
+        /// (firstValue, secondValue, thirdValueWithLongNames)    // false: exactly 50 characters
+        /// (firstValue, secondValue, thirdValueWithLongerName)   // true: 51 characters
+        /// (a, b, c, d, _)                                       // false: count alone never expands
         /// </code></example>
-        private bool WillExpand(
-            FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker,
-            CancellationToken cancellationToken
-        ) =>
+        private bool WillExpand(FormattingOptions options, CancellationToken cancellationToken) =>
             !node.IsMultiline(cancellationToken)
-            && (
-                node.Variables.Count > CompactEntryLimit
-                || node.OpenParenToken.IsSyntaxWidthExceeded(
-                    node.CloseParenToken,
-                    CompactTextLimit,
-                    options.IndentSize,
-                    cancellationToken
-                )
-                || node.Variables.Any(
-                    variable => variable.WillBeMultiline(options, indentationWalker, cancellationToken)
-                )
+            && node.OpenParenToken.IsSyntaxWidthExceeded(
+                node.CloseParenToken,
+                CompactTextLimit,
+                options.IndentSize,
+                cancellationToken
             );
 
         /// <summary>

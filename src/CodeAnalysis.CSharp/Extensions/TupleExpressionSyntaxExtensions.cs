@@ -9,7 +9,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
 internal static class TupleExpressionSyntaxExtensions
 {
-    private const int CompactEntryLimit = 3;
     private const uint CompactTextLimit = 50;
 
     extension(TupleExpressionSyntax node)
@@ -71,7 +70,8 @@ internal static class TupleExpressionSyntaxExtensions
         /// it already spans lines, or <see cref="WillExpand"/> expands it. Read-only.
         /// </summary>
         /// <example>
-        /// <c>(1, 2, 3, 4)</c> returns true (more than three elements); <c>(1, 2)</c> at default width returns false.
+        /// <c>(x =&gt; { return x; }, 1)</c> returns true (an element will become multiline); <c>(1, 2, 3, 4)</c>
+        /// returns false.
         /// </example>
         internal bool WillBeMultiline(
             FormattingOptions options,
@@ -82,13 +82,13 @@ internal static class TupleExpressionSyntaxExtensions
             || node.WillExpand(options, indentationWalker, cancellationToken);
 
         /// <summary>
-        /// Decides expansion of a compact tuple: it has more than three elements, the local <c>(…)</c> is longer
-        /// than 50 characters, or an element will become multiline. Line width alone never expands it.
+        /// Decides expansion of a compact tuple: the local <c>(…)</c> is longer than 50 characters, or an element
+        /// will become multiline. Neither element count nor line width alone expands it.
         /// </summary>
         /// <example>
         /// <code>
-        /// (1000000000000000, 2000000000000000, 300000000000)   // false: three elements, exactly 50 characters
-        /// (1, 2, 3, 4)                                         // true: four elements
+        /// (1000000000000000, 2000000000000000, 300000000000)   // false: exactly 50 characters
+        /// (1, 2, 3, 4, 5, 6)                                   // false: count alone never expands
         /// (x => { return x; }, 1)                              // true: the first element will become multiline
         /// (10, 20, 30)                                         // false at any max width
         /// </code></example>
@@ -99,8 +99,7 @@ internal static class TupleExpressionSyntaxExtensions
         ) =>
             !node.IsMultiline(cancellationToken)
             && (
-                node.Arguments.Count > CompactEntryLimit
-                || node.OpenParenToken.IsSyntaxWidthExceeded(
+                node.OpenParenToken.IsSyntaxWidthExceeded(
                     node.CloseParenToken,
                     CompactTextLimit,
                     options.IndentSize,
