@@ -46,4 +46,51 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(IsPatternExpressionSyntax),
+        typeof(RelationalPatternSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_predicted_multiline_relational_expression_moves_is_in_one_fix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                const int Min = 1;
+                const int Offset = 2;
+                const int Margin = 3;
+                const int Buffer = 4;
+
+                bool M(int value)
+                {
+                    return ↓value is > Min + Offset + Margin + Buffer↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                const int Min = 1;
+                const int Offset = 2;
+                const int Margin = 3;
+                const int Buffer = 4;
+
+                bool M(int value)
+                {
+                    return value
+                        is > Min
+                            + Offset
+                            + Margin
+                            + Buffer;
+                }
+            }
+            """
+        );
 }
