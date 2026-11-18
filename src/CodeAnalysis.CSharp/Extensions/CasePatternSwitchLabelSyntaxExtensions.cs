@@ -12,9 +12,9 @@ internal static class CasePatternSwitchLabelSyntaxExtensions
         /// <summary>
         /// Places the pattern, when clause and colon like control-flow parentheses, with <c>case</c> as the
         /// opener and the part before <c>:</c> as the closed header. A separated pattern uses the label
-        /// baseline + 1; a multiline pattern always starts below <c>case</c>. The when clause starts its own
-        /// line at the label baseline when the pattern is separated, when the clause is multiline, or finally
-        /// when its inline line exceeds the maximum width. <c>:</c> starts its own line at the label baseline
+        /// baseline + 1; a multiline or predicted-multiline pattern always starts below <c>case</c>. The when clause
+        /// starts its own line at the label baseline when the pattern is separated, when the clause is multiline, or
+        /// finally when its inline line exceeds the maximum width. <c>:</c> starts its own line at the label baseline
         /// after a multiline when clause, or after a separated pattern without one; otherwise a whitespace-only
         /// break before <c>:</c> joins back. Inline spacing and protective trivia are preserved; gaps are removed.
         /// </summary>
@@ -56,12 +56,22 @@ internal static class CasePatternSwitchLabelSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             // Predicted on the original node, the walker's cache key, so a rewritten copy needs no context.
+            bool patternWillBeMultiline = node.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken);
+
             bool whenWillBeMultiline =
                 node.WhenClause is { } predicted
                 && predicted.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             (CasePatternSwitchLabelSyntax result, bool changed) =
-                node.ReformatParts(options, indentCount, whenWillBeMultiline, newLine, forWidth: false, cancellationToken);
+                node.ReformatParts(
+                    options,
+                    indentCount,
+                    patternWillBeMultiline,
+                    whenWillBeMultiline,
+                    newLine,
+                    forWidth: false,
+                    cancellationToken
+                );
 
             if (result.WhenClause is { } whenClause
                 && result.Pattern.GetLastToken().Span.ConnectsOnTheSameLineWith(
@@ -73,7 +83,15 @@ internal static class CasePatternSwitchLabelSyntaxExtensions
             )
             {
                 (result, bool widthChanged) =
-                    result.ReformatParts(options, indentCount, whenWillBeMultiline, newLine, forWidth: true, cancellationToken);
+                    result.ReformatParts(
+                        options,
+                        indentCount,
+                        patternWillBeMultiline,
+                        whenWillBeMultiline,
+                        newLine,
+                        forWidth: true,
+                        cancellationToken
+                    );
 
                 changed |= widthChanged;
             }
@@ -98,13 +116,14 @@ internal static class CasePatternSwitchLabelSyntaxExtensions
         private (CasePatternSwitchLabelSyntax Node, bool Changed) ReformatParts(
             FormattingOptions options,
             uint indentCount,
+            bool patternWillBeMultiline,
             bool whenWillBeMultiline,
             SyntaxTrivia newLine,
             bool forWidth,
             CancellationToken cancellationToken
         )
         {
-            bool multilinePattern = node.Pattern.HasMultilineSpan(cancellationToken);
+            bool multilinePattern = patternWillBeMultiline || node.Pattern.HasMultilineSpan(cancellationToken);
 
             bool patternSeparated =
                 multilinePattern

@@ -120,6 +120,13 @@ internal static class MultilinePredictionExtensions
                     => pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ParenthesizedPatternSyntax pattern
                     => pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
+                // A not or var pattern has no layout rules of its own: its span or its operand or designation answers.
+                UnaryPatternSyntax pattern
+                    => pattern.HasMultilineSpan(cancellationToken)
+                    || pattern.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
+                VarPatternSyntax pattern
+                    => pattern.HasMultilineSpan(cancellationToken)
+                    || pattern.Designation.WillBeMultiline(options, indentationWalker, cancellationToken),
                 _ => node.HasMultilineSpan(cancellationToken)
             };
     }
