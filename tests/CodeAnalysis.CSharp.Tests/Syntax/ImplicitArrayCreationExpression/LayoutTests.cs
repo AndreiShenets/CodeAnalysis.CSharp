@@ -118,4 +118,184 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ImplicitArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task No_diagnostic_for_inline_spacing_multidimensional_and_guarded_rank_tokens() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                int[] spaced = new [] { 1 };
+
+                int[,] multidimensional = new[,] { { 1 } };
+
+                int[,] spacedRank = new[ , ] { { 1 } };
+
+                int[] guardedOpener =
+                    new // keep
+                        []
+                    {
+                        1
+                    };
+
+                int[,,] guardedComma =
+                    new[, // keep
+                        ,]
+                    {
+                        { { 1 } }
+                    };
+
+                int[] guardedCloser =
+                    new[ // keep
+                    ]
+                    {
+                        1
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ImplicitArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine,
+        ExplicitUniqueAttribute = "new and rank token joins"
+    )]
+    public Task Fix_whitespace_only_new_and_rank_token_breaks_join_with_no_separator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int[] opener =
+                    ↓new
+                        [] { 1 }↑;
+
+                int[,] rank =
+                    ↓new[
+
+                        ,
+                    ] { { 1 } }↑;
+
+                int[] closer =
+                    ↓new[
+                    ]
+                    {
+                        1
+                    }↑;
+            }
+            """,
+            """
+            class C
+            {
+                int[] opener =
+                    new[] { 1 };
+
+                int[,] rank =
+                    new[,] { { 1 } };
+
+                int[] closer =
+                    new[]
+                    {
+                        1
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ImplicitArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_guarded_rank_breaks_keep_tokens_at_creation_relative_levels() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int[] opener =
+                    ↓new // keep
+                    []
+                    {
+                        1
+                    }↑;
+
+                int[,,] comma =
+                    ↓new[, // keep
+                    ,]
+                    {
+                        { { 1 } }
+                    }↑;
+
+                int[] closer =
+                    ↓new[ // keep
+                        ]
+                    {
+                        1
+                    }↑;
+
+                int[] comment =
+                    ↓new[
+                    // keep
+                    ]
+                    {
+                        1
+                    }↑;
+            }
+            """,
+            """
+            class C
+            {
+                int[] opener =
+                    new // keep
+                        []
+                    {
+                        1
+                    };
+
+                int[,,] comma =
+                    new[, // keep
+                        ,]
+                    {
+                        { { 1 } }
+                    };
+
+                int[] closer =
+                    new[ // keep
+                    ]
+                    {
+                        1
+                    };
+
+                int[] comment =
+                    new[
+                        // keep
+                    ]
+                    {
+                        1
+                    };
+            }
+            """
+        );
 }

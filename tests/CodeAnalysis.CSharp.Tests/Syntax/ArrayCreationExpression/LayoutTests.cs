@@ -122,4 +122,134 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task No_diagnostic_for_omitted_initializer_ranks_and_guarded_type() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                int[] sized = new int[3];
+
+                int[,] multidimensional = new int[2, 3];
+
+                int[][] jagged = new int[2][];
+
+                int[] guarded =
+                    new // keep
+                        int[3];
+
+                int[] guardedInitializer =
+                    new // keep
+                        int[]
+                    { };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine,
+        ExplicitUniqueAttribute = "new / type join"
+    )]
+    public Task Fix_whitespace_only_new_type_break_joins_with_one_space() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int[] sized =
+                    ↓new
+
+                        int[3]↑;
+
+                int[,] multidimensional =
+                    ↓new
+                    int[2, 3]↑;
+
+                int[] initializer =
+                    ↓new
+                        int[] { 1 }↑;
+            }
+            """,
+            """
+            class C
+            {
+                int[] sized =
+                    new int[3];
+
+                int[,] multidimensional =
+                    new int[2, 3];
+
+                int[] initializer =
+                    new int[] { 1 };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_guarded_type_stays_at_creation_continuation_and_moves_initializer_below() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int[] sized =
+                    ↓new // keep
+                    int[3]↑;
+
+                int[] gap =
+                    ↓new // keep
+
+                            int[3]↑;
+
+                int[] initializer =
+                    ↓new // keep
+                    int[] { }↑;
+            }
+            """,
+            """
+            class C
+            {
+                int[] sized =
+                    new // keep
+                        int[3];
+
+                int[] gap =
+                    new // keep
+                        int[3];
+
+                int[] initializer =
+                    new // keep
+                        int[]
+                    { };
+            }
+            """
+        );
 }

@@ -30,4 +30,25 @@ public class WalkerTests
         await Assert.That(walker.GetIndentCount(creation)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(creation.Initializer)).IsEqualTo(2u);
     }
+
+    [Test]
+    public async Task Separated_type_uses_creation_continuation()
+    {
+        ArrayCreationExpressionSyntax creation =
+            CSharpSyntaxTree.ParseFirst<ArrayCreationExpressionSyntax>(
+                """
+                class C
+                {
+                    int[] value =
+                        new // keep
+                int[3];
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(creation)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(creation.Type)).IsEqualTo(3u);
+    }
 }

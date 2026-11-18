@@ -33,4 +33,52 @@ public class WalkerTests
         await Assert.That(walker.GetIndentCount(creation)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(creation.Initializer)).IsEqualTo(3u);
     }
+
+    [Test]
+    public async Task Separated_opener_uses_stackalloc_continuation()
+    {
+        ImplicitStackAllocArrayCreationExpressionSyntax creation =
+            CSharpSyntaxTree.ParseFirst<ImplicitStackAllocArrayCreationExpressionSyntax>(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        System.Span<int> value =
+                            stackalloc // keep
+                [] { 1 };
+                    }
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(creation)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(creation.OpenBracketToken)).IsEqualTo(4u);
+    }
+
+    [Test]
+    public async Task Separated_closer_uses_stackalloc_baseline()
+    {
+        ImplicitStackAllocArrayCreationExpressionSyntax creation =
+            CSharpSyntaxTree.ParseFirst<ImplicitStackAllocArrayCreationExpressionSyntax>(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        System.Span<int> value =
+                            stackalloc[ // keep
+                ] { 1 };
+                    }
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(creation)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(creation.CloseBracketToken)).IsEqualTo(3u);
+    }
 }
