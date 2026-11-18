@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_inline_trailing_and_leading_is_layouts() =>
+    public Task No_diagnostic_for_inline_and_leading_is_layouts() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class Person
@@ -34,10 +34,6 @@ public class LayoutTests
                 bool Spaced(object o) => o  is  not null;
                 bool Property(Person p) => p is { Age: > 18 };
                 bool List(int[] values) => values is [1, ..];
-
-                bool Trailing(object o) =>
-                    o is
-                        not null;
 
                 bool Leading(object o) =>
                     o
@@ -168,7 +164,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_separated_is_and_pattern_use_one_more_level_leading_is_joins_and_gaps_are_removed() =>
+    public Task Fix_separated_leading_is_uses_one_more_level_and_joins_pattern_while_trailing_is_joins_pattern() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -201,8 +197,7 @@ public class LayoutTests
 
                 bool Trailing(object o)
                 {
-                    return o is
-                        not null;
+                    return o is not null;
                 }
             }
             """

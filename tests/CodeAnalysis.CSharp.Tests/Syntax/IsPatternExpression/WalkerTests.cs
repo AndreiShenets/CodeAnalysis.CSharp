@@ -35,7 +35,7 @@ public class WalkerTests
     }
 
     [Test]
-    public async Task Pattern_after_trailing_is_uses_one_more_level()
+    public async Task Pattern_after_guarded_trailing_is_uses_one_more_level()
     {
         IsPatternExpressionSyntax expression =
             CSharpSyntaxTree.ParseFirst<IsPatternExpressionSyntax>(
@@ -44,7 +44,7 @@ public class WalkerTests
                 {
                     bool M(object o)
                     {
-                        return o is
+                        return o is // why
                 null;
                     }
                 }
