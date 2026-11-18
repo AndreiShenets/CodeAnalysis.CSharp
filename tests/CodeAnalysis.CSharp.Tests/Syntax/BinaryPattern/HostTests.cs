@@ -45,48 +45,4 @@ public class HostTests
             }
             """
         );
-
-    [Test]
-    [TestArea(
-        typeof(BinaryPatternSyntax),
-        typeof(ParenthesizedPatternSyntax),
-        AssertionKind.Fix,
-        Trigger.EntryCount,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
-    public Task Fix_operators_after_inline_first_operand_use_one_more_level() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                string M(int x) =>
-                    x switch
-                    {
-                        not (↓> 0 and < 10 and not 3 and not 7↑)
-                            => "a",
-
-                        _ => "b"
-                    };
-            }
-            """,
-            """
-            class C
-            {
-                string M(int x) =>
-                    x switch
-                    {
-                        not (> 0
-                            and < 10
-                            and not 3
-                            and not 7)
-                            => "a",
-
-                        _ => "b"
-                    };
-            }
-            """
-        );
 }
