@@ -136,7 +136,7 @@ internal static class StructuralHonesty
             SyntaxKind.SwitchExpression,
             SyntaxKind.TupleExpression,
             SyntaxKind.ParenthesizedVariableDesignation,
-            // SyntaxKind.ConditionalExpression,
+            SyntaxKind.ConditionalExpression,
             // SyntaxKind.MultiLineRawStringLiteralToken,
             // SyntaxKind.InterpolatedStringExpression,
         ];

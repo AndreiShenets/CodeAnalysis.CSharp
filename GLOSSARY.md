@@ -182,6 +182,12 @@ _Avoid_: Operator chain (a chain is an access sequence), flattened expression
 **Operand**:
 An expression or pattern on either side of a binary operator that is not itself part of the unit. A unit has one more operand than it has operators.
 
+### Conditional expressions
+
+**Nested conditional**:
+A conditional expression that is the when-true or when-false branch of another conditional, directly or wrapped in parentheses, as `isB ? 2 : 0` in `isA ? 1 : isB ? 2 : 0` or `isA ? 1 : (isB ? 2 : 0)`. Both it and the containing conditional chop, giving a staircase of nested levels.
+_Avoid_: Conditional chain, conditional unit (a chain is an access sequence; a unit chops as a whole)
+
 ### Chains
 
 **Chain**:

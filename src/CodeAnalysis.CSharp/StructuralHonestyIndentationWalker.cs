@@ -979,6 +979,13 @@ internal sealed class StructuralHonestyIndentationWalker
                     && (isFirstCodeOnLine || IsBinaryOperatorLineLeading(part, binary))
                 => (parent, GetBinaryExtraLevel(binary)),
 
+            // A conditional's leading ? and :, and a branch starting or following them on a line, sit one level
+            // beyond the conditional's baseline.
+            (_, ConditionalExpressionSyntax conditional)
+                when part != conditional.Condition
+                    && (isFirstCodeOnLine || IsConditionalOperatorLineLeading(part, conditional))
+                => (parent, 1),
+
             // A separated chained-assignment target after the first shares its enclosing target's level.
             (_, AssignmentExpressionSyntax assignment)
                 when isFirstCodeOnLine
@@ -1182,6 +1189,15 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <example>In <c>&amp;&amp; Check(x)</c> on its own line, <c>Check(x)</c> inherits the operator's level.</example>
     private bool IsBinaryOperatorLineLeading(SyntaxNodeOrToken part, BinaryExpressionSyntax binary) =>
         part.IsNode && IsFirstCodeOnLine(binary.OperatorToken);
+
+    /// <summary>
+    /// Tests whether an inline branch follows its <c>?</c> or <c>:</c> that itself starts its line.
+    /// </summary>
+    /// <example>In <c>: isB ? 2 : 0</c> on its own line, the nested conditional takes the <c>:</c> level.</example>
+    private bool IsConditionalOperatorLineLeading(SyntaxNodeOrToken part, ConditionalExpressionSyntax conditional) =>
+        part == conditional.WhenTrue
+            ? IsFirstCodeOnLine(conditional.QuestionToken)
+            : part == conditional.WhenFalse && IsFirstCodeOnLine(conditional.ColonToken);
 
     /// <summary>
     /// Tests whether an assignment is the assigned value of another assignment, using its registered
