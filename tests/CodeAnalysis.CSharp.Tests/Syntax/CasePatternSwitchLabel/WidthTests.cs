@@ -111,7 +111,7 @@ public class WidthTests
                             when !!!!!!!!!!!!!!b:
                                 break;
 
-                            case > 1000 and < 99999:
+                            case > 1000000000:
                                 break;
                         }
                     }

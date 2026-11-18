@@ -1,0 +1,200 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.PropertyPatternClause;
+
+public class WidthTests
+{
+    [Test]
+    [TestArea(
+        typeof(PropertyPatternClauseSyntax),
+        typeof(SwitchExpressionArmSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Below,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_fifty_characters_without_count_threshold() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class P
+            {
+                public int A;
+                public int B;
+                public int C;
+                public int D;
+                public int E;
+            }
+
+            class C
+            {
+                string M(P p) =>
+                    p switch
+                    {
+                        { A: 100000000, B: 200000000, C: 300000000, D: 4 } => "fifty",
+                        { A: 1, B: 2, C: 3, D: 4, E: 5 } => "five short entries",
+                        _ => "other"
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyPatternClauseSyntax),
+        typeof(SwitchExpressionArmSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Below,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_fifty_one_characters_expand_below_maximum_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class P
+            {
+                public int A;
+                public int B;
+                public int C;
+                public int D;
+            }
+
+            class C
+            {
+                string M(P p) =>
+                    p switch
+                    {
+                        ↓{ A: 100000000, B: 200000000, C: 300000000, D: 40 } => "a"↑,
+
+                        _ => "b"
+                    };
+            }
+            """,
+            """
+            class P
+            {
+                public int A;
+                public int B;
+                public int C;
+                public int D;
+            }
+
+            class C
+            {
+                string M(P p) =>
+                    p switch
+                    {
+                        {
+                            A: 100000000,
+                            B: 200000000,
+                            C: 300000000,
+                            D: 40
+                        }
+                            => "a",
+
+                        _ => "b"
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyPatternClauseSyntax),
+        typeof(SwitchExpressionArmSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.At,
+        MaxLineLength = 36,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_compact_clause_at_maximum_width() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(36)
+            .VerifyAsync(
+                """
+                class P
+                {
+                    public int A;
+                    public int B;
+                }
+
+                class C
+                {
+                    string M(P p) =>
+                        p switch
+                        {
+                            { A: 10, B: 20 } => "a",
+                            _ => "b"
+                        };
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyPatternClauseSyntax),
+        typeof(SwitchExpressionArmSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 27,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_clause_still_overlong_after_arm_moves_arrow_expands() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(27)
+            .VerifyAsync(
+                """
+                class P
+                {
+                    public int A;
+                    public int B;
+                }
+
+                class C
+                {
+                    string M(P p) =>
+                        p switch
+                        {
+                            ↓{ A: 10, B: 20 } => "a"↑,
+
+                            _ => "b"
+                        };
+                }
+                """,
+                """
+                class P
+                {
+                    public int A;
+                    public int B;
+                }
+
+                class C
+                {
+                    string M(P p) =>
+                        p switch
+                        {
+                            {
+                                A: 10,
+                                B: 20
+                            }
+                                => "a",
+
+                            _ => "b"
+                        };
+                }
+                """
+            );
+}

@@ -1,0 +1,162 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.ListPattern;
+
+public class WidthTests
+{
+    [Test]
+    [TestArea(
+        typeof(ListPatternSyntax),
+        typeof(SwitchExpressionArmSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Below,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_fifty_characters_without_count_threshold() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                string M(int[] values) =>
+                    values switch
+                    {
+                        [1000000000, 2000000000, 300000000, 400000000, 50] => "fifty",
+                        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] => "many short entries",
+                        _ => "other"
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ListPatternSyntax),
+        typeof(SwitchExpressionArmSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Below,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_fifty_one_characters_expand_below_maximum_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                string M(int[] values) =>
+                    values switch
+                    {
+                        ↓[1000000000, 2000000000, 300000000, 400000000, 500] => "a"↑,
+
+                        _ => "b"
+                    };
+            }
+            """,
+            """
+            class C
+            {
+                string M(int[] values) =>
+                    values switch
+                    {
+                        [
+                            1000000000,
+                            2000000000,
+                            300000000,
+                            400000000,
+                            500
+                        ]
+                            => "a",
+
+                        _ => "b"
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ListPatternSyntax),
+        typeof(SwitchExpressionArmSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.At,
+        MaxLineLength = 28,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_compact_list_at_maximum_width() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(28)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    string M(int[] v) =>
+                        v switch
+                        {
+                            [10, 20] => "a",
+                            _ => "b"
+                        };
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ListPatternSyntax),
+        typeof(SwitchExpressionArmSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 21,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_list_still_overlong_after_arm_moves_arrow_expands() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(21)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    public int[] v;
+
+                    string M() =>
+                        v switch
+                        {
+                            ↓[100, 200] => "a"↑,
+
+                            _ => "b"
+                        };
+                }
+                """,
+                """
+                class C
+                {
+                    public int[] v;
+
+                    string M() =>
+                        v switch
+                        {
+                            [
+                                100,
+                                200
+                            ]
+                                => "a",
+
+                            _ => "b"
+                        };
+                }
+                """
+            );
+}

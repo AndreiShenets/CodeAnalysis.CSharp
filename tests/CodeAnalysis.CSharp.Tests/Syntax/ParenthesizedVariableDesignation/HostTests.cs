@@ -72,8 +72,9 @@ public class HostTests
                 void M((int, int) pair)
                 {
                     if (
-                        pair is var ↓(x,
-                            y)↑
+                        pair
+                            is var ↓(x,
+                                y)↑
                     )
                         return;
                 }
@@ -85,10 +86,11 @@ public class HostTests
                 void M((int, int) pair)
                 {
                     if (
-                        pair is var (
-                            x,
-                            y
-                        )
+                        pair
+                            is var (
+                                x,
+                                y
+                            )
                     )
                         return;
                 }

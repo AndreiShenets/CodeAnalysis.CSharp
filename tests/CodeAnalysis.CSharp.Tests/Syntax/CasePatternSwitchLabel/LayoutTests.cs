@@ -80,8 +80,10 @@ public class LayoutTests
                 {
                     switch (value)
                     {
-                        ↓case { Length: > 0,
-                                Length: < 9 }:↑
+                        ↓case {
+                            Length: > 0,
+                            Length: < 9
+                        }:↑
                             break;
                     }
                 }
@@ -95,8 +97,92 @@ public class LayoutTests
                     switch (value)
                     {
                         case
-                            { Length: > 0,
-                                Length: < 9 }
+                            {
+                                Length: > 0,
+                                Length: < 9
+                            }
+                        :
+                            break;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CasePatternSwitchLabelSyntax),
+        typeof(SwitchSectionSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_predicted_multiline_pattern_starts_below_keyword_in_one_fix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class Person
+            {
+                public string Name;
+                public long Age;
+            }
+
+            class C
+            {
+                void Property(object o)
+                {
+                    switch (o)
+                    {
+                        ↓case Person { Name: "Alexander the Great", Age: 1000000000000000000 }:↑
+                            break;
+                    }
+                }
+
+                void Designation((int, int, int) values)
+                {
+                    switch (values)
+                    {
+                        ↓case var (firstDesignatedValue, secondDesignatedValue, thirdValueName):↑
+                            break;
+                    }
+                }
+            }
+            """,
+            """
+            class Person
+            {
+                public string Name;
+                public long Age;
+            }
+
+            class C
+            {
+                void Property(object o)
+                {
+                    switch (o)
+                    {
+                        case
+                            Person {
+                                Name: "Alexander the Great",
+                                Age: 1000000000000000000
+                            }
+                        :
+                            break;
+                    }
+                }
+
+                void Designation((int, int, int) values)
+                {
+                    switch (values)
+                    {
+                        case
+                            var (
+                                firstDesignatedValue,
+                                secondDesignatedValue,
+                                thirdValueName
+                            )
                         :
                             break;
                     }

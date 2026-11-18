@@ -1,0 +1,173 @@
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class IsPatternExpressionSyntaxExtensions
+{
+    /// <summary>A pattern whose single-line text is longer than this moves with <c>is</c> to its own line.</summary>
+    private const uint PatternTextLimit = 50;
+
+    extension(IsPatternExpressionSyntax node)
+    {
+        /// <summary>
+        /// Places <c>is</c> as a leading part of its pattern at the expression baseline B. A whitespace-only
+        /// <c>is</c>/pattern break joins with one space, whether <c>is</c> trails or leads. When
+        /// <see cref="WillMoveIs"/> selects it, an inline <c>is</c> moves with the joined pattern to its own line at
+        /// B + 1. A leading <c>is</c> stays at B + 1 without gaps. Protective trivia after <c>is</c> keeps the
+        /// pattern on its own line at B + 1. Expression and pattern interiors stay with their owners.
+        /// </summary>
+        /// <example>At baseline 2 with default options:
+        /// <code>
+        /// // Before:
+        ///         return person is {
+        ///             Name: "A",
+        ///             Age: &gt; 18
+        ///         };
+        /// // After:
+        ///         return person
+        ///             is {
+        ///                 Name: "A",
+        ///                 Age: &gt; 18
+        ///             };
+        /// // Before:
+        ///         return o is
+        ///
+        ///         not null;
+        /// // After:
+        ///         return o is not null;
+        /// </code></example>
+        internal (IsPatternExpressionSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
+            SyntaxToken isKeyword = node.IsKeyword;
+            SyntaxToken patternStart = node.Pattern.GetFirstToken();
+
+            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
+                isKeyword.JoinWhitespaceOnlyBoundary(
+                    node.Pattern,
+                    SyntaxFactory.TriviaList(SyntaxFactory.Space),
+                    cancellationToken
+                );
+
+            IsPatternExpressionSyntax result = node;
+
+            if (joined)
+            {
+                result =
+                    node.ReplaceTokens(
+                        [isKeyword, patternStart],
+                        (original, _) =>
+                            original == isKeyword
+                                ? original.WithTrailingTrivia(trailing)
+                                : original.WithLeadingTrivia(leading)
+                    );
+            }
+
+            bool moveIs =
+                !node.IsLeading(cancellationToken)
+                && node.WillMoveIs(result, options, indentationWalker, cancellationToken);
+
+            (result, bool isChanged) =
+                result.ReformatBoundaries(
+                    [result.Expression, result.IsKeyword],
+                    BoundaryLayout.Structural(indentCount + 1, breakRequired: moveIs),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            (result, bool patternChanged) =
+                result.ReformatBoundaries(
+                    [result.IsKeyword, result.Pattern],
+                    BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (
+                result,
+                joined
+                || isChanged
+                || patternChanged
+            );
+        }
+
+        /// <summary>
+        /// Predicts whether this expression will be multiline after its own formatting: it spans lines now, or
+        /// <see cref="WillMoveIs"/> moves <c>is</c>. Read-only.
+        /// </summary>
+        /// <example>
+        /// <c>value is &gt; 0 and &lt; 10 or &gt; 100 and &lt; 200</c> returns true; <c>o is null</c> returns false.
+        /// </example>
+        internal bool WillBeMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.HasMultilineSpan(cancellationToken)
+            || node.WillMoveIs(node, options, indentationWalker, cancellationToken);
+
+        /// <summary>
+        /// Decides whether an inline <c>is</c> moves with its pattern to its own line, measured on a candidate that
+        /// already joins the <c>is</c>/pattern boundary: the pattern is or will be multiline, its text is longer
+        /// than 50 characters, or the <c>is</c> line exceeds max width after a left part wider than one
+        /// indentation level. There is no count condition.
+        /// </summary>
+        /// <example>With max_line_length = 40 at baseline 3:
+        /// <code>
+        /// return person is { Name: "Alice" };   // true: overlong after "return person"
+        /// s is "abcdefghijklmnopqrstu";         // false at max 30: "s" is a narrow left part
+        /// return value is &gt; 0 and &lt; 10 or &gt; 100 and &lt; 200;   // true: the pattern will chop
+        /// </code></example>
+        private bool WillMoveIs(
+            IsPatternExpressionSyntax candidate,
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        )
+        {
+            if (candidate.Pattern.HasMultilineSpan(cancellationToken)
+                || node.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken)
+                || candidate.Pattern.GetFirstToken().IsSyntaxWidthExceeded(
+                    candidate.Pattern.GetLastToken(),
+                    PatternTextLimit,
+                    options.IndentSize,
+                    cancellationToken
+                )
+            )
+            {
+                return true;
+            }
+
+            if (!indentationWalker.IsMaxLineLengthExceeded(node, candidate, candidate.IsKeyword, options))
+            {
+                return false;
+            }
+
+            IsPatternExpressionSyntax contextual =
+                (IsPatternExpressionSyntax)indentationWalker.GetInContext(node, candidate);
+
+            return !contextual.IsKeyword.FollowsNarrowLeftPart(options, cancellationToken);
+        }
+
+        /// <summary>Tests whether <c>is</c> starts its own line after the expression.</summary>
+        /// <example><c>o is null</c> returns false; <c>o</c> above <c>is null</c> returns true.</example>
+        private bool IsLeading(CancellationToken cancellationToken) =>
+            !node.Expression.GetLastToken().Span.ConnectsOnTheSameLineWith(
+                node.IsKeyword.Span,
+                node.SyntaxTree,
+                cancellationToken
+            );
+    }
+}

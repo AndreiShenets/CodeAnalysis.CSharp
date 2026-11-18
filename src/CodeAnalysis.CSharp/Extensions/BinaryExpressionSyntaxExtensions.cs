@@ -100,14 +100,14 @@ internal static class BinaryExpressionSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            BinaryExpressionSyntax root = indentationWalker.GetBinaryUnitRoot(node);
+            BinaryExpressionSyntax root = node.GetUnitRoot(indentationWalker);
 
             if (!root.WillChop(options, indentationWalker, cancellationToken))
             {
                 return (node, false);
             }
 
-            uint indentCount = indentationWalker.GetBinaryOperatorIndentCount(node);
+            uint indentCount = indentationWalker.GetIndentCount(node) + node.GetOperatorExtraLevel(indentationWalker);
 
             SyntaxToken operatorToken = node.OperatorToken;
             SyntaxToken leftEnd = node.Left.GetLastToken();
@@ -176,6 +176,38 @@ internal static class BinaryExpressionSyntaxExtensions
 
             return (result, changed || rightChanged);
         }
+
+        /// <summary>
+        /// Returns the topmost binary of the unit containing this binary, resolved in its registered context.
+        /// Reads only the chain of same-level binary parents; nothing is registered.
+        /// </summary>
+        /// <example>For the <c>a &amp;&amp; b</c> inside <c>a &amp;&amp; b || c</c>, returns the <c>||</c> binary;
+        /// for the one inside <c>(a &amp;&amp; b) || c</c>, returns the <c>&amp;&amp;</c> binary itself.</example>
+        internal BinaryExpressionSyntax GetUnitRoot(StructuralHonestyIndentationWalker indentationWalker) =>
+            indentationWalker.GetInContext(node).GetContextualUnitRoot();
+
+        /// <summary>
+        /// Returns the extra level at which this binary's operators start when they lead a line, beyond the
+        /// binary's baseline: one when its unit's first operand does not start its line, so every member of a
+        /// unit agrees.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// return isA        // 1: isA follows return
+        ///     &amp;&amp; isB;
+        /// var ok =
+        ///     isA           // 0: isA starts its line
+        ///     &amp;&amp; isB;
+        /// </code></example>
+        internal uint GetOperatorExtraLevel(StructuralHonestyIndentationWalker indentationWalker) =>
+            indentationWalker.IsLeading(node.GetUnitRoot(indentationWalker)) ? 0u : 1u;
+
+        /// <summary>Climbs same-level binary parents of a binary already placed in its context.</summary>
+        /// <example>For <c>b &amp;&amp; c</c> in <c>a || b &amp;&amp; c</c>, returns the <c>||</c> binary.</example>
+        private BinaryExpressionSyntax GetContextualUnitRoot() =>
+            node.Parent is BinaryExpressionSyntax parent && parent.IsUnitMember(node)
+                ? parent.GetContextualUnitRoot()
+                : node;
 
         /// <summary>
         /// Predicts whether this unit will be multiline after formatting: it is multiline now or it chops.

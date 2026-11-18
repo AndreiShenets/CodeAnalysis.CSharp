@@ -157,7 +157,7 @@ public class WidthTests
                                 when !!!!!!!!!!!!!!b
                                 => "n",
 
-                            > 1000 and < 999999
+                            > 1000000000
                                 => "big",
 
                             _ => "c"
