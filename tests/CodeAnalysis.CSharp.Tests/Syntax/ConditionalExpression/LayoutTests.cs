@@ -49,7 +49,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_chopped_conditionals_with_inline_or_staircase_nested_branches() =>
+    public Task No_diagnostic_for_chopped_conditionals_with_nested_conditionals_in_staircase() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -60,16 +60,6 @@ public class LayoutTests
                         isA
                             ? 1
                             : 2;
-
-                    var nestedInline =
-                        isA
-                            ? 1
-                            : isB ? 2 : 0;
-
-                    var parenthesizedInline =
-                        isA
-                            ? (isB ? 1 : 2)
-                            : 3;
 
                     var whenFalse =
                         isA
@@ -144,7 +134,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_nested_conditional_branch_chops_outer_conditional_only() =>
+    public Task Fix_nested_conditional_branch_chops_every_conditional_in_staircase() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -173,22 +163,34 @@ public class LayoutTests
                     var whenFalse =
                         isA
                             ? 1
-                            : isB ? 2 : 0;
+                            : isB
+                                ? 2
+                                : 0;
 
                     var whenTrue =
                         isA
-                            ? isB ? 1 : 2
+                            ? isB
+                                ? 1
+                                : 2
                             : 3;
 
                     var both =
                         isA
-                            ? isB ? 1 : 2
-                            : isC ? 3 : 4;
+                            ? isB
+                                ? 1
+                                : 2
+                            : isC
+                                ? 3
+                                : 4;
 
                     var parenthesized =
                         isA
                             ? 1
-                            : (isB ? 2 : 0);
+                            : (
+                                isB
+                                    ? 2
+                                    : 0
+                            );
                 }
             }
             """
