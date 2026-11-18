@@ -1594,6 +1594,34 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
 
     /// <summary>
+    /// Chops a conditional's <c>?</c> and <c>:</c> before visiting its condition and branches, then reconciles after
+    /// child changes.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         return isA ? 1 : isB ? 2 : 0;
+    /// // After:
+    ///         return isA
+    ///             ? 1
+    ///             : isB
+    ///                 ? 2
+    ///                 : 0;
+    /// </code></example>
+    public override SyntaxNode VisitConditionalExpression(ConditionalExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ConditionalExpressionSyntax)base.VisitConditionalExpression(current)!
+        );
+
+    /// <summary>
     /// Places the expression start and <c>)</c> of multiline parentheses before visiting the expression, then
     /// reconciles after it becomes multiline.
     /// </summary>

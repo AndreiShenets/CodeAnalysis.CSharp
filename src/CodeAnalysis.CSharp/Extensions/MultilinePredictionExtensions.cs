@@ -57,6 +57,8 @@ internal static class MultilinePredictionExtensions
                     => binary.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ParenthesizedExpressionSyntax parentheses
                     => parentheses.WillBeMultiline(options, indentationWalker, cancellationToken),
+                ConditionalExpressionSyntax conditional
+                    => conditional.WillBeMultiline(options, indentationWalker, cancellationToken),
                 AwaitExpressionSyntax awaitExpression
                     => awaitExpression.WillBeMultiline(options, indentationWalker, cancellationToken),
                 NameEqualsSyntax nameEquals
