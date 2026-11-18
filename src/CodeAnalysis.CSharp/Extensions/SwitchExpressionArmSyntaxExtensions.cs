@@ -12,8 +12,9 @@ internal static class SwitchExpressionArmSyntaxExtensions
     {
         /// <summary>
         /// Formats the arm's when-clause start, arrow and result start at the arm baseline A; separated parts use
-        /// A + 1. The when clause starts its own line after a multiline pattern or when it is multiline. <c>=&gt;</c>
-        /// starts its own line after a multiline pattern without a when clause or after a separated when clause.
+        /// A + 1. The when clause starts its own line after a multiline or predicted-multiline pattern or when it is
+        /// multiline. <c>=&gt;</c> starts its own line after a multiline or predicted-multiline pattern without a when
+        /// clause or after a separated when clause.
         /// The arrow/result boundary follows the arrow-clause rules: a missing space is inserted, a leading arrow
         /// joins a whitespace-only separated result, a guarded result uses A + 2, and a multiline result after an
         /// inline arrow starts below it. Width reductions, right to left: <c>=&gt; result</c> moves intact to A + 1,
@@ -49,6 +50,10 @@ internal static class SwitchExpressionArmSyntaxExtensions
                 && indentationWalker.IsMaxLineLengthExceeded(node, node, node.EqualsGreaterThanToken, options);
 
             // Predicted on the supplied node, the walker's cache key, so rewritten copies need no context.
+            bool patternWillBeMultiline =
+                !armWidthPending
+                && node.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken);
+
             bool whenWillBeMultiline =
                 node.WhenClause is { } predicted
                 && !armWidthPending
@@ -62,6 +67,7 @@ internal static class SwitchExpressionArmSyntaxExtensions
                 node.ReformatParts(
                     options,
                     indentCount,
+                    patternWillBeMultiline,
                     whenWillBeMultiline,
                     resultWillBeMultiline,
                     ArmWidthStep.None,
@@ -77,6 +83,7 @@ internal static class SwitchExpressionArmSyntaxExtensions
                     result.ReformatParts(
                         options,
                         indentCount,
+                        patternWillBeMultiline,
                         whenWillBeMultiline,
                         resultWillBeMultiline,
                         ArmWidthStep.Arrow,
@@ -95,6 +102,7 @@ internal static class SwitchExpressionArmSyntaxExtensions
                         result.ReformatParts(
                             options,
                             indentCount,
+                            patternWillBeMultiline,
                             whenWillBeMultiline,
                             resultWillBeMultiline,
                             ArmWidthStep.WhenClause,
@@ -110,8 +118,9 @@ internal static class SwitchExpressionArmSyntaxExtensions
         }
 
         /// <summary>
-        /// Predicts whether this arm will be multiline after its own formatting: it already spans lines, its when
-        /// clause or result will, or its line exceeds the maximum width while <c>=&gt;</c> can still move. Read-only.
+        /// Predicts whether this arm will be multiline after its own formatting: it already spans lines, its
+        /// pattern, when clause or result will, or its line exceeds the maximum width while <c>=&gt;</c> can still
+        /// move. Read-only.
         /// </summary>
         /// <example>
         /// <c>1 =&gt; Run(() =&gt; { return 1; })</c> returns true; <c>1 =&gt; "a"</c> at default width returns false.
@@ -122,6 +131,7 @@ internal static class SwitchExpressionArmSyntaxExtensions
             CancellationToken cancellationToken
         ) =>
             node.HasMultilineSpan(cancellationToken)
+            || node.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken)
             || (
                 node.WhenClause is { } whenClause
                 && whenClause.WillBeMultiline(options, indentationWalker, cancellationToken)
@@ -147,6 +157,7 @@ internal static class SwitchExpressionArmSyntaxExtensions
         private (SwitchExpressionArmSyntax Node, bool Changed) ReformatParts(
             FormattingOptions options,
             uint indentCount,
+            bool patternWillBeMultiline,
             bool whenWillBeMultiline,
             bool resultWillBeMultiline,
             ArmWidthStep widthStep,
@@ -154,7 +165,7 @@ internal static class SwitchExpressionArmSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            bool multilinePattern = node.Pattern.HasMultilineSpan(cancellationToken);
+            bool multilinePattern = patternWillBeMultiline || node.Pattern.HasMultilineSpan(cancellationToken);
 
             SwitchExpressionArmSyntax result = node;
             bool whenChanged = false;

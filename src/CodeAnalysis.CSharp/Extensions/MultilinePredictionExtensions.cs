@@ -104,6 +104,22 @@ internal static class MultilinePredictionExtensions
                     => arm.WillBeMultiline(options, indentationWalker, cancellationToken),
                 WhenClauseSyntax whenClause
                     => whenClause.WillBeMultiline(options, indentationWalker, cancellationToken),
+                IsPatternExpressionSyntax isPattern
+                    => isPattern.WillBeMultiline(options, indentationWalker, cancellationToken),
+                RecursivePatternSyntax pattern
+                    => pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
+                PropertyPatternClauseSyntax clause
+                    => clause.WillBeMultiline(options, indentationWalker, cancellationToken),
+                PositionalPatternClauseSyntax clause
+                    => clause.WillBeMultiline(options, indentationWalker, cancellationToken),
+                ListPatternSyntax pattern
+                    => pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
+                SubpatternSyntax subpattern
+                    => subpattern.WillBeMultiline(options, indentationWalker, cancellationToken),
+                BinaryPatternSyntax pattern
+                    => pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
+                ParenthesizedPatternSyntax pattern
+                    => pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
                 _ => node.HasMultilineSpan(cancellationToken)
             };
     }

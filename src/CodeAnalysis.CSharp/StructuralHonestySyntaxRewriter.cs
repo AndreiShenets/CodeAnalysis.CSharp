@@ -1990,6 +1990,223 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (ParenthesizedVariableDesignationSyntax)base.VisitParenthesizedVariableDesignation(current)!
         );
 
+    /// <summary>
+    /// Joins or moves <c>is</c> with its pattern before visiting the expression and pattern, then reconciles after
+    /// the pattern becomes multiline.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         return value is &gt; 0 and &lt; 10 or &gt; 100 and &lt; 200;
+    /// // After:
+    ///         return value
+    ///             is &gt; 0
+    ///             and &lt; 10
+    ///             or &gt; 100
+    ///             and &lt; 200;
+    /// </code></example>
+    public override SyntaxNode VisitIsPatternExpression(IsPatternExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (IsPatternExpressionSyntax)base.VisitIsPatternExpression(current)!
+        );
+
+    /// <summary>
+    /// Joins the type and clauses of a recursive pattern and places its designation before visiting the clauses.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// // Before:
+    /// Point
+    /// { X: 1 }
+    /// // After:
+    /// Point { X: 1 }
+    /// </code></example>
+    public override SyntaxNode VisitRecursivePattern(RecursivePatternSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (RecursivePatternSyntax)base.VisitRecursivePattern(current)!
+        );
+
+    /// <summary>
+    /// Chops or expands a property pattern clause before visiting its subpatterns, then reconciles after a
+    /// subpattern becomes multiline.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// // Before:
+    /// Point { X: 1000000000000000000, Y: -2000000000000000000 }
+    /// // After:
+    /// Point {
+    ///     X: 1000000000000000000,
+    ///     Y: -2000000000000000000
+    /// }
+    /// </code></example>
+    public override SyntaxNode VisitPropertyPatternClause(PropertyPatternClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (PropertyPatternClauseSyntax)base.VisitPropertyPatternClause(current)!
+        );
+
+    /// <summary>
+    /// Chops or expands a positional pattern clause before visiting its subpatterns, then reconciles after a
+    /// subpattern becomes multiline.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// // Before:
+    /// Point(X: 1,
+    ///     Y: 2)
+    /// // After:
+    /// Point(
+    ///     X: 1,
+    ///     Y: 2
+    /// )
+    /// </code></example>
+    public override SyntaxNode VisitPositionalPatternClause(PositionalPatternClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (PositionalPatternClauseSyntax)base.VisitPositionalPatternClause(current)!
+        );
+
+    /// <summary>
+    /// Chops or expands a list pattern and places its designation before visiting its entries, then reconciles
+    /// after an entry becomes multiline.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// // Before:
+    /// [1000000000, 2000000000, 300000000, 400000000, 500]
+    /// // After:
+    /// [
+    ///     1000000000,
+    ///     2000000000,
+    ///     300000000,
+    ///     400000000,
+    ///     500
+    /// ]
+    /// </code></example>
+    public override SyntaxNode VisitListPattern(ListPatternSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ListPatternSyntax)base.VisitListPattern(current)!
+        );
+
+    /// <summary>
+    /// Joins a subpattern's pattern to its <c>Name:</c> before visiting the pattern.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// // Before:
+    /// Inner:
+    ///     { A: 2 }
+    /// // After:
+    /// Inner: { A: 2 }
+    /// </code></example>
+    public override SyntaxNode VisitSubpattern(SubpatternSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (SubpatternSyntax)base.VisitSubpattern(current)!
+        );
+
+    /// <summary>
+    /// Chops a binary pattern's own operator boundaries before visiting its operands, then reconciles after child
+    /// changes.
+    /// </summary>
+    /// <example>At arm level 3:
+    /// <code>
+    /// // Before:
+    ///             &gt; 0 and &lt; 10 or &gt; 100 and &lt; 200
+    /// // After:
+    ///             &gt; 0
+    ///             and &lt; 10
+    ///             or &gt; 100
+    ///             and &lt; 200
+    /// </code></example>
+    public override SyntaxNode VisitBinaryPattern(BinaryPatternSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (BinaryPatternSyntax)base.VisitBinaryPattern(current)!
+        );
+
+    /// <summary>
+    /// Places the pattern start and <c>)</c> of multiline pattern parentheses before visiting the pattern, then
+    /// reconciles after it becomes multiline.
+    /// </summary>
+    /// <example>At arm level 3:
+    /// <code>
+    /// // Before:
+    ///             not (&gt; 0 and &lt; 10 and not 3 and not 7)
+    /// // After:
+    ///             not (
+    ///                 &gt; 0
+    ///                 and &lt; 10
+    ///                 and not 3
+    ///                 and not 7
+    ///             )
+    /// </code></example>
+    public override SyntaxNode VisitParenthesizedPattern(ParenthesizedPatternSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ParenthesizedPatternSyntax)base.VisitParenthesizedPattern(current)!
+        );
+
     public override SyntaxNode VisitSpreadElement(SpreadElementSyntax node) =>
         VisitTwice(
             node,
