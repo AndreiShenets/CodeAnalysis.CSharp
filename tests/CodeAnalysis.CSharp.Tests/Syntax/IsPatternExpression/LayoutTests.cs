@@ -39,13 +39,6 @@ public class LayoutTests
                     o is
                         not null;
 
-                bool TrailingMultiline(Person p) =>
-                    p is
-                        {
-                            Name: "A",
-                            Age: > 18
-                        };
-
                 bool Leading(object o) =>
                     o
                         is not null;
@@ -89,6 +82,13 @@ public class LayoutTests
                         Age: > 18
                     }↑;
                 }
+
+                bool Trailing(Person person) =>
+                    ↓person is
+                        {
+                            Name: "A",
+                            Age: > 18
+                        }↑;
             }
             """,
             """
@@ -108,6 +108,13 @@ public class LayoutTests
                             Age: > 18
                         };
                 }
+
+                bool Trailing(Person person) =>
+                    person
+                        is {
+                            Name: "A",
+                            Age: > 18
+                        };
             }
             """
         );
