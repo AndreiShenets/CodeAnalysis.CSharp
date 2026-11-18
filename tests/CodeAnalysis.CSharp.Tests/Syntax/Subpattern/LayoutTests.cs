@@ -17,9 +17,10 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_inline_extended_separated_and_multiline_patterns_below_colon() =>
+    public Task No_diagnostic_for_inline_extended_multiline_on_colon_line_and_guarded_patterns() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class P
@@ -38,15 +39,14 @@ public class LayoutTests
                         { Inner.A: 2 } => "extended",
 
                         {
-                            A:
+                            A: // keep
                                 3,
-                            Inner:
-                                {
-                                    A: 4,
-                                    Inner: null
-                                }
+                            Inner: {
+                                A: 4,
+                                Inner: null
+                            }
                         }
-                            => "separated and multiline",
+                            => "guarded and multiline on colon line",
 
                         _ => "other"
                     };
@@ -112,16 +112,16 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
+        Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_separated_pattern_uses_subpattern_baseline_plus_one_and_removes_gaps() =>
+    public Task Fix_whitespace_only_break_after_colon_joins_pattern_and_removes_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class P
             {
                 public int A;
-                public int B;
+                public P Inner;
             }
 
             class C
@@ -133,71 +133,8 @@ public class LayoutTests
                             ↓A:
 
                     1↑,
-                            B: 2
-                        }
-                            => "a",
-
-                        _ => "b"
-                    };
-            }
-            """,
-            """
-            class P
-            {
-                public int A;
-                public int B;
-            }
-
-            class C
-            {
-                string M(P p) =>
-                    p switch
-                    {
-                        {
-                            A:
-                                1,
-                            B: 2
-                        }
-                            => "a",
-
-                        _ => "b"
-                    };
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(SubpatternSyntax),
-        typeof(PropertyPatternClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Inline multiline pattern"
-    )]
-    public Task Fix_inline_multiline_pattern_moves_below_colon_at_subpattern_baseline_plus_one() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class P
-            {
-                public int A;
-                public P Inner;
-            }
-
-            class C
-            {
-                string M(P p) =>
-                    p switch
-                    {
-                        {
-                            ↓Inner: {
-                                A: 1,
-                                Inner: null
-                            }↑,
-                            A: 2
+                            ↓Inner:
+                                { A: 2 }↑
                         }
                             => "a",
 
@@ -218,83 +155,8 @@ public class LayoutTests
                     p switch
                     {
                         {
-                            Inner:
-                                {
-                                    A: 1,
-                                    Inner: null
-                                },
-                            A: 2
-                        }
-                            => "a",
-
-                        _ => "b"
-                    };
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(SubpatternSyntax),
-        typeof(PropertyPatternClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
-    public Task Fix_predicted_multiline_pattern_moves_below_colon_in_one_fix() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class P
-            {
-                public int A;
-                public int B;
-                public int C;
-                public int D;
-                public P Inner;
-            }
-
-            class C
-            {
-                string M(P p) =>
-                    p switch
-                    {
-                        {
-                            ↓Inner: { A: 100000000, B: 200000000, C: 300000000, D: 40 }↑,
-                            A: 1
-                        }
-                            => "a",
-
-                        _ => "b"
-                    };
-            }
-            """,
-            """
-            class P
-            {
-                public int A;
-                public int B;
-                public int C;
-                public int D;
-                public P Inner;
-            }
-
-            class C
-            {
-                string M(P p) =>
-                    p switch
-                    {
-                        {
-                            Inner:
-                                {
-                                    A: 100000000,
-                                    B: 200000000,
-                                    C: 300000000,
-                                    D: 40
-                                },
-                            A: 1
+                            A: 1,
+                            Inner: { A: 2 }
                         }
                             => "a",
 

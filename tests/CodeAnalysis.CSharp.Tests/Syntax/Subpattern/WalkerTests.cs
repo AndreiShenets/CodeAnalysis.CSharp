@@ -9,7 +9,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.Subpattern;
 public class WalkerTests
 {
     [Test]
-    public async Task Separated_pattern_uses_subpattern_baseline_plus_one()
+    public async Task Guarded_pattern_uses_subpattern_baseline_plus_one()
     {
         SubpatternSyntax subpattern =
             CSharpSyntaxTree.ParseFirst<SubpatternSyntax>(
@@ -25,7 +25,7 @@ public class WalkerTests
                         p switch
                         {
                             {
-                                A:
+                                A: // keep
                 1
                             }
                                 => "a",
