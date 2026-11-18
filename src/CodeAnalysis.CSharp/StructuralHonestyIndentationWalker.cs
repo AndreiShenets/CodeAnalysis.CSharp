@@ -986,13 +986,13 @@ internal sealed class StructuralHonestyIndentationWalker
             (_, BinaryExpressionSyntax binary)
                 when IsBinaryOperatorOrRight(part, binary)
                     && (isFirstCodeOnLine || IsBinaryOperatorLineLeading(part, binary))
-                => (parent, GetBinaryExtraLevel(binary)),
+                => (parent, binary.GetOperatorExtraLevel(this)),
 
             // A binary pattern's operator and separated right operand sit at the unit's operator level.
             (_, BinaryPatternSyntax binaryPattern)
                 when IsBinaryPatternOperatorOrRight(part, binaryPattern)
                     && (isFirstCodeOnLine || IsBinaryPatternOperatorLineLeading(part, binaryPattern))
-                => (parent, GetBinaryPatternExtraLevel(binaryPattern)),
+                => (parent, binaryPattern.GetOperatorExtraLevel(this)),
 
             // A pattern joined to a leading is continues the is line.
             (_, IsPatternExpressionSyntax isPattern)
@@ -1154,109 +1154,6 @@ internal sealed class StructuralHonestyIndentationWalker
         return inside && relation.Source == parent
             ? (openParen, relation.Offset)
             : relation;
-    }
-
-    /// <summary>
-    /// Returns the topmost binary of the unit containing a binary, resolved in its registered context.
-    /// Reads only the chain of same-level binary parents; nothing is registered or cached.
-    /// </summary>
-    /// <example>For the <c>a &amp;&amp; b</c> inside <c>a &amp;&amp; b || c</c>, returns the <c>||</c> binary;
-    /// for the one inside <c>(a &amp;&amp; b) || c</c>, returns the <c>&amp;&amp;</c> binary itself.</example>
-    internal BinaryExpressionSyntax GetBinaryUnitRoot(BinaryExpressionSyntax node)
-    {
-        BinaryExpressionSyntax current = GetInContext(node);
-
-        while (current.Parent is BinaryExpressionSyntax parent && parent.IsUnitMember(current))
-        {
-            _cancellationToken.ThrowIfCancellationRequested();
-
-            current = parent;
-        }
-
-        return current;
-    }
-
-    /// <summary>
-    /// Returns the level at which a binary's operators start when they lead a line: the binary's baseline,
-    /// plus one when its unit's first operand does not start its line.
-    /// </summary>
-    /// <example>
-    /// <code>
-    /// return isA        // baseline + 1: isA follows return
-    ///     &amp;&amp; isB;
-    /// var ok =
-    ///     isA           // baseline: isA starts its line
-    ///     &amp;&amp; isB;
-    /// </code></example>
-    internal uint GetBinaryOperatorIndentCount(BinaryExpressionSyntax node) =>
-        GetIndentCount(node) + GetBinaryExtraLevel(node);
-
-    /// <summary>
-    /// Resolves a binary's extra operator level from its unit's first operand, read in the unit root's
-    /// restored context, so every member of a unit agrees without extra state.
-    /// </summary>
-    /// <example>For <c>return isA &amp;&amp; isB</c> every member of the unit resolves 1; for a unit whose
-    /// first operand starts its line, 0.</example>
-    private uint GetBinaryExtraLevel(BinaryExpressionSyntax node) =>
-        IsLeading(GetBinaryUnitRoot(node)) ? 0u : 1u;
-
-    /// <summary>
-    /// Returns the topmost binary pattern of the unit containing a binary pattern, resolved in its registered
-    /// context. <c>and</c> and <c>or</c> share one unit; a parenthesized or <c>not</c> pattern wraps a separate unit.
-    /// Reads only the chain of binary-pattern parents; nothing is registered or cached.
-    /// </summary>
-    /// <example>For the <c>&gt; 0 and &lt; 10</c> inside <c>&gt; 0 and &lt; 10 or 20</c>, returns the <c>or</c>
-    /// pattern; for the one inside <c>(&gt; 0 and &lt; 10) or 20</c>, returns the <c>and</c> pattern itself.</example>
-    internal BinaryPatternSyntax GetBinaryPatternUnitRoot(BinaryPatternSyntax node)
-    {
-        BinaryPatternSyntax current = GetInContext(node);
-
-        while (current.Parent is BinaryPatternSyntax parent)
-        {
-            _cancellationToken.ThrowIfCancellationRequested();
-
-            current = parent;
-        }
-
-        return current;
-    }
-
-    /// <summary>
-    /// Returns the level at which a binary pattern's operators start when they lead a line: the pattern's
-    /// baseline, plus one when its unit's first operand does not start its line and does not follow a leading
-    /// <c>is</c>.
-    /// </summary>
-    /// <example>
-    /// <code>
-    /// &gt; 0             // arm-leading: baseline
-    /// and &lt; 10
-    /// return value
-    ///     is &gt; 0      // after a leading is: the is level
-    ///     and &lt; 10;
-    /// not (&gt; 0        // after not (: baseline + 1
-    ///     and &lt; 10)
-    /// </code></example>
-    internal uint GetBinaryPatternOperatorIndentCount(BinaryPatternSyntax node) =>
-        GetIndentCount(node) + GetBinaryPatternExtraLevel(node);
-
-    /// <summary>
-    /// Resolves a binary pattern's extra operator level from its unit root, read in the root's restored context,
-    /// so every member of a unit agrees without extra state. A unit joined to a leading <c>is</c> aligns its
-    /// operators with <c>is</c>.
-    /// </summary>
-    /// <example>For <c>not (&gt; 0 and &lt; 10)</c> every member resolves 1; for an arm-leading unit, 0.</example>
-    private uint GetBinaryPatternExtraLevel(BinaryPatternSyntax node)
-    {
-        BinaryPatternSyntax root = GetBinaryPatternUnitRoot(node);
-
-        return IsLeading(root)
-            || (
-                root.Parent is IsPatternExpressionSyntax isPattern
-                && isPattern.Pattern == root
-                && IsFirstCodeOnLine(isPattern.IsKeyword)
-            )
-                ? 0u
-                : 1u;
     }
 
     private static bool IsBinaryPatternOperatorOrRight(SyntaxNodeOrToken part, BinaryPatternSyntax binary) =>

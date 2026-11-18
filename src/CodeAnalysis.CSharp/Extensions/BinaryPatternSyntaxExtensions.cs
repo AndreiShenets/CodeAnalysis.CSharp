@@ -44,14 +44,14 @@ internal static class BinaryPatternSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            BinaryPatternSyntax root = indentationWalker.GetBinaryPatternUnitRoot(node);
+            BinaryPatternSyntax root = node.GetUnitRoot(indentationWalker);
 
             if (!root.WillChop(options, indentationWalker, cancellationToken))
             {
                 return (node, false);
             }
 
-            uint indentCount = indentationWalker.GetBinaryPatternOperatorIndentCount(node);
+            uint indentCount = indentationWalker.GetIndentCount(node) + node.GetOperatorExtraLevel(indentationWalker);
 
             SyntaxToken operatorToken = node.OperatorToken;
             SyntaxToken leftEnd = node.Left.GetLastToken();
@@ -120,6 +120,56 @@ internal static class BinaryPatternSyntaxExtensions
 
             return (result, changed || rightChanged);
         }
+
+        /// <summary>
+        /// Returns the topmost binary pattern of the unit containing this pattern, resolved in its registered
+        /// context. <c>and</c> and <c>or</c> share one unit; a parenthesized or <c>not</c> pattern wraps a separate
+        /// unit. Reads only the chain of binary-pattern parents; nothing is registered.
+        /// </summary>
+        /// <example>
+        /// For the <c>&gt; 0 and &lt; 10</c> inside <c>&gt; 0 and &lt; 10 or 20</c>, returns the <c>or</c> pattern; for
+        /// the one inside <c>(&gt; 0 and &lt; 10) or 20</c>, returns the <c>and</c> pattern itself.
+        /// </example>
+        internal BinaryPatternSyntax GetUnitRoot(StructuralHonestyIndentationWalker indentationWalker) =>
+            indentationWalker.GetInContext(node).GetContextualUnitRoot();
+
+        /// <summary>
+        /// Returns the extra level at which this pattern's operators start when they lead a line, beyond the
+        /// pattern's baseline: one when its unit's first operand does not start its line and does not follow a
+        /// leading <c>is</c>, so every member of a unit agrees.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// &gt; 0             // 0: arm-leading
+        /// and &lt; 10
+        /// return value
+        ///     is &gt; 0      // 0: after a leading is, operators align with is
+        ///     and &lt; 10;
+        /// not (&gt; 0        // 1: after not (
+        ///     and &lt; 10)
+        /// </code></example>
+        internal uint GetOperatorExtraLevel(StructuralHonestyIndentationWalker indentationWalker)
+        {
+            BinaryPatternSyntax root = node.GetUnitRoot(indentationWalker);
+
+            return indentationWalker.IsLeading(root)
+                || (
+                    root.Parent is IsPatternExpressionSyntax isPattern
+                    && isPattern.Pattern == root
+                    && indentationWalker.IsLeading(isPattern.IsKeyword)
+                )
+                    ? 0u
+                    : 1u;
+        }
+
+        /// <summary>Climbs binary-pattern parents of a pattern already placed in its context.</summary>
+        /// <example>
+        /// For <c>&gt; 0 and &lt; 10</c> in <c>&gt; 0 and &lt; 10 or 20</c>, returns the <c>or</c> pattern.
+        /// </example>
+        private BinaryPatternSyntax GetContextualUnitRoot() =>
+            node.Parent is BinaryPatternSyntax parent
+                ? parent.GetContextualUnitRoot()
+                : node;
 
         /// <summary>
         /// Predicts whether this unit will be multiline after formatting: it is multiline now or it chops.
