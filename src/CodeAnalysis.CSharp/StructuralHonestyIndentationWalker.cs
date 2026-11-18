@@ -1200,26 +1200,6 @@ internal sealed class StructuralHonestyIndentationWalker
             : part == conditional.WhenFalse && IsFirstCodeOnLine(conditional.ColonToken);
 
     /// <summary>
-    /// Tests whether a conditional is the when-true or when-false branch of another conditional, directly or
-    /// through parentheses, resolved in its registered context. Reads only parentheses and the one conditional
-    /// above them; nothing is registered or cached.
-    /// </summary>
-    /// <example>For <c>isB ? 2 : 0</c> in <c>isA ? 1 : isB ? 2 : 0</c> or <c>isA ? 1 : (isB ? 2 : 0)</c>: true.
-    /// In <c>isA ? Pick(isB ? 2 : 0) : 1</c> or <c>(isB ? 2 : 0) ? 1 : 0</c>: false.</example>
-    internal bool IsNestedConditional(ConditionalExpressionSyntax node)
-    {
-        SyntaxNode current = GetInContext(node);
-
-        while (current.Parent is ParenthesizedExpressionSyntax parentheses)
-        {
-            current = parentheses;
-        }
-
-        return current.Parent is ConditionalExpressionSyntax parent
-            && (current == parent.WhenTrue || current == parent.WhenFalse);
-    }
-
-    /// <summary>
     /// Tests whether an assignment is the assigned value of another assignment, using its registered
     /// immediate-parent context when it has been replaced.
     /// </summary>

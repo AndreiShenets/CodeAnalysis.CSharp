@@ -150,7 +150,7 @@ internal static class ConditionalExpressionSyntaxExtensions
             node.HasOperatorBoundaryBreak(cancellationToken)
             || IsConditional(node.WhenTrue)
             || IsConditional(node.WhenFalse)
-            || indentationWalker.IsNestedConditional(node)
+            || node.IsNested(indentationWalker)
             || node.Condition.WillBeMultiline(options, indentationWalker, cancellationToken)
             || node.WhenTrue.WillBeMultiline(options, indentationWalker, cancellationToken)
             || node.WhenFalse.WillBeMultiline(options, indentationWalker, cancellationToken)
@@ -283,6 +283,26 @@ internal static class ConditionalExpressionSyntaxExtensions
                     newLine,
                     cancellationToken
                 );
+
+        /// <summary>
+        /// Tests whether this conditional is the when-true or when-false branch of another conditional, directly or
+        /// through parentheses, resolved in its registered context. Reads only parentheses and the one conditional
+        /// above them.
+        /// </summary>
+        /// <example>For <c>isB ? 2 : 0</c> in <c>isA ? 1 : isB ? 2 : 0</c> or <c>isA ? 1 : (isB ? 2 : 0)</c>: true.
+        /// In <c>isA ? Pick(isB ? 2 : 0) : 1</c> or <c>(isB ? 2 : 0) ? 1 : 0</c>: false.</example>
+        private bool IsNested(StructuralHonestyIndentationWalker indentationWalker)
+        {
+            SyntaxNode current = indentationWalker.GetInContext(node);
+
+            while (current.Parent is ParenthesizedExpressionSyntax parentheses)
+            {
+                current = parentheses;
+            }
+
+            return current.Parent is ConditionalExpressionSyntax parent
+                && (current == parent.WhenTrue || current == parent.WhenFalse);
+        }
 
         private bool IsInline(SyntaxToken first, SyntaxToken second, CancellationToken cancellationToken) =>
             first.Span.ConnectsOnTheSameLineWith(second.Span, node.SyntaxTree, cancellationToken);
