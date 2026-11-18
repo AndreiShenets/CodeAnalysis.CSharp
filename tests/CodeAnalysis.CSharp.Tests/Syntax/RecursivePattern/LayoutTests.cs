@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_inline_clauses_designations_and_braces_below_header() =>
+    public Task No_diagnostic_for_inline_clauses_designations_and_braces_on_header_line() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             record Point(int X, int Y);
@@ -34,21 +34,19 @@ public class LayoutTests
                         Point { X: 2 } => "property",
                         Point(3, _) { Y: 3 } point => "both and designated",
 
-                        Point
-                        {
+                        Point {
                             X: 4,
                             Y: 4
                         }
-                            => "braces below type",
+                            => "braces on type line",
 
                         Point(
                             5,
                             _
-                        )
-                        {
+                        ) {
                             Y: 5
                         }
-                            => "braces below multiline positional clause",
+                            => "braces after multiline positional clause",
 
                         { } any => "empty and designated",
                         _ => "other"
@@ -121,9 +119,11 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment,
+        ExplicitUniqueAttribute = "Property clause join"
     )]
-    public Task Fix_multiline_property_clause_moves_brace_below_type_at_pattern_baseline() =>
+    public Task Fix_whitespace_only_breaks_before_property_clause_join_header_while_guarded_one_stays() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             record Point(int X, int Y);
@@ -133,13 +133,22 @@ public class LayoutTests
                 string M(object o) =>
                     o switch
                     {
-                        ↓Point {
+                        ↓Point
+                        {
                             X: 1,
                             Y: 2
                         }↑
-                            => "a",
+                            => "multiline after type",
 
-                        _ => "b"
+                        ↓Point(3, _)
+                        { Y: 3 }↑
+                            => "compact after positional clause",
+
+                        Point // keep
+                            { X: 4 }
+                            => "guarded",
+
+                        _ => "other"
                     };
             }
             """,
@@ -151,14 +160,20 @@ public class LayoutTests
                 string M(object o) =>
                     o switch
                     {
-                        Point
-                        {
+                        Point {
                             X: 1,
                             Y: 2
                         }
-                            => "a",
+                            => "multiline after type",
 
-                        _ => "b"
+                        Point(3, _) { Y: 3 }
+                            => "compact after positional clause",
+
+                        Point // keep
+                            { X: 4 }
+                            => "guarded",
+
+                        _ => "other"
                     };
             }
             """
@@ -175,7 +190,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_predicted_multiline_property_clause_moves_brace_below_type_in_one_fix() =>
+    public Task Fix_predicted_multiline_property_clause_opens_on_type_line_in_one_fix() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             record Point(long X, long Y);
@@ -199,8 +214,7 @@ public class LayoutTests
                 string M(object o) =>
                     o switch
                     {
-                        Point
-                        {
+                        Point {
                             X: 1000000000000000000,
                             Y: -2000000000000000000
                         }

@@ -19,8 +19,7 @@ public class WalkerTests
                     string M(string s) =>
                         s switch
                         {
-                            string
-                {
+                            string {
                 Length: 1
                 ,
                 Length: 2

@@ -9,7 +9,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.RecursivePattern;
 public class WalkerTests
 {
     [Test]
-    public async Task Separated_positional_clause_and_designation_use_one_more_level_while_braces_use_pattern_baseline()
+    public async Task Separated_clauses_and_designation_use_one_more_level()
     {
         RecursivePatternSyntax pattern =
             CSharpSyntaxTree.ParseFirst<RecursivePatternSyntax>(
@@ -39,7 +39,7 @@ public class WalkerTests
 
         await Assert.That(walker.GetIndentCount(pattern)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(pattern.PositionalPatternClause)).IsEqualTo(4u);
-        await Assert.That(walker.GetIndentCount(pattern.PropertyPatternClause)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(pattern.PropertyPatternClause)).IsEqualTo(4u);
         await Assert.That(walker.GetIndentCount(pattern.Designation)).IsEqualTo(4u);
     }
 }
