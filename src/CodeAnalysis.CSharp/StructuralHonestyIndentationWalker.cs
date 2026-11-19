@@ -647,6 +647,13 @@ internal sealed class StructuralHonestyIndentationWalker
                 when isFirstCodeOnLine
                 => (GetLineLeadingToken(GetFirstToken(part).GetPreviousToken()), 1),
 
+            // After a line-leading with keyword, the initializer shares the with line's baseline.
+            (_, WithExpressionSyntax with)
+                when part.IsNode
+                    && part.AsNode() is InitializerExpressionSyntax
+                    && GetLineLeadingToken(with.WithKeyword) == with.WithKeyword
+                => (with.WithKeyword, 0),
+
             // A body initializer shares its creation or with expression's baseline.
             (
                 _,
@@ -684,8 +691,9 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, AnonymousObjectCreationExpressionSyntax)
                 => (parent, 0),
 
-            // A with keyword below a multiline receiver stays at the expression baseline.
-            (SyntaxKind.WithKeyword, WithExpressionSyntax) => (parent, 0),
+            // A line-leading with keyword continues one level in, whatever its receiver.
+            (SyntaxKind.WithKeyword, WithExpressionSyntax)
+                => (parent, isFirstCodeOnLine ? 1u : 0u),
 
             (SyntaxKind.CloseParenToken, ArgumentListSyntax) => (parent, 0),
 

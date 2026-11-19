@@ -34,4 +34,64 @@ public class WalkerTests
         await Assert.That(walker.GetIndentCount(with)).IsEqualTo(2u);
         await Assert.That(walker.GetIndentCount(with.Initializer)).IsEqualTo(2u);
     }
+
+    [Test]
+    public async Task Separated_with_after_single_line_receiver_and_its_initializer_use_continuation_baseline()
+    {
+        WithExpressionSyntax with =
+            CSharpSyntaxTree.ParseFirst<WithExpressionSyntax>(
+                """
+                record R(int A);
+
+                class C
+                {
+                    static R Seed = new(1);
+
+                    R value =
+                        Seed
+                with
+                {
+                    A = 1
+                };
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(with)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(with.WithKeyword)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(with.Initializer)).IsEqualTo(3u);
+    }
+
+    [Test]
+    public async Task Separated_with_after_multiline_receiver_and_its_initializer_use_continuation_baseline()
+    {
+        WithExpressionSyntax with =
+            CSharpSyntaxTree.ParseFirst<WithExpressionSyntax>(
+                """
+                record R(int A);
+
+                class C
+                {
+                    static R Create(int a) => new(a);
+
+                    R value =
+                        Create(
+                            1
+                        )
+                with
+                {
+                    A = 1
+                };
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(with)).IsEqualTo(2u);
+        await Assert.That(walker.GetIndentCount(with.WithKeyword)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(with.Initializer)).IsEqualTo(3u);
+    }
 }
