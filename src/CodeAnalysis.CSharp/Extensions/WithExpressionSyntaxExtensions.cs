@@ -11,9 +11,12 @@ internal static class WithExpressionSyntaxExtensions
     {
         /// <summary>
         /// Formats the <c>with</c> keyword and initializer placement at the expression baseline B. After a
-        /// multiline receiver, <c>with</c> starts its own line at B, so the header is multiline and <c>{</c> follows
-        /// on its own line too. Otherwise <c>{</c> follows <see cref="InitializerHostExtensions"/> placement.
-        /// Receiver and initializer interiors stay with their owners.
+        /// multiline receiver, or one that will become multiline, <c>with</c> starts its own line at B. After a
+        /// single-line receiver, an authored or guarded break before <c>with</c> is kept and <c>with</c> continues
+        /// at B + 1. Gaps before <c>with</c> are removed. A separated <c>with</c> makes the header multiline, so
+        /// <c>{</c> follows on its own line at the <c>with</c> line's baseline; otherwise <c>{</c> follows
+        /// <see cref="InitializerHostExtensions"/> placement at B. Receiver and initializer interiors stay with
+        /// their owners.
         /// </summary>
         /// <example>At baseline 2:
         /// <code>
@@ -27,6 +30,14 @@ internal static class WithExpressionSyntaxExtensions
         ///         )
         ///         with
         ///         { }
+        /// // Before:
+        ///         Seed
+        ///
+        ///                 with { }
+        /// // After:
+        ///         Seed
+        ///             with
+        ///             { }
         /// // Before and after (unchanged):
         ///         seed with { A = 1 }
         /// </code></example>
@@ -39,16 +50,28 @@ internal static class WithExpressionSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
             bool initializerMultiline = node.Initializer.WillBeMultiline(options, indentationWalker, cancellationToken);
+            bool receiverMultiline = node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
+
+            bool keywordSeparated =
+                !node.Expression
+                    .GetLastToken()
+                    .Span.ConnectsOnTheSameLineWith(node.WithKeyword.Span, node.SyntaxTree, cancellationToken);
 
             WithExpressionSyntax result = node;
             bool keywordChanged = false;
+            uint keywordIndentCount = indentCount;
 
-            if (node.Expression.HasMultilineSpan(cancellationToken))
+            if (receiverMultiline || keywordSeparated)
             {
+                keywordIndentCount =
+                    receiverMultiline
+                        ? indentCount
+                        : indentCount + 1;
+
                 (result, keywordChanged) =
                     node.ReformatBoundaries(
                         [node.Expression, node.WithKeyword],
-                        BoundaryLayout.Structural(indentCount, breakRequired: true),
+                        BoundaryLayout.Structural(keywordIndentCount, breakRequired: true),
                         options,
                         newLine,
                         cancellationToken
@@ -58,7 +81,7 @@ internal static class WithExpressionSyntaxExtensions
             (result, bool initializerChanged) =
                 result.ReformatInitializerPlacement(
                     result.Initializer,
-                    indentCount,
+                    keywordIndentCount,
                     initializerMultiline,
                     options,
                     newLine,
