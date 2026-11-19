@@ -1,0 +1,52 @@
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class WhereClauseSyntaxExtensions
+{
+    extension(WhereClauseSyntax node)
+    {
+        /// <summary>
+        /// Places the condition after <c>where</c>: a multiline condition or an overlong <c>where</c> line starts
+        /// it one level past the clause baseline; a separated condition keeps its line without structural gaps.
+        /// </summary>
+        /// <example>With max_line_length = 30, at baseline 3:
+        /// <code>
+        /// // Before:
+        /// where item > 100000
+        /// // After:
+        /// where
+        ///     item > 100000
+        /// </code></example>
+        internal (WhereClauseSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.PlaceKeywordOperand(
+                node.WhereKeyword,
+                node.Condition,
+                options,
+                indentationWalker,
+                newLine,
+                cancellationToken
+            );
+
+        /// <summary>
+        /// Predicts whether this clause will be multiline after formatting: it is multiline now or its condition
+        /// will be.
+        /// </summary>
+        /// <example><c>where item > 0</c>: false.</example>
+        internal bool WillBeMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.HasMultilineSpan(cancellationToken)
+            || node.Condition.WillBeMultiline(options, indentationWalker, cancellationToken);
+    }
+}

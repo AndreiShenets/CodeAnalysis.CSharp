@@ -188,6 +188,15 @@ An expression or pattern on either side of a binary operator that is not itself 
 A conditional expression that is the when-true or when-false branch of another conditional, directly or wrapped in parentheses, as `isB ? 2 : 0` in `isA ? 1 : isB ? 2 : 0` or `isA ? 1 : (isB ? 2 : 0)`. Both it and the containing conditional chop, giving a staircase of nested levels.
 _Avoid_: Conditional chain, conditional unit (a chain is an access sequence; a unit chops as a whole)
 
+### Queries
+
+**Query clause**:
+One keyword-introduced step of a query expression: `from`, `let`, `join`, `where`, `orderby`, `select`, `group`, or an `into` continuation. In canonical shape every query clause starts a line at the same structural baseline as the first `from`.
+_Avoid_: Query operator, LINQ step
+
+**Clause part**:
+A keyword-led portion of a query clause that may move to its own line, such as `in items`, `on customer.Id`, `equals order.CustomerId`, `into customerOrders`, or `by customer.City`. A clause's first part never moves.
+
 ### Chains
 
 **Chain**:

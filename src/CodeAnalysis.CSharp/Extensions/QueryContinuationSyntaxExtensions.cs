@@ -1,0 +1,60 @@
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class QueryContinuationSyntaxExtensions
+{
+    extension(QueryContinuationSyntax node)
+    {
+        /// <summary>
+        /// Starts the continued body on its own line at the continuation's clause baseline, and places an identifier
+        /// separated from <c>into</c> one level past the <c>into</c> line. The <c>into</c> start belongs to the
+        /// enclosing body; the continued body places its own clauses.
+        /// </summary>
+        /// <example>At default options, with the continuation at baseline 3:
+        /// <code>
+        /// // Before:
+        /// group item by item
+        /// into
+        ///
+        ///             g select g;
+        /// // After:
+        /// group item by item
+        /// into
+        ///     g
+        /// select g;
+        /// </code></example>
+        internal (QueryContinuationSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
+            (QueryContinuationSyntax result, bool identifierChanged) =
+                node.ReformatBoundaries(
+                    [node.IntoKeyword, node.Identifier],
+                    BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            (result, bool bodyChanged) =
+                result.ReformatBoundaries(
+                    [result.Identifier, result.Body],
+                    BoundaryLayout.Structural(indentCount, breakRequired: true),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, identifierChanged || bodyChanged);
+        }
+    }
+}

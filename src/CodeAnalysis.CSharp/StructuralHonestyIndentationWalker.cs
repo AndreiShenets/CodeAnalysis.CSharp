@@ -1040,6 +1040,50 @@ internal sealed class StructuralHonestyIndentationWalker
                     && (isFirstCodeOnLine || IsConditionalOperatorLineLeading(part, conditional))
                 => (parent, 1),
 
+            // A separated query body aligns with a line-leading from; after an inline from it continues one level in.
+            (SyntaxKind.QueryBody, QueryExpressionSyntax)
+                when isFirstCodeOnLine
+                => (parent, IsFirstCodeOnLine(GetPartWithParent(parent)) ? 0u : 1u),
+
+            // Query clauses, select or group, and an into continuation share the query body's clause baseline;
+            // a continuation's body continues that baseline.
+            (_, QueryBodySyntax) or (SyntaxKind.QueryBody, QueryContinuationSyntax)
+                => (parent, 0),
+
+            // A join's into stays at the join's baseline.
+            (SyntaxKind.JoinIntoClause, JoinClauseSyntax)
+                => (parent, 0),
+
+            // Separated in, on and by parts use the clause baseline + 1.
+            (SyntaxKind.InKeyword or SyntaxKind.OnKeyword, FromClauseSyntax or JoinClauseSyntax)
+                or (SyntaxKind.ByKeyword, GroupClauseSyntax)
+                when isFirstCodeOnLine
+                => (parent, 1),
+
+            // Separated orderings and commas continue one level past the orderby line.
+            (
+                SyntaxKind.AscendingOrdering or SyntaxKind.DescendingOrdering or SyntaxKind.CommaToken,
+                OrderByClauseSyntax orderBy
+            )
+                when isFirstCodeOnLine
+                => (GetLineLeadingToken(orderBy.OrderByKeyword), 1),
+
+            // Inside a query clause a separated part continues one level past the line it follows, so equals sits
+            // below its on line and an operand below its keyword; an inline part takes its line's level.
+            (
+                _,
+                FromClauseSyntax
+                or LetClauseSyntax
+                or JoinClauseSyntax
+                or WhereClauseSyntax
+                or OrderByClauseSyntax
+                or SelectClauseSyntax
+                or GroupClauseSyntax
+            )
+                => isFirstCodeOnLine
+                    ? (GetLineLeadingToken(GetFirstToken(part).GetPreviousToken()), 1u)
+                    : (GetLineLeadingToken(GetFirstToken(part)), 0u),
+
             // A separated chained-assignment target after the first shares its enclosing target's level.
             (_, AssignmentExpressionSyntax assignment)
                 when isFirstCodeOnLine

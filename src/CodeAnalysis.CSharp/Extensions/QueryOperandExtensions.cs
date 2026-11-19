@@ -1,0 +1,80 @@
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+/// <summary>
+/// Places and inspects the operand that follows a query-clause keyword, shared by the query clauses.
+/// </summary>
+internal static class QueryOperandExtensions
+{
+    extension<TClause>(TClause node) where TClause : SyntaxNode
+    {
+        /// <summary>
+        /// Tests whether the operand after a clause keyword is multiline, or will be after its own formatting while
+        /// the keyword's line fits. On an overlong line the operand's prediction may only reflect that width, which
+        /// moving the keyword's part resolves first; a still-multiline operand is seen when the clause reconciles.
+        /// </summary>
+        /// <example>With max_line_length = 38 at baseline 3, for <c>by item % 100000</c> in
+        /// <c>group item by item % 100000;</c> (40 characters): false, although the binary would chop at its current
+        /// position. For <c>in @"first</c> above <c>second"</c>: true.</example>
+        internal bool IsOperandMultiline(
+            SyntaxToken keyword,
+            ExpressionSyntax operand,
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            operand.HasMultilineSpan(cancellationToken)
+            || (
+                !indentationWalker.IsMaxLineLengthExceeded(node, node, keyword, options)
+                && operand.WillBeMultiline(options, indentationWalker, cancellationToken)
+            );
+
+        /// <summary>
+        /// Places the operand after a clause keyword one level past the keyword's line. A multiline operand, or an
+        /// overlong keyword line, starts its own line there; a separated operand keeps its line and loses
+        /// structural gaps; an inline operand otherwise stays. The operand's interior stays with its owner.
+        /// </summary>
+        /// <example>At default options, with the clause at baseline 3:
+        /// <code>
+        /// // Before:
+        /// select @"first
+        /// second"
+        /// where
+        ///
+        ///             item > 0
+        /// // After:
+        /// select
+        ///     @"first
+        /// second"
+        /// where
+        ///     item > 0
+        /// </code>
+        /// <c>select item</c> is unchanged at default width.
+        /// </example>
+        internal (TClause Node, bool Changed) PlaceKeywordOperand(
+            SyntaxToken keyword,
+            ExpressionSyntax operand,
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            bool breakRequired =
+                operand.WillBeMultiline(options, indentationWalker, cancellationToken)
+                || indentationWalker.IsMaxLineLengthExceeded(node, node, keyword, options);
+
+            return node.ReformatBoundaries(
+                [keyword, operand],
+                BoundaryLayout.Structural(indentationWalker.GetIndentCount(node) + 1, breakRequired),
+                options,
+                newLine,
+                cancellationToken
+            );
+        }
+    }
+}

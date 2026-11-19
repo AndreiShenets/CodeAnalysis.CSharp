@@ -1,0 +1,108 @@
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class GroupClauseSyntaxExtensions
+{
+    extension(GroupClauseSyntax node)
+    {
+        /// <summary>
+        /// Places this clause's parts. The <c>by</c> part starts its own line at the clause baseline + 1 when it is
+        /// already separated, either expression will be multiline, or the <c>group</c> line is overlong; a multiline
+        /// key then starts below <c>by</c>, one level past the <c>by</c> line. A separated grouped expression uses
+        /// the clause baseline + 1. Structural gaps go; breaks are never joined; expression interiors stay with
+        /// their owners.
+        /// </summary>
+        /// <example>At default options, with the clause at baseline 3:
+        /// <code>
+        /// // Before:
+        /// group item by new
+        /// {
+        ///     Value = item
+        /// }
+        /// // After (the anonymous object reindents itself):
+        /// group item
+        ///     by
+        ///         new
+        ///         {
+        ///             Value = item
+        ///         }
+        /// </code>
+        /// <c>group item by new { Value = item }</c> is unchanged.
+        /// </example>
+        internal (GroupClauseSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
+            bool keyMultiline =
+                node.IsOperandMultiline(
+                    node.ByKeyword,
+                    node.ByExpression,
+                    options,
+                    indentationWalker,
+                    cancellationToken
+                );
+
+            bool byBreakRequired =
+                keyMultiline
+                || node.GroupExpression.WillBeMultiline(options, indentationWalker, cancellationToken)
+                || indentationWalker.IsMaxLineLengthExceeded(node, node, options);
+
+            (GroupClauseSyntax result, bool groupedChanged) =
+                node.ReformatBoundaries(
+                    [node.GroupKeyword, node.GroupExpression],
+                    BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            (result, bool byChanged) =
+                result.ReformatBoundaries(
+                    [result.GroupExpression, result.ByKeyword],
+                    BoundaryLayout.Structural(indentCount + 1, byBreakRequired),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            uint keyIndentCount =
+                result.ByKeyword.IsLeading(cancellationToken)
+                    ? indentCount + 2
+                    : indentCount + 1;
+
+            (result, bool keyChanged) =
+                result.ReformatBoundaries(
+                    [result.ByKeyword, result.ByExpression],
+                    BoundaryLayout.Structural(keyIndentCount, keyMultiline),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, groupedChanged || byChanged || keyChanged);
+        }
+
+        /// <summary>
+        /// Predicts whether this clause will be multiline after formatting: it is multiline now or either
+        /// expression will be.
+        /// </summary>
+        /// <example><c>group item by item % 2</c>: false.</example>
+        internal bool WillBeMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.HasMultilineSpan(cancellationToken)
+            || node.GroupExpression.WillBeMultiline(options, indentationWalker, cancellationToken)
+            || node.ByExpression.WillBeMultiline(options, indentationWalker, cancellationToken);
+    }
+}
