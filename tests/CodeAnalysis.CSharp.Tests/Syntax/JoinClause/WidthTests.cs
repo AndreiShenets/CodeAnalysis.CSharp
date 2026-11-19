@@ -14,54 +14,6 @@ public class WidthTests
         typeof(QueryBodySyntax),
         AssertionKind.Fix,
         Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        Items = ItemCount.Multiple,
-        MaxLineLength = 60
-    )]
-    public Task Fix_over_width_puts_on_and_into_on_own_lines_together() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(60)
-            .VerifyAsync(
-                """
-                using System.Linq;
-
-                class C
-                {
-                    void M(int[] items)
-                    {
-                        var grouped =
-                            from item in items
-                            ↓join match in items on item equals match into matches↑
-                            select matches;
-                    }
-                }
-                """,
-                """
-                using System.Linq;
-
-                class C
-                {
-                    void M(int[] items)
-                    {
-                        var grouped =
-                            from item in items
-                            join match in items
-                                on item equals match
-                            into matches
-                            select matches;
-                    }
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(JoinClauseSyntax),
-        typeof(QueryBodySyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.Above,

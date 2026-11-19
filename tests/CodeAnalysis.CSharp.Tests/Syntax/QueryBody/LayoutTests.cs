@@ -32,8 +32,11 @@ public class LayoutTests
                         from item in items
                         from other in items
                         let doubled = item * 2
-                        join match in items on item equals match
-                        join pair in items on item equals pair into pairs
+                        join match in items
+                            on item equals match
+                        join pair in items
+                            on item equals pair
+                        into pairs
                         where item > 0
                         orderby item descending, doubled
                         group doubled by item

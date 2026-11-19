@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_inline_chopped_and_fully_separated_joins() =>
+    public Task No_diagnostic_for_chopped_and_fully_separated_joins() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             using System.Linq;
@@ -28,17 +28,14 @@ public class LayoutTests
             {
                 void M(int[] items)
                 {
-                    var inline =
-                        from item in items
-                        join match in items on item equals match into matches
-                        select matches;
-
                     var chopped =
                         from item in items
                         join match in items
                             on item equals match
-                        into matches
-                        select matches;
+                        join pair in items
+                            on item equals pair
+                        into pairs
+                        select pairs;
 
                     var separated =
                         from item in items
@@ -58,13 +55,13 @@ public class LayoutTests
         typeof(JoinClauseSyntax),
         typeof(QueryBodySyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
+        Trigger.None,
+        Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_authored_break_before_into_puts_on_and_into_on_own_lines() =>
+    public Task Fix_single_line_joins_always_put_on_and_into_on_own_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             using System.Linq;
@@ -75,9 +72,9 @@ public class LayoutTests
                 {
                     var grouped =
                         from item in items
-                        ↓join match in items on item equals match
-                            into matches↑
-                        select matches;
+                        ↓join match in items on item equals match↑
+                        ↓join pair in items on item equals pair into pairs↑
+                        select pairs;
                 }
             }
             """,
@@ -92,8 +89,10 @@ public class LayoutTests
                         from item in items
                         join match in items
                             on item equals match
-                        into matches
-                        select matches;
+                        join pair in items
+                            on item equals pair
+                        into pairs
+                        select pairs;
                 }
             }
             """
