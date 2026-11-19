@@ -27,13 +27,13 @@ public class WidthTests
 
             class C
             {
-                void M(int[] items)
+                void M(int[] elements, int[] elementsA)
                 {
                     var fifty =
-                        from item in items where item > 0 select item * 10;
+                        from element in elements select element.ToString();
 
                     var fiftyOne =
-                        ↓from item in items where item > 0 select item * 100↑;
+                        ↓from element in elementsA select element.ToString()↑;
                 }
             }
             """,
@@ -42,15 +42,14 @@ public class WidthTests
 
             class C
             {
-                void M(int[] items)
+                void M(int[] elements, int[] elementsA)
                 {
                     var fifty =
-                        from item in items where item > 0 select item * 10;
+                        from element in elements select element.ToString();
 
                     var fiftyOne =
-                        from item in items
-                        where item > 0
-                        select item * 100;
+                        from element in elementsA
+                        select element.ToString();
                 }
             }
             """

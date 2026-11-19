@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_short_single_line_queries_preserving_spacing() =>
+    public Task No_diagnostic_for_short_two_clause_queries_preserving_spacing() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             using System.Linq;
@@ -29,8 +29,49 @@ public class LayoutTests
                 void M(int[] items)
                 {
                     var all = from item in items select item;
-                    var positive = from item in items where item > 0 select item;
+                    var grouped = from item in items group item by item % 2;
                     var wide = from  item  in  items  select  item;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(QueryExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.EntryCount,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_short_query_with_more_than_two_clauses_chops() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var positive =
+                        ↓from item in items where item > 0 select item↑;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var positive =
+                        from item in items
+                        where item > 0
+                        select item;
                 }
             }
             """
