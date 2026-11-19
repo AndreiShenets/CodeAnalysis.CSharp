@@ -101,7 +101,7 @@ public class LayoutTests
         Items = ItemCount.Single,
         Trivia = TriviaKind.Literal
     )]
-    public Task Fix_multiline_source_moves_in_part_below_from() =>
+    public Task Fix_multiline_source_moves_in_part_and_source_below_in() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             using System.Linq;
@@ -126,7 +126,8 @@ public class LayoutTests
                 {
                     var characters =
                         from character
-                            in @"first
+                            in
+                                @"first
             second"
                         select character;
                 }

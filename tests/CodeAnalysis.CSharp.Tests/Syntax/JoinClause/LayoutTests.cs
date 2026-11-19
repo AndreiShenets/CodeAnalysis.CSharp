@@ -164,7 +164,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.Literal
     )]
-    public Task Fix_multiline_source_moves_in_part_and_puts_on_on_own_line() =>
+    public Task Fix_multiline_source_moves_in_part_and_source_below_in_and_puts_on_on_own_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             using System.Linq;
@@ -191,7 +191,8 @@ public class LayoutTests
                     var matches =
                         from character in text
                         join other
-                            in @"first
+                            in
+                                @"first
             second"
                             on character equals other
                         select other;

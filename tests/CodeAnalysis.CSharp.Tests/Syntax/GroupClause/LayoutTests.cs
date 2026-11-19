@@ -98,7 +98,7 @@ public class LayoutTests
         Items = ItemCount.Single,
         Trivia = TriviaKind.Literal
     )]
-    public Task Fix_multiline_key_moves_by_part_below_group() =>
+    public Task Fix_multiline_key_moves_by_part_and_key_below_by() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             using System.Linq;
@@ -124,8 +124,60 @@ public class LayoutTests
                     var groups =
                         from item in items
                         group item
-                            by @"first
+                            by
+                                @"first
             second";
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(GroupClauseSyntax),
+        typeof(QueryBodySyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_multiline_anonymous_object_key_moves_below_by() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var groups =
+                        from item in items
+                        ↓group item by new
+                        {
+                            Value = item,
+                            Doubled = item * 2
+                        }↑;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var groups =
+                        from item in items
+                        group item
+                            by
+                                new
+                                {
+                                    Value = item,
+                                    Doubled = item * 2
+                                };
                 }
             }
             """
