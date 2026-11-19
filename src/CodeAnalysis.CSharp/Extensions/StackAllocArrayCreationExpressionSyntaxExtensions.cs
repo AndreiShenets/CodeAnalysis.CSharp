@@ -1,6 +1,7 @@
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -10,20 +11,24 @@ internal static class StackAllocArrayCreationExpressionSyntaxExtensions
     extension(StackAllocArrayCreationExpressionSyntax node)
     {
         /// <summary>
-        /// Formats the only owned boundary: the initializer's <c>{</c> placement at the stackalloc baseline.
-        /// The element type and initializer interior stay with their owners.
+        /// Formats the <c>stackalloc</c> / type boundary and initializer placement at stackalloc baseline B. A
+        /// whitespace-only break joins with one space; a comment-protected type stays at B + 1 with gaps removed.
+        /// <c>{</c> then follows <see cref="InitializerHostExtensions"/> placement, predicted on the original
+        /// node. Type and initializer interiors stay with their owners; no width reduction is owned.
         /// </summary>
         /// <example>At baseline 2:
         /// <code>
         /// // Before:
-        ///         stackalloc int[] {
-        ///             1
-        ///         }
+        ///         stackalloc
+        ///
+        ///             int[3]
+        ///         stackalloc // keep
+        ///         int[] { }
         /// // After:
-        ///         stackalloc int[]
-        ///         {
-        ///             1
-        ///         }
+        ///         stackalloc int[3]
+        ///         stackalloc // keep
+        ///             int[]
+        ///         { }
         /// // Before and after (unchanged):
         ///         stackalloc int[] { 1, 2 }
         /// </code></example>
@@ -32,8 +37,36 @@ internal static class StackAllocArrayCreationExpressionSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
-        ) =>
-            node.ReformatInitializerHost(node.Initializer, options, indentationWalker, newLine, cancellationToken);
+        )
+        {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
+            bool initializerMultiline =
+                node.Initializer?.WillBeMultiline(options, indentationWalker, cancellationToken) ?? false;
+
+            (StackAllocArrayCreationExpressionSyntax result, bool typeChanged) =
+                node.ReformatHeaderBoundary(
+                    node.StackAllocKeyword,
+                    node.Type,
+                    SyntaxFactory.TriviaList(SyntaxFactory.Space),
+                    indentCount + 1,
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            (result, bool initializerChanged) =
+                result.ReformatInitializerPlacement(
+                    result.Initializer,
+                    indentCount,
+                    initializerMultiline,
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, typeChanged || initializerChanged);
+        }
 
         /// <summary>
         /// Predicts whether this creation will be multiline after formatting: it already spans lines, or its

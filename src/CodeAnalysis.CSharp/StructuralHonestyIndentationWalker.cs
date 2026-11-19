@@ -664,6 +664,13 @@ internal sealed class StructuralHonestyIndentationWalker
 
             (SyntaxKind.CloseBracketToken, CollectionExpressionSyntax) => (parent, 0),
 
+            // A separated implicit rank ']' returns to the creation's baseline.
+            (
+                SyntaxKind.CloseBracketToken,
+                ImplicitArrayCreationExpressionSyntax or ImplicitStackAllocArrayCreationExpressionSyntax
+            )
+                => (parent, 0),
+
             (SyntaxKind.CloseParenToken, TupleExpressionSyntax or ParenthesizedVariableDesignationSyntax)
                 => (parent, 0),
 

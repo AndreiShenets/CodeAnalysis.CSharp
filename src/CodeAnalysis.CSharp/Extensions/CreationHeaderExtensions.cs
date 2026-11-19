@@ -11,7 +11,9 @@ internal static class CreationHeaderExtensions
     {
         /// <summary>
         /// Joins a whitespace-only header break with the supplied separator, or places a comment-protected
-        /// following part on its own line at the supplied level with gaps removed. Inline spacing stays.
+        /// following part on its own line at the supplied level with gaps removed. Standalone comments before the
+        /// following part use <paramref name="commentIndentCount"/> when supplied, otherwise the same level.
+        /// Inline spacing stays.
         /// </summary>
         /// <example>With separator one space and level 3:
         /// <code>
@@ -35,7 +37,8 @@ internal static class CreationHeaderExtensions
             uint indentCount,
             FormattingOptions options,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            uint? commentIndentCount = null
         )
         {
             SyntaxToken first =
@@ -67,7 +70,8 @@ internal static class CreationHeaderExtensions
 
             return node.ReformatBoundaries(
                 [previous, following],
-                BoundaryLayout.Structural(indentCount, breakRequired: false),
+                BoundaryLayout.Structural(indentCount, breakRequired: false)
+                    .WithCommentIndent(commentIndentCount ?? indentCount),
                 options,
                 newLine,
                 cancellationToken

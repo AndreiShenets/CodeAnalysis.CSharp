@@ -69,37 +69,5 @@ internal static class InitializerHostExtensions
                 cancellationToken
             );
         }
-
-        /// <summary>
-        /// Formats the only owned boundary of an array-creation or <c>with</c> host: its initializer's
-        /// <c>{</c> placement at the host baseline. See <see cref="ReformatInitializerPlacement"/>.
-        /// </summary>
-        /// <example>At host baseline 2:
-        /// <code>
-        /// // Before:
-        ///         new int[] {
-        ///             1
-        ///         }
-        /// // After:
-        ///         new int[]
-        ///         {
-        ///             1
-        ///         }
-        /// </code></example>
-        internal (TNode Node, bool Changed) ReformatInitializerHost(
-            InitializerExpressionSyntax? initializer,
-            FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker,
-            SyntaxTrivia newLine,
-            CancellationToken cancellationToken
-        ) =>
-            node.ReformatInitializerPlacement(
-                initializer,
-                indentationWalker.GetIndentCount(node),
-                initializer?.WillBeMultiline(options, indentationWalker, cancellationToken) ?? false,
-                options,
-                newLine,
-                cancellationToken
-            );
     }
 }
