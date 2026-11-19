@@ -10,8 +10,9 @@ internal static class OrderingSyntaxExtensions
     extension(OrderingSyntax node)
     {
         /// <summary>
-        /// Places a direction keyword separated from its expression one level past the ordering's baseline, without
-        /// structural gaps. An inline or absent direction is unchanged.
+        /// Places a direction keyword one level past the ordering's baseline, without structural gaps. An inline
+        /// direction moves to its own line when the ordering's line is overlong; it otherwise stays. An absent
+        /// direction has nothing to place.
         /// </summary>
         /// <example>With the ordering inline after <c>orderby</c> at baseline 3:
         /// <code>
@@ -22,21 +23,34 @@ internal static class OrderingSyntaxExtensions
         /// // After:
         /// orderby item
         ///     descending
-        /// </code></example>
+        /// </code>
+        /// With max_line_length = 40, <c>customer.LastVisitDate descending</c> at 16 spaces (49 characters) becomes
+        /// <c>customer.LastVisitDate</c> above <c>descending</c> one level in.
+        /// </example>
         internal (OrderingSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
             StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
-        ) =>
-            node.AscendingOrDescendingKeyword.RawKind == 0
-                ? (node, false)
-                : node.ReformatBoundaries(
-                    [node.Expression, node.AscendingOrDescendingKeyword],
-                    BoundaryLayout.Structural(indentationWalker.GetIndentCount(node) + 1, breakRequired: false),
-                    options,
-                    newLine,
-                    cancellationToken
-                );
+        )
+        {
+            SyntaxToken direction = node.AscendingOrDescendingKeyword;
+
+            if (direction.RawKind == 0)
+            {
+                return (node, false);
+            }
+
+            bool breakRequired =
+                indentationWalker.IsMaxLineLengthExceeded(node, node, direction, options);
+
+            return node.ReformatBoundaries(
+                [node.Expression, direction],
+                BoundaryLayout.Structural(indentationWalker.GetIndentCount(node) + 1, breakRequired),
+                options,
+                newLine,
+                cancellationToken
+            );
+        }
     }
 }
