@@ -1,0 +1,142 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.OrderByClause;
+
+public class LayoutTests
+{
+    [Test]
+    [TestArea(
+        typeof(OrderByClauseSyntax),
+        typeof(QueryBodySyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_inline_and_chopped_orderings() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var inline =
+                        from item in items
+                        orderby item % 2, item descending
+                        select item;
+
+                    var chopped =
+                        from item in items
+                        orderby
+                            item % 2,
+                            item descending
+                        select item;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(OrderByClauseSyntax),
+        typeof(QueryBodySyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_authored_break_puts_every_ordering_on_its_own_line_below_orderby() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var sorted =
+                        from item in items
+                        ↓orderby item % 2, item % 3,
+                            item descending↑
+                        select item;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var sorted =
+                        from item in items
+                        orderby
+                            item % 2,
+                            item % 3,
+                            item descending
+                        select item;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(OrderByClauseSyntax),
+        typeof(QueryBodySyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_chopped_orderings_use_orderby_line_baseline_plus_one_and_remove_gaps() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var sorted =
+                        from item in items
+                        ↓orderby
+
+                        item % 2,
+                                item descending↑
+                        select item;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var sorted =
+                        from item in items
+                        orderby
+                            item % 2,
+                            item descending
+                        select item;
+                }
+            }
+            """
+        );
+}
