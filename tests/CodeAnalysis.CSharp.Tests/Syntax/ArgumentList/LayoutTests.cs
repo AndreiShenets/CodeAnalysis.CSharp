@@ -362,6 +362,45 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "nested entry break joins"
+    )]
+    public Task Fix_nested_lists_stay_compact_when_the_only_break_joins_inside_a_nested_argument() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int[] N(int[] values) => values;
+
+                void M(int[] values)
+                {
+                    M(N(new ↓int
+                        [3]↑));
+                }
+            }
+            """,
+            """
+            class C
+            {
+                int[] N(int[] values) => values;
+
+                void M(int[] values)
+                {
+                    M(N(new int[3]));
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
         Trivia = TriviaKind.LineComment,
         ExplicitUniqueAttribute = "entry break remains"
     )]
