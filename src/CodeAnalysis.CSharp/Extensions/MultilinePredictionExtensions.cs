@@ -120,6 +120,25 @@ internal static class MultilinePredictionExtensions
                     => pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ParenthesizedPatternSyntax pattern
                     => pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
+                QueryExpressionSyntax query
+                    => query.WillBeMultiline(options, indentationWalker, cancellationToken),
+                QueryBodySyntax body
+                    => body.WillBeMultiline(options, indentationWalker, cancellationToken),
+                FromClauseSyntax clause
+                    => clause.WillBeMultiline(options, indentationWalker, cancellationToken),
+                LetClauseSyntax clause
+                    => clause.WillBeMultiline(options, indentationWalker, cancellationToken),
+                WhereClauseSyntax clause
+                    => clause.WillBeMultiline(options, indentationWalker, cancellationToken),
+                OrderByClauseSyntax clause
+                    => clause.WillBeMultiline(options, cancellationToken),
+                SelectClauseSyntax clause
+                    => clause.WillBeMultiline(options, indentationWalker, cancellationToken),
+                GroupClauseSyntax clause
+                    => clause.WillBeMultiline(options, indentationWalker, cancellationToken),
+                // A join always chops, and a continuation always starts its body on a new line.
+                JoinClauseSyntax or QueryContinuationSyntax
+                    => true,
                 // Patterns without layout rules of their own answer from their span or from their operand,
                 // designation or constant expression.
                 UnaryPatternSyntax pattern

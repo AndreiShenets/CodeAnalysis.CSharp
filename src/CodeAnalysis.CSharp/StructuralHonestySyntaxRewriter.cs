@@ -2396,6 +2396,174 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// For the compilation unit, calls its layout formatter, visits direct children, then calls its layout
     /// formatter on the visited root. Analysis checks the original root, visiting children only when unchanged.
     /// </example>
+    /// <summary>Chops a query body below its from clause before visiting its clauses, then reconciles after child changes.</summary>
+    public override SyntaxNode VisitQueryExpression(QueryExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (QueryExpressionSyntax)base.VisitQueryExpression(current)!
+        );
+
+    /// <summary>Starts each later clause, select or group, and continuation on its own line before visiting them, then reconciles after child changes.</summary>
+    public override SyntaxNode VisitQueryBody(QueryBodySyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (QueryBodySyntax)base.VisitQueryBody(current)!
+        );
+
+    /// <summary>Places the identifier and continued body of an into continuation before visiting the body, then reconciles after child changes.</summary>
+    public override SyntaxNode VisitQueryContinuation(QueryContinuationSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (QueryContinuationSyntax)base.VisitQueryContinuation(current)!
+        );
+
+    /// <summary>Places a from clause's parts before visiting its source, then reconciles after child changes.</summary>
+    public override SyntaxNode VisitFromClause(FromClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (FromClauseSyntax)base.VisitFromClause(current)!
+        );
+
+    /// <summary>Places a let clause's equals and value before visiting the value, then reconciles after child changes.</summary>
+    public override SyntaxNode VisitLetClause(LetClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (LetClauseSyntax)base.VisitLetClause(current)!
+        );
+
+    /// <summary>Chops a join clause before visiting its expressions, then reconciles after child changes.</summary>
+    public override SyntaxNode VisitJoinClause(JoinClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (JoinClauseSyntax)base.VisitJoinClause(current)!
+        );
+
+    /// <summary>Places a join into identifier.</summary>
+    public override SyntaxNode VisitJoinIntoClause(JoinIntoClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (JoinIntoClauseSyntax)base.VisitJoinIntoClause(current)!
+        );
+
+    /// <summary>Places a where condition before visiting it, then reconciles after child changes.</summary>
+    public override SyntaxNode VisitWhereClause(WhereClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (WhereClauseSyntax)base.VisitWhereClause(current)!
+        );
+
+    /// <summary>Chops orderby orderings before visiting them, then reconciles after child changes.</summary>
+    public override SyntaxNode VisitOrderByClause(OrderByClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (OrderByClauseSyntax)base.VisitOrderByClause(current)!
+        );
+
+    /// <summary>Places an ordering direction keyword.</summary>
+    public override SyntaxNode VisitOrdering(OrderingSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (OrderingSyntax)base.VisitOrdering(current)!
+        );
+
+    /// <summary>Places a select expression before visiting it, then reconciles after child changes.</summary>
+    public override SyntaxNode VisitSelectClause(SelectClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (SelectClauseSyntax)base.VisitSelectClause(current)!
+        );
+
+    /// <summary>Places a group clause's by part and key before visiting them, then reconciles after child changes.</summary>
+    public override SyntaxNode VisitGroupClause(GroupClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (GroupClauseSyntax)base.VisitGroupClause(current)!
+        );
+
     private TSyntaxNode VisitTwice<TSyntaxNode>(
         TSyntaxNode node,
         Func<TSyntaxNode, (TSyntaxNode NewNode, bool Changed)> format,

@@ -1,0 +1,59 @@
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class SelectClauseSyntaxExtensions
+{
+    extension(SelectClauseSyntax node)
+    {
+        /// <summary>
+        /// Places the selection after <c>select</c>: a multiline selection or an overlong <c>select</c> line
+        /// starts it one level past the clause baseline; a separated selection keeps its line without structural
+        /// gaps.
+        /// </summary>
+        /// <example>At default options, with the clause at baseline 3:
+        /// <code>
+        /// // Before:
+        /// select new
+        /// {
+        ///     Value = item
+        /// }
+        /// // After (the anonymous object reindents itself):
+        /// select
+        ///     new
+        ///     {
+        ///         Value = item
+        ///     }
+        /// </code></example>
+        internal (SelectClauseSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        ) =>
+            node.PlaceKeywordOperand(
+                node.SelectKeyword,
+                node.Expression,
+                options,
+                indentationWalker,
+                newLine,
+                cancellationToken
+            );
+
+        /// <summary>
+        /// Predicts whether this clause will be multiline after formatting: it is multiline now or its selection
+        /// will be.
+        /// </summary>
+        /// <example><c>select item</c>: false.</example>
+        internal bool WillBeMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.HasMultilineSpan(cancellationToken)
+            || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
+    }
+}
