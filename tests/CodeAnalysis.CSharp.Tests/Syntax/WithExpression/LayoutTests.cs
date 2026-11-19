@@ -46,8 +46,8 @@ public class LayoutTests
                     Create(
                         1
                     )
-                    with
-                    { };
+                        with
+                        { };
 
                 R separatedWith =
                     Seed
@@ -166,7 +166,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_multiline_receiver_moves_with_and_initializer_to_own_lines_at_receiver_baseline() =>
+    public Task Fix_multiline_receiver_moves_with_and_initializer_to_own_lines_one_level_in() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             record R(int A);
@@ -204,26 +204,26 @@ public class LayoutTests
                     Create(
                         1
                     )
-                    with
-                    { };
+                        with
+                        { };
 
                 R compact =
                     Create(
                         1
                     )
-                    with
-                    {
-                        A = 1
-                    };
+                        with
+                        {
+                            A = 1
+                        };
 
                 R multiline =
                     Create(
                         1
                     )
-                    with
-                    {
-                        A = 1
-                    };
+                        with
+                        {
+                            A = 1
+                        };
             }
             """
         );
@@ -240,7 +240,7 @@ public class LayoutTests
         Gaps = Gap.SingleBlankLine,
         Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_separated_with_after_single_line_receiver_continues_one_level_in() =>
+    public Task Fix_separated_with_continues_one_level_in() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             record R(int A);
@@ -261,6 +261,11 @@ public class LayoutTests
                 R guarded =
                     ↓Seed // keep
                     with { }↑;
+
+                R nested =
+                    ↓Seed
+                        with { A = 1 }
+                        with { A = 2 }↑;
             }
             """,
             """
@@ -286,6 +291,17 @@ public class LayoutTests
                     Seed // keep
                         with
                         { };
+
+                R nested =
+                    Seed
+                        with
+                        {
+                            A = 1
+                        }
+                        with
+                        {
+                            A = 2
+                        };
             }
             """
         );
@@ -337,10 +353,10 @@ public class LayoutTests
                     Seeds.Where(IsActive)
                         .Select(Copy)
                         .First()
-                    with
-                    {
-                        A = 1
-                    };
+                        with
+                        {
+                            A = 1
+                        };
             }
             """
         );
