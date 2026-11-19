@@ -253,7 +253,7 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_unbound_nameof_omitted_interior_collapses_inside_chopped_arguments() =>
+    public Task Fix_unbound_nameof_omitted_interior_collapses_and_keeps_arguments_compact() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             using System.Collections.Generic;
@@ -261,8 +261,8 @@ public class HostTests
             class C
             {
                 string name =
-                    nameof↓(List<
-                    >)↑;
+                    nameof(List↓<
+                    >↑);
             }
             """,
             """
@@ -271,9 +271,7 @@ public class HostTests
             class C
             {
                 string name =
-                    nameof(
-                        List<>
-                    );
+                    nameof(List<>);
             }
             """
         );

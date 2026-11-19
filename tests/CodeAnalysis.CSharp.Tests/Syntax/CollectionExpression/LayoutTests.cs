@@ -157,4 +157,35 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(CollectionExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "entry break joins"
+    )]
+    public Task Fix_collection_stays_compact_when_its_only_break_joins_inside_an_element() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int[][] values =
+                    [new ↓int
+                        [3]↑];
+            }
+            """,
+            """
+            class C
+            {
+                int[][] values =
+                    [new int[3]];
+            }
+            """
+        );
 }
