@@ -72,8 +72,8 @@ internal static class InvocationExpressionSyntaxExtensions
         }
 
         /// <summary>
-        /// Predicts whether this invocation will be multiline after formatting: it already spans lines, or its
-        /// callee or argument list will, such as an expanding chain callee. The invocation has no width step of its
+        /// Predicts whether this invocation will be multiline after formatting: a break remains between its callee
+        /// and argument list, or either will be multiline, such as an expanding chain callee. The invocation has no width step of its
         /// own. Read-only.
         /// </summary>
         /// <example><c>M(x =&gt; { return x; })</c> and <c>items.FilterBy(value).OrderBy(value).ThenBy(value)</c>
@@ -83,8 +83,6 @@ internal static class InvocationExpressionSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
-            || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken)
-            || node.ArgumentList.WillBeMultiline(options, indentationWalker, cancellationToken);
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken);
     }
 }
