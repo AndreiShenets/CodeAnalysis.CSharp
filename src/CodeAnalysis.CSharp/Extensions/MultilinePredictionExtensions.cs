@@ -94,6 +94,10 @@ internal static class MultilinePredictionExtensions
                     => element.Expression.WillBeMultiline(options, indentationWalker, cancellationToken),
                 SpreadElementSyntax spread
                     => spread.WillBeMultiline(options, indentationWalker, cancellationToken),
+                QualifiedNameSyntax name
+                    => name.WillBeMultiline(options, indentationWalker, cancellationToken),
+                AliasQualifiedNameSyntax name
+                    => name.WillBeMultiline(options, indentationWalker, cancellationToken),
                 GenericNameSyntax name
                     => name.WillBeMultiline(options, indentationWalker, cancellationToken),
                 TypeArgumentListSyntax list
