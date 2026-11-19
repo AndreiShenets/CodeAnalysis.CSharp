@@ -69,8 +69,8 @@ internal static class ArrayCreationExpressionSyntaxExtensions
         }
 
         /// <summary>
-        /// Predicts whether this creation will be multiline after formatting: it already spans lines, or its
-        /// initializer will. Read-only.
+        /// Predicts whether this creation will be multiline after formatting: a break remains between its own
+        /// parts, or its type or initializer will be multiline. Read-only.
         /// </summary>
         /// <example><c>new int[] { 1, 2 }</c> returns false at default width.</example>
         internal bool WillBeMultiline(
@@ -78,7 +78,6 @@ internal static class ArrayCreationExpressionSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
-            || (node.Initializer?.WillBeMultiline(options, indentationWalker, cancellationToken) ?? false);
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken);
     }
 }

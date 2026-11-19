@@ -731,6 +731,13 @@ internal sealed class StructuralHonestyIndentationWalker
                 when part.IsNode || part.IsKind(SyntaxKind.CommaToken)
                 => (parent, 1),
 
+            // Rank sizes and commas use one level beyond the rank; the closer returns to it.
+            (SyntaxKind.CloseBracketToken, ArrayRankSpecifierSyntax) => (parent, 0),
+
+            (_, ArrayRankSpecifierSyntax)
+                when part.IsNode || part.IsKind(SyntaxKind.CommaToken)
+                => (parent, 1),
+
             // Constraints and their commas continue one level past the colon's prefix level.
             (SyntaxKind.CommaToken, TypeParameterConstraintClauseSyntax)
                 => (parent, 2),

@@ -37,12 +37,22 @@ internal static class BracketedArgumentListSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
+            bool authoredMultiline =
+                node.IsAuthoredMultiline(
+                    node.OpenBracketToken,
+                    node.Arguments.GetWithSeparators(),
+                    node.CloseBracketToken,
+                    options,
+                    indentationWalker,
+                    cancellationToken
+                );
+
             (BracketedArgumentListSyntax result, bool normalized) =
-                node.Reformat(options, indentCount, false, newLine, cancellationToken);
+                node.Reformat(options, indentCount, authoredMultiline, newLine, cancellationToken);
 
             bool widthChanged = false;
 
-            if (!result.IsMultiline(cancellationToken)
+            if (!authoredMultiline
                 && node.WillChop(result, options, indentationWalker, cancellationToken)
             )
             {
@@ -63,7 +73,14 @@ internal static class BracketedArgumentListSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsAuthoredMultiline(
+                node.OpenBracketToken,
+                node.Arguments.GetWithSeparators(),
+                node.CloseBracketToken,
+                options,
+                indentationWalker,
+                cancellationToken
+            )
             || node.WillChop(node, options, indentationWalker, cancellationToken);
 
         /// <summary>
@@ -118,13 +135,11 @@ internal static class BracketedArgumentListSyntaxExtensions
         private (BracketedArgumentListSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
             uint indentCount,
-            bool expandForWidth,
+            bool expanded,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
-            bool expanded = node.IsMultiline(cancellationToken) || (expandForWidth && node.Arguments.Count > 0);
-
             (BracketedArgumentListSyntax result, bool joined) = node.JoinOwnedBoundaries(cancellationToken);
 
             (result, bool normalized) =
@@ -181,12 +196,5 @@ internal static class BracketedArgumentListSyntaxExtensions
                 ? (node, false)
                 : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
         }
-
-        private bool IsMultiline(CancellationToken cancellationToken) =>
-            !node.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
-                node.CloseBracketToken.Span,
-                node.SyntaxTree,
-                cancellationToken
-            );
     }
 }

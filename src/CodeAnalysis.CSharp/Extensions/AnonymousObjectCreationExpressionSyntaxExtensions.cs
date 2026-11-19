@@ -47,7 +47,7 @@ internal static class AnonymousObjectCreationExpressionSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             bool expanded =
-                node.IsBodyMultiline(cancellationToken)
+                node.IsAuthoredMultiline(options, indentationWalker, cancellationToken)
                 || node.WillExpand(options, indentationWalker, cancellationToken);
 
             (AnonymousObjectCreationExpressionSyntax result, bool joined) = node.JoinCommas(cancellationToken);
@@ -91,8 +91,27 @@ internal static class AnonymousObjectCreationExpressionSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsAuthoredMultiline(options, indentationWalker, cancellationToken)
             || node.WillExpand(options, indentationWalker, cancellationToken);
+
+        /// <summary>
+        /// Whether this list is authored multiline: a break remains at an owned boundary or inside an entry that
+        /// will be multiline. A break inside an entry that the entry's owner will join does not count.
+        /// </summary>
+        /// <example>See <see cref="MultilinePredictionExtensions"/> for the shared rule.</example>
+        private bool IsAuthoredMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.IsAuthoredMultiline(
+                node.OpenBraceToken,
+                node.Initializers.GetWithSeparators(),
+                node.CloseBraceToken,
+                options,
+                indentationWalker,
+                cancellationToken
+            );
 
         /// <summary>
         /// Decides expansion of a nonempty compact body: more than three members, <c>new {…}</c> longer than 50
@@ -109,7 +128,6 @@ internal static class AnonymousObjectCreationExpressionSyntaxExtensions
             CancellationToken cancellationToken
         ) =>
             node.Initializers.Count > 0
-            && !node.IsBodyMultiline(cancellationToken)
             && (
                 node.Initializers.Count > CompactMemberLimit
                 || node.NewKeyword.IsSyntaxWidthExceeded(
@@ -169,12 +187,5 @@ internal static class AnonymousObjectCreationExpressionSyntaxExtensions
                 ? (node, false)
                 : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
         }
-
-        private bool IsBodyMultiline(CancellationToken cancellationToken) =>
-            !node.OpenBraceToken.Span.ConnectsOnTheSameLineWith(
-                node.CloseBraceToken.Span,
-                node.SyntaxTree,
-                cancellationToken
-            );
     }
 }

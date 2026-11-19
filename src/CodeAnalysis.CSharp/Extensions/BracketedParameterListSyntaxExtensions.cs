@@ -13,9 +13,10 @@ internal static class BracketedParameterListSyntaxExtensions
     extension(BracketedParameterListSyntax node)
     {
         /// <summary>
-        /// Joins selected parameter/comma boundaries, then normalizes authored multiline lists or chops a compact
-        /// list whose current opener line exceeds the limit. Entry starts use the opener baseline +1; the closer
-        /// uses the opener baseline. Preserves parameter interiors, inline spacing and both exterior boundaries.
+        /// Joins selected parameter/comma boundaries, then normalizes authored multiline lists (a break remains after
+        /// the parameters' own formatting) or chops a compact list whose current opener line exceeds the limit. Entry
+        /// starts use the opener baseline +1; the closer uses the opener baseline. Preserves parameter interiors,
+        /// inline spacing and both exterior boundaries.
         /// Read-only walker measurement retains the current parent placement without formatting the indexer.
         /// </summary>
         /// <example>At baseline 1, with default indentation and max_line_length = 30:
@@ -47,7 +48,15 @@ internal static class BracketedParameterListSyntaxExtensions
             }
 
             uint indentCount = indentationWalker.GetIndentCount(node);
-            bool authoredMultiline = node.Span.IsMultiline(node.SyntaxTree, cancellationToken);
+            bool authoredMultiline =
+                node.IsAuthoredMultiline(
+                    node.OpenBracketToken,
+                    node.Parameters.GetWithSeparators(),
+                    node.CloseBracketToken,
+                    options,
+                    indentationWalker,
+                    cancellationToken
+                );
 
             (BracketedParameterListSyntax result, bool joined) = node.JoinCommaBoundaries(cancellationToken);
 
@@ -56,7 +65,7 @@ internal static class BracketedParameterListSyntaxExtensions
 
             bool widthChanged = false;
 
-            if (!result.Span.IsMultiline(result.SyntaxTree, cancellationToken)
+            if (!authoredMultiline
                 && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
             )
             {

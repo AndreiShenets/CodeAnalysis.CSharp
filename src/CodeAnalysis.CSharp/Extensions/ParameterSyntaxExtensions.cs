@@ -13,12 +13,12 @@ internal static class ParameterSyntaxExtensions
         /// <summary>
         /// Formats the parameter's own part boundaries and attribute exterior at the list-established parameter
         /// baseline. Separated modifiers, type, name and default keep their authored breaks at baseline + 1 without
-        /// gaps; a multiline type always separates from the modifiers before it and the name after it. The whole
-        /// attribute sequence splits at the baseline when physically multiline, when the remainder is multiline, or
-        /// when the parameter starts its line and that line exceeds the width. A still-overlong leading parameter
-        /// then moves its name, type and modifiers to baseline + 1, right to left, unless its default value's own
-        /// split after <c>=</c> would fit. A default equals alone on its line first joins the name with one space at a
-        /// whitespace-only boundary. The containing list owns the parameter start and separators;
+        /// gaps; a type that will be multiline always separates from the modifiers before it and the name after it.
+        /// The whole attribute sequence splits at the baseline when physically multiline, when the remainder is
+        /// multiline, or when the parameter starts its line and that line exceeds the width. A still-overlong leading
+        /// parameter then moves its name, type and modifiers to baseline + 1, right to left, unless its default
+        /// value's own split after <c>=</c> would fit. A default equals alone on its line first joins the name with one
+        /// space at a whitespace-only boundary. The containing list owns the parameter start and separators;
         /// attribute-list, type and default interiors stay child-owned.
         /// </summary>
         /// <example>At parameter baseline 2 with default options and max_line_length = 40:
@@ -66,8 +66,16 @@ internal static class ParameterSyntaxExtensions
                     ? node.JoinLoneEquals(initializer, cancellationToken)
                     : (node, false);
 
+            bool typeMultiline = node.Type?.WillBeMultiline(options, indentationWalker, cancellationToken) ?? false;
+
             (ParameterSyntax result, bool changed) =
-                joinedNode.ReformatPartBoundaries(options, indentCount + 1, newLine, cancellationToken);
+                joinedNode.ReformatPartBoundaries(
+                    options,
+                    indentCount + 1,
+                    typeMultiline,
+                    newLine,
+                    cancellationToken
+                );
 
             changed |= equalsJoined;
 
@@ -110,7 +118,8 @@ internal static class ParameterSyntaxExtensions
         /// <summary>
         /// Normalizes the boundaries between modifiers, type, name and default: an authored break places the
         /// following part at the supplied continuation level and removes gaps; inline spacing and comment-guarded
-        /// placement are preserved. A multiline type requires breaks on both sides; its interior is unchanged.
+        /// placement are preserved. A type predicted multiline on the original parameter requires breaks on both
+        /// sides; its interior is unchanged.
         /// </summary>
         /// <example>At continuation level 3 with default options:
         /// <code><![CDATA[
@@ -139,6 +148,7 @@ internal static class ParameterSyntaxExtensions
         private (ParameterSyntax Node, bool Changed) ReformatPartBoundaries(
             FormattingOptions options,
             uint continuationIndentCount,
+            bool typeMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -152,7 +162,7 @@ internal static class ParameterSyntaxExtensions
                     cancellationToken
                 );
 
-            if (result.Type is not { } type || !type.Span.IsMultiline(result.SyntaxTree, cancellationToken))
+            if (result.Type is not { } type || !typeMultiline)
             {
                 return (result, changed);
             }
@@ -281,6 +291,27 @@ internal static class ParameterSyntaxExtensions
                 cancellationToken
             );
         }
+
+        /// <summary>
+        /// Predicts whether this parameter will be multiline after its own formatting: a break remains between its
+        /// direct parts (attribute lists, modifiers, type, name, default), or one of its child parts will be
+        /// multiline. A break inside a type that the type's owner will join does not count. Read-only.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// int
+        ///     [,] values     // false: the rank break joins
+        /// int // keep
+        ///     [,] values     // true: the guarded rank stays separated
+        /// ref
+        ///     int value      // true: the authored part break stays
+        /// </code></example>
+        internal bool WillBeMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken);
 
         /// <summary>Returns modifiers, the optional type and the name: the parts that move for width.</summary>
         /// <example>

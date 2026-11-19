@@ -1834,6 +1834,32 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (BracketedArgumentListSyntax)base.VisitBracketedArgumentList(current)!
         );
 
+    public override SyntaxNode VisitArrayType(ArrayTypeSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ArrayTypeSyntax)base.VisitArrayType(current)!
+        );
+
+    public override SyntaxNode VisitArrayRankSpecifier(ArrayRankSpecifierSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.Reformat(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ArrayRankSpecifierSyntax)base.VisitArrayRankSpecifier(current)!
+        );
+
     public override SyntaxNode VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) =>
         VisitTwice(
             node,

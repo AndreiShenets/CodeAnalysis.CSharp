@@ -1,13 +1,12 @@
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
 internal static class CreationHeaderExtensions
 {
-    extension<TNode>(TNode node) where TNode : ExpressionSyntax
+    extension<TNode>(TNode node) where TNode : SyntaxNode
     {
         /// <summary>
         /// Joins a whitespace-only header break with the supplied separator, or places a comment-protected

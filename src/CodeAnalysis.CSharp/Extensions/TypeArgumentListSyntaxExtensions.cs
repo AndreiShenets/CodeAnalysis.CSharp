@@ -51,12 +51,22 @@ internal static class TypeArgumentListSyntaxExtensions
                 return node.ReformatOmitted(options, indentCount, newLine, cancellationToken);
             }
 
+            bool authoredMultiline =
+                node.IsAuthoredMultiline(
+                    node.LessThanToken,
+                    node.Arguments.GetWithSeparators(),
+                    node.GreaterThanToken,
+                    options,
+                    indentationWalker,
+                    cancellationToken
+                );
+
             (TypeArgumentListSyntax result, bool normalized) =
-                node.Reformat(options, indentCount, false, newLine, cancellationToken);
+                node.Reformat(options, indentCount, authoredMultiline, newLine, cancellationToken);
 
             bool widthChanged = false;
 
-            if (!result.IsMultiline(cancellationToken)
+            if (!authoredMultiline
                 && node.WillChopForWidth(result, options, indentationWalker, cancellationToken)
             )
             {
@@ -87,12 +97,20 @@ internal static class TypeArgumentListSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (!node.IsMultiline(cancellationToken))
+            if (node.IsOmittedOnly())
             {
-                return !node.IsOmittedOnly() && node.WillChopForWidth(node, options, indentationWalker, cancellationToken);
+                return node.IsMultiline(cancellationToken) && !node.HasWhitespaceOnlyInterior();
             }
 
-            return !node.IsOmittedOnly() || !node.HasWhitespaceOnlyInterior();
+            return node.IsAuthoredMultiline(
+                    node.LessThanToken,
+                    node.Arguments.GetWithSeparators(),
+                    node.GreaterThanToken,
+                    options,
+                    indentationWalker,
+                    cancellationToken
+                )
+                || node.WillChopForWidth(node, options, indentationWalker, cancellationToken);
         }
 
         /// <summary>
@@ -193,13 +211,11 @@ internal static class TypeArgumentListSyntaxExtensions
         private (TypeArgumentListSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
             uint indentCount,
-            bool expandForWidth,
+            bool expanded,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
-            bool expanded = node.IsMultiline(cancellationToken) || expandForWidth;
-
             (TypeArgumentListSyntax result, bool joined) = node.JoinCommaBoundaries(cancellationToken);
 
             (result, bool normalized) =

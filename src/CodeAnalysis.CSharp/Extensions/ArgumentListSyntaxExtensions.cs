@@ -37,12 +37,22 @@ internal static class ArgumentListSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
+            bool authoredMultiline =
+                node.IsAuthoredMultiline(
+                    node.OpenParenToken,
+                    node.Arguments.GetWithSeparators(),
+                    node.CloseParenToken,
+                    options,
+                    indentationWalker,
+                    cancellationToken
+                );
+
             (ArgumentListSyntax result, bool normalized) =
-                node.Reformat(options, indentCount, false, newLine, cancellationToken);
+                node.Reformat(options, indentCount, authoredMultiline, newLine, cancellationToken);
 
             bool widthChanged = false;
 
-            if (!result.IsMultiline(cancellationToken)
+            if (!authoredMultiline
                 && node.WillChop(result, options, indentationWalker, cancellationToken)
             )
             {
@@ -63,7 +73,14 @@ internal static class ArgumentListSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsAuthoredMultiline(
+                node.OpenParenToken,
+                node.Arguments.GetWithSeparators(),
+                node.CloseParenToken,
+                options,
+                indentationWalker,
+                cancellationToken
+            )
             || node.WillChop(node, options, indentationWalker, cancellationToken);
 
         /// <summary>
@@ -123,13 +140,11 @@ internal static class ArgumentListSyntaxExtensions
         internal (ArgumentListSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
             uint indentCount,
-            bool expandForWidth,
+            bool expanded,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
-            bool expanded = node.IsMultiline(cancellationToken) || (expandForWidth && node.Arguments.Count > 0);
-
             (ArgumentListSyntax result, bool joined) = node.JoinOwnedBoundaries(cancellationToken);
 
             if (result.Arguments.Count == 0)
