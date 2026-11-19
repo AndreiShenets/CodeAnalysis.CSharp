@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_inline_and_separated_by_parts() =>
+    public Task No_diagnostic_for_inline_compact_anonymous_and_separated_by_parts() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             using System.Linq;
@@ -31,6 +31,10 @@ public class LayoutTests
                     var inline =
                         from item in items
                         group item by item % 2;
+
+                    var compactKey =
+                        from item in items
+                        group item by new { Value = item, Doubled = item * 2 };
 
                     var separated =
                         from item in items
