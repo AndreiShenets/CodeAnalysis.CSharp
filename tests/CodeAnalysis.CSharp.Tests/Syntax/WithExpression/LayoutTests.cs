@@ -48,6 +48,13 @@ public class LayoutTests
                     )
                     with
                     { };
+
+                R separatedWith =
+                    Seed
+                        with
+                        {
+                            A = 1
+                        };
             }
             """
         );
@@ -213,6 +220,123 @@ public class LayoutTests
                     Create(
                         1
                     )
+                    with
+                    {
+                        A = 1
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(WithExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_separated_with_after_single_line_receiver_continues_one_level_in() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            record R(int A);
+
+            class C
+            {
+                static R Seed = new(1);
+
+                R value =
+                    ↓Seed
+                            with { A = 1 }↑;
+
+                R gap =
+                    ↓Seed
+
+                    with { }↑;
+
+                R guarded =
+                    ↓Seed // keep
+                    with { }↑;
+            }
+            """,
+            """
+            record R(int A);
+
+            class C
+            {
+                static R Seed = new(1);
+
+                R value =
+                    Seed
+                        with
+                        {
+                            A = 1
+                        };
+
+                R gap =
+                    Seed
+                        with
+                        { };
+
+                R guarded =
+                    Seed // keep
+                        with
+                        { };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(WithExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_predicted_multiline_receiver_moves_with_and_initializer_in_one_fix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            record R(int A);
+
+            class C
+            {
+                static R[] Seeds = [];
+
+                static bool IsActive(R r) => true;
+
+                static R Copy(R r) => r;
+
+                R value =
+                    ↓Seeds.Where(IsActive).Select(Copy).First() with { A = 1 }↑;
+            }
+            """,
+            """
+            using System.Linq;
+
+            record R(int A);
+
+            class C
+            {
+                static R[] Seeds = [];
+
+                static bool IsActive(R r) => true;
+
+                static R Copy(R r) => r;
+
+                R value =
+                    Seeds.Where(IsActive)
+                        .Select(Copy)
+                        .First()
                     with
                     {
                         A = 1
