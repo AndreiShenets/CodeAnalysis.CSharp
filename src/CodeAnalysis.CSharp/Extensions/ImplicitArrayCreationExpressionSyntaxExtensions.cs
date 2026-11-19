@@ -10,30 +10,96 @@ internal static class ImplicitArrayCreationExpressionSyntaxExtensions
     extension(ImplicitArrayCreationExpressionSyntax node)
     {
         /// <summary>
-        /// Formats the only owned boundary: the initializer's <c>{</c> placement at the creation baseline.
-        /// The rank brackets and initializer interior stay with their owners.
+        /// Formats the <c>new</c> / <c>[</c> boundary, the rank-token boundaries and initializer placement at
+        /// creation baseline B. A whitespace-only break joins with no separator; inline spacing stays. A
+        /// comment-protected <c>[</c> or <c>,</c> stays at B + 1 and a protected <c>]</c> at B, with gaps removed;
+        /// standalone comments before <c>]</c> use B + 1. <c>{</c> then follows
+        /// <see cref="InitializerHostExtensions"/> placement, predicted on the original node. The initializer
+        /// interior stays with its owner; no width reduction is owned.
         /// </summary>
         /// <example>At baseline 2:
         /// <code>
         /// // Before:
-        ///         new[] {
-        ///             1
-        ///         }
+        ///         new
+        ///             [] { 1 }
+        ///         new[, // keep
+        ///         ,] { { { 1 } } }
+        ///         new[ // keep
+        ///             ] { 1 }
         /// // After:
-        ///         new[]
-        ///         {
-        ///             1
-        ///         }
+        ///         new[] { 1 }
+        ///         new[, // keep
+        ///             ,] { { { 1 } } }
+        ///         new[ // keep
+        ///         ] { 1 }
         /// // Before and after (unchanged):
-        ///         new[] { 1, 2 }
+        ///         new [] { 1, 2 }
         /// </code></example>
         internal (ImplicitArrayCreationExpressionSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
             StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
-        ) =>
-            node.ReformatInitializerHost(node.Initializer, options, indentationWalker, newLine, cancellationToken);
+        )
+        {
+            uint indentCount = indentationWalker.GetIndentCount(node);
+
+            bool initializerMultiline =
+                node.Initializer.WillBeMultiline(options, indentationWalker, cancellationToken);
+
+            (ImplicitArrayCreationExpressionSyntax result, bool changed) =
+                node.ReformatHeaderBoundary(
+                    node.NewKeyword,
+                    node.OpenBracketToken,
+                    default,
+                    indentCount + 1,
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            for (int index = 1; index <= node.Commas.Count + 1; index++)
+            {
+                bool closer = index > result.Commas.Count;
+
+                (result, bool tokenChanged) =
+                    result.ReformatHeaderBoundary(
+                        result.GetRankToken(index - 1),
+                        result.GetRankToken(index),
+                        default,
+                        closer ? indentCount : indentCount + 1,
+                        options,
+                        newLine,
+                        cancellationToken,
+                        commentIndentCount: indentCount + 1
+                    );
+
+                changed |= tokenChanged;
+            }
+
+            (result, bool initializerChanged) =
+                result.ReformatInitializerPlacement(
+                    result.Initializer,
+                    indentCount,
+                    initializerMultiline,
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, changed || initializerChanged);
+        }
+
+        /// <summary>
+        /// Returns the rank token at <paramref name="index"/> in <c>[</c>, commas, <c>]</c> order.
+        /// </summary>
+        /// <example>For <c>new[,] { { 1 } }</c>: 0 returns <c>[</c>, 1 returns <c>,</c>, 2 returns <c>]</c>.</example>
+        private SyntaxToken GetRankToken(int index) =>
+            index == 0
+                ? node.OpenBracketToken
+                : index <= node.Commas.Count
+                    ? node.Commas[index - 1]
+                    : node.CloseBracketToken;
 
         /// <summary>
         /// Predicts whether this creation will be multiline after formatting: it already spans lines, or its

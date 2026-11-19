@@ -133,4 +133,136 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(StackAllocArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task No_diagnostic_for_omitted_initializer_pointer_and_guarded_type() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                unsafe class C
+                {
+                    void M(int n)
+                    {
+                        System.Span<int> span = stackalloc int[n];
+
+                        int* pointer = stackalloc int[3];
+
+                        System.Span<int> guarded =
+                            stackalloc // keep
+                                int[3];
+
+                        int* guardedInitializer =
+                            stackalloc // keep
+                                int[]
+                            { };
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(StackAllocArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine,
+        ExplicitUniqueAttribute = "stackalloc / type join"
+    )]
+    public Task Fix_whitespace_only_stackalloc_type_break_joins_with_one_space() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                unsafe class C
+                {
+                    void M()
+                    {
+                        int* pointer =
+                            ↓stackalloc
+
+                                int[3]↑;
+
+                        System.Span<int> initializer =
+                            ↓stackalloc
+                            int[] { 1 }↑;
+                    }
+                }
+                """,
+                """
+                unsafe class C
+                {
+                    void M()
+                    {
+                        int* pointer =
+                            stackalloc int[3];
+
+                        System.Span<int> initializer =
+                            stackalloc int[] { 1 };
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(StackAllocArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_guarded_type_stays_at_stackalloc_continuation_and_moves_initializer_below() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Span<int> sized =
+                        ↓stackalloc // keep
+                        int[3]↑;
+
+                    System.Span<int> initializer =
+                        ↓stackalloc // keep
+
+                                int[] { }↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Span<int> sized =
+                        stackalloc // keep
+                            int[3];
+
+                    System.Span<int> initializer =
+                        stackalloc // keep
+                            int[]
+                        { };
+                }
+            }
+            """
+        );
 }

@@ -133,4 +133,166 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ImplicitStackAllocArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task No_diagnostic_for_pointer_inline_spacing_and_guarded_brackets() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                unsafe class C
+                {
+                    void M()
+                    {
+                        int* pointer = stackalloc[] { 1 };
+
+                        System.Span<int> spaced = stackalloc [] { 1 };
+
+                        System.Span<int> guardedOpener =
+                            stackalloc // keep
+                                []
+                            {
+                                1
+                            };
+
+                        System.Span<int> guardedCloser =
+                            stackalloc[ // keep
+                            ]
+                            {
+                                1
+                            };
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ImplicitStackAllocArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine,
+        ExplicitUniqueAttribute = "stackalloc and bracket joins"
+    )]
+    public Task Fix_whitespace_only_stackalloc_and_bracket_breaks_join_with_no_separator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                unsafe class C
+                {
+                    void M()
+                    {
+                        int* opener =
+                            ↓stackalloc
+                                [] { 1 }↑;
+
+                        System.Span<int> closer =
+                            ↓stackalloc[
+
+                            ] { 1 }↑;
+                    }
+                }
+                """,
+                """
+                unsafe class C
+                {
+                    void M()
+                    {
+                        int* opener =
+                            stackalloc[] { 1 };
+
+                        System.Span<int> closer =
+                            stackalloc[] { 1 };
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ImplicitStackAllocArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_guarded_bracket_breaks_keep_tokens_at_stackalloc_relative_levels() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Span<int> opener =
+                        ↓stackalloc // keep
+                        []
+                        {
+                            1
+                        }↑;
+
+                    System.Span<int> closer =
+                        ↓stackalloc[ // keep
+                            ]
+                        {
+                            1
+                        }↑;
+
+                    System.Span<int> comment =
+                        ↓stackalloc[
+                        // keep
+                        ]
+                        {
+                            1
+                        }↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Span<int> opener =
+                        stackalloc // keep
+                            []
+                        {
+                            1
+                        };
+
+                    System.Span<int> closer =
+                        stackalloc[ // keep
+                        ]
+                        {
+                            1
+                        };
+
+                    System.Span<int> comment =
+                        stackalloc[
+                            // keep
+                        ]
+                        {
+                            1
+                        };
+                }
+            }
+            """
+        );
 }

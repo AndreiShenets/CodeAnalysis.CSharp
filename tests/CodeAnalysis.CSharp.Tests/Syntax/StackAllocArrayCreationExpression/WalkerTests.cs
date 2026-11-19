@@ -33,4 +33,28 @@ public class WalkerTests
         await Assert.That(walker.GetIndentCount(creation)).IsEqualTo(3u);
         await Assert.That(walker.GetIndentCount(creation.Initializer)).IsEqualTo(3u);
     }
+
+    [Test]
+    public async Task Separated_type_uses_stackalloc_continuation()
+    {
+        StackAllocArrayCreationExpressionSyntax creation =
+            CSharpSyntaxTree.ParseFirst<StackAllocArrayCreationExpressionSyntax>(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        System.Span<int> value =
+                            stackalloc // keep
+                int[3];
+                    }
+                }
+                """
+            );
+
+        StructuralHonestyIndentationWalker walker = new(CancellationToken.None);
+
+        await Assert.That(walker.GetIndentCount(creation)).IsEqualTo(3u);
+        await Assert.That(walker.GetIndentCount(creation.Type)).IsEqualTo(4u);
+    }
 }
