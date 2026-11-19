@@ -1076,6 +1076,55 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// ]]></code>
     /// </example>
     /// <summary>
+    /// Places the dot and right part before visiting the left and right names, then reconciles after their own
+    /// changes. Nested qualification formats through its own visit.
+    /// </summary>
+    /// <example>At field level 1:
+    /// <code><![CDATA[
+    /// // Before:
+    ///     System
+    ///         .Int32 value;
+    /// // After:
+    ///     System.Int32 value;
+    /// ]]></code></example>
+    public override SyntaxNode VisitQualifiedName(QualifiedNameSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (QualifiedNameSyntax)base.VisitQualifiedName(current)!
+        );
+
+    /// <summary>
+    /// Places the <c>::</c> separator and name before visiting them, then reconciles after the name's own changes.
+    /// </summary>
+    /// <example>At field level 1:
+    /// <code><![CDATA[
+    /// // Before:
+    ///     global
+    ///         ::System.Int32 value;
+    /// // After:
+    ///     global::System.Int32 value;
+    /// ]]></code></example>
+    public override SyntaxNode VisitAliasQualifiedName(AliasQualifiedNameSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (AliasQualifiedNameSyntax)base.VisitAliasQualifiedName(current)!
+        );
+
+    /// <summary>
     /// Places the type-argument opener against the identifier before visiting the list, then reconciles after the
     /// list's own changes. The list formats its entries, commas and closer.
     /// </summary>

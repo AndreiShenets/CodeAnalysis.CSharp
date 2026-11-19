@@ -107,6 +107,7 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment,
         ExplicitUniqueAttribute = "Alias-qualified name interiors neither reset the baseline nor move with the dot"
     )]
     public Task Fix_terminal_dot_preserves_multiline_alias_qualified_name_interior() =>
@@ -124,9 +125,9 @@ public class LayoutTests
                 class C : N.I
                 {
                     void
-                        ↓global::
-                  N.
-                           I
+                        ↓global:: // alias
+                            N. // namespace
+                            I
                 .↑M()
                     { }
                 }
@@ -143,9 +144,9 @@ public class LayoutTests
                 class C : N.I
                 {
                     void
-                        global::
-                  N.
-                           I
+                        global:: // alias
+                            N. // namespace
+                            I
                             .M()
                     { }
                 }
@@ -161,6 +162,7 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment,
         ExplicitUniqueAttribute = "Multiline delegated name alone does not separate the terminal dot or following identifier"
     )]
     public Task No_diagnostic_for_inline_dot_and_identifier_after_multiline_name() =>
@@ -169,7 +171,7 @@ public class LayoutTests
             class C : System.IDisposable
             {
                 void
-                    System.
+                    System. // namespace
                         IDisposable.Dispose()
                 { }
             }

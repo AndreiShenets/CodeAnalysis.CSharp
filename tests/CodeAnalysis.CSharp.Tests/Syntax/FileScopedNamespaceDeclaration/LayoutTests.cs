@@ -127,8 +127,7 @@ public class LayoutTests
             """
             ↓namespace // keyword comment
 
-                    /* name comment */ Example
-                    .//Protective comment
+                    /* name comment */ Example.//Protective comment
                     Services
 
                     /* terminator comment */ ;↑
@@ -136,8 +135,7 @@ public class LayoutTests
             """
             namespace // keyword comment
                 /* name comment */
-                Example
-                    .//Protective comment
+                Example.//Protective comment
                     Services
             /* terminator comment */
             ;

@@ -309,6 +309,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// A type-argument list starts at the level of the code leading its generic name's line, one level in
     /// when protective trivia keeps its opener on its own line; entries and commas add one level and the
     /// closer returns to the list baseline.
+    /// A qualified or alias-qualified name's separator and following part use the level of the code leading
+    /// the name's first line, one level in when they start their own line.
     /// Clause direct continuations use one flat level beyond where; inline clauses inherit the
     /// preceding direct header component's start, not a closing line inside that component.
     /// Attribute lists inherit the host start; entries and commas use B + 1, or B + 2 when
@@ -723,6 +725,21 @@ internal sealed class StructuralHonestyIndentationWalker
             // protective trivia keeps the opener on its own line.
             (SyntaxKind.TypeArgumentList, GenericNameSyntax name)
                 => (GetLineLeadingToken(name.Identifier), isFirstCodeOnLine ? 1u : 0u),
+
+            // A qualified name's separator and following part continue the level of the code leading the line
+            // where the name starts, one level in when protective trivia keeps them on their own line. Nested
+            // names share that line, so their separated parts share one level.
+            (SyntaxKind.DotToken, QualifiedNameSyntax qualified)
+                => (GetLineLeadingToken(qualified.GetFirstToken()), isFirstCodeOnLine ? 1u : 0u),
+
+            (_, QualifiedNameSyntax qualified) when part == qualified.Right
+                => (GetLineLeadingToken(qualified.GetFirstToken()), isFirstCodeOnLine ? 1u : 0u),
+
+            (SyntaxKind.ColonColonToken, AliasQualifiedNameSyntax aliased)
+                => (GetLineLeadingToken(aliased.GetFirstToken()), isFirstCodeOnLine ? 1u : 0u),
+
+            (_, AliasQualifiedNameSyntax aliased) when part == aliased.Name
+                => (GetLineLeadingToken(aliased.GetFirstToken()), isFirstCodeOnLine ? 1u : 0u),
 
             // Type-argument entries and commas use one level beyond the list; the closer returns to it.
             (SyntaxKind.GreaterThanToken, TypeArgumentListSyntax) => (parent, 0),

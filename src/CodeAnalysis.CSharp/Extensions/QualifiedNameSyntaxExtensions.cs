@@ -1,0 +1,84 @@
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class QualifiedNameSyntaxExtensions
+{
+    extension(QualifiedNameSyntax node)
+    {
+        /// <summary>
+        /// Formats the qualified name's owned boundaries, left/dot and dot/right. A whitespace-only break joins
+        /// with no separator; already-inline spacing is preserved. Protective trivia keeps the following part on
+        /// its own line one level beyond the code leading the name's first line, with gaps removed. Nested names
+        /// share that line, so all their separated parts share one level. Left and right interiors and whole-name
+        /// placement stay with their owners; there is no width step.
+        /// </summary>
+        /// <example>At field level 1:
+        /// <code><![CDATA[
+        /// // Before:
+        ///     System
+        ///         .Int32 first;
+        ///     System // namespace
+        /// .Int32 second;
+        /// // After:
+        ///     System.Int32 first;
+        ///     System // namespace
+        ///         .Int32 second;
+        /// ]]></code></example>
+        internal (QualifiedNameSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            // A guarded dot still sharing a comment's final line is separated to its own-line level.
+            uint indentCount =
+                indentationWalker.GetIndentCount(node.DotToken)
+                + (indentationWalker.IsLeading(node.DotToken) ? 0u : 1u);
+
+            (QualifiedNameSyntax joined, bool joinChanged) =
+                node.JoinSeparatorBoundaries(
+                    node.Left.GetLastToken(),
+                    node.DotToken,
+                    node.Right.Identifier,
+                    cancellationToken
+                );
+
+            (QualifiedNameSyntax placed, bool placeChanged) =
+                joined.ReformatBoundaries(
+                    [joined.Left, joined.DotToken, joined.Right],
+                    BoundaryLayout.Structural(indentCount, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (placed, joinChanged || placeChanged);
+        }
+
+        /// <summary>
+        /// Predicts whether this name will be multiline after formatting: a protected boundary break remains,
+        /// or the left or right part will be multiline. Read-only.
+        /// </summary>
+        /// <example>
+        /// <code><![CDATA[
+        /// System
+        ///     .Int32       // false: the whitespace-only break joins
+        /// System // root
+        ///     .Int32       // true: the guarded break remains
+        /// ]]></code></example>
+        internal bool WillBeMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.Left.GetLastToken().KeepsSeparatedFrom(node.DotToken, cancellationToken)
+            || node.DotToken.KeepsSeparatedFrom(node.Right.Identifier, cancellationToken)
+            || node.Left.WillBeMultiline(options, indentationWalker, cancellationToken)
+            || node.Right.WillBeMultiline(options, indentationWalker, cancellationToken);
+    }
+}
