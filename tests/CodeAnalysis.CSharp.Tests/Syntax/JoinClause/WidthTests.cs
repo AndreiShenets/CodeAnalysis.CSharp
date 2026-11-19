@@ -49,7 +49,7 @@ public class WidthTests
                             from item in items
                             join match in items
                                 on item equals match
-                                into matches
+                            into matches
                             select matches;
                     }
                 }

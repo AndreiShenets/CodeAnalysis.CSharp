@@ -32,8 +32,8 @@ public class LayoutTests
                         from item in items
                         join match in items
                             on item equals match
-                            into
-                                matches
+                        into
+                            matches
                         select matches;
                 }
             }
@@ -65,9 +65,9 @@ public class LayoutTests
                         from item in items
                         join match in items
                             on item equals match
-                            ↓into
+                        ↓into
 
-                            matches↑
+                        matches↑
                         select matches;
                 }
             }
@@ -83,8 +83,8 @@ public class LayoutTests
                         from item in items
                         join match in items
                             on item equals match
-                            into
-                                matches
+                        into
+                            matches
                         select matches;
                 }
             }

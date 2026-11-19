@@ -37,7 +37,7 @@ public class LayoutTests
                         from item in items
                         join match in items
                             on item equals match
-                            into matches
+                        into matches
                         select matches;
 
                     var separated =
@@ -46,7 +46,7 @@ public class LayoutTests
                             in items
                             on item
                                 equals match
-                            into matches
+                        into matches
                         select matches;
                 }
             }
@@ -92,7 +92,7 @@ public class LayoutTests
                         from item in items
                         join match in items
                             on item equals match
-                            into matches
+                        into matches
                         select matches;
                 }
             }
@@ -111,7 +111,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_separated_parts_use_clause_baseline_plus_one_and_equals_uses_on_line_plus_one() =>
+    public Task Fix_separated_parts_use_clause_baseline_plus_one_equals_on_line_plus_one_and_into_join_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             using System.Linq;
@@ -145,7 +145,7 @@ public class LayoutTests
                             in items
                             on item
                                 equals match
-                            into matches
+                        into matches
                         select matches;
                 }
             }

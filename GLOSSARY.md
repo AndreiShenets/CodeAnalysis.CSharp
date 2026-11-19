@@ -195,7 +195,7 @@ One keyword-introduced step of a query expression: `from`, `let`, `join`, `where
 _Avoid_: Query operator, LINQ step
 
 **Clause part**:
-A keyword-led portion of a query clause that may move to the clause's continuation line, such as `in items`, `on customer.Id`, `equals order.CustomerId`, `into customerOrders`, or `by customer.City`. A clause's first part never moves.
+A keyword-led portion of a query clause that may move to its own line, such as `in items`, `on customer.Id`, `equals order.CustomerId`, `into customerOrders`, or `by customer.City`. A clause's first part never moves.
 
 ### Chains
 
