@@ -684,13 +684,9 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, AnonymousObjectCreationExpressionSyntax)
                 => (parent, 0),
 
-            // A with keyword below a multiline receiver stays at the expression baseline;
-            // after a single-line receiver it continues one level in. The receiver may already be visited.
-            (SyntaxKind.WithKeyword, WithExpressionSyntax with)
-                => isFirstCodeOnLine
-                    && !GetPartWithParent(with.Expression).AsNode()!.HasMultilineSpan(_cancellationToken)
-                    ? (parent, 1u)
-                    : (parent, 0u),
+            // A line-leading with keyword continues one level in, whatever its receiver.
+            (SyntaxKind.WithKeyword, WithExpressionSyntax)
+                => (parent, isFirstCodeOnLine ? 1u : 0u),
 
             (SyntaxKind.CloseParenToken, ArgumentListSyntax) => (parent, 0),
 

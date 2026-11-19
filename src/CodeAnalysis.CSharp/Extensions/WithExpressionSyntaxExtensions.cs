@@ -10,13 +10,12 @@ internal static class WithExpressionSyntaxExtensions
     extension(WithExpressionSyntax node)
     {
         /// <summary>
-        /// Formats the <c>with</c> keyword and initializer placement at the expression baseline B. After a
-        /// multiline receiver, or one that will become multiline, <c>with</c> starts its own line at B. After a
-        /// single-line receiver, an authored or guarded break before <c>with</c> is kept and <c>with</c> continues
-        /// at B + 1. Gaps before <c>with</c> are removed. A separated <c>with</c> makes the header multiline, so
-        /// <c>{</c> follows on its own line at the <c>with</c> line's baseline; otherwise <c>{</c> follows
-        /// <see cref="InitializerHostExtensions"/> placement at B. Receiver and initializer interiors stay with
-        /// their owners.
+        /// Formats the <c>with</c> keyword and initializer placement relative to the expression baseline B. A
+        /// multiline receiver, or one that will become multiline, moves <c>with</c> to its own line; an authored
+        /// or guarded break before <c>with</c> is kept. A line-leading <c>with</c> continues at B + 1, whatever
+        /// the receiver, and gaps before it are removed. It makes the header multiline, so <c>{</c> follows on
+        /// its own line at B + 1; otherwise <c>{</c> follows <see cref="InitializerHostExtensions"/> placement at
+        /// B. Receiver and initializer interiors stay with their owners.
         /// </summary>
         /// <example>At baseline 2:
         /// <code>
@@ -28,8 +27,8 @@ internal static class WithExpressionSyntaxExtensions
         ///         Create(
         ///             1
         ///         )
-        ///         with
-        ///         { }
+        ///             with
+        ///             { }
         /// // Before:
         ///         Seed
         ///
@@ -63,10 +62,7 @@ internal static class WithExpressionSyntaxExtensions
 
             if (receiverMultiline || keywordSeparated)
             {
-                keywordIndentCount =
-                    receiverMultiline
-                        ? indentCount
-                        : indentCount + 1;
+                keywordIndentCount = indentCount + 1;
 
                 (result, keywordChanged) =
                     node.ReformatBoundaries(
