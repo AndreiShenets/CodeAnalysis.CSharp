@@ -48,9 +48,11 @@ public class LayoutTests
             {
                 ↓System
                     .Int32↑ beforeDot;
+
                 ↓System.
 
                     Int32↑ afterDot;
+
                 ↓System.Collections.Generic.Dictionary<int, string>
                     .KeyCollection↑ genericLeft;
             }
@@ -59,7 +61,9 @@ public class LayoutTests
             class C
             {
                 System.Int32 beforeDot;
+
                 System.Int32 afterDot;
+
                 System.Collections.Generic.Dictionary<int, string>.KeyCollection genericLeft;
             }
             """
@@ -84,6 +88,7 @@ public class LayoutTests
             {
                 ↓System // namespace
             .Int32↑ beforeDot;
+
                 ↓System. // namespace
 
                             Int32↑ afterDot;
@@ -94,6 +99,7 @@ public class LayoutTests
             {
                 System // namespace
                     .Int32 beforeDot;
+
                 System. // namespace
                     Int32 afterDot;
             }
@@ -118,6 +124,7 @@ public class LayoutTests
             {
                 ↓System /* namespace
                    exact interior */ .Int32↑ beforeDot;
+
                 ↓System. /* namespace
                    exact interior */ Int32↑ afterDot;
             }
@@ -128,6 +135,7 @@ public class LayoutTests
                 System /* namespace
                    exact interior */
                     .Int32 beforeDot;
+
                 System. /* namespace
                    exact interior */
                     Int32 afterDot;

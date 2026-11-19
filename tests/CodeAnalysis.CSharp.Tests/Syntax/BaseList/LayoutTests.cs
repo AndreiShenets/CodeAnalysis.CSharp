@@ -212,22 +212,23 @@ public class LayoutTests
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
     )]
     public Task Fix_multiline_base_entry_moves_without_shifting_delegated_type_lines() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
                 interface I
-                    ↓: System.IDisposable, System
+                    ↓: System.IDisposable, System // namespace
                         .ICloneable↑
                 { }
                 """,
                 """
                 interface I
                     : System.IDisposable,
-                        System
-                        .ICloneable
+                        System // namespace
+                            .ICloneable
                 { }
                 """
             );

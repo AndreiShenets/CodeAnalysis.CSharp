@@ -282,6 +282,7 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment,
         ExplicitUniqueAttribute = "Delegated qualified-name continuation does not reset the following identifier baseline"
     )]
     public Task Fix_identifier_uses_specifier_start_not_last_qualified_name_line() =>
@@ -291,7 +292,7 @@ public class LayoutTests
                 class C : System.IDisposable
                 {
                     ↓void
-                        System.
+                        System. // namespace
                             IDisposable.
                         Dispose()
                     { }↑
@@ -301,7 +302,7 @@ public class LayoutTests
                 class C : System.IDisposable
                 {
                     void
-                        System.
+                        System. // namespace
                             IDisposable.
                             Dispose()
                     { }

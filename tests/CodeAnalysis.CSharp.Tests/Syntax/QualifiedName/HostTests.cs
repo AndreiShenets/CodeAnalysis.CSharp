@@ -95,15 +95,48 @@ public class HostTests
             """
             class C
             {
-                object value = new ↓System
-                    .Text↑.StringBuilder();
+                object M()
+                {
+                    return new ↓System
+                        .Text↑.StringBuilder();
+                }
             }
             """,
             """
             class C
             {
-                object value = new System.Text.StringBuilder();
+                object M()
+                {
+                    return new System.Text.StringBuilder();
+                }
             }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(QualifiedNameSyntax),
+        typeof(AttributeSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_attribute_name_joins_dot_boundary() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            [assembly:
+                ↓System.
+
+             Reflection↑.AssemblyTitle("")
+            ]
+            """,
+            """
+            [assembly:
+                System.Reflection.AssemblyTitle("")
+            ]
             """
         );
 }

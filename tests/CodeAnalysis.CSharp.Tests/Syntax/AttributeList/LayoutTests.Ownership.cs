@@ -120,25 +120,4 @@ public partial class LayoutTests
             ]
             """
         );
-
-    [Test]
-    [TestArea(
-        typeof(QualifiedNameSyntax),
-        typeof(AttributeSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant
-    )]
-    public Task No_diagnostic_for_opaque_attribute_name_interior() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            [assembly:
-                System.
-
-             Reflection.AssemblyTitle("")
-            ]
-            """
-        );
 }

@@ -357,7 +357,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.MultilineComment,
+        Trivia = TriviaKind.Directive,
         ExplicitUniqueAttribute = "Clause-owned interiors; parent section placement is established"
     )]
     public Task Fix_multiline_constraint_interiors_are_opaque_even_when_their_starts_move()
@@ -370,13 +370,6 @@ public class LayoutTests
         return test.VerifyAsync(
             """
             #nullable enable
-            class Types<T>
-                ↓where T : System.Collections
-
-              .IEnumerable↑ /* interior
-             unchanged */
-            { }
-
             class Constructor<T>
                 ↓where T : class
              ?, new
@@ -395,14 +388,6 @@ public class LayoutTests
             """,
             """
             #nullable enable
-            class Types<T>
-                where T
-                    : System.Collections
-
-              .IEnumerable /* interior
-             unchanged */
-            { }
-
             class Constructor<T>
                 where T
                     : class

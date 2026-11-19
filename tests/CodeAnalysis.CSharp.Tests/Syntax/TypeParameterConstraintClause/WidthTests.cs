@@ -131,7 +131,8 @@ public class WidthTests
         ExpectedAction.NoAction,
         WidthPosition.Above,
         Items = ItemCount.Single,
-        MaxLineLength = 25
+        MaxLineLength = 25,
+        Trivia = TriviaKind.LineComment
     )]
     public Task No_diagnostic_for_exhausted_width_inside_an_opaque_constraint() =>
         StructuralHonestyAnalyzer.CreateTest()
@@ -140,8 +141,8 @@ public class WidthTests
                 """
                 class C<T>
                     where T
-                        : System.Collections
-                .IEnumerable
+                        : System.Collections // namespace
+                            .IEnumerable
                 { }
                 """
             );

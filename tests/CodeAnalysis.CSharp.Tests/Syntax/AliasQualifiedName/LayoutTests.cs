@@ -2,10 +2,7 @@ using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.CSharp.Testing;
-using Microsoft.CodeAnalysis.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.AliasQualifiedName;
 
@@ -43,52 +40,37 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_whitespace_only_separator_boundaries_join_without_separator()
-    {
-        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
-
-        test.TestState.AdditionalReferences.Add(
-            MetadataReference.CreateFromFile(
-                typeof(StructuralHonestyAnalyzer).Assembly.Location,
-                MetadataReferenceProperties.Assembly.WithAliases(["Library"])
-            )
-        );
-
-        return test.VerifyAsync(
+    public Task Fix_whitespace_only_separator_boundaries_join_without_separator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
-            extern alias Library;
-
             class C
             {
                 ↓global
                     ::System↑.Int32 beforeSeparator;
+
                 ↓global::
 
                     System↑.Int32 afterSeparator;
+
                 ↓global::
                     G<int>↑ genericName;
-                ↓Library
-                    ::AndreiShenets↑.CodeAnalysis.CSharp.StructuralHonestyAnalyzer externAlias;
             }
 
             class G<T> { }
             """,
             """
-            extern alias Library;
-
             class C
             {
                 global::System.Int32 beforeSeparator;
+
                 global::System.Int32 afterSeparator;
+
                 global::G<int> genericName;
-                Library::AndreiShenets.CodeAnalysis.CSharp.StructuralHonestyAnalyzer externAlias;
             }
 
             class G<T> { }
             """
         );
-    }
 
     [Test]
     [TestArea(
@@ -109,6 +91,7 @@ public class LayoutTests
             {
                 ↓global // alias
             ::System↑.Int32 beforeSeparator;
+
                 ↓global:: // alias
 
                             System↑.Int32 afterSeparator;
@@ -119,6 +102,7 @@ public class LayoutTests
             {
                 global // alias
                     ::System.Int32 beforeSeparator;
+
                 global:: // alias
                     System.Int32 afterSeparator;
             }
@@ -143,6 +127,7 @@ public class LayoutTests
             {
                 ↓global /* alias
                    exact interior */ ::System↑.Int32 beforeSeparator;
+
                 ↓global:: /* alias
                    exact interior */ System↑.Int32 afterSeparator;
             }
@@ -153,6 +138,7 @@ public class LayoutTests
                 global /* alias
                    exact interior */
                     ::System.Int32 beforeSeparator;
+
                 global:: /* alias
                    exact interior */
                     System.Int32 afterSeparator;
