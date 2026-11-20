@@ -1,0 +1,200 @@
+using System.Collections.Generic;
+using System.Threading;
+using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
+
+internal static class TupleTypeSyntaxExtensions
+{
+    private const uint CompactTextLimit = 50;
+
+    extension(TupleTypeSyntax node)
+    {
+        /// <summary>
+        /// Formats the parentheses, element starts and commas of a tuple type at baseline B, the level of the code
+        /// leading the <c>(</c> line: elements and interior comments use B + 1, <c>)</c> uses B. An authored
+        /// multiline tuple chops, joining whitespace-only comma breaks and removing gaps. A compact tuple chops when
+        /// its own <c>(…)</c> is longer than 50 characters or its line, measured in the available parent context,
+        /// exceeds the maximum length. The host places <c>(</c>; element interiors stay with their owners.
+        /// </summary>
+        /// <example>At field level 1 and max_line_length = 27:
+        /// <code>
+        /// // Before:
+        ///     (int First,
+        ///
+        ///         long Second
+        ///     , string Third) values;
+        ///     (int First, long Second)
+        ///         value;
+        /// // After:
+        ///     (
+        ///         int First,
+        ///         long Second,
+        ///         string Third
+        ///     ) values;
+        ///     (
+        ///         int First,
+        ///         long Second
+        ///     )
+        ///         value;
+        /// // Before and after (unchanged):
+        ///     ( int ,  long ) spaced;
+        /// </code></example>
+        internal (TupleTypeSyntax Node, bool Changed) ReformatLayout(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            uint indentCount = indentationWalker.GetIndentCount(node.CloseParenToken);
+
+            bool expanded =
+                node.IsAuthoredMultiline(options, indentationWalker, cancellationToken)
+                || node.IsCompactTextLimitExceeded(options, cancellationToken);
+
+            (TupleTypeSyntax result, bool changed) =
+                node.Reformat(options, indentCount, expanded, newLine, cancellationToken);
+
+            if (expanded || !indentationWalker.IsMaxLineLengthExceeded(node, result, options))
+            {
+                return (result, changed);
+            }
+
+            (result, bool chopped) =
+                result.Reformat(options, indentCount, true, newLine, cancellationToken);
+
+            return (result, changed || chopped);
+        }
+
+        /// <summary>
+        /// Predicts whether this tuple will be multiline after its own formatting at its current position: it is
+        /// authored multiline, its <c>(…)</c> is longer than 50 characters, or its line is too long. Read-only.
+        /// </summary>
+        /// <example>At default width:
+        /// <code>
+        /// (int, long)                                            // false
+        /// (long First, long Second, long Third, long Fourths)    // true: 51 characters
+        /// (int,
+        ///     long)                                              // true
+        /// </code></example>
+        internal bool WillBeMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.IsAuthoredMultiline(options, indentationWalker, cancellationToken)
+            || node.IsCompactTextLimitExceeded(options, cancellationToken)
+            || indentationWalker.IsMaxLineLengthExceeded(node, node, options);
+
+        /// <summary>
+        /// Whether this list is authored multiline: a break remains at an owned boundary or inside an element that
+        /// will be multiline. A break inside an element that the element's owner will join does not count.
+        /// </summary>
+        /// <example>See <see cref="MultilinePredictionExtensions"/> for the shared rule.</example>
+        private bool IsAuthoredMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.IsAuthoredMultiline(
+                node.OpenParenToken,
+                node.Elements.GetWithSeparators(),
+                node.CloseParenToken,
+                options,
+                indentationWalker,
+                cancellationToken
+            );
+
+        /// <summary>Whether the tuple's own <c>(…)</c> syntax width is longer than 50 characters.</summary>
+        /// <example>
+        /// <code>
+        /// (long First, long Second, long Third, long Fourth)     // false: exactly 50 characters
+        /// (int, int, int, int, int, int, int, int)               // false: element count alone never chops
+        /// </code></example>
+        private bool IsCompactTextLimitExceeded(FormattingOptions options, CancellationToken cancellationToken) =>
+            node.OpenParenToken.IsSyntaxWidthExceeded(
+                node.CloseParenToken,
+                CompactTextLimit,
+                options.IndentSize,
+                cancellationToken
+            );
+
+        /// <summary>
+        /// Joins whitespace-only comma breaks, then normalizes element, comma and closer boundaries at the supplied
+        /// baseline, chopped when <paramref name="expanded"/>. Element interiors and the opener are unchanged.
+        /// </summary>
+        /// <example>At baseline 1 with expanded = true:
+        /// <code>
+        /// // Before:
+        ///     (int
+        ///     , long)
+        /// // After:
+        ///     (
+        ///         int,
+        ///         long
+        ///     )
+        /// </code></example>
+        private (TupleTypeSyntax Node, bool Changed) Reformat(
+            FormattingOptions options,
+            uint indentCount,
+            bool expanded,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            (TupleTypeSyntax result, bool joined) = node.JoinCommas(cancellationToken);
+
+            (result, bool normalized) =
+                result.ReformatSeparatedListBoundaries(
+                    result.OpenParenToken,
+                    result.Elements.GetWithSeparators(),
+                    result.CloseParenToken,
+                    options,
+                    indentCount,
+                    expanded,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, joined || normalized);
+        }
+
+        /// <summary>
+        /// Joins whitespace-only breaks before commas without a separator; comment-guarded commas stay.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// // Before:
+        /// (int
+        ///     , long)
+        /// // After this operation only:
+        /// (int, long)
+        /// </code></example>
+        private (TupleTypeSyntax Node, bool Changed) JoinCommas(CancellationToken cancellationToken)
+        {
+            Dictionary<SyntaxToken, SyntaxToken> replacements = [];
+
+            for (int index = 0; index < node.Elements.SeparatorCount; index++)
+            {
+                SyntaxToken previous = node.Elements[index].GetLastToken();
+                SyntaxToken comma = node.Elements.GetSeparator(index);
+
+                (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool changed) =
+                    previous.JoinWhitespaceOnlyBoundary(comma, default, cancellationToken);
+
+                if (changed)
+                {
+                    replacements[previous] = previous.WithTrailingTrivia(trailing);
+                    replacements[comma] = comma.WithLeadingTrivia(leading);
+                }
+            }
+
+            return replacements.Count == 0
+                ? (node, false)
+                : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
+        }
+    }
+}

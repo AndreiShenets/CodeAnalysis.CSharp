@@ -104,6 +104,20 @@ internal static class MultilinePredictionExtensions
                     => list.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ParameterSyntax parameter
                     => parameter.WillBeMultiline(options, indentationWalker, cancellationToken),
+                TupleTypeSyntax type
+                    => type.WillBeMultiline(options, indentationWalker, cancellationToken),
+                TupleElementSyntax element
+                    => element.WillBeMultiline(options, indentationWalker, cancellationToken),
+                FunctionPointerTypeSyntax type
+                    => type.WillBeMultiline(options, indentationWalker, cancellationToken),
+                FunctionPointerCallingConventionSyntax convention
+                    => convention.WillBeMultiline(options, indentationWalker, cancellationToken),
+                FunctionPointerUnmanagedCallingConventionListSyntax list
+                    => list.WillBeMultiline(options, indentationWalker, cancellationToken),
+                FunctionPointerParameterListSyntax list
+                    => list.WillBeMultiline(options, indentationWalker, cancellationToken),
+                FunctionPointerParameterSyntax parameter
+                    => parameter.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ArrayTypeSyntax type
                     => type.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ArrayRankSpecifierSyntax rank

@@ -1896,6 +1896,104 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (ArrayTypeSyntax)base.VisitArrayType(current)!
         );
 
+    /// <summary>Places tuple-type elements before visiting them, so nested types see their new context, then reconciles after element changes.</summary>
+    public override SyntaxNode VisitTupleType(TupleTypeSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (TupleTypeSyntax)base.VisitTupleType(current)!
+        );
+
+    /// <summary>Formats the element's type / name boundary before visiting the type, then reconciles after type changes.</summary>
+    public override SyntaxNode VisitTupleElement(TupleElementSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (TupleElementSyntax)base.VisitTupleElement(current)!
+        );
+
+    /// <summary>Joins or places the function pointer's prefix boundaries before visiting its convention and signature list.</summary>
+    public override SyntaxNode VisitFunctionPointerType(FunctionPointerTypeSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (FunctionPointerTypeSyntax)base.VisitFunctionPointerType(current)!
+        );
+
+    /// <summary>Joins or places the convention keyword / list boundary before visiting the list.</summary>
+    public override SyntaxNode VisitFunctionPointerCallingConvention(FunctionPointerCallingConventionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (FunctionPointerCallingConventionSyntax)base.VisitFunctionPointerCallingConvention(current)!
+        );
+
+    /// <summary>Places unmanaged calling conventions before visiting them.</summary>
+    public override SyntaxNode VisitFunctionPointerUnmanagedCallingConventionList(FunctionPointerUnmanagedCallingConventionListSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (FunctionPointerUnmanagedCallingConventionListSyntax)base.VisitFunctionPointerUnmanagedCallingConventionList(current)!
+        );
+
+    /// <summary>Places signature entries before visiting them, so nested types see their new context, then reconciles after entry changes.</summary>
+    public override SyntaxNode VisitFunctionPointerParameterList(FunctionPointerParameterListSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (FunctionPointerParameterListSyntax)base.VisitFunctionPointerParameterList(current)!
+        );
+
+    /// <summary>Formats the entry's modifier / type boundaries before visiting the type, then reconciles after type changes.</summary>
+    public override SyntaxNode VisitFunctionPointerParameter(FunctionPointerParameterSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (FunctionPointerParameterSyntax)base.VisitFunctionPointerParameter(current)!
+        );
+
     public override SyntaxNode VisitArrayRankSpecifier(ArrayRankSpecifierSyntax node) =>
         VisitTwice(
             node,
