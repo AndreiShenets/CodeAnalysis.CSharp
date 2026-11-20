@@ -139,7 +139,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_multiline_underlying_type_starts_its_own_line_after_ref_or_readonly() =>
+    public Task Fix_underlying_type_starts_its_own_line_after_ref_or_readonly_only_while_it_stays_multiline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             delegate
@@ -153,6 +153,11 @@ public class LayoutTests
                     int
                 >↑
                 E();
+
+            delegate
+                ref ↓int
+                    ?↑
+                F();
             """,
             """
             delegate
@@ -168,6 +173,10 @@ public class LayoutTests
                     int
                 >
                 E();
+
+            delegate
+                ref int?
+                F();
             """
         );
 

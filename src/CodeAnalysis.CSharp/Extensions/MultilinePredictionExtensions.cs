@@ -122,6 +122,10 @@ internal static class MultilinePredictionExtensions
                     => type.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ArrayRankSpecifierSyntax rank
                     => rank.WillBeMultiline(options, indentationWalker, cancellationToken),
+                PointerTypeSyntax type
+                    => type.WillBeMultiline(options, indentationWalker, cancellationToken),
+                NullableTypeSyntax type
+                    => type.WillBeMultiline(options, indentationWalker, cancellationToken),
                 SwitchExpressionSyntax switchExpression
                     => switchExpression.WillBeMultiline(options, indentationWalker, cancellationToken),
                 SwitchExpressionArmSyntax arm
