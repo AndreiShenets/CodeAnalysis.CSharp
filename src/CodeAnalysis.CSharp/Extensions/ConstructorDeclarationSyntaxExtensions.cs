@@ -177,9 +177,12 @@ internal static class ConstructorDeclarationSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            (ConstructorDeclarationSyntax result, bool headerChanged) =
-                node.ReformatBoundaries(
-                    [.. node.Modifiers, node.Identifier, node.ParameterList],
+            (ConstructorDeclarationSyntax result, bool openerJoined) =
+                node.JoinParameterOpener(cancellationToken);
+
+            (result, bool headerChanged) =
+                result.ReformatBoundaries(
+                    [.. result.Modifiers, result.Identifier, result.ParameterList],
                     BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
                     options,
                     newLine,
@@ -215,7 +218,50 @@ internal static class ConstructorDeclarationSyntaxExtensions
                     result.ParameterList
                 );
 
-            return (result, headerChanged || initializerChanged || bodyChanged || semicolonChanged || attributesChanged);
+            return (
+                result,
+                openerJoined
+                    || headerChanged
+                    || initializerChanged
+                    || bodyChanged
+                    || semicolonChanged
+                    || attributesChanged
+            );
+        }
+
+        /// <summary>
+        /// Joins the parameter opener to the name with no separator when only whitespace separates them.
+        /// Non-whitespace trivia protects separation; the list interior is unchanged.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// // Before:
+        ///     public C
+        ///
+        ///     (int value) { }
+        /// // After:
+        ///     public C(int value) { }
+        /// // Before and After (unchanged: the comment protects the opener):
+        ///     public C // parameters
+        ///         (int value) { }
+        /// </code></example>
+        private (ConstructorDeclarationSyntax Node, bool Changed) JoinParameterOpener(
+            CancellationToken cancellationToken
+        )
+        {
+            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
+                node.Identifier.JoinWhitespaceOnlyBoundary(node.ParameterList, default, cancellationToken);
+
+            if (!joined)
+            {
+                return (node, false);
+            }
+
+            ConstructorDeclarationSyntax result =
+                node.WithIdentifier(node.Identifier.WithTrailingTrivia(trailing))
+                    .WithParameterList(node.ParameterList.WithLeadingTrivia(leading));
+
+            return (result, true);
         }
 
         /// <summary>

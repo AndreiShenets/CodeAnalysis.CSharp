@@ -767,4 +767,40 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ConstructorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine,
+        ExplicitUniqueAttribute = "Whitespace-only parameter-opener join"
+    )]
+    public Task Fix_joins_static_and_instance_names_to_parameter_openers() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓static C
+                    () { }↑
+
+                    ↓public C
+
+                        (int value) { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    static C() { }
+
+                    public C(int value) { }
+                }
+                """
+            );
 }

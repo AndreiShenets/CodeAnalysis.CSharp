@@ -904,4 +904,58 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine,
+        ExplicitUniqueAttribute = "Whitespace-only parameter-opener join"
+    )]
+    public Task Fix_joins_name_and_type_parameter_closer_to_parameter_openers() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                interface I
+                {
+                    void M();
+                }
+
+                abstract class C : I
+                {
+                    ↓void M
+                    (int value) { }↑
+
+                    ↓public abstract T N
+                        <T>
+
+                    (T value);↑
+
+                    ↓void I.M
+
+                            () { }↑
+                }
+                """,
+                """
+                interface I
+                {
+                    void M();
+                }
+
+                abstract class C : I
+                {
+                    void M(int value) { }
+
+                    public abstract T N
+                        <T>(T value);
+
+                    void I.M() { }
+                }
+                """
+            );
 }

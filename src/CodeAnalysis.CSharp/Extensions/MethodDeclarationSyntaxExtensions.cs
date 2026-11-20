@@ -412,8 +412,8 @@ internal static class MethodDeclarationSyntaxExtensions
             );
 
         /// <summary>
-        /// Normalizes direct header-component boundaries and places constraint clauses as one section.
-        /// Preserves component interiors and inline spacing; does not format parameter-list interiors or move the body.
+        /// Joins a whitespace-separated parameter opener, then normalizes direct header-component boundaries and
+        /// places constraint clauses as one section. Preserves component interiors and inline spacing; does not format parameter-list interiors or move the body.
         /// A multiline ordinary return type separates from modifiers and the name. RefType keeps its existing
         /// host-relative keyword layout instead of treating authored ref/readonly breaks as this trigger.
         /// </summary>
@@ -480,6 +480,9 @@ internal static class MethodDeclarationSyntaxExtensions
                     headerStartChanged = true;
                 }
             }
+
+            (node, bool openerJoined) = node.JoinParameterOpener(cancellationToken);
+            headerStartChanged |= openerJoined;
 
             List<SyntaxNodeOrToken> components = [.. node.Modifiers, node.ReturnType];
 
@@ -569,6 +572,48 @@ internal static class MethodDeclarationSyntaxExtensions
                 );
 
             return (newNode, changed || constraintsChanged);
+        }
+
+        /// <summary>
+        /// Joins the parameter opener to the identifier or type-parameter closer with no separator when only
+        /// whitespace separates them. Non-whitespace trivia protects separation; the identifier/type-parameter
+        /// opener boundary and list interiors are unchanged.
+        /// </summary>
+        /// <example>
+        /// <code><![CDATA[
+        /// // Before:
+        ///     void M<T>
+        ///
+        ///     (T value) { }
+        /// // After:
+        ///     void M<T>(T value) { }
+        /// // Before and After (unchanged: the comment protects the opener):
+        ///     void M<T> // parameters
+        ///         (T value) { }
+        /// ]]></code></example>
+        private (MethodDeclarationSyntax Node, bool Changed) JoinParameterOpener(CancellationToken cancellationToken)
+        {
+            SyntaxToken previous = node.TypeParameterList?.GreaterThanToken ?? node.Identifier;
+            SyntaxToken opener = node.ParameterList.OpenParenToken;
+
+            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
+                previous.JoinWhitespaceOnlyBoundary(node.ParameterList, default, cancellationToken);
+
+            if (!joined)
+            {
+                return (node, false);
+            }
+
+            MethodDeclarationSyntax result =
+                node.ReplaceTokens(
+                    [previous, opener],
+                    (original, _) =>
+                        original == previous
+                            ? original.WithTrailingTrivia(trailing)
+                            : original.WithLeadingTrivia(leading)
+                );
+
+            return (result, true);
         }
 
         /// <summary>
