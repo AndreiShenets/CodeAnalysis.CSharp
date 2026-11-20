@@ -1,6 +1,7 @@
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -54,14 +55,18 @@ internal static class ConstructorInitializerSyntaxExtensions
             uint keywordIndentCount = indentationWalker.GetIndentCount(node.ThisOrBaseKeyword);
             uint openerIndentCount = indentationWalker.GetIndentCount(node.ArgumentList);
 
-            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
-                node.ThisOrBaseKeyword.JoinWhitespaceOnlyBoundary(node.ArgumentList, default, cancellationToken);
+            (ConstructorInitializerSyntax result, bool colonJoined) =
+                node.JoinLeadingColon(indentationWalker.IsLeading(node.ColonToken), cancellationToken);
 
-            ConstructorInitializerSyntax result =
-                joined
-                    ? node.WithThisOrBaseKeyword(node.ThisOrBaseKeyword.WithTrailingTrivia(trailing))
-                        .WithArgumentList(node.ArgumentList.WithLeadingTrivia(leading))
-                    : node;
+            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
+                result.ThisOrBaseKeyword.JoinWhitespaceOnlyBoundary(result.ArgumentList, default, cancellationToken);
+
+            if (joined)
+            {
+                result =
+                    result.WithThisOrBaseKeyword(result.ThisOrBaseKeyword.WithTrailingTrivia(trailing))
+                        .WithArgumentList(result.ArgumentList.WithLeadingTrivia(leading));
+            }
 
             (result, bool keywordChanged) =
                 result.ReformatBoundaries(
@@ -81,7 +86,57 @@ internal static class ConstructorInitializerSyntaxExtensions
                     cancellationToken
                 );
 
-            return (result, joined || keywordChanged || openerChanged);
+            return (result, colonJoined || joined || keywordChanged || openerChanged);
+        }
+
+        /// <summary>
+        /// Joins the keyword to a leading colon with one space when only whitespace separates them.
+        /// A trailing colon keeps its separated keyword; non-whitespace trivia protects separation.
+        /// </summary>
+        /// <param name="leadingColon">Whether the colon starts its line in the current layout.</param>
+        /// <example>With parent placement established:
+        /// <code>
+        /// // Before:
+        ///     C()
+        ///         :
+        ///         this(0)
+        ///     { }
+        /// // After:
+        ///     C()
+        ///         : this(0)
+        ///     { }
+        /// // Before and After (unchanged: trailing colon):
+        ///     C() :
+        ///         this(0)
+        ///     { }
+        /// </code></example>
+        private (ConstructorInitializerSyntax Node, bool Changed) JoinLeadingColon(
+            bool leadingColon,
+            CancellationToken cancellationToken
+        )
+        {
+            if (!leadingColon)
+            {
+                return (node, false);
+            }
+
+            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
+                node.ColonToken.JoinWhitespaceOnlyBoundary(
+                    node.ThisOrBaseKeyword,
+                    SyntaxFactory.TriviaList(SyntaxFactory.Space),
+                    cancellationToken
+                );
+
+            if (!joined)
+            {
+                return (node, false);
+            }
+
+            ConstructorInitializerSyntax result =
+                node.WithColonToken(node.ColonToken.WithTrailingTrivia(trailing))
+                    .WithThisOrBaseKeyword(node.ThisOrBaseKeyword.WithLeadingTrivia(leading));
+
+            return (result, true);
         }
     }
 }

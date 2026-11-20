@@ -603,14 +603,14 @@ public partial class WidthTests
                 """
                 abstract class C
                 {
-                    ↓abstract void Method
+                    ↓public abstract void Method
                     (int first, int second);↑
                 }
                 """,
                 """
                 abstract class C
                 {
-                    abstract void Method(
+                    public abstract void Method(
                         int first,
                         int second
                     );
