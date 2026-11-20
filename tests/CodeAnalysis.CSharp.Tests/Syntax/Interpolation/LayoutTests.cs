@@ -45,12 +45,18 @@ public class LayoutTests
 
                     string aligned =
                         $"Value {
-                            name,10
+                            name,
+                            10
                         } end";
 
                     string formatted =
                         $"Value {
                             count:N0} end";
+
+                    string alignedFormatted =
+                        $"Value {
+                            count,
+                            10:N0} end";
                 }
             }
             """
@@ -116,7 +122,7 @@ public class LayoutTests
         ExpectedAction.Expand,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_predicted_multiline_expression_expands_interpolation_with_alignment_after_expression_and_format_before_close_brace() =>
+    public Task Fix_predicted_multiline_expression_expands_interpolation_with_alignment_on_own_line_and_format_before_close_brace() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             using System.Linq;
@@ -134,7 +140,10 @@ public class LayoutTests
                     string formatted =
                         $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First():N0}↑ end";
 
-                    return value + aligned + formatted;
+                    string alignedFormatted =
+                        $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First(),10:N0}↑ end";
+
+                    return value + aligned + formatted + alignedFormatted;
                 }
             }
             """,
@@ -158,7 +167,8 @@ public class LayoutTests
                             items.Where(x => x > 0)
                                 .Select(x => x * 2)
                                 .OrderBy(x => x)
-                                .First(),10
+                                .First(),
+                            10
                         } end";
 
                     string formatted =
@@ -168,7 +178,15 @@ public class LayoutTests
                                 .OrderBy(x => x)
                                 .First():N0} end";
 
-                    return value + aligned + formatted;
+                    string alignedFormatted =
+                        $"Value {
+                            items.Where(x => x > 0)
+                                .Select(x => x * 2)
+                                .OrderBy(x => x)
+                                .First(),
+                            10:N0} end";
+
+                    return value + aligned + formatted + alignedFormatted;
                 }
             }
             """
@@ -185,7 +203,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_authored_break_at_either_boundary_takes_canonical_shape_and_removes_gaps() =>
+    public Task Fix_authored_break_at_any_boundary_takes_canonical_shape_and_removes_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -202,7 +220,16 @@ public class LayoutTests
 
                                 }↑ end";
 
-                    return first + second;
+                    string aligned =
+                        $"Value ↓{
+                            name,10
+                        }↑ end";
+
+                    string comma =
+                        $"Value ↓{name
+                            ,10}↑ end";
+
+                    return first + second + aligned + comma;
                 }
             }
             """,
@@ -221,7 +248,19 @@ public class LayoutTests
                             name
                         } end";
 
-                    return first + second;
+                    string aligned =
+                        $"Value {
+                            name,
+                            10
+                        } end";
+
+                    string comma =
+                        $"Value {
+                            name,
+                            10
+                        } end";
+
+                    return first + second + aligned + comma;
                 }
             }
             """
