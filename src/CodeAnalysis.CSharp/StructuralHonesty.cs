@@ -143,6 +143,9 @@ internal static class StructuralHonesty
             SyntaxKind.WithInitializerExpression,
             SyntaxKind.CollectionExpression,
             SyntaxKind.SpreadElement,
+#if ROSLYN_5_12
+            SyntaxKind.WithElement,
+#endif
             SyntaxKind.QueryExpression,
             SyntaxKind.QueryBody,
             SyntaxKind.QueryContinuation,
