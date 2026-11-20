@@ -92,7 +92,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_multiline_type_starts_its_own_line_after_scoped() =>
+    public Task Fix_type_starts_its_own_line_after_scoped_only_while_it_stays_multiline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -102,6 +102,9 @@ public class LayoutTests
                     ↓scoped System.Span<
                             int
                         >↑ span = default;
+
+                    scoped ↓System
+                        .Span<int>↑ joined = default;
                 }
             }
             """,
@@ -114,6 +117,8 @@ public class LayoutTests
                         System.Span<
                             int
                         > span = default;
+
+                    scoped System.Span<int> joined = default;
                 }
             }
             """
