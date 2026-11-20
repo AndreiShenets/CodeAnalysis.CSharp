@@ -13,8 +13,9 @@ internal static class RefTypeSyntaxExtensions
         /// Normalizes the ref/readonly and last-keyword/type boundaries at the host's continuation level, then
         /// applies the ref type's own width reductions right to left: the underlying type moves below the
         /// keywords, then <c>readonly</c> moves below <c>ref</c>, each while its line is still over width.
-        /// A multiline underlying type always starts its own line. When the ref type starts its host, a part after
-        /// code not wider than one indentation level stays (<c>ref readonly</c> at four-space indentation).
+        /// An underlying type that will be multiline after its own formatting always starts its own line. When the
+        /// ref type starts its host, a part after code not wider than one indentation level stays (<c>ref readonly</c>
+        /// at four-space indentation).
         /// Preserves authored code-line separation, inline spacing, exterior trivia, and the underlying type's
         /// interior.
         /// </summary>
@@ -64,7 +65,13 @@ internal static class RefTypeSyntaxExtensions
             uint continuationIndentCount = indentationWalker.GetIndentCount(node.Type);
 
             (RefTypeSyntax result, bool changed) =
-                node.ReformatStructure(options, continuationIndentCount, newLine, cancellationToken);
+                node.ReformatStructure(
+                    options,
+                    continuationIndentCount,
+                    node.Type.WillBeMultiline(options, indentationWalker, cancellationToken),
+                    newLine,
+                    cancellationToken
+                );
 
             bool startsHost = indentationWalker.StartsHost(node);
             SyntaxToken lastKeyword = result.GetLastKeyword();
@@ -116,9 +123,11 @@ internal static class RefTypeSyntaxExtensions
 
         /// <summary>
         /// Normalizes only the ref/readonly and last-keyword/type boundaries at the continuation level, starting a
-        /// line before a multiline underlying type. Other authored code-line separation and inline spacing stay.
+        /// line before the underlying type when <paramref name="typeWillBeMultiline"/>: the type stays multiline
+        /// after its own formatting. A type break its owner joins does not count. Other authored code-line
+        /// separation and inline spacing stay.
         /// </summary>
-        /// <example>With continuationIndentCount = 1:
+        /// <example>With continuationIndentCount = 1 and typeWillBeMultiline = true:
         /// <code><![CDATA[
         /// // Before:
         /// delegate
@@ -137,6 +146,7 @@ internal static class RefTypeSyntaxExtensions
         private (RefTypeSyntax Node, bool Changed) ReformatStructure(
             FormattingOptions options,
             uint continuationIndentCount,
+            bool typeWillBeMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -146,10 +156,7 @@ internal static class RefTypeSyntaxExtensions
             BoundaryLayout layout = BoundaryLayout.Structural(continuationIndentCount, breakRequired: false);
 
             BoundaryLayout typeLayout =
-                BoundaryLayout.Structural(
-                    continuationIndentCount,
-                    breakRequired: node.Type.Span.IsMultiline(node.SyntaxTree, cancellationToken)
-                );
+                BoundaryLayout.Structural(continuationIndentCount, breakRequired: typeWillBeMultiline);
 
             (
                 SyntaxTriviaList trailingTrivia,

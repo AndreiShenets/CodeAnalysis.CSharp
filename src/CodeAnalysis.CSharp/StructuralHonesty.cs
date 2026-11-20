@@ -35,6 +35,8 @@ internal static class StructuralHonesty
             SyntaxKind.GenericName,
             SyntaxKind.ArrayType,
             SyntaxKind.ArrayRankSpecifier,
+            SyntaxKind.PointerType,
+            SyntaxKind.NullableType,
             SyntaxKind.TupleType,
             SyntaxKind.TupleElement,
             SyntaxKind.FunctionPointerType,

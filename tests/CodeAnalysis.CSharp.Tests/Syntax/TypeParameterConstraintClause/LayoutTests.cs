@@ -379,8 +379,7 @@ public class LayoutTests
             { }
 
             class Anti<T>
-                ↓where T : System.IDisposable
-             ?, allows
+                ↓where T : System.IDisposable?, allows
              ref
 
               struct↑
@@ -400,8 +399,7 @@ public class LayoutTests
 
             class Anti<T>
                 where T
-                    : System.IDisposable
-             ?,
+                    : System.IDisposable?,
                         allows
              ref
 

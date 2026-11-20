@@ -1896,6 +1896,34 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (ArrayTypeSyntax)base.VisitArrayType(current)!
         );
 
+    /// <summary>Joins or places the pointer's element type / <c>*</c> boundary before visiting the element type, then reconciles after its changes.</summary>
+    public override SyntaxNode VisitPointerType(PointerTypeSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (PointerTypeSyntax)base.VisitPointerType(current)!
+        );
+
+    /// <summary>Joins or places the nullable type's element type / <c>?</c> boundary before visiting the element type, then reconciles after its changes.</summary>
+    public override SyntaxNode VisitNullableType(NullableTypeSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (NullableTypeSyntax)base.VisitNullableType(current)!
+        );
+
     /// <summary>Places tuple-type elements before visiting them, so nested types see their new context, then reconciles after element changes.</summary>
     public override SyntaxNode VisitTupleType(TupleTypeSyntax node) =>
         VisitTwice(
