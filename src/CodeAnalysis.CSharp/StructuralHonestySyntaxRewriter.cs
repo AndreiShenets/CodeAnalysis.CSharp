@@ -2421,7 +2421,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (SpreadElementSyntax)base.VisitSpreadElement(current)!
         );
 
-#if ROSLYN_5_12
+#if ROSLYN_5_12_OR_GREATER
     public override SyntaxNode VisitWithElement(WithElementSyntax node) =>
         VisitTwice(
             node,

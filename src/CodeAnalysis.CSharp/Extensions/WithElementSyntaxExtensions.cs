@@ -1,4 +1,4 @@
-#if ROSLYN_5_12
+#if ROSLYN_5_12_OR_GREATER
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
