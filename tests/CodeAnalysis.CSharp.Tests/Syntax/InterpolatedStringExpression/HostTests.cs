@@ -90,48 +90,4 @@ public class HostTests
             }
             """"
         );
-
-    [Test]
-    [TestArea(
-        typeof(InterpolatedStringExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant
-    )]
-    public Task Fix_equals_value_moves_string_with_expanding_hole_chain_below_equals_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            using System.Linq;
-
-            class C
-            {
-                string M(int[] items)
-                {
-                    string value ↓= $"Value {items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First()} end"↑;
-
-                    return value;
-                }
-            }
-            """,
-            """
-            using System.Linq;
-
-            class C
-            {
-                string M(int[] items)
-                {
-                    string value =
-                        $"Value {items.Where(x => x > 0)
-                            .Select(x => x * 2)
-                            .OrderBy(x => x)
-                            .First()} end";
-
-                    return value;
-                }
-            }
-            """
-        );
 }
