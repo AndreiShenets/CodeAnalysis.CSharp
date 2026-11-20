@@ -43,7 +43,7 @@ internal static class PositionalPatternClauseSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             bool expanded =
-                node.IsMultiline(cancellationToken)
+                node.IsAuthoredMultiline(options, indentationWalker, cancellationToken)
                 || node.WillExpand(options, indentationWalker, cancellationToken);
 
             (PositionalPatternClauseSyntax result, bool joined) = node.JoinCommas(cancellationToken);
@@ -75,8 +75,27 @@ internal static class PositionalPatternClauseSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsAuthoredMultiline(options, indentationWalker, cancellationToken)
             || node.WillExpand(options, indentationWalker, cancellationToken);
+
+        /// <summary>
+        /// Whether this list is authored multiline: a break remains at an owned boundary or inside an entry that
+        /// will be multiline. A break inside an entry that the entry's owner will join does not count.
+        /// </summary>
+        /// <example>See <see cref="MultilinePredictionExtensions"/> for the shared rule.</example>
+        private bool IsAuthoredMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.IsAuthoredMultiline(
+                node.OpenParenToken,
+                node.Subpatterns.GetWithSeparators(),
+                node.CloseParenToken,
+                options,
+                indentationWalker,
+                cancellationToken
+            );
 
         /// <summary>
         /// Decides expansion of a compact clause: the local <c>(…)</c> is longer than 50 characters, or a
@@ -93,7 +112,6 @@ internal static class PositionalPatternClauseSyntaxExtensions
             CancellationToken cancellationToken
         ) =>
             node.Subpatterns.Count > 0
-            && !node.IsMultiline(cancellationToken)
             && (
                 node.OpenParenToken.IsSyntaxWidthExceeded(
                     node.CloseParenToken,
@@ -144,12 +162,5 @@ internal static class PositionalPatternClauseSyntaxExtensions
                 ? (node, false)
                 : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
         }
-
-        private bool IsMultiline(CancellationToken cancellationToken) =>
-            !node.OpenParenToken.Span.ConnectsOnTheSameLineWith(
-                node.CloseParenToken.Span,
-                node.SyntaxTree,
-                cancellationToken
-            );
     }
 }

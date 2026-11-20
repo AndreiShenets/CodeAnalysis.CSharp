@@ -102,6 +102,12 @@ internal static class MultilinePredictionExtensions
                     => name.WillBeMultiline(options, indentationWalker, cancellationToken),
                 TypeArgumentListSyntax list
                     => list.WillBeMultiline(options, indentationWalker, cancellationToken),
+                ParameterSyntax parameter
+                    => parameter.WillBeMultiline(options, indentationWalker, cancellationToken),
+                ArrayTypeSyntax type
+                    => type.WillBeMultiline(options, indentationWalker, cancellationToken),
+                ArrayRankSpecifierSyntax rank
+                    => rank.WillBeMultiline(options, indentationWalker, cancellationToken),
                 SwitchExpressionSyntax switchExpression
                     => switchExpression.WillBeMultiline(options, indentationWalker, cancellationToken),
                 SwitchExpressionArmSyntax arm
@@ -159,5 +165,117 @@ internal static class MultilinePredictionExtensions
                     || pattern.Expression.WillBeMultiline(options, indentationWalker, cancellationToken),
                 _ => node.HasMultilineSpan(cancellationToken)
             };
+
+        /// <summary>
+        /// Decides whether a delimited comma list is authored multiline: a break remains after its entries' own
+        /// formatting, either at an owned boundary (opener / entry, entry / comma, comma / entry, entry / closer)
+        /// or inside an entry that will be multiline. A break inside an entry that its owner will join does not
+        /// count. Call on the original list; read-only.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// M(int
+        ///     [,] values)   // false: the entry's rank break joins
+        /// M(int first,
+        ///     int second)   // true: the comma / entry break is owned
+        /// M(() =>
+        /// {
+        /// })                // true: the entry stays multiline
+        /// </code></example>
+        internal bool IsAuthoredMultiline(
+            SyntaxToken opener,
+            SyntaxNodeOrTokenList entriesAndSeparators,
+            SyntaxToken closer,
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxToken previous = opener;
+
+            foreach (SyntaxNodeOrToken child in entriesAndSeparators)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                SyntaxToken first =
+                    child.IsNode
+                        ? child.AsNode()!.GetFirstToken()
+                        : child.AsToken();
+
+                if (!previous.Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken))
+                {
+                    return true;
+                }
+
+                if (child.IsNode && child.AsNode()!.WillBeMultiline(options, indentationWalker, cancellationToken))
+                {
+                    return true;
+                }
+
+                previous =
+                    child.IsNode
+                        ? child.AsNode()!.GetLastToken()
+                        : child.AsToken();
+            }
+
+            return !previous.Span.ConnectsOnTheSameLineWith(closer.Span, node.SyntaxTree, cancellationToken);
+        }
+
+        /// <summary>
+        /// Predicts a node from its direct parts: a break remains between two adjacent direct children, or a direct
+        /// child node will be multiline after its own formatting. Suits owners whose own boundaries keep authored
+        /// breaks, so a break inside a child that the child's owner will join does not count. Read-only.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// new int
+        ///     [3]           // false: the type's rank break joins
+        /// new int // keep
+        ///     [3]           // true: the type stays multiline
+        /// new
+        ///     int[3]        // true: the creation's own break remains
+        /// </code></example>
+        internal bool IsMultilineByDirectParts(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxToken previous = default;
+
+            foreach (SyntaxNodeOrToken part in node.ChildNodesAndTokens())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (part.FullSpan.IsEmpty)
+                {
+                    continue;
+                }
+
+                SyntaxToken first =
+                    part.IsNode
+                        ? part.AsNode()!.GetFirstToken()
+                        : part.AsToken();
+
+                if (previous.RawKind != 0
+                    && !previous.Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
+                )
+                {
+                    return true;
+                }
+
+                if (part.IsNode && part.AsNode()!.WillBeMultiline(options, indentationWalker, cancellationToken))
+                {
+                    return true;
+                }
+
+                previous =
+                    part.IsNode
+                        ? part.AsNode()!.GetLastToken()
+                        : part.AsToken();
+            }
+
+            return false;
+        }
     }
 }

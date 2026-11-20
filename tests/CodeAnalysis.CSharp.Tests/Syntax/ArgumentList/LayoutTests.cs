@@ -317,4 +317,116 @@ public class LayoutTests
             """
         );
 
+    [Test]
+    [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "entry break joins"
+    )]
+    public Task Fix_list_stays_compact_when_its_only_break_joins_inside_an_entry() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int[] values)
+                {
+                    M(new ↓int
+                        [3]↑);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int[] values)
+                {
+                    M(new int[3]);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "nested entry break joins"
+    )]
+    public Task Fix_nested_lists_stay_compact_when_the_only_break_joins_inside_a_nested_argument() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int[] N(int[] values) => values;
+
+                void M(int[] values)
+                {
+                    M(N(new ↓int
+                        [3]↑));
+                }
+            }
+            """,
+            """
+            class C
+            {
+                int[] N(int[] values) => values;
+
+                void M(int[] values)
+                {
+                    M(N(new int[3]));
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.LineComment,
+        ExplicitUniqueAttribute = "entry break remains"
+    )]
+    public Task Fix_list_chops_when_a_guarded_break_remains_inside_an_entry() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int[] values)
+                {
+                    M↓(new int // keep
+                        [3])↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int[] values)
+                {
+                    M(
+                        new int // keep
+                            [3]
+                    );
+                }
+            }
+            """
+        );
 }

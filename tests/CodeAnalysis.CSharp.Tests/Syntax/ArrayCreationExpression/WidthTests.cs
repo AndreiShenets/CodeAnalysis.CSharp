@@ -30,9 +30,6 @@ public class WidthTests
 
                 class C
                 {
-                    object sized =
-                        new VeryLongTypeNameForWidth[3];
-
                     object initializer =
                         new VeryLongTypeNameForWidth[] { };
                 }

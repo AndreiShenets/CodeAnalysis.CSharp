@@ -515,4 +515,33 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(TypeArgumentListSyntax),
+        typeof(FieldDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "entry break joins"
+    )]
+    public Task Fix_list_stays_compact_when_its_only_break_joins_inside_an_entry() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                System.Collections.Generic.List<↓int
+                    []↑> value;
+            }
+            """,
+            """
+            class C
+            {
+                System.Collections.Generic.List<int[]> value;
+            }
+            """
+        );
 }

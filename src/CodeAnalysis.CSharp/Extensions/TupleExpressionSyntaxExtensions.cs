@@ -45,7 +45,7 @@ internal static class TupleExpressionSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             bool expanded =
-                node.IsMultiline(cancellationToken)
+                node.IsAuthoredMultiline(options, indentationWalker, cancellationToken)
                 || node.WillExpand(options, indentationWalker, cancellationToken);
 
             (TupleExpressionSyntax result, bool joined) = node.JoinCommas(cancellationToken);
@@ -78,8 +78,27 @@ internal static class TupleExpressionSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsAuthoredMultiline(options, indentationWalker, cancellationToken)
             || node.WillExpand(options, indentationWalker, cancellationToken);
+
+        /// <summary>
+        /// Whether this list is authored multiline: a break remains at an owned boundary or inside an entry that
+        /// will be multiline. A break inside an entry that the entry's owner will join does not count.
+        /// </summary>
+        /// <example>See <see cref="MultilinePredictionExtensions"/> for the shared rule.</example>
+        private bool IsAuthoredMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.IsAuthoredMultiline(
+                node.OpenParenToken,
+                node.Arguments.GetWithSeparators(),
+                node.CloseParenToken,
+                options,
+                indentationWalker,
+                cancellationToken
+            );
 
         /// <summary>
         /// Decides expansion of a compact tuple: the local <c>(…)</c> is longer than 50 characters, or an element
@@ -97,17 +116,14 @@ internal static class TupleExpressionSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            !node.IsMultiline(cancellationToken)
-            && (
-                node.OpenParenToken.IsSyntaxWidthExceeded(
-                    node.CloseParenToken,
-                    CompactTextLimit,
-                    options.IndentSize,
-                    cancellationToken
-                )
-                || node.Arguments.Any(
-                    argument => argument.WillBeMultiline(options, indentationWalker, cancellationToken)
-                )
+            node.OpenParenToken.IsSyntaxWidthExceeded(
+                node.CloseParenToken,
+                CompactTextLimit,
+                options.IndentSize,
+                cancellationToken
+            )
+            || node.Arguments.Any(
+                argument => argument.WillBeMultiline(options, indentationWalker, cancellationToken)
             );
 
         /// <summary>
@@ -148,12 +164,5 @@ internal static class TupleExpressionSyntaxExtensions
                 ? (node, false)
                 : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
         }
-
-        private bool IsMultiline(CancellationToken cancellationToken) =>
-            !node.OpenParenToken.Span.ConnectsOnTheSameLineWith(
-                node.CloseParenToken.Span,
-                node.SyntaxTree,
-                cancellationToken
-            );
     }
 }

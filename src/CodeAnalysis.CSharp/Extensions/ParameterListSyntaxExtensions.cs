@@ -48,13 +48,23 @@ internal static class ParameterListSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
+            bool authoredMultiline =
+                node.IsAuthoredMultiline(
+                    node.OpenParenToken,
+                    node.Parameters.GetWithSeparators(),
+                    node.CloseParenToken,
+                    options,
+                    indentationWalker,
+                    cancellationToken
+                );
+
             (ParameterListSyntax result, bool normalized) =
-                node.Reformat(options, indentCount, false, newLine, cancellationToken);
+                node.Reformat(options, indentCount, authoredMultiline, newLine, cancellationToken);
 
             bool widthChanged = false;
 
             if (result.Parameters.Count > 0
-                && !result.IsMultiline(cancellationToken)
+                && !authoredMultiline
                 && result.OpenParenToken.IsMaxLineLengthExceeded(options, cancellationToken)
             )
             {
@@ -66,12 +76,13 @@ internal static class ParameterListSyntaxExtensions
         }
 
         /// <summary>
-        /// Applies owned joins and required multiline normalization, with optional explicit chopping.
-        /// A caller scheduling width separately can normalize without measuring or expanding a compact list.
+        /// Applies owned joins and normalization in the caller-selected shape: chopped when
+        /// <paramref name="expanded"/> (authored multiline or width), otherwise compact boundaries are kept.
+        /// An empty list instead follows its own empty-interior join.
         /// </summary>
-        /// <example>With default options, baseline 0 and expandForWidth = false:
+        /// <example>With default options and baseline 0:
         /// <code>
-        /// // Before:
+        /// // Before (expanded = true):
         /// delegate void D(int first,
         /// int second);
         /// // After:
@@ -79,19 +90,17 @@ internal static class ParameterListSyntaxExtensions
         ///     int first,
         ///     int second
         /// );
-        /// // Before and after (unchanged: compact layout is retained without a width request):
+        /// // Before and after (expanded = false, unchanged):
         /// delegate void E(int first, int second);
         /// </code></example>
         internal (ParameterListSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
             uint indentCount,
-            bool expandForWidth,
+            bool expanded,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
-            bool expanded = node.IsMultiline(cancellationToken) || expandForWidth;
-
             (ParameterListSyntax result, bool joined) = node.JoinOwnedBoundaries(cancellationToken);
 
             if (result.Parameters.Count == 0)

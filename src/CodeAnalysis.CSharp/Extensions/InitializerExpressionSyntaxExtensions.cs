@@ -50,7 +50,7 @@ internal static class InitializerExpressionSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             bool expanded =
-                node.IsMultiline(cancellationToken)
+                node.IsAuthoredMultiline(options, indentationWalker, cancellationToken)
                 || node.WillExpand(options, indentationWalker, cancellationToken);
 
             (InitializerExpressionSyntax result, bool joined) = node.JoinCommas(cancellationToken);
@@ -83,8 +83,27 @@ internal static class InitializerExpressionSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsAuthoredMultiline(options, indentationWalker, cancellationToken)
             || node.WillExpand(options, indentationWalker, cancellationToken);
+
+        /// <summary>
+        /// Whether this list is authored multiline: a break remains at an owned boundary or inside an entry that
+        /// will be multiline. A break inside an entry that the entry's owner will join does not count.
+        /// </summary>
+        /// <example>See <see cref="MultilinePredictionExtensions"/> for the shared rule.</example>
+        private bool IsAuthoredMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.IsAuthoredMultiline(
+                node.OpenBraceToken,
+                node.Expressions.GetWithSeparators(),
+                node.CloseBraceToken,
+                options,
+                indentationWalker,
+                cancellationToken
+            );
 
         /// <summary>
         /// Decides expansion of a nonempty compact body. It expands when an entry will become multiline, the line
@@ -110,7 +129,6 @@ internal static class InitializerExpressionSyntaxExtensions
             CancellationToken cancellationToken
         ) =>
             node.Expressions.Count > 0
-            && !node.IsMultiline(cancellationToken)
             && (
                 node.ExceedsCompactThreshold(options, cancellationToken)
                 || (node.IsBody && node.OpenBraceStartsLine(cancellationToken))
@@ -199,13 +217,6 @@ internal static class InitializerExpressionSyntaxExtensions
         private bool OpenBraceStartsLine(CancellationToken cancellationToken) =>
             !node.OpenBraceToken.GetPreviousToken().Span.ConnectsOnTheSameLineWith(
                 node.OpenBraceToken.Span,
-                node.SyntaxTree,
-                cancellationToken
-            );
-
-        private bool IsMultiline(CancellationToken cancellationToken) =>
-            !node.OpenBraceToken.Span.ConnectsOnTheSameLineWith(
-                node.CloseBraceToken.Span,
                 node.SyntaxTree,
                 cancellationToken
             );

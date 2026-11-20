@@ -92,8 +92,8 @@ internal static class ObjectCreationExpressionSyntaxExtensions
         }
 
         /// <summary>
-        /// Predicts whether this creation will be multiline after formatting: it already spans lines, or its
-        /// argument list or initializer will. Read-only.
+        /// Predicts whether this creation will be multiline after formatting: a break remains between its own
+        /// parts, or its type, argument list or initializer will be multiline. Read-only.
         /// </summary>
         /// <example><c>new P(() =&gt; { return 1; })</c> returns true; <c>new P(1)</c> returns false.</example>
         internal bool WillBeMultiline(
@@ -101,8 +101,6 @@ internal static class ObjectCreationExpressionSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
-            || (node.ArgumentList?.WillBeMultiline(options, indentationWalker, cancellationToken) ?? false)
-            || (node.Initializer?.WillBeMultiline(options, indentationWalker, cancellationToken) ?? false);
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken);
     }
 }
