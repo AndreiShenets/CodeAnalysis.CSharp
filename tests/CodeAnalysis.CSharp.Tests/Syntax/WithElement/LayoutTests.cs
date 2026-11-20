@@ -50,8 +50,9 @@ public class LayoutTests
 
             class C
             {
-                List<int> compact = [↓with
-                    (capacity: 10)↑, 1];
+                List<int> compact =
+                    [↓with
+                        (capacity: 10)↑, 1];
 
                 List<int> chopped =
                     [
@@ -67,7 +68,8 @@ public class LayoutTests
 
             class C
             {
-                List<int> compact = [with(capacity: 10), 1];
+                List<int> compact =
+                    [with(capacity: 10), 1];
 
                 List<int> chopped =
                     [
