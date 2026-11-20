@@ -131,8 +131,10 @@ public class LayoutTests
             using
                 Name = System.Collections.Specialized;
             using Pair
-                = (int First,
-            int Second);
+                = (
+                    int First,
+                    int Second
+                );
             """
         );
 
@@ -154,16 +156,20 @@ public class LayoutTests
                     Pair
                         =
 
-                        (int First,
-            int Second)
+                        (
+                        int First,
+                        int Second
+                    )
 
                     ;↑
             """,
             """
             using
                 Pair =
-                    (int First,
-            int Second);
+                    (
+                        int First,
+                        int Second
+                    );
             """
         );
 }
