@@ -118,4 +118,38 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ScopedTypeSyntax),
+        typeof(LocalDeclarationStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_type_joining_its_own_break_stays_after_scoped() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    scoped ↓System
+                        .Span<int>↑ span = default;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    scoped System.Span<int> span = default;
+                }
+            }
+            """
+        );
 }

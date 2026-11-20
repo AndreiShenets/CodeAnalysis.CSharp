@@ -236,4 +236,36 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Underlying type joins its own break; no separation required"
+    )]
+    public Task Fix_underlying_type_joining_its_own_break_stays_after_ref() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int? field;
+
+                ref ↓int
+                    ?↑ M() => ref field;
+            }
+            """,
+            """
+            class C
+            {
+                int? field;
+
+                ref int? M() => ref field;
+            }
+            """
+        );
 }
