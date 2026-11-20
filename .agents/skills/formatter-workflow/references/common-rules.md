@@ -44,6 +44,7 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 
 - Join explicitly selected whitespace-only boundaries with their specified separator. Non-whitespace trivia protects separation.
 - **Lone leading `=` / assignment operator:** one with code after it on its line is an author choice; one alone on its line joins the preceding part with one space when that boundary is whitespace-only, otherwise the following value. It stays alone only between two protective comments. Applies to assignment operators and every `=` / value boundary.
+- **Named-argument values:** a named argument's value that will be multiline and shares the `name:` line moves below it to the argument baseline + 1, intact, as a multiline value moves below a trailing `=`. A `ref`/`in`/`out` modifier is short and never splits from its value; with a name, it moves with the value. Property-pattern subpatterns are conditions and keep their pattern on the colon line.
 - **Empty-list joining:** join multiline empty interiors with no separator only where the owning contract selects them and the whitespace-only rule permits. Preserve already-inline spacing; other kinds retain their empty-layout rules.
 - Join before multiline classification and width decisions. Reconcile required joins and changed baselines after child moves.
 

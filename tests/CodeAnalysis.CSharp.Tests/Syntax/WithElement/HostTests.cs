@@ -48,12 +48,13 @@ public class HostTests
                     List<int> values =
                         [
                             with(
-                                capacity: M(
-                                    x =>
-                                    {
-                                        return x;
-                                    }
-                                )
+                                capacity:
+                                    M(
+                                        x =>
+                                        {
+                                            return x;
+                                        }
+                                    )
                             ),
                             1
                         ];
