@@ -294,8 +294,10 @@ public class LayoutTests
             """
             class C
             {
-                System.Tuple↓<long, (int First,
-                  int Second)>↑ value;
+                System.Tuple↓<long, (
+                        int First,
+                        int Second
+                    )>↑ value;
             }
             """,
             """
@@ -303,8 +305,10 @@ public class LayoutTests
             {
                 System.Tuple<
                     long,
-                    (int First,
-                  int Second)
+                    (
+                        int First,
+                        int Second
+                    )
                 > value;
             }
             """

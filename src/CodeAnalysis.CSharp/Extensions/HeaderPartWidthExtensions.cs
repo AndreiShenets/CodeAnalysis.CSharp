@@ -143,6 +143,63 @@ internal static class HeaderPartWidthExtensions
         }
 
         /// <summary>
+        /// Moves the inline parts of a leading list entry to its continuation, right to left, one part per step while
+        /// the line holding that part, measured in the entry's available parent context including a following comma,
+        /// still exceeds width. The first part never moves, nor does a part after code not wider than one
+        /// indentation level. Only the moved part's boundary changes; part interiors stay with their owners.
+        /// </summary>
+        /// <example>At entry level 2, continuation 3 and max_line_length = 48:
+        /// <code><![CDATA[
+        /// // Before:
+        ///         System.Threading.CancellationToken Token,
+        ///         ref System.Collections.Specialized.StringCollection,
+        /// // After (the second entry follows the narrow ref and stays):
+        ///         System.Threading.CancellationToken
+        ///             Token,
+        ///         ref System.Collections.Specialized.StringCollection,
+        /// ]]></code></example>
+        internal (TNode Node, bool Changed) ReformatEntryPartsForWidth(
+            TNode original,
+            Func<TNode, IReadOnlyList<SyntaxNodeOrToken>> getParts,
+            uint continuationIndentCount,
+            StructuralHonestyIndentationWalker indentationWalker,
+            FormattingOptions options,
+            SyntaxTrivia newLine,
+            CancellationToken cancellationToken
+        )
+        {
+            TNode result = node;
+            bool changed = false;
+
+            for (int index = getParts(result).Count - 1; index > 0; index--)
+            {
+                IReadOnlyList<SyntaxNodeOrToken> parts = getParts(result);
+                SyntaxToken first = parts[index].GetPartFirstToken();
+
+                if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, result.SyntaxTree, cancellationToken)
+                    || !indentationWalker.IsMaxLineLengthExceeded(original, result, first, options)
+                    || first.FollowsNarrowLeftPart(options, cancellationToken)
+                )
+                {
+                    continue;
+                }
+
+                (result, _) =
+                    result.ReformatBoundaries(
+                        [parts[index - 1], parts[index]],
+                        BoundaryLayout.Structural(continuationIndentCount, breakRequired: true),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                changed = true;
+            }
+
+            return (result, changed);
+        }
+
+        /// <summary>
         /// Tests only the line that moving this still-inline part can shorten, at its structural header level.
         /// Excess authored indentation is not header-width pressure; code and interior spacing remain measured.
         /// </summary>

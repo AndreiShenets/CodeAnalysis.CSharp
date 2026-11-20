@@ -721,6 +721,18 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.TypeParameter or SyntaxKind.CommaToken, TypeParameterListSyntax)
                 => (parent, 1),
 
+            // A separated alias target continues one level beyond the alias start, or two levels when the alias's
+            // equals leads its own line below the name. The alias may already be visited, so read its current layout.
+            (_, UsingDirectiveSyntax { Alias: { } alias } directive)
+                when isFirstCodeOnLine && part == directive.NamespaceOrType
+                => (
+                    alias,
+                    GetPartWithParent(alias).AsNode() is NameEqualsSyntax current
+                    && IsFirstCodeOnLine(current.EqualsToken)
+                        ? 2u
+                        : 1u
+                ),
+
             // A type-argument list starts at the level of the code leading its name's line, one level in when
             // protective trivia keeps the opener on its own line.
             (SyntaxKind.TypeArgumentList, GenericNameSyntax name)
@@ -747,6 +759,33 @@ internal sealed class StructuralHonestyIndentationWalker
             (_, TypeArgumentListSyntax)
                 when part.IsNode || part.IsKind(SyntaxKind.CommaToken)
                 => (parent, 1),
+
+            // Tuple-type elements and commas use one level beyond the code leading the opener's line; the closer
+            // returns to that level.
+            (SyntaxKind.CloseParenToken, TupleTypeSyntax tuple)
+                => (GetLineLeadingToken(tuple.OpenParenToken), 0),
+
+            (_, TupleTypeSyntax tuple)
+                when part.IsNode || part.IsKind(SyntaxKind.CommaToken)
+                => (GetLineLeadingToken(tuple.OpenParenToken), 1),
+
+            // Function-pointer signature entries and commas use one level beyond the code leading the opener's
+            // line; the closer returns to that level.
+            (SyntaxKind.GreaterThanToken, FunctionPointerParameterListSyntax list)
+                => (GetLineLeadingToken(list.LessThanToken), 0),
+
+            (_, FunctionPointerParameterListSyntax list)
+                when part.IsNode || part.IsKind(SyntaxKind.CommaToken)
+                => (GetLineLeadingToken(list.LessThanToken), 1),
+
+            // Unmanaged calling conventions and commas use one level beyond the code leading the opener's line;
+            // the closer returns to that level.
+            (SyntaxKind.CloseBracketToken, FunctionPointerUnmanagedCallingConventionListSyntax list)
+                => (GetLineLeadingToken(list.OpenBracketToken), 0),
+
+            (_, FunctionPointerUnmanagedCallingConventionListSyntax list)
+                when part.IsNode || part.IsKind(SyntaxKind.CommaToken)
+                => (GetLineLeadingToken(list.OpenBracketToken), 1),
 
             // Rank sizes and commas use one level beyond the rank; the closer returns to it.
             (SyntaxKind.CloseBracketToken, ArrayRankSpecifierSyntax) => (parent, 0),
