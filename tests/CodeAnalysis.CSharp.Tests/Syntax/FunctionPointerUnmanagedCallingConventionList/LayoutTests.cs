@@ -1,0 +1,75 @@
+using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
+using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.FunctionPointerUnmanagedCallingConventionList;
+
+public class LayoutTests
+{
+    [Test]
+    [TestArea(
+        typeof(FunctionPointerUnmanagedCallingConventionListSyntax),
+        typeof(FunctionPointerCallingConventionSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_compact_spaced_and_canonical_multiline_lists() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                unsafe class C
+                {
+                    delegate* unmanaged[Cdecl, SuppressGCTransition]<int, void> compact;
+
+                    delegate* unmanaged[ Cdecl ,  SuppressGCTransition ]<int, void> spaced;
+
+                    delegate* unmanaged[
+                        Cdecl,
+                        SuppressGCTransition
+                    ]<int, void> chopped;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(FunctionPointerUnmanagedCallingConventionListSyntax),
+        typeof(FunctionPointerCallingConventionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_multiline_list_chops_entries_joins_commas_and_removes_gaps() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                unsafe class C
+                {
+                    delegate* unmanaged↓[Cdecl
+
+                        , SuppressGCTransition]↑<int, void> callback;
+                }
+                """,
+                """
+                unsafe class C
+                {
+                    delegate* unmanaged[
+                        Cdecl,
+                        SuppressGCTransition
+                    ]<int, void> callback;
+                }
+                """
+            );
+}
