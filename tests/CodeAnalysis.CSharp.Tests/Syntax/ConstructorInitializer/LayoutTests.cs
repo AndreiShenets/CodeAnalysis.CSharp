@@ -209,4 +209,48 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ConstructorInitializerSyntax),
+        typeof(ConstructorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_joins_leading_colons_to_base_and_this_keywords() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C : System.Exception
+                {
+                    C()
+                        ↓:
+                        this(string.Empty)↑
+                    { }
+
+                    C(string text)
+                        ↓:
+
+                        base
+                        (text)↑
+                    { }
+                }
+                """,
+                """
+                class C : System.Exception
+                {
+                    C()
+                        : this(string.Empty)
+                    { }
+
+                    C(string text)
+                        : base(text)
+                    { }
+                }
+                """
+            );
 }
