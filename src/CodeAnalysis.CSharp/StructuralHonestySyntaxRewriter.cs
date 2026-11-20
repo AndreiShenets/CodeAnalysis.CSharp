@@ -1670,6 +1670,32 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (ConditionalExpressionSyntax)base.VisitConditionalExpression(current)!
         );
 
+    /// <summary>Places a multiline interpolation's expression, alignment and closer before visiting them, then
+    /// reconciles after child changes.</summary>
+    /// <example><code>
+    /// // Before:
+    ///             $"Value {items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First()} end";
+    /// // After:
+    ///             $"Value {
+    ///                 items.Where(x => x > 0)
+    ///                     .Select(x => x * 2)
+    ///                     .OrderBy(x => x)
+    ///                     .First()
+    ///             } end";
+    /// </code></example>
+    public override SyntaxNode VisitInterpolation(InterpolationSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (InterpolationSyntax)base.VisitInterpolation(current)!
+        );
+
     /// <summary>
     /// Places the expression start and <c>)</c> of multiline parentheses before visiting the expression, then
     /// reconciles after it becomes multiline.

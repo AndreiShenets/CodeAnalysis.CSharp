@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -12,7 +13,8 @@ internal static class MultilinePredictionExtensions
         /// <summary>
         /// Predicts whether a direct child will be multiline after its own formatting at its current position.
         /// Each supported owner answers from its own layout rules, asking only its direct children through this
-        /// dispatcher; other syntax answers from its current span. Read-only: nothing is registered or applied.
+        /// dispatcher; other syntax answers from its current span or its direct children's predictions.
+        /// Read-only: nothing is registered or applied.
         /// </summary>
         /// <remarks>Call on a part with its enclosing context intact: an original or registered child, not a
         /// detached intermediate snapshot.</remarks>
@@ -57,6 +59,8 @@ internal static class MultilinePredictionExtensions
                     => binary.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ParenthesizedExpressionSyntax parentheses
                     => parentheses.WillBeMultiline(options, indentationWalker, cancellationToken),
+                InterpolationSyntax interpolation
+                    => interpolation.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ConditionalExpressionSyntax conditional
                     => conditional.WillBeMultiline(options, indentationWalker, cancellationToken),
                 AwaitExpressionSyntax awaitExpression
@@ -181,7 +185,11 @@ internal static class MultilinePredictionExtensions
                 RelationalPatternSyntax pattern
                     => pattern.HasMultilineSpan(cancellationToken)
                     || pattern.Expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                // Syntax without layout rules of its own keeps its breaks, so any direct child that will be
+                // multiline makes it multiline, as for a cast or ! over an expanding chain.
                 _ => node.HasMultilineSpan(cancellationToken)
+                    || node.ChildNodes()
+                        .Any(child => child.WillBeMultiline(options, indentationWalker, cancellationToken))
             };
 
         /// <summary>

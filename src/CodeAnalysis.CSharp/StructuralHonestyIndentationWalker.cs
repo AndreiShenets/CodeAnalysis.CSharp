@@ -702,6 +702,12 @@ internal sealed class StructuralHonestyIndentationWalker
             // A separated ')' closes multiline parentheses at their baseline.
             (SyntaxKind.CloseParenToken, ParenthesizedExpressionSyntax) => (parent, 0),
 
+            // An interpolation uses its string's baseline, whatever literal text precedes it on its line;
+            // a separated '}' closes it there.
+            (SyntaxKind.Interpolation, InterpolatedStringExpressionSyntax) => (parent, 0),
+
+            (SyntaxKind.CloseBraceToken, InterpolationSyntax) => (parent, 0),
+
             (SyntaxKind.CommaToken, ArgumentListSyntax) => (parent, 1),
 
             (SyntaxKind.CloseBracketToken, BracketedArgumentListSyntax) => (parent, 0),

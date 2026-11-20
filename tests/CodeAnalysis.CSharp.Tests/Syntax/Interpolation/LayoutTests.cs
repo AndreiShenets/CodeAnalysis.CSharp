@@ -129,7 +129,7 @@ public class LayoutTests
 
             class C
             {
-                string M(int[] items)
+                void M(int[] items)
                 {
                     string value =
                         $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First()}↑ end";
@@ -142,8 +142,6 @@ public class LayoutTests
 
                     string alignedFormatted =
                         $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First(),10:N0}↑ end";
-
-                    return value + aligned + formatted + alignedFormatted;
                 }
             }
             """,
@@ -152,7 +150,7 @@ public class LayoutTests
 
             class C
             {
-                string M(int[] items)
+                void M(int[] items)
                 {
                     string value =
                         $"Value {
@@ -185,8 +183,6 @@ public class LayoutTests
                                 .OrderBy(x => x)
                                 .First(),
                             10:N0} end";
-
-                    return value + aligned + formatted + alignedFormatted;
                 }
             }
             """
@@ -208,7 +204,7 @@ public class LayoutTests
             """
             class C
             {
-                string M(string name)
+                void M(string name)
                 {
                     string first =
                         $"Value ↓{
@@ -228,15 +224,13 @@ public class LayoutTests
                     string comma =
                         $"Value ↓{name
                             ,10}↑ end";
-
-                    return first + second + aligned + comma;
                 }
             }
             """,
             """
             class C
             {
-                string M(string name)
+                void M(string name)
                 {
                     string first =
                         $"Value {
@@ -259,8 +253,6 @@ public class LayoutTests
                             name,
                             10
                         } end";
-
-                    return first + second + aligned + comma;
                 }
             }
             """
