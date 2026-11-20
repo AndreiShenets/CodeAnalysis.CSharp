@@ -139,7 +139,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_multiline_underlying_type_starts_its_own_line_after_ref_or_readonly() =>
+    public Task Fix_underlying_type_starts_its_own_line_after_ref_or_readonly_only_while_it_stays_multiline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             delegate
@@ -153,6 +153,11 @@ public class LayoutTests
                     int
                 >↑
                 E();
+
+            delegate
+                ref ↓int
+                    ?↑
+                F();
             """,
             """
             delegate
@@ -168,6 +173,10 @@ public class LayoutTests
                     int
                 >
                 E();
+
+            delegate
+                ref int?
+                F();
             """
         );
 
@@ -233,38 +242,6 @@ public class LayoutTests
 
                 ref
                     int N();
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(RefTypeSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Underlying type joins its own break; no separation required"
-    )]
-    public Task Fix_underlying_type_joining_its_own_break_stays_after_ref() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                int? field;
-
-                ref ↓int
-                    ?↑ M() => ref field;
-            }
-            """,
-            """
-            class C
-            {
-                int? field;
-
-                ref int? M() => ref field;
             }
             """
         );
