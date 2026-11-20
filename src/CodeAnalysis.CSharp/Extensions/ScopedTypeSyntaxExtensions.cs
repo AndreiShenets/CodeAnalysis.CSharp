@@ -10,10 +10,10 @@ internal static class ScopedTypeSyntaxExtensions
     extension(ScopedTypeSyntax node)
     {
         /// <summary>
-        /// Normalizes the <c>scoped</c>/type boundary at the continuation level, starting a line before a
-        /// multiline type, then moves the type below <c>scoped</c> while its line is still over width.
-        /// Preserves authored code-line separation, inline spacing, exterior trivia and the type's interior;
-        /// the host owns placement before <c>scoped</c>, and a ref type keeps its own parts.
+        /// Normalizes the <c>scoped</c>/type boundary at the continuation level, starting a line before a type
+        /// that will be multiline after its own formatting, then moves the type below <c>scoped</c> while its line
+        /// is still over width. Preserves authored code-line separation, inline spacing, exterior trivia and the
+        /// type's interior; the host owns placement before <c>scoped</c>, and a ref type keeps its own parts.
         /// </summary>
         /// <example>With statement level 2 and continuationIndentCount = 3:
         /// <code>
@@ -50,7 +50,7 @@ internal static class ScopedTypeSyntaxExtensions
                     [node.ScopedKeyword, node.Type],
                     BoundaryLayout.Structural(
                         continuationIndentCount,
-                        breakRequired: node.Type.Span.IsMultiline(node.SyntaxTree, cancellationToken)
+                        breakRequired: node.Type.WillBeMultiline(options, indentationWalker, cancellationToken)
                     ),
                     options,
                     newLine,
