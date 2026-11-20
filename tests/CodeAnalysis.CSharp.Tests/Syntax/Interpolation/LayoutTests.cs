@@ -116,7 +116,7 @@ public class LayoutTests
         ExpectedAction.Expand,
         WidthPosition.NotRelevant
     )]
-    public Task Fix_predicted_multiline_expression_expands_interpolation_and_alignment_stays_after_expression() =>
+    public Task Fix_predicted_multiline_expression_expands_interpolation_with_alignment_after_expression_and_format_before_close_brace() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             using System.Linq;
@@ -131,7 +131,10 @@ public class LayoutTests
                     string aligned =
                         $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First(),10}↑ end";
 
-                    return value + aligned;
+                    string formatted =
+                        $"Value ↓{items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First():N0}↑ end";
+
+                    return value + aligned + formatted;
                 }
             }
             """,
@@ -158,7 +161,14 @@ public class LayoutTests
                                 .First(),10
                         } end";
 
-                    return value + aligned;
+                    string formatted =
+                        $"Value {
+                            items.Where(x => x > 0)
+                                .Select(x => x * 2)
+                                .OrderBy(x => x)
+                                .First():N0} end";
+
+                    return value + aligned + formatted;
                 }
             }
             """
@@ -212,51 +222,6 @@ public class LayoutTests
                         } end";
 
                     return first + second;
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(InterpolationSyntax),
-        typeof(InterpolatedStringExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.ChildExpansion,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
-    public Task Fix_format_clause_keeps_interpolation_layout_while_expression_expands() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            using System.Linq;
-
-            class C
-            {
-                string M(int[] items)
-                {
-                    string value =
-                        $"Value {↓items.Where(x => x > 0).Select(x => x * 2).OrderBy(x => x).First↑():N0} end";
-
-                    return value;
-                }
-            }
-            """,
-            """
-            using System.Linq;
-
-            class C
-            {
-                string M(int[] items)
-                {
-                    string value =
-                        $"Value {items.Where(x => x > 0)
-                            .Select(x => x * 2)
-                            .OrderBy(x => x)
-                            .First():N0} end";
-
-                    return value;
                 }
             }
             """
