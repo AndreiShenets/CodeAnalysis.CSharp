@@ -39,24 +39,6 @@ public static partial class DiagnosticTestExtensions
             return test;
         }
 
-        public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> WithLanguageVersion(LanguageVersion languageVersion)
-        {
-            test.SolutionTransforms.Add(
-                (solution, projectId) =>
-                {
-                    CSharpParseOptions parseOptions =
-                        solution.GetProject(projectId)?.ParseOptions as CSharpParseOptions ?? CSharpParseOptions.Default;
-
-                    return solution.WithProjectParseOptions(
-                        projectId,
-                        parseOptions.WithLanguageVersion(languageVersion)
-                    );
-                }
-            );
-
-            return test;
-        }
-
         public CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> WithAllowUnsafe()
         {
             test.SolutionTransforms.Add(
@@ -95,24 +77,6 @@ public static partial class DiagnosticTestExtensions
                     return solution.WithProjectParseOptions(
                         projectId,
                         parseOptions.WithPreprocessorSymbols(symbols)
-                    );
-                }
-            );
-
-            return test;
-        }
-
-        public CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> WithLanguageVersion(LanguageVersion languageVersion)
-        {
-            test.SolutionTransforms.Add(
-                (solution, projectId) =>
-                {
-                    CSharpParseOptions parseOptions =
-                        solution.GetProject(projectId)?.ParseOptions as CSharpParseOptions ?? CSharpParseOptions.Default;
-
-                    return solution.WithProjectParseOptions(
-                        projectId,
-                        parseOptions.WithLanguageVersion(languageVersion)
                     );
                 }
             );
