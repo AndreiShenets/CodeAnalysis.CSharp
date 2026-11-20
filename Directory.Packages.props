@@ -10,7 +10,6 @@
         <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="$(RoslynVersion)"/>
         <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)"/>
         <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="$(RoslynVersion)"/>
-        <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.0"/>
     </ItemGroup>
 
     <!-- Required for tests only section -->
@@ -21,5 +20,7 @@
         <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3"/>
         <PackageVersion Include="NSubstitute" Version="6.2.0"/>
         <PackageVersion Include="TUnit" Version="1.87.12"/>
+        <!-- Transitive pin: testing packages pull a vulnerable version via NuGet.Packaging. -->
+        <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.0"/>
     </ItemGroup>
 </Project>
