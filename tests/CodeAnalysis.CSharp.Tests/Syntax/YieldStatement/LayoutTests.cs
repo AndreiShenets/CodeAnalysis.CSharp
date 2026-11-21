@@ -19,14 +19,14 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_inline_spacing_and_separated_keywords_and_value_of_both_kinds() =>
+    public Task No_diagnostic_for_inline_and_separated_keywords_and_value_of_both_kinds() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 System.Collections.Generic.IEnumerable<int> M(bool a)
                 {
-                    yield  return  1  ;
+                    yield return 1;
 
                     yield
                         return 2;
@@ -40,7 +40,7 @@ public class LayoutTests
 
                     if (a)
                     {
-                        yield  break  ;
+                        yield break;
                     }
 
                     yield
@@ -174,6 +174,74 @@ public class LayoutTests
                         yield break // keep
                         ;
                     }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(YieldStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_before_parenthesized_value() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                System.Collections.Generic.IEnumerable<int> M()
+                {
+                    ↓yield return(1);↑
+                    yield break;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                System.Collections.Generic.IEnumerable<int> M()
+                {
+                    yield return (1);
+                    yield break;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(YieldStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_between_keywords_and_before_value_and_semicolon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                System.Collections.Generic.IEnumerable<int> M()
+                {
+                    ↓yield	 return  (1)  ;↑
+                    ↓yield  break  ;↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                System.Collections.Generic.IEnumerable<int> M()
+                {
+                    yield return (1);
+                    yield break;
                 }
             }
             """

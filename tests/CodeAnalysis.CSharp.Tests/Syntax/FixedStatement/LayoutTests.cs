@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_chopped_bodies_inline_spacing_and_separated_parentheses() =>
+    public Task No_diagnostic_for_chopped_bodies_and_separated_parentheses() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
@@ -28,10 +28,10 @@ public class LayoutTests
                 {
                     unsafe void M(int[] a, int[] b)
                     {
-                        fixed(int* p = a)
+                        fixed (int* p = a)
                             *p = 0;
 
-                        fixed  (int* p = a)
+                        fixed (int* p = a)
                         { }
 
                         fixed (int* p = a)
@@ -517,6 +517,78 @@ public class LayoutTests
                             int* p = a
                         )
                             *p = 0;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(FixedStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_at_header_delimiters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    unsafe void M(int[] values)
+                    {
+                        ↓fixed(int* p = values)
+                        { }↑
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    unsafe void M(int[] values)
+                    {
+                        fixed (int* p = values)
+                        { }
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(FixedStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_header_delimiters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    unsafe void M(int[] values)
+                    {
+                        ↓fixed  	 (  int* p = values  )
+                        { }↑
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    unsafe void M(int[] values)
+                    {
+                        fixed (int* p = values)
+                        { }
                     }
                 }
                 """

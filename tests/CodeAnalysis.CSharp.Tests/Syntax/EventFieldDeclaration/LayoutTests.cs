@@ -26,7 +26,7 @@ public class LayoutTests
 
             class C
             {
-                [Obsolete] public   event Action First = null  ;
+                [Obsolete] public event Action First = null;
                 event System.Action Third;
             }
             """
@@ -127,6 +127,72 @@ public class LayoutTests
                 public event System.Action Changed
                 /* terminator */
                 ;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(EventFieldDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_missing_whitespace_at_header_and_terminator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            class C
+            {
+                ↓[A]public event System.Action E;↑
+            }
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            class C
+            {
+                [A] public event System.Action E;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(EventFieldDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_at_header_and_terminator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            class C
+            {
+                ↓[A] 	[B(false)]  public  static  event  System.Action E  ;↑
+            }
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            class C
+            {
+                [A][B(false)] public static event System.Action E;
             }
             """
         );

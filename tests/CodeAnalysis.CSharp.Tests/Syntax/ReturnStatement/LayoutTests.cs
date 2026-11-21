@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_inline_spacing_separated_value_and_multiline_value_at_statement_baseline() =>
+    public Task No_diagnostic_for_compact_separated_value_and_multiline_value_at_statement_baseline() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -28,7 +28,7 @@ public class LayoutTests
                 {
                     if (a)
                     {
-                        return  1  ;
+                        return 1;
                     }
 
                     if (b)
@@ -168,6 +168,82 @@ public class LayoutTests
                 void N()
                 {
                     return;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ReturnStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_around_value_and_terminator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int M(int x)
+                {
+                    ↓return 	(x)  ;↑
+                }
+
+                void N()
+                {
+                    ↓return 	;↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                int M(int x)
+                {
+                    return (x);
+                }
+
+                void N()
+                {
+                    return;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ReturnStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_missing_whitespace_around_value_and_terminator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int M(int x)
+                {
+                    ↓return(x);↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                int M(int x)
+                {
+                    return (x);
                 }
             }
             """

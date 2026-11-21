@@ -28,7 +28,7 @@ public class LayoutTests
 
                 void M()
                 {
-                    scoped  ref readonly int first = ref f;
+                    scoped ref readonly int first = ref f;
 
                     scoped
                         ref readonly int second = ref f;
@@ -119,6 +119,39 @@ public class LayoutTests
                         > span = default;
 
                     scoped System.Span<int> joined = default;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ScopedTypeSyntax),
+        typeof(VariableDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_between_scoped_and_type() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    ↓scoped 	System.Span<int>↑ value = default;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    scoped System.Span<int> value = default;
                 }
             }
             """

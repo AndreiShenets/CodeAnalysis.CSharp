@@ -22,7 +22,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_compact_spaced_nested_and_canonical_multiline_unsafe_expressions() =>
+    public Task No_diagnostic_for_compact_nested_and_canonical_multiline_unsafe_expressions() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithLanguageVersion(LanguageVersion.Preview)
             .WithAllowUnsafe()
@@ -38,7 +38,6 @@ public class LayoutTests
                     bool M()
                     {
                         var compact = unsafe(*a);
-                        var spaced = unsafe ( *a );
                         var nested = unsafe(unsafe(*a));
 
                         var authored =
@@ -424,6 +423,41 @@ public class LayoutTests
                             );
 
                         return value;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(UnsafeExpressionSyntax),
+        typeof(ReturnStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_keyword_and_parentheses() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithLanguageVersion(LanguageVersion.Preview)
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int M()
+                    {
+                        return ↓unsafe  ( sizeof(int)	)↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    int M()
+                    {
+                        return unsafe(sizeof(int));
                     }
                 }
                 """

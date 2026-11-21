@@ -20,13 +20,13 @@ public class WidthTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.BlockComment
     )]
-    public Task No_diagnostic_for_clause_at_syntax_width_50_with_comments_and_spacing() =>
+    public Task No_diagnostic_for_clause_at_syntax_width_50_with_comments() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             interface IA { }
 
             class C<T>
-                where /* name */ T  : /* first */ class, IA, new()
+                where /* names */ T : /* first */ class, IA, new()
             { }
             """
         );
@@ -43,21 +43,21 @@ public class WidthTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.BlockComment
     )]
-    public Task Fix_preserved_extra_space_pushes_clause_to_syntax_width_51() =>
+    public Task Fix_clause_at_syntax_width_51_with_comments() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             interface IA { }
 
             class C<T>
-                ↓where /* name */ T  : /* first */ class, IA,  new()↑
+                ↓where /* names */ T : /* second */ class, IA, new()↑
             { }
             """,
             """
             interface IA { }
 
             class C<T>
-                where /* name */ T
-                    : /* first */ class,
+                where /* names */ T
+                    : /* second */ class,
                         IA,
                         new()
             { }
@@ -143,36 +143,6 @@ public class WidthTests
                 class C<T>
                     where T
                         : class /* suffix */
-                { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(TypeParameterConstraintClauseSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        Items = ItemCount.Multiple,
-        MaxLineLength = 26
-    )]
-    public Task Fix_preserved_inline_spacing_contributes_to_clause_width() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(26)
-            .VerifyAsync(
-                """
-                class C<T>
-                    ↓where T : class,  new()↑
-                { }
-                """,
-                """
-                class C<T>
-                    where T
-                        : class,
-                            new()
                 { }
                 """
             );

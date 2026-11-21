@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_multiple_modifier_continuations_share_one_level_and_preserve_inline_spacing() =>
+    public Task Fix_multiple_modifier_continuations_share_one_level() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -27,7 +27,7 @@ public class LayoutTests
                 {
                     ↓protected
 
-                internal   extern
+                internal extern
                 C(int value)
                 ;↑
                 }
@@ -36,7 +36,7 @@ public class LayoutTests
                 class C
                 {
                     protected
-                        internal   extern
+                        internal extern
                         C(int value)
                     ;
                 }
@@ -58,8 +58,8 @@ public class LayoutTests
             """
             class C
             {
-                public   C() { }
-                public extern C(int value) ;
+                public C() { }
+                public extern C(int value);
                 static C() { }
             }
             """
@@ -803,4 +803,82 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ConstructorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_header_and_implementation_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            class C
+            {
+                ↓[A]public C(): this(0){ }↑
+
+                ↓C(int x)=> System.Console.WriteLine(x);↑
+            }
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            class C
+            {
+                [A] public C() : this(0) { }
+
+                C(int x) => System.Console.WriteLine(x);
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ConstructorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_header_and_implementation_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            class C
+            {
+                ↓[A] 	[B(false)]  protected  internal  C  ()  : this(0)  { }↑
+
+                ↓C(int x)  => System.Console.WriteLine(x)  ;↑
+
+                ↓public extern C(string text)  ;↑
+            }
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            class C
+            {
+                [A][B(false)] protected internal C() : this(0) { }
+
+                C(int x) => System.Console.WriteLine(x);
+
+                public extern C(string text);
+            }
+            """
+        );
 }

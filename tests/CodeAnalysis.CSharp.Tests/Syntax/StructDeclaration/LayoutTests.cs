@@ -521,4 +521,84 @@ public class LayoutTests
                 [Obsolete] struct D<T>() where T : class { }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(StructDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_attributes_header_and_body() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.SerializableAttribute;
+
+            interface I<T> { }
+
+            ↓[A]	[B]  readonly  partial  struct  A1  ;↑
+
+            ↓struct  S 	<T>  (T x)  : I<T>  where T : class  { 	 }  ;↑
+
+            ↓readonly 	ref  struct  R  ;↑
+
+            ↓struct G<T, U> where T : I<T> 	where U : class;↑
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.SerializableAttribute;
+
+            interface I<T> { }
+
+            [A][B] readonly partial struct A1;
+
+            struct S<T>(T x) : I<T> where T : class { };
+
+            readonly ref struct R;
+
+            struct G<T, U> where T : I<T> where U : class;
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(StructDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_around_attributes_base_list_constraints_and_braces() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+
+            interface I<T> { }
+
+            ↓[A]struct A1;↑
+
+            ↓struct S<T>(int value): I<T>where T : class{}↑
+
+            ↓struct G<T, U> where T : I<T>where U : class;↑
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+
+            interface I<T> { }
+
+            [A] struct A1;
+
+            struct S<T>(int value) : I<T> where T : class { }
+
+            struct G<T, U> where T : I<T> where U : class;
+            """
+        );
 }

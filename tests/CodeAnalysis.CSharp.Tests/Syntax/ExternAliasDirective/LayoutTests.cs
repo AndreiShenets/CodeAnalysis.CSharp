@@ -37,7 +37,7 @@ public class LayoutTests
 
         return test.VerifyAsync(
             """
-            extern   alias  LibraryWithAnIntentionallyLongName /* reference */  ;
+            extern alias LibraryWithAnIntentionallyLongName /* reference */  ;
             """
         );
     }
@@ -126,6 +126,38 @@ public class LayoutTests
             /* terminator */
             ;
             """
+        );
+    }
+
+    [Test]
+    [TestArea(
+        typeof(ExternAliasDirectiveSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_keywords_name_and_semicolon()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
+
+        test.TestState.AdditionalReferences.Add(
+            MetadataReference.CreateFromFile(
+                typeof(StructuralHonestyAnalyzer).Assembly.Location,
+                MetadataReferenceProperties.Assembly.WithAliases(["Library"])
+            )
+        );
+
+        return test.VerifyAsync(
+                """
+                ↓extern  	 alias  Library  ;↑
+                """,
+                """
+                extern alias Library;
+                """
         );
     }
 }

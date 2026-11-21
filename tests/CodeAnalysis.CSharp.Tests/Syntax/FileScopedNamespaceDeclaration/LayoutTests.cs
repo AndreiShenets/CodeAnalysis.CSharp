@@ -155,12 +155,32 @@ public class LayoutTests
         MaxLineLength = 32,
         FinalNewline = FinalNewline.Absent
     )]
-    public Task No_diagnostic_for_overlong_empty_namespace_preserves_inline_spacing_without_trailing_gap() =>
+    public Task No_diagnostic_for_overlong_empty_namespace_has_no_trailing_gap() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
-                namespace   Example.Application.Services.CustomerManagement   ;
+                namespace Example.Application.Services.CustomerManagement;
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(FileScopedNamespaceDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_keyword_name_and_semicolon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            ↓namespace  	 Example  ;↑
+            """,
+            """
+            namespace Example;
+            """
+        );
 }

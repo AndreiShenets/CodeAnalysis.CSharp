@@ -36,7 +36,7 @@ public class LayoutTests
                     p switch
                     {
                         { A: 0 } => "compact",
-                        { A: 1 ,  B: 2 } => "spaced",
+                        { A: 1, B: 2 } => "pair",
                         { A: 2, B: 3, C: 4, D: 5 } => "four short entries",
 
                         {
@@ -179,6 +179,68 @@ public class LayoutTests
 
                         _ => "b"
                     };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyPatternClauseSyntax),
+        typeof(RecursivePatternSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_braces_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            record P(int A, P Inner);
+
+            class C
+            {
+                bool M(P p) => p is ↓{ 	A: 1  ,  Inner: null ,  }↑ or ↓{  A: 2 	}↑ or ↓{ 	 }↑;
+            }
+            """,
+            """
+            record P(int A, P Inner);
+
+            class C
+            {
+                bool M(P p) => p is { A: 1, Inner: null, } or { A: 2 } or { };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyPatternClauseSyntax),
+        typeof(RecursivePatternSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_braces_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            record P(int A, P Inner);
+
+            class C
+            {
+                bool M(P p) => p is ↓{A: 1,Inner: null,}↑ or ↓{A: 2}↑ or ↓{}↑;
+            }
+            """,
+            """
+            record P(int A, P Inner);
+
+            class C
+            {
+                bool M(P p) => p is { A: 1, Inner: null, } or { A: 2 } or { };
             }
             """
         );

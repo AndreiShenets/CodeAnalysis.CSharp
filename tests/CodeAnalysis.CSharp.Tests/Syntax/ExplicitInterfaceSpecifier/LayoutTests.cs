@@ -90,7 +90,7 @@ public class LayoutTests
             """
             class C : System.IDisposable, System.ICloneable
             {
-                void System.IDisposable  .  Dispose() { }
+                void System.IDisposable.Dispose() { }
 
                 object System.ICloneable
                     .Clone() => this;
@@ -174,6 +174,33 @@ public class LayoutTests
                     System. // namespace
                         IDisposable.Dispose()
                 { }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ExplicitInterfaceSpecifierSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_at_name_and_terminal_dot() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C : System.IDisposable
+            {
+                void ↓System.IDisposable 	.↑Dispose() { }
+            }
+            """,
+            """
+            class C : System.IDisposable
+            {
+                void System.IDisposable.Dispose() { }
             }
             """
         );

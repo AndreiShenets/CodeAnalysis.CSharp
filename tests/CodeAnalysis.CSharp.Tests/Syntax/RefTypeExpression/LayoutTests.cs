@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_compact_spaced_and_canonical_multiline_reftype_expressions() =>
+    public Task No_diagnostic_for_compact_and_canonical_multiline_reftype_expressions() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -27,7 +27,6 @@ public class LayoutTests
                 void M(System.TypedReference r)
                 {
                     var compact = __reftype(r);
-                    var spaced = __reftype ( r );
 
                     var authored =
                         __reftype(
@@ -81,6 +80,39 @@ public class LayoutTests
                         __reftype(
                             r
                         );
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_at_keyword_and_parentheses() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(System.TypedReference r)
+                {
+                    var type = ↓__reftype 	(  r  )↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(System.TypedReference r)
+                {
+                    var type = __reftype(r);
                 }
             }
             """

@@ -31,7 +31,7 @@ public class LayoutTests
             class C
             {
                 bool Inline(object o) => o is null;
-                bool Spaced(object o) => o  is  not null;
+                bool Spaced(object o) => o is not null;
                 bool Property(Person p) => p is { Age: > 18 };
                 bool List(int[] values) => values is [1, ..];
 
@@ -199,6 +199,58 @@ public class LayoutTests
                 {
                     return o is not null;
                 }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(IsPatternExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_at_is_keyword_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                bool M(object value) => ↓(value)is{ }↑;
+            }
+            """,
+            """
+            class C
+            {
+                bool M(object value) => (value) is { };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(IsPatternExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_is_keyword_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                bool M(object value) => ↓(value)  	 is  { }↑;
+            }
+            """,
+            """
+            class C
+            {
+                bool M(object value) => (value) is { };
             }
             """
         );

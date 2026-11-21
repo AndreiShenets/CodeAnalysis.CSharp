@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_attached_spaced_and_non_hop_brackets() =>
+    public Task No_diagnostic_for_attached_and_non_hop_brackets() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -31,7 +31,6 @@ public class LayoutTests
                 void M(C items, int value, int key)
                 {
                     var attached = items[value];
-                    var spaced = items [value];
                     var called = items.FilterBy(value)[value];
                     var twoHops = items[key].FilterBy(value).OrderBy(value);
                 }
@@ -125,6 +124,43 @@ public class LayoutTests
                     var guarded =
                         items // keep
                             [value];
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ElementAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_at_receiver_and_bracket() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int[] items = [];
+
+                void M()
+                {
+                    var x = ↓items 	[0]↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                int[] items = [];
+
+                void M()
+                {
+                    var x = items[0];
                 }
             }
             """

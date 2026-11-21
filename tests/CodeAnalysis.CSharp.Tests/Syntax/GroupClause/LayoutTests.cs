@@ -186,4 +186,84 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(GroupClauseSyntax),
+        typeof(QueryBodySyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_at_element_by_keyword_and_key() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] values)
+                {
+                    var query =
+                        from value in values
+                        ↓group(value)by(value % 2)↑;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] values)
+                {
+                    var query =
+                        from value in values
+                        group (value) by (value % 2);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(GroupClauseSyntax),
+        typeof(QueryBodySyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_element_by_keyword_and_key() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] values)
+                {
+                    var query =
+                        from value in values
+                        ↓group  	 (value)  by  (value % 2)↑;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] values)
+                {
+                    var query =
+                        from value in values
+                        group (value) by (value % 2);
+                }
+            }
+            """
+        );
 }

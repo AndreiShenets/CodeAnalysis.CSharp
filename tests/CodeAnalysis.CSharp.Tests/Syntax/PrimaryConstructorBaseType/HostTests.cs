@@ -30,7 +30,7 @@ public class HostTests
 
                 record Empty()
                     : ↓B
-                    (  )↑;
+                    ()↑;
                 """,
                 """
                 record B(int Value = 0);
@@ -39,7 +39,7 @@ public class HostTests
                     : B(Value);
 
                 record Empty()
-                    : B(  );
+                    : B();
                 """
             );
 }

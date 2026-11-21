@@ -20,14 +20,14 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_absent_initializer_inline_spacing_and_authored_leading_equals() =>
+    public Task No_diagnostic_for_inline_initializers_and_authored_leading_equals() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 int Bare;
-                int Inline =  1;
-                int Compact=0;
+                int Inline = 1;
+                int Compact = 0;
 
                 int Leading
                     = 2;
@@ -57,14 +57,14 @@ public class LayoutTests
                 int ↓Value
 
 
-              =  1↑;
+              = 1↑;
             }
             """,
             """
             class C
             {
                 int Value
-                    =  1;
+                    = 1;
             }
             """
         );
@@ -144,14 +144,14 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_fixed_buffer_inline_spacing_and_guarded_bracket() =>
+    public Task No_diagnostic_for_fixed_buffer_inline_and_guarded_bracket() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
                 unsafe struct S
                 {
-                    fixed int Buffer [4];
+                    fixed int Buffer[4];
 
                     fixed int Guarded // size
                         [4];
@@ -229,4 +229,80 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(VariableDeclaratorSyntax),
+        typeof(VariableDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_before_initializer() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int ↓value= 1↑;
+                }
+
+                unsafe struct S
+                {
+                    fixed int Buffer[4];
+                }
+                """,
+                """
+                class C
+                {
+                    int value = 1;
+                }
+
+                unsafe struct S
+                {
+                    fixed int Buffer[4];
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(VariableDeclaratorSyntax),
+        typeof(VariableDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_before_initializer_and_fixed_buffer_bracket() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int ↓value	 = 1↑;
+                }
+
+                unsafe struct S
+                {
+                    fixed int ↓Buffer  [4]↑;
+                }
+                """,
+                """
+                class C
+                {
+                    int value = 1;
+                }
+
+                unsafe struct S
+                {
+                    fixed int Buffer[4];
+                }
+                """
+            );
 }

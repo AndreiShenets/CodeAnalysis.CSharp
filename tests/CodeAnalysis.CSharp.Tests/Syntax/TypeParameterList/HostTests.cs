@@ -196,17 +196,17 @@ public class HostTests
         Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "Delimiter-span normalization preserves variance interiors"
     )]
-    public Task Fix_variant_interface_preserves_inline_entry_spacing() =>
+    public Task Fix_variant_interface_chops_entries() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                interface I↓<in  T,
+                interface I↓<in T,
                 out U>↑
                 { }
                 """,
                 """
                 interface I<
-                    in  T,
+                    in T,
                     out U
                 >
                 { }

@@ -69,7 +69,7 @@ public class LayoutTests
             """
             class One<T> { }
 
-            class Many<T,  U, V, W, X, Y, Z> { }
+            class Many<T, U, V, W, X, Y, Z> { }
             """
         );
 
@@ -407,6 +407,56 @@ public class LayoutTests
             """
             interface I< /* opener */ in /* variance */ T, out U /* end */ >
             { }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_after_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C↓<T,U>↑;
+
+            class D<T>;
+            """,
+            """
+            class C<T, U>;
+
+            class D<T>;
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_delimiters_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C↓< T ,  U	>↑;
+
+            class D↓< T >↑;
+            """,
+            """
+            class C<T, U>;
+
+            class D<T>;
             """
         );
 }

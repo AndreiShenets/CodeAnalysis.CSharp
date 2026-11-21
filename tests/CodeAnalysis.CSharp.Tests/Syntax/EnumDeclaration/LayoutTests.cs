@@ -23,7 +23,7 @@ public class LayoutTests
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             enum E { }
-            enum F {};
+            enum F { };
             """
         );
 
@@ -247,4 +247,66 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(EnumDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_header_braces_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            ↓public enum E: byte{X,Y,}↑
+
+            ↓[A]enum F{}↑
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            public enum E : byte { X, Y, }
+
+            [A] enum F { }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(EnumDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_header_braces_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            ↓public  enum  E  : byte  {  A  ,  B  ,  }  ;↑
+
+            ↓[A] 	[B(false)]  enum F {  }↑
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            public enum E : byte { A, B, };
+
+            [A][B(false)] enum F { }
+            """
+        );
 }

@@ -26,7 +26,7 @@ public class LayoutTests
             {
                 bool M(bool isA, bool isB, bool isC, bool isD, bool isE)
                 {
-                    var spaced = ( isA || isB );
+                    var spaced = (isA || isB);
                     var nested = ((isA));
 
                     var unit =
@@ -262,6 +262,33 @@ public class LayoutTests
 
                     return value;
                 }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ParenthesizedExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_inside_parentheses() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int M(int x) => ↓( x	)↑;
+            }
+            """,
+            """
+            class C
+            {
+                int M(int x) => (x);
             }
             """
         );

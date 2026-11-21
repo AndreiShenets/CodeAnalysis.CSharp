@@ -134,4 +134,84 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(FromClauseSyntax),
+        typeof(QueryExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_at_range_variable_and_source() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] values)
+                {
+                    var query =
+                        ↓from int value in(values)↑
+                        select value;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] values)
+                {
+                    var query =
+                        from int value in (values)
+                        select value;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(FromClauseSyntax),
+        typeof(QueryExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_range_variable_and_source() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] values)
+                {
+                    var query =
+                        ↓from  	 int  value  in  (values)↑
+                        select value;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] values)
+                {
+                    var query =
+                        from int value in (values)
+                        select value;
+                }
+            }
+            """
+        );
 }

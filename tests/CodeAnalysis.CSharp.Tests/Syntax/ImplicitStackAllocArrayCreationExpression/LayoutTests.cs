@@ -145,7 +145,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_pointer_inline_spacing_and_guarded_brackets() =>
+    public Task No_diagnostic_for_pointer_and_guarded_brackets() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
@@ -156,7 +156,7 @@ public class LayoutTests
                     {
                         int* pointer = stackalloc[] { 1 };
 
-                        System.Span<int> spaced = stackalloc [] { 1 };
+                        System.Span<int> spaced = stackalloc[] { 1 };
 
                         System.Span<int> guardedOpener =
                             stackalloc // keep
@@ -291,6 +291,70 @@ public class LayoutTests
                         {
                             1
                         };
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ImplicitStackAllocArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_at_brackets_and_initializer() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Span<int> values = ↓stackalloc[]{ 1 }↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Span<int> values = stackalloc[] { 1 };
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ImplicitStackAllocArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_brackets_and_initializer() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Span<int> values = ↓stackalloc  	 [  ]  { 1 }↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Span<int> values = stackalloc[] { 1 };
                 }
             }
             """

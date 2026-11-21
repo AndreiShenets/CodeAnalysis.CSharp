@@ -19,14 +19,14 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_fitting_compact_accessors_preserves_spacing_for_all_five_kinds() =>
+    public Task No_diagnostic_for_fitting_compact_accessors_of_all_five_kinds() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
-                public int P { [System.Obsolete] get;  private init; }
-                public int Q { get;  protected internal set; }
-                public event System.Action E { add {  }  remove{} }
+                public int P { [System.Obsolete] get; private init; }
+                public int Q { get; protected internal set; }
+                public event System.Action E { add { } remove { } }
             }
             """
         );
@@ -94,7 +94,7 @@ public class LayoutTests
                 {
                     get => 0;
                     ↓protected
-                        internal set {  }↑
+                        internal set { }↑
                 }
             }
             """,
@@ -106,7 +106,7 @@ public class LayoutTests
                     get => 0;
                     protected
                         internal set
-                    {  }
+                    { }
                 }
             }
             """
@@ -409,8 +409,82 @@ public class LayoutTests
                     get =>
                         System.Math.Max(index, 0);
                     private
-                        set  =>  System.GC.KeepAlive(value);
+                        set => System.GC.KeepAlive(value);
                 }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AccessorDeclarationSyntax),
+        typeof(AccessorListSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_between_accessor_parts() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                public int P { ↓[System.Obsolete]get;↑ init; }
+
+                public int Q { ↓get=> 0;↑ ↓private set{ }↑ }
+
+                public int R { get => 0; ↓init=> _ = value;↑ }
+
+                public event System.Action E { ↓add{ }↑ ↓remove{ }↑ }
+            }
+            """,
+            """
+            class C
+            {
+                public int P { [System.Obsolete] get; init; }
+
+                public int Q { get => 0; private set { } }
+
+                public int R { get => 0; init => _ = value; }
+
+                public event System.Action E { add { } remove { } }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AccessorDeclarationSyntax),
+        typeof(AccessorListSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_between_accessor_parts() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                public int P { ↓[System.Obsolete]	 [System.Diagnostics.DebuggerStepThrough]  get ;↑ ↓private  init ;↑ }
+
+                public int Q { ↓get	 => 0 ;↑ ↓protected  internal  set  { }↑ }
+
+                public event System.Action E { ↓add  { }↑ ↓remove  { }↑ }
+            }
+            """,
+            """
+            class C
+            {
+                public int P { [System.Obsolete][System.Diagnostics.DebuggerStepThrough] get; private init; }
+
+                public int Q { get => 0; protected internal set { } }
+
+                public event System.Action E { add { } remove { } }
             }
             """
         );

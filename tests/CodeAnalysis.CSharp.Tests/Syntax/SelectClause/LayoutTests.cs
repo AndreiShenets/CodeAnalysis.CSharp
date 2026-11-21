@@ -138,4 +138,78 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(SelectClauseSyntax),
+        typeof(QueryBodySyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_between_keyword_and_expression() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var result = from item in items ↓select 	(item)↑;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var result = from item in items select (item);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SelectClauseSyntax),
+        typeof(QueryBodySyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_missing_whitespace_between_keyword_and_expression() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var result = from item in items ↓select(item)↑;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var result = from item in items select (item);
+                }
+            }
+            """
+        );
 }

@@ -19,15 +19,15 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_inline_binary_of_every_kind_preserving_spacing() =>
+    public Task No_diagnostic_for_inline_binary_of_every_kind() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 void M(int a, int b, bool p, bool q, object o, string s)
                 {
-                    var add = a+b;
-                    var subtract = a  -  b;
+                    var add = a + b;
+                    var subtract = a - b;
                     var multiply = a * b;
                     var divide = a / b;
                     var modulo = a % b;
@@ -35,7 +35,7 @@ public class LayoutTests
                     var rightShift = a >> b;
                     var unsignedRightShift = a >>> b;
                     var logicalOr = p || q;
-                    var logicalAnd = p&&q;
+                    var logicalAnd = p && q;
                     var bitwiseOr = a | b;
                     var bitwiseAnd = a & b;
                     var exclusiveOr = a ^ b;
@@ -45,9 +45,9 @@ public class LayoutTests
                     var lessThanOrEqual = a <= b;
                     var greaterThan = a > b;
                     var greaterThanOrEqual = a >= b;
-                    var isType = o  is string;
+                    var isType = o is string;
                     var asType = o as string;
-                    var coalesce = o ??s;
+                    var coalesce = o ?? s;
                 }
             }
             """
@@ -654,6 +654,156 @@ public class LayoutTests
                         isA
                         && isB
                         && isC;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_around_binary_operators() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int a, int b, bool p, bool q, object o, string[] s)
+                {
+                    var v0 = ↓a+b↑;
+                    var v1 = ↓a-b↑;
+                    var v2 = ↓a*b↑;
+                    var v3 = ↓a/b↑;
+                    var v4 = ↓a%b↑;
+                    var v5 = ↓a<<b↑;
+                    var v6 = ↓a>>b↑;
+                    var v7 = ↓a>>>b↑;
+                    var v8 = ↓a|b↑;
+                    var v9 = ↓a&b↑;
+                    var v10 = ↓a^b↑;
+                    var v11 = ↓a==b↑;
+                    var v12 = ↓a!=b↑;
+                    var v13 = ↓a<b↑;
+                    var v14 = ↓a<=b↑;
+                    var v15 = ↓a>b↑;
+                    var v16 = ↓a>=b↑;
+                    var v17 = ↓p||q↑;
+                    var v18 = ↓p&&q↑;
+                    var v19 = ↓o??s↑;
+                    var v20 = ↓(o)is string[]↑;
+                    var v21 = ↓(o)as(int, int)?↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int a, int b, bool p, bool q, object o, string[] s)
+                {
+                    var v0 = a + b;
+                    var v1 = a - b;
+                    var v2 = a * b;
+                    var v3 = a / b;
+                    var v4 = a % b;
+                    var v5 = a << b;
+                    var v6 = a >> b;
+                    var v7 = a >>> b;
+                    var v8 = a | b;
+                    var v9 = a & b;
+                    var v10 = a ^ b;
+                    var v11 = a == b;
+                    var v12 = a != b;
+                    var v13 = a < b;
+                    var v14 = a <= b;
+                    var v15 = a > b;
+                    var v16 = a >= b;
+                    var v17 = p || q;
+                    var v18 = p && q;
+                    var v19 = o ?? s;
+                    var v20 = (o) is string[];
+                    var v21 = (o) as (int, int)?;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_around_binary_operators() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int a, int b, bool p, bool q, object o, string[] s)
+                {
+                    var v0 = ↓a	 +  b↑;
+                    var v1 = ↓a	 -  b↑;
+                    var v2 = ↓a	 *  b↑;
+                    var v3 = ↓a	 /  b↑;
+                    var v4 = ↓a	 %  b↑;
+                    var v5 = ↓a	 <<  b↑;
+                    var v6 = ↓a	 >>  b↑;
+                    var v7 = ↓a	 >>>  b↑;
+                    var v8 = ↓a	 |  b↑;
+                    var v9 = ↓a	 &  b↑;
+                    var v10 = ↓a	 ^  b↑;
+                    var v11 = ↓a	 ==  b↑;
+                    var v12 = ↓a	 !=  b↑;
+                    var v13 = ↓a	 <  b↑;
+                    var v14 = ↓a	 <=  b↑;
+                    var v15 = ↓a	 >  b↑;
+                    var v16 = ↓a	 >=  b↑;
+                    var v17 = ↓p	 ||  q↑;
+                    var v18 = ↓p	 &&  q↑;
+                    var v19 = ↓o	 ??  s↑;
+                    var v20 = ↓(o)	 is  string[]↑;
+                    var v21 = ↓(o)	 as  string[]↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int a, int b, bool p, bool q, object o, string[] s)
+                {
+                    var v0 = a + b;
+                    var v1 = a - b;
+                    var v2 = a * b;
+                    var v3 = a / b;
+                    var v4 = a % b;
+                    var v5 = a << b;
+                    var v6 = a >> b;
+                    var v7 = a >>> b;
+                    var v8 = a | b;
+                    var v9 = a & b;
+                    var v10 = a ^ b;
+                    var v11 = a == b;
+                    var v12 = a != b;
+                    var v13 = a < b;
+                    var v14 = a <= b;
+                    var v15 = a > b;
+                    var v16 = a >= b;
+                    var v17 = p || q;
+                    var v18 = p && q;
+                    var v19 = o ?? s;
+                    var v20 = (o) is string[];
+                    var v21 = (o) as string[];
                 }
             }
             """

@@ -25,7 +25,7 @@ public class LayoutTests
             class C
             {
                 (int, int) compact = (1, 2);
-                (int, int) spaced = ( 1 ,  2 );
+                (int, int) spaced = (1, 2);
                 (int first, int second) named = (first: 1, second: 2);
                 ((int, int), int) nested = ((1, 2), 3);
 
@@ -150,6 +150,60 @@ public class LayoutTests
                         },
                         1
                     );
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TupleExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_after_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                (int, int) value = ↓(1,2)↑;
+            }
+            """,
+            """
+            class C
+            {
+                (int, int) value = (1, 2);
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TupleExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_delimiters_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                (int, int) value = ↓( 1 ,  2	)↑;
+            }
+            """,
+            """
+            class C
+            {
+                (int, int) value = (1, 2);
             }
             """
         );

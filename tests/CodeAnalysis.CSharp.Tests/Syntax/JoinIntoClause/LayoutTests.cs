@@ -90,4 +90,98 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(JoinIntoClauseSyntax),
+        typeof(JoinClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_missing_whitespace_between_into_and_identifier() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var query =
+                        from item in items
+                        join match in items
+                            on item equals match
+                        ↓into@matches↑
+                        select @matches;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var query =
+                        from item in items
+                        join match in items
+                            on item equals match
+                        into @matches
+                        select @matches;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(JoinIntoClauseSyntax),
+        typeof(JoinClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_between_into_and_identifier() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var query =
+                        from item in items
+                        join match in items
+                            on item equals match
+                        ↓into	  @matches↑
+                        select @matches;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var query =
+                        from item in items
+                        join match in items
+                            on item equals match
+                        into @matches
+                        select @matches;
+                }
+            }
+            """
+        );
 }

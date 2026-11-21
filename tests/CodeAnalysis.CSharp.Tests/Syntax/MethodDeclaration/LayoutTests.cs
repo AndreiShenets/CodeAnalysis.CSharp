@@ -380,13 +380,13 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_one_authored_clause_break_moves_all_sibling_starts_without_changing_inline_clause_spacing() =>
+    public Task Fix_one_authored_clause_break_moves_all_sibling_starts_without_changing_clause_interiors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
                 class C
                 {
-                    ↓void M<T, U>() where T:class,new()
+                    ↓void M<T, U>() where T : class, new()
                         where U : class
                     { }↑
                 }
@@ -395,7 +395,7 @@ public class LayoutTests
                 class C
                 {
                     void M<T, U>()
-                        where T:class,new()
+                        where T : class, new()
                         where U : class
                     { }
                 }
@@ -457,14 +457,14 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.BlockComment | TriviaKind.MultilineComment
     )]
-    public Task No_diagnostic_for_compact_methods_with_authored_spacing_and_exterior_comment_breaks() =>
+    public Task No_diagnostic_for_compact_methods_with_inline_and_exterior_comments() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
-                [System.Obsolete] static void M (){  } /* exterior
+                [System.Obsolete] static void M() { } /* exterior
              exact */
-                int N()  =>  0 /* inline */  ;
+                int N() => 0 /* inline */  ;
             }
             """
         );
@@ -663,7 +663,7 @@ public class LayoutTests
                 class C
                 {
                     ↓public
-                        static void M() {}↑
+                        static void M() { }↑
                 }
                 """,
                 """
@@ -671,7 +671,7 @@ public class LayoutTests
                 {
                     public
                         static void M()
-                    {}
+                    { }
                 }
                 """
             );
@@ -957,4 +957,123 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_method_parts() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute;
+
+            abstract class C
+            {
+                ↓[A][B]static@C@M<T>()where T : class=> null;↑
+
+                ↓public static void N(){ }↑
+
+                public abstract void P();
+            }
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute;
+
+            abstract class C
+            {
+                [A][B] static @C @M<T>() where T : class => null;
+
+                public static void N() { }
+
+                public abstract void P();
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_method_parts() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute;
+
+            abstract class C
+            {
+                ↓[A]  [B]	 static  @C  @M <T> ()  where T : class  => null  ;↑
+
+                ↓public  static  void  N ()  { }↑
+
+                ↓public  abstract  void  P ()  ;↑
+            }
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute;
+
+            abstract class C
+            {
+                [A][B] static @C @M<T>() where T : class => null;
+
+                public static void N() { }
+
+                public abstract void P();
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(StructDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_after_interface_specifier() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            interface I
+            {
+                void M();
+            }
+
+            struct C : I
+            {
+                ↓void  I.	 M  ()  { }↑
+            }
+            """,
+            """
+            interface I
+            {
+                void M();
+            }
+
+            struct C : I
+            {
+                void I.M() { }
+            }
+            """
+        );
 }

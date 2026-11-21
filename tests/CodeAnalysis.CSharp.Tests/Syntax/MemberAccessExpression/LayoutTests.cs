@@ -38,7 +38,7 @@ public class LayoutTests
                 {
                     var nested = items.FilterBy(other.Settings.OrderBy(key)).OrderBy(key);
                     var text = items.FilterBy("a.b.c.d").OrderBy(value) /* .x.y.z */;
-                    var spaced = items .FilterBy(value) .OrderBy(value);
+                    var spaced = items.FilterBy(value).OrderBy(value);
                     var named = items.FilterBy(nameof(value)).OrderBy(value);
                     var call = items.FilterBy(other.OrderBy(key)).OrderBy(key);
                     var element = items.FilterBy(other[key]).OrderBy(key);
@@ -712,4 +712,37 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_around_dot_and_pointer_arrow() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            unsafe struct C
+            {
+                int value;
+
+                int M(C other) => ↓other  .	value↑;
+                int N(C* other) => ↓other  ->	value↑;
+            }
+            """,
+            """
+            unsafe struct C
+            {
+                int value;
+
+                int M(C other) => other.value;
+                int N(C* other) => other->value;
+            }
+            """
+        );
 }

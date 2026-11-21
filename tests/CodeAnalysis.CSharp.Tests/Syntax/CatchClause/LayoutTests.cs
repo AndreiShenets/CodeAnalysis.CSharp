@@ -279,4 +279,88 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(CatchClauseSyntax),
+        typeof(TryStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_between_catch_declaration_and_filter() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool b)
+                {
+                    try
+                    { }
+                    ↓catch(System.Exception) when (b)
+                    { }↑
+                    ↓catch (System.Exception)when (b)
+                    { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool b)
+                {
+                    try
+                    { }
+                    catch (System.Exception) when (b)
+                    { }
+                    catch (System.Exception) when (b)
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CatchClauseSyntax),
+        typeof(TryStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_between_catch_declaration_and_filter() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool b)
+                {
+                    try
+                    { }
+                    ↓catch	 (System.Exception)  when (b)
+                    { }↑
+                    ↓catch  when (b)
+                    { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool b)
+                {
+                    try
+                    { }
+                    catch (System.Exception) when (b)
+                    { }
+                    catch when (b)
+                    { }
+                }
+            }
+            """
+        );
 }

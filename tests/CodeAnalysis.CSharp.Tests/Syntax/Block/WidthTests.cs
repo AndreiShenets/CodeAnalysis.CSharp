@@ -159,7 +159,7 @@ public class WidthTests
                 class C
                 {
                     C()
-                    {  } /* exterior 12345678901234567890
+                    { } /* exterior 12345678901234567890
                  unchanged */
                 }
                 """

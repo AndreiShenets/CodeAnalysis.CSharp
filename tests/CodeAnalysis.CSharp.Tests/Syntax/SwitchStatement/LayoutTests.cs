@@ -30,7 +30,7 @@ public class LayoutTests
                     switch (value)
                     { }
 
-                    switch(value)
+                    switch (value)
                     {
                     }
 
@@ -327,7 +327,7 @@ public class LayoutTests
                 void M(int value)
                 {
                     ↓switch
-            (value,  value) { default:
+            (value, value) { default:
                             break; }↑
                 }
             }
@@ -337,7 +337,7 @@ public class LayoutTests
             {
                 void M(int value)
                 {
-                    switch (value,  value)
+                    switch (value, value)
                     {
                         default:
                             break;
@@ -558,7 +558,7 @@ public class LayoutTests
             {
                 void M(int value)
                 {
-                    ↓switch (value) {  }↑
+                    ↓switch (value) { }↑
                 }
             }
             """,
@@ -568,7 +568,7 @@ public class LayoutTests
                 void M(int value)
                 {
                     switch (value)
-                    {  }
+                    { }
                 }
             }
             """
@@ -665,6 +665,88 @@ public class LayoutTests
                         default:
                             break;
                     }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_excess_whitespace_at_keyword_parentheses_and_empty_braces() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    ↓switch 	(  value  )
+                    {  }↑
+
+                    ↓switch 	(value, value)
+                    { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    { }
+
+                    switch (value, value)
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_missing_whitespace_at_keyword_parentheses_and_empty_braces() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    ↓switch(value)
+                    {}↑
+
+                    ↓switch(value, value)
+                    { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    { }
+
+                    switch (value, value)
+                    { }
                 }
             }
             """

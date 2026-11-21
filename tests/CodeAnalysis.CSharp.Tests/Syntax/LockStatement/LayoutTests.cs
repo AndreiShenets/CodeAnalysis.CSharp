@@ -19,17 +19,17 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_chopped_bodies_inline_spacing_and_separated_parentheses() =>
+    public Task No_diagnostic_for_chopped_bodies_and_separated_parentheses() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 void M(object a)
                 {
-                    lock(a)
+                    lock (a)
                         M(a);
 
-                    lock  (a)
+                    lock (a)
                     { }
 
                     lock (a)
@@ -488,6 +488,84 @@ public class LayoutTests
                         a
                     )
                         M(a);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(LockStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_missing_whitespace_at_keyword_and_parentheses() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    object gate = new();
+
+                    ↓lock(gate)
+                    { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    object gate = new();
+
+                    lock (gate)
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(LockStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_at_keyword_and_parentheses() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    object gate = new();
+
+                    ↓lock  ( gate	)
+                    { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    object gate = new();
+
+                    lock (gate)
+                    { }
                 }
             }
             """

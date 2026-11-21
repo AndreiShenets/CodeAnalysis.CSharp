@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_compact_spaced_and_canonical_multiline_checked_expressions() =>
+    public Task No_diagnostic_for_compact_and_canonical_multiline_checked_expressions() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -27,14 +27,14 @@ public class LayoutTests
                 int M(int x, int y)
                 {
                     var compact = checked(x + y);
-                    var spaced = unchecked ( x );
+                    var uncheckedValue = unchecked(x);
 
                     var authored =
                         checked(
                             x + y
                         );
 
-                    return compact + spaced + authored;
+                    return compact + uncheckedValue + authored;
                 }
             }
             """
@@ -125,6 +125,35 @@ public class LayoutTests
                         || isD
                     );
                 }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CheckedExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_keyword_and_parentheses() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int A = ↓checked 	(  1  )↑;
+                int B = ↓unchecked  (  2  )↑;
+            }
+            """,
+            """
+            class C
+            {
+                int A = checked(1);
+                int B = unchecked(2);
             }
             """
         );

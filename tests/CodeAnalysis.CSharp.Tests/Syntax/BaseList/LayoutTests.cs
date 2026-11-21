@@ -23,10 +23,12 @@ public class LayoutTests
     public Task No_diagnostic_for_one_or_two_entries_through_local_length_50() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            interface I :  System.IDisposable { }
+            interface I : System.IDisposable { }
+
+            interface ICloneableMarker { }
 
             interface J
-                : System.Collections.ICollection,System.ICloneable /* exterior
+                : System.Collections.ICollection, ICloneableMarker /* exterior
              unchanged */
             { }
 
@@ -235,4 +237,62 @@ public class LayoutTests
                 { }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(BaseListSyntax),
+        typeof(InterfaceDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_after_colon_and_around_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            interface A { }
+
+            interface B { }
+
+            interface C ↓:A,B↑ { }
+            """,
+            """
+            interface A { }
+
+            interface B { }
+
+            interface C : A, B { }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(BaseListSyntax),
+        typeof(InterfaceDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_after_colon_and_around_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            interface A { }
+
+            interface B { }
+
+            interface C ↓:	 A ,  B↑ { }
+            """,
+            """
+            interface A { }
+
+            interface B { }
+
+            interface C : A, B { }
+            """
+        );
 }

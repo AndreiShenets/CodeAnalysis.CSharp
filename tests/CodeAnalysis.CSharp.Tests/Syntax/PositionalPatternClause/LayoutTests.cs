@@ -30,7 +30,7 @@ public class LayoutTests
                     point switch
                     {
                         Point(0, 0) => "origin",
-                        Point( 1 ,  1 ) => "spaced",
+                        Point(1, 1) => "spaced",
                         Point(X: 2, Y: 2) => "named",
                         (3, 3) => "untyped",
 
@@ -95,6 +95,68 @@ public class LayoutTests
 
                         _ => "b"
                     };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PositionalPatternClauseSyntax),
+        typeof(RecursivePatternSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_delimiters_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            record Point(int X, int Y);
+
+            class C
+            {
+                bool M(Point point) => point is Point↓(0,1)↑;
+            }
+            """,
+            """
+            record Point(int X, int Y);
+
+            class C
+            {
+                bool M(Point point) => point is Point(0, 1);
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PositionalPatternClauseSyntax),
+        typeof(RecursivePatternSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_delimiters_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            record Point(int X, int Y);
+
+            class C
+            {
+                bool M(Point point) => point is Point↓( 0 ,  1	)↑;
+            }
+            """,
+            """
+            record Point(int X, int Y);
+
+            class C
+            {
+                bool M(Point point) => point is Point(0, 1);
             }
             """
         );

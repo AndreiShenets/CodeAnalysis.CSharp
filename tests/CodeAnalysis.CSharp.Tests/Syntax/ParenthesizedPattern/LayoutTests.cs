@@ -25,7 +25,7 @@ public class LayoutTests
             class C
             {
                 bool Compact(int x) => x is (> 0 and < 10);
-                bool Spaced(int x) => x is ( > 0 );
+                bool Spaced(int x) => x is (> 0);
                 bool Nested(int x) => x is ((> 0));
 
                 bool Authored(int x) =>
@@ -177,6 +177,33 @@ public class LayoutTests
                         is (
                             > 0 and < 10
                         );
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ParenthesizedPatternSyntax),
+        typeof(IsPatternExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_inside_parentheses() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                bool M(int x) => x is ↓( > 0	)↑;
+            }
+            """,
+            """
+            class C
+            {
+                bool M(int x) => x is (> 0);
             }
             """
         );

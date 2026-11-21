@@ -212,10 +212,10 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.BlockComment
     )]
-    public Task No_diagnostic_for_inline_headers_spacing_and_fitting_constraint_sections() =>
+    public Task No_diagnostic_for_inline_headers_and_fitting_constraint_sections() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            delegate  void  D( int value ) ;
+            delegate void D(int value);
             delegate void E<T>() where T : class, new();
 
             delegate U F<in T, out U>(T value) /* header */
@@ -544,4 +544,58 @@ public class LayoutTests
                 [Obsolete] delegate void D<T>() where T : class;
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(DelegateDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_missing_whitespace_at_header_and_terminator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            ↓[A]public delegate int[]D<T>()where T : class;↑
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            [A] public delegate int[] D<T>() where T : class;
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(DelegateDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_at_header_and_terminator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            ↓[A] 	[B(false)]  public  delegate  void  D  <T>  ()  where T : class  ;↑
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            [A][B(false)] public delegate void D<T>() where T : class;
+            """
+        );
 }

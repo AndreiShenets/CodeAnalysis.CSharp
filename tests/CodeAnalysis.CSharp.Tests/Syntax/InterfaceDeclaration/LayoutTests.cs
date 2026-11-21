@@ -439,4 +439,62 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(InterfaceDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_at_header_and_brace_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System;
+
+            public interface B;
+
+            ↓[Obsolete]public partial interface I<T>: B where T : class{};↑
+            """,
+            """
+            using System;
+
+            public interface B;
+
+            [Obsolete] public partial interface I<T> : B where T : class { };
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(InterfaceDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_header_and_brace_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System;
+
+            public interface B;
+
+            ↓[Obsolete]  	 public  partial  interface  I  <T>  : B  where T : class  {  }  ;↑
+            ↓interface  J  ;↑
+            """,
+            """
+            using System;
+
+            public interface B;
+
+            [Obsolete] public partial interface I<T> : B where T : class { };
+            interface J;
+            """
+        );
 }

@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_attached_spaced_guarded_and_multiline_element_nullable_types() =>
+    public Task No_diagnostic_for_attached_guarded_and_multiline_element_nullable_types() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             #nullable enable
@@ -27,7 +27,6 @@ public class LayoutTests
             {
                 int? attached;
 
-                int ? spaced;
 
                 string? reference;
 
@@ -140,6 +139,33 @@ public class LayoutTests
                     long
                 > // keep
                     ? third;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(NullableTypeSyntax),
+        typeof(VariableDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_before_question_mark() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓int	 ?↑ value;
+            }
+            """,
+            """
+            class C
+            {
+                int? value;
             }
             """
         );

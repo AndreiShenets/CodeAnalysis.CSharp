@@ -18,13 +18,12 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant
     )]
-    public Task No_diagnostic_for_attached_and_already_inline_spaced_separators() =>
+    public Task No_diagnostic_for_attached_separators() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 global::System.Int32 attached;
-                global :: System.Int32 spaced;
             }
             """
         );
@@ -142,6 +141,32 @@ public class LayoutTests
                 global:: /* alias
                    exact interior */
                     System.Int32 afterSeparator;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AliasQualifiedNameSyntax),
+        typeof(FieldDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_around_alias_qualifier() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓global	::  System↑.String value = "";
+            }
+            """,
+            """
+            class C
+            {
+                global::System.String value = "";
             }
             """
         );

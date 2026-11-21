@@ -19,17 +19,17 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_chopped_bodies_inline_spacing_and_separated_parentheses() =>
+    public Task No_diagnostic_for_chopped_bodies_and_separated_parentheses() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 void M(bool a, bool b)
                 {
-                    if(a)
+                    if (a)
                         return;
 
-                    if  (a)
+                    if (a)
                     { }
                     else
                     {
@@ -451,46 +451,6 @@ public class LayoutTests
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Unspaced if( condition is narrow but not aligned"
-    )]
-    public Task Fix_multiline_condition_after_unspaced_paren_starts_after_open_paren() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                void M(bool a, bool b)
-                {
-                    ↓if(a
-                        && b)
-                        return;↑
-                }
-            }
-            """,
-            """
-            class C
-            {
-                void M(bool a, bool b)
-                {
-                    if(
-                        a
-                        && b
-                    )
-                        return;
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(IfStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single,
@@ -525,6 +485,74 @@ public class LayoutTests
                         a && b
                     )
                         return;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(IfStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_at_condition_delimiters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool condition)
+                {
+                    ↓if(condition)
+                    { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool condition)
+                {
+                    if (condition)
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(IfStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_condition_delimiters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool condition)
+                {
+                    ↓if  	 (  condition  )
+                    { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool condition)
+                {
+                    if (condition)
+                    { }
                 }
             }
             """

@@ -482,4 +482,82 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_attributes_header_and_body() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            interface I
+            {
+                int Q { get; }
+            }
+
+            class C : I
+            {
+                ↓[A]	[B(false)]  public  static  int	P  { get; }  = 1 	;↑
+
+                ↓int  I.	Q  => 1 	;↑
+            }
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            interface I
+            {
+                int Q { get; }
+            }
+
+            class C : I
+            {
+                [A][B(false)] public static int P { get; } = 1;
+
+                int I.Q => 1;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_around_accessor_and_initializer() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓[System.Obsolete]public int P{ get; }= 1;↑
+
+                ↓System.Collections.Generic.List<int>Q=> null;↑
+            }
+            """,
+            """
+            class C
+            {
+                [System.Obsolete] public int P { get; } = 1;
+
+                System.Collections.Generic.List<int> Q => null;
+            }
+            """
+        );
 }

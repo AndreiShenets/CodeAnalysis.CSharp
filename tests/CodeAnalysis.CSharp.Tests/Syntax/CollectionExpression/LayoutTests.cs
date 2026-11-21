@@ -29,9 +29,7 @@ public class LayoutTests
                 static int[] items = [1];
 
                 int[] compact = [1, 2];
-                int[] spaced = [ 1 , 2 ];
                 int[] empty = [];
-                int[] spacedEmpty = [ ];
                 List<int> spread = [.. items, 3];
 
                 int[] belowEquals =
@@ -185,6 +183,62 @@ public class LayoutTests
             {
                 int[][] values =
                     [new int[3]];
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CollectionExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_delimiters_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int[] A = ↓[1,2]↑;
+            }
+            """,
+            """
+            class C
+            {
+                int[] A = [1, 2];
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CollectionExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_delimiters_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int[] A = ↓[ 	1  ,  2  ,  ]↑;
+                int[] B = ↓[  ]↑;
+            }
+            """,
+            """
+            class C
+            {
+                int[] A = [1, 2,];
+                int[] B = [];
             }
             """
         );

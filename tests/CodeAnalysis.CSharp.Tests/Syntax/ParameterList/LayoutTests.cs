@@ -20,12 +20,12 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.BlockComment
     )]
-    public Task No_diagnostic_for_short_lists_regardless_of_count_and_inline_spacing() =>
+    public Task No_diagnostic_for_short_lists_with_different_counts_and_comment_protected_gaps() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            delegate void D(  /* first */ int    first  /* note */  , int second, int third, int fourth  );
+            delegate void D(  /* first */ int first  /* note */  , int second, int third, int fourth);
             delegate void E(  /* reserved */  );
-            delegate void F(  );
+            delegate void F();
             """
         );
 

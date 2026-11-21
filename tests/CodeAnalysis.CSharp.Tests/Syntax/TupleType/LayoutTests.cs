@@ -19,14 +19,14 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_compact_spaced_named_nested_and_canonical_multiline_tuples() =>
+    public Task No_diagnostic_for_compact_named_nested_and_canonical_multiline_tuples() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 (int, long) compact;
 
-                ( int ,  long ) spaced;
+                (int, long) spaced;
 
                 (int First, long Second) named;
 
@@ -144,6 +144,60 @@ public class LayoutTests
                     >,
                     long
                 ) values;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TupleTypeSyntax),
+        typeof(FieldDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_after_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓(int,long)↑ value;
+            }
+            """,
+            """
+            class C
+            {
+                (int, long) value;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TupleTypeSyntax),
+        typeof(FieldDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_delimiters_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓( int ,  long	)↑ value;
+            }
+            """,
+            """
+            class C
+            {
+                (int, long) value;
             }
             """
         );

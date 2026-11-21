@@ -360,4 +360,72 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(WithExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_around_with_keyword() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            record R(int A);
+
+            class C
+            {
+                static R Create() => new(1);
+
+                R copy = ↓Create()with{ A = 2 }↑;
+            }
+            """,
+            """
+            record R(int A);
+
+            class C
+            {
+                static R Create() => new(1);
+
+                R copy = Create() with { A = 2 };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(WithExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_around_with_keyword() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            record R(int A);
+
+            class C
+            {
+                static R Create() => new(1);
+
+                R copy = ↓Create()	 with  { A = 2 }↑;
+            }
+            """,
+            """
+            record R(int A);
+
+            class C
+            {
+                static R Create() => new(1);
+
+                R copy = Create() with { A = 2 };
+            }
+            """
+        );
 }

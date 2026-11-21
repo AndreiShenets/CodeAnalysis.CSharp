@@ -29,7 +29,7 @@ public class LayoutTests
                 string M(int x) =>
                     x switch
                     {
-                        0 =>  "zero",
+                        0 => "zero",
 
                         1 =>
                             "one",
@@ -55,51 +55,6 @@ public class LayoutTests
                                 n < 0
                                 || n > -9
                             => Describe(n),
-
-                        _ => "other"
-                    };
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(SwitchExpressionArmSyntax),
-        typeof(SwitchExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
-    public Task Fix_inserts_space_between_adjacent_arrow_and_result_on_same_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                string M(int x) =>
-                    x switch
-                    {
-                        ↓0 =>"zero"↑,
-
-                        ↓1
-                            =>"one"↑,
-
-                        _ => "other"
-                    };
-            }
-            """,
-            """
-            class C
-            {
-                string M(int x) =>
-                    x switch
-                    {
-                        0 => "zero",
-
-                        1
-                            => "one",
 
                         _ => "other"
                     };
@@ -430,6 +385,88 @@ public class LayoutTests
                         int n
                             when n > 99
                             => "big",
+
+                        _ => "other"
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchExpressionArmSyntax),
+        typeof(SwitchExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_around_when_clause_and_arrow() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int M(int x) =>
+                    x switch
+                    {
+                        ↓(0) 	when x > -1  =>  1↑,
+                        _ => 2
+                    };
+            }
+            """,
+            """
+            class C
+            {
+                int M(int x) =>
+                    x switch
+                    {
+                        (0) when x > -1 => 1,
+                        _ => 2
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchExpressionArmSyntax),
+        typeof(SwitchExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_around_when_clause_and_arrow() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                string M(int x) =>
+                    x switch
+                    {
+                        ↓(0)when (x > -1)=>"zero"↑,
+
+                        ↓1
+                            =>"one"↑,
+
+                        _ => "other"
+                    };
+            }
+            """,
+            """
+            class C
+            {
+                string M(int x) =>
+                    x switch
+                    {
+                        (0) when (x > -1) => "zero",
+
+                        1
+                            => "one",
 
                         _ => "other"
                     };

@@ -19,14 +19,10 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Empty
     )]
-    public Task No_diagnostic_for_attached_and_spaced_constructor_constraints() =>
+    public Task No_diagnostic_for_inline_constructor_constraint() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class Attached<T> where T : new() { }
-
-            class SpacedOpener<T> where T : new () { }
-
-            class SpacedInterior<T> where T : new( ) { }
             """
         );
 
@@ -145,6 +141,27 @@ public class LayoutTests
                             // reserved
                         )
             { }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ConstructorConstraintSyntax),
+        typeof(TypeParameterConstraintClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_excess_whitespace_at_keyword_and_empty_parentheses() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C<T> where T : ↓new 	(  )↑ { }
+            """,
+            """
+            class C<T> where T : new() { }
             """
         );
 }

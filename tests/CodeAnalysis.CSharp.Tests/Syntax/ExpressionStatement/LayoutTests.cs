@@ -18,14 +18,14 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant
     )]
-    public Task No_diagnostic_for_inline_terminator_and_spacing() =>
+    public Task No_diagnostic_for_inline_terminator() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 void M()
                 {
-                    System.Console.WriteLine()  ;
+                    System.Console.WriteLine();
                 }
             }
             """
@@ -158,6 +158,39 @@ public class LayoutTests
                     System.Console.WriteLine() // keep
                     /* terminator */
                     ;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ExpressionStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_at_expression_and_terminator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    ↓System.Console.WriteLine() 	;↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Console.WriteLine();
                 }
             }
             """

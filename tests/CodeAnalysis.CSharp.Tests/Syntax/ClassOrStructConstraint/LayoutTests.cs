@@ -18,13 +18,11 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant
     )]
-    public Task No_diagnostic_for_attached_spaced_and_keyword_only_constraints() =>
+    public Task No_diagnostic_for_nullable_and_keyword_only_constraints() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             #nullable enable
             class Attached<T> where T : class? { }
-
-            class Spaced<T> where T : class ? { }
 
             class Reference<T> where T : class { }
 
@@ -114,6 +112,29 @@ public class LayoutTests
                         class // keep
                             ?
             { }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ClassOrStructConstraintSyntax),
+        typeof(TypeParameterConstraintClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_at_nullable_constraint_suffix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            #nullable enable
+            class C<T> where T : ↓class 	?↑ { }
+            """,
+            """
+            #nullable enable
+            class C<T> where T : class? { }
             """
         );
 }

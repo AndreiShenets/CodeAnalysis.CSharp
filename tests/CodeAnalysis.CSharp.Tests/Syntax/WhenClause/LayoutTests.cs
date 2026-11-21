@@ -28,7 +28,7 @@ public class LayoutTests
                 {
                     switch (value)
                     {
-                        case int a when   a > 99:
+                        case int a when a > 99:
                             break;
 
                         case int b
@@ -207,6 +207,86 @@ public class LayoutTests
                                 }
                             )
                         :
+                            break;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(WhenClauseSyntax),
+        typeof(CasePatternSwitchLabelSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_before_parenthesized_condition() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(object value)
+                {
+                    switch (value)
+                    {
+                        case int a ↓when(a > 0)↑:
+                            break;
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(object value)
+                {
+                    switch (value)
+                    {
+                        case int a when (a > 0):
+                            break;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(WhenClauseSyntax),
+        typeof(CasePatternSwitchLabelSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_before_condition() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(object value)
+                {
+                    switch (value)
+                    {
+                        case int a ↓when	 (a > 0)↑:
+                            break;
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(object value)
+                {
+                    switch (value)
+                    {
+                        case int a when (a > 0):
                             break;
                     }
                 }

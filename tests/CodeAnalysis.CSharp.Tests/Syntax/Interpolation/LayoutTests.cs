@@ -28,7 +28,7 @@ public class LayoutTests
             {
                 void M(int count, string name, int[] items)
                 {
-                    string compact = $"{name} {count,10} {count:N0} { name }";
+                    string compact = $"{name} {count,10} {count:N0}";
 
                     string chopped =
                         $"Value {
@@ -254,6 +254,32 @@ public class LayoutTests
                             10
                         } end";
                 }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(InterpolationSyntax),
+        typeof(InterpolatedStringExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_braces_alignment_and_format() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                string M(int n) => $"↓{  	 n  ,5  :D2}↑ ↓{n  }↑";
+            }
+            """,
+            """
+            class C
+            {
+                string M(int n) => $"{n,5:D2} {n}";
             }
             """
         );

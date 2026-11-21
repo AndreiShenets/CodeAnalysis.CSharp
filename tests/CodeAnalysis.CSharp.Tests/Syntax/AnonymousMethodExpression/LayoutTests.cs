@@ -27,7 +27,7 @@ public class LayoutTests
                 void M()
                 {
                     System.Action empty = delegate { };
-                    System.Action<int> compact = static delegate(int x) { };
+                    System.Action<int> compact = static delegate (int x) { };
 
                     System.Func<int, int> block =
                         delegate (int x)
@@ -143,6 +143,74 @@ public class LayoutTests
                         {
                             return x;
                         };
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AnonymousMethodExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_between_modifiers_keyword_parameters_and_body() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Action<int> listed = ↓delegate(int x){ }↑;
+                    System.Action empty = ↓delegate{ }↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Action<int> listed = delegate (int x) { };
+                    System.Action empty = delegate { };
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AnonymousMethodExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_between_modifiers_keyword_parameters_and_body() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Action<int> listed = ↓static	 async  delegate  (int x)  { }↑;
+                    System.Action empty = ↓delegate  { }↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Action<int> listed = static async delegate (int x) { };
+                    System.Action empty = delegate { };
                 }
             }
             """

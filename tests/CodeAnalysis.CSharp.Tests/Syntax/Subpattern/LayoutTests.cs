@@ -35,7 +35,7 @@ public class LayoutTests
                     p switch
                     {
                         { A: 0 } => "named",
-                        { A :  1 } => "spaced",
+                        { A: 1 } => "one",
                         { Inner.A: 2 } => "extended",
 
                         {
@@ -49,55 +49,6 @@ public class LayoutTests
                             => "guarded and multiline on colon line",
 
                         _ => "other"
-                    };
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(SubpatternSyntax),
-        typeof(PropertyPatternClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
-    public Task Fix_name_and_expression_colons_get_one_space_before_pattern() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class P
-            {
-                public int A;
-                public P Inner;
-            }
-
-            class C
-            {
-                string M(P p) =>
-                    p switch
-                    {
-                        { ↓A:1↑, ↓Inner.A:2↑ } => "a",
-                        _ => "b"
-                    };
-            }
-            """,
-            """
-            class P
-            {
-                public int A;
-                public P Inner;
-            }
-
-            class C
-            {
-                string M(P p) =>
-                    p switch
-                    {
-                        { A: 1, Inner.A: 2 } => "a",
-                        _ => "b"
                     };
             }
             """
@@ -160,6 +111,86 @@ public class LayoutTests
                         }
                             => "a",
 
+                        _ => "b"
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SubpatternSyntax),
+        typeof(PropertyPatternClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_after_name_and_expression_colons() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            record P(int A, P Inner);
+
+            class C
+            {
+                bool M(P p) => p is { ↓A: 	1↑, ↓Inner.A:  2↑ };
+            }
+            """,
+            """
+            record P(int A, P Inner);
+
+            class C
+            {
+                bool M(P p) => p is { A: 1, Inner.A: 2 };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SubpatternSyntax),
+        typeof(PropertyPatternClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_after_name_and_expression_colons() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class P
+            {
+                public int A;
+                public P Inner;
+            }
+
+            class C
+            {
+                string M(P p) =>
+                    p switch
+                    {
+                        { ↓A:1↑, ↓Inner.A:2↑ } => "a",
+                        _ => "b"
+                    };
+            }
+            """,
+            """
+            class P
+            {
+                public int A;
+                public P Inner;
+            }
+
+            class C
+            {
+                string M(P p) =>
+                    p switch
+                    {
+                        { A: 1, Inner.A: 2 } => "a",
                         _ => "b"
                     };
             }

@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_inline_conditional_preserving_spacing_without_nested_conditional_branch() =>
+    public Task No_diagnostic_for_inline_conditional_without_nested_conditional_branch() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -29,8 +29,6 @@ public class LayoutTests
                 void M(bool isA, bool isB, ref int first, ref int second)
                 {
                     var plain = isA ? 1 : 2;
-                    var tight = isA?1:2;
-                    var wide = isA  ?  1  :  2;
                     var inArgument = isA ? Pick(isB ? 1 : 2) : 3;
                     ref int chosen = ref isA ? ref first : ref second;
                 }
@@ -476,6 +474,72 @@ public class LayoutTests
                         isA
                             ? 1
                             : 2;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ConditionalExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_missing_whitespace_at_question_and_colon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool b)
+                {
+                    var x = ↓b?1:2↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool b)
+                {
+                    var x = b ? 1 : 2;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ConditionalExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_at_question_and_colon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool b)
+                {
+                    var x = ↓b 	?  1  :  2↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool b)
+                {
+                    var x = b ? 1 : 2;
                 }
             }
             """

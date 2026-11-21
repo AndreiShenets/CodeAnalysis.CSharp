@@ -19,7 +19,7 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant
     )]
-    public Task No_diagnostic_for_attached_inline_spaced_and_empty_argument_lists() =>
+    public Task No_diagnostic_for_attached_and_empty_argument_lists() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             using System.Collections.Generic;
@@ -27,7 +27,6 @@ public class LayoutTests
             class C
             {
                 List<int> attached = [with(capacity: 10), 1];
-                List<int> spaced = [with  (capacity: 10), 1];
                 List<int> empty = [with(), 1];
             }
             """
@@ -120,6 +119,36 @@ public class LayoutTests
                             (capacity: 10),
                         1
                     ];
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(WithElementSyntax),
+        typeof(CollectionExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_before_argument_list() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Collections.Generic;
+
+            class C
+            {
+                List<int> items = [↓with 	 (capacity: 10)↑, 1];
+            }
+            """,
+            """
+            using System.Collections.Generic;
+
+            class C
+            {
+                List<int> items = [with(capacity: 10), 1];
             }
             """
         );

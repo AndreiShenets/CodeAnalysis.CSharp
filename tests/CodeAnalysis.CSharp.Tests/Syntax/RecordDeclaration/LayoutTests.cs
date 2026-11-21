@@ -261,7 +261,7 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                ↓record struct R<T, U, V> where T : class where U : struct where V : class  { };↑
+                ↓record struct R<T, U, V> where T : class where U : struct where V : class { };↑
                 """,
                 """
                 record struct R<T, U, V>
@@ -577,4 +577,98 @@ public class LayoutTests
                 [Obsolete] record D<T>() where T : class { }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_attributes_header_and_body() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.SerializableAttribute;
+
+            interface I<T> { }
+
+            ↓[A]	[B]  public  partial  record  A1  { 	 }  ;↑
+
+            ↓record  class  R 	<T>  (T X)  : I<T>  where T : class  { 	 }↑
+
+            ↓readonly  partial  record  struct  S 	<T>  ;↑
+
+            ↓record 	U  ;↑
+
+            ↓record G<T, U> where T : I<T> 	where U : class;↑
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.SerializableAttribute;
+
+            interface I<T> { }
+
+            [A][B] public partial record A1 { };
+
+            record class R<T>(T X) : I<T> where T : class { }
+
+            readonly partial record struct S<T>;
+
+            record U;
+
+            record G<T, U> where T : I<T> where U : class;
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(RecordDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_around_type_parameters_base_list_and_braces() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.SerializableAttribute;
+
+            interface I<T> { }
+
+            ↓[A]record A1;↑
+
+            ↓record class R<T>(T X): I<T>where T : class{}↑
+
+            ↓record struct S<T>where T : class{};↑
+
+            ↓record U{}↑
+
+            ↓record G<T, U> where T : I<T>where U : class;↑
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.SerializableAttribute;
+
+            interface I<T> { }
+
+            [A] record A1;
+
+            record class R<T>(T X) : I<T> where T : class { }
+
+            record struct S<T> where T : class { };
+
+            record U { }
+
+            record G<T, U> where T : I<T> where U : class;
+            """
+        );
 }

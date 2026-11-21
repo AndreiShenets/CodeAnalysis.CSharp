@@ -134,4 +134,90 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(WhereClauseSyntax),
+        typeof(QueryBodySyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_missing_whitespace_before_parenthesized_condition() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var positive =
+                        from item in items
+                        ↓where(item > 0)↑
+                        select item;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var positive =
+                        from item in items
+                        where (item > 0)
+                        select item;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(WhereClauseSyntax),
+        typeof(QueryBodySyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_before_condition() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var positive =
+                        from item in items
+                        ↓where	 (item > 0)↑
+                        select item;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var positive =
+                        from item in items
+                        where (item > 0)
+                        select item;
+                }
+            }
+            """
+        );
 }

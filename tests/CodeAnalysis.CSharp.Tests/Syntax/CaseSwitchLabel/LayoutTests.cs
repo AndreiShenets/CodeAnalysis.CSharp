@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_inline_spacing_and_separated_value_with_colon_at_label_baseline() =>
+    public Task No_diagnostic_for_inline_and_separated_value_with_colon_at_label_baseline() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -28,7 +28,7 @@ public class LayoutTests
                 {
                     switch (value)
                     {
-                        case   1  :
+                        case 1:
                             break;
 
                         case
@@ -194,6 +194,86 @@ public class LayoutTests
 
                         case 2 // Two.
                         :
+                            break;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CaseSwitchLabelSyntax),
+        typeof(SwitchSectionSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_between_case_value_and_colon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(string value)
+                {
+                    switch (value)
+                    {
+                        ↓case"x":↑
+                            break;
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(string value)
+                {
+                    switch (value)
+                    {
+                        case "x":
+                            break;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CaseSwitchLabelSyntax),
+        typeof(SwitchSectionSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_between_case_value_and_colon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(string value)
+                {
+                    switch (value)
+                    {
+                        ↓case	 "x" :↑
+                            break;
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(string value)
+                {
+                    switch (value)
+                    {
+                        case "x":
                             break;
                     }
                 }

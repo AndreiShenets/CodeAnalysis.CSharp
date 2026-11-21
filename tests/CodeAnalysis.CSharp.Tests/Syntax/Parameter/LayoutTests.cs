@@ -43,7 +43,7 @@ public class LayoutTests
                         int
                     >
                         list,
-                    [In] [Out]  int fourth = 4,
+                    [In][Out] int fourth = 4,
                     int
                         fifth
                         = 5
@@ -291,6 +291,68 @@ public class LayoutTests
                 )
                 {
                 }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterSyntax),
+        typeof(ParameterListSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_attributes_modifiers_name_and_default() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Runtime.InteropServices;
+
+            class C
+            {
+                void M(↓[In][Out]ref@C@x↑, ↓int@y= 0↑) { }
+            }
+            """,
+            """
+            using System.Runtime.InteropServices;
+
+            class C
+            {
+                void M([In][Out] ref @C @x, int @y = 0) { }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ParameterSyntax),
+        typeof(ParameterListSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_attributes_modifiers_name_and_default() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Runtime.InteropServices;
+
+            class C
+            {
+                void M(↓[In] [Out]	ref  @C  @x↑, ↓int  @y  = 0↑) { }
+            }
+            """,
+            """
+            using System.Runtime.InteropServices;
+
+            class C
+            {
+                void M([In][Out] ref @C @x, int @y = 0) { }
             }
             """
         );

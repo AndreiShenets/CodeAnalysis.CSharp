@@ -29,7 +29,7 @@ public class HostTests
                 class Parent(int x, int y, int z) { }
 
                 class C()
-                    ↓: Parent(1,  2, 3), A, B↑
+                    ↓: Parent(1, 2, 3), A, B↑
                 { }
                 """,
                 """
@@ -39,7 +39,7 @@ public class HostTests
                 class Parent(int x, int y, int z) { }
 
                 class C()
-                    : Parent(1,  2, 3),
+                    : Parent(1, 2, 3),
                         A,
                         B
                 { }

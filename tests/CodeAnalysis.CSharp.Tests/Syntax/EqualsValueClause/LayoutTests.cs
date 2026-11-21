@@ -20,19 +20,18 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment | TriviaKind.BlockComment
     )]
-    public Task No_diagnostic_for_inline_and_authored_equals_choices_preserving_spacing() =>
+    public Task No_diagnostic_for_inline_and_authored_equals_choices_with_protected_gaps() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 int Inline =/* value */  0;
-                int Compact=0;
 
                 int Trailing =
                     0;
 
                 int Leading
-                    =  0;
+                    = 0;
 
                 int LeadingSeparated // name
                     = // equals
@@ -187,6 +186,60 @@ public class LayoutTests
             {
                 int Value = // reason
                     0;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(EqualsValueClauseSyntax),
+        typeof(FieldDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_missing_whitespace_at_equals_and_value() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int x ↓=0↑;
+            }
+            """,
+            """
+            class C
+            {
+                int x = 0;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(EqualsValueClauseSyntax),
+        typeof(FieldDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_at_equals_and_value() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int x ↓= 	0↑;
+            }
+            """,
+            """
+            class C
+            {
+                int x = 0;
             }
             """
         );

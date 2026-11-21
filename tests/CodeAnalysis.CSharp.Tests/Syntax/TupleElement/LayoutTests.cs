@@ -18,12 +18,12 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant
     )]
-    public Task No_diagnostic_for_inline_spaced_separated_and_multiline_type_elements() =>
+    public Task No_diagnostic_for_inline_separated_and_multiline_type_elements() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
-                (int  First, long Second) inline;
+                (int First, long Second) inline;
 
                 (
                     int
@@ -109,6 +109,58 @@ public class LayoutTests
                         First,
                     long Second
                 ) values;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TupleElementSyntax),
+        typeof(TupleTypeSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_between_type_and_name() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                (↓int[]First↑, int Second) value;
+            }
+            """,
+            """
+            class C
+            {
+                (int[] First, int Second) value;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TupleElementSyntax),
+        typeof(TupleTypeSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_between_type_and_name() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                (↓int[] 	 First↑, int Second) value;
+            }
+            """,
+            """
+            class C
+            {
+                (int[] First, int Second) value;
             }
             """
         );

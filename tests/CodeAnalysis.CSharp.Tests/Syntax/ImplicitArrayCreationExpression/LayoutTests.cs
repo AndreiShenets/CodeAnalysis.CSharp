@@ -130,16 +130,16 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_inline_spacing_multidimensional_and_guarded_rank_tokens() =>
+    public Task No_diagnostic_for_multidimensional_and_guarded_rank_tokens() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
-                int[] spaced = new [] { 1 };
+                int[] spaced = new[] { 1 };
 
                 int[,] multidimensional = new[,] { { 1 } };
 
-                int[,] spacedRank = new[ , ] { { 1 } };
+                int[,] spacedRank = new[,] { { 1 } };
 
                 int[] guardedOpener =
                     new // keep
@@ -295,6 +295,58 @@ public class LayoutTests
                     {
                         1
                     };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ImplicitArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_at_rank_tokens_and_initializer() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int[,] values = ↓new[,]{ { 1 } }↑;
+            }
+            """,
+            """
+            class C
+            {
+                int[,] values = new[,] { { 1 } };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ImplicitArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_rank_tokens_and_initializer() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int[,] values = ↓new  	 [  ,  ]  { { 1 } }↑;
+            }
+            """,
+            """
+            class C
+            {
+                int[,] values = new[,] { { 1 } };
             }
             """
         );

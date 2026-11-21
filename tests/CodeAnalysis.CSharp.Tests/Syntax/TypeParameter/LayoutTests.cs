@@ -22,11 +22,11 @@ public class LayoutTests
     public Task No_diagnostic_for_inline_attributes_variance_and_separated_identifier() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            interface I<[A] in T, [A] [B] out  U>
+            interface I<[A] in T, [A][B] out U>
             { }
 
             interface J<
-                [A] [B] in T,
+                [A][B] in T,
                 out
                     U
             >
@@ -99,7 +99,7 @@ public class LayoutTests
                     ↓[A]
 
                     [B] T↑,
-                    ↓[A] [B]
+                    ↓[A][B]
 
             U↑
                 >()
@@ -159,6 +159,68 @@ public class LayoutTests
                     T
             >
             { }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterSyntax),
+        typeof(InterfaceDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_after_attributes() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            interface I<↓[A][B]in T↑, ↓[A]out U↑, ↓[A]V↑>
+            { }
+
+            class AAttribute : System.Attribute;
+
+            class BAttribute : System.Attribute;
+            """,
+            """
+            interface I<[A][B] in T, [A] out U, [A] V>
+            { }
+
+            class AAttribute : System.Attribute;
+
+            class BAttribute : System.Attribute;
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterSyntax),
+        typeof(InterfaceDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_between_attributes_variance_and_name() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            interface I<↓[A]  [B]  in	 T↑, ↓[A]  out  U↑, ↓[A]  V↑>
+            { }
+
+            class AAttribute : System.Attribute;
+
+            class BAttribute : System.Attribute;
+            """,
+            """
+            interface I<[A][B] in T, [A] out U, [A] V>
+            { }
+
+            class AAttribute : System.Attribute;
+
+            class BAttribute : System.Attribute;
             """
         );
 }

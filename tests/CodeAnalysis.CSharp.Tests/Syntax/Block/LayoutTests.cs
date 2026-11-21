@@ -25,7 +25,7 @@ public class LayoutTests
             """
             class C
             {
-                C() {}
+                C() { }
                 C(int value) { }
 
                 C(string value)
@@ -60,7 +60,7 @@ public class LayoutTests
             class C
             {
                 C()
-                ↓{ System.GC.KeepAlive(  this  ); ; return; }↑
+                ↓{ System.GC.KeepAlive(this); ; return; }↑
             }
             """,
             """
@@ -68,7 +68,7 @@ public class LayoutTests
             {
                 C()
                 {
-                    System.GC.KeepAlive(  this  );
+                    System.GC.KeepAlive(this);
                     ;
                     return;
                 }
@@ -235,6 +235,60 @@ public class LayoutTests
                     return;
                     // end
                 }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(BlockSyntax),
+        typeof(ConstructorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_missing_whitespace_inside_empty_braces() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C() ↓{}↑
+            }
+            """,
+            """
+            class C
+            {
+                C() { }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(BlockSyntax),
+        typeof(ConstructorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_excess_whitespace_inside_empty_braces() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C() ↓{	 }↑
+            }
+            """,
+            """
+            class C
+            {
+                C() { }
             }
             """
         );

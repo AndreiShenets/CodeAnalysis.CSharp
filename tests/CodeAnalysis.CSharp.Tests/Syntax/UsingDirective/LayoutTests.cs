@@ -37,7 +37,7 @@ public class LayoutTests
 
         return test.VerifyAsync(
             """
-            global using   System.Collections.Specialized  ;
+            global using System.Collections.Specialized;
             global using static System.Globalization.CultureInfo;
             global using GlobalName = System.Collections.Generic;
             global using unsafe GlobalPointer = int*;
@@ -45,7 +45,7 @@ public class LayoutTests
             using System.Collections;
             using static System.Console;
             using Name = System.Collections.Specialized;
-            using Text  =  string /* target */  ;
+            using Text = string /* target */  ;
             using Numbers = int[];
             using Pair = (int First, int Second);
             using unsafe Pointer = int*;
@@ -170,4 +170,68 @@ public class LayoutTests
                     );
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(UsingDirectiveSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_after_alias_equals() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                global using System.Collections.Specialized;
+                global using static System.Globalization.CultureInfo;
+                global using unsafe Pointer = int*;
+                using static unsafe System.Math;
+                ↓using Pair =(int First, int Second);↑
+                ↓using Numbers =int[];↑
+                """,
+                """
+                global using System.Collections.Specialized;
+                global using static System.Globalization.CultureInfo;
+                global using unsafe Pointer = int*;
+                using static unsafe System.Math;
+                using Pair = (int First, int Second);
+                using Numbers = int[];
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(UsingDirectiveSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_between_header_parts_and_before_semicolon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                ↓global	 using   System.Collections.Specialized  ;↑
+                ↓global   using   static   System.Globalization.CultureInfo  ;↑
+                ↓global   using   unsafe   Pointer =   int*  ;↑
+                ↓using   static   unsafe   System.Math  ;↑
+                ↓using   Pair =   (int First, int Second)  ;↑
+                ↓using   Numbers =   int[]  ;↑
+                """,
+                """
+                global using System.Collections.Specialized;
+                global using static System.Globalization.CultureInfo;
+                global using unsafe Pointer = int*;
+                using static unsafe System.Math;
+                using Pair = (int First, int Second);
+                using Numbers = int[];
+                """
+            );
 }
