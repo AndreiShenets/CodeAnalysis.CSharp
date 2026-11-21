@@ -47,7 +47,7 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             #nullable enable
-            class Inline<T> where T : ↓class
+            [System.Obsolete] class Inline<T> where T : ↓class
 
                 ?↑ { }
 
@@ -60,7 +60,7 @@ public class LayoutTests
             """,
             """
             #nullable enable
-            class Inline<T> where T : class? { }
+            [System.Obsolete] class Inline<T> where T : class? { }
 
             class Chopped<T>
                 where T
