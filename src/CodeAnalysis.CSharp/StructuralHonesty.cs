@@ -169,10 +169,13 @@ internal static class StructuralHonesty
             SyntaxKind.AndPattern,
             SyntaxKind.OrPattern,
             SyntaxKind.ParenthesizedPattern,
+            SyntaxKind.Interpolation,
 #if ROSLYN_5_12_OR_GREATER
             SyntaxKind.WithElement,
 #endif
             // SyntaxKind.MultiLineRawStringLiteralToken,
+
+            // Reviewed and explicitly not supported: no layout of their own; children format through their owners.
             // SyntaxKind.InterpolatedStringExpression,
         ];
 
