@@ -1,5 +1,6 @@
 using System;
 using System.Text;
+using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 
@@ -98,7 +99,8 @@ internal static class RawStringExtensions
             bool startsAtLineStart,
             bool continuesPastEnd,
             string oldIndentation,
-            string newIndentation
+            string newIndentation,
+            CancellationToken cancellationToken
         )
         {
             StringBuilder result = new(text.Length + newIndentation.Length);
@@ -109,6 +111,8 @@ internal static class RawStringExtensions
             {
                 if (atLineStart)
                 {
+                    cancellationToken.ThrowIfCancellationRequested();
+
                     int lineEnd = index;
 
                     while (lineEnd < text.Length && !IsLineBreakCharacter(text[lineEnd]))

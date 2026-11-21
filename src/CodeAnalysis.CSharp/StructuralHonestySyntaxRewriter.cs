@@ -1672,7 +1672,8 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Aligns a multiline raw string's closer and content lines with its opener, once the host has placed it.
-    /// The literal has no children; other literals are unchanged.
+    /// The literal has no children; other literals are unchanged. No new line is passed: the alignment never
+    /// inserts breaks, and the literal's own line endings are part of its value.
     /// </summary>
     /// <example>
     /// <code>
@@ -1690,13 +1691,14 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitLiteralExpression(LiteralExpressionSyntax node) =>
         VisitTwice(
             node,
-            current => current.ReformatLayout(_formattingOptions, _indentationWalker),
+            current => current.ReformatLayout(_formattingOptions, _indentationWalker, _cancellationToken),
             current => (LiteralExpressionSyntax)base.VisitLiteralExpression(current)!
         );
 
     /// <summary>
     /// Aligns a multiline interpolated raw string's closer and text lines with its opener before visiting its
-    /// interpolations, which take the string's baseline, then reconciles after child changes.
+    /// interpolations, which take the string's baseline, then reconciles after child changes. No new line is
+    /// passed: the alignment never inserts breaks, and the string's own line endings are part of its value.
     /// </summary>
     /// <example>
     /// <code>
@@ -1714,7 +1716,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitInterpolatedStringExpression(InterpolatedStringExpressionSyntax node) =>
         VisitTwice(
             node,
-            current => current.ReformatLayout(_formattingOptions, _indentationWalker),
+            current => current.ReformatLayout(_formattingOptions, _indentationWalker, _cancellationToken),
             current => (InterpolatedStringExpressionSyntax)base.VisitInterpolatedStringExpression(current)!
         );
 

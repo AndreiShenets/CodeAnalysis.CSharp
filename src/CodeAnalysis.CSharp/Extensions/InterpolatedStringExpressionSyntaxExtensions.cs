@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -33,7 +34,8 @@ internal static class InterpolatedStringExpressionSyntaxExtensions
         /// </example>
         internal (InterpolatedStringExpressionSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
         )
         {
             if (!node.StringStartToken.IsKind(SyntaxKind.InterpolatedMultiLineRawStringStartToken))
@@ -62,6 +64,8 @@ internal static class InterpolatedStringExpressionSyntaxExtensions
 
             for (int index = 0; index < contents.Count; index++)
             {
+                cancellationToken.ThrowIfCancellationRequested();
+
                 if (contents[index] is not InterpolatedStringTextSyntax { TextToken: var textToken })
                 {
                     continue;
@@ -73,7 +77,8 @@ internal static class InterpolatedStringExpressionSyntaxExtensions
                         startsAtLineStart: index == 0,
                         continuesPastEnd: index + 1 < contents.Count,
                         oldIndentation,
-                        newIndentation
+                        newIndentation,
+                        cancellationToken
                     );
 
                 if (text is null)
@@ -97,7 +102,8 @@ internal static class InterpolatedStringExpressionSyntaxExtensions
                     startsAtLineStart: false,
                     continuesPastEnd: false,
                     oldIndentation,
-                    newIndentation
+                    newIndentation,
+                    cancellationToken
                 );
 
             if (endText is null)

@@ -1,3 +1,4 @@
+using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -32,7 +33,8 @@ internal static class LiteralExpressionSyntaxExtensions
         /// </example>
         internal (LiteralExpressionSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
         )
         {
             SyntaxToken token = node.Token;
@@ -62,7 +64,8 @@ internal static class LiteralExpressionSyntaxExtensions
                         startsAtLineStart: false,
                         continuesPastEnd: false,
                         oldIndentation,
-                        newIndentation
+                        newIndentation,
+                        cancellationToken
                     );
 
             if (content is null)
