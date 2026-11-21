@@ -4,7 +4,8 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 
 ## Defaults
 
-- **Preservation:** retain inline spacing and authored breaks except at selected transformations.
+- **Preservation:** retain authored breaks except at selected transformations.
+- **Inline spacing:** every owner applies [inline spacing](#inline-spacing) to the gaps between its direct parts.
 - **Protected content:** preserve literal contents, documentation, directives, and disabled text. Ordinary-comment indentation may change through agreed shared operations; raw-string indentation follows [raw-string alignment](#structural-layout).
 - **Hosts:** format supported kinds in every valid context. Exclusions apply only to the named part.
 
@@ -42,6 +43,22 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 - **Comma-separated lists:** remove blank/whitespace-only lines at owned interior boundaries, including around boundary comments/directives. [Join](#joining) preceding-entry/comma boundaries with no separator. Preserve trailing commas, child interiors, and exterior grouping between lists. Keep authored multiline nonempty lists multiline, one entry per line; empty lists follow their contract. A list is authored multiline when a break remains after its entries' own formatting: at an owned boundary, or inside an entry that will be multiline. A break that an entry's owner will join does not count.
 - **Statement/declaration spacing:** adjacent entries need at least one blank line when either is multiline or a class declaration—even a single-line class. Other consecutive single-line entries need only a line break; preserve larger authored gaps. Using directives need no surrounding blank lines, even if multiline. Add no file/container-edge gaps; section boundaries keep their own rules.
 - **Spacing through trivia:** required gaps precede leading-comment groups and follow trailing comments; gaps inside comment groups do not count. For region/conditional groups, retain required gaps outside groups and between active entries and bordering directives. Preserve disabled branches exactly.
+
+## Inline spacing
+
+- **Scope:** a gap between two adjacent code tokens belongs to the smallest node containing both; that owner sets it with the shared helper. Child interiors keep their owners.
+- **Eligibility:** only gaps whose tokens share a line and whose trivia is whitespace only (spaces, tabs or a mix). Gaps crossing a line break stay as written and never join. Comments, directives and disabled text protect the gap, including the whitespace beside them.
+- **Separator:** exactly the boundary's separator, none or one space, following Roslyn's built-in C# spacing defaults (`dotnet format whitespace`, no options) as approved in [#54](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/54). Reviewed tests record each owner's boundaries. Fixed, not configurable.
+
+  ```csharp
+  // Before:
+  public   static int Sum ( int a,int b )=>a+b;
+  // After:
+  public static int Sum(int a, int b) => a + b;
+  ```
+
+- **Order:** apply in the owner's first layout step, before joins, multiline classification and width measurement.
+- **Diagnostics:** a spacing change alone triggers `ASCA0001` on its owner, like any other owned change.
 
 ## Joining
 

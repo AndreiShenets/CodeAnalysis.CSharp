@@ -7,7 +7,7 @@ Retained requirements follow [source authority](index.md#sources-and-status). Fo
 - The formatter is exposed as one analyzer and one code fix provider under `ASCA0001`.
 - Analyzer and fixer share one normalization core and must not diverge.
 - Once a trigger is met, a supported construct takes its canonical shape by correcting indentation and adding required line breaks. Preserve previously separated code parts except where an owning syntax spec explicitly requires moving a part onto another code line.
-- Preserve authored code-line boundaries and horizontal whitespace between parts remaining on the same line. Do not normalize inline space counts. [Whitespace-only boundary joining](#whitespace-only-boundary-joining) defines the exceptions selected by owning syntax contracts.
+- Preserve authored code-line boundaries. [Whitespace-only boundary joining](#whitespace-only-boundary-joining) defines the exceptions selected by owning syntax contracts. Gaps between parts remaining on the same line follow the common [inline-spacing rule](../../../.agents/skills/formatter-workflow/references/common-rules.md#inline-spacing).
 
 ## Processing Model
 
@@ -75,7 +75,7 @@ For a supported construct:
 
 For every supported construct, when a line exceeds the configured limit, apply permitted width-reduction steps starting with the rightmost eligible structural part, then proceed left only as needed.
 
-- Apply required line placement and indentation before deciding which additional width-driven breaks are needed. Preserved inline spacing contributes to width; do not normalize it to make a line fit.
+- Apply inline spacing, required line placement and indentation before deciding which additional width-driven breaks are needed. Protected inline whitespace contributes to width as written.
 - Recheck the affected full source lines after each step. Stop introducing width-driven breaks as soon as those lines fit.
 - The owning syntax spec identifies eligible parts and permitted transformations as an application of this shared order. Attachment, leading-part, and rewrite-ownership rules still apply; right-to-left processing does not permit arbitrary token splits or descendant rewrites.
 - Skip inapplicable steps, such as chopping an empty parameter list, without reordering the remaining steps. Required child formatting must precede fallbacks to its left; delegated ownership does not make that step optional. Already-broken boundaries are not broken again.
@@ -99,14 +99,14 @@ Apply the [attached-block rules](attachment-and-delimiters.md#attached-block-rul
 - Preserve authored code-line boundaries, even when the code would fit inline, except at opted-in [joining boundaries](#whitespace-only-boundary-joining). Remove intervening blank or whitespace-only lines within headers and at structural body boundaries, but retain a break between previously separated code parts at other boundaries. The owning kind must enumerate its boundaries.
 - Apply the [common statement/declaration spacing rule](../../../.agents/skills/formatter-workflow/references/common-rules.md#structural-layout): require a blank line when either adjacent entry is multiline, preserving larger authored gaps. Spacing between declarations belongs to their containing construct, not to either declaration.
 - These are general defaults, applied only at boundaries owned by a supported kind. They do not authorize normalization inside unsupported/delegated children.
-- Preserve horizontal whitespace between parts remaining on the same physical line, including tabs, attachment boundaries, punctuation, and comment prefixes. Missing or excess inline spaces are not formatting violations except for syntax-owned exceptions: [arrow-clause tests](../../../tests/CodeAnalysis.CSharp.Tests/Syntax/ArrowExpressionClause/LayoutTests.cs) require one space at an otherwise trivia-free arrow/expression boundary. Existing whitespace and other trivia remain unchanged by that spacing operation. When a boundary requires a new line, replace its horizontal whitespace with the required line break and indentation rather than retaining trailing whitespace.
+- Whitespace-only gaps between code tokens on the same physical line follow the common [inline-spacing rule](../../../.agents/skills/formatter-workflow/references/common-rules.md#inline-spacing). Whitespace beside comments and directives stays as written. When a boundary requires a new line, replace its horizontal whitespace with the required line break and indentation rather than retaining trailing whitespace.
 - Preserve same-line trailing-comment spacing, including after an opening delimiter. Comment ownership and required standalone placement still apply; they do not impose a count of inline spaces.
 - Comments and directives are not whitespace. Preserve comment text and order while correcting owned indentation and structural gaps, applying [standalone comment indentation](#standalone-comment-indentation) where required. Preserve directive formatting exactly as specified below. Join separated code only at opted-in whitespace-only boundaries. Never join across protective trivia.
 - Blank lines inside comment/literal contents or disabled text are not removable structural gaps. Preserved inter-statement gaps retain their count; this rule does not introduce a cleanup pass for their whitespace contents.
 
 ### Whitespace-only boundary joining
 
-Each owning syntax contract explicitly selects the boundaries that join. At a selected boundary containing a line break, replace the entire separating trivia with the specified spacing only when it consists exclusively of whitespace and line endings. Join across any number of blank or whitespace-only lines. Any comment, directive, disabled text, or other trivia prevents joining. Preserve all horizontal whitespace at boundaries already inline.
+Each owning syntax contract explicitly selects the boundaries that join. At a selected boundary containing a line break, replace the entire separating trivia with the specified spacing only when it consists exclusively of whitespace and line endings. Join across any number of blank or whitespace-only lines. Any comment, directive, disabled text, or other trivia prevents joining. Boundaries already inline follow [inline spacing](../../../.agents/skills/formatter-workflow/references/common-rules.md#inline-spacing), not joining.
 
 | Selected boundary | Spacing when joined | Owning contract |
 | --- | --- | --- |

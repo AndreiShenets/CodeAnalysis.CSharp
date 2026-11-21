@@ -31,7 +31,7 @@ Each syntax spec must explicitly classify the following as `Applies`, `Does not 
 
 For each supported kind, enumerate direct child/token boundaries and state their owner, accepted placement, normalization, and delegated interiors. Coverage must distinguish observation of a descendant from permission to change it.
 
-Inline space counts are outside formatter scope; preserving them is an incidental result of leaving them unspecified. Cover inline spacing incidentally in structural fixtures, rather than dedicated preservation tests or absent/excess-space/tab permutations at each boundary. Indentation, code-line breaks, and whitespace affecting width decisions still require coverage.
+[Inline spacing](../../../.agents/skills/formatter-workflow/references/common-rules.md#inline-spacing) mechanics (eligibility, tabs and mixed whitespace, cross-line and protected gaps) are covered once by the shared helper's unit tests. Each owner's suite proves its own boundaries' separators in one `Fix_` case with missing and excess spaces, plus a `No_diagnostic_` case where the separators are already correct; it does not repeat the shared mechanics per boundary. Indentation, code-line breaks, and whitespace affecting width decisions still require coverage.
 
 For every applicable boundary, cover equivalence classes rather than only ordinary examples:
 

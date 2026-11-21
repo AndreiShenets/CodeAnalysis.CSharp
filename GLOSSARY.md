@@ -30,6 +30,10 @@ A layout transformation that places each entry of a list, or a body, on its own 
 A layout transformation that removes a whitespace-only break between two parts and puts them on one line with a specified separator: none or one space. Protective trivia prevents joining.
 _Avoid_: Collapse, unwrap
 
+**Inline spacing**:
+A layout transformation that sets a whitespace-only gap between two code tokens on the same line to its specified separator: none or one space. It never adds or removes line breaks, and protective trivia prevents it.
+_Avoid_: Token spacing, space normalization
+
 **Structural gap**:
 A blank or whitespace-only line at a boundary where the formatting rules do not preserve grouping, such as between a header and its body or before a sibling clause. It is not an authored break.
 _Avoid_: Structural blank line, blank-line gap
