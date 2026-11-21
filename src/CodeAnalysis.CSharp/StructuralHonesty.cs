@@ -127,6 +127,17 @@ internal static class StructuralHonesty
             SyntaxKind.CoalesceExpression,
             SyntaxKind.AwaitExpression,
             SyntaxKind.ParenthesizedExpression,
+#pragma warning disable RSEXPERIMENTAL006 // UnsafeExpressionSyntax is a preview Roslyn API.
+            SyntaxKind.UnsafeExpression,
+#pragma warning restore RSEXPERIMENTAL006
+            SyntaxKind.CheckedExpression,
+            SyntaxKind.UncheckedExpression,
+            SyntaxKind.SizeOfExpression,
+            SyntaxKind.TypeOfExpression,
+            SyntaxKind.DefaultExpression,
+            SyntaxKind.MakeRefExpression,
+            SyntaxKind.RefTypeExpression,
+            SyntaxKind.RefValueExpression,
             SyntaxKind.SimpleMemberAccessExpression,
             SyntaxKind.PointerMemberAccessExpression,
             SyntaxKind.ConditionalAccessExpression,

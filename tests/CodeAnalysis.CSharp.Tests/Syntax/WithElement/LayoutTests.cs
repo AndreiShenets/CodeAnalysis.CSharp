@@ -1,3 +1,4 @@
+#if ROSLYN_5_12_OR_GREATER
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
@@ -123,3 +124,4 @@ public class LayoutTests
             """
         );
 }
+#endif
