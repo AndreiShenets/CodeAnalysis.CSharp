@@ -22,9 +22,11 @@ public class LayoutTests
     public Task No_diagnostic_for_inline_boundaries_and_compact_attributes() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
+            using System;
+
             class C
             {
-                [System.Obsolete] public   static event System.Action First = null  ;
+                [Obsolete] public   event Action First = null  ;
                 event System.Action Third;
             }
             """

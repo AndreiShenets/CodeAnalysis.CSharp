@@ -108,4 +108,72 @@ public partial class HostTests
             [module: System.Security.UnverifiableCode]
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_declaration_threshold_separates_attributes_in_member_and_delegate_hosts() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                using System;
+
+                class C
+                {
+                    ↓[Obsolete] public C(int value, int other) => Value = value + other;↑
+
+                    public int Value { get; }
+
+                    ↓[Obsolete] public int Count { get; set; } = 1234567890;↑
+
+                    ↓[Obsolete] public static readonly int DefaultCapacity = 1234567;↑
+
+                    ↓[Obsolete] public void Process(int value, int other) => Value.ToString();↑
+
+                    void M()
+                    {
+                        ↓[Obsolete] static int LocalSum(int first, int second) => first + second;↑
+                    }
+                }
+
+                ↓[Obsolete] delegate void LongDelegateName(object sender, EventArgs args);↑
+                """,
+                """
+                using System;
+
+                class C
+                {
+                    [Obsolete]
+                    public C(int value, int other) => Value = value + other;
+
+                    public int Value { get; }
+
+                    [Obsolete]
+                    public int Count { get; set; } = 1234567890;
+
+                    [Obsolete]
+                    public static readonly int DefaultCapacity = 1234567;
+
+                    [Obsolete]
+                    public void Process(int value, int other) => Value.ToString();
+
+                    void M()
+                    {
+                        [Obsolete]
+                        static int LocalSum(int first, int second) => first + second;
+                    }
+                }
+
+                [Obsolete]
+                delegate void LongDelegateName(object sender, EventArgs args);
+                """
+            );
 }

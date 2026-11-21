@@ -360,9 +360,11 @@ public class LayoutTests
     public Task No_diagnostic_for_two_fitting_inline_clauses_with_three_type_parameters() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
+            interface I { }
+
             class C
             {
-                void M<T, U, V>() where T : class, new() where U : struct { }
+                void M<T, U, V>() where T : I where U : I { }
             }
             """
         );

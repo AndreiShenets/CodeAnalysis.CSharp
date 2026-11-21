@@ -25,8 +25,10 @@ public class LayoutTests
             """
             class C
             {
-                [System.Obsolete] public static C operator  -( C value )  =>  value; /* exterior
+                [System.Obsolete]
+                public static C operator  -( C value )  =>  value; /* exterior
              exact */
+
                 public static C operator checked -(C value) => value;
                 public static C operator >>>(C value, int count) => value;
                 public void operator +=(C other) { }

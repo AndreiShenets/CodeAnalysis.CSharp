@@ -415,21 +415,25 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
+                using System;
+
                 class C
                 {
                     void M()
                     {
-                        [System.Obsolete] void Local<T>↓(
+                        [Obsolete] void Local<T>↓(
                         )↑ where T : class { }
                     }
                 }
                 """,
                 """
+                using System;
+
                 class C
                 {
                     void M()
                     {
-                        [System.Obsolete] void Local<T>() where T : class { }
+                        [Obsolete] void Local<T>() where T : class { }
                     }
                 }
                 """

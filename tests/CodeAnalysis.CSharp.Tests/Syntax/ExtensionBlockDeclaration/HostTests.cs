@@ -34,7 +34,7 @@ public class HostTests
                     { } // trailing
                 // property
                 /// <summary>Preserved documentation.</summary>
-                [System.Obsolete] public int Length => value.Length;
+                [System.Obsolete] public int Size => value.Length;
 
 
                 public bool IsEmpty() => value.Length == 0;
@@ -53,7 +53,7 @@ public class HostTests
 
                         // property
                         /// <summary>Preserved documentation.</summary>
-                        [System.Obsolete] public int Length => value.Length;
+                        [System.Obsolete] public int Size => value.Length;
 
 
                         public bool IsEmpty() => value.Length == 0;

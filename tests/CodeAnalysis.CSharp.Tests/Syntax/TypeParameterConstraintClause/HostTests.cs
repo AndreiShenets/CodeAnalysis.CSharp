@@ -227,10 +227,10 @@ public class HostTests
 
             abstract class Methods
             {
-                public abstract void Abstract<T>() where T : class, new();
-                public static extern void Extern<T>() where T : class, new();
+                public abstract T A<T>() where T : class, new();
+                static extern void E<T>() where T : class, new();
                 void Block<T>() where T : class, new() { }
-                T Expression<T>() where T : class, new() => new T();
+                T X<T>() where T : class, new() => new T();
 
                 void Outer()
                 {
@@ -300,6 +300,56 @@ public class HostTests
                  exact */ /* next */
                             new T();
                 }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_declaration_threshold_places_section_in_method_delegate_and_local_function_hosts() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                interface IMarker { }
+
+                abstract class C
+                {
+                    ↓public abstract T Create<T>(string name) where T : class, IMarker;↑
+
+                    void M()
+                    {
+                        ↓void Local<T>(T value, string name) where T : class, IMarker { }↑
+                    }
+                }
+
+                ↓delegate T Factory<T>(string name, int count) where T : class, IMarker;↑
+                """,
+                """
+                interface IMarker { }
+
+                abstract class C
+                {
+                    public abstract T Create<T>(string name)
+                        where T : class, IMarker;
+
+                    void M()
+                    {
+                        void Local<T>(T value, string name)
+                            where T : class, IMarker
+                        { }
+                    }
+                }
+
+                delegate T Factory<T>(string name, int count)
+                    where T : class, IMarker;
                 """
             );
 }
