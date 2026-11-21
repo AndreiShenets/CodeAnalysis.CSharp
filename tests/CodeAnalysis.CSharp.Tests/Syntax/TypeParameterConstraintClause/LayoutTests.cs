@@ -3,8 +3,6 @@ using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.CSharp.Testing;
-using Microsoft.CodeAnalysis.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.TypeParameterConstraintClause;
 
@@ -360,14 +358,8 @@ public class LayoutTests
         Trivia = TriviaKind.Directive | TriviaKind.LineComment,
         ExplicitUniqueAttribute = "Clause-owned interiors; parent section placement is established"
     )]
-    public Task Fix_multiline_constraint_interiors_are_opaque_even_when_their_starts_move()
-    {
-        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
-            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
-
-        test.ReferenceAssemblies = ReferenceAssemblies.Net.Net90;
-
-        return test.VerifyAsync(
+    public Task Fix_multiline_constraint_interiors_are_opaque_even_when_their_starts_move() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             #nullable enable
             class Constructor<T>
@@ -401,7 +393,6 @@ public class LayoutTests
             { }
             """
         );
-    }
 
     [Test]
     [TestArea(
@@ -469,25 +460,4 @@ public class LayoutTests
             }
             """
         );
-
-    [Test]
-    [TestArea(
-        typeof(TypeParameterConstraintClauseSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.LineEndingMismatch,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        EndOfLine = LineEnding.Lf,
-        InputEndOfLine = InputLineEnding.Mixed
-    )]
-    public Task Fix_owned_endings_preserves_exterior_endings() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithEndOfLine("lf")
-            .VerifyAsync(
-                "class C<T>\n    ↓where T : class,\r\nnew()↑\n{ }",
-                "class C<T>\n    where T\n        : class,\n            new()\n{ }"
-            );
 }

@@ -1,9 +1,8 @@
 using System.Threading.Tasks;
+using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.CSharp.Testing;
-using Microsoft.CodeAnalysis.Testing;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.AllowsConstraintClause;
 
@@ -13,29 +12,29 @@ public class WidthTests
     [TestArea(
         typeof(AllowsConstraintClauseSyntax),
         typeof(TypeParameterConstraintClauseSyntax),
-        AssertionKind.NoDiagnostic,
+        AssertionKind.Fix,
         Trigger.OverWidth,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
         WidthPosition.Above,
         Items = ItemCount.Single,
-        MaxLineLength = 24
+        MaxLineLength = 22
     )]
-    public Task No_diagnostic_for_overlong_allows_line_without_owned_width_reduction()
-    {
-        CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test =
-            StructuralHonestyAnalyzer.CreateTest()
-                .WithMaxLineLength(24);
-
-        test.ReferenceAssemblies = ReferenceAssemblies.Net.Net90;
-
-        return test.VerifyAsync(
-            """
-            class C<T>
-                where T
-                    : allows ref struct
-            { }
-            """
-        );
-    }
+    public Task Fix_whole_first_constraint_moves_below_allows_after_the_clause_chops() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(22)
+            .VerifyAsync(
+                """
+                class C<T>
+                    ↓where T : allows ref struct↑
+                { }
+                """,
+                """
+                class C<T>
+                    where T
+                        : allows
+                            ref struct
+                { }
+                """
+            );
 }

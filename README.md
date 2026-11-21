@@ -4,6 +4,10 @@ Opinionated C# Analysers and Formatters to format the code according to [structu
 
 The package intentionally exposes a minimal configuration surface using `.editorconfig` and leaves other formatting responsibilities to standard SDK and other package mechanisms.
 
+### Supported .NET versions
+
+The latest LTS and STS releases: currently .NET 10 and .NET 11.
+
 ### Configuration
 
 Structural honesty reads its configuration from `.editorconfig` files. Example:

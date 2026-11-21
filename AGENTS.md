@@ -4,6 +4,7 @@ This solution provides a set of an opinionated C# Analyzers and Formatters for R
 
 ## General instruction
 
+- Supported .NET: the latest LTS and STS releases (currently .NET 10 and .NET 11). Test fixtures compile against .NET 10 reference assemblies by default, so they use current language and runtime features directly.
 - When asking about or describing formatting behavior, show complete `Before` and `After` code blocks with real line breaks and indentation. Use inline `⏎` notation only for quick questions, never in specs. Show max line length with `↓` if applicable.
 - Write multiline test fixtures as raw string literals (`"""`) with real line breaks and indentation, including literal tabs where needed. Use escaped strings when exact line-ending characters are the subject of the test.
 - Write `No_diagnostic_`/`No_diagnostics_`, `Fix_`, and `Diagnostic_` cases as separate, parameterless tests with complete literal fixtures. Do not use `[Arguments]` or other data-driven parameterization for these cases.
