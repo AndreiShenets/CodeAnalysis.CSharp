@@ -15,7 +15,8 @@ internal static class InterpolatedStringExpressionSyntaxExtensions
         /// <summary>
         /// Aligns a multiline interpolated raw string with its opener, as for plain raw strings: the closing
         /// <c>"""</c> moves to the opener's level when the opener leads its line, otherwise to one level past the
-        /// code leading that line. Text lines move with it, keeping the value. Lines starting inside an
+        /// code leading that line. Text lines move with it, keeping the value; with a column-zero closer, a first
+        /// line starting with an interpolation gets new indentation text before it. Lines starting inside an
         /// interpolation, and interpolation interiors, belong to Interpolation. Other strings stay unchanged.
         /// </summary>
         /// <example>At string level 2 with default options:
@@ -57,11 +58,14 @@ internal static class InterpolatedStringExpressionSyntaxExtensions
 
             SyntaxList<InterpolatedStringContentSyntax> contents = node.Contents;
 
-            // Only an unindented closer lets a line start with an interpolation; there is no text to indent.
-            if (contents.Count == 0 || contents[0] is not InterpolatedStringTextSyntax)
+            if (contents.Count == 0)
             {
                 return (node, false);
             }
+
+            // Only an unindented closer lets the first line start with an interpolation; indentation text is
+            // inserted before it below.
+            bool indentsFirstInterpolation = contents[0] is InterpolationSyntax;
 
             Dictionary<SyntaxToken, SyntaxToken> replacements = [];
 
@@ -131,7 +135,27 @@ internal static class InterpolatedStringExpressionSyntaxExtensions
                     end.TrailingTrivia
                 );
 
-            return (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
+            InterpolatedStringExpressionSyntax result =
+                node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]);
+
+            if (indentsFirstInterpolation)
+            {
+                // The compiler removes this indentation, so the new text adds nothing to the value.
+                InterpolatedStringTextSyntax indentation =
+                    SyntaxFactory.InterpolatedStringText(
+                        SyntaxFactory.Token(
+                            default,
+                            SyntaxKind.InterpolatedStringTextToken,
+                            newIndentation,
+                            string.Empty,
+                            default
+                        )
+                    );
+
+                result = result.WithContents(result.Contents.Insert(0, indentation));
+            }
+
+            return (result, true);
         }
     }
 }
