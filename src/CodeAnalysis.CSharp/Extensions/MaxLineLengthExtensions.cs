@@ -1,4 +1,3 @@
-using System;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -60,13 +59,19 @@ internal static class MaxLineLengthExtensions
 
     extension(SyntaxNode node)
     {
-        /// <summary>Measures the syntax on the target line within this node, excluding indentation and exterior trivia.</summary>
+        /// <summary>
+        /// Tests the syntax width of this node's tokens on the target's physical line against a supplied limit.
+        /// Selects the first and last node tokens starting on that line, then measures that range with the token-range
+        /// syntax width test: indentation, the first token's leading trivia and the last token's trailing trivia are
+        /// excluded; inline trivia between them counts. Equality fits.
+        /// </summary>
         /// <example><code>
         /// class C
         ///     : IFirst, ISecond // explanation
         /// { }
         /// </code>
-        /// Targeting the colon measures <c>": IFirst, ISecond"</c>; the indentation and comment do not count.
+        /// Targeting the colon measures <c>": IFirst, ISecond"</c>, 17 units; the indentation and comment do not count.
+        /// limit = 16: true; limit = 17: false.
         /// </example>
         internal bool IsSyntaxLineWidthExceeded(
             SyntaxToken target,
@@ -75,42 +80,29 @@ internal static class MaxLineLengthExtensions
             CancellationToken cancellationToken
         )
         {
-            SourceText text = node.SyntaxTree.GetText(cancellationToken);
-            TextLine line = text.Lines.GetLineFromPosition(target.SpanStart);
+            TextLine line = node.SyntaxTree.GetText(cancellationToken).Lines.GetLineFromPosition(target.SpanStart);
             SyntaxToken first = target;
             SyntaxToken last = target;
 
-            while (first.SpanStart > line.Start)
-            {
+            for (
                 SyntaxToken previous = first.GetPreviousToken();
-                if (previous.RawKind == 0 || previous.SpanStart < node.SpanStart || previous.Span.End <= line.Start)
-                {
-                    break;
-                }
-
+                previous.RawKind != 0 && previous.SpanStart >= node.SpanStart && previous.SpanStart >= line.Start;
+                previous = previous.GetPreviousToken()
+            )
+            {
                 first = previous;
             }
 
-            while (last.Span.End < line.End)
-            {
+            for (
                 SyntaxToken next = last.GetNextToken();
-                if (next.RawKind == 0 || next.Span.End > node.Span.End || next.SpanStart >= line.End)
-                {
-                    break;
-                }
-
+                next.RawKind != 0 && next.Span.End <= node.Span.End && next.SpanStart < line.End;
+                next = next.GetNextToken()
+            )
+            {
                 last = next;
             }
 
-            TextSpan span =
-                TextSpan.FromBounds(
-                    Math.Max(first.SpanStart, line.Start),
-                    Math.Min(last.Span.End, line.End)
-                );
-
-            long width = 0;
-            AddTextWidth(text.ToString(span), backwards: false, indentSize, ref width, cancellationToken);
-            return width > limit;
+            return first.IsSyntaxWidthExceeded(last, limit, indentSize, cancellationToken);
         }
 
         /// <inheritdoc cref="extension(SyntaxNode).IsMaxLineLengthExceeded(FormattingOptions, SyntaxToken, SyntaxToken, CancellationToken)"/>
