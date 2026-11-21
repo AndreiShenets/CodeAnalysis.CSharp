@@ -216,6 +216,8 @@ public class HostTests
     public Task No_diagnostic_for_fitting_inline_clauses_in_every_valid_host() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
+            using System;
+
             class C<T> where T : class, new() { }
 
             struct S<T> where T : class, new() { }
@@ -250,7 +252,7 @@ public class HostTests
 
             static class Extensions
             {
-                extension<T>(T value) where T : class, System.IDisposable
+                extension<T>(T value) where T : IDisposable
                 {
                     public void DisposeNow() => value.Dispose();
                 }

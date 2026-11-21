@@ -580,14 +580,15 @@ internal static class MethodDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Joins the parameter opener to the identifier or type-parameter closer with no separator when only
-        /// whitespace separates them. Non-whitespace trivia protects separation; the identifier/type-parameter
-        /// opener boundary and list interiors are unchanged.
+        /// Joins the type-parameter opener to the identifier and the parameter opener to the identifier or
+        /// type-parameter closer with no separator when only whitespace separates them. Non-whitespace trivia
+        /// protects separation; list interiors are unchanged.
         /// </summary>
         /// <example>
         /// <code><![CDATA[
         /// // Before:
-        ///     void M<T>
+        ///     void M
+        ///         <T>
         ///
         ///     (T value) { }
         /// // After:

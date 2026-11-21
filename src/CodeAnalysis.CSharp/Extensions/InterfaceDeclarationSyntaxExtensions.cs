@@ -230,7 +230,10 @@ internal static class InterfaceDeclarationSyntaxExtensions
             return (result, headerChanged || baseChanged || sectionChanged || bodyChanged || attributesChanged);
         }
 
-        /// <summary>Normalizes flat header continuations; the containing owner places the first token or attribute.</summary>
+        /// <summary>
+        /// Joins a whitespace-separated type-parameter opener and normalizes flat header continuations; the containing
+        /// owner places the first token or attribute.
+        /// </summary>
         /// <example>At baseline 0 with default indentation:
         /// <code><![CDATA[
         /// // Before:

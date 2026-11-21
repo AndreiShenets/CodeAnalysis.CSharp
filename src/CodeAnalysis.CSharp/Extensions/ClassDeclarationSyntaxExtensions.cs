@@ -281,7 +281,8 @@ internal static class ClassDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Joins whitespace-separated primary parameters and normalizes flat header continuations.
+        /// Joins whitespace-separated type-parameter and primary-parameter openers and normalizes flat header
+        /// continuations.
         /// The containing owner places the first header token or attribute; list interiors remain delegated.
         /// </summary>
         /// <example>At baseline 0 with default indentation:

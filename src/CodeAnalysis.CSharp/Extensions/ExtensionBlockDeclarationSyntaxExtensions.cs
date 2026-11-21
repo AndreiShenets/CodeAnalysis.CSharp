@@ -135,8 +135,9 @@ internal static class ExtensionBlockDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Joins a whitespace-separated receiver opener to the preceding header component and normalizes
-        /// separated type-parameter/receiver starts to the flat header continuation. List interiors remain delegated.
+        /// Joins whitespace-separated type-parameter and receiver openers to the preceding header component and
+        /// normalizes protected type-parameter/receiver starts to the flat header continuation. List interiors remain
+        /// delegated.
         /// </summary>
         /// <example>At baseline 1 with default indentation:
         /// <code><![CDATA[

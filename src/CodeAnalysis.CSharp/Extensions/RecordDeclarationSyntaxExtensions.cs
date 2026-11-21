@@ -294,9 +294,9 @@ internal static class RecordDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Joins whitespace-separated positional parameters and normalizes flat header continuations,
-        /// including an authored break before class or struct. The containing owner places the first header token
-        /// or attribute; list interiors and an authored identifier/type-parameter break remain unchanged.
+        /// Joins whitespace-separated type-parameter and positional-parameter openers and normalizes flat header
+        /// continuations, including an authored break before class or struct. The containing owner places the first
+        /// header token or attribute; list interiors remain unchanged.
         /// </summary>
         /// <example>At baseline 0 with default indentation:
         /// <code><![CDATA[

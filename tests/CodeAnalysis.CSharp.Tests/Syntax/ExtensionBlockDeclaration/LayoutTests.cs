@@ -26,9 +26,12 @@ public class LayoutTests
             {
                 extension(string value) { }
 
-                extension<T>(T value) where T : class, System.IDisposable, new() { }
+                extension<T>(T value) where T : class, new() { }
 
-                extension<T, U>((T, U) value) where T : class where U : struct { }
+                extension<T, U>((T, U) value)
+                    where T : class
+                    where U : struct
+                { }
             }
             """
         );
@@ -124,13 +127,12 @@ public class LayoutTests
                 """
                 static class Extensions
                 {
-                    extension
-                        <
-                            TFirstElement,
-                            TSecondElement
-                        >(
-                            (TFirstElement, TSecondElement) v
-                        )
+                    extension<
+                        TFirstElement,
+                        TSecondElement
+                    >(
+                        (TFirstElement, TSecondElement) v
+                    )
                     { }
                 }
                 """

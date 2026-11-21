@@ -292,7 +292,8 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Joins whitespace-separated primary parameters and normalizes flat header continuations.
+        /// Joins whitespace-separated type-parameter and primary-parameter or case-type openers and normalizes flat
+        /// header continuations.
         /// The containing owner places the first header token or attribute; list interiors remain delegated.
         /// </summary>
         /// <example>At baseline 0 with default indentation:
