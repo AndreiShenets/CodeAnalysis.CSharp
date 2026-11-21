@@ -54,6 +54,50 @@ public class LayoutTests
             """"
         );
 
+    [Test]
+    [TestArea(
+        typeof(InterpolatedStringExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Literal,
+        ExplicitUniqueAttribute = "FirstLineStartsWithInterpolation"
+    )]
+    public Task Fix_column_zero_raw_string_indents_first_line_starting_with_interpolation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """"
+            class C
+            {
+                string M(int x)
+                {
+                    string value =
+                        ↓$"""
+            {x} items
+            """↑;
+
+                    return value;
+                }
+            }
+            """",
+            """"
+            class C
+            {
+                string M(int x)
+                {
+                    string value =
+                        $"""
+                        {x} items
+                        """;
+
+                    return value;
+                }
+            }
+            """"
+        );
+
     // Escaped: the opening CR and following LF belong to different tokens.
     [Test]
     [TestArea(
