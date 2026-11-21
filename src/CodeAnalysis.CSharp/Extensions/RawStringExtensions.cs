@@ -38,7 +38,8 @@ internal static class RawStringExtensions
             StructuralHonestyIndentationWalker indentationWalker
         )
         {
-            uint indentCount = indentationWalker.GetLineIndentCount(node);
+            // A part after code on its line inherits that line's baseline.
+            uint indentCount = indentationWalker.GetIndentCount(node);
 
             if (!indentationWalker.IsLeading(node))
             {
