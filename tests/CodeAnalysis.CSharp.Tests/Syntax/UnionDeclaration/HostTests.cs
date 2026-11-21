@@ -38,6 +38,26 @@ public class HostTests
 
     [Test]
     [TestArea(
+        typeof(UnionDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.NoBlankLines
+    )]
+    public Task No_diagnostic_for_adjacent_single_line_unions_without_gap() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            union A(int, string);
+            union B(int, long);
+            """
+        );
+
+    [Test]
+    [TestArea(
         typeof(MemberDeclarationSyntax),
         typeof(UnionDeclarationSyntax),
         AssertionKind.Fix,
