@@ -79,9 +79,10 @@ internal static class RawStringExtensions
         /// Replaces <paramref name="oldIndentation"/> with <paramref name="newIndentation"/> at each line start
         /// in a raw-string text segment. Pass the preceding line-break character only when the segment starts
         /// a line, and the following character when the segment ends before another token. A whitespace-only
-        /// line no longer than the old indentation decodes as empty and normally becomes empty. Retain the new
-        /// indentation when it is needed to keep a bare CR and LF from merging. Return null if the alignment
-        /// would merge those breaks or if a content line does not begin with the old indentation.
+        /// line no longer than the old indentation decodes as empty and normally becomes empty. Between a bare
+        /// CR and a bare LF it keeps the new indentation instead, since an empty line there would join the two
+        /// breaks into one CRLF. Returns null when the new indentation is empty there too, or when a content line
+        /// does not begin with the old indentation.
         /// </summary>
         /// <example>Old indentation of eight spaces, new of four, segment starting a line:
         /// <code>
@@ -97,6 +98,17 @@ internal static class RawStringExtensions
         ///     """
         /// </code>
         /// A segment <c>"Name: "</c> that follows an interpolation and does not start a line is unchanged.
+        /// </example>
+        /// <example>Old indentation of four spaces, new of none; the blank line ends in a bare CR and the next
+        /// line starts after a bare LF:
+        /// <code>
+        /// // Before and after (null, unchanged):
+        ///     first(CR)
+        ///   (two spaces)(LF)
+        ///     last
+        ///     """
+        /// </code>
+        /// With new indentation of two spaces, the blank line keeps those two spaces rather than becoming empty.
         /// </example>
         internal string? ReplaceRawStringIndentation(
             char? precedingLineBreak,
@@ -197,7 +209,7 @@ internal static class RawStringExtensions
     {
         foreach (char character in line)
         {
-            if (!char.IsWhiteSpace(character))
+            if (!IsIndentationCharacter(character))
             {
                 return false;
             }
@@ -210,5 +222,5 @@ internal static class RawStringExtensions
         char.IsWhiteSpace(character) && !IsLineBreakCharacter(character);
 
     private static bool IsLineBreakCharacter(char character) =>
-        character is CarriageReturn or LineFeed or (char)0x85 or (char)0x2028 or (char)0x2029;
+        Array.IndexOf(LineBreakCharacters, character) >= 0;
 }
