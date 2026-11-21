@@ -147,8 +147,7 @@ public class LayoutTests
                         static
                             async
                             System.Threading.Tasks.Task
-                            Local
-                            <T, U>(T first, U second)
+                            Local<T, U>(T first, U second)
                                 where T : class
                                 where U : class
                         { }

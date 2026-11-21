@@ -73,7 +73,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_detached_type_parameter_opener_keeps_flat_header_continuation_and_joins_receiver() =>
+    public Task Fix_whitespace_only_type_parameter_and_receiver_breaks_join() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -88,8 +88,7 @@ public class LayoutTests
                 """
                 static class Extensions
                 {
-                    extension
-                        <T>(T value)
+                    extension<T>(T value)
                     { }
                 }
                 """

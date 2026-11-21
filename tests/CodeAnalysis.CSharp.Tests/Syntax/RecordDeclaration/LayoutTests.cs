@@ -122,7 +122,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_detached_type_parameter_opener_keeps_flat_header_continuation() =>
+    public Task Fix_whitespace_only_type_parameter_opener_break_joins_name() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -134,8 +134,7 @@ public class LayoutTests
                 """,
                 """
                 record class
-                    C
-                    <[A] T, U>
+                    C<[A] T, U>
                         where T : class
                         where U : class;
 

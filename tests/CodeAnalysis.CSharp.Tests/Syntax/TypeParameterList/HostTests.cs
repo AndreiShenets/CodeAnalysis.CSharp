@@ -122,7 +122,7 @@ public class HostTests
                     { }
 
                     class
-                        Detached
+                        Detached // type parameters
                         ↓<T,
                 U>↑
                     { }
@@ -145,7 +145,7 @@ public class HostTests
                     { }
 
                     class
-                        Detached
+                        Detached // type parameters
                         <
                             T,
                             U
@@ -275,7 +275,7 @@ public class HostTests
                 public
                     delegate
                     void
-                    D
+                    D // type parameters
                     ↓<in T,
                 out U>↑();
                 """,
@@ -283,7 +283,7 @@ public class HostTests
                 public
                     delegate
                     void
-                    D
+                    D // type parameters
                     <
                         in T,
                         out U

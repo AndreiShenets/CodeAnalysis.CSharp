@@ -200,7 +200,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_detached_type_parameter_opener_preserves_break_and_flat_continuation() =>
+    public Task Fix_whitespace_only_type_parameter_opener_break_joins_name() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -210,8 +210,7 @@ public class LayoutTests
                 """,
                 """
                 interface
-                    I
-                    <in T, out U>
+                    I<in T, out U>
                         where T : class
                         where U : class;
                 """

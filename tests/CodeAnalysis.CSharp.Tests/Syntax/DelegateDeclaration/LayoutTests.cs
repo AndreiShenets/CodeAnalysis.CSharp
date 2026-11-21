@@ -237,8 +237,7 @@ public class LayoutTests
             public
                 delegate
                 void
-                D
-                <T>(T value)
+                D<T>(T value)
                     where T : class
             ;
             """
@@ -311,7 +310,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_detached_generic_opener_preserves_list_interior_and_rejoins_parameters() =>
+    public Task Fix_detached_generic_opener_rejoins_name_and_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -320,10 +319,7 @@ public class LayoutTests
                   (T value) where T : class where U : class;↑
                 """,
                 """
-                delegate U D
-                    <in T, out U>(T value)
-                    where T : class
-                    where U : class;
+                delegate U D<in T, out U>(T value) where T : class where U : class;
                 """
             );
 
