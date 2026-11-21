@@ -13,7 +13,6 @@ internal static class StructuralHonesty
 {
     internal static ImmutableArray<SyntaxKind> SupportedKinds { get; } =
         [
-            // Do not remove, required for future
             SyntaxKind.MethodDeclaration,
             SyntaxKind.ExplicitInterfaceSpecifier,
             SyntaxKind.InterfaceDeclaration,
@@ -175,13 +174,12 @@ internal static class StructuralHonesty
             SyntaxKind.OrPattern,
             SyntaxKind.ParenthesizedPattern,
             SyntaxKind.Interpolation,
-#if ROSLYN_5_12_OR_GREATER
-            SyntaxKind.WithElement,
-#endif
-            // Multiline raw strings (plain, u8 and interpolated) align their closer and content with the opener.
             SyntaxKind.StringLiteralExpression,
             SyntaxKind.Utf8StringLiteralExpression,
             SyntaxKind.InterpolatedStringExpression,
+#if ROSLYN_5_12_OR_GREATER
+            SyntaxKind.WithElement,
+#endif
         ];
 
     /// <summary>
