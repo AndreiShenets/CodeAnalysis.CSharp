@@ -37,8 +37,16 @@ public class LayoutTests
                     bytes
                     """u8;
 
-                string M()
+                string M(bool separated)
                 {
+                    if (separated)
+                    {
+                        return
+                            """
+                            value
+                            """;
+                    }
+
                     return """
                         value
                         """;
