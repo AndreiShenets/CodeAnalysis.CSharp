@@ -63,8 +63,7 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
                     result.GetSectionIndentCount(indentCount, cancellationToken),
                     options,
                     newLine,
-                    cancellationToken,
-                    syntaxLineWidthLimit: TypeDeclarationWidthExtensions.PlacementSyntaxWidthLimit
+                    cancellationToken
                 );
 
             (result, bool baseChanged) =
@@ -286,8 +285,7 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
                     indentCount,
                     newLine,
                     cancellationToken,
-                    result.ParameterList,
-                    syntaxLineWidthLimit: TypeDeclarationWidthExtensions.PlacementSyntaxWidthLimit
+                    result.ParameterList
                 );
 
             return (result, headerChanged || baseChanged || sectionChanged || bodyChanged || attributesChanged);
@@ -315,31 +313,17 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            bool joined = false;
+            (node, bool typeParametersJoined) =
+                node.JoinListOpener(node.Identifier, node.TypeParameterList, cancellationToken);
 
-            if (node.ParameterList is { } parameters)
-            {
-                SyntaxToken previous = node.TypeParameterList?.GetLastToken() ?? node.Identifier;
+            (node, bool parametersJoined) =
+                node.JoinListOpener(
+                    node.TypeParameterList?.GetLastToken() ?? node.Identifier,
+                    node.ParameterList,
+                    cancellationToken
+                );
 
-                (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool changed) =
-                    previous.JoinWhitespaceOnlyBoundary(parameters, default, cancellationToken);
-
-                if (changed)
-                {
-                    SyntaxToken opener = parameters.OpenParenToken;
-
-                    node =
-                        node.ReplaceTokens(
-                            [previous, opener],
-                            (original, _) =>
-                                original == previous
-                                    ? original.WithTrailingTrivia(trailing)
-                                    : original.WithLeadingTrivia(leading)
-                        );
-
-                    joined = true;
-                }
-            }
+            bool joined = typeParametersJoined || parametersJoined;
 
             List<SyntaxNodeOrToken> parts = [.. node.Modifiers, node.Keyword, node.Identifier];
 

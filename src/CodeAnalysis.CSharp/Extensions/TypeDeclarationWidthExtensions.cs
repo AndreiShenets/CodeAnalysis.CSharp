@@ -7,9 +7,9 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 internal static class TypeDeclarationWidthExtensions
 {
     /// <summary>
-    /// Line code width, excluding indentation, above which class, struct, record, union and interface declarations
-    /// apply attribute, body, constraint-section and base-list placement independently of maximum line width.
-    /// These declarations pass it to shared operations; other hosts do not.
+    /// Line code width, excluding indentation, above which declarations apply attribute and constraint-section
+    /// placement, and class, struct, record, union and interface declarations also body and base-list placement,
+    /// independently of maximum line width.
     /// </summary>
     internal const uint PlacementSyntaxWidthLimit = 50;
 

@@ -49,8 +49,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
                     result.GetSectionIndentCount(indentCount, cancellationToken),
                     options,
                     newLine,
-                    cancellationToken,
-                    syntaxLineWidthLimit: TypeDeclarationWidthExtensions.PlacementSyntaxWidthLimit
+                    cancellationToken
                 );
 
             (result, bool baseChanged) =
@@ -225,8 +224,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
                     options,
                     indentCount,
                     newLine,
-                    cancellationToken,
-                    syntaxLineWidthLimit: TypeDeclarationWidthExtensions.PlacementSyntaxWidthLimit
+                    cancellationToken
                 );
 
             return (result, headerChanged || baseChanged || sectionChanged || bodyChanged || attributesChanged);
@@ -251,6 +249,8 @@ internal static class InterfaceDeclarationSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
+            (node, bool joined) = node.JoinListOpener(node.Identifier, node.TypeParameterList, cancellationToken);
+
             List<SyntaxNodeOrToken> parts = [.. node.Modifiers, node.Keyword, node.Identifier];
 
             if (node.TypeParameterList is { } typeParameters)
@@ -258,13 +258,16 @@ internal static class InterfaceDeclarationSyntaxExtensions
                 parts.Add(typeParameters);
             }
 
-            return node.ReformatBoundaries(
-                parts,
-                BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
-                options,
-                newLine,
-                cancellationToken
-            );
+            (InterfaceDeclarationSyntax result, bool boundariesChanged) =
+                node.ReformatBoundaries(
+                    parts,
+                    BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, joined || boundariesChanged);
         }
 
         /// <summary>

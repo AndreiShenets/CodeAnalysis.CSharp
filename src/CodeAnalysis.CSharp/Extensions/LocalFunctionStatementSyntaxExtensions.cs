@@ -458,6 +458,11 @@ internal static class LocalFunctionStatementSyntaxExtensions
                 }
             }
 
+            (node, bool typeParametersJoined) =
+                node.JoinListOpener(node.Identifier, node.TypeParameterList, cancellationToken);
+
+            headerStartChanged |= typeParametersJoined;
+
             List<SyntaxNodeOrToken> components = [.. node.Modifiers, node.ReturnType, node.Identifier];
 
             if (node.TypeParameterList is not null)

@@ -38,8 +38,8 @@ internal static class AttributeHostSyntaxExtensions
     /// Physical multiline sequences, multiline host content, and applicable width pressure split the whole sequence,
     /// retaining exterior grouping. Host observation excludes attributes and terminating-token exterior trivia;
     /// compilation-unit attributes do not treat unrelated file contents as their host. A supplied host parameter list
-    /// is classified as it will be after its own empty-interior join. A supplied syntax line width limit also splits
-    /// the sequence when the first list's line code, excluding indentation, exceeds it.
+    /// is classified as it will be after its own empty-interior join. The sequence also splits when the first list's
+    /// line code, excluding indentation, exceeds the 50-character declaration placement syntax width.
     /// The first opener, list interiors, other host boundaries, and compilation-unit EOF trivia stay with their owners.
     /// </summary>
     /// <example>At level 1 with default options:
@@ -70,8 +70,7 @@ internal static class AttributeHostSyntaxExtensions
         uint indentCount,
         SyntaxTrivia newLine,
         CancellationToken cancellationToken,
-        ParameterListSyntax? emptyJoinList = null,
-        uint? syntaxLineWidthLimit = null
+        ParameterListSyntax? emptyJoinList = null
     ) where TNode : SyntaxNode
     {
         SyntaxList<AttributeListSyntax> lists = node.GetAttributeLists();
@@ -80,14 +79,11 @@ internal static class AttributeHostSyntaxExtensions
             lists.Count > 0
             && (
                 node.IsAttributeLineLengthExceeded(lists[0], options, cancellationToken)
-                || (
-                    syntaxLineWidthLimit is { } limit
-                    && node.IsSyntaxLineWidthExceeded(
-                        lists[0].OpenBracketToken,
-                        limit,
-                        options.IndentSize,
-                        cancellationToken
-                    )
+                || node.IsSyntaxLineWidthExceeded(
+                    lists[0].OpenBracketToken,
+                    TypeDeclarationWidthExtensions.PlacementSyntaxWidthLimit,
+                    options.IndentSize,
+                    cancellationToken
                 )
             );
 
