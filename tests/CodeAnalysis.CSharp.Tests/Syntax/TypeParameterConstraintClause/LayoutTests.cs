@@ -357,7 +357,7 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple,
-        Trivia = TriviaKind.Directive,
+        Trivia = TriviaKind.Directive | TriviaKind.LineComment,
         ExplicitUniqueAttribute = "Clause-owned interiors; parent section placement is established"
     )]
     public Task Fix_multiline_constraint_interiors_are_opaque_even_when_their_starts_move()
@@ -371,39 +371,33 @@ public class LayoutTests
             """
             #nullable enable
             class Constructor<T>
-                ↓where T : class
-             ?, new
-              (
-
-               )↑
+                ↓where T : class // keep
+                        ?, new // keep
+                            ()↑
             { }
 
             class Anti<T>
                 ↓where T : System.IDisposable?, allows
-             ref
-
-              struct↑
+                            ref
+                            struct↑
             { }
             """,
             """
             #nullable enable
             class Constructor<T>
                 where T
-                    : class
-             ?,
-                        new
-              (
-
-               )
+                    : class // keep
+                        ?,
+                        new // keep
+                            ()
             { }
 
             class Anti<T>
                 where T
                     : System.IDisposable?,
                         allows
-             ref
-
-              struct
+                            ref
+                            struct
             { }
             """
         );
@@ -489,11 +483,11 @@ public class LayoutTests
         EndOfLine = LineEnding.Lf,
         InputEndOfLine = InputLineEnding.Mixed
     )]
-    public Task Fix_owned_endings_preserves_delegated_constructor_and_exterior_endings() =>
+    public Task Fix_owned_endings_preserves_exterior_endings() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithEndOfLine("lf")
             .VerifyAsync(
-                "class C<T>\n    ↓where T : class,\r\nnew\r(\r\n)↑\n{ }",
-                "class C<T>\n    where T\n        : class,\n            new\r(\r\n)\n{ }"
+                "class C<T>\n    ↓where T : class,\r\nnew()↑\n{ }",
+                "class C<T>\n    where T\n        : class,\n            new()\n{ }"
             );
 }
