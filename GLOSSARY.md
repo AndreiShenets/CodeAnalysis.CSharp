@@ -182,6 +182,12 @@ _Avoid_: Operator chain (a chain is an access sequence), flattened expression
 **Operand**:
 An expression or pattern on either side of a binary operator that is not itself part of the unit. A unit has one more operand than it has operators.
 
+### Keyword expressions
+
+**Keyword-operand parentheses**:
+The parentheses that follow an expression keyword and hold its contents, as in `unsafe(*p)`, `checked(x + 1)`, `typeof(int)`, or `__refvalue(r, int)`. Distinct from control-flow parentheses, which follow a statement keyword.
+_Avoid_: Call-like keyword, keyword invocation (no method is called)
+
 ### Conditional expressions
 
 **Nested conditional**:
