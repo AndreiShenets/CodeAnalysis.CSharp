@@ -39,12 +39,9 @@ internal static class RawStringExtensions
         )
         {
             // A part after code on its line inherits that line's baseline.
-            uint indentCount = indentationWalker.GetIndentCount(node);
-
-            if (!indentationWalker.IsLeading(node))
-            {
-                indentCount++;
-            }
+            uint indentCount =
+                indentationWalker.GetIndentCount(node)
+                + (indentationWalker.IsLeading(node) ? 0u : 1u);
 
             return options.GetIndentation(indentCount);
         }
