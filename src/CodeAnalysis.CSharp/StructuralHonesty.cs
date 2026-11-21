@@ -1,5 +1,3 @@
-#pragma warning disable RSEXPERIMENTAL006 // UnsafeExpressionSyntax is a preview Roslyn API.
-
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Threading;
@@ -129,7 +127,9 @@ internal static class StructuralHonesty
             SyntaxKind.CoalesceExpression,
             SyntaxKind.AwaitExpression,
             SyntaxKind.ParenthesizedExpression,
+#pragma warning disable RSEXPERIMENTAL006 // UnsafeExpressionSyntax is a preview Roslyn API.
             SyntaxKind.UnsafeExpression,
+#pragma warning restore RSEXPERIMENTAL006
             SyntaxKind.CheckedExpression,
             SyntaxKind.UncheckedExpression,
             SyntaxKind.SizeOfExpression,

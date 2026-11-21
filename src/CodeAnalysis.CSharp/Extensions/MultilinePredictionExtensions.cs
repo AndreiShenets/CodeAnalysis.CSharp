@@ -1,5 +1,3 @@
-#pragma warning disable RSEXPERIMENTAL006 // UnsafeExpressionSyntax is a preview Roslyn API.
-
 using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
@@ -61,8 +59,10 @@ internal static class MultilinePredictionExtensions
                     => binary.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ParenthesizedExpressionSyntax parentheses
                     => parentheses.WillBeMultiline(options, indentationWalker, cancellationToken),
+#pragma warning disable RSEXPERIMENTAL006 // UnsafeExpressionSyntax is a preview Roslyn API.
                 UnsafeExpressionSyntax expression
                     => expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+#pragma warning restore RSEXPERIMENTAL006
                 CheckedExpressionSyntax expression
                     => expression.WillBeMultiline(options, indentationWalker, cancellationToken),
                 SizeOfExpressionSyntax expression

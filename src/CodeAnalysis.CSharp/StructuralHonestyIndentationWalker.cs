@@ -1,5 +1,3 @@
-#pragma warning disable RSEXPERIMENTAL006 // UnsafeExpressionSyntax is a preview Roslyn API.
-
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -707,7 +705,9 @@ internal sealed class StructuralHonestyIndentationWalker
             // A separated ')' closes multiline keyword-operand parentheses at their baseline.
             (
                 SyntaxKind.CloseParenToken,
+#pragma warning disable RSEXPERIMENTAL006 // UnsafeExpressionSyntax is a preview Roslyn API.
                 UnsafeExpressionSyntax
+#pragma warning restore RSEXPERIMENTAL006
                 or CheckedExpressionSyntax
                 or SizeOfExpressionSyntax
                 or TypeOfExpressionSyntax
@@ -1262,8 +1262,10 @@ internal sealed class StructuralHonestyIndentationWalker
                     => (statement.FixedKeyword, statement.OpenParenToken, statement.CloseParenToken),
                 CatchFilterClauseSyntax filter
                     => (filter.WhenKeyword, filter.OpenParenToken, filter.CloseParenToken),
+#pragma warning disable RSEXPERIMENTAL006 // UnsafeExpressionSyntax is a preview Roslyn API.
                 UnsafeExpressionSyntax expression
                     => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
+#pragma warning restore RSEXPERIMENTAL006
                 CheckedExpressionSyntax expression
                     => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
                 SizeOfExpressionSyntax expression

@@ -1,5 +1,3 @@
-#pragma warning disable RSEXPERIMENTAL006 // UnsafeExpressionSyntax is a preview Roslyn API.
-
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -1727,6 +1725,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (ParenthesizedExpressionSyntax)base.VisitParenthesizedExpression(current)!
         );
 
+#pragma warning disable RSEXPERIMENTAL006 // UnsafeExpressionSyntax is a preview Roslyn API.
     /// <summary>
     /// Joins or places keyword-operand parentheses before visiting their contents, then reconciles after the
     /// contents become multiline.
@@ -1755,6 +1754,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 ),
             current => (UnsafeExpressionSyntax)base.VisitUnsafeExpression(current)!
         );
+#pragma warning restore RSEXPERIMENTAL006
 
     public override SyntaxNode VisitCheckedExpression(CheckedExpressionSyntax node) =>
         VisitTwice(
