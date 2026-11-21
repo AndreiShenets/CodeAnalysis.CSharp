@@ -37,7 +37,8 @@ public class HostTests
 
             class Native
             {
-                [event: System.Obsolete] static extern event System.Action Loaded;
+                [event: System.Obsolete]
+                static extern event System.Action Loaded;
             }
             """
         );

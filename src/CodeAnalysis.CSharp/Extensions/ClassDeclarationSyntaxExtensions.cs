@@ -140,7 +140,7 @@ internal static class ClassDeclarationSyntaxExtensions
                     node.SyntaxTree,
                     cancellationToken
                 )
-                || !node.IsMaxLineLengthExceeded(options, node.OpenBraceToken, cancellationToken)
+                || !node.IsTypeDeclarationPlacementWidthExceeded(node.OpenBraceToken, options, cancellationToken)
             )
             {
                 return (node, false);
@@ -281,7 +281,8 @@ internal static class ClassDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Joins whitespace-separated primary parameters and normalizes flat header continuations.
+        /// Joins whitespace-separated type-parameter and primary-parameter openers and normalizes flat header
+        /// continuations.
         /// The containing owner places the first header token or attribute; list interiors remain delegated.
         /// </summary>
         /// <example>At baseline 0 with default indentation:
@@ -302,31 +303,17 @@ internal static class ClassDeclarationSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            bool joined = false;
+            (node, bool typeParametersJoined) =
+                node.JoinListOpener(node.Identifier, node.TypeParameterList, cancellationToken);
 
-            if (node.ParameterList is { } parameters)
-            {
-                SyntaxToken previous = node.TypeParameterList?.GetLastToken() ?? node.Identifier;
+            (node, bool parametersJoined) =
+                node.JoinListOpener(
+                    node.TypeParameterList?.GetLastToken() ?? node.Identifier,
+                    node.ParameterList,
+                    cancellationToken
+                );
 
-                (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool changed) =
-                    previous.JoinWhitespaceOnlyBoundary(parameters, default, cancellationToken);
-
-                if (changed)
-                {
-                    SyntaxToken opener = parameters.OpenParenToken;
-
-                    node =
-                        node.ReplaceTokens(
-                            [previous, opener],
-                            (original, _) =>
-                                original == previous
-                                    ? original.WithTrailingTrivia(trailing)
-                                    : original.WithLeadingTrivia(leading)
-                        );
-
-                    joined = true;
-                }
-            }
+            bool joined = typeParametersJoined || parametersJoined;
 
             List<SyntaxNodeOrToken> parts = [.. node.Modifiers, node.Keyword, node.Identifier];
 
@@ -393,7 +380,10 @@ internal static class ClassDeclarationSyntaxExtensions
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, preceding.Span.End)
                         .IsMultilineAfterEmptyJoin(node.ParameterList, node.SyntaxTree, cancellationToken)
                     || baseList.RequiresChopping(options, cancellationToken)
-                    || (forWidth && node.IsMaxLineLengthExceeded(options, baseList.ColonToken, cancellationToken))
+                    || (
+                        forWidth
+                        && node.IsTypeDeclarationPlacementWidthExceeded(baseList.ColonToken, options, cancellationToken)
+                    )
                 );
 
             return node.ReformatBoundaries(

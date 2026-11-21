@@ -25,8 +25,10 @@ public class LayoutTests
             """
             class C
             {
-                [System.Obsolete] public static implicit operator  int( C value )  =>  0; /* exterior
+                [System.Obsolete]
+                public static implicit operator  int( C value )  =>  0; /* exterior
              exact */
+
                 public static explicit operator string(C value) => null;
                 public static explicit operator checked string(C value) => null;
             }

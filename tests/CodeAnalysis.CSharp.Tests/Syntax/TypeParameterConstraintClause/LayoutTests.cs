@@ -12,25 +12,6 @@ public class LayoutTests
     [TestArea(
         typeof(TypeParameterConstraintClauseSyntax),
         typeof(ClassDeclarationSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        Trivia = TriviaKind.BlockComment
-    )]
-    public Task No_diagnostic_for_fitting_inline_constraints_regardless_of_count_or_spacing() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C<T> where /* name */ T  : /* first */ class, System.IDisposable, System.IComparable<T>,  new() { }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(TypeParameterConstraintClauseSyntax),
-        typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,

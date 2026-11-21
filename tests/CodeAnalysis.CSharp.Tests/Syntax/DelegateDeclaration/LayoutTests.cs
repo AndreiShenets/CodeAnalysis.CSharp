@@ -216,8 +216,11 @@ public class LayoutTests
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             delegate  void  D( int value ) ;
-            delegate void E<T>() where T : class, System.IDisposable, new();
-            delegate U F<in T, out U>(T value) /* header */ where T : class /* sibling */ where U : class;
+            delegate void E<T>() where T : class, new();
+
+            delegate U F<in T, out U>(T value) /* header */
+                where T : class /* sibling */
+                where U : class;
             """
         );
 
@@ -237,8 +240,7 @@ public class LayoutTests
             public
                 delegate
                 void
-                D
-                <T>(T value)
+                D<T>(T value)
                     where T : class
             ;
             """
@@ -291,12 +293,16 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                ↓[System.Obsolete] delegate void D<T>
+                using System;
 
-                  (T value) where T : class;↑
+                ↓[Obsolete] delegate T D<T>
+
+                  (T v) where T : class;↑
                 """,
                 """
-                [System.Obsolete] delegate void D<T>(T value) where T : class;
+                using System;
+
+                [Obsolete] delegate T D<T>(T v) where T : class;
                 """
             );
 
@@ -311,7 +317,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_detached_generic_opener_preserves_list_interior_and_rejoins_parameters() =>
+    public Task Fix_detached_generic_opener_rejoins_name_and_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -320,8 +326,7 @@ public class LayoutTests
                   (T value) where T : class where U : class;↑
                 """,
                 """
-                delegate U D
-                    <in T, out U>(T value)
+                delegate U D<in T, out U>(T value)
                     where T : class
                     where U : class;
                 """
@@ -528,11 +533,15 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                [System.Obsolete] delegate void D<T>↓(
+                using System;
+
+                [Obsolete] delegate void D<T>↓(
                 )↑ where T : class;
                 """,
                 """
-                [System.Obsolete] delegate void D<T>() where T : class;
+                using System;
+
+                [Obsolete] delegate void D<T>() where T : class;
                 """
             );
 }

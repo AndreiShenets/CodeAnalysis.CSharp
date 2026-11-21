@@ -137,10 +137,12 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_compact_attribute_sequence_and_inline_spacing() =>
+    public Task No_diagnostic_for_inline_attribute_sequence_and_spacing_within_threshold() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            [System.Obsolete][System.CLSCompliant(false)] interface  I<T>  where T : class { }
+            using System;
+
+            [Obsolete][CLSCompliant(false)] interface  I  { }
             """
         );
 

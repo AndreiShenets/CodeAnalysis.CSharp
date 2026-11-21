@@ -134,7 +134,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
                     node.SyntaxTree,
                     cancellationToken
                 )
-                || !node.IsMaxLineLengthExceeded(options, node.OpenBraceToken, cancellationToken)
+                || !node.IsTypeDeclarationPlacementWidthExceeded(node.OpenBraceToken, options, cancellationToken)
             )
             {
                 return (node, false);
@@ -220,12 +220,20 @@ internal static class InterfaceDeclarationSyntaxExtensions
                 result.ReformatBody(options, indentCount, newLine, cancellationToken);
 
             (result, bool attributesChanged) =
-                result.ReformatAttributeSequence(options, indentCount, newLine, cancellationToken);
+                result.ReformatAttributeSequence(
+                    options,
+                    indentCount,
+                    newLine,
+                    cancellationToken
+                );
 
             return (result, headerChanged || baseChanged || sectionChanged || bodyChanged || attributesChanged);
         }
 
-        /// <summary>Normalizes flat header continuations; the containing owner places the first token or attribute.</summary>
+        /// <summary>
+        /// Joins a whitespace-separated type-parameter opener and normalizes flat header continuations; the containing
+        /// owner places the first token or attribute.
+        /// </summary>
         /// <example>At baseline 0 with default indentation:
         /// <code><![CDATA[
         /// // Before:
@@ -244,6 +252,8 @@ internal static class InterfaceDeclarationSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
+            (node, bool joined) = node.JoinListOpener(node.Identifier, node.TypeParameterList, cancellationToken);
+
             List<SyntaxNodeOrToken> parts = [.. node.Modifiers, node.Keyword, node.Identifier];
 
             if (node.TypeParameterList is { } typeParameters)
@@ -251,13 +261,16 @@ internal static class InterfaceDeclarationSyntaxExtensions
                 parts.Add(typeParameters);
             }
 
-            return node.ReformatBoundaries(
-                parts,
-                BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
-                options,
-                newLine,
-                cancellationToken
-            );
+            (InterfaceDeclarationSyntax result, bool boundariesChanged) =
+                node.ReformatBoundaries(
+                    parts,
+                    BoundaryLayout.Structural(indentCount + 1, breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, joined || boundariesChanged);
         }
 
         /// <summary>
@@ -307,7 +320,10 @@ internal static class InterfaceDeclarationSyntaxExtensions
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, preceding.Span.End)
                         .IsMultiline(node.SyntaxTree, cancellationToken)
                     || baseList.RequiresChopping(options, cancellationToken)
-                    || (forWidth && node.IsMaxLineLengthExceeded(options, baseList.ColonToken, cancellationToken))
+                    || (
+                        forWidth
+                        && node.IsTypeDeclarationPlacementWidthExceeded(baseList.ColonToken, options, cancellationToken)
+                    )
                 );
 
             return node.ReformatBoundaries(

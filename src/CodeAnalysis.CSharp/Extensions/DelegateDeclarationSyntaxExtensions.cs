@@ -262,24 +262,17 @@ internal static class DelegateDeclarationSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            SyntaxToken previous = node.TypeParameterList?.GetLastToken() ?? node.Identifier;
+            (node, bool typeParametersJoined) =
+                node.JoinListOpener(node.Identifier, node.TypeParameterList, cancellationToken);
 
-            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
-                previous.JoinWhitespaceOnlyBoundary(node.ParameterList, default, cancellationToken);
+            (node, bool parametersJoined) =
+                node.JoinListOpener(
+                    node.TypeParameterList?.GetLastToken() ?? node.Identifier,
+                    node.ParameterList,
+                    cancellationToken
+                );
 
-            if (joined)
-            {
-                SyntaxToken opener = node.ParameterList.OpenParenToken;
-
-                node =
-                    node.ReplaceTokens(
-                        [previous, opener],
-                        (original, _) =>
-                            original == previous
-                                ? original.WithTrailingTrivia(trailing)
-                                : original.WithLeadingTrivia(leading)
-                    );
-            }
+            bool joined = typeParametersJoined || parametersJoined;
 
             List<SyntaxNodeOrToken> parts =
                 [.. node.Modifiers, node.DelegateKeyword, node.ReturnType, node.Identifier];

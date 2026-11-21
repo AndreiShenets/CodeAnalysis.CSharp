@@ -360,9 +360,11 @@ public class LayoutTests
     public Task No_diagnostic_for_two_fitting_inline_clauses_with_three_type_parameters() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
+            interface I { }
+
             class C
             {
-                void M<T, U, V>() where T : class, new() where U : struct { }
+                void M<T, U, V>() where T : I where U : I { }
             }
             """
         );
@@ -486,8 +488,7 @@ public class LayoutTests
                 public
                     static
                     void
-                    M
-                    <T, U> // parameters
+                    M<T, U> // parameters
                     (T first, U second)
                         where T : class
                         where U : class
@@ -534,8 +535,7 @@ public class LayoutTests
                     public
                         static
                         void
-                        M
-                        <T, U>(T first, U second)
+                        M<T, U>(T first, U second)
                             where T : class
                             where U : class
                     { }
@@ -915,9 +915,9 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "Whitespace-only parameter-opener join"
+        ExplicitUniqueAttribute = "Whitespace-only opener joins"
     )]
-    public Task Fix_joins_name_and_type_parameter_closer_to_parameter_openers() =>
+    public Task Fix_joins_name_type_parameter_and_parameter_openers() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -951,8 +951,7 @@ public class LayoutTests
                 {
                     void M(int value) { }
 
-                    public abstract T N
-                        <T>(T value);
+                    public abstract T N<T>(T value);
 
                     void I.M() { }
                 }

@@ -131,10 +131,12 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_compact_attribute_sequence_on_compact_class() =>
+    public Task No_diagnostic_for_inline_attribute_sequence_within_threshold() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            [System.Obsolete][System.CLSCompliant(false)] class C<T> where T : class { }
+            using System;
+
+            [Obsolete][Serializable] class C<T> { }
             """
         );
 

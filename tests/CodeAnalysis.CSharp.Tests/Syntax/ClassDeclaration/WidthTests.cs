@@ -10,25 +10,23 @@ public class WidthTests
 {
     [Test]
     [TestArea(
+        typeof(BaseListSyntax),
         typeof(ClassDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
-        Trigger.OverWidth,
+        Trigger.CompactExpansionThreshold,
         Layout.SingleLine,
         ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 56
+        WidthPosition.Above
     )]
-    public Task Fix_constraint_section_stops_width_before_base_placement() =>
+    public Task Fix_constraint_section_stops_threshold_before_base_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(56)
             .VerifyAsync(
                 """
                 public class B(int value);
 
                 interface IMarker { }
 
-                ↓[System.Obsolete][System.Serializable] public partial class C<T>(int value) : B(value), IMarker where T : class { }↑
+                ↓[System.Obsolete][System.Serializable] public class C<T>(int value) : B(value), IMarker where T : class { }↑
                 """,
                 """
                 public class B(int value);
@@ -37,7 +35,7 @@ public class WidthTests
 
                 [System.Obsolete]
                 [System.Serializable]
-                public partial class C<T>(int value) : B(value), IMarker
+                public class C<T>(int value) : B(value), IMarker
                     where T : class
                 { }
                 """
@@ -115,31 +113,25 @@ public class WidthTests
         typeof(ClassDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
-        Trigger.OverWidth,
+        Trigger.CompactExpansionThreshold,
         Layout.SingleLine,
         ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 72
+        WidthPosition.Above
     )]
-    public Task Fix_body_width_stops_before_constraint_section_expansion() =>
+    public Task Fix_body_placement_stops_threshold_before_constraint_section_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(72)
             .VerifyAsync(
                 """
                 public class B(int value);
 
-                interface IMarker { }
-
-                ↓[System.Obsolete][System.Serializable] public partial class C<T>(int value) : B(value), IMarker where T : class { }↑
+                ↓[System.Obsolete][System.Serializable] public class C<T>(int v) : B(v) where T : class { }↑
                 """,
                 """
                 public class B(int value);
 
-                interface IMarker { }
-
                 [System.Obsolete]
                 [System.Serializable]
-                public partial class C<T>(int value) : B(value), IMarker where T : class
+                public class C<T>(int v) : B(v) where T : class
                 { }
                 """
             );
@@ -287,7 +279,7 @@ public class WidthTests
 
                 interface IMarker { }
 
-                ↓[System.Obsolete][System.Serializable] public partial class C<T, U>(int value) : B(value), IMarker where T : class, new() where U : class, System.Collections.Generic.IEnumerable<T>, new() { }↑
+                ↓[System.Obsolete][System.Serializable] public class C<T, U>(int v) : B(v), IMarker where T : class, new() where U : class, System.Collections.Generic.IEnumerable<T>, new() { }↑
                 """,
                 """
                 public class B(int value);
@@ -296,7 +288,7 @@ public class WidthTests
 
                 [System.Obsolete]
                 [System.Serializable]
-                public partial class C<T, U>(int value) : B(value), IMarker
+                public class C<T, U>(int v) : B(v), IMarker
                     where T : class, new()
                     where U
                         : class,
@@ -426,32 +418,22 @@ public class WidthTests
         typeof(AttributeListSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.OverWidth,
+        Trigger.CompactExpansionThreshold,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 76,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_attribute_exterior_width_stops_before_body_placement() =>
+    public Task Fix_attribute_separation_stops_threshold_before_body_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(76)
             .VerifyAsync(
                 """
-                public class B(int value);
-
-                interface IMarker { }
-
-                ↓[System.Obsolete][System.Serializable] public partial class C<T>(int value) : B(value), IMarker where T : class { }↑
+                ↓[System.Obsolete][System.Serializable] public class C<T>(int value) where T : class { }↑
                 """,
                 """
-                public class B(int value);
-
-                interface IMarker { }
-
                 [System.Obsolete]
                 [System.Serializable]
-                public partial class C<T>(int value) : B(value), IMarker where T : class { }
+                public class C<T>(int value) where T : class { }
                 """
             );
 

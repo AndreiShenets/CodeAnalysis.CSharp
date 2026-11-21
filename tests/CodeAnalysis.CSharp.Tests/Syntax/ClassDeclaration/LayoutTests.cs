@@ -70,7 +70,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_detached_type_parameter_opener_keeps_flat_header_continuation() =>
+    public Task Fix_whitespace_only_type_parameter_opener_break_joins_name() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -82,8 +82,7 @@ public class LayoutTests
                 """,
                 """
                 class
-                    C
-                    <[A] T, U>
+                    C<[A] T, U>
                         where T : class
                         where U : class;
 
@@ -225,9 +224,8 @@ public class LayoutTests
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             interface IFirst { }
-            interface ISecond { }
 
-            class C<T> : IFirst, ISecond where T : class, System.IDisposable, new() { }
+            class C<T> : IFirst where T : class, new() { }
 
             class D<T, U> where T : class where U : struct { }
 
@@ -566,11 +564,19 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                [System.Obsolete] class D<T>↓(
-                )↑ : System.Object where T : class { }
+                using System;
+
+                [A] class D<T>↓(
+                )↑ : Object where T : class { }
+
+                class AAttribute : Attribute;
                 """,
                 """
-                [System.Obsolete] class D<T>() : System.Object where T : class { }
+                using System;
+
+                [A] class D<T>() : Object where T : class { }
+
+                class AAttribute : Attribute;
                 """
             );
 }

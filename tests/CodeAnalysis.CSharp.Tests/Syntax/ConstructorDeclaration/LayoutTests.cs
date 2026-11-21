@@ -503,7 +503,7 @@ public class LayoutTests
                    exact */
                 [System.Obsolete] C() { } /* attached
              keep interior */
-                [System.Obsolete] C(int value) => System.GC.KeepAlive(value); /* attached
+                [System.Obsolete] C(int v) => System.GC.Collect(); /* attached
              keep interior */
             }
             """

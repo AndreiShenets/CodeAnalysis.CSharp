@@ -24,7 +24,8 @@ public class LayoutTests
             """
             class C
             {
-                [System.Obsolete] public   event System.Action Compact { add { } remove { } }
+                [System.Obsolete]
+                public   event System.Action Compact { add { } remove { } }
 
                 public
                     event System.Action Separated

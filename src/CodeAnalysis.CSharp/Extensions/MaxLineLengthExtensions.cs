@@ -59,6 +59,52 @@ internal static class MaxLineLengthExtensions
 
     extension(SyntaxNode node)
     {
+        /// <summary>
+        /// Tests the syntax width of this node's tokens on the target's physical line against a supplied limit.
+        /// Selects the first and last node tokens starting on that line, then measures that range with the token-range
+        /// syntax width test: indentation, the first token's leading trivia and the last token's trailing trivia are
+        /// excluded; inline trivia between them counts. Equality fits.
+        /// </summary>
+        /// <example><code>
+        /// class C
+        ///     : IFirst, ISecond // explanation
+        /// { }
+        /// </code>
+        /// Targeting the colon measures <c>": IFirst, ISecond"</c>, 17 units; the indentation and comment do not count.
+        /// limit = 16: true; limit = 17: false.
+        /// </example>
+        internal bool IsSyntaxLineWidthExceeded(
+            SyntaxToken target,
+            uint limit,
+            uint indentSize,
+            CancellationToken cancellationToken
+        )
+        {
+            TextLine line = node.SyntaxTree.GetText(cancellationToken).Lines.GetLineFromPosition(target.SpanStart);
+            SyntaxToken first = target;
+            SyntaxToken last = target;
+
+            for (
+                SyntaxToken previous = first.GetPreviousToken();
+                previous.RawKind != 0 && previous.SpanStart >= node.SpanStart && previous.SpanStart >= line.Start;
+                previous = previous.GetPreviousToken()
+            )
+            {
+                first = previous;
+            }
+
+            for (
+                SyntaxToken next = last.GetNextToken();
+                next.RawKind != 0 && next.Span.End <= node.Span.End && next.SpanStart < line.End;
+                next = next.GetNextToken()
+            )
+            {
+                last = next;
+            }
+
+            return first.IsSyntaxWidthExceeded(last, limit, indentSize, cancellationToken);
+        }
+
         /// <inheritdoc cref="extension(SyntaxNode).IsMaxLineLengthExceeded(FormattingOptions, SyntaxToken, SyntaxToken, CancellationToken)"/>
         internal bool IsMaxLineLengthExceeded(
             FormattingOptions options,

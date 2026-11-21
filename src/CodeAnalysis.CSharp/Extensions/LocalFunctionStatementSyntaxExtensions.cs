@@ -389,7 +389,8 @@ internal static class LocalFunctionStatementSyntaxExtensions
             );
 
         /// <summary>
-        /// Normalizes direct header-component boundaries and places constraint clauses as one section.
+        /// Joins whitespace-separated type-parameter and parameter openers, normalizes direct header-component
+        /// boundaries and places constraint clauses as one section.
         /// Preserves component interiors and inline spacing; does not format parameter-list interiors or move the body.
         /// Multiline ordinary return types separate from modifiers and the name; RefType retains its authored
         /// host-relative keyword layout. Only type exterior trivia changes.
@@ -457,6 +458,18 @@ internal static class LocalFunctionStatementSyntaxExtensions
                     headerStartChanged = true;
                 }
             }
+
+            (node, bool typeParametersJoined) =
+                node.JoinListOpener(node.Identifier, node.TypeParameterList, cancellationToken);
+
+            (node, bool parametersJoined) =
+                node.JoinListOpener(
+                    node.TypeParameterList?.GreaterThanToken ?? node.Identifier,
+                    node.ParameterList,
+                    cancellationToken
+                );
+
+            headerStartChanged |= typeParametersJoined || parametersJoined;
 
             List<SyntaxNodeOrToken> components = [.. node.Modifiers, node.ReturnType, node.Identifier];
 

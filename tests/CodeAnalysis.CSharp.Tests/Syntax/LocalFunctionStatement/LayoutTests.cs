@@ -147,8 +147,7 @@ public class LayoutTests
                         static
                             async
                             System.Threading.Tasks.Task
-                            Local
-                            <T, U>(T first, U second)
+                            Local<T, U>(T first, U second)
                                 where T : class
                                 where U : class
                         { }
@@ -416,12 +415,58 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
+                using System;
+
                 class C
                 {
                     void M()
                     {
-                        [System.Obsolete] void Local<T>↓(
+                        [Obsolete] void Local<T>↓(
                         )↑ where T : class { }
+                    }
+                }
+                """,
+                """
+                using System;
+
+                class C
+                {
+                    void M()
+                    {
+                        [Obsolete] void Local<T>() where T : class { }
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(LocalFunctionStatementSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Gaps = Gap.SingleBlankLine,
+        ExplicitUniqueAttribute = "Whitespace-only opener joins"
+    )]
+    public Task Fix_joins_name_type_parameter_and_parameter_openers() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        ↓void Local
+                            <T>
+
+                        (T value) { }↑
+
+                        ↓int Other
+
+                            (int value) => value;↑
                     }
                 }
                 """,
@@ -430,7 +475,9 @@ public class LayoutTests
                 {
                     void M()
                     {
-                        [System.Obsolete] void Local<T>() where T : class { }
+                        void Local<T>(T value) { }
+
+                        int Other(int value) => value;
                     }
                 }
                 """

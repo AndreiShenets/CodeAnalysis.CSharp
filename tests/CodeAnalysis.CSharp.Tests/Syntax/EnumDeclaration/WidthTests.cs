@@ -102,7 +102,7 @@ public class WidthTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_same_line_leading_attribute_counts_toward_local_threshold() =>
+    public Task Fix_same_line_attribute_separation_precedes_local_threshold() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -110,12 +110,7 @@ public class WidthTests
                 """,
                 """
                 [System.Flags]
-                public enum LongNameEnum
-                {
-                    A,
-                    B,
-                    C
-                } // choices
+                public enum LongNameEnum { A, B, C } // choices
                 """
             );
 

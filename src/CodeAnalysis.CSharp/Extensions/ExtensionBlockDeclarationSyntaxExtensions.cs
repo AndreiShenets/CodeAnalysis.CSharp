@@ -135,8 +135,9 @@ internal static class ExtensionBlockDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Joins a whitespace-separated receiver opener to the preceding header component and normalizes
-        /// separated type-parameter/receiver starts to the flat header continuation. List interiors remain delegated.
+        /// Joins whitespace-separated type-parameter and receiver openers to the preceding header component and
+        /// normalizes protected type-parameter/receiver starts to the flat header continuation. List interiors remain
+        /// delegated.
         /// </summary>
         /// <example>At baseline 1 with default indentation:
         /// <code><![CDATA[
@@ -156,31 +157,17 @@ internal static class ExtensionBlockDeclarationSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            bool joined = false;
+            (node, bool typeParametersJoined) =
+                node.JoinListOpener(node.Keyword, node.TypeParameterList, cancellationToken);
 
-            if (node.ParameterList is { } parameters)
-            {
-                SyntaxToken previous = node.TypeParameterList?.GetLastToken() ?? node.Keyword;
+            (node, bool parametersJoined) =
+                node.JoinListOpener(
+                    node.TypeParameterList?.GetLastToken() ?? node.Keyword,
+                    node.ParameterList,
+                    cancellationToken
+                );
 
-                (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool changed) =
-                    previous.JoinWhitespaceOnlyBoundary(parameters, default, cancellationToken);
-
-                if (changed)
-                {
-                    SyntaxToken opener = parameters.OpenParenToken;
-
-                    node =
-                        node.ReplaceTokens(
-                            [previous, opener],
-                            (original, _) =>
-                                original == previous
-                                    ? original.WithTrailingTrivia(trailing)
-                                    : original.WithLeadingTrivia(leading)
-                        );
-
-                    joined = true;
-                }
-            }
+            bool joined = typeParametersJoined || parametersJoined;
 
             List<SyntaxNodeOrToken> parts = [node.Keyword];
 

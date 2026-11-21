@@ -11,6 +11,40 @@ public class WidthTests
     [Test]
     [TestArea(
         typeof(BaseListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_base_list_above_syntax_width_50_preserves_base_constructor_arguments() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            interface ILongMarkerForBaseListThresholdTest { }
+
+            class Parent(int x, int y) { }
+
+            class C()
+                ↓: Parent(1,  2), ILongMarkerForBaseListThresholdTest↑
+            { }
+            """,
+            """
+            interface ILongMarkerForBaseListThresholdTest { }
+
+            class Parent(int x, int y) { }
+
+            class C()
+                : Parent(1,  2),
+                    ILongMarkerForBaseListThresholdTest
+            { }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(BaseListSyntax),
         typeof(InterfaceDeclarationSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.None,

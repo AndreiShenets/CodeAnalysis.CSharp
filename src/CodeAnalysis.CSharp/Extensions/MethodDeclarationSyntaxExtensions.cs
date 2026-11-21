@@ -486,7 +486,7 @@ internal static class MethodDeclarationSyntaxExtensions
                 }
             }
 
-            (node, bool openerJoined) = node.JoinParameterOpener(cancellationToken);
+            (node, bool openerJoined) = node.JoinListOpeners(cancellationToken);
             headerStartChanged |= openerJoined;
 
             List<SyntaxNodeOrToken> components = [.. node.Modifiers, node.ReturnType];
@@ -580,14 +580,15 @@ internal static class MethodDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Joins the parameter opener to the identifier or type-parameter closer with no separator when only
-        /// whitespace separates them. Non-whitespace trivia protects separation; the identifier/type-parameter
-        /// opener boundary and list interiors are unchanged.
+        /// Joins the type-parameter opener to the identifier and the parameter opener to the identifier or
+        /// type-parameter closer with no separator when only whitespace separates them. Non-whitespace trivia
+        /// protects separation; list interiors are unchanged.
         /// </summary>
         /// <example>
         /// <code><![CDATA[
         /// // Before:
-        ///     void M<T>
+        ///     void M
+        ///         <T>
         ///
         ///     (T value) { }
         /// // After:
@@ -596,29 +597,19 @@ internal static class MethodDeclarationSyntaxExtensions
         ///     void M<T> // parameters
         ///         (T value) { }
         /// ]]></code></example>
-        private (MethodDeclarationSyntax Node, bool Changed) JoinParameterOpener(CancellationToken cancellationToken)
+        private (MethodDeclarationSyntax Node, bool Changed) JoinListOpeners(CancellationToken cancellationToken)
         {
-            SyntaxToken previous = node.TypeParameterList?.GreaterThanToken ?? node.Identifier;
-            SyntaxToken opener = node.ParameterList.OpenParenToken;
+            (MethodDeclarationSyntax result, bool typeParametersJoined) =
+                node.JoinListOpener(node.Identifier, node.TypeParameterList, cancellationToken);
 
-            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
-                previous.JoinWhitespaceOnlyBoundary(node.ParameterList, default, cancellationToken);
-
-            if (!joined)
-            {
-                return (node, false);
-            }
-
-            MethodDeclarationSyntax result =
-                node.ReplaceTokens(
-                    [previous, opener],
-                    (original, _) =>
-                        original == previous
-                            ? original.WithTrailingTrivia(trailing)
-                            : original.WithLeadingTrivia(leading)
+            (result, bool parametersJoined) =
+                result.JoinListOpener(
+                    result.TypeParameterList?.GreaterThanToken ?? result.Identifier,
+                    result.ParameterList,
+                    cancellationToken
                 );
 
-            return (result, true);
+            return (result, typeParametersJoined || parametersJoined);
         }
 
         /// <summary>

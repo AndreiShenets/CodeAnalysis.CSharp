@@ -40,7 +40,8 @@ public class HostTests
 
             struct S
             {
-                [method: System.Obsolete] public event System.Action Moved { add { } remove { } }
+                [method: System.Obsolete]
+                public event System.Action Moved { add { } remove { } }
             }
             """
         );

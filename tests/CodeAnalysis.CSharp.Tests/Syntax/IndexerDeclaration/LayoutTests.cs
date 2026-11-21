@@ -22,9 +22,11 @@ public class LayoutTests
     public Task No_diagnostic_for_compact_accessors_inline_bracket_spacing_and_authored_arrow_placements() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
+            using System;
+
             class C
             {
-                [System.Obsolete] public int this[int i] { get => i; }
+                [Obsolete] public int this[int i] { get => i; }
 
                 public
                     int this[long i] => 0;

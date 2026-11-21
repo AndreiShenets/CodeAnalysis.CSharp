@@ -278,7 +278,7 @@ public class LayoutTests
                     {
                         System.GC.KeepAlive(value);
                     }↑
-                    [System.Diagnostics.DebuggerHidden][System.Diagnostics.DebuggerStepThrough] remove { }
+                    [System.Diagnostics.DebuggerHidden] remove { }
                 }
             }
             """,
@@ -293,7 +293,7 @@ public class LayoutTests
                     {
                         System.GC.KeepAlive(value);
                     }
-                    [System.Diagnostics.DebuggerHidden][System.Diagnostics.DebuggerStepThrough] remove { }
+                    [System.Diagnostics.DebuggerHidden] remove { }
                 }
             }
             """

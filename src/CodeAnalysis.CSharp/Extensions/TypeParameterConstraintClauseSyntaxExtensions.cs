@@ -12,7 +12,7 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
     extension(TypeParameterConstraintClauseSyntax node)
     {
         /// <summary>
-        /// Settles clause-owned boundaries before expanding a remaining single-line clause for full-line width.
+        /// Settles clause-owned boundaries before expanding a remaining single-line clause for syntax or full-line width.
         /// The host has established clause placement and completed its earlier width reductions.
         /// Constraint interiors and both exterior boundaries remain unchanged.
         /// </summary>
@@ -45,8 +45,12 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
             (TypeParameterConstraintClauseSyntax normalized, bool changed) =
                 node.ReformatStructure(options, indentCount, newLine, cancellationToken);
 
-            if (normalized.WillBeMultiline(cancellationToken)
-                || !normalized.WhereKeyword.IsMaxLineLengthExceeded(options, cancellationToken)
+            if (
+                normalized.WillBeMultiline(cancellationToken)
+                || (
+                    !normalized.ExceedsCompactWidth(options, cancellationToken)
+                    && !normalized.WhereKeyword.IsMaxLineLengthExceeded(options, cancellationToken)
+                )
             )
             {
                 return (normalized, changed);
@@ -57,6 +61,22 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
 
             return (result, changed || expanded);
         }
+
+        /// <summary>Predicts a multiline clause from retained breaks or its independent compact width limit.</summary>
+        /// <example><code>
+        /// where T : class, new() // false
+        /// where T : class, System.Collections.Generic.IEnumerable&lt;T&gt;, new() // true
+        /// </code></example>
+        internal bool WillBeMultiline(FormattingOptions options, CancellationToken cancellationToken) =>
+            node.WillBeMultiline(cancellationToken) || node.ExceedsCompactWidth(options, cancellationToken);
+
+        /// <summary>Measures from <c>where</c> through the final constraint, including inline trivia.</summary>
+        /// <example><code>
+        /// where /* name */ T  : /* first */ class, IA, new()  // false (50)
+        /// where /* name */ T  : /* first */ class, IA,  new() // true (51)
+        /// </code></example>
+        private bool ExceedsCompactWidth(FormattingOptions options, CancellationToken cancellationToken) =>
+            node.WhereKeyword.IsSyntaxWidthExceeded(node.GetLastToken(), 50, options.IndentSize, cancellationToken);
 
         /// <summary>
         /// Normalizes direct prefix boundaries one level beyond where, and constraint/comma boundaries one level beyond

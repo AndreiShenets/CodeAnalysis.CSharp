@@ -190,6 +190,7 @@ internal static class StructuralHonesty
             SyntaxKind.InterpolatedStringExpression,
 #if ROSLYN_5_12_OR_GREATER
             SyntaxKind.WithElement,
+            SyntaxKind.UnionDeclaration,
 #endif
         ];
 

@@ -31,7 +31,10 @@ public class LayoutTests
             { }
 
             interface IG<T, U, V> { }
-            interface K : IG<int, string, object>, System.ICloneable { }
+
+            interface K
+                : IG<int, string, object>, System.ICloneable
+            { }
 
             public
                 interface L
