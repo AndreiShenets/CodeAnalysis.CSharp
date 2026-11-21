@@ -350,7 +350,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
 
                 bool headerMultiline =
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.GetLastHeaderPart().Span.End)
-                        .IsMultiline(node.SyntaxTree, cancellationToken);
+                        .IsMultilineAfterJoins(null, node.ConstraintClauses, node.SyntaxTree, cancellationToken);
 
                 (node, changed) =
                     node.ReformatBoundaries(

@@ -67,7 +67,7 @@ internal static class AllowsConstraintClauseSyntaxExtensions
                     [node.AllowsKeyword, first],
                     BoundaryLayout.Structural(
                         constraintIndentCount,
-                        breakRequired: first.WillBeMultiline(options, indentationWalker, cancellationToken)
+                        breakRequired: first.WillBeMultiline(cancellationToken)
                     ),
                     options,
                     newLine,
@@ -111,11 +111,7 @@ internal static class AllowsConstraintClauseSyntaxExtensions
         /// allows ref
         ///     struct        // true: the first constraint stays multiline
         /// </code></example>
-        internal bool WillBeMultiline(
-            FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker,
-            CancellationToken cancellationToken
-        ) =>
+        internal bool WillBeMultiline(CancellationToken cancellationToken) =>
             node.Constraints.Count > 0
             && (
                 !node.AllowsKeyword.Span.ConnectsOnTheSameLineWith(
@@ -123,7 +119,25 @@ internal static class AllowsConstraintClauseSyntaxExtensions
                     node.SyntaxTree,
                     cancellationToken
                 )
-                || node.Constraints[0].WillBeMultiline(options, indentationWalker, cancellationToken)
+                || node.Constraints[0].WillBeMultiline(cancellationToken)
             );
+    }
+
+    extension(AllowsConstraintSyntax constraint)
+    {
+        /// <summary>
+        /// Predicts whether an allows constraint will be multiline after its own formatting, from its own tokens.
+        /// Read-only.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// ref struct        // false
+        /// ref
+        /// struct            // true
+        /// </code></example>
+        private bool WillBeMultiline(CancellationToken cancellationToken) =>
+            constraint is RefStructConstraintSyntax refStruct
+                ? refStruct.WillBeMultiline(cancellationToken)
+                : constraint.HasMultilineSpan(cancellationToken);
     }
 }

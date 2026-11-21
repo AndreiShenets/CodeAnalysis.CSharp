@@ -45,7 +45,7 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
             (TypeParameterConstraintClauseSyntax normalized, bool changed) =
                 node.ReformatStructure(options, indentCount, newLine, cancellationToken);
 
-            if (normalized.Span.IsMultiline(normalized.SyntaxTree, cancellationToken)
+            if (normalized.WillBeMultiline(cancellationToken)
                 || !normalized.WhereKeyword.IsMaxLineLengthExceeded(options, cancellationToken)
             )
             {
@@ -132,7 +132,7 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
         )
         {
             (node, bool joined) = node.JoinFirstConstraint(cancellationToken);
-            bool expanded = expandForWidth || node.Span.IsMultiline(node.SyntaxTree, cancellationToken);
+            bool expanded = expandForWidth || node.WillBeMultiline(cancellationToken);
             Dictionary<SyntaxToken, SyntaxToken> replacements = [];
             uint prefixIndentCount = indentCount + 1;
             uint constraintIndentCount = prefixIndentCount + 1;
@@ -283,5 +283,71 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
                 )
                 : (Node: node, Changed: false);
         }
+
+        /// <summary>
+        /// Predicts whether this clause will be multiline after its own and its constraints' formatting: a break
+        /// remains at a clause-owned boundary, or a constraint will stay multiline. A break its constraint's owner
+        /// will join does not count. Read-only.
+        /// </summary>
+        /// <example>
+        /// <code><![CDATA[
+        /// where T : class, new()   // false
+        /// where T : class
+        ///     ?                    // false: the constraint joins its question token
+        /// where T
+        ///     : class              // true: a clause-owned break
+        /// where T : class // keep
+        ///     ?                    // true: the guarded constraint stays multiline
+        /// ]]></code></example>
+        internal bool WillBeMultiline(CancellationToken cancellationToken)
+        {
+            SyntaxToken previous = node.WhereKeyword;
+
+            SyntaxNodeOrToken[] parts =
+                [node.Name, node.ColonToken, .. node.Constraints.GetWithSeparators()];
+
+            foreach (SyntaxNodeOrToken part in parts)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                SyntaxToken first = part.IsNode ? part.AsNode()!.GetFirstToken() : part.AsToken();
+
+                if (!previous.Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
+                    || (part.AsNode() is TypeParameterConstraintSyntax constraint
+                        && constraint.WillBeMultiline(cancellationToken))
+                )
+                {
+                    return true;
+                }
+
+                previous = part.IsNode ? part.AsNode()!.GetLastToken() : part.AsToken();
+            }
+
+            return false;
+        }
+    }
+
+    extension(TypeParameterConstraintSyntax constraint)
+    {
+        /// <summary>
+        /// Predicts whether a constraint will be multiline after its own formatting, from its own tokens. Keyword,
+        /// constructor and allows constraints answer from their layout rules; other constraints keep their breaks.
+        /// Read-only.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// new
+        /// ()                       // false: the constructor constraint joins
+        /// System.Collections // keep
+        ///     .IEnumerable         // true
+        /// </code></example>
+        internal bool WillBeMultiline(CancellationToken cancellationToken) =>
+            constraint switch
+            {
+                ClassOrStructConstraintSyntax keyword => keyword.WillBeMultiline(cancellationToken),
+                ConstructorConstraintSyntax constructor => constructor.WillBeMultiline(cancellationToken),
+                AllowsConstraintClauseSyntax allows => allows.WillBeMultiline(cancellationToken),
+                _ => constraint.HasMultilineSpan(cancellationToken)
+            };
     }
 }

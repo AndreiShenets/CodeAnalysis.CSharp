@@ -238,7 +238,7 @@ internal static class ExtensionBlockDeclarationSyntaxExtensions
 
                 bool headerMultiline =
                     TextSpan.FromBounds(node.Keyword.SpanStart, node.GetLastHeaderPart().Span.End)
-                        .IsMultiline(node.SyntaxTree, cancellationToken);
+                        .IsMultilineAfterJoins(null, node.ConstraintClauses, node.SyntaxTree, cancellationToken);
 
                 bool openerBreakRequired =
                     node.Members.Count > 0

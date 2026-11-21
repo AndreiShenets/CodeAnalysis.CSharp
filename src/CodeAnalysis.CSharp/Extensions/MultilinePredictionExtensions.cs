@@ -139,7 +139,7 @@ internal static class MultilinePredictionExtensions
                 ConstructorConstraintSyntax constraint
                     => constraint.WillBeMultiline(cancellationToken),
                 AllowsConstraintClauseSyntax constraint
-                    => constraint.WillBeMultiline(options, indentationWalker, cancellationToken),
+                    => constraint.WillBeMultiline(cancellationToken),
                 RefStructConstraintSyntax constraint
                     => constraint.WillBeMultiline(cancellationToken),
                 SwitchExpressionSyntax switchExpression

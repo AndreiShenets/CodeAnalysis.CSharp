@@ -446,7 +446,12 @@ internal static class StructDeclarationSyntaxExtensions
 
                 bool headerMultiline =
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.GetLastHeaderPart().Span.End)
-                        .IsMultilineAfterEmptyJoin(node.ParameterList, node.SyntaxTree, cancellationToken);
+                        .IsMultilineAfterJoins(
+                            node.ParameterList,
+                            node.ConstraintClauses,
+                            node.SyntaxTree,
+                            cancellationToken
+                        );
 
                 (node, changed) =
                     node.ReformatBoundaries(

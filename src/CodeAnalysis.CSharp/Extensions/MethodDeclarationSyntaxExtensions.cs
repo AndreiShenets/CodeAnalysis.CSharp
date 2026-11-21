@@ -348,7 +348,7 @@ internal static class MethodDeclarationSyntaxExtensions
 
         /// <summary>
         /// Checks whether the source span from the first header token through the method terminator crosses lines,
-        /// classifying the parameter list as after its own empty-interior join.
+        /// classifying the parameter list and constraints as after their own joins.
         /// Excludes attributes and trivia after the terminator; does not predict future child expansion.
         /// </summary>
         /// <example>
@@ -376,7 +376,12 @@ internal static class MethodDeclarationSyntaxExtensions
         {
             TextSpan span = TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.Span.End);
 
-            return span.IsMultilineAfterEmptyJoin(node.ParameterList, node.SyntaxTree, cancellationToken);
+            return span.IsMultilineAfterJoins(
+                node.ParameterList,
+                node.ConstraintClauses,
+                node.SyntaxTree,
+                cancellationToken
+            );
         }
 
         /// <summary>

@@ -74,11 +74,21 @@ internal static class AttributeHostSyntaxExtensions
     {
         SyntaxList<AttributeListSyntax> lists = node.GetAttributeLists();
         bool splitForWidth = lists.Count > 0 && node.IsAttributeLineLengthExceeded(lists[0], options, cancellationToken);
+        SyntaxList<TypeParameterConstraintClauseSyntax> clauses =
+            node switch
+            {
+                TypeDeclarationSyntax type => type.ConstraintClauses,
+                DelegateDeclarationSyntax @delegate => @delegate.ConstraintClauses,
+                MethodDeclarationSyntax method => method.ConstraintClauses,
+                LocalFunctionStatementSyntax function => function.ConstraintClauses,
+                _ => default
+            };
+
         bool hostMultiline =
             lists.Count > 0
             && node is not CompilationUnitSyntax
             && TextSpan.FromBounds(lists.Last().CloseBracketToken.GetNextToken().SpanStart, node.Span.End)
-                .IsMultilineAfterEmptyJoin(emptyJoinList, node.SyntaxTree, cancellationToken);
+                .IsMultilineAfterJoins(emptyJoinList, clauses, node.SyntaxTree, cancellationToken);
 
         return node.NormalizeAttributeSequence(options, indentCount, newLine, cancellationToken, hostMultiline || splitForWidth);
     }
