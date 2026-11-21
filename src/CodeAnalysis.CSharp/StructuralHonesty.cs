@@ -178,10 +178,10 @@ internal static class StructuralHonesty
 #if ROSLYN_5_12_OR_GREATER
             SyntaxKind.WithElement,
 #endif
-            // SyntaxKind.MultiLineRawStringLiteralToken,
-
-            // Reviewed and explicitly not supported: no layout of their own; children format through their owners.
-            // SyntaxKind.InterpolatedStringExpression,
+            // Multiline raw strings (plain, u8 and interpolated) align their closer and content with the opener.
+            SyntaxKind.StringLiteralExpression,
+            SyntaxKind.Utf8StringLiteralExpression,
+            SyntaxKind.InterpolatedStringExpression,
         ];
 
     /// <summary>

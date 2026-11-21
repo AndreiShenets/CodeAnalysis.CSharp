@@ -285,6 +285,29 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
+    /// Returns the structural level of the code leading the line on which the part starts, in the part's
+    /// available enclosing context. A line-leading part returns its own level.
+    /// </summary>
+    /// <example>At statement level 2:
+    /// <code>
+    ///         return """
+    /// </code>
+    /// For the literal, the line is led by <c>return</c>: 2. For a literal starting its own line at level 3: 3.
+    /// </example>
+    internal uint GetLineIndentCount(SyntaxNodeOrToken part)
+    {
+        SyntaxNodeOrToken inContext = ReplaceInContext(GetPartWithParent(part), part);
+        SyntaxToken first = inContext.IsToken ? inContext.AsToken() : inContext.AsNode()!.GetFirstToken();
+
+        if (first.IsLeading(_cancellationToken))
+        {
+            return GetIndentCount(part);
+        }
+
+        return GetIndentCount(GetLineLeadingToken(first));
+    }
+
+    /// <summary>
     /// Returns the indentation of standalone leading trivia without changing the code's baseline.
     /// </summary>
     internal uint GetLeadingTriviaIndentCount(SyntaxNodeOrToken part)

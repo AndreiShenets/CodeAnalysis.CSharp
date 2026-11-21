@@ -1670,6 +1670,54 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (ConditionalExpressionSyntax)base.VisitConditionalExpression(current)!
         );
 
+    /// <summary>
+    /// Aligns a multiline raw string's closer and content lines with its opener, once the host has placed it.
+    /// The literal has no children; other literals are unchanged.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// // Before:
+    ///         string value =
+    ///             """
+    ///                 text
+    ///                 """;
+    /// // After:
+    ///         string value =
+    ///             """
+    ///             text
+    ///             """;
+    /// </code></example>
+    public override SyntaxNode VisitLiteralExpression(LiteralExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current => current.ReformatLayout(_formattingOptions, _indentationWalker),
+            current => (LiteralExpressionSyntax)base.VisitLiteralExpression(current)!
+        );
+
+    /// <summary>
+    /// Aligns a multiline interpolated raw string's closer and text lines with its opener before visiting its
+    /// interpolations, which take the string's baseline, then reconciles after child changes.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// // Before:
+    ///         string value =
+    ///             $"""
+    ///                 Name: {name}
+    ///                 """;
+    /// // After:
+    ///         string value =
+    ///             $"""
+    ///             Name: {name}
+    ///             """;
+    /// </code></example>
+    public override SyntaxNode VisitInterpolatedStringExpression(InterpolatedStringExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current => current.ReformatLayout(_formattingOptions, _indentationWalker),
+            current => (InterpolatedStringExpressionSyntax)base.VisitInterpolatedStringExpression(current)!
+        );
+
     /// <summary>Places a multiline interpolation's expression, alignment and closer before visiting them, then
     /// reconciles after child changes.</summary>
     /// <example><code>
