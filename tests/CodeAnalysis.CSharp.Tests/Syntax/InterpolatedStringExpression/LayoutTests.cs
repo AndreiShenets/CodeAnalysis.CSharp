@@ -53,4 +53,46 @@ public class LayoutTests
             }
             """"
         );
+
+    // Escaped: the opening CR and following LF belong to different tokens.
+    [Test]
+    [TestArea(
+        typeof(InterpolatedStringExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Literal,
+        Gaps = Gap.WhitespaceOnlyLines,
+        InputEndOfLine = InputLineEnding.Mixed,
+        ExplicitUniqueAttribute = "OpeningDelimiterBoundary"
+    )]
+    public Task Fix_cr_lf_boundary_stays_separate_after_opener() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            "class C\n{\n    string F =\n        ↓$\"\"\"\r  \n            name: {1}\n            \"\"\"↑;\n}\n",
+            "class C\n{\n    string F =\n        $\"\"\"\r        \n        name: {1}\n        \"\"\";\n}\n"
+        );
+
+    // Escaped: the final content CR and the closing delimiter's LF belong to different tokens.
+    [Test]
+    [TestArea(
+        typeof(InterpolatedStringExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Literal,
+        Gaps = Gap.WhitespaceOnlyLines,
+        InputEndOfLine = InputLineEnding.Mixed,
+        ExplicitUniqueAttribute = "ClosingDelimiterBoundary"
+    )]
+    public Task Fix_cr_lf_boundary_stays_separate_before_closer() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            "class C\n{\n    string F =\n        ↓$\"\"\"\n            name: {1}\r  \n            \"\"\"↑;\n}\n",
+            "class C\n{\n    string F =\n        $\"\"\"\n        name: {1}\r        \n        \"\"\";\n}\n"
+        );
 }

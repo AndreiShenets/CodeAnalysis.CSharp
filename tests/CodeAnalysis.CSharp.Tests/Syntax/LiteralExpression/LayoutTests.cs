@@ -245,6 +245,45 @@ public class LayoutTests
             "class C\r\n{\r\n    string F =\r\n        \"\"\"\r\n        first\n        second\r\n        \"\"\";\r\n}\r\n"
         );
 
+    // Escaped: without whitespace between them, the bare CR and LF become one CRLF.
+    [Test]
+    [TestArea(
+        typeof(LiteralExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Literal,
+        Gaps = Gap.WhitespaceOnlyLines,
+        InputEndOfLine = InputLineEnding.Mixed
+    )]
+    public Task Fix_cr_lf_boundary_stays_separate_inside_literal() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            "class C\n{\n    string F =\n        ↓\"\"\"\n            first\r  \n            last\n            \"\"\"↑;\n}\n",
+            "class C\n{\n    string F =\n        \"\"\"\n        first\r        \n        last\n        \"\"\";\n}\n"
+        );
+
+    // At column zero there is no whitespace prefix the compiler can strip to keep the breaks apart.
+    [Test]
+    [TestArea(
+        typeof(LiteralExpressionSyntax),
+        typeof(MemberAccessExpressionSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Literal,
+        Gaps = Gap.WhitespaceOnlyLines,
+        InputEndOfLine = InputLineEnding.Mixed
+    )]
+    public Task No_diagnostic_when_cr_lf_boundary_cannot_survive_zero_indent() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .AsConsoleApplication()
+            .VerifyAsync("\"\"\"\n    first\r  \n    last\n    \"\"\".ToString();\n");
+
     // Escaped: tab indentation is the subject. The closer's old indentation is replaced on every
     // line, so a tab prefix becomes the configured spaces without changing the value.
     [Test]
