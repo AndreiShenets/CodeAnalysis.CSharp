@@ -143,9 +143,6 @@ internal static class StructuralHonesty
             SyntaxKind.WithInitializerExpression,
             SyntaxKind.CollectionExpression,
             SyntaxKind.SpreadElement,
-#if ROSLYN_5_12_OR_GREATER
-            SyntaxKind.WithElement,
-#endif
             SyntaxKind.QueryExpression,
             SyntaxKind.QueryBody,
             SyntaxKind.QueryContinuation,
@@ -172,6 +169,9 @@ internal static class StructuralHonesty
             SyntaxKind.AndPattern,
             SyntaxKind.OrPattern,
             SyntaxKind.ParenthesizedPattern,
+#if ROSLYN_5_12_OR_GREATER
+            SyntaxKind.WithElement,
+#endif
             // SyntaxKind.MultiLineRawStringLiteralToken,
             // SyntaxKind.InterpolatedStringExpression,
         ];
