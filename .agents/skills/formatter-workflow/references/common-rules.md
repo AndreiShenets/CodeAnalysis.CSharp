@@ -5,7 +5,6 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 ## Defaults
 
 - **Preservation:** retain authored breaks except at selected transformations.
-- **Inline spacing:** every owner applies [inline spacing](#inline-spacing) to the gaps between its direct parts.
 - **Protected content:** preserve literal contents, documentation, directives, and disabled text. Ordinary-comment indentation may change through agreed shared operations; raw-string indentation follows [raw-string alignment](#structural-layout).
 - **Hosts:** format supported kinds in every valid context. Exclusions apply only to the named part.
 
@@ -46,19 +45,10 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 
 ## Inline spacing
 
-- **Scope:** a gap between two adjacent code tokens belongs to the smallest node containing both; that owner sets it with the shared helper. Child interiors keep their owners.
-- **Eligibility:** only gaps whose tokens share a line and whose trivia is whitespace only (spaces, tabs or a mix). Gaps crossing a line break stay as written and never join. Comments, directives and disabled text protect the gap, including the whitespace beside them.
-- **Separator:** exactly the boundary's separator, none or one space, following Roslyn's built-in C# spacing defaults (`dotnet format whitespace`, no options) as approved in [#54](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/54). Exception: [keyword-operand parentheses](#structural-layout) take no space, including `unsafe(`. Empty braces on one line take one space (`{ }`). Reviewed tests record each owner's boundaries. Fixed, not configurable.
-
-  ```csharp
-  // Before:
-  public   static int Sum ( int a,int b )=>a+b;
-  // After:
-  public static int Sum(int a, int b) => a + b;
-  ```
-
-- **Order:** apply in the owner's first layout step, before joins, multiline classification and width measurement.
-- **Diagnostics:** a spacing change alone triggers `ASCA0001` on its owner, like any other owned change.
+- **Scope:** the smallest node containing both tokens owns the gap and sets it with the shared helper.
+- **Eligibility:** both tokens on one line, gap whitespace only. Cross-line and protected gaps stay; never join.
+- **Separator:** none or one space, as Roslyn's default C# formatter (no options). Exception: keyword-operand parentheses take none, including `unsafe(`. Not configurable.
+- **Order:** before joins, multiline classification and width measurement.
 
 ## Joining
 
