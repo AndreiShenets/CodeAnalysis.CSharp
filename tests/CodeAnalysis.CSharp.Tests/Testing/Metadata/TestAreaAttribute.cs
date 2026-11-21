@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis;
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 
 public enum AssertionKind { Unspecified, NoDiagnostic, Fix, Diagnostic }
-public enum Trigger { Unspecified, None, Multiline, OverWidth, ChildExpansion, LineEndingMismatch, CompactExpansionThreshold, EntryCount, MissingWhitespace }
+public enum Trigger { Unspecified, None, Multiline, OverWidth, ChildExpansion, LineEndingMismatch, CompactExpansionThreshold, EntryCount, MissingWhitespace, ExcessWhitespace }
 public enum Layout { Unspecified, SingleLine, Multiline }
 public enum ExpectedAction { Unspecified, NoAction, Normalize, Expand }
 public enum WidthPosition { Unspecified, NotRelevant, Below, At, Above }
