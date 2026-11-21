@@ -118,19 +118,19 @@ public class HostTests
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_list_boundaries_preserve_enclosing_delimiters_and_exterior_gaps() =>
+    public Task Fix_list_boundaries_compose_inside_expanding_checked_parentheses() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
                 class C
                 {
                     int value =
-                        checked(
+                        ↓checked(
 
-                            System.Math.Max↓(
-                0, 1)↑
+                            System.Math.Max(
+                0, 1)
 
-                          );
+                          )↑;
                 }
                 """,
                 """
@@ -138,13 +138,11 @@ public class HostTests
                 {
                     int value =
                         checked(
-
                             System.Math.Max(
                                 0,
                                 1
                             )
-
-                          );
+                        );
                 }
                 """
             );

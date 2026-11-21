@@ -1670,6 +1670,56 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (ConditionalExpressionSyntax)base.VisitConditionalExpression(current)!
         );
 
+    /// <summary>
+    /// Aligns a multiline raw string's closer and content lines with its opener, once the host has placed it.
+    /// The literal has no children; other literals are unchanged. No new line is passed: the alignment never
+    /// inserts breaks, and the literal's own line endings are part of its value.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// // Before:
+    ///         string value =
+    ///             """
+    ///                 text
+    ///                 """;
+    /// // After:
+    ///         string value =
+    ///             """
+    ///             text
+    ///             """;
+    /// </code></example>
+    public override SyntaxNode VisitLiteralExpression(LiteralExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current => current.ReformatLayout(_formattingOptions, _indentationWalker, _cancellationToken),
+            current => (LiteralExpressionSyntax)base.VisitLiteralExpression(current)!
+        );
+
+    /// <summary>
+    /// Aligns a multiline interpolated raw string's closer and text lines with its opener before visiting its
+    /// interpolations, which take the string's baseline, then reconciles after child changes. No new line is
+    /// passed: the alignment never inserts breaks, and the string's own line endings are part of its value.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// // Before:
+    ///         string value =
+    ///             $"""
+    ///                 Name: {name}
+    ///                 """;
+    /// // After:
+    ///         string value =
+    ///             $"""
+    ///             Name: {name}
+    ///             """;
+    /// </code></example>
+    public override SyntaxNode VisitInterpolatedStringExpression(InterpolatedStringExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current => current.ReformatLayout(_formattingOptions, _indentationWalker, _cancellationToken),
+            current => (InterpolatedStringExpressionSyntax)base.VisitInterpolatedStringExpression(current)!
+        );
+
     /// <summary>Places a multiline interpolation's expression, alignment and closer before visiting them, then
     /// reconciles after child changes.</summary>
     /// <example><code>
@@ -1723,6 +1773,122 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                     _cancellationToken
                 ),
             current => (ParenthesizedExpressionSyntax)base.VisitParenthesizedExpression(current)!
+        );
+
+#pragma warning disable RSEXPERIMENTAL006 // UnsafeExpressionSyntax is a preview Roslyn API.
+    /// <summary>
+    /// Joins or places keyword-operand parentheses before visiting their contents, then reconciles after the
+    /// contents become multiline.
+    /// </summary>
+    /// <example>With default options at statement level 2:
+    /// <code>
+    /// // Before:
+    ///         return unsafe(*a || *b || *c || *d);
+    /// // After:
+    ///         return unsafe(
+    ///             *a
+    ///             || *b
+    ///             || *c
+    ///             || *d
+    ///         );
+    /// </code></example>
+    public override SyntaxNode VisitUnsafeExpression(UnsafeExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (UnsafeExpressionSyntax)base.VisitUnsafeExpression(current)!
+        );
+#pragma warning restore RSEXPERIMENTAL006
+
+    public override SyntaxNode VisitCheckedExpression(CheckedExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (CheckedExpressionSyntax)base.VisitCheckedExpression(current)!
+        );
+    public override SyntaxNode VisitSizeOfExpression(SizeOfExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (SizeOfExpressionSyntax)base.VisitSizeOfExpression(current)!
+        );
+    public override SyntaxNode VisitTypeOfExpression(TypeOfExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (TypeOfExpressionSyntax)base.VisitTypeOfExpression(current)!
+        );
+    public override SyntaxNode VisitDefaultExpression(DefaultExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (DefaultExpressionSyntax)base.VisitDefaultExpression(current)!
+        );
+    public override SyntaxNode VisitMakeRefExpression(MakeRefExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (MakeRefExpressionSyntax)base.VisitMakeRefExpression(current)!
+        );
+    public override SyntaxNode VisitRefTypeExpression(RefTypeExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (RefTypeExpressionSyntax)base.VisitRefTypeExpression(current)!
+        );
+    public override SyntaxNode VisitRefValueExpression(RefValueExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (RefValueExpressionSyntax)base.VisitRefValueExpression(current)!
         );
 
     /// <summary>

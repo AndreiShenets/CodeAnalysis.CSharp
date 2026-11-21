@@ -132,7 +132,10 @@ Non-whitespace trivia, such as a comment, directive, or disabled text, on a boun
 _Avoid_: Guarding trivia, protected trivia
 
 **Protected content**:
-Literal contents, documentation comments, directives, and disabled text, which formatting keeps verbatim.
+Literal contents, documentation comments, directives, and disabled text, which formatting keeps verbatim. Raw-string indentation is layout, not literal content.
+
+**Raw-string indentation**:
+The whitespace before a multiline raw string's closing `"""`, which the compiler removes from every content line. It is not part of the string's value.
 
 **Comment ownership**:
 The association between a comment and the token or block entry it accompanies during formatting. Same-line trailing comments belong to their preceding token or entry, including opening delimiters; standalone comments between entries belong to the following entry.
@@ -181,6 +184,12 @@ _Avoid_: Operator chain (a chain is an access sequence), flattened expression
 
 **Operand**:
 An expression or pattern on either side of a binary operator that is not itself part of the unit. A unit has one more operand than it has operators.
+
+### Keyword expressions
+
+**Keyword-operand parentheses**:
+The parentheses that follow an expression keyword and hold its contents, as in `unsafe(*p)`, `checked(x + 1)`, `typeof(int)`, or `__refvalue(r, int)`. Distinct from control-flow parentheses, which follow a statement keyword.
+_Avoid_: Call-like keyword, keyword invocation (no method is called)
 
 ### Conditional expressions
 

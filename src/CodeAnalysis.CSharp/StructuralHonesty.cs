@@ -13,7 +13,6 @@ internal static class StructuralHonesty
 {
     internal static ImmutableArray<SyntaxKind> SupportedKinds { get; } =
         [
-            // Do not remove, required for future
             SyntaxKind.MethodDeclaration,
             SyntaxKind.ExplicitInterfaceSpecifier,
             SyntaxKind.InterfaceDeclaration,
@@ -127,6 +126,17 @@ internal static class StructuralHonesty
             SyntaxKind.CoalesceExpression,
             SyntaxKind.AwaitExpression,
             SyntaxKind.ParenthesizedExpression,
+#pragma warning disable RSEXPERIMENTAL006 // UnsafeExpressionSyntax is a preview Roslyn API.
+            SyntaxKind.UnsafeExpression,
+#pragma warning restore RSEXPERIMENTAL006
+            SyntaxKind.CheckedExpression,
+            SyntaxKind.UncheckedExpression,
+            SyntaxKind.SizeOfExpression,
+            SyntaxKind.TypeOfExpression,
+            SyntaxKind.DefaultExpression,
+            SyntaxKind.MakeRefExpression,
+            SyntaxKind.RefTypeExpression,
+            SyntaxKind.RefValueExpression,
             SyntaxKind.SimpleMemberAccessExpression,
             SyntaxKind.PointerMemberAccessExpression,
             SyntaxKind.ConditionalAccessExpression,
@@ -175,14 +185,13 @@ internal static class StructuralHonesty
             SyntaxKind.OrPattern,
             SyntaxKind.ParenthesizedPattern,
             SyntaxKind.Interpolation,
+            SyntaxKind.StringLiteralExpression,
+            SyntaxKind.Utf8StringLiteralExpression,
+            SyntaxKind.InterpolatedStringExpression,
 #if ROSLYN_5_12_OR_GREATER
             SyntaxKind.WithElement,
             SyntaxKind.UnionDeclaration,
 #endif
-            // SyntaxKind.MultiLineRawStringLiteralToken,
-
-            // Reviewed and explicitly not supported: no layout of their own; children format through their owners.
-            // SyntaxKind.InterpolatedStringExpression,
         ];
 
     /// <summary>
