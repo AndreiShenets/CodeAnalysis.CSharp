@@ -18,6 +18,62 @@ public class WidthTests
         ExpectedAction.NoAction,
         WidthPosition.At,
         Items = ItemCount.Multiple,
+        Trivia = TriviaKind.BlockComment
+    )]
+    public Task No_diagnostic_for_clause_at_syntax_width_50_with_comments_and_spacing() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            interface IA { }
+
+            class C<T>
+                where /* name */ T  : /* first */ class, IA, new()
+            { }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.BlockComment
+    )]
+    public Task Fix_preserved_extra_space_pushes_clause_to_syntax_width_51() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            interface IA { }
+
+            class C<T>
+                ↓where /* name */ T  : /* first */ class, IA,  new()↑
+            { }
+            """,
+            """
+            interface IA { }
+
+            class C<T>
+                where /* name */ T
+                    : /* first */ class,
+                        IA,
+                        new()
+            { }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.At,
+        Items = ItemCount.Multiple,
         MaxLineLength = 26
     )]
     public Task No_diagnostic_for_clause_exactly_at_width_limit() =>

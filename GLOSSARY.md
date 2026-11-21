@@ -38,7 +38,7 @@ _Avoid_: Structural blank line, blank-line gap
 A condition that requires a layout block to take its canonical shape: exceeding the line length, containing a multiline part, meeting a family-specific expansion condition such as the chain expansion threshold, or violating indentation, line-ending, or comment-placement rules.
 
 **Syntax width**:
-The width of a construct's own text, from its first to its last token, excluding the code around it on the line.
+The width of a construct's own text, from its first to its last token, including internal whitespace and comments but excluding indentation and surrounding text.
 _Avoid_: Local length, local construct length
 
 **Compact expansion threshold**:
@@ -63,7 +63,7 @@ _Avoid_: Over-width line, overlength line
 The length of the entire source line from its beginning, including leading whitespace and all text preceding the construct being considered.
 
 **Width reduction**:
-A layout transformation applied only because a line is overlong, such as moving a header part to a continuation line or chopping a list.
+A layout transformation triggered by exceeding the maximum line length or a syntax-width limit, such as moving a header part to a continuation line or chopping a list.
 _Avoid_: Width fallback, width movement, width split
 
 **Narrow left part**:
