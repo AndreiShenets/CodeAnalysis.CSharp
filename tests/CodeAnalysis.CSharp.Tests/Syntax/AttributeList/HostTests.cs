@@ -112,7 +112,7 @@ public partial class HostTests
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
-        typeof(ClassDeclarationSyntax),
+        typeof(MemberDeclarationSyntax),
         AssertionKind.Fix,
         Trigger.CompactExpansionThreshold,
         Layout.SingleLine,
