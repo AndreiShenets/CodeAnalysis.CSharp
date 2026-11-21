@@ -94,6 +94,10 @@ internal static class MultilinePredictionExtensions
                     => element.Expression.WillBeMultiline(options, indentationWalker, cancellationToken),
                 SpreadElementSyntax spread
                     => spread.WillBeMultiline(options, indentationWalker, cancellationToken),
+#if ROSLYN_5_12_OR_GREATER
+                WithElementSyntax withElement
+                    => withElement.WillBeMultiline(options, indentationWalker, cancellationToken),
+#endif
                 QualifiedNameSyntax name
                     => name.WillBeMultiline(options, indentationWalker, cancellationToken),
                 AliasQualifiedNameSyntax name

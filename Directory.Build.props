@@ -5,6 +5,16 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <!-- Roslyn build: 5.12.0 (default, .NET 11 SDK) or 5.9.0 (/p:RoslynVersion=5.9.0, .NET 10 SDK). -->
+    <!-- Code that needs Roslyn 5.12 APIs is wrapped in #if ROSLYN_5_12_OR_GREATER. -->
+    <PropertyGroup>
+        <RoslynVersion Condition="'$(RoslynVersion)' == ''">5.12.0</RoslynVersion>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="$([MSBuild]::VersionGreaterThanOrEquals('$(RoslynVersion)', '5.12'))">
+        <DefineConstants>$(DefineConstants);ROSLYN_5_12_OR_GREATER</DefineConstants>
+    </PropertyGroup>
+
     <PropertyGroup>
         <AssemblyName>AndreiShenets.$(MSBuildProjectName)</AssemblyName>
         <RootNamespace>AndreiShenets.$(MSBuildProjectName)</RootNamespace>

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -14,8 +13,10 @@ internal static class ArgumentSyntaxExtensions
         /// <summary>
         /// Formats the boundaries between an argument's name colon, ref-kind keyword and expression. Authored breaks
         /// are kept, with each separated part flat at the argument baseline + 1 and gaps removed; nothing joins.
-        /// A name colon directly followed by code gets one space; other inline spacing is preserved. The parent
-        /// places the argument; the name and expression interiors stay with their owners.
+        /// A named value whose expression will be multiline moves below the name colon, intact; a ref-kind keyword
+        /// moves with its expression and never splits from it. A name colon directly followed by code gets one
+        /// space; other inline spacing is preserved. The parent places the argument; the name and expression
+        /// interiors stay with their owners.
         /// </summary>
         /// <example>At argument level 3:
         /// <code><![CDATA[
@@ -32,6 +33,19 @@ internal static class ArgumentSyntaxExtensions
         ///             value:value
         /// // After:
         ///             value: value
+        /// // Before:
+        ///             target: ref items[
+        ///                 0
+        ///             ]
+        /// // After (the expression is multiline, so the value moves below the name colon):
+        ///             target:
+        ///                 ref items[
+        ///                     0
+        ///                 ]
+        /// // Before and after (unchanged: an unnamed ref-kind keyword stays with its value):
+        ///             ref items[
+        ///                 0
+        ///             ]
         /// ]]></code></example>
         internal (ArgumentSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
@@ -62,30 +76,44 @@ internal static class ArgumentSyntaxExtensions
                 spaced = true;
             }
 
-            List<SyntaxNodeOrToken> parts = [];
+            uint partIndentCount = indentationWalker.GetIndentCount(node) + 1;
+            bool nameChanged = false;
 
             if (result.NameColon is not null)
             {
-                parts.Add(result.NameColon);
+                bool valueBreakRequired =
+                    node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
+
+                SyntaxNodeOrToken valueStart =
+                    result.RefKindKeyword.RawKind != 0
+                        ? result.RefKindKeyword
+                        : result.Expression;
+
+                (result, nameChanged) =
+                    result.ReformatBoundaries(
+                        [result.NameColon, valueStart],
+                        BoundaryLayout.Structural(partIndentCount, valueBreakRequired),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
             }
+
+            bool refKindChanged = false;
 
             if (result.RefKindKeyword.RawKind != 0)
             {
-                parts.Add(result.RefKindKeyword);
+                (result, refKindChanged) =
+                    result.ReformatBoundaries(
+                        [result.RefKindKeyword, result.Expression],
+                        BoundaryLayout.Structural(partIndentCount, breakRequired: false),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
             }
 
-            parts.Add(result.Expression);
-
-            (result, bool changed) =
-                result.ReformatBoundaries(
-                    parts,
-                    BoundaryLayout.Structural(indentationWalker.GetIndentCount(node) + 1, breakRequired: false),
-                    options,
-                    newLine,
-                    cancellationToken
-                );
-
-            return (result, spaced || changed);
+            return (result, spaced || nameChanged || refKindChanged);
         }
 
         /// <summary>
