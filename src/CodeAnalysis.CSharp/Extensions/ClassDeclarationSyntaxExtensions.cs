@@ -140,7 +140,7 @@ internal static class ClassDeclarationSyntaxExtensions
                     node.SyntaxTree,
                     cancellationToken
                 )
-                || !node.IsMaxLineLengthExceeded(options, node.OpenBraceToken, cancellationToken)
+                || !node.IsTypeDeclarationPlacementWidthExceeded(node.OpenBraceToken, options, cancellationToken)
             )
             {
                 return (node, false);
@@ -393,7 +393,10 @@ internal static class ClassDeclarationSyntaxExtensions
                     TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, preceding.Span.End)
                         .IsMultilineAfterEmptyJoin(node.ParameterList, node.SyntaxTree, cancellationToken)
                     || baseList.RequiresChopping(options, cancellationToken)
-                    || (forWidth && node.IsMaxLineLengthExceeded(options, baseList.ColonToken, cancellationToken))
+                    || (
+                        forWidth
+                        && node.IsTypeDeclarationPlacementWidthExceeded(baseList.ColonToken, options, cancellationToken)
+                    )
                 );
 
             return node.ReformatBoundaries(

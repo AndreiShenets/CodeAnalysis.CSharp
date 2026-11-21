@@ -57,7 +57,7 @@ internal static class ConstraintSectionExtensions
                     .IsMultilineAfterEmptyJoin(emptyJoinList, node.SyntaxTree, cancellationToken)
                 || clauses.Any(
                     clause =>
-                        clause.WillBeMultiline(cancellationToken)
+                        clause.WillBeMultiline(options, cancellationToken)
                         || !clause.WhereKeyword
                             .GetPreviousToken()
                             .Span
@@ -111,8 +111,14 @@ internal static class ConstraintSectionExtensions
 
             SyntaxToken firstWhere = clauses[0].WhereKeyword;
             SyntaxToken preceding = firstWhere.GetPreviousToken();
-            if (!preceding.Span.ConnectsOnTheSameLineWith(firstWhere.Span, node.SyntaxTree, cancellationToken)
-                || !node.IsMaxLineLengthExceeded(options, firstWhere, cancellationToken)
+
+            if (
+                !preceding.Span.ConnectsOnTheSameLineWith(firstWhere.Span, node.SyntaxTree, cancellationToken)
+                || !(
+                    node.UsesTypeDeclarationPlacementWidth()
+                        ? node.IsTypeDeclarationPlacementWidthExceeded(firstWhere, options, cancellationToken)
+                        : node.IsMaxLineLengthExceeded(options, firstWhere, cancellationToken)
+                )
             )
             {
                 return (node, false);

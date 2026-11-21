@@ -2685,6 +2685,21 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (StructDeclarationSyntax)base.VisitStructDeclaration(current)!
         );
 
+#if ROSLYN_5_12_OR_GREATER
+    public override SyntaxNode VisitUnionDeclaration(UnionDeclarationSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (UnionDeclarationSyntax)base.VisitUnionDeclaration(current)!
+        );
+#endif
+
     /// <summary>
     /// Formats owned layout before child traversal and reconciles it afterward, transferring indentation
     /// context across replacements. Analysis stops at an owned change and never runs reconciliation.

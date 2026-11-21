@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -59,6 +60,59 @@ internal static class MaxLineLengthExtensions
 
     extension(SyntaxNode node)
     {
+        /// <summary>Measures the syntax on the target line within this node, excluding indentation and exterior trivia.</summary>
+        /// <example><code>
+        /// class C
+        ///     : IFirst, ISecond // explanation
+        /// { }
+        /// </code>
+        /// Targeting the colon measures <c>": IFirst, ISecond"</c>; the indentation and comment do not count.
+        /// </example>
+        internal bool IsSyntaxLineWidthExceeded(
+            SyntaxToken target,
+            uint limit,
+            uint indentSize,
+            CancellationToken cancellationToken
+        )
+        {
+            SourceText text = node.SyntaxTree.GetText(cancellationToken);
+            TextLine line = text.Lines.GetLineFromPosition(target.SpanStart);
+            SyntaxToken first = target;
+            SyntaxToken last = target;
+
+            while (first.SpanStart > line.Start)
+            {
+                SyntaxToken previous = first.GetPreviousToken();
+                if (previous.RawKind == 0 || previous.SpanStart < node.SpanStart || previous.Span.End <= line.Start)
+                {
+                    break;
+                }
+
+                first = previous;
+            }
+
+            while (last.Span.End < line.End)
+            {
+                SyntaxToken next = last.GetNextToken();
+                if (next.RawKind == 0 || next.Span.End > node.Span.End || next.SpanStart >= line.End)
+                {
+                    break;
+                }
+
+                last = next;
+            }
+
+            TextSpan span =
+                TextSpan.FromBounds(
+                    Math.Max(first.SpanStart, line.Start),
+                    Math.Min(last.Span.End, line.End)
+                );
+
+            long width = 0;
+            AddTextWidth(text.ToString(span), backwards: false, indentSize, ref width, cancellationToken);
+            return width > limit;
+        }
+
         /// <inheritdoc cref="extension(SyntaxNode).IsMaxLineLengthExceeded(FormattingOptions, SyntaxToken, SyntaxToken, CancellationToken)"/>
         internal bool IsMaxLineLengthExceeded(
             FormattingOptions options,

@@ -19,6 +19,9 @@ internal static class StructuralHonesty
             SyntaxKind.InterfaceDeclaration,
             SyntaxKind.RecordDeclaration,
             SyntaxKind.StructDeclaration,
+#if ROSLYN_5_12_OR_GREATER
+            SyntaxKind.UnionDeclaration,
+#endif
             SyntaxKind.DelegateDeclaration,
             SyntaxKind.ExtensionBlockDeclaration,
             SyntaxKind.ConstructorDeclaration,

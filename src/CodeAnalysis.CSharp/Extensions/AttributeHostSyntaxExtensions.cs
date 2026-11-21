@@ -73,7 +73,18 @@ internal static class AttributeHostSyntaxExtensions
     ) where TNode : SyntaxNode
     {
         SyntaxList<AttributeListSyntax> lists = node.GetAttributeLists();
-        bool splitForWidth = lists.Count > 0 && node.IsAttributeLineLengthExceeded(lists[0], options, cancellationToken);
+        bool splitForWidth =
+            lists.Count > 0
+            && (
+                node.UsesTypeDeclarationPlacementWidth()
+                    ? node.IsTypeDeclarationPlacementWidthExceeded(
+                        lists[0].OpenBracketToken,
+                        options,
+                        cancellationToken
+                    )
+                    : node.IsAttributeLineLengthExceeded(lists[0], options, cancellationToken)
+            );
+
         SyntaxList<TypeParameterConstraintClauseSyntax> clauses =
             node switch
             {

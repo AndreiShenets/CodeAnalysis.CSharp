@@ -175,7 +175,11 @@ internal static class ParameterSyntaxExtensions
             }
 
             separated.Add(type);
-            separated.Add(result.Identifier);
+
+            if (!result.Identifier.Span.IsEmpty)
+            {
+                separated.Add(result.Identifier);
+            }
 
             (result, bool typeSeparated) =
                 result.ReformatBoundaries(
@@ -313,7 +317,7 @@ internal static class ParameterSyntaxExtensions
         ) =>
             node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken);
 
-        /// <summary>Returns modifiers, the optional type and the name: the parts that move for width.</summary>
+        /// <summary>Returns modifiers, type and name when present. Type-only case entries have no name boundary.</summary>
         /// <example>
         /// <c>[In] scoped ref int value = 1</c> returns <c>scoped</c>, <c>ref</c>, <c>int</c>, <c>value</c>.
         /// </example>
@@ -331,7 +335,10 @@ internal static class ParameterSyntaxExtensions
                 parts.Add(type);
             }
 
-            parts.Add(node.Identifier);
+            if (!node.Identifier.Span.IsEmpty)
+            {
+                parts.Add(node.Identifier);
+            }
 
             return parts;
         }
