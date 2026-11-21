@@ -810,6 +810,24 @@ internal sealed class StructuralHonestyIndentationWalker
 
             (_, TypeParameterConstraintClauseSyntax) => (parent, 1),
 
+            // Constraint interiors continue one level past the code leading the line their boundary starts on;
+            // a separated struct aligns with ref, and a constructor closer returns to its opener's line.
+            (SyntaxKind.QuestionToken, ClassOrStructConstraintSyntax)
+                => (GetLineLeadingToken(GetFirstToken(GetPartWithParent(parent))), 1),
+
+            (SyntaxKind.OpenParenToken, ConstructorConstraintSyntax)
+                => (GetLineLeadingToken(GetFirstToken(GetPartWithParent(parent))), 1),
+
+            (SyntaxKind.CloseParenToken, ConstructorConstraintSyntax)
+                when GetPartWithParent(parent).AsNode() is ConstructorConstraintSyntax constraint
+                => (GetLineLeadingToken(constraint.OpenParenToken), 0),
+
+            (_, AllowsConstraintClauseSyntax)
+                when part.IsNode || part.IsKind(SyntaxKind.CommaToken)
+                => (GetLineLeadingToken(GetFirstToken(GetPartWithParent(parent))), 1),
+
+            (SyntaxKind.StructKeyword, RefStructConstraintSyntax) => (parent, 0),
+
             (SyntaxKind.CloseBracketToken, AttributeListSyntax) => (parent, 0),
 
             (SyntaxKind.AttributeTargetSpecifier, AttributeListSyntax)

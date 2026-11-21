@@ -134,6 +134,14 @@ internal static class MultilinePredictionExtensions
                     => type.WillBeMultiline(options, indentationWalker, cancellationToken),
                 NullableTypeSyntax type
                     => type.WillBeMultiline(options, indentationWalker, cancellationToken),
+                ClassOrStructConstraintSyntax constraint
+                    => constraint.WillBeMultiline(cancellationToken),
+                ConstructorConstraintSyntax constraint
+                    => constraint.WillBeMultiline(cancellationToken),
+                AllowsConstraintClauseSyntax constraint
+                    => constraint.WillBeMultiline(options, indentationWalker, cancellationToken),
+                RefStructConstraintSyntax constraint
+                    => constraint.WillBeMultiline(cancellationToken),
                 SwitchExpressionSyntax switchExpression
                     => switchExpression.WillBeMultiline(options, indentationWalker, cancellationToken),
                 SwitchExpressionArmSyntax arm
