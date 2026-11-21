@@ -38,7 +38,8 @@ internal static class AttributeHostSyntaxExtensions
     /// Physical multiline sequences, multiline host content, and applicable width pressure split the whole sequence,
     /// retaining exterior grouping. Host observation excludes attributes and terminating-token exterior trivia;
     /// compilation-unit attributes do not treat unrelated file contents as their host. A supplied host parameter list
-    /// is classified as it will be after its own empty-interior join.
+    /// is classified as it will be after its own empty-interior join. A supplied syntax line width limit also splits
+    /// the sequence when the first list's line code, excluding indentation, exceeds it.
     /// The first opener, list interiors, other host boundaries, and compilation-unit EOF trivia stay with their owners.
     /// </summary>
     /// <example>At level 1 with default options:
@@ -69,20 +70,25 @@ internal static class AttributeHostSyntaxExtensions
         uint indentCount,
         SyntaxTrivia newLine,
         CancellationToken cancellationToken,
-        ParameterListSyntax? emptyJoinList = null
+        ParameterListSyntax? emptyJoinList = null,
+        uint? syntaxLineWidthLimit = null
     ) where TNode : SyntaxNode
     {
         SyntaxList<AttributeListSyntax> lists = node.GetAttributeLists();
+
         bool splitForWidth =
             lists.Count > 0
             && (
-                node.UsesTypeDeclarationPlacementWidth()
-                    ? node.IsTypeDeclarationPlacementWidthExceeded(
+                node.IsAttributeLineLengthExceeded(lists[0], options, cancellationToken)
+                || (
+                    syntaxLineWidthLimit is { } limit
+                    && node.IsSyntaxLineWidthExceeded(
                         lists[0].OpenBracketToken,
-                        options,
+                        limit,
+                        options.IndentSize,
                         cancellationToken
                     )
-                    : node.IsAttributeLineLengthExceeded(lists[0], options, cancellationToken)
+                )
             );
 
         SyntaxList<TypeParameterConstraintClauseSyntax> clauses =

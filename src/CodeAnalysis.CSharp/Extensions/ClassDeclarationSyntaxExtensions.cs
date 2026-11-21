@@ -51,7 +51,8 @@ internal static class ClassDeclarationSyntaxExtensions
                     result.GetSectionIndentCount(indentCount, cancellationToken),
                     options,
                     newLine,
-                    cancellationToken
+                    cancellationToken,
+                    syntaxLineWidthLimit: TypeDeclarationWidthExtensions.PlacementSyntaxWidthLimit
                 );
 
             (result, bool baseChanged) =
@@ -274,7 +275,8 @@ internal static class ClassDeclarationSyntaxExtensions
                     indentCount,
                     newLine,
                     cancellationToken,
-                    result.ParameterList
+                    result.ParameterList,
+                    syntaxLineWidthLimit: TypeDeclarationWidthExtensions.PlacementSyntaxWidthLimit
                 );
 
             return (result, headerChanged || baseChanged || sectionChanged || bodyChanged || attributesChanged);

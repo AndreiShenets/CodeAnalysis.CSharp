@@ -7,21 +7,33 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
+/// <summary>
+/// Shared layout for type declarations whose prefix ends in one declaration keyword and that may have a primary
+/// parameter list: StructDeclaration and UnionDeclaration. Their syntax classes keep separate entry points and suites;
+/// their reviewed contracts are identical. Examples use <c>struct</c>; a union produces the same layout with
+/// <c>union</c> and case types, for example <c>union U&lt;T&gt;(T, int)</c>.
+/// </summary>
 internal static class SingleKeywordTypeDeclarationSyntaxExtensions
 {
     extension<TDeclaration>(TDeclaration node) where TDeclaration : TypeDeclarationSyntax
     {
         /// <summary>
-        /// Formats the shared struct and union declaration boundaries at the supplied baseline.
-        /// Joins primary parameters before classifying shape; places attributes before body, section, interface-list and
-        /// identifier, keyword and modifier width steps. Direct-child interiors remain unchanged and are visited separately by their own formatters.
+        /// Formats declaration-owned header, attribute, constraint, body and member boundaries at the supplied baseline.
+        /// Joins primary-parameter or case-type openers before classifying shape; places attributes before body, section,
+        /// interface-list and identifier, keyword and modifier width steps. Attribute, body, section and interface-list
+        /// placement also apply above the 50-character placement syntax width; identifier and prefix moves use only
+        /// max_line_length. Direct-child interiors remain unchanged and are visited separately by their own formatters.
         /// </summary>
         /// <example>With baseline 0, max_line_length = 31 and default indentation:
         /// <code><![CDATA[
         /// // Before:
         /// struct S<T>(int value) : IFirst, ISecond where T : class;
+        /// union U<T>(T, int) : IFirst, ISecond where T : class;
         /// // After:
         /// struct S<T>(int value)
+        ///     : IFirst, ISecond
+        ///     where T : class;
+        /// union U<T>(T, int)
         ///     : IFirst, ISecond
         ///     where T : class;
         /// ]]></code></example>
@@ -51,7 +63,8 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
                     result.GetSectionIndentCount(indentCount, cancellationToken),
                     options,
                     newLine,
-                    cancellationToken
+                    cancellationToken,
+                    syntaxLineWidthLimit: TypeDeclarationWidthExtensions.PlacementSyntaxWidthLimit
                 );
 
             (result, bool baseChanged) =
@@ -128,7 +141,7 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
         ///
         /// // Input: public readonly struct LongPointName(int x, int y);
         /// // Retained prefix: public readonly struct LongPointName(
-        /// // Result: true; the struct identifier still needs to move.
+        /// // Result: true; the identifier still needs to move.
         /// ]]></code></example>
         private bool IdentifierLineExceedsWidthAfterParameterChopping(
             FormattingOptions options,
@@ -273,7 +286,8 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
                     indentCount,
                     newLine,
                     cancellationToken,
-                    result.ParameterList
+                    result.ParameterList,
+                    syntaxLineWidthLimit: TypeDeclarationWidthExtensions.PlacementSyntaxWidthLimit
                 );
 
             return (result, headerChanged || baseChanged || sectionChanged || bodyChanged || attributesChanged);

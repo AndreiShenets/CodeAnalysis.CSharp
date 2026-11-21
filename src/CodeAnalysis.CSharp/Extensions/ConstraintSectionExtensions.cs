@@ -78,7 +78,8 @@ internal static class ConstraintSectionExtensions
         }
 
         /// <summary>
-        /// Expands an inline section only when its current declaration-bounded line exceeds the width limit.
+        /// Expands an inline section only when its current declaration-bounded line exceeds the width limit, or when its
+        /// line code, excluding indentation, exceeds a supplied syntax line width limit.
         /// The caller completes required normalization and earlier host width steps, then supplies the section baseline.
         /// Changes only clause starts; the caller reconciles host structure before visiting clause interiors.
         /// Already-separated sections retain their placement and leave remaining width pressure to their clauses.
@@ -101,7 +102,8 @@ internal static class ConstraintSectionExtensions
             uint sectionIndentCount,
             FormattingOptions options,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            uint? syntaxLineWidthLimit = null
         )
         {
             if (clauses.Count == 0)
@@ -115,9 +117,11 @@ internal static class ConstraintSectionExtensions
             if (
                 !preceding.Span.ConnectsOnTheSameLineWith(firstWhere.Span, node.SyntaxTree, cancellationToken)
                 || !(
-                    node.UsesTypeDeclarationPlacementWidth()
-                        ? node.IsTypeDeclarationPlacementWidthExceeded(firstWhere, options, cancellationToken)
-                        : node.IsMaxLineLengthExceeded(options, firstWhere, cancellationToken)
+                    node.IsMaxLineLengthExceeded(options, firstWhere, cancellationToken)
+                    || (
+                        syntaxLineWidthLimit is { } limit
+                        && node.IsSyntaxLineWidthExceeded(firstWhere, limit, options.IndentSize, cancellationToken)
+                    )
                 )
             )
             {

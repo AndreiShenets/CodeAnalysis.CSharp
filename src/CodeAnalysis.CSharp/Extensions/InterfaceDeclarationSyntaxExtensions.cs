@@ -49,7 +49,8 @@ internal static class InterfaceDeclarationSyntaxExtensions
                     result.GetSectionIndentCount(indentCount, cancellationToken),
                     options,
                     newLine,
-                    cancellationToken
+                    cancellationToken,
+                    syntaxLineWidthLimit: TypeDeclarationWidthExtensions.PlacementSyntaxWidthLimit
                 );
 
             (result, bool baseChanged) =
@@ -220,7 +221,13 @@ internal static class InterfaceDeclarationSyntaxExtensions
                 result.ReformatBody(options, indentCount, newLine, cancellationToken);
 
             (result, bool attributesChanged) =
-                result.ReformatAttributeSequence(options, indentCount, newLine, cancellationToken);
+                result.ReformatAttributeSequence(
+                    options,
+                    indentCount,
+                    newLine,
+                    cancellationToken,
+                    syntaxLineWidthLimit: TypeDeclarationWidthExtensions.PlacementSyntaxWidthLimit
+                );
 
             return (result, headerChanged || baseChanged || sectionChanged || bodyChanged || attributesChanged);
         }
