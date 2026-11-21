@@ -1,3 +1,5 @@
+#pragma warning disable RSEXPERIMENTAL006 // UnsafeExpressionSyntax is a preview Roslyn API.
+
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Threading;

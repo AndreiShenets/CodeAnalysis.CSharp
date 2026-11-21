@@ -15,11 +15,6 @@
         <DefineConstants>$(DefineConstants);ROSLYN_5_12_OR_GREATER</DefineConstants>
     </PropertyGroup>
 
-    <!-- UnsafeExpressionSyntax (C# 15 preview) is an experimental Roslyn API. -->
-    <PropertyGroup>
-        <NoWarn>$(NoWarn);RSEXPERIMENTAL006</NoWarn>
-    </PropertyGroup>
-
     <PropertyGroup>
         <AssemblyName>AndreiShenets.$(MSBuildProjectName)</AssemblyName>
         <RootNamespace>AndreiShenets.$(MSBuildProjectName)</RootNamespace>
