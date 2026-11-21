@@ -32,7 +32,7 @@ public static partial class CSharpTestExtensions
         public static CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> CreateTest() =>
             new FormatterAnalyzerTest<TAnalyzer>
             {
-                ReferenceAssemblies = ReferenceAssemblies.Net.Net100
+                ReferenceAssemblies = TestReferenceAssemblies.Net110
             };
 
         public static Task VerifyAsync(string code, CancellationToken cancellationToken = default) =>
@@ -76,7 +76,7 @@ public static partial class CSharpTestExtensions
         public static CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> CreateTest() =>
             new FormatterCodeFixTest<TAnalyzer, TFix>
             {
-                ReferenceAssemblies = ReferenceAssemblies.Net.Net100
+                ReferenceAssemblies = TestReferenceAssemblies.Net110
             };
 
         public static Task VerifyAsync(string code, string fixedCode, CancellationToken cancellationToken = default) =>
