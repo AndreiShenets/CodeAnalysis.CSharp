@@ -6,11 +6,10 @@
 
     <!-- Main package section -->
     <ItemGroup>
-        <PackageVersion Include="Microsoft.CodeAnalysis" Version="5.9.0"/>
-        <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.9.0"/>
-        <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0"/>
-        <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.9.0"/>
-        <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.13"/>
+        <PackageVersion Include="Microsoft.CodeAnalysis" Version="$(RoslynVersion)"/>
+        <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="$(RoslynVersion)"/>
+        <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="$(RoslynVersion)"/>
+        <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="$(RoslynVersion)"/>
     </ItemGroup>
 
     <!-- Required for tests only section -->
@@ -18,8 +17,10 @@
         <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Analyzer.Testing" Version="1.1.4"/>
         <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.CodeFix.Testing" Version="1.1.4"/>
         <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0"/>
-        <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.1"/>
+        <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3"/>
         <PackageVersion Include="NSubstitute" Version="6.2.0"/>
-        <PackageVersion Include="TUnit" Version="1.75.0"/>
+        <PackageVersion Include="TUnit" Version="1.87.12"/>
+        <!-- Transitive pin: testing packages pull a vulnerable version via NuGet.Packaging. -->
+        <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.0"/>
     </ItemGroup>
 </Project>

@@ -44,4 +44,46 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_predicted_multiline_named_value_moves_below_name_colon_in_one_fix() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                static int M(System.Func<int, int> selector) => 0;
+
+                void N()
+                {
+                    M↓(selector: x => { return x; })↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                static int M(System.Func<int, int> selector) => 0;
+
+                void N()
+                {
+                    M(
+                        selector:
+                            x =>
+                            {
+                                return x;
+                            }
+                    );
+                }
+            }
+            """
+        );
 }

@@ -101,6 +101,72 @@ public class LayoutTests
         typeof(ArgumentSyntax),
         typeof(ArgumentListSyntax),
         AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.Literal
+    )]
+    public Task Fix_name_colon_moves_multiline_value_below_and_ref_kind_stays_with_value() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                static int[] items = [0];
+
+                void M(string text, ref int target)
+                {
+                    M(
+                        ↓text: @"first
+            exact second line"↑,
+                        ↓target: ref items[
+                            0
+                        ]↑
+                    );
+
+                    M(
+                        "",
+                        ref items[
+                            0
+                        ]
+                    );
+                }
+            }
+            """,
+            """
+            class C
+            {
+                static int[] items = [0];
+
+                void M(string text, ref int target)
+                {
+                    M(
+                        text:
+                            @"first
+            exact second line",
+                        target:
+                            ref items[
+                                0
+                            ]
+                    );
+
+                    M(
+                        "",
+                        ref items[
+                            0
+                        ]
+                    );
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentSyntax),
+        typeof(ArgumentListSyntax),
+        AssertionKind.Fix,
         Trigger.MissingWhitespace,
         Layout.SingleLine,
         ExpectedAction.Normalize,

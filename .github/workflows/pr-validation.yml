@@ -36,3 +36,6 @@ jobs:
 
       - name: Test
         run: dotnet test --solution CodeAnalysis.CSharp.slnx --configuration Release --no-build
+
+      - name: Build for Roslyn 5.9 (.NET 10 SDK)
+        run: dotnet build src/CodeAnalysis.CSharp.CodeFixes/CodeAnalysis.CSharp.CodeFixes.csproj --configuration Release -p:RoslynVersion=5.9.0
