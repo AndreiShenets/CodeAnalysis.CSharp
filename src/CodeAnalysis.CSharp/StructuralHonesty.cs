@@ -13,7 +13,6 @@ internal static class StructuralHonesty
 {
     internal static ImmutableArray<SyntaxKind> SupportedKinds { get; } =
         [
-            // Do not remove, required for future
             SyntaxKind.MethodDeclaration,
             SyntaxKind.ExplicitInterfaceSpecifier,
             SyntaxKind.InterfaceDeclaration,
@@ -186,13 +185,12 @@ internal static class StructuralHonesty
             SyntaxKind.OrPattern,
             SyntaxKind.ParenthesizedPattern,
             SyntaxKind.Interpolation,
+            SyntaxKind.StringLiteralExpression,
+            SyntaxKind.Utf8StringLiteralExpression,
+            SyntaxKind.InterpolatedStringExpression,
 #if ROSLYN_5_12_OR_GREATER
             SyntaxKind.WithElement,
 #endif
-            // SyntaxKind.MultiLineRawStringLiteralToken,
-
-            // Reviewed and explicitly not supported: no layout of their own; children format through their owners.
-            // SyntaxKind.InterpolatedStringExpression,
         ];
 
     /// <summary>

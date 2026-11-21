@@ -187,7 +187,7 @@ public class LayoutTests
         Items = ItemCount.Single,
         Trivia = TriviaKind.Literal
     )]
-    public Task Fix_multiline_argument_chops_list_without_shifting_literal_interior() =>
+    public Task Fix_multiline_argument_chops_list_and_aligns_raw_string_with_moved_opener() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """"
             class C
@@ -211,10 +211,10 @@ public class LayoutTests
                     var value =
                         map[
                             """
-                          first
+                            first
 
-                          last
-                          """
+                            last
+                            """
                         ];
                 }
             }
