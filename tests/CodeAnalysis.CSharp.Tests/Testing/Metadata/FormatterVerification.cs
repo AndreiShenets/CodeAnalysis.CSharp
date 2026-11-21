@@ -70,8 +70,6 @@ internal interface IFormatterVerification
 internal sealed class FormatterAnalyzerTest<TAnalyzer> : CSharpAnalyzerTest<TAnalyzer, DefaultVerifier>, IFormatterVerification
     where TAnalyzer : DiagnosticAnalyzer, new()
 {
-    public FormatterAnalyzerTest() => ReferenceAssemblies = ReferenceAssemblies.Net.Net100;
-
     public AssertionKind? Assertion { get; set; }
 
     protected override async Task<(Compilation compilation, ImmutableArray<Diagnostic> generatorDiagnostics)> GetProjectCompilationAsync(
@@ -98,7 +96,6 @@ internal sealed class FormatterCodeFixTest<TAnalyzer, TFix>
     {
         NumberOfIncrementalIterations = 1;
         NumberOfFixAllIterations = 1;
-        ReferenceAssemblies = ReferenceAssemblies.Net.Net100;
     }
 
     public AssertionKind? Assertion { get; set; }
