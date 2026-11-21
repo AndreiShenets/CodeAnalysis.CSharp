@@ -1936,6 +1936,62 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (PointerTypeSyntax)base.VisitPointerType(current)!
         );
 
+    /// <summary>Joins or places the constraint keyword / <c>?</c> boundary.</summary>
+    public override SyntaxNode VisitClassOrStructConstraint(ClassOrStructConstraintSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ClassOrStructConstraintSyntax)base.VisitClassOrStructConstraint(current)!
+        );
+
+    /// <summary>Joins or places the constructor constraint <c>new</c> / <c>(</c> and empty <c>(</c> / <c>)</c> boundaries.</summary>
+    public override SyntaxNode VisitConstructorConstraint(ConstructorConstraintSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ConstructorConstraintSyntax)base.VisitConstructorConstraint(current)!
+        );
+
+    /// <summary>Places the allows clause <c>allows</c> / first-constraint boundary before visiting the constraint, then reconciles after its changes.</summary>
+    public override SyntaxNode VisitAllowsConstraintClause(AllowsConstraintClauseSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (AllowsConstraintClauseSyntax)base.VisitAllowsConstraintClause(current)!
+        );
+
+    /// <summary>Places the <c>ref</c> / <c>struct</c> boundary, moving <c>struct</c> while its line is overlong.</summary>
+    public override SyntaxNode VisitRefStructConstraint(RefStructConstraintSyntax node) =>
+        VisitTwice(
+            node,
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (RefStructConstraintSyntax)base.VisitRefStructConstraint(current)!
+        );
+
     /// <summary>Joins or places the nullable type's element type / <c>?</c> boundary before visiting the element type, then reconciles after its changes.</summary>
     public override SyntaxNode VisitNullableType(NullableTypeSyntax node) =>
         VisitTwice(

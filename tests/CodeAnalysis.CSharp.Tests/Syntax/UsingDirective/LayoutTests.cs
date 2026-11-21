@@ -27,8 +27,6 @@ public class LayoutTests
         CSharpAnalyzerTest<StructuralHonestyAnalyzer, DefaultVerifier> test =
             StructuralHonestyAnalyzer.CreateTest();
 
-        test.ReferenceAssemblies = ReferenceAssemblies.Net.Net90;
-
         test.SolutionTransforms.Add(
             (solution, projectId) =>
                 solution.WithProjectCompilationOptions(

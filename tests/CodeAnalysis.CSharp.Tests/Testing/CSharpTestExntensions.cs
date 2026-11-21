@@ -29,7 +29,11 @@ public static partial class CSharpTestExtensions
     extension<TAnalyzer>(TAnalyzer)
         where TAnalyzer : DiagnosticAnalyzer, new()
     {
-        public static CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> CreateTest() => new FormatterAnalyzerTest<TAnalyzer>();
+        public static CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> CreateTest() =>
+            new FormatterAnalyzerTest<TAnalyzer>
+            {
+                ReferenceAssemblies = ReferenceAssemblies.Net.Net100
+            };
 
         public static Task VerifyAsync(string code, CancellationToken cancellationToken = default) =>
             CreateTest<TAnalyzer>().VerifyAsync(code, cancellationToken);
@@ -69,7 +73,11 @@ public static partial class CSharpTestExtensions
         where TAnalyzer : DiagnosticAnalyzer, new()
         where TFix : CodeFixProvider, new()
     {
-        public static CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> CreateTest() => new FormatterCodeFixTest<TAnalyzer, TFix>();
+        public static CSharpCodeFixTest<TAnalyzer, TFix, DefaultVerifier> CreateTest() =>
+            new FormatterCodeFixTest<TAnalyzer, TFix>
+            {
+                ReferenceAssemblies = ReferenceAssemblies.Net.Net100
+            };
 
         public static Task VerifyAsync(string code, string fixedCode, CancellationToken cancellationToken = default) =>
             CreateTest<TAnalyzer, TFix>().VerifyAsync(code, fixedCode, cancellationToken);

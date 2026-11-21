@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
@@ -56,7 +57,7 @@ internal static class ConstraintSectionExtensions
                     .IsMultilineAfterEmptyJoin(emptyJoinList, node.SyntaxTree, cancellationToken)
                 || clauses.Any(
                     clause =>
-                        clause.Span.IsMultiline(node.SyntaxTree, cancellationToken)
+                        clause.WillBeMultiline(cancellationToken)
                         || !clause.WhereKeyword
                             .GetPreviousToken()
                             .Span
@@ -124,6 +125,63 @@ internal static class ConstraintSectionExtensions
                 newLine,
                 cancellationToken
             );
+        }
+    }
+
+    extension(TextSpan span)
+    {
+        /// <summary>
+        /// Classifies a host span as it will be after contained children's own joins: an empty parameter list's
+        /// whitespace-only interior join, and constraint joins that leave a constraint single-line. Lets a host
+        /// classify header shape before those joins without applying or requesting them. Other breaks count.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Span from class through the body:
+        /// // false: the constraint joins its question token, leaving "class C<T> where T : class? { }"
+        /// class C<T> where T : class
+        ///     ? { }
+        /// // true: the comment keeps the question token separated
+        /// class C<T> where T : class // keep
+        ///     ? { }
+        /// ]]></code></example>
+        internal bool IsMultilineAfterJoins(
+            ParameterListSyntax? list,
+            SyntaxList<TypeParameterConstraintClauseSyntax> clauses,
+            SyntaxTree syntaxTree,
+            CancellationToken cancellationToken
+        )
+        {
+            List<TextSpan> joined = [];
+
+            if (list is not null && span.Contains(list.Span) && list.IsSingleLineAfterEmptyJoin(cancellationToken))
+            {
+                joined.Add(list.Span);
+            }
+
+            foreach (TypeParameterConstraintClauseSyntax clause in clauses)
+            {
+                foreach (TypeParameterConstraintSyntax constraint in clause.Constraints)
+                {
+                    if (span.Contains(constraint.Span) && !constraint.WillBeMultiline(cancellationToken))
+                    {
+                        joined.Add(constraint.Span);
+                    }
+                }
+            }
+
+            int start = span.Start;
+
+            foreach (TextSpan child in joined.OrderBy(child => child.Start))
+            {
+                if (TextSpan.FromBounds(start, child.Start).IsMultiline(syntaxTree, cancellationToken))
+                {
+                    return true;
+                }
+
+                start = child.End;
+            }
+
+            return TextSpan.FromBounds(start, span.End).IsMultiline(syntaxTree, cancellationToken);
         }
     }
 }
