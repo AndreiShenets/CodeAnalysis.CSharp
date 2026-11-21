@@ -702,6 +702,20 @@ internal sealed class StructuralHonestyIndentationWalker
             // A separated ')' closes multiline parentheses at their baseline.
             (SyntaxKind.CloseParenToken, ParenthesizedExpressionSyntax) => (parent, 0),
 
+            // A separated ')' closes multiline keyword-operand parentheses at their baseline.
+            (
+                SyntaxKind.CloseParenToken,
+                UnsafeExpressionSyntax
+                or CheckedExpressionSyntax
+                or SizeOfExpressionSyntax
+                or TypeOfExpressionSyntax
+                or DefaultExpressionSyntax
+                or MakeRefExpressionSyntax
+                or RefTypeExpressionSyntax
+                or RefValueExpressionSyntax
+            )
+                => (parent, 0),
+
             // An interpolation uses its string's baseline, whatever literal text precedes it on its line;
             // a separated '}' closes it there.
             (SyntaxKind.Interpolation, InterpolatedStringExpressionSyntax) => (parent, 0),
@@ -1201,9 +1215,9 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
-    /// Moves guarded control-flow and catch-filter parentheses one level in. When protective trivia keeps
-    /// <c>(</c> below its keyword, <c>(</c> uses the statement or filter baseline + 1, and parts after it through
-    /// <c>)</c> resolve from <c>(</c> instead of the statement or filter. Likewise, when protective trivia keeps
+    /// Moves guarded control-flow, catch-filter and keyword-operand parentheses one level in. When protective
+    /// trivia keeps <c>(</c> below its keyword, <c>(</c> uses the statement, filter or expression baseline + 1, and
+    /// parts after it through <c>)</c> resolve from <c>(</c> instead. Likewise, when protective trivia keeps
     /// <c>foreach</c> or <c>using</c> below <c>await</c>, <c>(</c> follows that keyword's line. Other relations,
     /// including bodies after <c>)</c>, are unchanged.
     /// </summary>
@@ -1246,6 +1260,22 @@ internal sealed class StructuralHonestyIndentationWalker
                     => (statement.FixedKeyword, statement.OpenParenToken, statement.CloseParenToken),
                 CatchFilterClauseSyntax filter
                     => (filter.WhenKeyword, filter.OpenParenToken, filter.CloseParenToken),
+                UnsafeExpressionSyntax expression
+                    => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
+                CheckedExpressionSyntax expression
+                    => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
+                SizeOfExpressionSyntax expression
+                    => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
+                TypeOfExpressionSyntax expression
+                    => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
+                DefaultExpressionSyntax expression
+                    => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
+                MakeRefExpressionSyntax expression
+                    => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
+                RefTypeExpressionSyntax expression
+                    => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
+                RefValueExpressionSyntax expression
+                    => (expression.Keyword, expression.OpenParenToken, expression.CloseParenToken),
                 _ => default
             };
 

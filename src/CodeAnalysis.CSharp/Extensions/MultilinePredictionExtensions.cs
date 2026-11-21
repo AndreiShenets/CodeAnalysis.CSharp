@@ -59,6 +59,22 @@ internal static class MultilinePredictionExtensions
                     => binary.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ParenthesizedExpressionSyntax parentheses
                     => parentheses.WillBeMultiline(options, indentationWalker, cancellationToken),
+                UnsafeExpressionSyntax expression
+                    => expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                CheckedExpressionSyntax expression
+                    => expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                SizeOfExpressionSyntax expression
+                    => expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                TypeOfExpressionSyntax expression
+                    => expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                DefaultExpressionSyntax expression
+                    => expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                MakeRefExpressionSyntax expression
+                    => expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                RefTypeExpressionSyntax expression
+                    => expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                RefValueExpressionSyntax expression
+                    => expression.WillBeMultiline(options, indentationWalker, cancellationToken),
                 InterpolationSyntax interpolation
                     => interpolation.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ConditionalExpressionSyntax conditional

@@ -470,18 +470,20 @@ public class LayoutTests
             class C
             {
                 System.Type type =
-                    typeof(System.Tuple↓<, // slot
-            ,>↑);
+                    ↓typeof(System.Tuple<, // slot
+            ,>)↑;
             }
             """,
             """
             class C
             {
                 System.Type type =
-                    typeof(System.Tuple<
-                        , // slot
-                        ,
-                    >);
+                    typeof(
+                        System.Tuple<
+                            , // slot
+                            ,
+                        >
+                    );
             }
             """
         );
@@ -504,18 +506,20 @@ public class LayoutTests
             class C
             {
                 System.Type type =
-                    typeof(System.Collections.Generic.List↓<
+                    ↓typeof(System.Collections.Generic.List<
             /* slot */
-                        >↑);
+                        >)↑;
             }
             """,
             """
             class C
             {
                 System.Type type =
-                    typeof(System.Collections.Generic.List<
-                        /* slot */
-                    >);
+                    typeof(
+                        System.Collections.Generic.List<
+                            /* slot */
+                        >
+                    );
             }
             """
         );

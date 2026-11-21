@@ -86,24 +86,26 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_inline_typeof_tuple_uses_the_baseline_of_the_code_leading_its_line() =>
+    public Task Fix_multiline_typeof_tuple_moves_below_open_paren_at_content_level() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 System.Type type =
-                    typeof(↓(int,
-                long)↑);
+                    ↓typeof((int,
+                long))↑;
             }
             """,
             """
             class C
             {
                 System.Type type =
-                    typeof((
-                        int,
-                        long
-                    ));
+                    typeof(
+                        (
+                            int,
+                            long
+                        )
+                    );
             }
             """
         );

@@ -5,8 +5,6 @@ using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing.Metadata;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-#pragma warning disable RSEXPERIMENTAL006 // UnsafeExpressionSyntax is a preview Roslyn API.
-
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Syntax.UnsafeExpression;
 
 public class LayoutTests
