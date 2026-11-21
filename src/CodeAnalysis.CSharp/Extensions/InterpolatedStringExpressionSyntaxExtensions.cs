@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
@@ -44,10 +45,12 @@ internal static class InterpolatedStringExpressionSyntaxExtensions
             }
 
             SyntaxToken end = node.StringEndToken;
-            string oldIndentation = end.Text.GetLastLineIndentation();
+            string startText = node.StringStartToken.Text;
+            string endText = end.Text;
+            ReadOnlySpan<char> oldIndentation = endText.GetLastLineIndentation();
             string newIndentation = node.GetRawStringCloserIndentation(options, indentationWalker);
 
-            if (oldIndentation == newIndentation)
+            if (oldIndentation.SequenceEqual(newIndentation.AsSpan()))
             {
                 return (node, false);
             }
@@ -71,11 +74,13 @@ internal static class InterpolatedStringExpressionSyntaxExtensions
                     continue;
                 }
 
-                // The start token ends with a line break; text after an interpolation continues its line.
+                // The start and end tokens hold the delimiter breaks. Between text segments, '{' starts a hole.
+                string originalText = textToken.Text;
+
                 string? text =
-                    textToken.Text.ReplaceRawStringIndentation(
-                        startsAtLineStart: index == 0,
-                        continuesPastEnd: index + 1 < contents.Count,
+                    originalText.ReplaceRawStringIndentation(
+                        precedingLineBreak: index == 0 ? startText[startText.Length - 1] : null,
+                        followingCharacter: index + 1 < contents.Count ? '{' : endText[0],
                         oldIndentation,
                         newIndentation,
                         cancellationToken
@@ -84,6 +89,11 @@ internal static class InterpolatedStringExpressionSyntaxExtensions
                 if (text is null)
                 {
                     return (node, false);
+                }
+
+                if (ReferenceEquals(text, originalText))
+                {
+                    continue;
                 }
 
                 // Only the indentation the compiler removes changes, so the decoded value stays the same.
@@ -97,16 +107,16 @@ internal static class InterpolatedStringExpressionSyntaxExtensions
                     );
             }
 
-            string? endText =
-                end.Text.ReplaceRawStringIndentation(
-                    startsAtLineStart: false,
-                    continuesPastEnd: false,
+            string? alignedEndText =
+                endText.ReplaceRawStringIndentation(
+                    precedingLineBreak: null,
+                    followingCharacter: null,
                     oldIndentation,
                     newIndentation,
                     cancellationToken
                 );
 
-            if (endText is null)
+            if (alignedEndText is null)
             {
                 return (node, false);
             }
@@ -116,8 +126,8 @@ internal static class InterpolatedStringExpressionSyntaxExtensions
                 SyntaxFactory.Token(
                     end.LeadingTrivia,
                     SyntaxKind.InterpolatedRawStringEndToken,
-                    endText,
-                    endText,
+                    alignedEndText,
+                    alignedEndText,
                     end.TrailingTrivia
                 );
 

@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -47,28 +48,24 @@ internal static class LiteralExpressionSyntaxExtensions
             }
 
             string text = token.Text;
-            string oldIndentation = text.GetLastLineIndentation();
+            ReadOnlySpan<char> oldIndentation = text.GetLastLineIndentation();
             string newIndentation = node.GetRawStringCloserIndentation(options, indentationWalker);
 
-            if (oldIndentation == newIndentation)
+            if (oldIndentation.SequenceEqual(newIndentation.AsSpan()))
             {
                 return (node, false);
             }
 
-            // The opener line ends at the first break; content lines and the closer follow it.
-            int contentStart = text.IndexOfLineBreak();
+            string? alignedText =
+                text.ReplaceRawStringIndentation(
+                    precedingLineBreak: null,
+                    followingCharacter: null,
+                    oldIndentation,
+                    newIndentation,
+                    cancellationToken
+                );
 
-            string? content =
-                text.Substring(contentStart)
-                    .ReplaceRawStringIndentation(
-                        startsAtLineStart: false,
-                        continuesPastEnd: false,
-                        oldIndentation,
-                        newIndentation,
-                        cancellationToken
-                    );
-
-            if (content is null)
+            if (alignedText is null)
             {
                 return (node, false);
             }
@@ -78,7 +75,7 @@ internal static class LiteralExpressionSyntaxExtensions
                 SyntaxFactory.Token(
                     token.LeadingTrivia,
                     token.Kind(),
-                    text.Substring(0, contentStart) + content,
+                    alignedText,
                     token.ValueText,
                     token.TrailingTrivia
                 );

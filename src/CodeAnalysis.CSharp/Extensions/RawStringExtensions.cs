@@ -52,14 +52,17 @@ internal static class RawStringExtensions
 
     extension(string text)
     {
-        /// <summary>Returns the index of the first line break, or -1.</summary>
-        internal int IndexOfLineBreak() => text.IndexOfAny(LineBreakCharacters);
-
         /// <summary>
         /// Returns the leading whitespace of the last line: a raw-string closer's indentation.
         /// </summary>
-        /// <example><c>"""⏎    a⏎    """</c> returns four spaces.</example>
-        internal string GetLastLineIndentation()
+        /// <example>The last line below starts with four spaces, so the result spans those four characters.
+        /// <code>
+        /// """
+        ///     a
+        ///     """
+        /// </code>
+        /// </example>
+        internal ReadOnlySpan<char> GetLastLineIndentation()
         {
             int start = text.LastIndexOfAny(LineBreakCharacters) + 1;
             int end = start;
@@ -69,17 +72,16 @@ internal static class RawStringExtensions
                 end++;
             }
 
-            return text.Substring(start, end - start);
+            return text.AsSpan(start, end - start);
         }
 
         /// <summary>
         /// Replaces <paramref name="oldIndentation"/> with <paramref name="newIndentation"/> at each line start
-        /// in a raw-string text segment: after every line break, and at the segment start when it begins a line.
-        /// Line breaks and the rest of each line stay unchanged. A whitespace-only line ending in this segment
-        /// decodes as empty when it is no longer than the old indentation, so it becomes empty; a longer one keeps
-        /// its excess. A line continuing past the segment, such as one followed by an interpolation, is content.
-        /// Returns null when a content line does not start with the old indentation, which valid raw strings
-        /// exclude.
+        /// in a raw-string text segment. Pass the preceding line-break character only when the segment starts
+        /// a line, and the following character when the segment ends before another token. A whitespace-only
+        /// line no longer than the old indentation decodes as empty and normally becomes empty. Retain the new
+        /// indentation when it is needed to keep a bare CR and LF from merging. Return null if the alignment
+        /// would merge those breaks or if a content line does not begin with the old indentation.
         /// </summary>
         /// <example>Old indentation of eight spaces, new of four, segment starting a line:
         /// <code>
@@ -97,79 +99,105 @@ internal static class RawStringExtensions
         /// A segment <c>"Name: "</c> that follows an interpolation and does not start a line is unchanged.
         /// </example>
         internal string? ReplaceRawStringIndentation(
-            bool startsAtLineStart,
-            bool continuesPastEnd,
-            string oldIndentation,
+            char? precedingLineBreak,
+            char? followingCharacter,
+            ReadOnlySpan<char> oldIndentation,
             string newIndentation,
             CancellationToken cancellationToken
         )
         {
-            StringBuilder result = new(text.Length + newIndentation.Length);
-            int index = 0;
-            bool atLineStart = startsAtLineStart;
+            ReadOnlySpan<char> source = text.AsSpan();
+            StringBuilder? result = null;
+            int copyStart = 0;
+            int lineStart = 0;
+            bool continuesPastEnd = followingCharacter is char next && !IsLineBreakCharacter(next);
 
-            while (index < text.Length || (atLineStart && continuesPastEnd))
+            while (lineStart < source.Length || (precedingLineBreak.HasValue && continuesPastEnd))
             {
-                if (atLineStart)
+                cancellationToken.ThrowIfCancellationRequested();
+
+                ReadOnlySpan<char> remaining = source.Slice(lineStart);
+                int breakIndex = remaining.IndexOfAny(LineBreakCharacters);
+                ReadOnlySpan<char> line = breakIndex < 0 ? remaining : remaining.Slice(0, breakIndex);
+
+                if (precedingLineBreak.HasValue)
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
+                    int removeLength;
+                    string replacement;
 
-                    int lineEnd = index;
-
-                    while (lineEnd < text.Length && !IsLineBreakCharacter(text[lineEnd]))
-                    {
-                        lineEnd++;
-                    }
-
-                    bool endsHere = lineEnd < text.Length || !continuesPastEnd;
-
-                    if (endsHere
-                        && IsWhitespaceOnly(text, index, lineEnd)
-                        && lineEnd - index <= oldIndentation.Length
+                    if ((breakIndex >= 0 || !continuesPastEnd)
+                        && line.Length <= oldIndentation.Length
+                        && IsWhitespaceOnly(line)
                     )
                     {
-                        index = lineEnd;
+                        removeLength = line.Length;
+                        replacement = string.Empty;
                     }
-                    else if (index + oldIndentation.Length <= lineEnd
-                        && string.CompareOrdinal(text, index, oldIndentation, 0, oldIndentation.Length) == 0
-                    )
+                    else if (line.StartsWith(oldIndentation))
                     {
-                        _ = result.Append(newIndentation);
-                        index += oldIndentation.Length;
+                        removeLength = oldIndentation.Length;
+                        replacement = newIndentation;
                     }
                     else
                     {
                         return null;
                     }
 
-                    atLineStart = false;
+                    char? nextCharacter = breakIndex >= 0 ? remaining[breakIndex] : followingCharacter;
 
-                    continue;
+                    if (removeLength == line.Length
+                        && replacement.Length == 0
+                        && precedingLineBreak == CarriageReturn
+                        && nextCharacter == LineFeed
+                    )
+                    {
+                        if (newIndentation.Length == 0)
+                        {
+                            return null;
+                        }
+
+                        replacement = newIndentation;
+                    }
+
+                    if (!line.Slice(0, removeLength).SequenceEqual(replacement.AsSpan()))
+                    {
+                        result ??= new(text.Length);
+                        _ = result.Append(text, copyStart, lineStart - copyStart).Append(replacement);
+                        copyStart = lineStart + removeLength;
+                    }
                 }
 
-                char current = text[index];
-
-                _ = result.Append(current);
-                index++;
-
-                if (current == CarriageReturn && index < text.Length && text[index] == LineFeed)
+                if (breakIndex < 0)
                 {
-                    _ = result.Append(LineFeed);
-                    index++;
+                    break;
                 }
 
-                atLineStart = IsLineBreakCharacter(current);
+                char lineBreak = remaining[breakIndex];
+
+                if (lineBreak == CarriageReturn
+                    && breakIndex + 1 < remaining.Length
+                    && remaining[breakIndex + 1] == LineFeed
+                )
+                {
+                    breakIndex++;
+                    lineBreak = LineFeed;
+                }
+
+                precedingLineBreak = lineBreak;
+                lineStart += breakIndex + 1;
             }
 
-            return result.ToString();
+            return result is null
+                ? text
+                : result.Append(text, copyStart, text.Length - copyStart).ToString();
         }
     }
 
-    private static bool IsWhitespaceOnly(string text, int start, int end)
+    private static bool IsWhitespaceOnly(ReadOnlySpan<char> line)
     {
-        for (int index = start; index < end; index++)
+        foreach (char character in line)
         {
-            if (!IsIndentationCharacter(text[index]))
+            if (!char.IsWhiteSpace(character))
             {
                 return false;
             }
@@ -182,5 +210,5 @@ internal static class RawStringExtensions
         char.IsWhiteSpace(character) && !IsLineBreakCharacter(character);
 
     private static bool IsLineBreakCharacter(char character) =>
-        Array.IndexOf(LineBreakCharacters, character) >= 0;
+        character is CarriageReturn or LineFeed or (char)0x85 or (char)0x2028 or (char)0x2029;
 }
