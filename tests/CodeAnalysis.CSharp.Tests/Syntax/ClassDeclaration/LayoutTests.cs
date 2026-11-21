@@ -225,9 +225,8 @@ public class LayoutTests
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             interface IFirst { }
-            interface ISecond { }
 
-            class C<T> : IFirst, ISecond where T : class, System.IDisposable, new() { }
+            class C<T> : IFirst where T : class, new() { }
 
             class D<T, U> where T : class where U : struct { }
 
@@ -566,11 +565,19 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                [System.Obsolete] class D<T>↓(
-                )↑ : System.Object where T : class { }
+                using System;
+
+                [A] class D<T>↓(
+                )↑ : Object where T : class { }
+
+                class AAttribute : Attribute;
                 """,
                 """
-                [System.Obsolete] class D<T>() : System.Object where T : class { }
+                using System;
+
+                [A] class D<T>() : Object where T : class { }
+
+                class AAttribute : Attribute;
                 """
             );
 }

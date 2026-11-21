@@ -180,10 +180,12 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_compact_attribute_sequence_on_compact_record() =>
+    public Task No_diagnostic_for_inline_attribute_sequence_within_threshold() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            [System.Obsolete][System.CLSCompliant(false)] record C<T> where T : class { }
+            using System;
+
+            [Obsolete][Serializable] record C<T> { }
             """
         );
 
@@ -205,7 +207,7 @@ public class HostTests
             [
                 System.Obsolete("unchanged")
             ]
-            readonly record struct C<T>(T Value) where T : class { };
+            record struct C<T>(T Value) where T : class { };
             """
         );
 

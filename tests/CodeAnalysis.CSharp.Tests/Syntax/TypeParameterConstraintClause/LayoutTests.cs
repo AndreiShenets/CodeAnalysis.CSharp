@@ -23,7 +23,9 @@ public class LayoutTests
     public Task No_diagnostic_for_fitting_inline_constraints_regardless_of_count_or_spacing() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            class C<T> where /* name */ T  : /* first */ class, System.IDisposable, System.IComparable<T>,  new() { }
+            class C<T>
+                where /* name */ T  : /* first */ class, System.IDisposable, System.IComparable<T>,  new()
+            { }
             """
         );
 

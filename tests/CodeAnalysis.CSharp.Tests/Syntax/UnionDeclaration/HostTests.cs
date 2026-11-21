@@ -24,7 +24,8 @@ public class HostTests
             """
             interface IMarker { }
 
-            readonly union U<T>(T, int) : IMarker where T : class
+            readonly union U<T>(T, int) : IMarker
+                where T : class
             {
                 public int Kind => 0;
 
@@ -177,10 +178,12 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_compact_attribute_sequence_on_compact_union() =>
+    public Task No_diagnostic_for_inline_attribute_sequence_within_threshold() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            [System.Obsolete][System.CLSCompliant(false)] union U<T>(T, int) where T : class { }
+            using System;
+
+            [Obsolete][Serializable] union U(int, string);
             """
         );
 

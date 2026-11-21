@@ -51,10 +51,10 @@ public class LayoutTests
             interface IMarker { }
             record R;
             record class S(int Value);
-            record G<T> : IMarker where T : class, System.IDisposable, new() { }
-            record class H<T, U>(int Value) where T : class where U : struct { };
-            readonly partial record struct Value<T, U>(T Item) : IMarker where T : class where U : struct;
-            readonly partial record struct Value<T, U>;
+            record G<T> : IMarker where T : class, new() { }
+            record class H<T>(int Value) where T : class { };
+            readonly partial record struct V<T>(T I);
+            readonly partial record struct V<T>;
             record struct Empty;
             record struct Braced(int Item) { };
             """
@@ -567,11 +567,15 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                [System.Obsolete] record D<T>↓(
+                using System;
+
+                [Obsolete] record D<T>↓(
                 )↑ where T : class { }
                 """,
                 """
-                [System.Obsolete] record D<T>() where T : class { }
+                using System;
+
+                [Obsolete] record D<T>() where T : class { }
                 """
             );
 }

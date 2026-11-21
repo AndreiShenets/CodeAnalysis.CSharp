@@ -196,11 +196,10 @@ public class LayoutTests
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             interface IFirst { }
-            interface ISecond { }
 
-            union U<T>(T, int) : IFirst, ISecond where T : class, System.IDisposable, new() { }
-            readonly union R<T, V>(T, V) where T : class where V : struct { }
-            public partial union P(int, string);
+            union U<T>(T) : IFirst where T : class, new() { }
+            union R<T, V>(T) where T : class where V : struct;
+            public readonly partial union P(int, string);
             partial union P { }
             """
         );

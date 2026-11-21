@@ -13,16 +13,14 @@ public class WidthTests
         typeof(AttributeListSyntax),
         typeof(InterfaceDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.OverWidth,
+        Trigger.CompactExpansionThreshold,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 50,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_attribute_exterior_width_stops_before_body_and_constraint_moves() =>
+    public Task Fix_attribute_separation_stops_threshold_before_body_and_constraint_moves() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(50)
             .VerifyAsync(
                 """
                 ↓[System.Obsolete][System.CLSCompliant(false)] interface I<T> where T : class { }↑

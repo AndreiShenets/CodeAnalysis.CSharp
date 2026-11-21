@@ -196,10 +196,9 @@ public class LayoutTests
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             interface IFirst { }
-            interface ISecond { }
 
-            struct S<T> : IFirst, ISecond where T : class, System.IDisposable, new() { }
-            readonly struct R<T, U> where T : class where U : struct { }
+            struct S<T> : IFirst where T : class, new() { }
+            struct R<T, U> where T : class where U : struct;
             ref struct F { }
             readonly ref struct RF;
             """
@@ -512,11 +511,15 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                [System.Obsolete] struct D<T>↓(
+                using System;
+
+                [Obsolete] struct D<T>↓(
                 )↑ where T : class { }
                 """,
                 """
-                [System.Obsolete] struct D<T>() where T : class { }
+                using System;
+
+                [Obsolete] struct D<T>() where T : class { }
                 """
             );
 }

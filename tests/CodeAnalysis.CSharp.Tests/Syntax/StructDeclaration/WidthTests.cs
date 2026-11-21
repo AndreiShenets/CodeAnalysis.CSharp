@@ -10,24 +10,22 @@ public class WidthTests
 {
     [Test]
     [TestArea(
+        typeof(BaseListSyntax),
         typeof(StructDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
-        Trigger.OverWidth,
+        Trigger.CompactExpansionThreshold,
         Layout.SingleLine,
         ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 55
+        WidthPosition.Above
     )]
-    public Task Fix_constraint_section_stops_width_before_interface_placement() =>
+    public Task Fix_constraint_section_stops_threshold_before_interface_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(55)
             .VerifyAsync(
                 """
                 interface IFirst { }
                 interface ISecond { }
 
-                ↓[System.Obsolete][System.Serializable] public partial struct S<T>(int value) : IFirst, ISecond where T : class { }↑
+                ↓[System.Obsolete][System.Serializable] public struct S<T>(int value) : IFirst, ISecond where T : class { }↑
                 """,
                 """
                 interface IFirst { }
@@ -35,7 +33,7 @@ public class WidthTests
 
                 [System.Obsolete]
                 [System.Serializable]
-                public partial struct S<T>(int value) : IFirst, ISecond
+                public struct S<T>(int value) : IFirst, ISecond
                     where T : class
                 { }
                 """
@@ -72,29 +70,25 @@ public class WidthTests
         typeof(StructDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
-        Trigger.OverWidth,
+        Trigger.CompactExpansionThreshold,
         Layout.SingleLine,
         ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 71
+        WidthPosition.Above
     )]
-    public Task Fix_body_width_stops_before_constraint_section_expansion() =>
+    public Task Fix_body_placement_stops_threshold_before_constraint_section_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(71)
             .VerifyAsync(
                 """
                 interface IFirst { }
-                interface ISecond { }
 
-                ↓[System.Obsolete][System.Serializable] public partial struct S<T>(int value) : IFirst, ISecond where T : class { }↑
+                ↓[System.Obsolete][System.Serializable] public struct S<T>(int v) : IFirst where T : class { }↑
                 """,
                 """
                 interface IFirst { }
-                interface ISecond { }
 
                 [System.Obsolete]
                 [System.Serializable]
-                public partial struct S<T>(int value) : IFirst, ISecond where T : class
+                public struct S<T>(int v) : IFirst where T : class
                 { }
                 """
             );
@@ -197,7 +191,7 @@ public class WidthTests
                 interface IFirst { }
                 interface ISecond { }
 
-                ↓[System.Obsolete][System.Serializable] public partial struct S<T, U>(int value) : IFirst, ISecond where T : class, new() where U : class, System.Collections.Generic.IEnumerable<T>, new() { }↑
+                ↓[System.Obsolete][System.Serializable] public struct S<T, U>(int value) : IFirst, ISecond where T : class, new() where U : class, System.Collections.Generic.IEnumerable<T>, new() { }↑
                 """,
                 """
                 interface IFirst { }
@@ -205,7 +199,7 @@ public class WidthTests
 
                 [System.Obsolete]
                 [System.Serializable]
-                public partial struct S<T, U>(int value) : IFirst, ISecond
+                public struct S<T, U>(int value) : IFirst, ISecond
                     where T : class, new()
                     where U
                         : class,
@@ -361,30 +355,22 @@ public class WidthTests
         typeof(AttributeListSyntax),
         typeof(StructDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.OverWidth,
+        Trigger.CompactExpansionThreshold,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 75,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_attribute_exterior_width_stops_before_body_placement() =>
+    public Task Fix_attribute_separation_stops_threshold_before_body_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(75)
             .VerifyAsync(
                 """
-                interface IFirst { }
-                interface ISecond { }
-
-                ↓[System.Obsolete][System.Serializable] public partial struct S<T>(int value) : IFirst, ISecond where T : class { }↑
+                ↓[System.Obsolete][System.Serializable] public struct S<T>(int value) where T : class { }↑
                 """,
                 """
-                interface IFirst { }
-                interface ISecond { }
-
                 [System.Obsolete]
                 [System.Serializable]
-                public partial struct S<T>(int value) : IFirst, ISecond where T : class { }
+                public struct S<T>(int value) where T : class { }
                 """
             );
 

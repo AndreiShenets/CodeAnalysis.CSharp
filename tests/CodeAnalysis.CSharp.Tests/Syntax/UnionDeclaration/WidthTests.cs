@@ -10,24 +10,22 @@ public class WidthTests
 {
     [Test]
     [TestArea(
+        typeof(BaseListSyntax),
         typeof(UnionDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
-        Trigger.OverWidth,
+        Trigger.CompactExpansionThreshold,
         Layout.SingleLine,
         ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 51
+        WidthPosition.Above
     )]
-    public Task Fix_constraint_section_stops_width_before_interface_placement() =>
+    public Task Fix_constraint_section_stops_threshold_before_interface_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(51)
             .VerifyAsync(
                 """
                 interface IFirst { }
                 interface ISecond { }
 
-                ↓[System.Obsolete][System.Serializable] public partial union U<T>(T, int) : IFirst, ISecond where T : class { }↑
+                ↓[System.Obsolete][System.Serializable] public union U<T>(T, int) : IFirst, ISecond where T : class { }↑
                 """,
                 """
                 interface IFirst { }
@@ -35,7 +33,7 @@ public class WidthTests
 
                 [System.Obsolete]
                 [System.Serializable]
-                public partial union U<T>(T, int) : IFirst, ISecond
+                public union U<T>(T, int) : IFirst, ISecond
                     where T : class
                 { }
                 """
@@ -72,29 +70,25 @@ public class WidthTests
         typeof(UnionDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
-        Trigger.OverWidth,
+        Trigger.CompactExpansionThreshold,
         Layout.SingleLine,
         ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 67
+        WidthPosition.Above
     )]
-    public Task Fix_body_width_stops_before_constraint_section_expansion() =>
+    public Task Fix_body_placement_stops_threshold_before_constraint_section_expansion() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(67)
             .VerifyAsync(
                 """
                 interface IFirst { }
-                interface ISecond { }
 
-                ↓[System.Obsolete][System.Serializable] public partial union U<T>(T, int) : IFirst, ISecond where T : class { }↑
+                ↓[System.Obsolete][System.Serializable] public union U<T>(T, int) : IFirst where T : class { }↑
                 """,
                 """
                 interface IFirst { }
-                interface ISecond { }
 
                 [System.Obsolete]
                 [System.Serializable]
-                public partial union U<T>(T, int) : IFirst, ISecond where T : class
+                public union U<T>(T, int) : IFirst where T : class
                 { }
                 """
             );
@@ -128,11 +122,11 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 29
+        MaxLineLength = 28
     )]
     public Task Fix_identifier_width_preserves_case_types_and_rebases_interfaces_and_constraints() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(29)
+            .WithMaxLineLength(28)
             .VerifyAsync(
                 """
                 interface IMarker { }
@@ -169,7 +163,7 @@ public class WidthTests
                 interface IFirst { }
                 interface ISecond { }
 
-                ↓[System.Obsolete][System.Serializable] public partial union U<T, V>(T, V) : IFirst, ISecond where T : class, new() where V : class, System.Collections.Generic.IEnumerable<T>, new() { }↑
+                ↓[System.Obsolete][System.Serializable] public union U<T, V>(T, V) : IFirst, ISecond where T : class, new() where V : class, System.Collections.Generic.IEnumerable<T>, new() { }↑
                 """,
                 """
                 interface IFirst { }
@@ -177,7 +171,7 @@ public class WidthTests
 
                 [System.Obsolete]
                 [System.Serializable]
-                public partial union U<T, V>(T, V) : IFirst, ISecond
+                public union U<T, V>(T, V) : IFirst, ISecond
                     where T : class, new()
                     where V
                         : class,
@@ -342,30 +336,70 @@ public class WidthTests
         typeof(AttributeListSyntax),
         typeof(UnionDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.OverWidth,
+        Trigger.CompactExpansionThreshold,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 71,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_attribute_exterior_width_stops_before_body_placement() =>
+    public Task Fix_attribute_separation_stops_threshold_before_body_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(71)
             .VerifyAsync(
                 """
-                interface IFirst { }
-                interface ISecond { }
-
-                ↓[System.Obsolete][System.Serializable] public partial union U<T>(T, int) : IFirst, ISecond where T : class { }↑
+                ↓[System.Obsolete][System.Serializable] public union U<T>(T, int) where T : class { }↑
                 """,
                 """
-                interface IFirst { }
-                interface ISecond { }
-
                 [System.Obsolete]
                 [System.Serializable]
-                public partial union U<T>(T, int) : IFirst, ISecond where T : class { }
+                public union U<T>(T, int) where T : class { }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(UnionDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.At
+    )]
+    public Task No_diagnostic_at_threshold_excluding_indentation() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                union Abcdefghij(int, string, long, double, char);
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(UnionDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above
+    )]
+    public Task Fix_one_column_above_threshold() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓union Pets<T>(T, string) where T : class, new() { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    union Pets<T>(T, string) where T : class, new()
+                    { }
+                }
                 """
             );
 

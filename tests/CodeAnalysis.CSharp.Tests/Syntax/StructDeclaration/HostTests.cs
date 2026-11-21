@@ -24,7 +24,8 @@ public class HostTests
             """
             interface IMarker { }
 
-            readonly struct S<T>(T value) : IMarker where T : class
+            readonly struct S<T>(T value) : IMarker
+                where T : class
             {
                 public T Value => value;
 
@@ -157,10 +158,12 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_compact_attribute_sequence_on_compact_struct() =>
+    public Task No_diagnostic_for_inline_attribute_sequence_within_threshold() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            [System.Obsolete][System.CLSCompliant(false)] struct S<T> where T : class { }
+            using System;
+
+            [Obsolete][Serializable] struct S<T> { }
             """
         );
 
