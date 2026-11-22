@@ -453,8 +453,7 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Unaligned multiline condition or an authored paren break"
+        Items = ItemCount.Single
     )]
     public Task Fix_unaligned_multiline_condition_or_authored_paren_break_separates_parentheses() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
