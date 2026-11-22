@@ -3,6 +3,7 @@ using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -101,6 +102,60 @@ internal static class UnaryOperandExtensions
             (_, _, bool joinable) = firstEnd.JoinWhitespaceOnlyBoundary(second, default, cancellationToken);
 
             return !joinable;
+        }
+    }
+
+    extension(SyntaxNode node)
+    {
+        /// <summary>
+        /// Tells whether this node will be multiline only through continuation lines: protective trivia keeps a
+        /// unary operand separated at its baseline + 1, and no part has lines of its own that return to a baseline
+        /// (a closer or a chopped operator line). Such a part needs no vertical alignment, so it may stay after a
+        /// narrow left part. Read-only.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// string // keep
+        ///     s                // true: s only continues the pattern
+        /// { Name: "x",
+        ///     Age: 1 }         // false: the property pattern chops and } returns to its baseline
+        /// string s             // false: single-line
+        /// </code></example>
+        internal bool WillBeContinuationOnlyMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        )
+        {
+            return node switch
+            {
+                DeclarationPatternSyntax pattern => Separated(pattern.Type, pattern.Designation),
+                VarPatternSyntax pattern => Separated(pattern.VarKeyword, pattern.Designation),
+                UnaryPatternSyntax pattern => Separated(pattern.OperatorToken, pattern.Pattern),
+                RelationalPatternSyntax pattern => Separated(pattern.OperatorToken, pattern.Expression),
+                ConstantPatternSyntax pattern
+                    => pattern.Expression.WillBeContinuationOnlyMultiline(options, indentationWalker, cancellationToken),
+                PrefixUnaryExpressionSyntax expression => Separated(expression.OperatorToken, expression.Operand),
+                CastExpressionSyntax expression => Separated(expression.CloseParenToken, expression.Expression),
+                RefExpressionSyntax expression => Separated(expression.RefKeyword, expression.Expression),
+                _ => false
+            };
+
+            // Multiline through this boundary's protected separation alone, or through a continuation-only part.
+            bool Separated(SyntaxNodeOrToken first, SyntaxNodeOrToken second) =>
+                (first.StaysSeparatedFrom(second, cancellationToken) || IsContinuationOnly(first) || IsContinuationOnly(second))
+                && IsFlatOrContinuationOnly(first)
+                && IsFlatOrContinuationOnly(second);
+
+            bool IsContinuationOnly(SyntaxNodeOrToken part) =>
+                part.AsNode() is { } child
+                && child.WillBeMultiline(options, indentationWalker, cancellationToken)
+                && child.WillBeContinuationOnlyMultiline(options, indentationWalker, cancellationToken);
+
+            bool IsFlatOrContinuationOnly(SyntaxNodeOrToken part) =>
+                part.AsNode() is not { } child
+                || !child.WillBeMultiline(options, indentationWalker, cancellationToken)
+                || child.WillBeContinuationOnlyMultiline(options, indentationWalker, cancellationToken);
         }
     }
 

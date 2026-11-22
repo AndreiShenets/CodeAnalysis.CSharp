@@ -137,8 +137,21 @@ internal static class IsPatternExpressionSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken)
-                || candidate.Pattern.GetFirstToken().IsSyntaxWidthExceeded(
+            if (node.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken))
+            {
+                // A pattern that only continues on deeper lines needs no alignment, so a narrow left part keeps it.
+                if (!node.Pattern.WillBeContinuationOnlyMultiline(options, indentationWalker, cancellationToken))
+                {
+                    return true;
+                }
+
+                IsPatternExpressionSyntax placed =
+                    (IsPatternExpressionSyntax)indentationWalker.GetInContext(node, candidate);
+
+                return !placed.IsKeyword.FollowsNarrowLeftPart(options, cancellationToken);
+            }
+
+            if (candidate.Pattern.GetFirstToken().IsSyntaxWidthExceeded(
                     candidate.Pattern.GetLastToken(),
                     PatternTextLimit,
                     options.IndentSize,
