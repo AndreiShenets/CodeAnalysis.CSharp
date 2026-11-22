@@ -215,4 +215,29 @@ internal static class BracketedParameterListSyntaxExtensions
                 : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
         }
     }
+
+    extension(BracketedParameterListSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this bracketed parameter list's own parts to the separators of Roslyn's default
+        /// C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// [ int i ,  int j ]
+        /// // After:
+        /// [int i, int j]
+        /// ]]></code></example>
+        internal (BracketedParameterListSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
+                        _ when left.IsIn(node.Parameters) => InlineSeparator.None,
+                        _ when left.IsSeparatorOf(node.Parameters) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

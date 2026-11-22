@@ -159,4 +159,30 @@ internal static class TypeParameterSyntaxExtensions
                     cancellationToken
                 );
     }
+
+    extension(TypeParameterSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this type parameter's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// [A] [B]  in  T
+        /// // After:
+        /// [A][B] in T
+        /// ]]></code></example>
+        internal (TypeParameterSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.VarianceKeyword) => InlineSeparator.Space,
+                        _ when right.Is(node.Identifier) => InlineSeparator.Space,
+                        _ when right.Is(node.VarianceKeyword) => InlineSeparator.Space,
+                        _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

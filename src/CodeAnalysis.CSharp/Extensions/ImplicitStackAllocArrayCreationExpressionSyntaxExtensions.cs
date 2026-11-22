@@ -91,4 +91,30 @@ internal static class ImplicitStackAllocArrayCreationExpressionSyntaxExtensions
             node.HasMultilineSpan(cancellationToken)
             || node.Initializer.WillBeMultiline(options, indentationWalker, cancellationToken);
     }
+
+    extension(ImplicitStackAllocArrayCreationExpressionSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this implicit stack alloc array creation expression's own parts to the
+        /// separators of Roslyn's default C# formatter. Other gaps keep their authored spacing; child interiors belong
+        /// to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// stackalloc [ ]  { 1 }
+        /// // After:
+        /// stackalloc[] { 1 }
+        /// ]]></code></example>
+        internal (ImplicitStackAllocArrayCreationExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.StackAllocKeyword) => InlineSeparator.None,
+                        _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
+                        _ when left.Is(node.CloseBracketToken) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

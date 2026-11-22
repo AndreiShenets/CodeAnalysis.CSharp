@@ -107,4 +107,28 @@ internal static class ArrayTypeSyntaxExtensions
                 ? node.ElementType.GetLastToken()
                 : node.RankSpecifiers[index - 1].CloseBracketToken;
     }
+
+    extension(ArrayTypeSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this array type's own parts to the separators of Roslyn's default C# formatter.
+        /// Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// int [] []
+        /// // After:
+        /// int[][]
+        /// ]]></code></example>
+        internal (ArrayTypeSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.ElementType) => InlineSeparator.None,
+                        _ when left.IsIn(node.RankSpecifiers) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

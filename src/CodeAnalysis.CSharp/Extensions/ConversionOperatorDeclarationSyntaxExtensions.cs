@@ -542,4 +542,38 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
             return (node, trailingChanged || leadingChanged);
         }
     }
+
+    extension(ConversionOperatorDeclarationSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this conversion operator declaration's own parts to the separators of Roslyn's
+        /// default C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// [A] [B(false)]  public  static  implicit  operator  int (C x)  => 0 ;
+        /// // After:
+        /// [A][B(false)] public static implicit operator int(C x) => 0;
+        /// ]]></code></example>
+        internal (ConversionOperatorDeclarationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
+                        _ when left.Is(node.ImplicitOrExplicitKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.OperatorKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.Type) => InlineSeparator.None,
+                        _ when left.Is(node.ExpressionBody) => InlineSeparator.None,
+                        _ when left.Is(node.CheckedKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.ExplicitInterfaceSpecifier) => InlineSeparator.None,
+                        _ when right.Is(node.ExpressionBody) => InlineSeparator.Space,
+                        _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
+                        _ when right.IsIn(node.Modifiers) => InlineSeparator.Space,
+                        _ when right.Is(node.Body) => InlineSeparator.Space,
+                        _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

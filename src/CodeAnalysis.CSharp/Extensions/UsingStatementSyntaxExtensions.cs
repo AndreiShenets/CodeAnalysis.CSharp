@@ -19,8 +19,8 @@ internal static class UsingStatementSyntaxExtensions
         /// Removes blank lines at these boundaries; standalone comments use the following part's baseline.
         /// </summary>
         /// <remarks>
-        /// The resource is either a declaration or an expression and is placed as one part. Authored breaks
-        /// after <c>(</c> and before <c>)</c> are preserved, using the parentheses baseline + 1 and baseline.
+        /// The resource is either a declaration or an expression and is placed as one part. An authored break
+        /// after <c>(</c> or before <c>)</c> separates both, using the parentheses baseline + 1 and baseline.
         /// A multiline resource puts <c>)</c> on its own line and also starts the resource on its own line,
         /// unless it already starts exactly one indentation level after its line-leading keyword. Finally, an
         /// over-width header line breaks after <c>(</c> and before <c>)</c> unless the resource follows a narrow
@@ -143,36 +143,39 @@ internal static class UsingStatementSyntaxExtensions
                     cancellationToken
                 );
 
+            // An authored break before ')' keeps the parentheses separated, so a single-line resource starts its own
+            // line too.
+            bool closerBreakAuthored =
+                !result.GetResource().GetLastToken().Span.ConnectsOnTheSameLineWith(
+                    result.CloseParenToken.Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                );
+
             (result, bool resourceChanged) =
                 result.ReformatBoundaries(
                     [result.OpenParenToken, result.GetResource()],
                     BoundaryLayout.Structural(
                         parenIndentCount + 1,
-                        breakRequired: multilineResource && !resourceAligned
+                        breakRequired:
+                            multilineResource
+                                ? !resourceAligned
+                                : closerBreakAuthored
                     ),
                     options,
                     newLine,
                     cancellationToken
                 );
 
-            // A separated ')' balances a separated resource; otherwise a whitespace-only break joins back.
+            // A separated ')' balances a separated resource.
             bool closerSeparated =
                 multilineResource
+                || closerBreakAuthored
                 || !result.OpenParenToken.Span.ConnectsOnTheSameLineWith(
                     result.GetResource().GetFirstToken().Span,
                     result.SyntaxTree,
                     cancellationToken
                 );
-
-            (result, bool closerJoined) =
-                closerSeparated
-                    ? (result, false)
-                    : result.JoinTokens(
-                        result.GetResource().GetLastToken(),
-                        result.CloseParenToken,
-                        default,
-                        cancellationToken
-                    );
 
             (result, bool closerChanged) =
                 result.ReformatBoundaries(
@@ -232,7 +235,6 @@ internal static class UsingStatementSyntaxExtensions
                 || openerJoined
                 || openerChanged
                 || resourceChanged
-                || closerJoined
                 || closerChanged
                 || statementChanged
                 || widthChanged
@@ -325,5 +327,33 @@ internal static class UsingStatementSyntaxExtensions
                 && resourceInline
                 && !(leading && resourceStart.FollowsNarrowLeftPart(options, cancellationToken));
         }
+    }
+
+    extension(UsingStatementSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this using statement's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// await  using  ( c )  { }
+        /// // After:
+        /// await using (c) { }
+        /// ]]></code></example>
+        internal (UsingStatementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.UsingKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                        _ when left.Is(node.Expression) => InlineSeparator.None,
+                        _ when left.Is(node.Declaration) => InlineSeparator.None,
+                        _ when left.Is(node.CloseParenToken) => InlineSeparator.Space,
+                        _ when left.Is(node.AwaitKeyword) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
     }
 }

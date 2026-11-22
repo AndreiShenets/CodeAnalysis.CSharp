@@ -41,4 +41,33 @@ internal static class ForEachVariableStatementSyntaxExtensions
                 cancellationToken
             );
     }
+
+    extension(ForEachVariableStatementSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this for each variable statement's own parts to the separators of Roslyn's
+        /// default C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// await  foreach  ( (var id, var name)  in  rows )  { }
+        /// // After:
+        /// await foreach ((var id, var name) in rows) { }
+        /// ]]></code></example>
+        internal (ForEachVariableStatementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.ForEachKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                        _ when left.Is(node.Variable) => InlineSeparator.Space,
+                        _ when left.Is(node.InKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.Expression) => InlineSeparator.None,
+                        _ when left.Is(node.CloseParenToken) => InlineSeparator.Space,
+                        _ when left.Is(node.AwaitKeyword) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

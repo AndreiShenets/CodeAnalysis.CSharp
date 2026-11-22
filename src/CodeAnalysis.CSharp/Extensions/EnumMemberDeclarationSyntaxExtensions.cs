@@ -48,4 +48,29 @@ internal static class EnumMemberDeclarationSyntaxExtensions
 
         return (result, joined || changed);
     }
+
+    extension(EnumMemberDeclarationSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this enum member declaration's own parts to the separators of Roslyn's default
+        /// C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// [A] [B(false)]  A  = 1
+        /// // After:
+        /// [A][B(false)] A = 1
+        /// ]]></code></example>
+        internal (EnumMemberDeclarationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.Identifier) => InlineSeparator.Space,
+                        _ when right.Is(node.Identifier) => InlineSeparator.Space,
+                        _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

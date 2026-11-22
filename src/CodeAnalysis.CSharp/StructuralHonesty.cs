@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -195,9 +196,11 @@ internal static class StructuralHonesty
         ];
 
     /// <summary>
-    /// Returns original nodes requiring layout changes. Analysis checks owned layout before children,
-    /// stopping below a changed owner while continuing siblings. FilterSpan prunes unrelated branches
-    /// while retaining ancestor context. Trees with parser diagnostics return no owners.
+    /// Returns original nodes requiring layout changes. Inline spacing is analyzed first; when any owner's gaps
+    /// change, layout is analyzed on the spaced snapshot and its owners map back to the analyzed tree, so layout
+    /// decisions see normalized gaps. Analysis checks owned layout before children, stopping below a changed owner
+    /// while continuing siblings, and an owner nested in another reported owner does not report. FilterSpan prunes
+    /// unrelated branches while retaining ancestor context. Trees with parser diagnostics return no owners.
     /// The semantic model of the root's tree classifies static paths first; owners then come from that annotated
     /// snapshot, with the same spans as the analyzed tree.
     /// </summary>
@@ -242,16 +245,103 @@ internal static class StructuralHonesty
 
         root = root.AnnotateStaticPaths(semanticModel, cancellationToken);
 
-        StructuralHonestySyntaxRewriter rewriter =
-            new(root, options.ToFormattingOptions(), cancellationToken)
+        StructuralHonestyInlineSpacingRewriter spacingAnalysis = new(cancellationToken) { DoAnalysisOnly = true };
+
+        _ = spacingAnalysis.Visit(root);
+
+        if (spacingAnalysis.ChangedOwners.Count == 0)
+        {
+            StructuralHonestySyntaxRewriter rewriter =
+                new(root, options.ToFormattingOptions(), cancellationToken)
+                {
+                    DoAnalysisOnly = true,
+                    FilterSpan = filterSpan
+                };
+
+            _ = rewriter.Visit(root);
+
+            return rewriter.DiagnosticOwners;
+        }
+
+        // Layout runs on the spaced snapshot; its owners map back to the analyzed tree through the shared token
+        // sequence, since spacing changes only trivia.
+        SyntaxNode spaced = new StructuralHonestyInlineSpacingRewriter(cancellationToken).Visit(root)!;
+
+        StructuralHonestySyntaxRewriter layoutAnalysis =
+            new(spaced, options.ToFormattingOptions(), cancellationToken) { DoAnalysisOnly = true };
+
+        _ = layoutAnalysis.Visit(spaced);
+
+        List<SyntaxNode> owners = [.. spacingAnalysis.ChangedOwners];
+        owners.AddRange(layoutAnalysis.DiagnosticOwners.MapToTree(spaced, root));
+
+        return owners.SelectOutermostOwners(filterSpan);
+    }
+
+    /// <summary>
+    /// Maps nodes of a snapshot that differs from <paramref name="original"/> only in trivia to the original nodes
+    /// with the same kind and token range.
+    /// </summary>
+    /// <example>
+    /// A parameter list at <c>(int first, int second)</c> in the spaced snapshot maps to the original list written as
+    /// <c>( int first ,int second)</c>.
+    /// </example>
+    private static IEnumerable<SyntaxNode> MapToTree(
+        this List<SyntaxNode> nodes,
+        SyntaxNode snapshot,
+        SyntaxNode original
+    )
+    {
+        Dictionary<SyntaxToken, int> snapshotIndexes = [];
+        int index = 0;
+
+        foreach (SyntaxToken token in snapshot.DescendantTokens())
+        {
+            snapshotIndexes[token] = index++;
+        }
+
+        SyntaxToken[] originalTokens = [.. original.DescendantTokens()];
+
+        foreach (SyntaxNode node in nodes)
+        {
+            SyntaxToken first = originalTokens[snapshotIndexes[node.GetFirstToken()]];
+            SyntaxToken last = originalTokens[snapshotIndexes[node.GetLastToken()]];
+            TextSpan span = TextSpan.FromBounds(first.SpanStart, last.Span.End);
+
+            for (SyntaxNode? candidate = first.Parent; candidate is not null; candidate = candidate.Parent)
             {
-                DoAnalysisOnly = true,
-                FilterSpan = filterSpan
-            };
+                if (candidate.Span == span && candidate.RawKind == node.RawKind)
+                {
+                    yield return candidate;
 
-        _ = rewriter.Visit(root);
+                    break;
+                }
+            }
+        }
+    }
 
-        return rewriter.DiagnosticOwners;
+    /// <summary>
+    /// Keeps owners within the filter span and drops any owner nested inside another, so a changed owner reports
+    /// and its descendants do not.
+    /// </summary>
+    /// <example>A changed parameter list inside a changed method reports only the method.</example>
+    private static List<SyntaxNode> SelectOutermostOwners(this List<SyntaxNode> owners, TextSpan? filterSpan)
+    {
+        HashSet<SyntaxNode> set = [.. owners];
+        List<SyntaxNode> result = [];
+
+        foreach (SyntaxNode owner in owners)
+        {
+            if ((filterSpan is null || owner.Span.IntersectsWith(filterSpan.Value))
+                && !result.Contains(owner)
+                && !owner.Ancestors().Any(set.Contains)
+            )
+            {
+                result.Add(owner);
+            }
+        }
+
+        return result;
     }
 
     /// <summary>
@@ -285,11 +375,13 @@ internal static class StructuralHonesty
     )
     {
         SyntaxNode annotated = node.AnnotateStaticPaths(semanticModel, cancellationToken);
-        StructuralHonestySyntaxRewriter rewriter = annotated.CreateRewriter(options, cancellationToken);
-        SyntaxNode? result = rewriter.Visit(annotated);
+        StructuralHonestyInlineSpacingRewriter spacing = new(cancellationToken);
+        SyntaxNode spaced = spacing.Visit(annotated)!;
+        StructuralHonestySyntaxRewriter rewriter = spaced.CreateRewriter(options, cancellationToken);
+        SyntaxNode? result = rewriter.Visit(spaced);
 
         // Annotation alone is not a change: an unchanged visit returns the caller's original node.
-        return rewriter.ChangesApplied ? result : node;
+        return spacing.ChangesApplied || rewriter.ChangesApplied ? result : node;
     }
 
     internal static StructuralHonestySyntaxRewriter CreateRewriter(

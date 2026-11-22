@@ -221,4 +221,31 @@ internal static class FieldDeclarationSyntaxExtensions
                 cancellationToken
             );
     }
+
+    extension(FieldDeclarationSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this field declaration's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// [Obsolete]  public  static  int First = 1 ;
+        /// // After:
+        /// [Obsolete] public static int First = 1;
+        /// ]]></code></example>
+        internal (FieldDeclarationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.Declaration) => InlineSeparator.None,
+                        _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
+                        _ when right.IsIn(node.Modifiers) => InlineSeparator.Space,
+                        _ when right.Is(node.Declaration) => InlineSeparator.Space,
+                        _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

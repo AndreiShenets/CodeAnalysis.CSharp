@@ -144,4 +144,30 @@ internal static class ParenthesizedVariableDesignationSyntaxExtensions
                 cancellationToken
             );
     }
+
+    extension(ParenthesizedVariableDesignationSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this parenthesized variable designation's own parts to the separators of
+        /// Roslyn's default C# formatter. Other gaps keep their authored spacing; child interiors belong to their own
+        /// owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// ( k ,  v )
+        /// // After:
+        /// (k, v)
+        /// ]]></code></example>
+        internal (ParenthesizedVariableDesignationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                        _ when left.IsIn(node.Variables) => InlineSeparator.None,
+                        _ when left.IsSeparatorOf(node.Variables) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

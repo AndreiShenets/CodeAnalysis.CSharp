@@ -72,4 +72,27 @@ internal static class ClassOrStructConstraintSyntaxExtensions
             node.QuestionToken.RawKind != 0
             && node.ClassOrStructKeyword.KeepsSeparatedFrom(node.QuestionToken, cancellationToken);
     }
+
+    extension(ClassOrStructConstraintSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this class or struct constraint's own parts to the separators of Roslyn's
+        /// default C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// class ?
+        /// // After:
+        /// class?
+        /// ]]></code></example>
+        internal (ClassOrStructConstraintSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.ClassOrStructKeyword) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

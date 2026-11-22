@@ -257,4 +257,33 @@ internal static class UsingDirectiveSyntaxExtensions
             )
             + (aliasWillBeMultiline ? 1u : 0u);
     }
+
+    extension(UsingDirectiveSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this using directive's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// global  using  unsafe  Pointer =  int* ;
+        /// // After:
+        /// global using unsafe Pointer = int*;
+        /// ]]></code></example>
+        internal (UsingDirectiveSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.UsingKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.Name) => InlineSeparator.None,
+                        _ when left.Is(node.Alias) => InlineSeparator.Space,
+                        _ when left.Is(node.GlobalKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.NamespaceOrType) => InlineSeparator.None,
+                        _ when left.Is(node.StaticKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.UnsafeKeyword) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

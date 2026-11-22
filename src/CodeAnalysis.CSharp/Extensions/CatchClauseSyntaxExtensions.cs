@@ -271,4 +271,28 @@ internal static class CatchClauseSyntaxExtensions
                 cancellationToken
             );
     }
+
+    extension(CatchClauseSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this catch clause's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// catch  (System.Exception)  { }
+        /// // After:
+        /// catch (System.Exception) { }
+        /// ]]></code></example>
+        internal (CatchClauseSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.CatchKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.Declaration) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

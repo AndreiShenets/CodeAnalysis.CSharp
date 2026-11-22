@@ -50,4 +50,27 @@ internal static class ExplicitInterfaceSpecifierSyntaxExtensions
                 cancellationToken
             );
     }
+
+    extension(ExplicitInterfaceSpecifierSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this explicit interface specifier's own parts to the separators of Roslyn's
+        /// default C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// I .
+        /// // After:
+        /// I.
+        /// ]]></code></example>
+        internal (ExplicitInterfaceSpecifierSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.Name) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

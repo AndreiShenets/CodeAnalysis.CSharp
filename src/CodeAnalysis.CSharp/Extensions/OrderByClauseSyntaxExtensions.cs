@@ -189,4 +189,29 @@ internal static class OrderByClauseSyntaxExtensions
         private bool IsInline(SyntaxToken first, SyntaxToken second, CancellationToken cancellationToken) =>
             first.Span.ConnectsOnTheSameLineWith(second.Span, node.SyntaxTree, cancellationToken);
     }
+
+    extension(OrderByClauseSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this order by clause's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// orderby  @item ,  -@item
+        /// // After:
+        /// orderby @item, -@item
+        /// ]]></code></example>
+        internal (OrderByClauseSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.OrderByKeyword) => InlineSeparator.Space,
+                        _ when left.IsIn(node.Orderings) => InlineSeparator.None,
+                        _ when left.IsSeparatorOf(node.Orderings) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

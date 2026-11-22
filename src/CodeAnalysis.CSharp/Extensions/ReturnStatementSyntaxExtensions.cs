@@ -97,4 +97,29 @@ internal static class ReturnStatementSyntaxExtensions
             return (result, joined || valueChanged || terminatorChanged);
         }
     }
+
+    extension(ReturnStatementSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this return statement's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// return  0 ;
+        /// // After:
+        /// return 0;
+        /// ]]></code></example>
+        internal (ReturnStatementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.Expression) => InlineSeparator.None,
+                        _ when right.Is(node.Expression) => InlineSeparator.Space,
+                        _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

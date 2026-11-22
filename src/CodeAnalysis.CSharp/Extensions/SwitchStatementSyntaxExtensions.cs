@@ -224,6 +224,15 @@ internal static class SwitchStatementSyntaxExtensions
                     cancellationToken
                 );
 
+            // An authored break before ')' keeps the parentheses separated, so a single-line expression starts its own
+            // line too.
+            bool closerBreakAuthored =
+                !result.Expression.GetLastToken().Span.ConnectsOnTheSameLineWith(
+                    result.CloseParenToken.Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                );
+
             (result, bool expressionChanged) =
                 result.ReformatBoundaries(
                     [result.OpenParenToken, result.Expression],
@@ -231,27 +240,27 @@ internal static class SwitchStatementSyntaxExtensions
                         parenIndentCount + 1,
                         breakRequired:
                             forWidth
-                            || (multilineExpression && !expressionAligned)
+                            || (
+                                multilineExpression
+                                    ? !expressionAligned
+                                    : closerBreakAuthored
+                            )
                     ),
                     options,
                     newLine,
                     cancellationToken
                 );
 
-            // A separated ')' balances a separated expression; otherwise a whitespace-only break joins back.
+            // A separated ')' balances a separated expression.
             bool closerSeparated =
                 forWidth
                 || multilineExpression
+                || closerBreakAuthored
                 || !result.OpenParenToken.Span.ConnectsOnTheSameLineWith(
                     result.Expression.GetFirstToken().Span,
                     result.SyntaxTree,
                     cancellationToken
                 );
-
-            (result, bool closerJoined) =
-                closerSeparated
-                    ? (result, false)
-                    : result.JoinCloseParen(cancellationToken);
 
             (result, bool closerChanged) =
                 result.ReformatBoundaries(
@@ -267,44 +276,8 @@ internal static class SwitchStatementSyntaxExtensions
                 joined
                 || openerChanged
                 || expressionChanged
-                || closerJoined
                 || closerChanged
             );
-        }
-
-        /// <summary>
-        /// Joins a whitespace-only break between the governing expression and <c>)</c> with no separator.
-        /// Protective trivia leaves the boundary unchanged; the expression interior is unchanged.
-        /// </summary>
-        /// <example>
-        /// <code>
-        /// // Before:
-        /// switch (value
-        /// )
-        /// // After (Changed = true):
-        /// switch (value)
-        /// </code>
-        /// <c>switch (value // keep</c> followed by <c>)</c> is unchanged.
-        /// </example>
-        private (SwitchStatementSyntax Node, bool Changed) JoinCloseParen(CancellationToken cancellationToken)
-        {
-            SyntaxToken last = node.Expression.GetLastToken();
-
-            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
-                last.JoinWhitespaceOnlyBoundary(node.CloseParenToken, default, cancellationToken);
-
-            return joined
-                ? (
-                    node.ReplaceTokens(
-                        [last, node.CloseParenToken],
-                        (original, _) =>
-                            original == last
-                                ? original.WithTrailingTrivia(trailing)
-                                : original.WithLeadingTrivia(leading)
-                    ),
-                    true
-                )
-                : (node, false);
         }
 
         /// <summary>
@@ -456,5 +429,32 @@ internal static class SwitchStatementSyntaxExtensions
                 || closerChanged
             );
         }
+    }
+
+    extension(SwitchStatementSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this switch statement's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// switch  ( value )  {  }
+        /// // After:
+        /// switch (value) { }
+        /// ]]></code></example>
+        internal (SwitchStatementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.SwitchKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                        _ when left.Is(node.Expression) => InlineSeparator.None,
+                        _ when left.Is(node.OpenBraceToken) => InlineSeparator.Space,
+                        _ when left.Is(node.CloseParenToken) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
     }
 }

@@ -469,4 +469,37 @@ internal static class ConstructorDeclarationSyntaxExtensions
             );
         }
     }
+
+    extension(ConstructorDeclarationSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this constructor declaration's own parts to the separators of Roslyn's default
+        /// C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// [A] [B(false)]  protected  internal  C ()  : this(0)  { }
+        /// // After:
+        /// [A][B(false)] protected internal C() : this(0) { }
+        /// ]]></code></example>
+        internal (ConstructorDeclarationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
+                        _ when left.Is(node.Identifier) => InlineSeparator.None,
+                        _ when left.Is(node.ExpressionBody) => InlineSeparator.None,
+                        _ when left.Is(node.Initializer) => InlineSeparator.Space,
+                        _ when right.Is(node.ExpressionBody) => InlineSeparator.Space,
+                        _ when right.Is(node.Initializer) => InlineSeparator.Space,
+                        _ when right.IsIn(node.Modifiers) => InlineSeparator.Space,
+                        _ when right.Is(node.Body) => InlineSeparator.Space,
+                        _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
+                        _ when right.Is(node.Identifier) => InlineSeparator.Space,
+                        _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

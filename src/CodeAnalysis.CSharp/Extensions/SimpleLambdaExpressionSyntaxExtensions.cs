@@ -62,4 +62,30 @@ internal static class SimpleLambdaExpressionSyntaxExtensions
 
     private static List<SyntaxNodeOrToken> GetHeaderParts(SimpleLambdaExpressionSyntax lambda) =>
         [.. lambda.Modifiers, lambda.Parameter];
+
+    extension(SimpleLambdaExpressionSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this simple lambda expression's own parts to the separators of Roslyn's default
+        /// C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// static  async  x  =>  x
+        /// // After:
+        /// static async x => x
+        /// ]]></code></example>
+        internal (SimpleLambdaExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.Parameter) => InlineSeparator.Space,
+                        _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
+                        _ when left.Is(node.ArrowToken) => InlineSeparator.Space,
+                        _ when left.Is(node.AsyncKeyword) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

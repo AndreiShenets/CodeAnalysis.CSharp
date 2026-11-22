@@ -117,4 +117,28 @@ internal static class CaseSwitchLabelSyntaxExtensions
                 : (node, false);
         }
     }
+
+    extension(CaseSwitchLabelSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this case switch label's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// case  1 :
+        /// // After:
+        /// case 1:
+        /// ]]></code></example>
+        internal (CaseSwitchLabelSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.Keyword) => InlineSeparator.Space,
+                        _ when left.Is(node.Value) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

@@ -1783,9 +1783,9 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <example>With default options at statement level 2:
     /// <code>
     /// // Before:
-    ///         return unsafe(*a || *b || *c || *d);
+    ///         return unsafe (*a || *b || *c || *d);
     /// // After:
-    ///         return unsafe(
+    ///         return unsafe (
     ///             *a
     ///             || *b
     ///             || *c

@@ -188,4 +188,31 @@ internal static class ListPatternSyntaxExtensions
                 : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
         }
     }
+
+    extension(ListPatternSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this list pattern's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// [ 1 ,  2 ]  items
+        /// // After:
+        /// [1, 2] items
+        /// ]]></code></example>
+        internal (ListPatternSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.IsSeparatorOf(node.Patterns) && right.IsIn(node.Patterns) => InlineSeparator.Space,
+                        _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
+                        _ when left.IsIn(node.Patterns) => InlineSeparator.None,
+                        _ when left.Is(node.CloseBracketToken) => InlineSeparator.Space,
+                        _ when right.Is(node.CloseBracketToken) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

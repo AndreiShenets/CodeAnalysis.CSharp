@@ -109,4 +109,27 @@ internal static class QueryExpressionSyntaxExtensions
             )
             || indentationWalker.IsMaxLineLengthExceeded(node, node, options);
     }
+
+    extension(QueryExpressionSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this query expression's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// from item in items  select item
+        /// // After:
+        /// from item in items select item
+        /// ]]></code></example>
+        internal (QueryExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.FromClause) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

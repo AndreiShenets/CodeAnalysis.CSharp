@@ -357,4 +357,32 @@ internal static class ParameterSyntaxExtensions
             return parts;
         }
     }
+
+    extension(ParameterSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this parameter's own parts to the separators of Roslyn's default C# formatter.
+        /// Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// [In] [Out]  ref  @C  @x
+        /// // After:
+        /// [In][Out] ref @C @x
+        /// ]]></code></example>
+        internal (ParameterSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.Type) => InlineSeparator.Space,
+                        _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
+                        _ when left.Is(node.Identifier) => InlineSeparator.Space,
+                        _ when right.IsIn(node.Modifiers) => InlineSeparator.Space,
+                        _ when right.Is(node.Type) => InlineSeparator.Space,
+                        _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

@@ -106,4 +106,27 @@ internal static class RefStructConstraintSyntaxExtensions
                 cancellationToken
             );
     }
+
+    extension(RefStructConstraintSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this ref struct constraint's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// ref  struct
+        /// // After:
+        /// ref struct
+        /// ]]></code></example>
+        internal (RefStructConstraintSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.RefKeyword) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

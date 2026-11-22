@@ -194,4 +194,28 @@ internal static class AnonymousObjectMemberDeclaratorSyntaxExtensions
                 : (node, false);
         }
     }
+
+    extension(AnonymousObjectMemberDeclaratorSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this anonymous object member declarator's own parts to the separators of
+        /// Roslyn's default C# formatter. Other gaps keep their authored spacing; child interiors belong to their own
+        /// owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// A =  1
+        /// // After:
+        /// A = 1
+        /// ]]></code></example>
+        internal (AnonymousObjectMemberDeclaratorSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.NameEquals) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

@@ -139,4 +139,28 @@ internal static class ConstructorInitializerSyntaxExtensions
             return (result, true);
         }
     }
+
+    extension(ConstructorInitializerSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this constructor initializer's own parts to the separators of Roslyn's default
+        /// C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// :  base ()
+        /// // After:
+        /// : base()
+        /// ]]></code></example>
+        internal (ConstructorInitializerSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.ColonToken) => InlineSeparator.Space,
+                        _ when left.Is(node.ThisOrBaseKeyword) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

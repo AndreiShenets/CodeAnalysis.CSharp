@@ -105,4 +105,29 @@ internal static class GroupClauseSyntaxExtensions
             || node.GroupExpression.WillBeMultiline(options, indentationWalker, cancellationToken)
             || node.ByExpression.WillBeMultiline(options, indentationWalker, cancellationToken);
     }
+
+    extension(GroupClauseSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this group clause's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// group  item  by  item
+        /// // After:
+        /// group item by item
+        /// ]]></code></example>
+        internal (GroupClauseSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.GroupKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.GroupExpression) => InlineSeparator.Space,
+                        _ when left.Is(node.ByKeyword) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

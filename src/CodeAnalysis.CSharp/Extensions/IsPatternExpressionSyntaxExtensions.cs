@@ -170,4 +170,28 @@ internal static class IsPatternExpressionSyntaxExtensions
                 cancellationToken
             );
     }
+
+    extension(IsPatternExpressionSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this is pattern expression's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// o  is  null
+        /// // After:
+        /// o is null
+        /// ]]></code></example>
+        internal (IsPatternExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.IsKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.Expression) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

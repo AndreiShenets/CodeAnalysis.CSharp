@@ -53,4 +53,27 @@ internal static class OrderingSyntaxExtensions
             );
         }
     }
+
+    extension(OrderingSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this ordering's own parts to the separators of Roslyn's default C# formatter.
+        /// Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// item  ascending
+        /// // After:
+        /// item ascending
+        /// ]]></code></example>
+        internal (OrderingSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.Expression) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

@@ -64,4 +64,31 @@ internal static class RefValueExpressionSyntaxExtensions
                 cancellationToken
             );
     }
+
+    extension(RefValueExpressionSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this ref value expression's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// __refvalue ( r ,  int )
+        /// // After:
+        /// __refvalue(r, int)
+        /// ]]></code></example>
+        internal (RefValueExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.Keyword) => InlineSeparator.None,
+                        _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                        _ when left.Is(node.Expression) => InlineSeparator.None,
+                        _ when left.Is(node.Comma) => InlineSeparator.Space,
+                        _ when left.Is(node.Type) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

@@ -232,4 +232,29 @@ internal static class ArgumentListSyntaxExtensions
                 cancellationToken
             );
     }
+
+    extension(ArgumentListSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this argument list's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// ( 6 ,  7 )
+        /// // After:
+        /// (6, 7)
+        /// ]]></code></example>
+        internal (ArgumentListSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                        _ when left.IsIn(node.Arguments) => InlineSeparator.None,
+                        _ when left.IsSeparatorOf(node.Arguments) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

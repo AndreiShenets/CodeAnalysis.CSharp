@@ -66,4 +66,30 @@ internal static class AnonymousMethodExpressionSyntaxExtensions
 
         return parts;
     }
+
+    extension(AnonymousMethodExpressionSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this anonymous method expression's own parts to the separators of Roslyn's
+        /// default C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// static  async  delegate  (int x)  { }
+        /// // After:
+        /// static async delegate (int x) { }
+        /// ]]></code></example>
+        internal (AnonymousMethodExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.DelegateKeyword) => InlineSeparator.Space,
+                        _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
+                        _ when left.Is(node.ParameterList) => InlineSeparator.Space,
+                        _ when left.Is(node.AsyncKeyword) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

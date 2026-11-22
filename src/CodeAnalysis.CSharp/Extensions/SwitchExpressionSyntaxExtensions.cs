@@ -307,4 +307,32 @@ internal static class SwitchExpressionSyntaxExtensions
                 : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
         }
     }
+
+    extension(SwitchExpressionSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this switch expression's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// x  switch  {  1 => "a" ,  _ => "b"  }
+        /// // After:
+        /// x switch { 1 => "a", _ => "b" }
+        /// ]]></code></example>
+        internal (SwitchExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.GoverningExpression) => InlineSeparator.Space,
+                        _ when left.Is(node.SwitchKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.OpenBraceToken) => InlineSeparator.Space,
+                        _ when left.IsSeparatorOf(node.Arms) => InlineSeparator.Space,
+                        _ when right.IsSeparatorOf(node.Arms) => InlineSeparator.None,
+                        _ when right.Is(node.CloseBraceToken) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

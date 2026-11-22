@@ -78,4 +78,34 @@ internal static class ParenthesizedLambdaExpressionSyntaxExtensions
 
         return parts;
     }
+
+    extension(ParenthesizedLambdaExpressionSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this parenthesized lambda expression's own parts to the separators of Roslyn's
+        /// default C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// [A] [A]  static  int  (int x)  =>  x
+        /// // After:
+        /// [A][A] static int (int x) => x
+        /// ]]></code></example>
+        internal (ParenthesizedLambdaExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.ParameterList) => InlineSeparator.Space,
+                        _ when left.Is(node.ArrowToken) => InlineSeparator.Space,
+                        _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
+                        _ when left.Is(node.ReturnType) => InlineSeparator.Space,
+                        _ when left.Is(node.AsyncKeyword) => InlineSeparator.Space,
+                        _ when right.Is(node.ParameterList) => InlineSeparator.Space,
+                        _ when right.IsIn(node.Modifiers) => InlineSeparator.Space,
+                        _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

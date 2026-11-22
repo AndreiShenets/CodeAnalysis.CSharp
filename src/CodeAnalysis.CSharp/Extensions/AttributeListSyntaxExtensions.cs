@@ -249,4 +249,30 @@ internal static class AttributeListSyntaxExtensions
             }
         }
     }
+
+    extension(AttributeListSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this attribute list's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// [ assembly:  System.CLSCompliant(true) ,  System.Reflection.AssemblyTitle("") ]
+        /// // After:
+        /// [assembly: System.CLSCompliant(true), System.Reflection.AssemblyTitle("")]
+        /// ]]></code></example>
+        internal (AttributeListSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
+                        _ when left.IsIn(node.Attributes) => InlineSeparator.None,
+                        _ when left.Is(node.Target) => InlineSeparator.Space,
+                        _ when left.IsSeparatorOf(node.Attributes) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

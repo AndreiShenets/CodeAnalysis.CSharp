@@ -19,7 +19,7 @@ internal static class WhileStatementSyntaxExtensions
         /// Removes blank lines at these boundaries; standalone comments use the following part's baseline.
         /// </summary>
         /// <remarks>
-        /// Authored breaks after <c>(</c> and before <c>)</c> are preserved, using baseline + 1 and baseline.
+        /// An authored break after <c>(</c> or before <c>)</c> separates both, using baseline + 1 and baseline.
         /// A multiline condition puts <c>)</c> on its own line and also starts the condition on its own line,
         /// unless it already starts exactly one indentation level after a line-leading <c>while</c>, so its
         /// continuation lines align with it. Finally, an over-width header line breaks after <c>(</c> and
@@ -103,31 +103,39 @@ internal static class WhileStatementSyntaxExtensions
                     cancellationToken
                 );
 
+            // An authored break before ')' keeps the parentheses separated, so a single-line condition starts its own
+            // line too.
+            bool closerBreakAuthored =
+                !result.Condition.GetLastToken().Span.ConnectsOnTheSameLineWith(
+                    result.CloseParenToken.Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                );
+
             (result, bool conditionChanged) =
                 result.ReformatBoundaries(
                     [result.OpenParenToken, result.Condition],
                     BoundaryLayout.Structural(
                         parenIndentCount + 1,
-                        breakRequired: multilineCondition && !conditionAligned
+                        breakRequired:
+                            multilineCondition
+                                ? !conditionAligned
+                                : closerBreakAuthored
                     ),
                     options,
                     newLine,
                     cancellationToken
                 );
 
-            // A separated ')' balances a separated condition; otherwise a whitespace-only break joins back.
+            // A separated ')' balances a separated condition.
             bool closerSeparated =
                 multilineCondition
+                || closerBreakAuthored
                 || !result.OpenParenToken.Span.ConnectsOnTheSameLineWith(
                     result.Condition.GetFirstToken().Span,
                     result.SyntaxTree,
                     cancellationToken
                 );
-
-            (result, bool closerJoined) =
-                closerSeparated
-                    ? (result, false)
-                    : result.JoinCloseParen(cancellationToken);
 
             (result, bool closerChanged) =
                 result.ReformatBoundaries(
@@ -185,46 +193,10 @@ internal static class WhileStatementSyntaxExtensions
                 joined
                 || openerChanged
                 || conditionChanged
-                || closerJoined
                 || closerChanged
                 || statementChanged
                 || widthChanged
             );
-        }
-
-        /// <summary>
-        /// Joins a whitespace-only break between the condition and <c>)</c> with no separator.
-        /// Protective trivia leaves the boundary unchanged; the condition interior is unchanged.
-        /// </summary>
-        /// <example>
-        /// <code>
-        /// // Before:
-        /// while (a &amp;&amp; b
-        /// )
-        /// // After (Changed = true):
-        /// while (a &amp;&amp; b)
-        /// </code>
-        /// <c>while (a &amp;&amp; b // keep</c> followed by <c>)</c> is unchanged.
-        /// </example>
-        private (WhileStatementSyntax Node, bool Changed) JoinCloseParen(CancellationToken cancellationToken)
-        {
-            SyntaxToken last = node.Condition.GetLastToken();
-
-            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
-                last.JoinWhitespaceOnlyBoundary(node.CloseParenToken, default, cancellationToken);
-
-            return joined
-                ? (
-                    node.ReplaceTokens(
-                        [last, node.CloseParenToken],
-                        (original, _) =>
-                            original == last
-                                ? original.WithTrailingTrivia(trailing)
-                                : original.WithLeadingTrivia(leading)
-                    ),
-                    true
-                )
-                : (node, false);
         }
 
         /// <summary>
@@ -264,5 +236,31 @@ internal static class WhileStatementSyntaxExtensions
                 && conditionInline
                 && !(leading && conditionStart.FollowsNarrowLeftPart(options, cancellationToken));
         }
+    }
+
+    extension(WhileStatementSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this while statement's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// while  ( a )  ;
+        /// // After:
+        /// while (a) ;
+        /// ]]></code></example>
+        internal (WhileStatementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.WhileKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                        _ when left.Is(node.Condition) => InlineSeparator.None,
+                        _ when left.Is(node.CloseParenToken) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
     }
 }

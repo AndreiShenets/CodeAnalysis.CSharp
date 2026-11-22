@@ -41,4 +41,27 @@ internal static class MemberBindingExpressionSyntaxExtensions
                 cancellationToken
             );
     }
+
+    extension(MemberBindingExpressionSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this member binding expression's own parts to the separators of Roslyn's
+        /// default C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// . X
+        /// // After:
+        /// .X
+        /// ]]></code></example>
+        internal (MemberBindingExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.OperatorToken) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

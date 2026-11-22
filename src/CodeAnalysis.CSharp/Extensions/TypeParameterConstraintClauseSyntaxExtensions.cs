@@ -370,4 +370,31 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
                 _ => constraint.HasMultilineSpan(cancellationToken)
             };
     }
+
+    extension(TypeParameterConstraintClauseSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this type parameter constraint clause's own parts to the separators of Roslyn's
+        /// default C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// where  T  :  class ,  new()
+        /// // After:
+        /// where T : class, new()
+        /// ]]></code></example>
+        internal (TypeParameterConstraintClauseSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.WhereKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.Name) => InlineSeparator.Space,
+                        _ when left.Is(node.ColonToken) => InlineSeparator.Space,
+                        _ when left.IsIn(node.Constraints) => InlineSeparator.None,
+                        _ when left.IsSeparatorOf(node.Constraints) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

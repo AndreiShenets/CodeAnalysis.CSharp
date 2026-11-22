@@ -106,4 +106,28 @@ internal static class VariableDeclaratorSyntaxExtensions
             return (result, joined || boundaryChanged);
         }
     }
+
+    extension(VariableDeclaratorSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this variable declarator's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// i  = 0
+        /// // After:
+        /// i = 0
+        /// ]]></code></example>
+        internal (VariableDeclaratorSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when right.Is(node.Initializer) => InlineSeparator.Space,
+                        _ when right.Is(node.ArgumentList) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

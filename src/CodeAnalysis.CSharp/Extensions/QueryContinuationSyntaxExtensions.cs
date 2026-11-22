@@ -57,4 +57,28 @@ internal static class QueryContinuationSyntaxExtensions
             return (result, identifierChanged || bodyChanged);
         }
     }
+
+    extension(QueryContinuationSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this query continuation's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// into  g  select g
+        /// // After:
+        /// into g select g
+        /// ]]></code></example>
+        internal (QueryContinuationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.IntoKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.Identifier) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

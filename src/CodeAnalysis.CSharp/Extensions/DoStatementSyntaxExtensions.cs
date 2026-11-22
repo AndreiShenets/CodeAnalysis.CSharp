@@ -21,7 +21,7 @@ internal static class DoStatementSyntaxExtensions
         /// use the following part's baseline.
         /// </summary>
         /// <remarks>
-        /// Authored breaks after <c>(</c> and before <c>)</c> are preserved, using baseline + 1 and baseline.
+        /// An authored break after <c>(</c> or before <c>)</c> separates both, using baseline + 1 and baseline.
         /// A multiline condition puts <c>)</c> on its own line and also starts the condition on its own line,
         /// unless it already starts exactly one indentation level after <c>while</c>, so its continuation lines
         /// align with it. Finally, an over-width <c>while</c> line breaks after <c>(</c> and before <c>)</c>
@@ -132,35 +132,39 @@ internal static class DoStatementSyntaxExtensions
                     cancellationToken
                 );
 
+            // An authored break before ')' keeps the parentheses separated, so a single-line condition starts its own
+            // line too.
+            bool closerBreakAuthored =
+                !result.Condition.GetLastToken().Span.ConnectsOnTheSameLineWith(
+                    result.CloseParenToken.Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                );
+
             (result, bool conditionChanged) =
                 result.ReformatBoundaries(
                     [result.OpenParenToken, result.Condition],
                     BoundaryLayout.Structural(
                         parenIndentCount + 1,
-                        breakRequired: multilineCondition && !conditionAligned
+                        breakRequired:
+                            multilineCondition
+                                ? !conditionAligned
+                                : closerBreakAuthored
                     ),
                     options,
                     newLine,
                     cancellationToken
                 );
 
-            // A separated ')' balances a separated condition; otherwise a whitespace-only break joins back.
+            // A separated ')' balances a separated condition.
             bool closerSeparated =
                 multilineCondition
+                || closerBreakAuthored
                 || !result.OpenParenToken.Span.ConnectsOnTheSameLineWith(
                     result.Condition.GetFirstToken().Span,
                     result.SyntaxTree,
                     cancellationToken
                 );
-
-            (result, bool closerJoined) =
-                closerSeparated
-                    ? (result, false)
-                    : result.JoinTokenBoundary(
-                        result.Condition.GetLastToken(),
-                        result.CloseParenToken,
-                        cancellationToken
-                    );
 
             (result, bool closerChanged) =
                 result.ReformatBoundaries(
@@ -218,7 +222,6 @@ internal static class DoStatementSyntaxExtensions
                 || joined
                 || openerChanged
                 || conditionChanged
-                || closerJoined
                 || closerChanged
                 || terminatorJoined
                 || terminatorChanged
@@ -297,5 +300,36 @@ internal static class DoStatementSyntaxExtensions
                 && conditionInline
                 && !conditionStart.FollowsNarrowLeftPart(options, cancellationToken);
         }
+    }
+
+    extension(DoStatementSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this do statement's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// do ;  while  ( a ) ;
+        /// // After:
+        /// do; while (a);
+        /// ]]></code></example>
+        internal (DoStatementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        // do; takes no space before an empty statement.
+                        _ when left.Is(node.DoKeyword) && right.IsKind(SyntaxKind.EmptyStatement) =>
+                            InlineSeparator.None,
+                        _ when left.Is(node.DoKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.WhileKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                        _ when left.Is(node.Condition) => InlineSeparator.None,
+                        _ when left.Is(node.CloseParenToken) => InlineSeparator.None,
+                        _ when left.Is(node.Statement) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
     }
 }

@@ -138,4 +138,33 @@ internal static class NamespaceDeclarationSyntaxExtensions
     /// <example>namespace N { using System; struct S { } } returns [using System;, struct S { }].</example>
     private static IEnumerable<SyntaxNode> GetEntries(NamespaceDeclarationSyntax node) =>
         node.Externs.Cast<SyntaxNode>().Concat(node.Usings).Concat(node.Members);
+
+    extension(NamespaceDeclarationSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this namespace declaration's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// namespace  N  {  using Alias = System.String;  struct S { }  }
+        /// // After:
+        /// namespace N { using Alias = System.String; struct S { } }
+        /// ]]></code></example>
+        internal (NamespaceDeclarationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.NamespaceKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.Name) => InlineSeparator.Space,
+                        _ when left.Is(node.OpenBraceToken) => InlineSeparator.Space,
+                        _ when left.IsIn(node.Usings) => InlineSeparator.Space,
+                        _ when left.IsIn(node.Members) => InlineSeparator.Space,
+                        _ when left.IsIn(node.Externs) => InlineSeparator.Space,
+                        _ when left.Is(node.CloseBraceToken) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

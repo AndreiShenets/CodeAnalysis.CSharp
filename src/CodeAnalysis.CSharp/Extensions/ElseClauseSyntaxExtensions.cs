@@ -85,4 +85,27 @@ internal static class ElseClauseSyntaxExtensions
             );
         }
     }
+
+    extension(ElseClauseSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this else clause's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// else  { }
+        /// // After:
+        /// else { }
+        /// ]]></code></example>
+        internal (ElseClauseSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.ElseKeyword) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

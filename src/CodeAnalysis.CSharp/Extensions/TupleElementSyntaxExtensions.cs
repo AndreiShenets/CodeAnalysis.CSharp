@@ -101,4 +101,27 @@ internal static class TupleElementSyntaxExtensions
         ) =>
             node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken);
     }
+
+    extension(TupleElementSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this tuple element's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// long  A
+        /// // After:
+        /// long A
+        /// ]]></code></example>
+        internal (TupleElementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.Type) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

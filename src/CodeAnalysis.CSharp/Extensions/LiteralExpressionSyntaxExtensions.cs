@@ -83,4 +83,12 @@ internal static class LiteralExpressionSyntaxExtensions
             return (node.WithToken(aligned), true);
         }
     }
+
+    extension(LiteralExpressionSyntax node)
+    {
+        /// <summary>
+        /// A literal expression owns no inline gaps between its own parts, so spacing leaves it unchanged.
+        /// </summary>
+        internal (LiteralExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() => (node, false);
+    }
 }

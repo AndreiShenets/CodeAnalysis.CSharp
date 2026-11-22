@@ -98,4 +98,28 @@ internal static class ConstructorConstraintSyntaxExtensions
             node.NewKeyword.KeepsSeparatedFrom(node.OpenParenToken, cancellationToken)
             || node.OpenParenToken.KeepsSeparatedFrom(node.CloseParenToken, cancellationToken);
     }
+
+    extension(ConstructorConstraintSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this constructor constraint's own parts to the separators of Roslyn's default
+        /// C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// new ( )
+        /// // After:
+        /// new()
+        /// ]]></code></example>
+        internal (ConstructorConstraintSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.NewKeyword) => InlineSeparator.None,
+                        _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

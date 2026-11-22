@@ -63,4 +63,21 @@ internal static class CompilationUnitSyntaxExtensions
 
         return (formatted, changed || gapsChanged || eofChanged);
     }
+
+    extension(CompilationUnitSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this compilation unit's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        internal (CompilationUnitSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.IsIn(node.Externs) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

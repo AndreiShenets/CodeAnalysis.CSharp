@@ -81,4 +81,27 @@ internal static class PrimaryConstructorBaseTypeSyntaxExtensions
             );
         }
     }
+
+    extension(PrimaryConstructorBaseTypeSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this primary constructor base type's own parts to the separators of Roslyn's
+        /// default C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// B ()
+        /// // After:
+        /// B()
+        /// ]]></code></example>
+        internal (PrimaryConstructorBaseTypeSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.Type) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

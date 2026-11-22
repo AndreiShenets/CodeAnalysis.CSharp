@@ -79,4 +79,29 @@ internal static class ExternAliasDirectiveSyntaxExtensions
 
         return (result, joined || headerChanged || terminatorChanged);
     }
+
+    extension(ExternAliasDirectiveSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this extern alias directive's own parts to the separators of Roslyn's default
+        /// C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// extern  alias  First ;
+        /// // After:
+        /// extern alias First;
+        /// ]]></code></example>
+        internal (ExternAliasDirectiveSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.ExternKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.AliasKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.Identifier) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

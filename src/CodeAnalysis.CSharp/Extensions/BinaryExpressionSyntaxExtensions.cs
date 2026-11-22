@@ -305,4 +305,28 @@ internal static class BinaryExpressionSyntaxExtensions
 
         internal bool HasMultilineOperand { get; set; }
     }
+
+    extension(BinaryExpressionSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this binary expression's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// x  >  0
+        /// // After:
+        /// x > 0
+        /// ]]></code></example>
+        internal (BinaryExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.Left) => InlineSeparator.Space,
+                        _ when left.Is(node.OperatorToken) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

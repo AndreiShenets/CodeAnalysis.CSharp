@@ -138,4 +138,30 @@ internal static class LocalDeclarationStatementSyntaxExtensions
             return parts;
         }
     }
+
+    extension(LocalDeclarationStatementSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this local declaration statement's own parts to the separators of Roslyn's
+        /// default C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// await  using  System.IO.Stream t = s ;
+        /// // After:
+        /// await using System.IO.Stream t = s;
+        /// ]]></code></example>
+        internal (LocalDeclarationStatementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.Declaration) => InlineSeparator.None,
+                        _ when left.Is(node.UsingKeyword) => InlineSeparator.Space,
+                        _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
+                        _ when left.Is(node.AwaitKeyword) => InlineSeparator.Space,
+                        _ => null
+                    }
+            );
+    }
 }

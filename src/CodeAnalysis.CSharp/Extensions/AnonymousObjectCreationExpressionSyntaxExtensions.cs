@@ -188,4 +188,32 @@ internal static class AnonymousObjectCreationExpressionSyntaxExtensions
                 : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
         }
     }
+
+    extension(AnonymousObjectCreationExpressionSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this anonymous object creation expression's own parts to the separators of
+        /// Roslyn's default C# formatter. Other gaps keep their authored spacing; child interiors belong to their own
+        /// owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// new  {  A = 1 ,  B = 2  }
+        /// // After:
+        /// new { A = 1, B = 2 }
+        /// ]]></code></example>
+        internal (AnonymousObjectCreationExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.NewKeyword) => InlineSeparator.Space,
+                        _ when left.Is(node.OpenBraceToken) => InlineSeparator.Space,
+                        _ when left.IsSeparatorOf(node.Initializers) => InlineSeparator.Space,
+                        _ when right.Is(node.CloseBraceToken) => InlineSeparator.Space,
+                        _ when right.IsSeparatorOf(node.Initializers) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

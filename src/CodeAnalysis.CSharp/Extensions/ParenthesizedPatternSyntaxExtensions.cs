@@ -82,4 +82,28 @@ internal static class ParenthesizedPatternSyntaxExtensions
             node.HasMultilineSpan(cancellationToken)
             || node.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken);
     }
+
+    extension(ParenthesizedPatternSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this parenthesized pattern's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// ( < 1 )
+        /// // After:
+        /// (< 1)
+        /// ]]></code></example>
+        internal (ParenthesizedPatternSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                        _ when left.Is(node.Pattern) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

@@ -213,4 +213,30 @@ internal static class RecursivePatternSyntaxExtensions
             return null;
         }
     }
+
+    extension(RecursivePatternSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this recursive pattern's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// Point (3, _)  { Y: 3 }  point
+        /// // After:
+        /// Point(3, _) { Y: 3 } point
+        /// ]]></code></example>
+        internal (RecursivePatternSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.PositionalPatternClause) => InlineSeparator.Space,
+                        _ when left.Is(node.PropertyPatternClause) => InlineSeparator.Space,
+                        _ when right.Is(node.PropertyPatternClause) => InlineSeparator.Space,
+                        _ when right.Is(node.PositionalPatternClause) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

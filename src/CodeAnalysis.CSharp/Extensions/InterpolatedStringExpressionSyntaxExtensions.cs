@@ -158,4 +158,28 @@ internal static class InterpolatedStringExpressionSyntaxExtensions
             return (result, true);
         }
     }
+
+    extension(InterpolatedStringExpressionSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this interpolated string expression's own parts to the separators of Roslyn's
+        /// default C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// $" {n,5:D2}   {n} "
+        /// // After:
+        /// $"{n,5:D2} {n}"
+        /// ]]></code></example>
+        internal (InterpolatedStringExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.StringStartToken) => InlineSeparator.None,
+                        _ when left.IsIn(node.Contents) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }

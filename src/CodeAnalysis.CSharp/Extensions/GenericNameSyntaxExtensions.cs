@@ -101,4 +101,27 @@ internal static class GenericNameSyntaxExtensions
                 || node.TypeArgumentList.WillBeMultiline(options, indentationWalker, cancellationToken);
         }
     }
+
+    extension(GenericNameSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this generic name's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// I <T>
+        /// // After:
+        /// I<T>
+        /// ]]></code></example>
+        internal (GenericNameSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(
+                (left, right) =>
+                    (left, right) switch
+                    {
+                        _ when left.Is(node.Identifier) => InlineSeparator.None,
+                        _ => null
+                    }
+            );
+    }
 }
