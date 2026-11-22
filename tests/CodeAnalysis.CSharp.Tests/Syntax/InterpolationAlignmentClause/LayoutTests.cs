@@ -13,35 +13,6 @@ public class LayoutTests
         typeof(InterpolationAlignmentClauseSyntax),
         typeof(InterpolationSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
-    public Task Fix_whitespace_only_value_break_joins() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                string M(int n) => $"{n↓,
-                        5↑}|{n↓,
-                    -3↑:X}";
-            }
-            """,
-            """
-            class C
-            {
-                string M(int n) => $"{n,5}|{n,-3:X}";
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(InterpolationAlignmentClauseSyntax),
-        typeof(InterpolationSyntax),
-        AssertionKind.Fix,
         Trigger.ExcessWhitespace,
         Layout.SingleLine,
         ExpectedAction.Normalize,

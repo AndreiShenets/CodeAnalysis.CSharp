@@ -190,7 +190,7 @@ _Avoid_: Operator chain (a chain is an access sequence), flattened expression
 An expression or pattern on either side of a binary operator that is not itself part of the unit. A unit has one more operand than it has operators.
 
 **Unary operand**:
-The single part an operator applies to outside a binary unit: the operand of a prefix or postfix operator, cast, `ref` or range side, the pattern after `not`, a relational operator, `var` or slice `..`, an interpolation alignment's value, or the designation after a declaration type.
+The single part an operator applies to outside a binary unit: the operand of a prefix or postfix operator, cast, `ref` or range side, the pattern after `not`, a relational operator, `var` or slice `..`, or the designation after a declaration type.
 _Avoid_: Operand (reserved for binary units)
 
 ### Keyword expressions
