@@ -231,6 +231,13 @@ internal static class StructuralHonesty
             // SyntaxKind.DiscardPattern,
             // SyntaxKind.SingleVariableDesignation,
             // SyntaxKind.DefaultConstraint,
+            // Nothing to format: a single child, literal text, a directive part or malformed code.
+            // SyntaxKind.ConstantPattern,
+            // SyntaxKind.TypePattern,
+            // SyntaxKind.TypeConstraint,
+            // SyntaxKind.InterpolatedStringText,
+            // SyntaxKind.LineDirectivePosition,
+            // SyntaxKind.IncompleteMember,
         ];
 
     /// <summary>
