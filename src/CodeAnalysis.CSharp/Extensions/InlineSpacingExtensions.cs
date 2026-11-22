@@ -40,12 +40,12 @@ internal static class InlineSpacingExtensions
             return (left, right);
         }
 
-        // A single one-character whitespace trivia can still be a tab, so only its text tells it from a space.
+        // A single one-character whitespace trivia can still be a tab; equivalence compares kind and text in place.
         bool alreadySet =
             right.LeadingTrivia.Count == 0
             && (
                 separator == InlineSeparator.Space
-                    ? left.TrailingTrivia.Count == 1 && left.TrailingTrivia[0].ToString() == " "
+                    ? left.TrailingTrivia.Count == 1 && left.TrailingTrivia[0].IsEquivalentTo(SyntaxFactory.Space)
                     : left.TrailingTrivia.Count == 0
             );
 
