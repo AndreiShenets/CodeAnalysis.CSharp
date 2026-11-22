@@ -31,7 +31,9 @@ public partial class WidthTests
                 [assembly: System.CLSCompliant(false)]
                 [assembly:
                     System.Reflection.AssemblyTitle(""),
-                    System.Reflection.AssemblyDescription("")
+                    System.Reflection.AssemblyDescription(
+                        ""
+                    )
                 ]
                 """
             );
@@ -59,11 +61,17 @@ public partial class WidthTests
                 """
                 [assembly:
                     System.CLSCompliant(false),
-                    System.Reflection.AssemblyTitle("")
+                    System.Reflection.AssemblyTitle(
+                        ""
+                    )
                 ]
                 [assembly:
-                    System.Reflection.AssemblyDescription(""),
-                    System.Reflection.AssemblyCompany("S")
+                    System.Reflection.AssemblyDescription(
+                        ""
+                    ),
+                    System.Reflection.AssemblyCompany(
+                        "S"
+                    )
                 ]
                 """
             );
@@ -86,7 +94,9 @@ public partial class WidthTests
             .VerifyAsync(
                 """
                 [assembly:
-                    System.Reflection.AssemblyTitle("This delegated attribute argument remains unavoidably long.")
+                    System.Reflection.AssemblyTitle(
+                        "This delegated attribute argument remains unavoidably long."
+                    )
                 ]
                 """
             );

@@ -71,9 +71,7 @@ internal static class AssignmentExpressionSyntaxExtensions
 
             (AssignmentExpressionSyntax result, bool joined) = node.JoinLoneOperator(cancellationToken);
 
-            bool targetMultiline =
-                result.Left.HasMultilineSpan(cancellationToken)
-                || node.Left.WillBeMultiline(options, indentationWalker, cancellationToken);
+            bool targetMultiline = node.Left.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             (result, bool operatorChanged) =
                 result.ReformatBoundaries(
@@ -112,8 +110,7 @@ internal static class AssignmentExpressionSyntaxExtensions
                 !leadingOperator
                 && rightInline
                 && (
-                    result.Right.HasMultilineSpan(cancellationToken)
-                    || node.Right.WillBeMultiline(options, indentationWalker, cancellationToken)
+                    node.Right.WillBeMultiline(options, indentationWalker, cancellationToken)
                     || node.CanSplitForWidth(result, options, indentationWalker, cancellationToken)
                 );
 

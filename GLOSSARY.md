@@ -189,6 +189,10 @@ _Avoid_: Operator chain (a chain is an access sequence), flattened expression
 **Operand**:
 An expression or pattern on either side of a binary operator that is not itself part of the unit. A unit has one more operand than it has operators.
 
+**Unary operand**:
+The single part an operator applies to outside a binary unit: the operand of a prefix or postfix operator, cast, `ref` or range side, the pattern after `not`, a relational operator, `var` or slice `..`, or the designation after a declaration type.
+_Avoid_: Operand (reserved for binary units)
+
 ### Keyword expressions
 
 **Keyword-operand parentheses**:
@@ -254,6 +258,10 @@ _Avoid_: Initial call
 The hop count after the static path above which an otherwise single-line chain takes a multiline layout; a chain of exactly two such hops does so only with a complex segment. It is distinct from the maximum line length.
 
 ### Statements
+
+**Statement label**:
+The `name:` that starts a labeled statement and is the target of `goto name`. Distinct from switch labels (`case`, `default`).
+_Avoid_: Label (ambiguous with switch labels)
 
 **Control-flow header**:
 The contents of the parentheses that follow a control-flow keyword, such as the condition of `if (a && b)`, the sections of a `for`, or the declaration of a `catch`.

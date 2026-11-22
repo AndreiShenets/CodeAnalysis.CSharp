@@ -254,4 +254,70 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(IsPatternExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_narrow_left_part_keeps_delimited_and_continuation_patterns_but_chopped_pattern_moves_is() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                string Name = "";
+
+                bool M(C o, int n)
+                {
+                    bool a =
+                        o is ↓{ Name: "x",
+                            Name.Length: 1 }↑;
+
+                    bool b =
+                        o is not // keep
+                            null;
+
+                    bool c =
+                        ↓n is > 0 and < 10 or > 100 and < 200↑;
+
+                    return a && b && c;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                string Name = "";
+
+                bool M(C o, int n)
+                {
+                    bool a =
+                        o is {
+                            Name: "x",
+                            Name.Length: 1
+                        };
+
+                    bool b =
+                        o is not // keep
+                            null;
+
+                    bool c =
+                        n
+                            is > 0
+                            and < 10
+                            or > 100
+                            and < 200;
+
+                    return a && b && c;
+                }
+            }
+            """
+        );
 }

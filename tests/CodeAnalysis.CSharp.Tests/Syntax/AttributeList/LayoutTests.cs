@@ -59,7 +59,7 @@ public partial class LayoutTests
     public Task No_diagnostic_for_inline_target_and_delegated_argument_layout() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            [assembly: System.Reflection.AssemblyTitle( "" )]
+            [assembly: System.Reflection.AssemblyTitle("")]
             """
         );
 

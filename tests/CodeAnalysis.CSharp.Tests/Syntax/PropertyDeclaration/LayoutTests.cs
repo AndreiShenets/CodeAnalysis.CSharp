@@ -151,7 +151,9 @@ public class LayoutTests
                 /// </summary>
                 [
                     System.Obsolete(/* attribute
-             exact */ "old")
+             exact */
+                        "old"
+                    )
                 ]
                 public int P { get; set; }
             }

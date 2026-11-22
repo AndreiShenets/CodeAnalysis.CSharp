@@ -144,7 +144,9 @@ public class LayoutTests
                 C()
                 {
                     goto label;
-                    label: System.GC.KeepAlive(this);
+
+                label:
+                    System.GC.KeepAlive(this);
 
                     string text =
                         @"literal

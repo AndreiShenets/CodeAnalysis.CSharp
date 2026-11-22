@@ -115,7 +115,7 @@ internal static class IsPatternExpressionSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
             || node.WillMoveIs(node, options, indentationWalker, cancellationToken);
 
         /// <summary>
@@ -137,9 +137,24 @@ internal static class IsPatternExpressionSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (candidate.Pattern.HasMultilineSpan(cancellationToken)
-                || node.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken)
-                || candidate.Pattern.GetFirstToken().IsSyntaxWidthExceeded(
+            if (node.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken))
+            {
+                // A pattern that only continues on deeper lines, or whose closer returns to the line's baseline,
+                // needs no line of its own, so a narrow left part keeps it.
+                if (!IsDelimited(node.Pattern)
+                    && !node.Pattern.WillBeContinuationOnlyMultiline(options, indentationWalker, cancellationToken)
+                )
+                {
+                    return true;
+                }
+
+                IsPatternExpressionSyntax placed =
+                    (IsPatternExpressionSyntax)indentationWalker.GetInContext(node, candidate);
+
+                return !placed.IsKeyword.FollowsNarrowLeftPart(options, cancellationToken);
+            }
+
+            if (candidate.Pattern.GetFirstToken().IsSyntaxWidthExceeded(
                     candidate.Pattern.GetLastToken(),
                     PatternTextLimit,
                     options.IndentSize,
@@ -160,6 +175,20 @@ internal static class IsPatternExpressionSyntaxExtensions
 
             return !contextual.IsKeyword.FollowsNarrowLeftPart(options, cancellationToken);
         }
+
+        /// <summary>
+        /// Tells whether a pattern is delimited, so its closer returns to the line where it starts: a property,
+        /// positional or list pattern, or parentheses, also under <c>not</c>.
+        /// </summary>
+        /// <example><c>{ Name: "x" }</c>, <c>C(1, 2) c</c>, <c>[1, ..]</c>, <c>not (&gt; 0)</c>: true.
+        /// <c>&gt; 0 and &lt; 10</c>, <c>string s</c>: false.</example>
+        private static bool IsDelimited(PatternSyntax pattern) =>
+            pattern switch
+            {
+                RecursivePatternSyntax or ListPatternSyntax or ParenthesizedPatternSyntax => true,
+                UnaryPatternSyntax unary => IsDelimited(unary.Pattern),
+                _ => false
+            };
 
         /// <summary>Tests whether <c>is</c> starts its own line after the expression.</summary>
         /// <example><c>o is null</c> returns false; <c>o</c> above <c>is null</c> returns true.</example>

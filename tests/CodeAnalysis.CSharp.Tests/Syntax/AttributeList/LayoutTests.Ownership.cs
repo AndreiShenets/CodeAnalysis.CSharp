@@ -35,9 +35,11 @@ public partial class LayoutTests
                     System.Reflection.AssemblyTitle(/* exact
                  interior
 
-                   stays */ @"first
+                   stays */
+                        @"first
 
-                  last")
+                  last"
+                    )
                 ]
                 """
             );
@@ -54,7 +56,7 @@ public partial class LayoutTests
         Trivia = TriviaKind.MultilineComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_preserves_multiline_target_identifier_colon_interior() =>
+    public Task Fix_comment_separated_target_colon_removes_gap_and_keeps_comment_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -66,8 +68,7 @@ public partial class LayoutTests
                 """
                 [assembly /* target
                  exact */
-
-                  :
+                    :
                     System.CLSCompliant(true)
                 ]
                 """
@@ -92,32 +93,12 @@ public partial class LayoutTests
                 """,
                 """
                 [assembly:
-                    System.Reflection.AssemblyTitle(nameof(
-                        System.String
-                    ))
+                    System.Reflection.AssemblyTitle(
+                        nameof(
+                            System.String
+                        )
+                    )
                 ]
                 """
             );
-
-    [Test]
-    [TestArea(
-        typeof(AttributeArgumentListSyntax),
-        typeof(AttributeListSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant
-    )]
-    public Task No_diagnostic_for_opaque_attribute_argument_list() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            [assembly:
-                System.Reflection.AssemblyMetadata(
-              "delegated",
-
-                   "value")
-            ]
-            """
-        );
 }

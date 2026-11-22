@@ -125,7 +125,7 @@ internal static class SubpatternSyntaxExtensions
                     cancellationToken
                 );
 
-            return expressionColon.HasMultilineSpan(cancellationToken)
+            return expressionColon.WillBeMultiline(options, indentationWalker, cancellationToken)
                 || (separated && !joinable)
                 || node.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken);
         }

@@ -36,9 +36,10 @@ internal static class AttributeListSyntaxExtensions
         )
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
+            bool authoredMultiline = node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken);
 
             (AttributeListSyntax normalized, bool changed) =
-                node.Reformat(options, indentCount, false, newLine, cancellationToken);
+                node.Reformat(options, indentCount, authoredMultiline, newLine, cancellationToken);
 
             if (!normalized.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
                     normalized.CloseBracketToken.Span,
@@ -106,19 +107,11 @@ internal static class AttributeListSyntaxExtensions
         internal (AttributeListSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
             uint indentCount,
-            bool expandForWidth,
+            bool expanded,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
-            bool expanded =
-                expandForWidth
-                || !node.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
-                    node.CloseBracketToken.Span,
-                    node.SyntaxTree,
-                    cancellationToken
-                );
-
             (AttributeListSyntax result, bool changed) = Normalize(node, expanded);
 
             // A shared comment-placement correction may detach the target or make a compact list
