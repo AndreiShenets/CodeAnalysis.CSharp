@@ -75,7 +75,7 @@ For a supported construct:
 
 For every supported construct, when a line exceeds the configured limit, apply permitted width-reduction steps starting with the rightmost eligible structural part, then proceed left only as needed.
 
-- Apply inline spacing, required line placement and indentation before deciding which additional width-driven breaks are needed. Protected inline whitespace contributes to width as written.
+- Apply required line placement and indentation before deciding which additional width-driven breaks are needed. Inline whitespace contributes to width as written; inline spacing never changes layout decisions.
 - Recheck the affected full source lines after each step. Stop introducing width-driven breaks as soon as those lines fit.
 - The owning syntax spec identifies eligible parts and permitted transformations as an application of this shared order. Attachment, leading-part, and rewrite-ownership rules still apply; right-to-left processing does not permit arbitrary token splits or descendant rewrites.
 - Skip inapplicable steps, such as chopping an empty parameter list, without reordering the remaining steps. Required child formatting must precede fallbacks to its left; delegated ownership does not make that step optional. Already-broken boundaries are not broken again.

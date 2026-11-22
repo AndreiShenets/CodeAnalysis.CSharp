@@ -48,7 +48,7 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 - **Scope:** the smallest node containing both tokens owns the gap and sets it with the shared helper.
 - **Eligibility:** both tokens on one line, gap whitespace only. Cross-line and protected gaps stay; never join.
 - **Separator:** none or one space, as Roslyn's default C# formatter (no options). Not configurable.
-- **Order:** before joins, multiline classification and width measurement.
+- **Layout neutrality:** only the gap changes. Alignment, multiline classification and width use the authored gaps.
 - **Joins:** a join's separator equals the inline separator for that gap.
 
 ## Joining

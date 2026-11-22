@@ -43,21 +43,21 @@ public class WidthTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.BlockComment
     )]
-    public Task Fix_clause_at_syntax_width_51_with_comments() =>
+    public Task Fix_preserved_extra_space_pushes_clause_to_syntax_width_51() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             interface IA { }
 
             class C<T>
-                ↓where /* names */ T : /* second */ class, IA, new()↑
+                ↓where /* name */ T  : /* first */ class, IA,  new()↑
             { }
             """,
             """
             interface IA { }
 
             class C<T>
-                where /* names */ T
-                    : /* second */ class,
+                where /* name */ T
+                    : /* first */ class,
                         IA,
                         new()
             { }
@@ -152,14 +152,14 @@ public class WidthTests
         typeof(TypeParameterConstraintClauseSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
+        Trigger.OverWidth,
         Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.At,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
         Items = ItemCount.Multiple,
         MaxLineLength = 26
     )]
-    public Task Fix_excess_whitespace_is_removed_before_width_so_clause_fits() =>
+    public Task Fix_preserved_inline_spacing_contributes_to_clause_width() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(26)
             .VerifyAsync(
@@ -170,7 +170,9 @@ public class WidthTests
                 """,
                 """
                 class C<T>
-                    where T : class, new()
+                    where T
+                        : class,
+                            new()
                 { }
                 """
             );
