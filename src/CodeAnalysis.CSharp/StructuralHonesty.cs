@@ -192,7 +192,7 @@ internal static class StructuralHonesty
             SyntaxKind.WithElement,
             SyntaxKind.UnionDeclaration,
 #endif
-            // The following syntax kinds are explicitly decided to be not supported.
+            // The following syntax kinds are explicitly decided to be not supported or there is nothing to do in their scope.
             // Documentation comments are protected content; Roslyn's default formatter keeps them verbatim too.
             // SyntaxKind.SingleLineDocumentationCommentTrivia,
             // SyntaxKind.MultiLineDocumentationCommentTrivia,
