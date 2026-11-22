@@ -231,6 +231,20 @@ public class LayoutTests
                         default:
                             break;
                     }↑
+
+                    ↓switch (value
+                    )
+                    {
+                        default:
+                            break;
+                    }↑
+
+                    ↓switch (
+                        value)
+                    {
+                        default:
+                            break;
+                    }↑
                 }
             }
             """,
@@ -239,6 +253,22 @@ public class LayoutTests
             {
                 void M(int value)
                 {
+                    switch (
+                        value
+                    )
+                    {
+                        default:
+                            break;
+                    }
+
+                    switch (
+                        value
+                    )
+                    {
+                        default:
+                            break;
+                    }
+
                     switch (
                         value
                     )
@@ -606,64 +636,6 @@ public class LayoutTests
                 {
                     switch (value)
                     {
-                    }
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(SwitchStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Close paren follows the open paren break"
-    )]
-    public Task Fix_close_paren_joins_back_without_open_paren_break_and_separates_with_it() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                void M(int value)
-                {
-                    ↓switch (value
-                    )
-                    {
-                        default:
-                            break;
-                    }↑
-
-                    ↓switch (
-                        value)
-                    {
-                        default:
-                            break;
-                    }↑
-                }
-            }
-            """,
-            """
-            class C
-            {
-                void M(int value)
-                {
-                    switch (value)
-                    {
-                        default:
-                            break;
-                    }
-
-                    switch (
-                        value
-                    )
-                    {
-                        default:
-                            break;
                     }
                 }
             }

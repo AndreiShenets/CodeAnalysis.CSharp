@@ -563,10 +563,9 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Close paren follows the open paren break"
+        Items = ItemCount.Single
     )]
-    public Task Fix_close_paren_joins_back_without_open_paren_break_and_separates_with_it() =>
+    public Task Fix_authored_break_after_open_or_before_close_paren_separates_parentheses() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             using System;
@@ -592,7 +591,9 @@ public class LayoutTests
             {
                 void M(IDisposable a)
                 {
-                    using (var x = a)
+                    using (
+                        var x = a
+                    )
                         x.Dispose();
 
                     using (

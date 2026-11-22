@@ -59,7 +59,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_whitespace_only_name_and_close_paren_breaks_join_and_gaps_are_removed() =>
+    public Task Fix_whitespace_only_name_break_joins_and_close_paren_break_separates_parentheses() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -87,7 +87,9 @@ public class LayoutTests
                     { }
                     catch (System.InvalidOperationException e)
                     { }
-                    catch (System.Exception e)
+                    catch (
+                        System.Exception e
+                    )
                     { }
                 }
             }

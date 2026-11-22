@@ -389,7 +389,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_whitespace_only_close_paren_break_joins_back_but_comment_expands_header() =>
+    public Task Fix_whitespace_only_or_comment_guarded_close_paren_break_expands_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -411,7 +411,10 @@ public class LayoutTests
             {
                 void M((int, string)[] pairs)
                 {
-                    foreach (var (key, value) in pairs)
+                    foreach (
+                        var (key, value)
+                        in pairs
+                    )
                         continue;
 
                     foreach (
