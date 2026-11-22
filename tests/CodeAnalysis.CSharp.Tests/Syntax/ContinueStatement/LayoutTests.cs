@@ -132,4 +132,111 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ContinueStatementSyntax),
+        typeof(IfStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_separated_label_name_uses_baseline_plus_one_and_terminator_break_joins() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int[] a)
+                {
+             outer: foreach (int x in a)
+                    {
+                        foreach (int y in a)
+                        {
+                            if (y > 1)
+                                ↓continue
+
+                                        outer
+                                ;↑
+
+                            if (y > 2)
+                                ↓continue // target
+                                outer;↑
+                        }
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int[] a)
+                {
+             outer: foreach (int x in a)
+                    {
+                        foreach (int y in a)
+                        {
+                            if (y > 1)
+                                continue
+                                    outer;
+
+                            if (y > 2)
+                                continue // target
+                                    outer;
+                        }
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ContinueStatementSyntax),
+        typeof(IfStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_around_label_name() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int[] a)
+                {
+             outer: foreach (int x in a)
+                    {
+                        foreach (int y in a)
+                        {
+                            if (y > 1)
+                                ↓continue 	 outer  ;↑
+                        }
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int[] a)
+                {
+             outer: foreach (int x in a)
+                    {
+                        foreach (int y in a)
+                        {
+                            if (y > 1)
+                                continue outer;
+                        }
+                    }
+                }
+            }
+            """
+        );
 }
