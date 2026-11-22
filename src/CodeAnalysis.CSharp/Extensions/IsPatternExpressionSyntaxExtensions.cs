@@ -139,8 +139,11 @@ internal static class IsPatternExpressionSyntaxExtensions
         {
             if (node.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken))
             {
-                // A pattern that only continues on deeper lines needs no alignment, so a narrow left part keeps it.
-                if (!node.Pattern.WillBeContinuationOnlyMultiline(options, indentationWalker, cancellationToken))
+                // A pattern that only continues on deeper lines, or whose closer returns to the line's baseline,
+                // needs no line of its own, so a narrow left part keeps it.
+                if (!IsDelimited(node.Pattern)
+                    && !node.Pattern.WillBeContinuationOnlyMultiline(options, indentationWalker, cancellationToken)
+                )
                 {
                     return true;
                 }
@@ -172,6 +175,20 @@ internal static class IsPatternExpressionSyntaxExtensions
 
             return !contextual.IsKeyword.FollowsNarrowLeftPart(options, cancellationToken);
         }
+
+        /// <summary>
+        /// Tells whether a pattern is delimited, so its closer returns to the line where it starts: a property,
+        /// positional or list pattern, or parentheses, also under <c>not</c>.
+        /// </summary>
+        /// <example><c>{ Name: "x" }</c>, <c>C(1, 2) c</c>, <c>[1, ..]</c>, <c>not (&gt; 0)</c>: true.
+        /// <c>&gt; 0 and &lt; 10</c>, <c>string s</c>: false.</example>
+        private static bool IsDelimited(PatternSyntax pattern) =>
+            pattern switch
+            {
+                RecursivePatternSyntax or ListPatternSyntax or ParenthesizedPatternSyntax => true,
+                UnaryPatternSyntax unary => IsDelimited(unary.Pattern),
+                _ => false
+            };
 
         /// <summary>Tests whether <c>is</c> starts its own line after the expression.</summary>
         /// <example><c>o is null</c> returns false; <c>o</c> above <c>is null</c> returns true.</example>
