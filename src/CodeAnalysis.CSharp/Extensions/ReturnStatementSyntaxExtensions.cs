@@ -111,15 +111,19 @@ internal static class ReturnStatementSyntaxExtensions
         /// return 0;
         /// ]]></code></example>
         internal (ReturnStatementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.Expression) => InlineSeparator.None,
-                        _ when right.Is(node.Expression) => InlineSeparator.Space,
-                        _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this return statement's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.Expression) => InlineSeparator.None,
+                _ when right.Is(node.Expression) => InlineSeparator.Space,
+                _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
+                _ => null
+            };
     }
 }

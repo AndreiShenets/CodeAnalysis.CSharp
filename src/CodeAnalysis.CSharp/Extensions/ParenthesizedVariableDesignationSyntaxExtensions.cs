@@ -159,15 +159,19 @@ internal static class ParenthesizedVariableDesignationSyntaxExtensions
         /// (k, v)
         /// ]]></code></example>
         internal (ParenthesizedVariableDesignationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
-                        _ when left.IsIn(node.Variables) => InlineSeparator.None,
-                        _ when left.IsSeparatorOf(node.Variables) => InlineSeparator.Space,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this parenthesized variable designation's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                _ when left.IsIn(node.Variables) => InlineSeparator.None,
+                _ when left.IsSeparatorOf(node.Variables) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

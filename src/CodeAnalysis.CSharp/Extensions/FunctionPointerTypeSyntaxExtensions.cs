@@ -146,16 +146,20 @@ internal static class FunctionPointerTypeSyntaxExtensions
         /// delegate* managed<int, void>
         /// ]]></code></example>
         internal (FunctionPointerTypeSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.DelegateKeyword) => InlineSeparator.None,
-                        _ when left.Is(node.CallingConvention) => InlineSeparator.None,
-                        _ when right.Is(node.CallingConvention) => InlineSeparator.Space,
-                        _ when right.Is(node.ParameterList) => InlineSeparator.None,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this function pointer type's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.DelegateKeyword) => InlineSeparator.None,
+                _ when left.Is(node.CallingConvention) => InlineSeparator.None,
+                _ when right.Is(node.CallingConvention) => InlineSeparator.Space,
+                _ when right.Is(node.ParameterList) => InlineSeparator.None,
+                _ => null
+            };
     }
 }

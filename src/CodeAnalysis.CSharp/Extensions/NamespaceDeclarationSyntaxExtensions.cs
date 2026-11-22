@@ -152,19 +152,23 @@ internal static class NamespaceDeclarationSyntaxExtensions
         /// namespace N { using Alias = System.String; struct S { } }
         /// ]]></code></example>
         internal (NamespaceDeclarationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.NamespaceKeyword) => InlineSeparator.Space,
-                        _ when left.Is(node.Name) => InlineSeparator.Space,
-                        _ when left.Is(node.OpenBraceToken) => InlineSeparator.Space,
-                        _ when left.IsIn(node.Usings) => InlineSeparator.Space,
-                        _ when left.IsIn(node.Members) => InlineSeparator.Space,
-                        _ when left.IsIn(node.Externs) => InlineSeparator.Space,
-                        _ when left.Is(node.CloseBraceToken) => InlineSeparator.None,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this namespace declaration's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.NamespaceKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.Name) => InlineSeparator.Space,
+                _ when left.Is(node.OpenBraceToken) => InlineSeparator.Space,
+                _ when left.IsIn(node.Usings) => InlineSeparator.Space,
+                _ when left.IsIn(node.Members) => InlineSeparator.Space,
+                _ when left.IsIn(node.Externs) => InlineSeparator.Space,
+                _ when left.Is(node.CloseBraceToken) => InlineSeparator.None,
+                _ => null
+            };
     }
 }

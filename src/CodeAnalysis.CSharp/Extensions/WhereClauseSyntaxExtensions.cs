@@ -63,13 +63,17 @@ internal static class WhereClauseSyntaxExtensions
         /// where item > 0
         /// ]]></code></example>
         internal (WhereClauseSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.WhereKeyword) => InlineSeparator.Space,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this where clause's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.WhereKeyword) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

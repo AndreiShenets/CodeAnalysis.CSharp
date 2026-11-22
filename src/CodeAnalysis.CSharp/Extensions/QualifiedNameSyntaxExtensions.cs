@@ -95,14 +95,18 @@ internal static class QualifiedNameSyntaxExtensions
         /// N.I
         /// ]]></code></example>
         internal (QualifiedNameSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.Left) => InlineSeparator.None,
-                        _ when left.Is(node.DotToken) => InlineSeparator.None,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this qualified name's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.Left) => InlineSeparator.None,
+                _ when left.Is(node.DotToken) => InlineSeparator.None,
+                _ => null
+            };
     }
 }

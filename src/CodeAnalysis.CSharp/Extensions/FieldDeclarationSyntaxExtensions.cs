@@ -235,17 +235,21 @@ internal static class FieldDeclarationSyntaxExtensions
         /// [Obsolete] public static int First = 1;
         /// ]]></code></example>
         internal (FieldDeclarationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.Declaration) => InlineSeparator.None,
-                        _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
-                        _ when right.IsIn(node.Modifiers) => InlineSeparator.Space,
-                        _ when right.Is(node.Declaration) => InlineSeparator.Space,
-                        _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this field declaration's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.Declaration) => InlineSeparator.None,
+                _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
+                _ when right.IsIn(node.Modifiers) => InlineSeparator.Space,
+                _ when right.Is(node.Declaration) => InlineSeparator.Space,
+                _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
+                _ => null
+            };
     }
 }

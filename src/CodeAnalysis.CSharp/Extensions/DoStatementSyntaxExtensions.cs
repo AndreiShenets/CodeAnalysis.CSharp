@@ -315,21 +315,25 @@ internal static class DoStatementSyntaxExtensions
         /// do; while (a);
         /// ]]></code></example>
         internal (DoStatementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        // do; takes no space before an empty statement.
-                        _ when left.Is(node.DoKeyword) && right.IsKind(SyntaxKind.EmptyStatement) =>
-                            InlineSeparator.None,
-                        _ when left.Is(node.DoKeyword) => InlineSeparator.Space,
-                        _ when left.Is(node.WhileKeyword) => InlineSeparator.Space,
-                        _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
-                        _ when left.Is(node.Condition) => InlineSeparator.None,
-                        _ when left.Is(node.CloseParenToken) => InlineSeparator.None,
-                        _ when left.Is(node.Statement) => InlineSeparator.Space,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this do statement's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                // do; takes no space before an empty statement.
+                _ when left.Is(node.DoKeyword) && right.IsKind(SyntaxKind.EmptyStatement) =>
+                    InlineSeparator.None,
+                _ when left.Is(node.DoKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.WhileKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                _ when left.Is(node.Condition) => InlineSeparator.None,
+                _ when left.Is(node.CloseParenToken) => InlineSeparator.None,
+                _ when left.Is(node.Statement) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

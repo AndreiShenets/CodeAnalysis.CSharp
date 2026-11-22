@@ -142,13 +142,17 @@ internal static class FunctionPointerParameterSyntaxExtensions
         /// ref readonly int
         /// ]]></code></example>
         internal (FunctionPointerParameterSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this function pointer parameter's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

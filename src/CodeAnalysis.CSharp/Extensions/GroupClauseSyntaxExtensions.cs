@@ -119,15 +119,19 @@ internal static class GroupClauseSyntaxExtensions
         /// group item by item
         /// ]]></code></example>
         internal (GroupClauseSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.GroupKeyword) => InlineSeparator.Space,
-                        _ when left.Is(node.GroupExpression) => InlineSeparator.Space,
-                        _ when left.Is(node.ByKeyword) => InlineSeparator.Space,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this group clause's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.GroupKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.GroupExpression) => InlineSeparator.Space,
+                _ when left.Is(node.ByKeyword) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

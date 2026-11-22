@@ -342,18 +342,22 @@ internal static class UsingStatementSyntaxExtensions
         /// await using (c) { }
         /// ]]></code></example>
         internal (UsingStatementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.UsingKeyword) => InlineSeparator.Space,
-                        _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
-                        _ when left.Is(node.Expression) => InlineSeparator.None,
-                        _ when left.Is(node.Declaration) => InlineSeparator.None,
-                        _ when left.Is(node.CloseParenToken) => InlineSeparator.Space,
-                        _ when left.Is(node.AwaitKeyword) => InlineSeparator.Space,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this using statement's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.UsingKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                _ when left.Is(node.Expression) => InlineSeparator.None,
+                _ when left.Is(node.Declaration) => InlineSeparator.None,
+                _ when left.Is(node.CloseParenToken) => InlineSeparator.Space,
+                _ when left.Is(node.AwaitKeyword) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

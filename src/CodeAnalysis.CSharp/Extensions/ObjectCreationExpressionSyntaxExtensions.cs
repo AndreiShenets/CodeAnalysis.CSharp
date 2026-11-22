@@ -117,16 +117,20 @@ internal static class ObjectCreationExpressionSyntaxExtensions
         /// new P() { }
         /// ]]></code></example>
         internal (ObjectCreationExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.NewKeyword) => InlineSeparator.Space,
-                        _ when left.Is(node.ArgumentList) => InlineSeparator.Space,
-                        _ when right.Is(node.ArgumentList) => InlineSeparator.None,
-                        _ when right.Is(node.Initializer) => InlineSeparator.Space,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this object creation expression's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.NewKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.ArgumentList) => InlineSeparator.Space,
+                _ when right.Is(node.ArgumentList) => InlineSeparator.None,
+                _ when right.Is(node.Initializer) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

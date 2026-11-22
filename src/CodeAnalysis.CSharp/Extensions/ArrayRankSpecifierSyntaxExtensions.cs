@@ -300,17 +300,21 @@ internal static class ArrayRankSpecifierSyntaxExtensions
         /// [2, 3]
         /// ]]></code></example>
         internal (ArrayRankSpecifierSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.IsSeparatorOf(node.Sizes) && right.IsIn(node.Sizes) => InlineSeparator.Space,
-                        _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
-                        _ when left.IsIn(node.Sizes) => InlineSeparator.None,
-                        _ when right.Is(node.CloseBracketToken) => InlineSeparator.None,
-                        _ when right.IsSeparatorOf(node.Sizes) => InlineSeparator.None,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this array rank specifier's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.IsSeparatorOf(node.Sizes) && right.IsIn(node.Sizes) => InlineSeparator.Space,
+                _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
+                _ when left.IsIn(node.Sizes) => InlineSeparator.None,
+                _ when right.Is(node.CloseBracketToken) => InlineSeparator.None,
+                _ when right.IsSeparatorOf(node.Sizes) => InlineSeparator.None,
+                _ => null
+            };
     }
 }

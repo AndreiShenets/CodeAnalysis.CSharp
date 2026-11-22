@@ -263,16 +263,20 @@ internal static class AttributeListSyntaxExtensions
         /// [assembly: System.CLSCompliant(true), System.Reflection.AssemblyTitle("")]
         /// ]]></code></example>
         internal (AttributeListSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
-                        _ when left.IsIn(node.Attributes) => InlineSeparator.None,
-                        _ when left.Is(node.Target) => InlineSeparator.Space,
-                        _ when left.IsSeparatorOf(node.Attributes) => InlineSeparator.Space,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this attribute list's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
+                _ when left.IsIn(node.Attributes) => InlineSeparator.None,
+                _ when left.Is(node.Target) => InlineSeparator.Space,
+                _ when left.IsSeparatorOf(node.Attributes) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

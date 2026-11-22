@@ -181,21 +181,25 @@ internal static class JoinClauseSyntaxExtensions
         /// join pair in items on item equals pair into pairs
         /// ]]></code></example>
         internal (JoinClauseSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.JoinKeyword) => InlineSeparator.Space,
-                        _ when left.Is(node.Identifier) => InlineSeparator.Space,
-                        _ when left.Is(node.InKeyword) => InlineSeparator.Space,
-                        _ when left.Is(node.OnKeyword) => InlineSeparator.Space,
-                        _ when left.Is(node.LeftExpression) => InlineSeparator.Space,
-                        _ when left.Is(node.EqualsKeyword) => InlineSeparator.Space,
-                        _ when left.Is(node.InExpression) => InlineSeparator.Space,
-                        _ when left.Is(node.RightExpression) => InlineSeparator.Space,
-                        _ when left.Is(node.Type) => InlineSeparator.Space,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this join clause's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.JoinKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.Identifier) => InlineSeparator.Space,
+                _ when left.Is(node.InKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.OnKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.LeftExpression) => InlineSeparator.Space,
+                _ when left.Is(node.EqualsKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.InExpression) => InlineSeparator.Space,
+                _ when left.Is(node.RightExpression) => InlineSeparator.Space,
+                _ when left.Is(node.Type) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

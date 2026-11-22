@@ -384,17 +384,21 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
         /// where T : class, new()
         /// ]]></code></example>
         internal (TypeParameterConstraintClauseSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.WhereKeyword) => InlineSeparator.Space,
-                        _ when left.Is(node.Name) => InlineSeparator.Space,
-                        _ when left.Is(node.ColonToken) => InlineSeparator.Space,
-                        _ when left.IsIn(node.Constraints) => InlineSeparator.None,
-                        _ when left.IsSeparatorOf(node.Constraints) => InlineSeparator.Space,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this type parameter constraint clause's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.WhereKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.Name) => InlineSeparator.Space,
+                _ when left.Is(node.ColonToken) => InlineSeparator.Space,
+                _ when left.IsIn(node.Constraints) => InlineSeparator.None,
+                _ when left.IsSeparatorOf(node.Constraints) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

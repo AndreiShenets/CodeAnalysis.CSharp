@@ -94,13 +94,17 @@ internal static class FunctionPointerCallingConventionSyntaxExtensions
         /// unmanaged[Cdecl]
         /// ]]></code></example>
         internal (FunctionPointerCallingConventionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.ManagedOrUnmanagedKeyword) => InlineSeparator.None,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this function pointer calling convention's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.ManagedOrUnmanagedKeyword) => InlineSeparator.None,
+                _ => null
+            };
     }
 }

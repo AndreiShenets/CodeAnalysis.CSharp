@@ -399,28 +399,32 @@ internal static class ForStatementSyntaxExtensions
         /// for (int i = 0; i < 1; i++) continue;
         /// ]]></code></example>
         internal (ForStatementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        // Only a header with no parts keeps a space before the closer: for (; ; ).
-                        _ when left.Is(node.SecondSemicolonToken) && right.Is(node.CloseParenToken) =>
-                            node.Declaration is null && node.Initializers.Count == 0 && node.Condition is null
-                                ? InlineSeparator.Space
-                                : InlineSeparator.None,
-                        _ when left.Is(node.ForKeyword) => InlineSeparator.Space,
-                        _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
-                        _ when left.Is(node.Declaration) => InlineSeparator.None,
-                        _ when left.Is(node.FirstSemicolonToken) => InlineSeparator.Space,
-                        _ when left.Is(node.Condition) => InlineSeparator.None,
-                        _ when left.IsIn(node.Incrementors) => InlineSeparator.None,
-                        _ when left.Is(node.CloseParenToken) => InlineSeparator.Space,
-                        _ when left.IsIn(node.Initializers) => InlineSeparator.None,
-                        _ when left.IsSeparatorOf(node.Initializers) => InlineSeparator.Space,
-                        _ when left.IsSeparatorOf(node.Incrementors) => InlineSeparator.Space,
-                        _ when right.IsIn(node.Incrementors) => InlineSeparator.Space,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this for statement's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                // Only a header with no parts keeps a space before the closer: for (; ; ).
+                _ when left.Is(node.SecondSemicolonToken) && right.Is(node.CloseParenToken) =>
+                    node.Declaration is null && node.Initializers.Count == 0 && node.Condition is null
+                        ? InlineSeparator.Space
+                        : InlineSeparator.None,
+                _ when left.Is(node.ForKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                _ when left.Is(node.Declaration) => InlineSeparator.None,
+                _ when left.Is(node.FirstSemicolonToken) => InlineSeparator.Space,
+                _ when left.Is(node.Condition) => InlineSeparator.None,
+                _ when left.IsIn(node.Incrementors) => InlineSeparator.None,
+                _ when left.Is(node.CloseParenToken) => InlineSeparator.Space,
+                _ when left.IsIn(node.Initializers) => InlineSeparator.None,
+                _ when left.IsSeparatorOf(node.Initializers) => InlineSeparator.Space,
+                _ when left.IsSeparatorOf(node.Incrementors) => InlineSeparator.Space,
+                _ when right.IsIn(node.Incrementors) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

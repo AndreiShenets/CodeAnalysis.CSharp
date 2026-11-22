@@ -235,16 +235,20 @@ internal static class InitializerExpressionSyntaxExtensions
         /// { 1, 2 }
         /// ]]></code></example>
         internal (InitializerExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.OpenBraceToken) => InlineSeparator.Space,
-                        _ when left.IsSeparatorOf(node.Expressions) => InlineSeparator.Space,
-                        _ when right.Is(node.CloseBraceToken) => InlineSeparator.Space,
-                        _ when right.IsSeparatorOf(node.Expressions) => InlineSeparator.None,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this initializer expression's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.OpenBraceToken) => InlineSeparator.Space,
+                _ when left.IsSeparatorOf(node.Expressions) => InlineSeparator.Space,
+                _ when right.Is(node.CloseBraceToken) => InlineSeparator.Space,
+                _ when right.IsSeparatorOf(node.Expressions) => InlineSeparator.None,
+                _ => null
+            };
     }
 }

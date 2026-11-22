@@ -106,15 +106,19 @@ internal static class ImplicitStackAllocArrayCreationExpressionSyntaxExtensions
         /// stackalloc[] { 1 }
         /// ]]></code></example>
         internal (ImplicitStackAllocArrayCreationExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.StackAllocKeyword) => InlineSeparator.None,
-                        _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
-                        _ when left.Is(node.CloseBracketToken) => InlineSeparator.Space,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this implicit stack alloc array creation expression's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.StackAllocKeyword) => InlineSeparator.None,
+                _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
+                _ when left.Is(node.CloseBracketToken) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

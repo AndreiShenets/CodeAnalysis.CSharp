@@ -76,16 +76,20 @@ internal static class SimpleLambdaExpressionSyntaxExtensions
         /// static async x => x
         /// ]]></code></example>
         internal (SimpleLambdaExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.Parameter) => InlineSeparator.Space,
-                        _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
-                        _ when left.Is(node.ArrowToken) => InlineSeparator.Space,
-                        _ when left.Is(node.AsyncKeyword) => InlineSeparator.Space,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this simple lambda expression's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.Parameter) => InlineSeparator.Space,
+                _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
+                _ when left.Is(node.ArrowToken) => InlineSeparator.Space,
+                _ when left.Is(node.AsyncKeyword) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

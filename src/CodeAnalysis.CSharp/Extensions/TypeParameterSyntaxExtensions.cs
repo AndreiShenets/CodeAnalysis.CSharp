@@ -173,16 +173,20 @@ internal static class TypeParameterSyntaxExtensions
         /// [A][B] in T
         /// ]]></code></example>
         internal (TypeParameterSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.VarianceKeyword) => InlineSeparator.Space,
-                        _ when right.Is(node.Identifier) => InlineSeparator.Space,
-                        _ when right.Is(node.VarianceKeyword) => InlineSeparator.Space,
-                        _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this type parameter's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.VarianceKeyword) => InlineSeparator.Space,
+                _ when right.Is(node.Identifier) => InlineSeparator.Space,
+                _ when right.Is(node.VarianceKeyword) => InlineSeparator.Space,
+                _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
+                _ => null
+            };
     }
 }

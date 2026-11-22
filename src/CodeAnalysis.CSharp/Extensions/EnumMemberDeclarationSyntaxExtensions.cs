@@ -62,15 +62,19 @@ internal static class EnumMemberDeclarationSyntaxExtensions
         /// [A][B(false)] A = 1
         /// ]]></code></example>
         internal (EnumMemberDeclarationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.Identifier) => InlineSeparator.Space,
-                        _ when right.Is(node.Identifier) => InlineSeparator.Space,
-                        _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this enum member declaration's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.Identifier) => InlineSeparator.Space,
+                _ when right.Is(node.Identifier) => InlineSeparator.Space,
+                _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
+                _ => null
+            };
     }
 }

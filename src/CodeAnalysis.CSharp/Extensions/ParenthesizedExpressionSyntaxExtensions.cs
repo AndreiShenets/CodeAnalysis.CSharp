@@ -97,14 +97,18 @@ internal static class ParenthesizedExpressionSyntaxExtensions
         /// (o)
         /// ]]></code></example>
         internal (ParenthesizedExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
-                        _ when left.Is(node.Expression) => InlineSeparator.None,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this parenthesized expression's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                _ when left.Is(node.Expression) => InlineSeparator.None,
+                _ => null
+            };
     }
 }

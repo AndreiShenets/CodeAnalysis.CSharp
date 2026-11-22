@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -125,6 +126,206 @@ internal static class InlineSpacingExtensions
         return changed
             ? (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true)
             : (node, false);
+    }
+
+    /// <summary>
+    /// Predicts the separator inline spacing will set between two adjacent tokens, without changing syntax. The
+    /// smallest node containing both owns the gap and selects the separator from its direct parts holding each token.
+    /// Returns <see langword="null"/> when the owner keeps the authored gap or is not a supported owner.
+    /// </summary>
+    /// <example>
+    /// For <c>int     first</c> in <c>M(int     first)</c>, the parameter owns the gap: Space.
+    /// For <c>(</c> and <c>int</c>, the parameter list owns it: None.
+    /// </example>
+    internal static InlineSeparator? PredictInlineSeparator(this SyntaxToken left, SyntaxToken right)
+    {
+        // Zero-width tokens, such as the end of file, form no inline gap.
+        if (left.Span.IsEmpty || right.Span.IsEmpty)
+        {
+            return null;
+        }
+
+        SyntaxNode? owner = left.Parent;
+
+        while (owner is not null && !owner.Span.Contains(right.Span))
+        {
+            owner = owner.Parent;
+        }
+
+        if (owner is null)
+        {
+            return null;
+        }
+
+        SyntaxNodeOrToken leftPart = owner.ChildThatContainsPosition(left.SpanStart);
+        SyntaxNodeOrToken rightPart = owner.ChildThatContainsPosition(right.SpanStart);
+
+        return owner switch
+        {
+            AccessorDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            AccessorListSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            AliasQualifiedNameSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            AllowsConstraintClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            AnonymousMethodExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            AnonymousObjectCreationExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            AnonymousObjectMemberDeclaratorSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ArgumentListSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ArgumentSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ArrayCreationExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ArrayRankSpecifierSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ArrayTypeSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ArrowExpressionClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            AssignmentExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            AttributeListSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            AwaitExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            BaseListSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            BinaryExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            BinaryPatternSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            BlockSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            BracketedArgumentListSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            BracketedParameterListSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            CasePatternSwitchLabelSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            CaseSwitchLabelSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            CatchClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            CatchDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            CatchFilterClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            CheckedExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            CheckedStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ClassDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ClassOrStructConstraintSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            CollectionExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            CompilationUnitSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ConditionalAccessExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ConditionalExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ConstructorConstraintSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ConstructorDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ConstructorInitializerSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ConversionOperatorDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            DefaultExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            DefaultSwitchLabelSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            DelegateDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            DestructorDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            DoStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ElementAccessExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ElseClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            EnumDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            EnumMemberDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            EqualsValueClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            EventDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            EventFieldDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ExplicitInterfaceSpecifierSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ExpressionStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ExtensionBlockDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ExternAliasDirectiveSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            FieldDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            FileScopedNamespaceDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            FinallyClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            FixedStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ForEachStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ForEachVariableStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ForStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            FromClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            FunctionPointerCallingConventionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            FunctionPointerParameterListSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            FunctionPointerParameterSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            FunctionPointerTypeSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            FunctionPointerUnmanagedCallingConventionListSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            GenericNameSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            GroupClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            IfStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ImplicitArrayCreationExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ImplicitObjectCreationExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ImplicitStackAllocArrayCreationExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            IndexerDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            InitializerExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            InterfaceDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            InterpolatedStringExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            InterpolationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            InvocationExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            IsPatternExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            JoinClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            JoinIntoClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            LetClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ListPatternSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            LocalDeclarationStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            LocalFunctionStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            LockStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            MakeRefExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            MemberAccessExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            MemberBindingExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            MethodDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            NameEqualsSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            NamespaceDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            NullableTypeSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ObjectCreationExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            OperatorDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            OrderByClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            OrderingSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ParameterListSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ParameterSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ParenthesizedExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ParenthesizedLambdaExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ParenthesizedPatternSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ParenthesizedVariableDesignationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            PointerTypeSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            PositionalPatternClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            PrimaryConstructorBaseTypeSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            PropertyDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            PropertyPatternClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            QualifiedNameSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            QueryBodySyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            QueryContinuationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            QueryExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            RecordDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            RecursivePatternSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            RefStructConstraintSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            RefTypeExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            RefTypeSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            RefValueExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ReturnStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ScopedTypeSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            SelectClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            SimpleLambdaExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            SizeOfExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            SpreadElementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            StackAllocArrayCreationExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            StructDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            SubpatternSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            SwitchExpressionArmSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            SwitchExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            SwitchSectionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            SwitchStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            ThrowStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            TryStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            TupleElementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            TupleExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            TupleTypeSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            TypeArgumentListSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            TypeOfExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            TypeParameterConstraintClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            TypeParameterListSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            TypeParameterSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+#if ROSLYN_5_12_OR_GREATER
+            UnionDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+#endif
+#pragma warning disable RSEXPERIMENTAL006 // UnsafeExpressionSyntax is a preview Roslyn API.
+            UnsafeExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+#pragma warning restore RSEXPERIMENTAL006
+            UnsafeStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            UsingDirectiveSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            UsingStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            VariableDeclarationSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            VariableDeclaratorSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            WhenClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            WhereClauseSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            WhileStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+#if ROSLYN_5_12_OR_GREATER
+            WithElementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+#endif
+            WithExpressionSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            YieldStatementSyntax owned => owned.InlineSeparatorFor(leftPart, rightPart),
+            _ => null
+        };
     }
 
     /// <summary>Reports whether a direct part is the given token.</summary>

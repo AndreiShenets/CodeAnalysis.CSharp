@@ -483,23 +483,27 @@ internal static class ConstructorDeclarationSyntaxExtensions
         /// [A][B(false)] protected internal C() : this(0) { }
         /// ]]></code></example>
         internal (ConstructorDeclarationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
-                        _ when left.Is(node.Identifier) => InlineSeparator.None,
-                        _ when left.Is(node.ExpressionBody) => InlineSeparator.None,
-                        _ when left.Is(node.Initializer) => InlineSeparator.Space,
-                        _ when right.Is(node.ExpressionBody) => InlineSeparator.Space,
-                        _ when right.Is(node.Initializer) => InlineSeparator.Space,
-                        _ when right.IsIn(node.Modifiers) => InlineSeparator.Space,
-                        _ when right.Is(node.Body) => InlineSeparator.Space,
-                        _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
-                        _ when right.Is(node.Identifier) => InlineSeparator.Space,
-                        _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this constructor declaration's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
+                _ when left.Is(node.Identifier) => InlineSeparator.None,
+                _ when left.Is(node.ExpressionBody) => InlineSeparator.None,
+                _ when left.Is(node.Initializer) => InlineSeparator.Space,
+                _ when right.Is(node.ExpressionBody) => InlineSeparator.Space,
+                _ when right.Is(node.Initializer) => InlineSeparator.Space,
+                _ when right.IsIn(node.Modifiers) => InlineSeparator.Space,
+                _ when right.Is(node.Body) => InlineSeparator.Space,
+                _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
+                _ when right.Is(node.Identifier) => InlineSeparator.Space,
+                _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
+                _ => null
+            };
     }
 }

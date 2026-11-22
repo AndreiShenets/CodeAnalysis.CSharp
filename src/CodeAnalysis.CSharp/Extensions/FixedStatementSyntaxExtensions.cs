@@ -258,16 +258,20 @@ internal static class FixedStatementSyntaxExtensions
         /// fixed (int* p = a) ;
         /// ]]></code></example>
         internal (FixedStatementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.FixedKeyword) => InlineSeparator.Space,
-                        _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
-                        _ when left.Is(node.Declaration) => InlineSeparator.None,
-                        _ when left.Is(node.CloseParenToken) => InlineSeparator.Space,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this fixed statement's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.FixedKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                _ when left.Is(node.Declaration) => InlineSeparator.None,
+                _ when left.Is(node.CloseParenToken) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

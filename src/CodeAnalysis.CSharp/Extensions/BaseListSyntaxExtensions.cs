@@ -261,15 +261,19 @@ internal static class BaseListSyntaxExtensions
         /// : A, B
         /// ]]></code></example>
         internal (BaseListSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.ColonToken) => InlineSeparator.Space,
-                        _ when left.IsIn(node.Types) => InlineSeparator.None,
-                        _ when left.IsSeparatorOf(node.Types) => InlineSeparator.Space,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this base list's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.ColonToken) => InlineSeparator.Space,
+                _ when left.IsIn(node.Types) => InlineSeparator.None,
+                _ when left.IsSeparatorOf(node.Types) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

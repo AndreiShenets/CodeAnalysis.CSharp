@@ -202,14 +202,18 @@ internal static class ConditionalAccessExpressionSyntaxExtensions
         /// c?[0]
         /// ]]></code></example>
         internal (ConditionalAccessExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.Expression) => InlineSeparator.None,
-                        _ when left.Is(node.OperatorToken) => InlineSeparator.None,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this conditional access expression's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.Expression) => InlineSeparator.None,
+                _ when left.Is(node.OperatorToken) => InlineSeparator.None,
+                _ => null
+            };
     }
 }

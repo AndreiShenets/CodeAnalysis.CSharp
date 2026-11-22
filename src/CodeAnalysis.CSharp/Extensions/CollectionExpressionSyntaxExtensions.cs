@@ -187,16 +187,20 @@ internal static class CollectionExpressionSyntaxExtensions
         /// [1, 2]
         /// ]]></code></example>
         internal (CollectionExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.IsSeparatorOf(node.Elements) && right.IsIn(node.Elements) => InlineSeparator.Space,
-                        _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
-                        _ when left.IsIn(node.Elements) => InlineSeparator.None,
-                        _ when right.Is(node.CloseBracketToken) => InlineSeparator.None,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this collection expression's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.IsSeparatorOf(node.Elements) && right.IsIn(node.Elements) => InlineSeparator.Space,
+                _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
+                _ when left.IsIn(node.Elements) => InlineSeparator.None,
+                _ when right.Is(node.CloseBracketToken) => InlineSeparator.None,
+                _ => null
+            };
     }
 }

@@ -747,19 +747,23 @@ internal static class IndexerDeclarationSyntaxExtensions
         /// [Obsolete] public int this[int i] => i;
         /// ]]></code></example>
         internal (IndexerDeclarationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
-                        _ when left.Is(node.Type) => InlineSeparator.Space,
-                        _ when left.Is(node.ThisKeyword) => InlineSeparator.None,
-                        _ when left.Is(node.ParameterList) => InlineSeparator.Space,
-                        _ when left.Is(node.ExpressionBody) => InlineSeparator.None,
-                        _ when left.Is(node.ExplicitInterfaceSpecifier) => InlineSeparator.None,
-                        _ when left.IsIn(node.AttributeLists) => InlineSeparator.Space,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this indexer declaration's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
+                _ when left.Is(node.Type) => InlineSeparator.Space,
+                _ when left.Is(node.ThisKeyword) => InlineSeparator.None,
+                _ when left.Is(node.ParameterList) => InlineSeparator.Space,
+                _ when left.Is(node.ExpressionBody) => InlineSeparator.None,
+                _ when left.Is(node.ExplicitInterfaceSpecifier) => InlineSeparator.None,
+                _ when left.IsIn(node.AttributeLists) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

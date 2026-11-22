@@ -271,19 +271,23 @@ internal static class UsingDirectiveSyntaxExtensions
         /// global using unsafe Pointer = int*;
         /// ]]></code></example>
         internal (UsingDirectiveSyntax Node, bool Changed) NormalizeInlineSpacing() =>
-            node.WithOwnedInlineSpacing(
-                (left, right) =>
-                    (left, right) switch
-                    {
-                        _ when left.Is(node.UsingKeyword) => InlineSeparator.Space,
-                        _ when left.Is(node.Name) => InlineSeparator.None,
-                        _ when left.Is(node.Alias) => InlineSeparator.Space,
-                        _ when left.Is(node.GlobalKeyword) => InlineSeparator.Space,
-                        _ when left.Is(node.NamespaceOrType) => InlineSeparator.None,
-                        _ when left.Is(node.StaticKeyword) => InlineSeparator.Space,
-                        _ when left.Is(node.UnsafeKeyword) => InlineSeparator.Space,
-                        _ => null
-                    }
-            );
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this using directive's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.UsingKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.Name) => InlineSeparator.None,
+                _ when left.Is(node.Alias) => InlineSeparator.Space,
+                _ when left.Is(node.GlobalKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.NamespaceOrType) => InlineSeparator.None,
+                _ when left.Is(node.StaticKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.UnsafeKeyword) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }
