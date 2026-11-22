@@ -267,24 +267,27 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_narrow_left_part_keeps_continuation_only_pattern_but_aligned_pattern_moves_is() =>
+    public Task Fix_narrow_left_part_keeps_delimited_and_continuation_patterns_but_chopped_pattern_moves_is() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 string Name = "";
 
-                bool M(C o)
+                bool M(C o, int n)
                 {
                     bool a =
-                        ↓o is { Name: "x",
+                        o is ↓{ Name: "x",
                             Name.Length: 1 }↑;
 
                     bool b =
                         o is not // keep
                             null;
 
-                    return a && b;
+                    bool c =
+                        ↓n is > 0 and < 10 or > 100 and < 200↑;
+
+                    return a && b && c;
                 }
             }
             """,
@@ -293,20 +296,26 @@ public class LayoutTests
             {
                 string Name = "";
 
-                bool M(C o)
+                bool M(C o, int n)
                 {
                     bool a =
-                        o
-                            is {
-                                Name: "x",
-                                Name.Length: 1
-                            };
+                        o is {
+                            Name: "x",
+                            Name.Length: 1
+                        };
 
                     bool b =
                         o is not // keep
                             null;
 
-                    return a && b;
+                    bool c =
+                        n
+                            is > 0
+                            and < 10
+                            or > 100
+                            and < 200;
+
+                    return a && b && c;
                 }
             }
             """
