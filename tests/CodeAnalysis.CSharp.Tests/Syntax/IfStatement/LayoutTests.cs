@@ -347,6 +347,14 @@ public class LayoutTests
                             a && b
                                 )
                         return;↑
+
+                    ↓if (
+                        a && b)
+                        return;↑
+
+                    ↓if (a && b
+                    )
+                        return;↑
                 }
             }
             """,
@@ -355,6 +363,16 @@ public class LayoutTests
             {
                 void M(bool a, bool b)
                 {
+                    if (
+                        a && b
+                    )
+                        return;
+
+                    if (
+                        a && b
+                    )
+                        return;
+
                     if (
                         a && b
                     )
@@ -449,13 +467,13 @@ public class LayoutTests
         typeof(IfStatementSyntax),
         typeof(BlockSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.MissingWhitespace,
         Layout.Multiline,
-        ExpectedAction.Normalize,
+        ExpectedAction.Expand,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_unaligned_multiline_condition_or_authored_paren_break_separates_parentheses() =>
+    public Task Fix_multiline_condition_after_unspaced_paren_starts_after_open_paren() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -464,14 +482,6 @@ public class LayoutTests
                 {
                     ↓if(a
                         && b)
-                        return;↑
-
-                    ↓if (
-                        a && b)
-                        return;↑
-
-                    ↓if (a && b
-                    )
                         return;↑
                 }
             }
@@ -484,16 +494,6 @@ public class LayoutTests
                     if (
                         a
                         && b
-                    )
-                        return;
-
-                    if (
-                        a && b
-                    )
-                        return;
-
-                    if (
-                        a && b
                     )
                         return;
                 }
