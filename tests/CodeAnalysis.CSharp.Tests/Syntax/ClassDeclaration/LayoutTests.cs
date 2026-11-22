@@ -599,9 +599,10 @@ public class LayoutTests
 
             interface I<T> { }
 
-            ↓public class C<T>(int x): I<T>where T : class{}↑
+            ↓public class C<T>(int x): I<T>where T : class
+            {}↑
 
-            ↓[A]class D;↑
+            ↓[A]class D{}↑
             """,
             """
             using A = System.ObsoleteAttribute;
@@ -609,9 +610,10 @@ public class LayoutTests
 
             interface I<T> { }
 
-            public class C<T>(int x) : I<T> where T : class { }
+            public class C<T>(int x) : I<T> where T : class
+            { }
 
-            [A] class D;
+            [A] class D { }
             """
         );
 
@@ -634,7 +636,10 @@ public class LayoutTests
 
             interface I { }
 
-            ↓public  sealed  class  C  <T, U>  (int x)  : I  where T : class  where U : struct  {  }  ;↑
+            ↓public  sealed  class  C  <T, U>  (int x)  : I
+                where T : class
+                where U : struct
+            {  }  ;↑
 
             ↓[A] 	[B(true)]  class D  ;↑
             """,
@@ -644,7 +649,10 @@ public class LayoutTests
 
             interface I { }
 
-            public sealed class C<T, U>(int x) : I where T : class where U : struct { };
+            public sealed class C<T, U>(int x) : I
+                where T : class
+                where U : struct
+            { };
 
             [A][B(true)] class D;
             """

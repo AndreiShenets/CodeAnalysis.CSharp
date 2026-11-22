@@ -249,7 +249,10 @@ public class LayoutTests
                         continue;
 
                     await // keep
-                        foreach ((var id, _) in rows)
+                        foreach (
+                            (var id, _)
+                            in rows
+                        )
                         continue;
                 }
             }

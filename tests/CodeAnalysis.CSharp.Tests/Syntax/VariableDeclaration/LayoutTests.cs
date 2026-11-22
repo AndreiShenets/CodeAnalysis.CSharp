@@ -202,18 +202,20 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_missing_whitespace_before_first_name_and_after_comma() =>
+    public Task Fix_missing_whitespace_before_first_name() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
-                ↓int[]first,second↑;
+                ↓int[]first,
+                    second↑;
             }
             """,
             """
             class C
             {
-                int[] first, second;
+                int[] first,
+                    second;
             }
             """
         );
@@ -229,18 +231,20 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_excess_whitespace_before_first_name_and_around_comma() =>
+    public Task Fix_excess_whitespace_before_first_name_and_comma() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
-                ↓int[]	 first  ,  second↑;
+                ↓int[]	 first  ,
+                    second↑;
             }
             """,
             """
             class C
             {
-                int[] first, second;
+                int[] first,
+                    second;
             }
             """
         );

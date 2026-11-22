@@ -405,7 +405,9 @@ public class LayoutTests
                         return;
 
                     await // keep
-                        using (c)
+                        using (
+                            c
+                        )
                         return;
                 }
             }
@@ -594,6 +596,7 @@ public class LayoutTests
                 {
                     ↓using(resource)
                         ;↑
+
                     ↓await using(var value = asyncResource)
                         ;↑
                 }
@@ -609,6 +612,7 @@ public class LayoutTests
                 {
                     using (resource)
                         ;
+
                     await using (var value = asyncResource)
                         ;
                 }
@@ -638,6 +642,7 @@ public class LayoutTests
                 {
                     ↓using  ( resource	)
                         ;↑
+
                     ↓await	 using  ( var value = asyncResource  )
                         ;↑
                 }
@@ -653,6 +658,7 @@ public class LayoutTests
                 {
                     using (resource)
                         ;
+
                     await using (var value = asyncResource)
                         ;
                 }

@@ -241,7 +241,10 @@ public class LayoutTests
                         continue;
 
                     await // keep
-                        foreach (var row in rows)
+                        foreach (
+                            var row
+                            in rows
+                        )
                         continue;
                 }
             }

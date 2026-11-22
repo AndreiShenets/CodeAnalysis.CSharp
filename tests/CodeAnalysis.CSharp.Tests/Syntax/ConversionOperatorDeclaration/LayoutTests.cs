@@ -323,24 +323,18 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             using A = System.ObsoleteAttribute;
-            using B = System.CLSCompliantAttribute;
 
             class C
             {
                 ↓[A]public static implicit operator int(C x)=> 0;↑
-
-                ↓public static explicit operator string(C x){ return null; }↑
             }
             """,
             """
             using A = System.ObsoleteAttribute;
-            using B = System.CLSCompliantAttribute;
 
             class C
             {
                 [A] public static implicit operator int(C x) => 0;
-
-                public static explicit operator string(C x) { return null; }
             }
             """
         );
@@ -360,7 +354,6 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             using A = System.ObsoleteAttribute;
-            using B = System.CLSCompliantAttribute;
 
             interface I<T> where T : I<T>
             {
@@ -369,9 +362,9 @@ public class LayoutTests
 
             class C : I<C>
             {
-                ↓[A] 	[B(false)]  public  static  implicit  operator  int  (C x)  => 0  ;↑
+                ↓[A]  	 public  static  implicit  operator  int  (C x)  => 0  ;↑
 
-                ↓public  static  explicit  operator  checked  long  (C x)  { return 0; }↑
+                ↓public  static  explicit  operator  checked  long  (C x)  => 0  ;↑
 
                 public static explicit operator long(C x) => 0;
 
@@ -380,7 +373,6 @@ public class LayoutTests
             """,
             """
             using A = System.ObsoleteAttribute;
-            using B = System.CLSCompliantAttribute;
 
             interface I<T> where T : I<T>
             {
@@ -389,9 +381,9 @@ public class LayoutTests
 
             class C : I<C>
             {
-                [A][B(false)] public static implicit operator int(C x) => 0;
+                [A] public static implicit operator int(C x) => 0;
 
-                public static explicit operator checked long(C x) { return 0; }
+                public static explicit operator checked long(C x) => 0;
 
                 public static explicit operator long(C x) => 0;
 

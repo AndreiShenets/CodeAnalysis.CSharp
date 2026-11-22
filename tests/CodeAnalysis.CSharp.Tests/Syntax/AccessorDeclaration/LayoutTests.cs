@@ -468,9 +468,12 @@ public class LayoutTests
     public Task Fix_excess_whitespace_between_accessor_parts() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
+            using O = System.ObsoleteAttribute;
+            using S = System.Diagnostics.DebuggerStepThroughAttribute;
+
             class C
             {
-                public int P { ↓[System.Obsolete]	 [System.Diagnostics.DebuggerStepThrough]  get ;↑ ↓private  init ;↑ }
+                public int P { ↓[O]	 [S]  get ;↑ ↓private  init ;↑ }
 
                 public int Q { ↓get	 => 0 ;↑ ↓protected  internal  set  { }↑ }
 
@@ -478,9 +481,12 @@ public class LayoutTests
             }
             """,
             """
+            using O = System.ObsoleteAttribute;
+            using S = System.Diagnostics.DebuggerStepThroughAttribute;
+
             class C
             {
-                public int P { [System.Obsolete][System.Diagnostics.DebuggerStepThrough] get; private init; }
+                public int P { [O][S] get; private init; }
 
                 public int Q { get => 0; protected internal set { } }
 

@@ -589,13 +589,13 @@ public class LayoutTests
             using A = System.ObsoleteAttribute;
             using B = System.CLSCompliantAttribute;
 
-            ↓[A] 	[B(false)]  public  delegate  void  D  <T>  ()  where T : class  ;↑
+            ↓[A] 	[B(false)]  delegate  int  D  <T>  ()  where T : class  ;↑
             """,
             """
             using A = System.ObsoleteAttribute;
             using B = System.CLSCompliantAttribute;
 
-            [A][B(false)] public delegate void D<T>() where T : class;
+            [A][B(false)] delegate int D<T>() where T : class;
             """
         );
 }

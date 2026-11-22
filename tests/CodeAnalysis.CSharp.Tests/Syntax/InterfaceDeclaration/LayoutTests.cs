@@ -457,14 +457,18 @@ public class LayoutTests
 
             public interface B;
 
-            ↓[Obsolete]public partial interface I<T>: B where T : class{};↑
+            ↓[Obsolete]public partial interface I<T>: B{};↑
+
+            ↓interface J<T>where T : class;↑
             """,
             """
             using System;
 
             public interface B;
 
-            [Obsolete] public partial interface I<T> : B where T : class { };
+            [Obsolete] public partial interface I<T> : B { };
+
+            interface J<T> where T : class;
             """
         );
 
@@ -485,16 +489,18 @@ public class LayoutTests
 
             public interface B;
 
-            ↓[Obsolete]  	 public  partial  interface  I  <T>  : B  where T : class  {  }  ;↑
-            ↓interface  J  ;↑
+            ↓[Obsolete]  	 public  partial  interface  I  <T>  : B  {  }  ;↑
+
+            ↓interface  J  <T>  where T : class  ;↑
             """,
             """
             using System;
 
             public interface B;
 
-            [Obsolete] public partial interface I<T> : B where T : class { };
-            interface J;
+            [Obsolete] public partial interface I<T> : B { };
+
+            interface J<T> where T : class;
             """
         );
 }
