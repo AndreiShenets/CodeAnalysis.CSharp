@@ -201,7 +201,9 @@ public class LayoutTests
 
             class C
             {
-                bool M(P p) => p is ↓{ 	A: 1  ,  Inner: null ,  }↑ or ↓{  A: 2 	}↑ or ↓{ 	 }↑;
+                bool M(P p) => p is ↓{ 	A: 1  ,  Inner: null ,  }↑;
+
+                bool N(P p) => p is ↓{  A: 2 	}↑ or ↓{ 	 }↑;
             }
             """,
             """
@@ -209,7 +211,9 @@ public class LayoutTests
 
             class C
             {
-                bool M(P p) => p is { A: 1, Inner: null, } or { A: 2 } or { };
+                bool M(P p) => p is { A: 1, Inner: null, };
+
+                bool N(P p) => p is { A: 2 } or { };
             }
             """
         );
