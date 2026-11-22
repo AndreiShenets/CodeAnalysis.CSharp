@@ -33,7 +33,7 @@ public class LayoutTests
                         (a, b)↑ = (1, 2);
 
                     ↓var // keep
-                    (c, d)↑ = (a, b);
+                    (c, d) = (a, b)↑;
 
                     M(out ↓int
                             result↑);
@@ -50,7 +50,8 @@ public class LayoutTests
                     var (a, b) = (1, 2);
 
                     var // keep
-                        (c, d) = (a, b);
+                        (c, d)
+                        = (a, b);
 
                     M(out int result);
 

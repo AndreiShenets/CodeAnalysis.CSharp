@@ -258,7 +258,7 @@ public partial class TriviaTests
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.Literal
     )]
-    public Task Fix_multiline_argument_preserves_delegated_argument_and_literal_bytes() =>
+    public Task Fix_multiline_argument_chops_its_list_and_preserves_literal_bytes() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -269,8 +269,9 @@ public partial class TriviaTests
                 """
                 [assembly:
                     System.Reflection.AssemblyTitle(
-                  @"first
-                 literal")
+                        @"first
+                 literal"
+                    )
                 ]
                 """
             );
@@ -286,7 +287,7 @@ public partial class TriviaTests
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.BlockComment
     )]
-    public Task Fix_target_interior_remains_delegated() =>
+    public Task Fix_comment_before_separated_target_colon_uses_target_baseline_plus_one() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -295,7 +296,8 @@ public partial class TriviaTests
                 """,
                 """
                 [assembly
-                  /* delegated */ :
+                    /* delegated */
+                    :
                     System.CLSCompliant(true)
                 ]
                 """

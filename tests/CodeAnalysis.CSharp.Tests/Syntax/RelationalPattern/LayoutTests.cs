@@ -33,7 +33,7 @@ public class LayoutTests
 
                         10↑;
 
-                    return n is ↓>= // keep
+                    return ↓n is >= // keep
                     0↑;
                 }
             }
@@ -45,8 +45,9 @@ public class LayoutTests
                 {
                     bool a = n is > 5 and < 10;
 
-                    return n is >= // keep
-                        0;
+                    return n
+                        is >= // keep
+                            0;
                 }
             }
             """

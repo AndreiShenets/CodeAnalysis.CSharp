@@ -35,7 +35,7 @@ public class LayoutTests
 
                         l↑;
 
-                    bool c = o is ↓string // keep
+                    bool c ↓= o is string // keep
                     s↑;
 
                     return a && b && c ? 1 : 0;
@@ -51,8 +51,10 @@ public class LayoutTests
 
                     bool b = o is long l;
 
-                    bool c = o is string // keep
-                        s;
+                    bool c =
+                        o
+                            is string // keep
+                                s;
 
                     return a && b && c ? 1 : 0;
                 }

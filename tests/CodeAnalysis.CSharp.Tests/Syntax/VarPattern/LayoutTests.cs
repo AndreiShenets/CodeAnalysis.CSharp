@@ -35,7 +35,7 @@ public class LayoutTests
 
                         (y, z)↑;
 
-                    return o is ↓var // keep
+                    return ↓o is var // keep
                     w↑;
                 }
             }
@@ -49,8 +49,9 @@ public class LayoutTests
 
                     bool b = t is var (y, z);
 
-                    return o is var // keep
-                        w;
+                    return o
+                        is var // keep
+                            w;
                 }
             }
             """

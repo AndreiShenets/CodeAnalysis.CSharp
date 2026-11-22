@@ -35,7 +35,7 @@ public class LayoutTests
 
                             string↑;
 
-                    return o is ↓not // keep
+                    return ↓o is not // keep
                     int↑;
                 }
             }
@@ -49,8 +49,9 @@ public class LayoutTests
 
                     bool b = o is not string;
 
-                    return o is not // keep
-                        int;
+                    return o
+                        is not // keep
+                            int;
                 }
             }
             """
