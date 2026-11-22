@@ -527,6 +527,43 @@ public class LayoutTests
     [Test]
     [TestArea(
         typeof(IfStatementSyntax),
+        typeof(ReturnStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_before_open_paren_keeps_multiline_condition_after_it() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool a, bool b)
+                {
+                    ↓if(a
+                        && b)
+                        return;↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool a, bool b)
+                {
+                    if (a
+                        && b
+                    )
+                        return;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(IfStatementSyntax),
         typeof(BlockSyntax),
         AssertionKind.Fix,
         Trigger.ExcessWhitespace,

@@ -151,6 +151,34 @@ public class WidthTests
     [TestArea(
         typeof(TypeParameterConstraintClauseSyntax),
         typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.At,
+        Items = ItemCount.Multiple,
+        MaxLineLength = 26
+    )]
+    public Task Fix_excess_whitespace_is_removed_before_width_so_clause_fits() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(26)
+            .VerifyAsync(
+                """
+                class C<T>
+                    ↓where T : class,  new()↑
+                { }
+                """,
+                """
+                class C<T>
+                    where T : class, new()
+                { }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(ClassDeclarationSyntax),
         AssertionKind.NoDiagnostic,
         Trigger.OverWidth,
         Layout.Multiline,
