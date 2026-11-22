@@ -36,9 +36,10 @@ internal static class AttributeListSyntaxExtensions
         )
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
+            bool authoredMultiline = node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken);
 
             (AttributeListSyntax normalized, bool changed) =
-                node.Reformat(options, indentCount, false, newLine, cancellationToken);
+                node.Reformat(options, indentCount, authoredMultiline, newLine, cancellationToken);
 
             if (!normalized.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
                     normalized.CloseBracketToken.Span,
@@ -103,80 +104,27 @@ internal static class AttributeListSyntaxExtensions
         ///     System.Reflection.AssemblyTitle("")
         /// ]
         /// </code></example>
-        /// <summary>
-        /// Decides whether this list is authored multiline: a break remains between its direct parts, an attribute
-        /// spans lines, or protective trivia keeps the target's <c>:</c> separated. A whitespace-only break inside
-        /// the target joins, so it does not count.
-        /// </summary>
-        /// <example>
-        /// <code>
-        /// [method
-        ///     : Obsolete]       // false: the target joins
-        /// [A,
-        ///     B]                // true: the comma / entry break is owned
-        /// </code></example>
-        private bool IsAuthoredMultiline(CancellationToken cancellationToken)
-        {
-            SyntaxToken previous = default;
-
-            foreach (SyntaxNodeOrToken part in node.ChildNodesAndTokens())
-            {
-                if (part.FullSpan.IsEmpty)
-                {
-                    continue;
-                }
-
-                SyntaxToken first =
-                    part.IsNode
-                        ? part.AsNode()!.GetFirstToken()
-                        : part.AsToken();
-
-                if (previous.RawKind != 0
-                    && !previous.Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
-                )
-                {
-                    return true;
-                }
-
-                bool partMultiline =
-                    part.AsNode() switch
-                    {
-                        AttributeTargetSpecifierSyntax target => target.WillBeMultiline(cancellationToken),
-                        { } child => child.HasMultilineSpan(cancellationToken),
-                        null => false
-                    };
-
-                if (partMultiline)
-                {
-                    return true;
-                }
-
-                previous =
-                    part.IsNode
-                        ? part.AsNode()!.GetLastToken()
-                        : part.AsToken();
-            }
-
-            return false;
-        }
-
         internal (AttributeListSyntax Node, bool Changed) Reformat(
             FormattingOptions options,
             uint indentCount,
-            bool expandForWidth,
+            bool expanded,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
-            bool expanded = expandForWidth || node.IsAuthoredMultiline(cancellationToken);
-
             (AttributeListSyntax result, bool changed) = Normalize(node, expanded);
 
             // A shared comment-placement correction may detach the target or make a compact list
             // multiline. Reconcile against the actual replacement, never a descendant preview.
             if (changed)
             {
-                bool resultExpanded = expanded || result.IsAuthoredMultiline(cancellationToken);
+                bool resultExpanded =
+                    expanded
+                    || !result.OpenBracketToken.Span.ConnectsOnTheSameLineWith(
+                        result.CloseBracketToken.Span,
+                        result.SyntaxTree,
+                        cancellationToken
+                    );
 
                 (result, _) = Normalize(result, resultExpanded);
             }
