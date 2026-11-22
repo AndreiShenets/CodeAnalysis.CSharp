@@ -345,6 +345,7 @@ internal static class StructuralHonesty
             // SyntaxKind.ShebangDirectiveTrivia,
             // SyntaxKind.IgnoredDirectiveTrivia,
             // SyntaxKind.NullableDirectiveTrivia,
+            // SyntaxKind.PreprocessingMessageTrivia,
             // SyntaxKind.SkippedTokensTrivia,
         ];
 
