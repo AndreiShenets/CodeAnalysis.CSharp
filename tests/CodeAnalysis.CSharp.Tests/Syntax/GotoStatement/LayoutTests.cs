@@ -44,7 +44,7 @@ public class LayoutTests
                             goto end;
                     }
 
-                end:
+                   end:
                     return;
                 }
             }
@@ -92,7 +92,7 @@ public class LayoutTests
                     end;↑
                     }
 
-                end:
+                   end:
                     return;
                 }
             }
@@ -121,7 +121,7 @@ public class LayoutTests
                                 end;
                     }
 
-                end:
+                   end:
                     return;
                 }
             }
@@ -158,7 +158,7 @@ public class LayoutTests
                             ↓goto	 end  ;↑
                     }
 
-                end:
+                   end:
                     return;
                 }
             }
@@ -180,7 +180,7 @@ public class LayoutTests
                             goto end;
                     }
 
-                end:
+                   end:
                     return;
                 }
             }

@@ -19,7 +19,7 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_switch_section_label_uses_one_level_left_of_section_statements() =>
+    public Task Fix_switch_section_label_right_aligns_before_section_statement_column() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -48,7 +48,7 @@ public class HostTests
                     switch (n)
                     {
                         case 1:
-                        again:
+                     again:
                             n++;
 
                             if (n < 3)
@@ -68,19 +68,18 @@ public class HostTests
         AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
-        ExpectedAction.Normalize,
+        ExpectedAction.Expand,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_top_level_label_stays_at_column_zero_and_separated_statement_keeps_statement_level() =>
+    public Task Fix_top_level_label_never_fits_so_it_starts_column_zero_and_statement_starts_its_own_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """
                 ↓int n = 0;
 
-                    start:
-                    n++;
+                    start: n++;
 
                 if (n < 3)
                     goto start;↑

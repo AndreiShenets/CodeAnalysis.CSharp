@@ -17,9 +17,10 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_labels_one_level_left_with_inline_and_separated_statements() =>
+    public Task No_diagnostic_for_right_aligned_labels_chains_and_separated_statements() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -28,20 +29,21 @@ public class LayoutTests
                 {
                     n--;
 
-                retry:
+             retry:
                     n++;
 
-                    if (n < 5)
-                        goto retry;
+              done: M(n);
+                 x: M(n);
 
-                    if (n > 7)
-                        goto done;
+             again: // try again
+                    n++;
 
-                    if (n > 9)
-                        goto end;
+              a: b: M(n);
 
-                done: M(n);
-                end:;
+             first:
+            second: M(n);
+
+               end:;
                 }
             }
             """
@@ -56,9 +58,10 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_label_moves_one_level_left_colon_break_joins_and_separated_statement_keeps_statement_level() =>
+    public Task Fix_labels_right_align_before_statement_column_and_colon_break_joins() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -71,16 +74,17 @@ public class LayoutTests
                         :
                             n++;
 
-                    if (n < 5)
-                        goto retry;
-
-                    if (n > 7)
-                        goto done;
-
-                    if (n > 9)
-                        goto end;
-
                         done: M(n);
+            x: M(n);
+
+                    again: // try again
+                    n++;
+
+                    a: b: M(n);
+
+                    first:
+                        second: M(n);
+
                     end:;
                 }↑
             }
@@ -92,20 +96,67 @@ public class LayoutTests
                 {
                     n--;
 
-                retry:
+             retry:
                     n++;
 
-                    if (n < 5)
-                        goto retry;
+              done: M(n);
+                 x: M(n);
 
-                    if (n > 7)
-                        goto done;
+             again: // try again
+                    n++;
 
-                    if (n > 9)
-                        goto end;
+              a: b: M(n);
 
-                done: M(n);
-                end:;
+             first:
+            second: M(n);
+
+               end:;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(LabeledStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_label_chain_that_does_not_fit_chops_to_column_zero_and_statement_starts_its_own_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int n)
+                ↓{
+                    a_really_long_label: M(n);
+
+                    a_long_one: b_long_one: M(n);
+
+                    first: second_long_one: M(n);
+                }↑
+            }
+            """,
+            """
+            class C
+            {
+                void M(int n)
+                {
+            a_really_long_label:
+                    M(n);
+
+            a_long_one:
+            b_long_one:
+                    M(n);
+
+             first:
+            second_long_one:
+                    M(n);
                 }
             }
             """
@@ -120,38 +171,38 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        Trivia = TriviaKind.LineComment
+        Items = ItemCount.Multiple,
+        IndentStyle = Indentation.Tab
     )]
-    public Task Fix_comment_keeps_colon_on_its_own_line_at_label_baseline_plus_one() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                void M(int n)
+    public Task Fix_tab_indented_label_right_aligns_with_spaces() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithIndentStyle("tab")
+            .VerifyAsync(
+                """
+                class C
                 {
-                ↓retry // keep
-                : n++;↑
+                	void M(int n)
+                	↓{
+                		retry:
+                		n++;
 
-                    if (n < 5)
-                        goto retry;
+                		done: M(n);
+                	}↑
                 }
-            }
-            """,
-            """
-            class C
-            {
-                void M(int n)
+                """,
+                """
+                class C
                 {
-                retry // keep
-                    : n++;
+                	void M(int n)
+                	{
+                 retry:
+                		n++;
 
-                    if (n < 5)
-                        goto retry;
+                  done: M(n);
+                	}
                 }
-            }
-            """
-        );
+                """
+            );
 
     [Test]
     [TestArea(
@@ -171,14 +222,8 @@ public class LayoutTests
             {
                 void M(int n)
                 {
-                    if (n > 7)
-                        goto done;
-
-                    if (n > 9)
-                        goto end;
-
-                ↓done 	:  M(n);↑
-                ↓end: ;↑
+              ↓done 	:  M(n);↑
+               ↓end: ;↑
                 }
             }
             """,
@@ -187,14 +232,8 @@ public class LayoutTests
             {
                 void M(int n)
                 {
-                    if (n > 7)
-                        goto done;
-
-                    if (n > 9)
-                        goto end;
-
-                done: M(n);
-                end:;
+              done: M(n);
+               end:;
                 }
             }
             """
@@ -217,10 +256,7 @@ public class LayoutTests
             {
                 void M(int n)
                 {
-                    if (n > 7)
-                        goto done;
-
-                ↓done:M(n);↑
+              ↓done:M(n);↑
                 }
             }
             """,
@@ -229,10 +265,7 @@ public class LayoutTests
             {
                 void M(int n)
                 {
-                    if (n > 7)
-                        goto done;
-
-                done: M(n);
+              done: M(n);
                 }
             }
             """
