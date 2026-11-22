@@ -64,7 +64,7 @@ internal static class AccessorListSyntaxExtensions
             // An opener on its own line already gives the list a block shape; a compact interior would hide it.
             bool expanded =
                 node.HasMultilineSpan(cancellationToken)
-                || node.OpenBraceToken.IsLeading(cancellationToken);
+                || indentationWalker.IsLeading(node.OpenBraceToken);
 
             (AccessorListSyntax result, bool normalized) =
                 node.ReformatInterior(

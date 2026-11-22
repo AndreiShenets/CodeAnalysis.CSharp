@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -3209,8 +3208,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     )
         where TSyntaxNode : SyntaxNode
     {
-        // Inline spacing comes first, so the owner's layout sees its normalized gaps. The spaced node replaces the
-        // original inside its current tree, so tree queries such as line starts keep the surrounding context.
+        // Inline spacing comes first, so the owner's layout sees its normalized gaps.
         (TSyntaxNode spaced, bool spacingChanged) = normalizeSpacing(node);
 
         if (spacingChanged)
@@ -3222,7 +3220,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
                 return node;
             }
 
-            spaced = ReplaceInCurrentTree(node, spaced);
             _indentationWalker.UpdateKey(node, spaced);
         }
 
@@ -3247,12 +3244,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        // Rebuilt from changed children, the snapshot is detached; reattach it so reconciliation keeps its context.
-        if (visited != newNode)
-        {
-            visited = ReplaceInCurrentTree(newNode, visited);
-        }
-
         _indentationWalker.UpdateKey(newNode, visited);
 
         (newNode, changed) = format(visited);
@@ -3262,28 +3253,5 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         _indentationWalker.UpdateKey(visited, newNode);
 
         return newNode;
-    }
-
-    /// <summary>
-    /// Returns <paramref name="replacement"/> attached in place of <paramref name="node"/> within the node's current
-    /// tree, so position queries on it still see the surrounding lines. A root node is returned replaced as is.
-    /// </summary>
-    /// <example>
-    /// Replacing <c>{get;init;}</c> in <c>    public int P {get;init;}</c> with <c>{ get; init; }</c> returns the
-    /// list inside <c>    public int P { get; init; }</c>: its <c>{</c> is not at a line start.
-    /// </example>
-    private static TSyntaxNode ReplaceInCurrentTree<TSyntaxNode>(TSyntaxNode node, TSyntaxNode replacement)
-        where TSyntaxNode : SyntaxNode
-    {
-        if (node.Parent is null)
-        {
-            return replacement;
-        }
-
-        SyntaxAnnotation marker = new();
-        SyntaxNode root = node.AncestorsAndSelf().Last();
-        SyntaxNode newRoot = root.ReplaceNode(node, replacement.WithAdditionalAnnotations(marker));
-
-        return (TSyntaxNode)newRoot.GetAnnotatedNodes(marker).Single();
     }
 }
