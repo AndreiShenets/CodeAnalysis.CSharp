@@ -416,6 +416,14 @@ public class LayoutTests
                                 int* p = a
                                     )
                             *p = 0;↑
+
+                        ↓fixed (int* p = a
+                        )
+                            *p = 0;↑
+
+                        ↓fixed (
+                            int* p = a)
+                            *p = 0;↑
                     }
                 }
                 """,
@@ -424,6 +432,16 @@ public class LayoutTests
                 {
                     unsafe void M(int[] a)
                     {
+                        fixed (
+                            int* p = a
+                        )
+                            *p = 0;
+
+                        fixed (
+                            int* p = a
+                        )
+                            *p = 0;
+
                         fixed (
                             int* p = a
                         )
@@ -469,55 +487,6 @@ public class LayoutTests
                                 q = b
                         )
                             *p = *q;
-                    }
-                }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(FixedStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    public Task Fix_authored_break_after_open_or_before_close_paren_separates_parentheses() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithAllowUnsafe()
-            .VerifyAsync(
-                """
-                class C
-                {
-                    unsafe void M(int[] a)
-                    {
-                        ↓fixed (int* p = a
-                        )
-                            *p = 0;↑
-
-                        ↓fixed (
-                            int* p = a)
-                            *p = 0;↑
-                    }
-                }
-                """,
-                """
-                class C
-                {
-                    unsafe void M(int[] a)
-                    {
-                        fixed (
-                            int* p = a
-                        )
-                            *p = 0;
-
-                        fixed (
-                            int* p = a
-                        )
-                            *p = 0;
                     }
                 }
                 """

@@ -301,6 +301,14 @@ public class LayoutTests
                             a && b
                                 )
                         continue;↑
+
+                    ↓while (a && b
+                    )
+                        continue;↑
+
+                    ↓while (
+                        a && b)
+                        continue;↑
                 }
             }
             """,
@@ -309,6 +317,16 @@ public class LayoutTests
             {
                 void M(bool a, bool b)
                 {
+                    while (
+                        a && b
+                    )
+                        continue;
+
+                    while (
+                        a && b
+                    )
+                        continue;
+
                     while (
                         a && b
                     )
@@ -350,53 +368,6 @@ public class LayoutTests
                     while (
                         a
                         && b
-                    )
-                        continue;
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(WhileStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    public Task Fix_authored_break_after_open_or_before_close_paren_separates_parentheses() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                void M(bool a, bool b)
-                {
-                    ↓while (a && b
-                    )
-                        continue;↑
-
-                    ↓while (
-                        a && b)
-                        continue;↑
-                }
-            }
-            """,
-            """
-            class C
-            {
-                void M(bool a, bool b)
-                {
-                    while (
-                        a && b
-                    )
-                        continue;
-
-                    while (
-                        a && b
                     )
                         continue;
                 }

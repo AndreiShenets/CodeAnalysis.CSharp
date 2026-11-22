@@ -391,6 +391,14 @@ public class LayoutTests
                             a
                                 )
                         M(a);↑
+
+                    ↓lock (a
+                    )
+                        M(a);↑
+
+                    ↓lock (
+                        a)
+                        M(a);↑
                 }
             }
             """,
@@ -399,6 +407,16 @@ public class LayoutTests
             {
                 void M(object a)
                 {
+                    lock (
+                        a
+                    )
+                        M(a);
+
+                    lock (
+                        a
+                    )
+                        M(a);
+
                     lock (
                         a
                     )
@@ -442,53 +460,6 @@ public class LayoutTests
                         ?? b
                     )
                         M(a, b);
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(LockStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    public Task Fix_authored_break_after_open_or_before_close_paren_separates_parentheses() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                void M(object a)
-                {
-                    ↓lock (a
-                    )
-                        M(a);↑
-
-                    ↓lock (
-                        a)
-                        M(a);↑
-                }
-            }
-            """,
-            """
-            class C
-            {
-                void M(object a)
-                {
-                    lock (
-                        a
-                    )
-                        M(a);
-
-                    lock (
-                        a
-                    )
-                        M(a);
                 }
             }
             """

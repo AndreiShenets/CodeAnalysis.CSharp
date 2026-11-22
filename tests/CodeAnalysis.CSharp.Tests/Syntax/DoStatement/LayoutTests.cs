@@ -329,6 +329,16 @@ public class LayoutTests
                     while (
                             a && b
                                 );↑
+
+                    ↓do
+                        continue;
+                    while (a && b
+                    );↑
+
+                    ↓do
+                        continue;
+                    while (
+                        a && b);↑
                 }
             }
             """,
@@ -337,6 +347,18 @@ public class LayoutTests
             {
                 void M(bool a, bool b)
                 {
+                    do
+                        continue;
+                    while (
+                        a && b
+                    );
+
+                    do
+                        continue;
+                    while (
+                        a && b
+                    );
+
                     do
                         continue;
                     while (
@@ -382,57 +404,6 @@ public class LayoutTests
                     while (
                         a
                         && b
-                    );
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(DoStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    public Task Fix_authored_break_after_open_or_before_close_paren_separates_parentheses() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                void M(bool a, bool b)
-                {
-                    ↓do
-                        continue;
-                    while (a && b
-                    );↑
-
-                    ↓do
-                        continue;
-                    while (
-                        a && b);↑
-                }
-            }
-            """,
-            """
-            class C
-            {
-                void M(bool a, bool b)
-                {
-                    do
-                        continue;
-                    while (
-                        a && b
-                    );
-
-                    do
-                        continue;
-                    while (
-                        a && b
                     );
                 }
             }

@@ -482,6 +482,14 @@ public class LayoutTests
                             var x = a
                                 )
                         x.Dispose();↑
+
+                    ↓using (var x = a
+                    )
+                        x.Dispose();↑
+
+                    ↓using (
+                        var x = a)
+                        x.Dispose();↑
                 }
             }
             """,
@@ -492,6 +500,16 @@ public class LayoutTests
             {
                 void M(IDisposable a)
                 {
+                    using (
+                        var x = a
+                    )
+                        x.Dispose();
+
+                    using (
+                        var x = a
+                    )
+                        x.Dispose();
+
                     using (
                         var x = a
                     )
@@ -547,57 +565,6 @@ public class LayoutTests
                     using (
                         IDisposable x = a,
                             y = b
-                    )
-                        x.Dispose();
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(UsingStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single
-    )]
-    public Task Fix_authored_break_after_open_or_before_close_paren_separates_parentheses() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            using System;
-
-            class C
-            {
-                void M(IDisposable a)
-                {
-                    ↓using (var x = a
-                    )
-                        x.Dispose();↑
-
-                    ↓using (
-                        var x = a)
-                        x.Dispose();↑
-                }
-            }
-            """,
-            """
-            using System;
-
-            class C
-            {
-                void M(IDisposable a)
-                {
-                    using (
-                        var x = a
-                    )
-                        x.Dispose();
-
-                    using (
-                        var x = a
                     )
                         x.Dispose();
                 }
