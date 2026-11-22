@@ -219,6 +219,18 @@ internal static class StructuralHonesty
             // SyntaxKind.CrefParameterList,
             // SyntaxKind.CrefBracketedParameterList,
             // SyntaxKind.CrefParameter,
+            // One token: no gaps between own parts; the surrounding gaps belong to the parent.
+            // SyntaxKind.IdentifierName,
+            // SyntaxKind.PredefinedType,
+            // SyntaxKind.ThisExpression,
+            // SyntaxKind.BaseExpression,
+            // SyntaxKind.FieldExpression,
+            // SyntaxKind.OmittedArraySizeExpression,
+            // SyntaxKind.OmittedTypeArgument,
+            // SyntaxKind.DiscardDesignation,
+            // SyntaxKind.DiscardPattern,
+            // SyntaxKind.SingleVariableDesignation,
+            // SyntaxKind.DefaultConstraint,
         ];
 
     /// <summary>
