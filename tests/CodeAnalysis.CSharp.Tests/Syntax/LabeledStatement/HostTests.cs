@@ -94,4 +94,62 @@ public class HostTests
                     goto start;
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(LabeledStatementSyntax),
+        typeof(SwitchSectionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment | TriviaKind.BlockComment
+    )]
+    public Task Fix_comments_before_label_colon_count_toward_label_width() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int n)
+                {
+                    switch (n)
+                    {
+                        ↓case 1:
+                            again /* c */: n++;
+
+                            retry // keep
+                            : n++;
+
+                            if (n < 3)
+                                goto again;
+
+                            goto retry;↑
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int n)
+                {
+                    switch (n)
+                    {
+                        case 1:
+             again /* c */: n++;
+
+              retry // keep
+                            : n++;
+
+                            if (n < 3)
+                                goto again;
+
+                            goto retry;
+                    }
+                }
+            }
+            """
+        );
 }

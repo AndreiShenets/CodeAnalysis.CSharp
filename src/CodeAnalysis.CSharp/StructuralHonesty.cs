@@ -238,6 +238,28 @@ internal static class StructuralHonesty
             // SyntaxKind.InterpolatedStringText,
             // SyntaxKind.LineDirectivePosition,
             // SyntaxKind.IncompleteMember,
+            // Directives and skipped tokens are protected content.
+            // SyntaxKind.BadDirectiveTrivia,
+            // SyntaxKind.DefineDirectiveTrivia,
+            // SyntaxKind.UndefDirectiveTrivia,
+            // SyntaxKind.IfDirectiveTrivia,
+            // SyntaxKind.ElifDirectiveTrivia,
+            // SyntaxKind.ElseDirectiveTrivia,
+            // SyntaxKind.EndIfDirectiveTrivia,
+            // SyntaxKind.RegionDirectiveTrivia,
+            // SyntaxKind.EndRegionDirectiveTrivia,
+            // SyntaxKind.ErrorDirectiveTrivia,
+            // SyntaxKind.WarningDirectiveTrivia,
+            // SyntaxKind.LineDirectiveTrivia,
+            // SyntaxKind.LineSpanDirectiveTrivia,
+            // SyntaxKind.PragmaWarningDirectiveTrivia,
+            // SyntaxKind.PragmaChecksumDirectiveTrivia,
+            // SyntaxKind.ReferenceDirectiveTrivia,
+            // SyntaxKind.LoadDirectiveTrivia,
+            // SyntaxKind.ShebangDirectiveTrivia,
+            // SyntaxKind.IgnoredDirectiveTrivia,
+            // SyntaxKind.NullableDirectiveTrivia,
+            // SyntaxKind.SkippedTokensTrivia,
         ];
 
     /// <summary>
