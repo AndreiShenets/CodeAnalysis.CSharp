@@ -454,9 +454,9 @@ public class LayoutTests
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Parenthesis breaks follow the condition and the open paren break"
+        ExplicitUniqueAttribute = "Unaligned multiline condition or an authored paren break"
     )]
-    public Task Fix_unaligned_condition_or_open_paren_break_separates_parentheses_and_lone_close_paren_joins_back() =>
+    public Task Fix_unaligned_multiline_condition_or_authored_paren_break_separates_parentheses() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -493,7 +493,9 @@ public class LayoutTests
                     )
                         return;
 
-                    if (a && b)
+                    if (
+                        a && b
+                    )
                         return;
                 }
             }
