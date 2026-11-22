@@ -52,9 +52,8 @@ public class LayoutTests
                     bool b = o is long l;
 
                     bool c =
-                        o
-                            is string // keep
-                                s;
+                        o is string // keep
+                            s;
 
                     return a && b && c ? 1 : 0;
                 }

@@ -254,4 +254,61 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(IsPatternExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_narrow_left_part_keeps_continuation_only_pattern_but_aligned_pattern_moves_is() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                string Name = "";
+
+                bool M(C o)
+                {
+                    bool a =
+                        ↓o is { Name: "x",
+                            Name.Length: 1 }↑;
+
+                    bool b =
+                        o is not // keep
+                            null;
+
+                    return a && b;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                string Name = "";
+
+                bool M(C o)
+                {
+                    bool a =
+                        o
+                            is {
+                                Name: "x",
+                                Name.Length: 1
+                            };
+
+                    bool b =
+                        o is not // keep
+                            null;
+
+                    return a && b;
+                }
+            }
+            """
+        );
 }
