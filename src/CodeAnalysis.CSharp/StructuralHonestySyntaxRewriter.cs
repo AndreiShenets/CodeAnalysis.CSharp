@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -115,6 +116,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitCompilationUnit(CompilationUnitSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current => current.ReformatLayout(_formattingOptions, _newLine, _cancellationToken),
             current => (CompilationUnitSyntax)base.VisitCompilationUnit(current)!
         );
@@ -139,6 +141,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitNamespaceDeclaration(NamespaceDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -152,6 +155,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitFileScopedNamespaceDeclaration(FileScopedNamespaceDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -165,6 +169,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitUsingDirective(UsingDirectiveSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -178,6 +183,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitExternAliasDirective(ExternAliasDirectiveSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -191,6 +197,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitEnumDeclaration(EnumDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -204,6 +211,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitEnumMemberDeclaration(EnumMemberDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -217,6 +225,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitFieldDeclaration(FieldDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -230,6 +239,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitEventFieldDeclaration(EventFieldDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -273,6 +283,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitAttributeList(AttributeListSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.Reformat(
                     _formattingOptions,
@@ -290,6 +301,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitClassDeclaration(ClassDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -303,6 +315,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitExtensionBlockDeclaration(ExtensionBlockDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -316,6 +329,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitRefType(RefTypeSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -342,6 +356,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitScopedType(ScopedTypeSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -355,6 +370,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitBlock(BlockSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -383,6 +399,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitTryStatement(TryStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -408,6 +425,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitCatchClause(CatchClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -433,6 +451,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitCatchDeclaration(CatchDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -458,6 +477,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitCatchFilterClause(CatchFilterClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -482,6 +502,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitFinallyClause(FinallyClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -509,6 +530,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitIfStatement(IfStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -534,6 +556,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitWhileStatement(WhileStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -559,6 +582,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitUsingStatement(UsingStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -584,6 +608,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitLockStatement(LockStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -609,6 +634,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitFixedStatement(FixedStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -634,6 +660,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitCheckedStatement(CheckedStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -658,6 +685,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitUnsafeStatement(UnsafeStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -684,6 +712,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitDoStatement(DoStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -709,6 +738,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitForStatement(ForStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -734,6 +764,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitForEachStatement(ForEachStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -759,6 +790,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitForEachVariableStatement(ForEachVariableStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -787,6 +819,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitSwitchStatement(SwitchStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -813,6 +846,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitSwitchSection(SwitchSectionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -838,6 +872,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitCaseSwitchLabel(CaseSwitchLabelSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -865,6 +900,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitCasePatternSwitchLabel(CasePatternSwitchLabelSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -893,6 +929,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitSwitchExpression(SwitchExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -920,6 +957,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitSwitchExpressionArm(SwitchExpressionArmSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -947,6 +985,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitWhenClause(WhenClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -969,6 +1008,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitDefaultSwitchLabel(DefaultSwitchLabelSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -994,6 +1034,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitElseClause(ElseClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1007,6 +1048,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitConstructorDeclaration(ConstructorDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1020,6 +1062,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitDestructorDeclaration(DestructorDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1033,6 +1076,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitOperatorDeclaration(OperatorDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1046,6 +1090,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitConversionOperatorDeclaration(ConversionOperatorDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1090,6 +1135,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitQualifiedName(QualifiedNameSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1114,6 +1160,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitAliasQualifiedName(AliasQualifiedNameSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1139,6 +1186,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitGenericName(GenericNameSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1167,6 +1215,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitTypeArgumentList(TypeArgumentListSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.Reformat(
                     _formattingOptions,
@@ -1180,6 +1229,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitTypeParameterList(TypeParameterListSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.Reformat(
                     _formattingOptions,
@@ -1211,6 +1261,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitTypeParameter(TypeParameterSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1243,6 +1294,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitParameter(ParameterSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1256,6 +1308,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitParameterList(ParameterListSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.Reformat(
                     _formattingOptions,
@@ -1269,6 +1322,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitBracketedParameterList(BracketedParameterListSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1282,6 +1336,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitConstructorInitializer(ConstructorInitializerSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1313,6 +1368,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitTypeParameterConstraintClause(TypeParameterConstraintClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1347,6 +1403,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitArgumentList(ArgumentListSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.Reformat(
                     _formattingOptions,
@@ -1378,6 +1435,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitBaseList(BaseListSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1410,6 +1468,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitPrimaryConstructorBaseType(PrimaryConstructorBaseTypeSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.Reformat(
                     _formattingOptions,
@@ -1423,6 +1482,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitInterfaceDeclaration(InterfaceDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1450,6 +1510,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitRecordDeclaration(RecordDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1463,6 +1524,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitArrowExpressionClause(ArrowExpressionClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1476,6 +1538,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitEqualsValueClause(EqualsValueClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1489,6 +1552,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitNameEquals(NameEqualsSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1502,6 +1566,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitAnonymousObjectMemberDeclarator(AnonymousObjectMemberDeclaratorSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1515,6 +1580,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitVariableDeclaration(VariableDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1528,6 +1594,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitVariableDeclarator(VariableDeclaratorSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1541,6 +1608,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitMethodDeclaration(MethodDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1554,6 +1622,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitExplicitInterfaceSpecifier(ExplicitInterfaceSpecifierSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1567,6 +1636,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitAccessorList(AccessorListSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1580,6 +1650,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitAccessorDeclaration(AccessorDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1593,6 +1664,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitLocalFunctionStatement(LocalFunctionStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1606,6 +1678,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitExpressionStatement(ExpressionStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1619,6 +1692,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitAssignmentExpression(AssignmentExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1632,6 +1706,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitBinaryExpression(BinaryExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1660,6 +1735,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitConditionalExpression(ConditionalExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1691,6 +1767,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitLiteralExpression(LiteralExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current => current.ReformatLayout(_formattingOptions, _indentationWalker, _cancellationToken),
             current => (LiteralExpressionSyntax)base.VisitLiteralExpression(current)!
         );
@@ -1716,6 +1793,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitInterpolatedStringExpression(InterpolatedStringExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current => current.ReformatLayout(_formattingOptions, _indentationWalker, _cancellationToken),
             current => (InterpolatedStringExpressionSyntax)base.VisitInterpolatedStringExpression(current)!
         );
@@ -1736,6 +1814,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitInterpolation(InterpolationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1765,6 +1844,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitParenthesizedExpression(ParenthesizedExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1795,6 +1875,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitUnsafeExpression(UnsafeExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1809,6 +1890,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitCheckedExpression(CheckedExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1821,6 +1903,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitSizeOfExpression(SizeOfExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1833,6 +1916,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitTypeOfExpression(TypeOfExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1845,6 +1929,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitDefaultExpression(DefaultExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1857,6 +1942,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitMakeRefExpression(MakeRefExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1869,6 +1955,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitRefTypeExpression(RefTypeExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1881,6 +1968,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitRefValueExpression(RefValueExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1906,6 +1994,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitAwaitExpression(AwaitExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1919,6 +2008,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitParenthesizedLambdaExpression(ParenthesizedLambdaExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1932,6 +2022,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitSimpleLambdaExpression(SimpleLambdaExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1945,6 +2036,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitAnonymousMethodExpression(AnonymousMethodExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1958,6 +2050,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitInvocationExpression(InvocationExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -1987,6 +2080,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitMemberAccessExpression(MemberAccessExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2015,6 +2109,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitConditionalAccessExpression(ConditionalAccessExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2030,6 +2125,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitMemberBindingExpression(MemberBindingExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2048,6 +2144,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitElementAccessExpression(ElementAccessExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2065,6 +2162,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitBracketedArgumentList(BracketedArgumentListSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.Reformat(
                     _formattingOptions,
@@ -2078,6 +2176,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitArrayType(ArrayTypeSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2092,6 +2191,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitPointerType(PointerTypeSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2106,6 +2206,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitClassOrStructConstraint(ClassOrStructConstraintSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2120,6 +2221,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitConstructorConstraint(ConstructorConstraintSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2134,6 +2236,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitAllowsConstraintClause(AllowsConstraintClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2148,6 +2251,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitRefStructConstraint(RefStructConstraintSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2162,6 +2266,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitNullableType(NullableTypeSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2176,6 +2281,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitTupleType(TupleTypeSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2190,6 +2296,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitTupleElement(TupleElementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2204,6 +2311,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitFunctionPointerType(FunctionPointerTypeSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2218,6 +2326,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitFunctionPointerCallingConvention(FunctionPointerCallingConventionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2232,6 +2341,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitFunctionPointerUnmanagedCallingConventionList(FunctionPointerUnmanagedCallingConventionListSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2246,6 +2356,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitFunctionPointerParameterList(FunctionPointerParameterListSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2260,6 +2371,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitFunctionPointerParameter(FunctionPointerParameterSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2273,6 +2385,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitArrayRankSpecifier(ArrayRankSpecifierSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.Reformat(
                     _formattingOptions,
@@ -2286,6 +2399,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2299,6 +2413,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitImplicitObjectCreationExpression(ImplicitObjectCreationExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2312,6 +2427,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitAnonymousObjectCreationExpression(AnonymousObjectCreationExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2325,6 +2441,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitArrayCreationExpression(ArrayCreationExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2338,6 +2455,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitImplicitArrayCreationExpression(ImplicitArrayCreationExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2351,6 +2469,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitStackAllocArrayCreationExpression(StackAllocArrayCreationExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2364,6 +2483,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitImplicitStackAllocArrayCreationExpression(ImplicitStackAllocArrayCreationExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2377,6 +2497,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitWithExpression(WithExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2390,6 +2511,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitInitializerExpression(InitializerExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2403,6 +2525,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitCollectionExpression(CollectionExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2416,6 +2539,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitTupleExpression(TupleExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2429,6 +2553,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitParenthesizedVariableDesignation(ParenthesizedVariableDesignationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2457,6 +2582,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitIsPatternExpression(IsPatternExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2481,6 +2607,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitRecursivePattern(RecursivePatternSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2508,6 +2635,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitPropertyPatternClause(PropertyPatternClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2536,6 +2664,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitPositionalPatternClause(PositionalPatternClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2566,6 +2695,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitListPattern(ListPatternSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2590,6 +2720,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitSubpattern(SubpatternSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2617,6 +2748,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitBinaryPattern(BinaryPatternSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2646,6 +2778,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitParenthesizedPattern(ParenthesizedPatternSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2659,6 +2792,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitSpreadElement(SpreadElementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2673,6 +2807,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitWithElement(WithElementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2687,6 +2822,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitArgument(ArgumentSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2700,6 +2836,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitLocalDeclarationStatement(LocalDeclarationStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2725,6 +2862,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitReturnStatement(ReturnStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2750,6 +2888,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitThrowStatement(ThrowStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2776,6 +2915,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitYieldStatement(YieldStatementSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2789,6 +2929,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitPropertyDeclaration(PropertyDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2802,6 +2943,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitIndexerDeclaration(IndexerDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2815,6 +2957,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitEventDeclaration(EventDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2828,6 +2971,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitDelegateDeclaration(DelegateDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2841,6 +2985,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitStructDeclaration(StructDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2855,6 +3000,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitUnionDeclaration(UnionDeclarationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2879,6 +3025,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitQueryExpression(QueryExpressionSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2893,6 +3040,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitQueryBody(QueryBodySyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2907,6 +3055,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitQueryContinuation(QueryContinuationSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2921,6 +3070,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitFromClause(FromClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2935,6 +3085,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitLetClause(LetClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2949,6 +3100,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitJoinClause(JoinClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2963,6 +3115,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitJoinIntoClause(JoinIntoClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2977,6 +3130,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitWhereClause(WhereClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -2991,6 +3145,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitOrderByClause(OrderByClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -3005,6 +3160,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitOrdering(OrderingSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -3019,6 +3175,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitSelectClause(SelectClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -3033,6 +3190,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     public override SyntaxNode VisitGroupClause(GroupClauseSyntax node) =>
         VisitTwice(
             node,
+            static current => current.NormalizeInlineSpacing(),
             current =>
                 current.ReformatLayout(
                     _formattingOptions,
@@ -3045,12 +3203,30 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
 
     private TSyntaxNode VisitTwice<TSyntaxNode>(
         TSyntaxNode node,
+        Func<TSyntaxNode, (TSyntaxNode NewNode, bool Changed)> normalizeSpacing,
         Func<TSyntaxNode, (TSyntaxNode NewNode, bool Changed)> format,
         Func<TSyntaxNode, TSyntaxNode> visitBase
     )
         where TSyntaxNode : SyntaxNode
     {
-        (TSyntaxNode newNode, bool changed) = format(node);
+        // Inline spacing comes first, so the owner's layout sees its normalized gaps. The spaced node replaces the
+        // original inside its current tree, so tree queries such as line starts keep the surrounding context.
+        (TSyntaxNode spaced, bool spacingChanged) = normalizeSpacing(node);
+
+        if (spacingChanged)
+        {
+            ChangesApplied = true;
+
+            if (DoAnalysisOnly)
+            {
+                return node;
+            }
+
+            spaced = ReplaceInCurrentTree(node, spaced);
+            _indentationWalker.UpdateKey(node, spaced);
+        }
+
+        (TSyntaxNode newNode, bool changed) = format(spaced);
 
         if (changed)
         {
@@ -3062,13 +3238,19 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             }
         }
 
-        _indentationWalker.UpdateKey(node, newNode);
+        _indentationWalker.UpdateKey(spaced, newNode);
 
         TSyntaxNode visited = visitBase(newNode);
 
         if (DoAnalysisOnly)
         {
             return node;
+        }
+
+        // Rebuilt from changed children, the snapshot is detached; reattach it so reconciliation keeps its context.
+        if (visited != newNode)
+        {
+            visited = ReplaceInCurrentTree(newNode, visited);
         }
 
         _indentationWalker.UpdateKey(newNode, visited);
@@ -3080,5 +3262,28 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         _indentationWalker.UpdateKey(visited, newNode);
 
         return newNode;
+    }
+
+    /// <summary>
+    /// Returns <paramref name="replacement"/> attached in place of <paramref name="node"/> within the node's current
+    /// tree, so position queries on it still see the surrounding lines. A root node is returned replaced as is.
+    /// </summary>
+    /// <example>
+    /// Replacing <c>{get;init;}</c> in <c>    public int P {get;init;}</c> with <c>{ get; init; }</c> returns the
+    /// list inside <c>    public int P { get; init; }</c>: its <c>{</c> is not at a line start.
+    /// </example>
+    private static TSyntaxNode ReplaceInCurrentTree<TSyntaxNode>(TSyntaxNode node, TSyntaxNode replacement)
+        where TSyntaxNode : SyntaxNode
+    {
+        if (node.Parent is null)
+        {
+            return replacement;
+        }
+
+        SyntaxAnnotation marker = new();
+        SyntaxNode root = node.AncestorsAndSelf().Last();
+        SyntaxNode newRoot = root.ReplaceNode(node, replacement.WithAdditionalAnnotations(marker));
+
+        return (TSyntaxNode)newRoot.GetAnnotatedNodes(marker).Single();
     }
 }
