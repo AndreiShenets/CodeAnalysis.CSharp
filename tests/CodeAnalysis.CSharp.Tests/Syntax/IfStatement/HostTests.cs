@@ -136,7 +136,7 @@ public class HostTests
                 {
                     goto label;
 
-             label: ↓if (a
+            label:  ↓if (a
                         && b)
                         return;↑
                 }
@@ -149,7 +149,7 @@ public class HostTests
                 {
                     goto label;
 
-             label: if (
+            label:  if (
                         a
                         && b
                     )

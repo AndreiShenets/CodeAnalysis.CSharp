@@ -20,7 +20,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_right_aligned_labels_chains_and_separated_statements() =>
+    public Task No_diagnostic_for_labels_moved_left_by_whole_levels_with_padded_inline_statements() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -29,21 +29,21 @@ public class LayoutTests
                 {
                     n--;
 
-             retry:
+            retry:
                     n++;
 
-              done: M(n);
-                 x: M(n);
+            done:   M(n);
+                x:  M(n);
 
-             again: // try again
+            again: // try again
                     n++;
 
-              a: b: M(n);
+            a: b:   M(n);
 
-             first:
+            first:
             second: M(n);
 
-               end:;
+            end:    ;
                 }
             }
             """
@@ -61,7 +61,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_labels_right_align_before_statement_column_and_colon_break_joins() =>
+    public Task Fix_labels_move_left_by_whole_levels_pad_inline_statements_and_colon_break_joins() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -96,21 +96,21 @@ public class LayoutTests
                 {
                     n--;
 
-             retry:
+            retry:
                     n++;
 
-              done: M(n);
-                 x: M(n);
+            done:   M(n);
+                x:  M(n);
 
-             again: // try again
+            again: // try again
                     n++;
 
-              a: b: M(n);
+            a: b:   M(n);
 
-             first:
+            first:
             second: M(n);
 
-               end:;
+            end:    ;
                 }
             }
             """
@@ -154,7 +154,7 @@ public class LayoutTests
             b_long_one:
                     M(n);
 
-             first:
+            first:
             second_long_one:
                     M(n);
                 }
@@ -174,7 +174,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         IndentStyle = Indentation.Tab
     )]
-    public Task Fix_tab_indented_label_right_aligns_with_spaces() =>
+    public Task Fix_tab_indented_labels_move_left_by_tabs_and_pad_with_spaces() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithIndentStyle("tab")
             .VerifyAsync(
@@ -187,6 +187,7 @@ public class LayoutTests
                 		n++;
 
                 		done: M(n);
+                		x: M(n);
                 	}↑
                 }
                 """,
@@ -195,10 +196,11 @@ public class LayoutTests
                 {
                 	void M(int n)
                 	{
-                 retry:
+                retry:
                 		n++;
 
-                  done: M(n);
+                done:   M(n);
+                	x:  M(n);
                 	}
                 }
                 """
@@ -222,8 +224,8 @@ public class LayoutTests
             {
                 void M(int n)
                 {
-              ↓done 	:  M(n);↑
-               ↓end: ;↑
+            ↓done 	:  M(n);↑
+            ↓end: ;↑
                 }
             }
             """,
@@ -232,8 +234,8 @@ public class LayoutTests
             {
                 void M(int n)
                 {
-              done: M(n);
-               end:;
+            done:   M(n);
+            end:    ;
                 }
             }
             """
@@ -256,7 +258,7 @@ public class LayoutTests
             {
                 void M(int n)
                 {
-              ↓done:M(n);↑
+            ↓done:M(n);↑
                 }
             }
             """,
@@ -265,7 +267,7 @@ public class LayoutTests
             {
                 void M(int n)
                 {
-              done: M(n);
+            done:   M(n);
                 }
             }
             """

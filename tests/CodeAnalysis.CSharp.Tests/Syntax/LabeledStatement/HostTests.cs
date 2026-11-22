@@ -19,7 +19,7 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_switch_section_label_right_aligns_before_section_statement_column() =>
+    public Task Fix_switch_section_label_moves_left_by_whole_levels() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -48,7 +48,7 @@ public class HostTests
                     switch (n)
                     {
                         case 1:
-                     again:
+                    again:
                             n++;
 
                             if (n < 3)
@@ -138,9 +138,9 @@ public class HostTests
                     switch (n)
                     {
                         case 1:
-             again /* c */: n++;
+            again /* c */:  n++;
 
-              retry // keep
+            retry // keep
                             : n++;
 
                             if (n < 3)

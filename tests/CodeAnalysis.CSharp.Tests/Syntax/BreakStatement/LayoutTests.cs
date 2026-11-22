@@ -153,7 +153,7 @@ public class LayoutTests
             {
                 void M(int[] a)
                 {
-             outer: foreach (int x in a)
+            outer:  foreach (int x in a)
                     {
                         foreach (int y in a)
                         {
@@ -176,7 +176,7 @@ public class LayoutTests
             {
                 void M(int[] a)
                 {
-             outer: foreach (int x in a)
+            outer:  foreach (int x in a)
                     {
                         foreach (int y in a)
                         {
@@ -211,7 +211,7 @@ public class LayoutTests
             {
                 void M(int[] a)
                 {
-             outer: foreach (int x in a)
+            outer:  foreach (int x in a)
                     {
                         foreach (int y in a)
                         {
@@ -227,7 +227,7 @@ public class LayoutTests
             {
                 void M(int[] a)
                 {
-             outer: foreach (int x in a)
+            outer:  foreach (int x in a)
                     {
                         foreach (int y in a)
                         {
