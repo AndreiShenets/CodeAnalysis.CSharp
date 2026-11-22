@@ -32,7 +32,7 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
       M();
   ```
 
-- **Keyword-operand parentheses:** applies to expression keywords followed by parenthesized contents (`unsafe`, `checked`, `unchecked`, `sizeof`, `typeof`, `default`, `__makeref`, `__reftype`, `__refvalue`). A whitespace-only keyword/`(` break joins with no separator, and an inline keyword/`(` gap takes none. Protective trivia keeps `(` on its own line at the expression baseline + 1, and the parentheses use that level as their baseline. When the contents will be multiline or an authored break follows `(` or precedes `)`, the contents start their own line at baseline + 1 and `)` its own line at baseline; structural gaps are removed and standalone comments before `)` use baseline + 1. Multiple entries (`__refvalue(r, T)`) follow comma-separated lists. Otherwise the parentheses stay compact. Width never breaks them; hosts place the keyword and the contents keep their interiors.
+- **Keyword-operand parentheses:** applies to expression keywords followed by parenthesized contents (`unsafe`, `checked`, `unchecked`, `sizeof`, `typeof`, `default`, `__makeref`, `__reftype`, `__refvalue`). A whitespace-only keyword/`(` break joins with the inline separator: one space after `unsafe`, none otherwise. Protective trivia keeps `(` on its own line at the expression baseline + 1, and the parentheses use that level as their baseline. When the contents will be multiline or an authored break follows `(` or precedes `)`, the contents start their own line at baseline + 1 and `)` its own line at baseline; structural gaps are removed and standalone comments before `)` use baseline + 1. Multiple entries (`__refvalue(r, T)`) follow comma-separated lists. Otherwise the parentheses stay compact. Width never breaks them; hosts place the keyword and the contents keep their interiors.
 
 - **Method-like bodies:** methods, constructors and destructors share body and arrow-clause placement. Braced bodies follow braced-body placement. An arrow clause keeps its authored position unless a host separation trigger applies; a compact over-width clause moves intact to the header baseline + 1 before header width reductions. Clause interiors stay with ArrowExpressionClause.
 - **Compact expansion threshold:** where compact nonempty layout is allowed, the owning contract selects a syntax-width limit, a direct-entry-count limit, or a combination of them; chop when that selection is met. Maximum line width triggers independently unless the owning contract excludes it. Preserve authored multiline layouts and chop entries rather than join them back.
@@ -47,8 +47,9 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 
 - **Scope:** the smallest node containing both tokens owns the gap and sets it with the shared helper.
 - **Eligibility:** both tokens on one line, gap whitespace only. Cross-line and protected gaps stay; never join.
-- **Separator:** none or one space, as Roslyn's default C# formatter (no options). Exception: keyword-operand parentheses take none, including `unsafe(`. Not configurable.
+- **Separator:** none or one space, as Roslyn's default C# formatter (no options). Not configurable.
 - **Order:** before joins, multiline classification and width measurement.
+- **Joins:** a join's separator equals the inline separator for that gap.
 
 ## Joining
 

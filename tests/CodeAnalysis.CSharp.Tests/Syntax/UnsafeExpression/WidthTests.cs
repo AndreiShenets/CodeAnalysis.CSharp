@@ -35,7 +35,7 @@ public class WidthTests
 
                     int M()
                     {
-                        return unsafe(*pointerToValue);
+                        return unsafe (*pointerToValue);
                     }
                 }
                 """
@@ -66,7 +66,7 @@ public class WidthTests
 
                     int M()
                     {
-                        return ↓unsafe(*firstPointerValue + *secondPointerValue)↑;
+                        return ↓unsafe (*firstPointerValue + *secondPointerValue)↑;
                     }
                 }
                 """,
@@ -78,7 +78,7 @@ public class WidthTests
 
                     int M()
                     {
-                        return unsafe(
+                        return unsafe (
                             *firstPointerValue
                             + *secondPointerValue
                         );

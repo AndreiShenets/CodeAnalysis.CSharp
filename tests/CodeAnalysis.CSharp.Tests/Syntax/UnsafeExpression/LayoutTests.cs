@@ -37,15 +37,15 @@ public class LayoutTests
 
                     bool M()
                     {
-                        var compact = unsafe(*a);
-                        var nested = unsafe(unsafe(*a));
+                        var compact = unsafe (*a);
+                        var nested = unsafe (unsafe (*a));
 
                         var authored =
-                            unsafe(
+                            unsafe (
                                 *a || *b
                             );
 
-                        return unsafe(
+                        return unsafe (
                             *a
                             || *b
                             || *c
@@ -81,7 +81,7 @@ public class LayoutTests
 
                     bool M()
                     {
-                        return ↓unsafe(*a
+                        return ↓unsafe (*a
                             || *b
                             || *c
                             || *d)↑;
@@ -98,7 +98,7 @@ public class LayoutTests
 
                     bool M()
                     {
-                        return unsafe(
+                        return unsafe (
                             *a
                             || *b
                             || *c
@@ -134,7 +134,7 @@ public class LayoutTests
 
                     bool M()
                     {
-                        return ↓unsafe(*a || *b || *c || *d)↑;
+                        return ↓unsafe (*a || *b || *c || *d)↑;
                     }
                 }
                 """,
@@ -148,7 +148,7 @@ public class LayoutTests
 
                     bool M()
                     {
-                        return unsafe(
+                        return unsafe (
                             *a
                             || *b
                             || *c
@@ -184,7 +184,7 @@ public class LayoutTests
 
                     bool M()
                     {
-                        return ↓unsafe(unsafe(*a || *b || *c || *d))↑;
+                        return ↓unsafe (unsafe (*a || *b || *c || *d))↑;
                     }
                 }
                 """,
@@ -198,8 +198,8 @@ public class LayoutTests
 
                     bool M()
                     {
-                        return unsafe(
-                            unsafe(
+                        return unsafe (
+                            unsafe (
                                 *a
                                 || *b
                                 || *c
@@ -237,12 +237,12 @@ public class LayoutTests
                     bool M()
                     {
                         var first =
-                            ↓unsafe(
+                            ↓unsafe (
 
                                     *a || *b)↑;
 
                         var second =
-                            ↓unsafe(*a || *b
+                            ↓unsafe (*a || *b
 
                                     )↑;
 
@@ -259,12 +259,12 @@ public class LayoutTests
                     bool M()
                     {
                         var first =
-                            unsafe(
+                            unsafe (
                                 *a || *b
                             );
 
                         var second =
-                            unsafe(
+                            unsafe (
                                 *a || *b
                             );
 
@@ -285,7 +285,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_whitespace_only_keyword_break_joins_open_paren_without_separator() =>
+    public Task Fix_whitespace_only_keyword_break_joins_open_paren_with_one_space() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithLanguageVersion(LanguageVersion.Preview)
             .WithAllowUnsafe()
@@ -307,7 +307,7 @@ public class LayoutTests
                     int* p;
 
                     int M() =>
-                        unsafe(*p);
+                        unsafe (*p);
                 }
                 """
             );
@@ -399,7 +399,7 @@ public class LayoutTests
                     bool M()
                     {
                         var value =
-                            ↓unsafe( // why
+                            ↓unsafe ( // why
                             *a || *b
                         // end
                                 )↑;
@@ -417,7 +417,7 @@ public class LayoutTests
                     bool M()
                     {
                         var value =
-                            unsafe( // why
+                            unsafe ( // why
                                 *a || *b
                                 // end
                             );
@@ -457,7 +457,42 @@ public class LayoutTests
                 {
                     int M()
                     {
-                        return unsafe(sizeof(int));
+                        return unsafe (sizeof(int));
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(UnsafeExpressionSyntax),
+        typeof(ReturnStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_after_keyword_takes_one_space() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithLanguageVersion(LanguageVersion.Preview)
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int M()
+                    {
+                        return ↓unsafe(sizeof(int))↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    int M()
+                    {
+                        return unsafe (sizeof(int));
                     }
                 }
                 """
