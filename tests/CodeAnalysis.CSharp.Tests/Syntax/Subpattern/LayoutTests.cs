@@ -59,6 +59,55 @@ public class LayoutTests
         typeof(SubpatternSyntax),
         typeof(PropertyPatternClauseSyntax),
         AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_after_name_and_expression_colons() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class P
+            {
+                public int A;
+                public P Inner;
+            }
+
+            class C
+            {
+                string M(P p) =>
+                    p switch
+                    {
+                        { ↓A:1↑, ↓Inner.A:2↑ } => "a",
+                        _ => "b"
+                    };
+            }
+            """,
+            """
+            class P
+            {
+                public int A;
+                public P Inner;
+            }
+
+            class C
+            {
+                string M(P p) =>
+                    p switch
+                    {
+                        { A: 1, Inner.A: 2 } => "a",
+                        _ => "b"
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SubpatternSyntax),
+        typeof(PropertyPatternClauseSyntax),
+        AssertionKind.Fix,
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
@@ -148,52 +197,4 @@ public class LayoutTests
             """
         );
 
-    [Test]
-    [TestArea(
-        typeof(SubpatternSyntax),
-        typeof(PropertyPatternClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple
-    )]
-    public Task Fix_missing_whitespace_after_name_and_expression_colons() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class P
-            {
-                public int A;
-                public P Inner;
-            }
-
-            class C
-            {
-                string M(P p) =>
-                    p switch
-                    {
-                        { ↓A:1↑, ↓Inner.A:2↑ } => "a",
-                        _ => "b"
-                    };
-            }
-            """,
-            """
-            class P
-            {
-                public int A;
-                public P Inner;
-            }
-
-            class C
-            {
-                string M(P p) =>
-                    p switch
-                    {
-                        { A: 1, Inner.A: 2 } => "a",
-                        _ => "b"
-                    };
-            }
-            """
-        );
 }
