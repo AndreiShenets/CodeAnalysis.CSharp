@@ -204,17 +204,45 @@ internal static class MultilinePredictionExtensions
                 // Patterns without layout rules of their own answer from their span or from their operand,
                 // designation or constant expression.
                 UnaryPatternSyntax pattern
-                    => pattern.HasMultilineSpan(cancellationToken)
-                    || pattern.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
+                    => pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
                 VarPatternSyntax pattern
-                    => pattern.HasMultilineSpan(cancellationToken)
-                    || pattern.Designation.WillBeMultiline(options, indentationWalker, cancellationToken),
+                    => pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ConstantPatternSyntax pattern
                     => pattern.HasMultilineSpan(cancellationToken)
                     || pattern.Expression.WillBeMultiline(options, indentationWalker, cancellationToken),
                 RelationalPatternSyntax pattern
-                    => pattern.HasMultilineSpan(cancellationToken)
-                    || pattern.Expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                    => pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
+                DeclarationPatternSyntax pattern
+                    => pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
+                SlicePatternSyntax pattern
+                    => pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
+                PrefixUnaryExpressionSyntax expression
+                    => expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                PostfixUnaryExpressionSyntax expression
+                    => expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                CastExpressionSyntax expression
+                    => expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                RefExpressionSyntax expression
+                    => expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                RangeExpressionSyntax expression
+                    => expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                DeclarationExpressionSyntax expression
+                    => expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                ThrowExpressionSyntax expression
+                    => expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                NameColonSyntax nameColon
+                    => nameColon.WillBeMultiline(cancellationToken),
+                ExpressionColonSyntax expressionColon
+                    => expressionColon.WillBeMultiline(cancellationToken),
+                AttributeTargetSpecifierSyntax target
+                    => target.WillBeMultiline(cancellationToken),
+                AttributeArgumentListSyntax list
+                    => list.WillBeMultiline(options, indentationWalker, cancellationToken),
+                AttributeArgumentSyntax argument
+                    => argument.WillBeMultiline(options, indentationWalker, cancellationToken),
+                // A label always ends its line, so a labeled statement is always multiline.
+                LabeledStatementSyntax
+                    => true,
                 // Syntax without layout rules of its own keeps its breaks, so any direct child that will be
                 // multiline makes it multiline, as for a cast or ! over an expanding chain.
                 _ => node.HasMultilineSpan(cancellationToken)

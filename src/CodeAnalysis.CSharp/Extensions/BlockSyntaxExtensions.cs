@@ -155,7 +155,7 @@ internal static class BlockSyntaxExtensions
             foreach (StatementSyntax statement in body.Statements)
             {
                 SyntaxToken first = statement.GetFirstToken();
-                uint statementIndent = indentCount + 1;
+                uint statementIndent = statement.GetStartIndent(indentCount + 1);
 
                 BoundaryLayout layout =
                     previous == body.OpenBraceToken

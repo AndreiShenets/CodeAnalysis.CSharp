@@ -697,7 +697,7 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.WithKeyword, WithExpressionSyntax)
                 => (parent, isFirstCodeOnLine ? 1u : 0u),
 
-            (SyntaxKind.CloseParenToken, ArgumentListSyntax) => (parent, 0),
+            (SyntaxKind.CloseParenToken, ArgumentListSyntax or AttributeArgumentListSyntax) => (parent, 0),
 
             // A separated ')' closes multiline parentheses at their baseline.
             (SyntaxKind.CloseParenToken, ParenthesizedExpressionSyntax) => (parent, 0),
@@ -956,12 +956,21 @@ internal sealed class StructuralHonestyIndentationWalker
             )
                 => (parent, 0),
 
-            // A separated return, throw or yield terminator stays at the statement baseline.
+            // A separated return, throw, yield, break, continue or goto terminator stays at the statement baseline.
             (
                 SyntaxKind.SemicolonToken,
-                ReturnStatementSyntax or ThrowStatementSyntax or YieldStatementSyntax
+                ReturnStatementSyntax
+                or ThrowStatementSyntax
+                or YieldStatementSyntax
+                or BreakStatementSyntax
+                or ContinueStatementSyntax
+                or GotoStatementSyntax
             )
                 => (parent, 0),
+
+            // A labeled statement's separated colon and statement keep its statement level; the host places the
+            // label itself one level left.
+            (_, LabeledStatementSyntax) => (parent, 0),
 
             // Unguarded foreach parentheses stay at the foreach baseline.
             (SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, CommonForEachStatementSyntax)

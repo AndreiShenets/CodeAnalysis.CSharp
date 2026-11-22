@@ -2004,6 +2004,323 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (AwaitExpressionSyntax)base.VisitAwaitExpression(current)!
         );
 
+    public override SyntaxNode VisitPrefixUnaryExpression(PrefixUnaryExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (PrefixUnaryExpressionSyntax)base.VisitPrefixUnaryExpression(current)!
+        );
+
+    public override SyntaxNode VisitPostfixUnaryExpression(PostfixUnaryExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (PostfixUnaryExpressionSyntax)base.VisitPostfixUnaryExpression(current)!
+        );
+
+    public override SyntaxNode VisitCastExpression(CastExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (CastExpressionSyntax)base.VisitCastExpression(current)!
+        );
+
+    public override SyntaxNode VisitRefExpression(RefExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (RefExpressionSyntax)base.VisitRefExpression(current)!
+        );
+
+    public override SyntaxNode VisitRangeExpression(RangeExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (RangeExpressionSyntax)base.VisitRangeExpression(current)!
+        );
+
+    public override SyntaxNode VisitDeclarationExpression(DeclarationExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (DeclarationExpressionSyntax)base.VisitDeclarationExpression(current)!
+        );
+
+    public override SyntaxNode VisitDeclarationPattern(DeclarationPatternSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (DeclarationPatternSyntax)base.VisitDeclarationPattern(current)!
+        );
+
+    public override SyntaxNode VisitVarPattern(VarPatternSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (VarPatternSyntax)base.VisitVarPattern(current)!
+        );
+
+    public override SyntaxNode VisitUnaryPattern(UnaryPatternSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (UnaryPatternSyntax)base.VisitUnaryPattern(current)!
+        );
+
+    public override SyntaxNode VisitRelationalPattern(RelationalPatternSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (RelationalPatternSyntax)base.VisitRelationalPattern(current)!
+        );
+
+    public override SyntaxNode VisitSlicePattern(SlicePatternSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (SlicePatternSyntax)base.VisitSlicePattern(current)!
+        );
+
+    public override SyntaxNode VisitThrowExpression(ThrowExpressionSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ThrowExpressionSyntax)base.VisitThrowExpression(current)!
+        );
+
+    public override SyntaxNode VisitNameColon(NameColonSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (NameColonSyntax)base.VisitNameColon(current)!
+        );
+
+    public override SyntaxNode VisitExpressionColon(ExpressionColonSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ExpressionColonSyntax)base.VisitExpressionColon(current)!
+        );
+
+    public override SyntaxNode VisitAttributeTargetSpecifier(AttributeTargetSpecifierSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (AttributeTargetSpecifierSyntax)base.VisitAttributeTargetSpecifier(current)!
+        );
+
+    public override SyntaxNode VisitAttribute(AttributeSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (AttributeSyntax)base.VisitAttribute(current)!
+        );
+
+    public override SyntaxNode VisitAttributeArgumentList(AttributeArgumentListSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (AttributeArgumentListSyntax)base.VisitAttributeArgumentList(current)!
+        );
+
+    public override SyntaxNode VisitAttributeArgument(AttributeArgumentSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (AttributeArgumentSyntax)base.VisitAttributeArgument(current)!
+        );
+
+    public override SyntaxNode VisitLabeledStatement(LabeledStatementSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (LabeledStatementSyntax)base.VisitLabeledStatement(current)!
+        );
+
+    public override SyntaxNode VisitBreakStatement(BreakStatementSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (BreakStatementSyntax)base.VisitBreakStatement(current)!
+        );
+
+    public override SyntaxNode VisitContinueStatement(ContinueStatementSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (ContinueStatementSyntax)base.VisitContinueStatement(current)!
+        );
+
+    public override SyntaxNode VisitGotoStatement(GotoStatementSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            current =>
+                current.ReformatLayout(
+                    _formattingOptions,
+                    _indentationWalker,
+                    _newLine,
+                    _cancellationToken
+                ),
+            current => (GotoStatementSyntax)base.VisitGotoStatement(current)!
+        );
+
+    // An alignment clause owns only its inline spacing; the interpolation places its value.
+    public override SyntaxNode VisitInterpolationAlignmentClause(InterpolationAlignmentClauseSyntax node) =>
+        VisitTwice(
+            node,
+            static current => current.NormalizeInlineSpacing(),
+            static current => (current, false),
+            current => (InterpolationAlignmentClauseSyntax)base.VisitInterpolationAlignmentClause(current)!
+        );
+
     public override SyntaxNode VisitParenthesizedLambdaExpression(ParenthesizedLambdaExpressionSyntax node) =>
         VisitTwice(
             node,

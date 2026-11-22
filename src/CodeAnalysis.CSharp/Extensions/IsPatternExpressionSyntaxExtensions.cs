@@ -115,7 +115,7 @@ internal static class IsPatternExpressionSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
             || node.WillMoveIs(node, options, indentationWalker, cancellationToken);
 
         /// <summary>
@@ -137,8 +137,7 @@ internal static class IsPatternExpressionSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (candidate.Pattern.HasMultilineSpan(cancellationToken)
-                || node.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken)
+            if (node.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken)
                 || candidate.Pattern.GetFirstToken().IsSyntaxWidthExceeded(
                     candidate.Pattern.GetLastToken(),
                     PatternTextLimit,
