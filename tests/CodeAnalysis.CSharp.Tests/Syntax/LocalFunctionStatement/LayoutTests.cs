@@ -89,16 +89,16 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.BlockComment | TriviaKind.MultilineComment
     )]
-    public Task No_diagnostic_for_compact_locals_with_authored_spacing_and_exterior_comment_breaks() =>
+    public Task No_diagnostic_for_compact_locals_with_inline_and_exterior_comments() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 void M()
                 {
-                    [System.Obsolete] static void Local (){  } /* exterior
+                    [System.Obsolete] static void Local() { } /* exterior
                  exact */
-                    int Arrow()  =>  0 /* inline */  ;
+                    int Arrow() => 0 /* inline */  ;
                 }
             }
             """
@@ -482,4 +482,90 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(LocalFunctionStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_local_function_parts() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute;
+
+            class C
+            {
+                void M()
+                {
+                    ↓[A][B]static@C@F<T>()where T : class=> null;↑
+                    ↓static void G(){ }↑
+                    static extern void H();
+                }
+            }
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute;
+
+            class C
+            {
+                void M()
+                {
+                    [A][B] static @C @F<T>() where T : class => null;
+                    static void G() { }
+                    static extern void H();
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(LocalFunctionStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_local_function_parts() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute;
+
+            class C
+            {
+                void M()
+                {
+                    ↓[A]  [B]  static	@C  @F <T> ()  where T : class  => null  ;↑
+                    ↓static  void  G ()  { }↑
+                    ↓static  extern  void  H ()  ;↑
+                }
+            }
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute;
+
+            class C
+            {
+                void M()
+                {
+                    [A][B] static @C @F<T>() where T : class => null;
+                    static void G() { }
+                    static extern void H();
+                }
+            }
+            """
+        );
 }

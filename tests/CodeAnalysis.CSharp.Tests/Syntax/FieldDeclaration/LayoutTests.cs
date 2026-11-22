@@ -26,7 +26,7 @@ public class LayoutTests
 
             class C
             {
-                [Obsolete] public   static int First = 1  ;
+                [Obsolete] public static int First = 1;
                 public int Third;
             }
             """
@@ -127,6 +127,66 @@ public class LayoutTests
                 public int Value
                 /* terminator */
                 ;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(FieldDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_at_attributes_modifiers_declaration_and_semicolon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System;
+
+            class C
+            {
+                ↓[Obsolete]public static int Value = 1;↑
+            }
+            """,
+            """
+            using System;
+
+            class C
+            {
+                [Obsolete] public static int Value = 1;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(FieldDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_attributes_modifiers_declaration_and_semicolon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System;
+
+            class C
+            {
+                ↓[Obsolete]  	 public  static  int Value = 1  ;↑
+            }
+            """,
+            """
+            using System;
+
+            class C
+            {
+                [Obsolete] public static int Value = 1;
             }
             """
         );

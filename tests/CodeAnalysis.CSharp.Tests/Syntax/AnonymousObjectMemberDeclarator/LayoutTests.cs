@@ -20,7 +20,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.Literal
     )]
-    public Task No_diagnostic_for_inline_spacing_authored_equals_choices_and_inferred_members() =>
+    public Task No_diagnostic_for_inline_and_authored_equals_choices_and_inferred_members() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -28,7 +28,7 @@ public class LayoutTests
                 object item =
                     new
                     {
-                        Spaced  =  1,
+                        Inline = 1,
                         Separated =
                             2,
                         Leading
@@ -204,6 +204,58 @@ public class LayoutTests
             exact second line",
                         Other = 2
                     };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AnonymousObjectMemberDeclaratorSyntax),
+        typeof(AnonymousObjectCreationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_after_member_equals() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                object item = new { ↓Value =1↑ };
+            }
+            """,
+            """
+            class C
+            {
+                object item = new { Value = 1 };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AnonymousObjectMemberDeclaratorSyntax),
+        typeof(AnonymousObjectCreationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_after_member_equals() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                object item = new { ↓Value =	 1↑ };
+            }
+            """,
+            """
+            class C
+            {
+                object item = new { Value = 1 };
             }
             """
         );

@@ -20,7 +20,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_inline_spacing_guarded_operand_and_multiline_operand_without_extra_level() =>
+    public Task No_diagnostic_for_inline_guarded_and_multiline_operands_without_extra_level() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             using System.Threading.Tasks;
@@ -29,7 +29,7 @@ public class LayoutTests
             {
                 async Task<int> M(Task<int> t)
                 {
-                    await  t;
+                    await t;
 
                     await // keep
                         t;
@@ -169,6 +169,70 @@ public class LayoutTests
                 {
                     return
                         await t;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AwaitExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_after_await() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                async System.Threading.Tasks.Task M(System.Threading.Tasks.Task task)
+                {
+                    ↓await(task)↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                async System.Threading.Tasks.Task M(System.Threading.Tasks.Task task)
+                {
+                    await (task);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AwaitExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_after_await() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                async System.Threading.Tasks.Task M(System.Threading.Tasks.Task task)
+                {
+                    ↓await	 task↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                async System.Threading.Tasks.Task M(System.Threading.Tasks.Task task)
+                {
+                    await task;
                 }
             }
             """

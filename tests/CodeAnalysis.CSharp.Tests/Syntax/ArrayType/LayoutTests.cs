@@ -19,14 +19,12 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_attached_spaced_guarded_and_multiline_element_ranks() =>
+    public Task No_diagnostic_for_attached_guarded_and_multiline_element_ranks() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 int[] attached;
-
-                int [] [,] spaced;
 
                 System.Tuple<int>[][,] jagged;
 
@@ -138,6 +136,32 @@ public class LayoutTests
                     long
                 > // keep
                     [] third;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ArrayTypeSyntax),
+        typeof(VariableDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_before_first_and_successive_ranks() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓int	[]  [,]↑ values;
+            }
+            """,
+            """
+            class C
+            {
+                int[][,] values;
             }
             """
         );

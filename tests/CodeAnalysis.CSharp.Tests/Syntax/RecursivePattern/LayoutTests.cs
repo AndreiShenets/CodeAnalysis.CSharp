@@ -30,7 +30,7 @@ public class LayoutTests
                     o switch
                     {
                         Point(0, 0) => "positional",
-                        Point (1, 1) => "spaced",
+                        Point(1, 1) => "spaced",
                         Point { X: 2 } => "property",
                         Point(3, _) { Y: 3 } point => "both and designated",
 
@@ -272,6 +272,84 @@ public class LayoutTests
 
                         _ => "b"
                     };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(RecursivePatternSyntax),
+        typeof(IsPatternExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_between_type_clauses_and_designation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            record P(int A, P Inner);
+
+            class C
+            {
+                bool M(object o) => o is ↓P 	(1, _)  { Inner: null }  value↑;
+
+                bool N(object o) => o is ↓P 	{ A: 1 }↑;
+
+                bool K(object o) => o is ↓P(1, _)  value↑;
+            }
+            """,
+            """
+            record P(int A, P Inner);
+
+            class C
+            {
+                bool M(object o) => o is P(1, _) { Inner: null } value;
+
+                bool N(object o) => o is P { A: 1 };
+
+                bool K(object o) => o is P(1, _) value;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(RecursivePatternSyntax),
+        typeof(IsPatternExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_between_type_clauses_and_designation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            record P(int A, P Inner);
+
+            class C
+            {
+                bool M(object o) => o is ↓P(1, _){ Inner: null }value↑;
+
+                bool N(object o) => o is ↓P{ A: 1 }↑;
+
+                bool K(object o) => o is ↓P(1, _)value↑;
+            }
+            """,
+            """
+            record P(int A, P Inner);
+
+            class C
+            {
+                bool M(object o) => o is P(1, _) { Inner: null } value;
+
+                bool N(object o) => o is P { A: 1 };
+
+                bool K(object o) => o is P(1, _) value;
             }
             """
         );

@@ -29,7 +29,7 @@ public class LayoutTests
                     {
                         [] => "empty",
                         [0] => "compact",
-                        [ 1 ,  1 ] => "spaced",
+                        [1, 1] => "spaced",
                         [2, .. var rest] => "slice",
                         [3, ..] items => "designated",
 
@@ -192,6 +192,66 @@ public class LayoutTests
 
                         _ => "b"
                     };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ListPatternSyntax),
+        typeof(IsPatternExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_list_delimiters_commas_and_designation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                bool M(int[] values) => values is ↓[1,2]items↑;
+                bool N(int[] values) => values is [];
+            }
+            """,
+            """
+            class C
+            {
+                bool M(int[] values) => values is [1, 2] items;
+                bool N(int[] values) => values is [];
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ListPatternSyntax),
+        typeof(IsPatternExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_list_delimiters_commas_and_designation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                bool M(int[] values) => values is ↓[ 1 ,  2	]  items↑;
+                bool N(int[] values) => values is ↓[  ]↑;
+                bool P(int[] values) => values is ↓[ 3  ,  ]↑;
+            }
+            """,
+            """
+            class C
+            {
+                bool M(int[] values) => values is [1, 2] items;
+                bool N(int[] values) => values is [];
+                bool P(int[] values) => values is [3,];
             }
             """
         );

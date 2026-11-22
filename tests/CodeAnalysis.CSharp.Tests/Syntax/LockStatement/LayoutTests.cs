@@ -19,17 +19,17 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_chopped_bodies_inline_spacing_and_separated_parentheses() =>
+    public Task No_diagnostic_for_chopped_bodies_and_separated_parentheses() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 void M(object a)
                 {
-                    lock(a)
+                    lock (a)
                         M(a);
 
-                    lock  (a)
+                    lock (a)
                     { }
 
                     lock (a)
@@ -391,6 +391,14 @@ public class LayoutTests
                             a
                                 )
                         M(a);↑
+
+                    ↓lock (a
+                    )
+                        M(a);↑
+
+                    ↓lock (
+                        a)
+                        M(a);↑
                 }
             }
             """,
@@ -399,6 +407,16 @@ public class LayoutTests
             {
                 void M(object a)
                 {
+                    lock (
+                        a
+                    )
+                        M(a);
+
+                    lock (
+                        a
+                    )
+                        M(a);
+
                     lock (
                         a
                     )
@@ -452,42 +470,74 @@ public class LayoutTests
         typeof(LockStatementSyntax),
         typeof(BlockSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.MissingWhitespace,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Close paren follows the open paren break"
+        Items = ItemCount.Single
     )]
-    public Task Fix_close_paren_joins_back_without_open_paren_break_and_separates_with_it() =>
+    public Task Fix_missing_whitespace_at_keyword_and_parentheses() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
-                void M(object a)
+                void M()
                 {
-                    ↓lock (a
-                    )
-                        M(a);↑
+                    object gate = new();
 
-                    ↓lock (
-                        a)
-                        M(a);↑
+                    ↓lock(gate)
+                    { }↑
                 }
             }
             """,
             """
             class C
             {
-                void M(object a)
+                void M()
                 {
-                    lock (a)
-                        M(a);
+                    object gate = new();
 
-                    lock (
-                        a
-                    )
-                        M(a);
+                    lock (gate)
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(LockStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_at_keyword_and_parentheses() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    object gate = new();
+
+                    ↓lock  ( gate	)
+                    { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    object gate = new();
+
+                    lock (gate)
+                    { }
                 }
             }
             """

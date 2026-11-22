@@ -349,4 +349,70 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_switch_keyword_empty_braces_and_arm_comma() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int Empty(int x) => ↓(x) 	switch  {  }↑;
+
+                int M(int x) =>
+                    ↓x 	switch
+                    {
+                        _ => 1 	,
+                    }↑;
+            }
+            """,
+            """
+            class C
+            {
+                int Empty(int x) => (x) switch { };
+
+                int M(int x) =>
+                    x switch
+                    {
+                        _ => 1,
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_missing_whitespace_at_switch_keyword_and_empty_braces() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int Empty(int x) => ↓(x)switch{}↑;
+            }
+            """,
+            """
+            class C
+            {
+                int Empty(int x) => (x) switch { };
+            }
+            """
+        );
 }

@@ -188,4 +188,37 @@ internal static class AccessorDeclarationSyntaxExtensions
         private List<SyntaxNodeOrToken> GetHeaderParts() =>
             [.. node.Modifiers, node.Keyword];
     }
+
+    extension(AccessorDeclarationSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this accessor declaration's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// protected  internal  set ;
+        /// // After:
+        /// protected internal set;
+        /// ]]></code></example>
+        internal (AccessorDeclarationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this accessor declaration's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
+                _ when left.Is(node.ExpressionBody) => InlineSeparator.None,
+                _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
+                _ when right.Is(node.Keyword) => InlineSeparator.Space,
+                _ when right.Is(node.Body) => InlineSeparator.Space,
+                _ when right.Is(node.ExpressionBody) => InlineSeparator.Space,
+                _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
+                _ => null
+            };
+    }
 }

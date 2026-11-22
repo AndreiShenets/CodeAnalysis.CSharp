@@ -18,7 +18,7 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant
     )]
-    public Task No_diagnostic_for_attached_inline_spaced_conditional_and_multiline_generic_callees() =>
+    public Task No_diagnostic_for_attached_conditional_and_multiline_generic_callees() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -28,7 +28,6 @@ public class LayoutTests
                 void M(int value, string text)
                 {
                     System.Math.Abs(value);
-                    System.Math.Abs  (value);
                     text?.CompareTo(text);
 
                     Id<
@@ -128,6 +127,38 @@ public class LayoutTests
                     value
                         .CompareTo // guard
                             (value);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(InvocationExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_argument_list_opener() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    ↓M  	 ()↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    M();
                 }
             }
             """

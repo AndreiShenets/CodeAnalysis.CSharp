@@ -579,4 +579,82 @@ public class LayoutTests
                 class AAttribute : Attribute;
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_missing_whitespace_at_header_and_body_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            interface I<T> { }
+
+            ↓public class C<T>(int x): I<T>where T : class
+            {}↑
+
+            ↓[A]class D{}↑
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            interface I<T> { }
+
+            public class C<T>(int x) : I<T> where T : class
+            { }
+
+            [A] class D { }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_header_and_body_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            interface I { }
+
+            ↓public  sealed  class  C  <T, U>  (int x)  : I
+                where T : class
+                where U : struct
+            {  }  ;↑
+
+            ↓[A] 	[B(true)]  class D  ;↑
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            interface I { }
+
+            public sealed class C<T, U>(int x) : I
+                where T : class
+                where U : struct
+            { };
+
+            [A][B(true)] class D;
+            """
+        );
 }

@@ -102,4 +102,32 @@ internal static class WithExpressionSyntaxExtensions
             || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken)
             || node.Initializer.WillBeMultiline(options, indentationWalker, cancellationToken);
     }
+
+    extension(WithExpressionSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this with expression's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// Seed  with  { A = 1 }
+        /// // After:
+        /// Seed with { A = 1 }
+        /// ]]></code></example>
+        internal (WithExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this with expression's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.Expression) => InlineSeparator.Space,
+                _ when left.Is(node.WithKeyword) => InlineSeparator.Space,
+                _ => null
+            };
+    }
 }

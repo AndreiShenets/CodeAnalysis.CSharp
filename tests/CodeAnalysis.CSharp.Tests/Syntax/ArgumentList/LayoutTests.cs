@@ -20,13 +20,13 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.BlockComment
     )]
-    public Task No_diagnostic_for_short_lists_regardless_of_count_and_inline_spacing() =>
+    public Task No_diagnostic_for_short_lists_with_comment_protected_gaps() =>
         StructuralHonestyAnalyzer.CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
                 """
-                System.Console.WriteLine(  /* format */ "{0}{1}{2}"  , 1, 2, 3  );
-                System.Console.WriteLine(  );
+                System.Console.WriteLine(  /* format */ "{0}{1}{2}", 1, 2, 3);
+                System.Console.WriteLine();
                 System.Console.WriteLine(  /* reserved */  );
                 """
             );
@@ -426,6 +426,82 @@ public class LayoutTests
                             [3]
                     );
                 }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_delimiters_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int x, int y)
+                {
+                    M↓(1,2)↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int x, int y)
+                {
+                    M(1, 2);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_delimiters_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    M↓(	1  ,  2 )↑;
+                    N↓(  )↑;
+                }
+
+                void M(int x, int y) { }
+
+                void N() { }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    M(1, 2);
+                    N();
+                }
+
+                void M(int x, int y) { }
+
+                void N() { }
             }
             """
         );

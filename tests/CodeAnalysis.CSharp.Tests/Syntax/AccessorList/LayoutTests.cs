@@ -19,12 +19,12 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_fitting_compact_lists_preserves_inline_spacing() =>
+    public Task No_diagnostic_for_fitting_compact_lists() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
-                public int Value {  get;   init;  }
+                public int Value { get; init; }
             }
             """
         );
@@ -255,6 +255,60 @@ public class LayoutTests
                     set;
                     // closer
                 }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AccessorListSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_inside_compact_accessor_lists() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                public int P ↓{get;init;}↑
+            }
+            """,
+            """
+            class C
+            {
+                public int P { get; init; }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AccessorListSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_inside_compact_accessor_lists() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                public int P ↓{	 get;  init;  }↑
+            }
+            """,
+            """
+            class C
+            {
+                public int P { get; init; }
             }
             """
         );

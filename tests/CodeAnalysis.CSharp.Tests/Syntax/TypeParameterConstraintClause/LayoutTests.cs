@@ -441,4 +441,54 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_around_colon_and_after_comma() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C<T>
+                ↓where T:class,new()↑
+            { }
+            """,
+            """
+            class C<T>
+                where T : class, new()
+            { }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_around_colon_and_comma() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C<T>
+                ↓where	 T  :  class  ,  new()↑
+            { }
+            """,
+            """
+            class C<T>
+                where T : class, new()
+            { }
+            """
+        );
 }

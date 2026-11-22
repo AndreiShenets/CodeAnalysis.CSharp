@@ -28,7 +28,7 @@ public class LayoutTests
                     x switch
                     {
                         >= 0 and < 10 => "and",
-                        < -100  or  > 1000 => "or",
+                        < -100 or > 1000 => "or",
                         (> 10 and < 20) or (> 30 and < 40) => "parenthesized operands",
 
                         > 200
@@ -365,6 +365,84 @@ public class LayoutTests
                             => "a",
 
                         _ => "b"
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryPatternSyntax),
+        typeof(SwitchExpressionArmSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_around_pattern_keywords() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int M(int x) =>
+                    x switch
+                    {
+                        ↓(0)and(< 1)↑ => 1,
+                        ↓(2)or(3)↑ => 2,
+                        _ => 0
+                    };
+            }
+            """,
+            """
+            class C
+            {
+                int M(int x) =>
+                    x switch
+                    {
+                        (0) and (< 1) => 1,
+                        (2) or (3) => 2,
+                        _ => 0
+                    };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryPatternSyntax),
+        typeof(SwitchExpressionArmSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_around_pattern_keywords() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int M(int x) =>
+                    x switch
+                    {
+                        ↓0	 and  < 1↑ => 1,
+                        ↓2  or  3↑ => 2,
+                        _ => 0
+                    };
+            }
+            """,
+            """
+            class C
+            {
+                int M(int x) =>
+                    x switch
+                    {
+                        0 and < 1 => 1,
+                        2 or 3 => 2,
+                        _ => 0
                     };
             }
             """

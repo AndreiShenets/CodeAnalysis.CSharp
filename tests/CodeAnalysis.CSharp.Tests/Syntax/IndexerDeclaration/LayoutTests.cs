@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_compact_accessors_inline_bracket_spacing_and_authored_arrow_placements() =>
+    public Task No_diagnostic_for_compact_accessors_and_authored_arrow_placements() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             using System;
@@ -34,7 +34,7 @@ public class LayoutTests
                 public int this[short i]
                     => 0;
 
-                public int this [byte i] =>
+                public int this[byte i] =>
                     0;
             }
             """
@@ -291,6 +291,88 @@ public class LayoutTests
                 int this[int i]
                     => i
                 ;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(IndexerDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_at_header_and_body_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System;
+
+            class C
+            {
+                ↓[Obsolete]public int this[int i]=> i;↑
+
+                ↓public int this[long i]{ get => 0; }↑
+            }
+            """,
+            """
+            using System;
+
+            class C
+            {
+                [Obsolete] public int this[int i] => i;
+
+                public int this[long i] { get => 0; }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(IndexerDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_header_and_body_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System;
+
+            interface I
+            {
+                int this[int i] { get; }
+            }
+
+            class C : I
+            {
+                ↓[Obsolete]  	 public  int  this  [int i]  => i  ;↑
+
+                ↓public  int  this  [long i]  { get => 0; }↑
+
+                ↓int  I.  this  [int i]  => i  ;↑
+            }
+            """,
+            """
+            using System;
+
+            interface I
+            {
+                int this[int i] { get; }
+            }
+
+            class C : I
+            {
+                [Obsolete] public int this[int i] => i;
+
+                public int this[long i] { get => 0; }
+
+                int I.this[int i] => i;
             }
             """
         );

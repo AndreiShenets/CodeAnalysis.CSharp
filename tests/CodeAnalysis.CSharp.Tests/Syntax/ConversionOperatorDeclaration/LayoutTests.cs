@@ -20,13 +20,13 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.MultilineComment
     )]
-    public Task No_diagnostic_for_compact_conversions_with_authored_spacing_and_exterior_comment_breaks() =>
+    public Task No_diagnostic_for_compact_conversions_and_exterior_comment_breaks() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 [System.Obsolete]
-                public static implicit operator  int( C value )  =>  0; /* exterior
+                public static implicit operator int(C value) => 0; /* exterior
              exact */
 
                 public static explicit operator string(C value) => null;
@@ -304,6 +304,90 @@ public class LayoutTests
 
                 static explicit I<C>
                     .operator long(C value) => 0;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ConversionOperatorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_header_and_implementation_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+
+            class C
+            {
+                ↓[A]public static implicit operator int(C x)=> 0;↑
+            }
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+
+            class C
+            {
+                [A] public static implicit operator int(C x) => 0;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ConversionOperatorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_header_and_implementation_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+
+            interface I<T> where T : I<T>
+            {
+                static abstract implicit operator short(T x);
+            }
+
+            class C : I<C>
+            {
+                ↓[A]  	 public  static  implicit  operator  int  (C x)  => 0  ;↑
+
+                ↓public  static  explicit  operator  checked  long  (C x)  => 0  ;↑
+
+                public static explicit operator long(C x) => 0;
+
+                ↓static implicit  I<C>.  operator short(C x) => 0;↑
+            }
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+
+            interface I<T> where T : I<T>
+            {
+                static abstract implicit operator short(T x);
+            }
+
+            class C : I<C>
+            {
+                [A] public static implicit operator int(C x) => 0;
+
+                public static explicit operator checked long(C x) => 0;
+
+                public static explicit operator long(C x) => 0;
+
+                static implicit I<C>.operator short(C x) => 0;
             }
             """
         );

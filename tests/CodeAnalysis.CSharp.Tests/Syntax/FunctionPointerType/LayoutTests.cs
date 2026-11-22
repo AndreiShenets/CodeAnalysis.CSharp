@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_attached_spaced_and_guarded_function_pointers() =>
+    public Task No_diagnostic_for_attached_and_guarded_function_pointers() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
@@ -27,8 +27,6 @@ public class LayoutTests
                 unsafe class C
                 {
                     delegate*<int, void> attached;
-
-                    delegate * <int, void> spaced;
 
                     delegate* managed<int, void> managedPointer;
 
@@ -126,6 +124,70 @@ public class LayoutTests
                     delegate* // second
                         managed // third
                         <int, void> successive;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(FunctionPointerTypeSyntax),
+        typeof(FieldDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_at_asterisk_calling_convention_and_parameters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                unsafe class C
+                {
+                    delegate*<void> plain;
+                    ↓delegate*managed<int, void>↑ managed;
+                    ↓delegate*unmanaged[Cdecl]<void>↑ unmanaged;
+                }
+                """,
+                """
+                unsafe class C
+                {
+                    delegate*<void> plain;
+                    delegate* managed<int, void> managed;
+                    delegate* unmanaged[Cdecl]<void> unmanaged;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(FunctionPointerTypeSyntax),
+        typeof(FieldDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_asterisk_calling_convention_and_parameters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                unsafe class C
+                {
+                    ↓delegate  	 *  <void>↑ plain;
+                    ↓delegate  *  managed  <int, void>↑ managed;
+                    ↓delegate  *  unmanaged[Cdecl]  <void>↑ unmanaged;
+                }
+                """,
+                """
+                unsafe class C
+                {
+                    delegate*<void> plain;
+                    delegate* managed<int, void> managed;
+                    delegate* unmanaged[Cdecl]<void> unmanaged;
                 }
                 """
             );

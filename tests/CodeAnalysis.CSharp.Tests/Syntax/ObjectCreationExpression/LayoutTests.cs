@@ -18,7 +18,7 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant
     )]
-    public Task No_diagnostic_for_attached_spaced_omitted_list_and_canonical_multiline_creations() =>
+    public Task No_diagnostic_for_attached_omitted_list_and_canonical_multiline_creations() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class P
@@ -33,7 +33,6 @@ public class LayoutTests
             class C
             {
                 object compact = new System.Version(1, 2);
-                object spaced = new System.Version  (1, 2);
                 object omitted = new P { A = 1 };
                 object empty = new P() { };
 
@@ -251,6 +250,72 @@ public class LayoutTests
                         1
                     )
                     { };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ObjectCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_type_arguments_and_initializer() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class P { }
+
+            class C
+            {
+                P first = ↓new@P(){ }↑;
+                P second = ↓new@P{ }↑;
+            }
+            """,
+            """
+            class P { }
+
+            class C
+            {
+                P first = new @P() { };
+                P second = new @P { };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ObjectCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_type_arguments_and_initializer() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class P { }
+
+            class C
+            {
+                P first = ↓new	 @P  ()  { }↑;
+                P second = ↓new  @P  { }↑;
+            }
+            """,
+            """
+            class P { }
+
+            class C
+            {
+                P first = new @P() { };
+                P second = new @P { };
             }
             """
         );

@@ -25,7 +25,7 @@ public class LayoutTests
             class C
             {
                 System.Tuple<int> one;
-                System.Tuple<int,  int, int, int, int, int, int> many;
+                System.Tuple<int, int, int, int, int, int, int> many;
             }
             """
         );
@@ -112,13 +112,13 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.BlockComment
     )]
-    public Task No_diagnostic_for_canonical_list_with_irregular_delegated_entry() =>
+    public Task No_diagnostic_for_canonical_list_with_comment_guarded_tuple_entry() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 System.Tuple<
-                    (int   First, /* opaque */  int Second),
+                    (int First, /* opaque */  int Second),
                     long
                 > value;
             }
@@ -394,13 +394,13 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_inline_omitted_lists_with_authored_spacing() =>
+    public Task No_diagnostic_for_canonical_inline_omitted_lists() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
-                System.Type empty = typeof(System.Collections.Generic.List< >);
-                System.Type pair = typeof(System.Tuple< , >);
+                System.Type empty = typeof(System.Collections.Generic.List<>);
+                System.Type pair = typeof(System.Tuple<,>);
             }
             """
         );
@@ -549,6 +549,68 @@ public class LayoutTests
             class C
             {
                 System.Collections.Generic.List<int[]> value;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TypeArgumentListSyntax),
+        typeof(GenericNameSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_after_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                System.Tuple↓<int,long>↑ value;
+                System.Type open = typeof(System.Tuple<,>);
+                System.Type single = typeof(System.Collections.Generic.List<>);
+            }
+            """,
+            """
+            class C
+            {
+                System.Tuple<int, long> value;
+                System.Type open = typeof(System.Tuple<,>);
+                System.Type single = typeof(System.Collections.Generic.List<>);
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(TypeArgumentListSyntax),
+        typeof(GenericNameSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_delimiters_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                System.Tuple↓< int ,  long	>↑ value;
+                System.Type open = typeof(System.Tuple↓< , >↑);
+                System.Type single = typeof(System.Collections.Generic.List↓< >↑);
+            }
+            """,
+            """
+            class C
+            {
+                System.Tuple<int, long> value;
+                System.Type open = typeof(System.Tuple<,>);
+                System.Type single = typeof(System.Collections.Generic.List<>);
             }
             """
         );

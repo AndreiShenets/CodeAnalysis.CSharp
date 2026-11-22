@@ -119,4 +119,34 @@ internal static class FunctionPointerUnmanagedCallingConventionListSyntaxExtensi
                 : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
         }
     }
+
+    extension(FunctionPointerUnmanagedCallingConventionListSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this function pointer unmanaged calling convention list's own parts to the
+        /// separators of Roslyn's default C# formatter. Other gaps keep their authored spacing; child interiors belong
+        /// to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// [ Cdecl ,  SuppressGCTransition ]
+        /// // After:
+        /// [Cdecl, SuppressGCTransition]
+        /// ]]></code></example>
+        internal (FunctionPointerUnmanagedCallingConventionListSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this function pointer unmanaged calling convention list's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
+                _ when left.IsIn(node.CallingConventions) => InlineSeparator.None,
+                _ when left.IsSeparatorOf(node.CallingConventions) => InlineSeparator.Space,
+                _ => null
+            };
+    }
 }

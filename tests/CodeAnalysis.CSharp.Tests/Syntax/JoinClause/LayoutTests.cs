@@ -199,4 +199,98 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(JoinClauseSyntax),
+        typeof(QueryBodySyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_missing_whitespace_in_join_header_and_keys() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+            using Key = System.Int32;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var query =
+                        from item in items
+                        ↓join@Key@match in(items)
+                            on(item)equals@match↑
+                        select @match;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+            using Key = System.Int32;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var query =
+                        from item in items
+                        join @Key @match in (items)
+                            on (item) equals @match
+                        select @match;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(JoinClauseSyntax),
+        typeof(QueryBodySyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_in_join_header_and_keys() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+            using Key = System.Int32;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var query =
+                        from item in items
+                        ↓join  @Key  @match  in	(items)
+                            on  (item)  equals  @match↑
+                        select @match;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+            using Key = System.Int32;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var query =
+                        from item in items
+                        join @Key @match in (items)
+                            on (item) equals @match
+                        select @match;
+                }
+            }
+            """
+        );
 }

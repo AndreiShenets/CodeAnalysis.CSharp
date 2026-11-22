@@ -19,12 +19,12 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_compact_inline_spacing_and_authored_multiline_list() =>
+    public Task No_diagnostic_for_compact_and_authored_multiline_list() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
-                public int this[ int first , long second ] => 0;
+                public int this[int first, long second] => 0;
 
                 public int this[
                     string first,
@@ -112,6 +112,60 @@ public class LayoutTests
                     // closer
                 ]
                     => 0;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(BracketedParameterListSyntax),
+        typeof(IndexerDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_brackets_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int this↓[int x,int y]↑ => 0;
+            }
+            """,
+            """
+            class C
+            {
+                int this[int x, int y] => 0;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(BracketedParameterListSyntax),
+        typeof(IndexerDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_brackets_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int this↓[	int x ,  int y ]↑ => 0;
+            }
+            """,
+            """
+            class C
+            {
+                int this[int x, int y] => 0;
             }
             """
         );

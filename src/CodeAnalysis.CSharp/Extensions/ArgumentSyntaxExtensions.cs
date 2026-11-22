@@ -129,4 +129,32 @@ internal static class ArgumentSyntaxExtensions
         ) =>
             node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken);
     }
+
+    extension(ArgumentSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this argument's own parts to the separators of Roslyn's default C# formatter.
+        /// Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// first:  ref  value
+        /// // After:
+        /// first: ref value
+        /// ]]></code></example>
+        internal (ArgumentSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this argument's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.RefOrOutKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.NameColon) => InlineSeparator.Space,
+                _ => null
+            };
+    }
 }

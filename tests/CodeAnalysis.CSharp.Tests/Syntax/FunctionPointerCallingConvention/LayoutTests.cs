@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_attached_spaced_and_guarded_convention_lists() =>
+    public Task No_diagnostic_for_attached_and_guarded_convention_lists() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
@@ -27,8 +27,6 @@ public class LayoutTests
                 unsafe class C
                 {
                     delegate* unmanaged[Cdecl]<int, void> attached;
-
-                    delegate* unmanaged [Cdecl]<int, void> spaced;
 
                     delegate* unmanaged // keep
                         [Cdecl]<int, void> guarded;
@@ -70,6 +68,34 @@ public class LayoutTests
 
                     delegate* unmanaged // keep
                         [Cdecl]<int, void> guarded;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(FunctionPointerCallingConventionSyntax),
+        typeof(FunctionPointerTypeSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_unmanaged_list_opener() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                unsafe class C
+                {
+                    delegate* ↓unmanaged  	 [Cdecl]↑<void> pointer;
+                }
+                """,
+                """
+                unsafe class C
+                {
+                    delegate* unmanaged[Cdecl]<void> pointer;
                 }
                 """
             );

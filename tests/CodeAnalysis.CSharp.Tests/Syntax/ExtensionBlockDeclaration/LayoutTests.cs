@@ -518,4 +518,62 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ExtensionBlockDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_missing_whitespace_at_header_and_body_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            static class Extensions
+            {
+                ↓extension<T>(T x)where T : class{ }↑
+            }
+            """,
+            """
+            static class Extensions
+            {
+                extension<T>(T x) where T : class { }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ExtensionBlockDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_header_and_body_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            static class Extensions
+            {
+                ↓extension 	<T>  (T x)  where T : class  { }↑
+
+                ↓extension  (string x)  { }↑
+            }
+            """,
+            """
+            static class Extensions
+            {
+                extension<T>(T x) where T : class { }
+
+                extension(string x) { }
+            }
+            """
+        );
 }

@@ -95,9 +95,9 @@ public class WidthTests
         WidthPosition.Above,
         Items = ItemCount.Single,
         MaxLineLength = 30,
-        ExplicitUniqueAttribute = "Unspaced if( is a narrow left part"
+        ExplicitUniqueAttribute = "Inline if ( is a narrow left part"
     )]
-    public Task No_diagnostic_for_overlong_condition_after_unspaced_paren_where_moving_gains_no_width() =>
+    public Task No_diagnostic_for_overlong_condition_after_open_paren_where_moving_gains_no_width() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithMaxLineLength(30)
             .VerifyAsync(
@@ -106,7 +106,7 @@ public class WidthTests
                 {
                     void M(bool a, bool b)
                     {
-                        if(!!!!!!!!!!!!!!!!!!!!a)
+                        if (!!!!!!!!!!!!!!!!!!!!a)
                             return;
                     }
                 }

@@ -20,14 +20,14 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment | TriviaKind.BlockComment
     )]
-    public Task No_diagnostic_for_inline_and_authored_operator_placements_preserving_spacing() =>
+    public Task No_diagnostic_for_inline_and_authored_operator_placements() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 void M(ref int a, ref int r)
                 {
-                    a=1;
+                    a = 1;
                     a +=/* value */  1;
                     r = ref a;
 
@@ -35,7 +35,7 @@ public class LayoutTests
                         1;
 
                     a
-                        *=  1;
+                        *= 1;
 
                     a // target
                         /= // operator
@@ -563,6 +563,124 @@ public class LayoutTests
                     first =
                         second =
                         third = 1;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_around_assignment_operators() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(ref int a, ref int r, string s)
+                {
+                    ↓a=1↑;
+                    ↓r=ref a↑;
+                    ↓a+=1↑;
+                    ↓a-=1↑;
+                    ↓a*=1↑;
+                    ↓a/=1↑;
+                    ↓a%=1↑;
+                    ↓a&=1↑;
+                    ↓a^=1↑;
+                    ↓a|=1↑;
+                    ↓a<<=1↑;
+                    ↓a>>=1↑;
+                    ↓s??="x"↑;
+                    ↓a>>>=1↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(ref int a, ref int r, string s)
+                {
+                    a = 1;
+                    r = ref a;
+                    a += 1;
+                    a -= 1;
+                    a *= 1;
+                    a /= 1;
+                    a %= 1;
+                    a &= 1;
+                    a ^= 1;
+                    a |= 1;
+                    a <<= 1;
+                    a >>= 1;
+                    s ??= "x";
+                    a >>>= 1;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_around_assignment_operators() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(ref int a, ref int r, string s)
+                {
+                    ↓a	 =  1↑;
+                    ↓r	 =  ref a↑;
+                    ↓a	 +=  1↑;
+                    ↓a	 -=  1↑;
+                    ↓a	 *=  1↑;
+                    ↓a	 /=  1↑;
+                    ↓a	 %=  1↑;
+                    ↓a	 &=  1↑;
+                    ↓a	 ^=  1↑;
+                    ↓a	 |=  1↑;
+                    ↓a	 <<=  1↑;
+                    ↓a	 >>=  1↑;
+                    ↓s	 ??=  "x"↑;
+                    ↓a	 >>>=  1↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(ref int a, ref int r, string s)
+                {
+                    a = 1;
+                    r = ref a;
+                    a += 1;
+                    a -= 1;
+                    a *= 1;
+                    a /= 1;
+                    a %= 1;
+                    a &= 1;
+                    a ^= 1;
+                    a |= 1;
+                    a <<= 1;
+                    a >>= 1;
+                    s ??= "x";
+                    a >>>= 1;
                 }
             }
             """

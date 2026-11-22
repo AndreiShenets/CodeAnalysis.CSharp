@@ -298,4 +298,33 @@ internal static class ParameterListSyntaxExtensions
                 : TextSpan.FromBounds(span.Start, list.SpanStart).IsMultiline(syntaxTree, cancellationToken)
                     || TextSpan.FromBounds(list.Span.End, span.End).IsMultiline(syntaxTree, cancellationToken);
     }
+
+    extension(ParameterListSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this parameter list's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// ( x ,  y )
+        /// // After:
+        /// (x, y)
+        /// ]]></code></example>
+        internal (ParameterListSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this parameter list's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                _ when left.IsIn(node.Parameters) => InlineSeparator.None,
+                _ when left.IsSeparatorOf(node.Parameters) => InlineSeparator.Space,
+                _ => null
+            };
+    }
 }

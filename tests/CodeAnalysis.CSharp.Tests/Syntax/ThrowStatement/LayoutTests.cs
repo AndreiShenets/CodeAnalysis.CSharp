@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_inline_spacing_separated_value_and_rethrow() =>
+    public Task No_diagnostic_for_compact_separated_value_and_rethrow() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -30,7 +30,7 @@ public class LayoutTests
                     {
                         if (a)
                         {
-                            throw  new System.InvalidOperationException()  ;
+                            throw new System.InvalidOperationException();
                         }
 
                         throw
@@ -152,6 +152,86 @@ public class LayoutTests
                     {
                         throw;
                     }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ThrowStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_around_value_and_terminator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(System.Exception error)
+                {
+                    try
+                    {
+                        ↓throw 	(error)  ;↑
+                    }
+                    catch
+                    {
+                        ↓throw 	;↑
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(System.Exception error)
+                {
+                    try
+                    {
+                        throw (error);
+                    }
+                    catch
+                    {
+                        throw;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ThrowStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_missing_whitespace_around_value_and_terminator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(System.Exception error)
+                {
+                    ↓throw(error);↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(System.Exception error)
+                {
+                    throw (error);
                 }
             }
             """

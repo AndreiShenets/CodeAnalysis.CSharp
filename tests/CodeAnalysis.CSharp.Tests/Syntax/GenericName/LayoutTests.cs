@@ -18,13 +18,12 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant
     )]
-    public Task No_diagnostic_for_attached_and_already_inline_spaced_openers() =>
+    public Task No_diagnostic_for_an_attached_opener() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 System.Tuple<int> attached;
-                System.Tuple  <int> spaced;
             }
             """
         );
@@ -222,6 +221,32 @@ public class LayoutTests
                 {
                     System.Linq.Enumerable.Empty<int>();
                 }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(GenericNameSyntax),
+        typeof(QualifiedNameSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_type_argument_opener() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                System.↓Tuple  	 <int>↑ value;
+            }
+            """,
+            """
+            class C
+            {
+                System.Tuple<int> value;
             }
             """
         );

@@ -31,18 +31,18 @@ public class HostTests
                 class C
                 {
                     static int* p;
-                    static readonly int Signature = unsafe(*p);
+                    static readonly int Signature = unsafe (*p);
 
                     void M(int value)
                     {
-                        M(unsafe(*p));
-                        unsafe(*p) = value;
+                        M(unsafe (*p));
+                        unsafe (*p) = value;
 
                         try
                         {
                             M(value);
                         }
-                        catch when (unsafe(*p) > 0)
+                        catch when (unsafe (*p) > 0)
                         {
                         }
                     }
@@ -75,7 +75,7 @@ public class HostTests
 
                     void M()
                     {
-                        var ok ↓= unsafe(*a || *b || *c || *d)↑;
+                        var ok ↓= unsafe (*a || *b || *c || *d)↑;
                     }
                 }
                 """,
@@ -90,7 +90,7 @@ public class HostTests
                     void M()
                     {
                         var ok =
-                            unsafe(
+                            unsafe (
                                 *a
                                 || *b
                                 || *c
@@ -128,7 +128,7 @@ public class HostTests
                     {
                         var ok =
                             isE
-                            && ↓unsafe(*a || *b || *c || *d)↑;
+                            && ↓unsafe (*a || *b || *c || *d)↑;
                     }
                 }
                 """,
@@ -144,7 +144,7 @@ public class HostTests
                     {
                         var ok =
                             isE
-                            && unsafe(
+                            && unsafe (
                                 *a
                                 || *b
                                 || *c

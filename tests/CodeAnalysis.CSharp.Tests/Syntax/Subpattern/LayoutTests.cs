@@ -35,7 +35,7 @@ public class LayoutTests
                     p switch
                     {
                         { A: 0 } => "named",
-                        { A :  1 } => "spaced",
+                        { A: 1 } => "one",
                         { Inner.A: 2 } => "extended",
 
                         {
@@ -65,7 +65,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_name_and_expression_colons_get_one_space_before_pattern() =>
+    public Task Fix_missing_whitespace_after_name_and_expression_colons() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class P
@@ -165,4 +165,36 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(SubpatternSyntax),
+        typeof(PropertyPatternClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_after_name_and_expression_colons() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            record P(int A, P Inner);
+
+            class C
+            {
+                bool M(P p) => p is { ↓A: 	1↑, ↓Inner.A:  2↑ };
+            }
+            """,
+            """
+            record P(int A, P Inner);
+
+            class C
+            {
+                bool M(P p) => p is { A: 1, Inner.A: 2 };
+            }
+            """
+        );
+
 }

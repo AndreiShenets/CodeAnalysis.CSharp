@@ -265,4 +265,72 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(StackAllocArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_around_array_type_and_initializer() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Span<int> a = ↓stackalloc 	int[2]↑;
+                    System.Span<int> b = ↓stackalloc 	int[]  { 1, 2 }↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Span<int> a = stackalloc int[2];
+                    System.Span<int> b = stackalloc int[] { 1, 2 };
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(StackAllocArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_missing_whitespace_around_array_type_and_initializer() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Span<(int, int)> b = ↓stackalloc(int, int)[]{ (1, 2) }↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    System.Span<(int, int)> b = stackalloc (int, int)[] { (1, 2) };
+                }
+            }
+            """
+        );
 }

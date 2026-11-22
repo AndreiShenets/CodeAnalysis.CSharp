@@ -20,7 +20,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.BlockComment
     )]
-    public Task No_diagnostic_for_short_lists_regardless_of_count_and_inline_spacing() =>
+    public Task No_diagnostic_for_short_lists_with_comment_protected_gap() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -28,7 +28,7 @@ public class LayoutTests
                 void M(int[,,] grid, int[] items)
                 {
                     var first = items[0];
-                    var spaced = grid[  /* row */ 0 , 1, 2  ];
+                    var spaced = grid[  /* row */ 0, 1, 2];
                 }
             }
             """
@@ -219,5 +219,71 @@ public class LayoutTests
                 }
             }
             """"
+        );
+
+    [Test]
+    [TestArea(
+        typeof(BracketedArgumentListSyntax),
+        typeof(ElementAccessExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_brackets_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int[,] grid)
+                {
+                    var item = grid↓[0,1]↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int[,] grid)
+                {
+                    var item = grid[0, 1];
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(BracketedArgumentListSyntax),
+        typeof(ElementAccessExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_brackets_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int[,] grid)
+                {
+                    var item = grid↓[	0 ,  1 ]↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int[,] grid)
+                {
+                    var item = grid[0, 1];
+                }
+            }
+            """
         );
 }

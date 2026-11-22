@@ -433,4 +433,37 @@ internal static class EventDeclarationSyntaxExtensions
                 cancellationToken
             );
     }
+
+    extension(EventDeclarationSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this event declaration's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// [A] [B(false)]  event  D  E  { add { } remove { } }
+        /// // After:
+        /// [A][B(false)] event D E { add { } remove { } }
+        /// ]]></code></example>
+        internal (EventDeclarationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this event declaration's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
+                _ when left.Is(node.EventKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.Type) => InlineSeparator.Space,
+                _ when left.Is(node.Identifier) => InlineSeparator.Space,
+                _ when left.Is(node.ExplicitInterfaceSpecifier) => InlineSeparator.None,
+                _ when right.Is(node.EventKeyword) => InlineSeparator.Space,
+                _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
+                _ => null
+            };
+    }
 }

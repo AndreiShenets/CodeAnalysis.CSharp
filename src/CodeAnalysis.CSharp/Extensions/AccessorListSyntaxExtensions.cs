@@ -64,7 +64,7 @@ internal static class AccessorListSyntaxExtensions
             // An opener on its own line already gives the list a block shape; a compact interior would hide it.
             bool expanded =
                 node.HasMultilineSpan(cancellationToken)
-                || node.OpenBraceToken.IsLeading(cancellationToken);
+                || indentationWalker.IsLeading(node.OpenBraceToken);
 
             (AccessorListSyntax result, bool normalized) =
                 node.ReformatInterior(
@@ -180,5 +180,33 @@ internal static class AccessorListSyntaxExtensions
 
             return (result, firstChanged || accessorsChanged || closerChanged);
         }
+    }
+
+    extension(AccessorListSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this accessor list's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// {  get;  set;  }
+        /// // After:
+        /// { get; set; }
+        /// ]]></code></example>
+        internal (AccessorListSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this accessor list's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.OpenBraceToken) => InlineSeparator.Space,
+                _ when left.IsIn(node.Accessors) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

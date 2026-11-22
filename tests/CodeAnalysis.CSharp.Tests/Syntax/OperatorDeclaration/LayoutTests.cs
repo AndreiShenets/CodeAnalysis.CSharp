@@ -20,13 +20,13 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.MultilineComment
     )]
-    public Task No_diagnostic_for_compact_operators_with_authored_spacing_and_exterior_comment_breaks() =>
+    public Task No_diagnostic_for_compact_operators_with_exterior_comment_breaks() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 [System.Obsolete]
-                public static C operator  -( C value )  =>  value; /* exterior
+                public static C operator -(C value) => value; /* exterior
              exact */
 
                 public static C operator checked -(C value) => value;
@@ -252,7 +252,7 @@ public class LayoutTests
                 class C
                 {
                     ↓public
-                        void operator ++() {}↑
+                        void operator ++() { }↑
                 }
                 """,
                 """
@@ -260,7 +260,7 @@ public class LayoutTests
                 {
                     public
                         void operator ++()
-                    {}
+                    { }
                 }
                 """
             );
@@ -503,6 +503,152 @@ public class LayoutTests
 
                 static C I<C>
                     .operator +(C value) => value;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(OperatorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_operator_headers_and_bodies() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute;
+
+            class C
+            {
+                ↓[A][B]public static C operator-(C x)=> x;↑
+
+                ↓public static C operator checked-(C x)=> x;↑
+
+                ↓public void operator++(){ }↑
+            }
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute;
+
+            class C
+            {
+                [A][B] public static C operator -(C x) => x;
+
+                public static C operator checked -(C x) => x;
+
+                public void operator ++() { }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(OperatorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_operator_headers_and_bodies() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute;
+
+            class C
+            {
+                ↓[A]  [B]  public	static  C  operator  - (C x)  => x  ;↑
+
+                ↓public  static  C  operator  checked	-  (C x)  => x  ;↑
+
+                ↓public  void  operator  ++  ()  { }↑
+            }
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute;
+
+            class C
+            {
+                [A][B] public static C operator -(C x) => x;
+
+                public static C operator checked -(C x) => x;
+
+                public void operator ++() { }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(OperatorDeclarationSyntax),
+        typeof(InterfaceDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_before_abstract_operator_semicolon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            interface I<T> where T : I<T>
+            {
+                ↓static  abstract	T  operator  - (T value)  ;↑
+            }
+            """,
+            """
+            interface I<T> where T : I<T>
+            {
+                static abstract T operator -(T value);
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(OperatorDeclarationSyntax),
+        typeof(StructDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_after_interface_specifier() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            interface I<T> where T : I<T>
+            {
+                static abstract T operator -(T value);
+            }
+
+            struct C : I<C>
+            {
+                ↓static  C  I<C>.	operator  -  (C x)  => x  ;↑
+            }
+            """,
+            """
+            interface I<T> where T : I<T>
+            {
+                static abstract T operator -(T value);
+            }
+
+            struct C : I<C>
+            {
+                static C I<C>.operator -(C x) => x;
             }
             """
         );

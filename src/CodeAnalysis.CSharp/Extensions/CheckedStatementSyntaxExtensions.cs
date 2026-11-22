@@ -39,4 +39,31 @@ internal static class CheckedStatementSyntaxExtensions
                 cancellationToken
             );
     }
+
+    extension(CheckedStatementSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this checked statement's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// checked  { }
+        /// // After:
+        /// checked { }
+        /// ]]></code></example>
+        internal (CheckedStatementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this checked statement's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.Keyword) => InlineSeparator.Space,
+                _ => null
+            };
+    }
 }

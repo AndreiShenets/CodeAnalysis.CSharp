@@ -96,5 +96,32 @@ internal static class WithElementSyntaxExtensions
                 || node.ArgumentList.WillBeMultiline(options, indentationWalker, cancellationToken);
         }
     }
+
+    extension(WithElementSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gap between this with element's keyword and argument list to the separator of Roslyn's
+        /// default C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// with  (1)
+        /// // After:
+        /// with(1)
+        /// ]]></code></example>
+        internal (WithElementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this with element's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.WithKeyword) => InlineSeparator.None,
+                _ => null
+            };
+    }
 }
 #endif

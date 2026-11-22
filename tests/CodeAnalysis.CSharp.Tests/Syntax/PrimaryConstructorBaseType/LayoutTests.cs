@@ -29,7 +29,7 @@ public class LayoutTests
             class C(
                 int value
             )
-                : B  (value,  value, value),
+                : B(value, value, value),
                     IMarker
             { }
             """
@@ -122,4 +122,29 @@ public class LayoutTests
                 { }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(PrimaryConstructorBaseTypeSyntax),
+        typeof(BaseListSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_before_argument_list() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class B(int x) { }
+
+            class C(int x) : ↓B 	(x)↑ { }
+            """,
+            """
+            class B(int x) { }
+
+            class C(int x) : B(x) { }
+            """
+        );
 }

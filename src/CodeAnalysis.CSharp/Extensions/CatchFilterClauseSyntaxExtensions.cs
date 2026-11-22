@@ -13,12 +13,11 @@ internal static class CatchFilterClauseSyntaxExtensions
         /// <summary>
         /// Places the catch filter's parentheses and filter-expression start. Joins a whitespace-only
         /// <c>when</c>/<c>(</c> break with one space; protective trivia keeps <c>(</c> on its own line at the filter
-        /// baseline + 1, where the parentheses then take their baseline. Joins a whitespace-only break before an
-        /// inline <c>)</c> with no separator. Removes blank lines at these boundaries.
+        /// baseline + 1, where the parentheses then take their baseline. Removes blank lines at these boundaries.
         /// </summary>
         /// <remarks>
         /// Authored breaks after <c>(</c> are preserved at the parentheses baseline + 1 and put <c>)</c> on its own
-        /// line at that baseline. A multiline expression or protective trivia before <c>)</c> also starts the
+        /// line at that baseline. A multiline expression or a break before <c>)</c> also starts the
         /// expression on its own line, unless it already starts exactly one indentation level after a line-leading
         /// <c>when</c>, so its continuation lines align with it. Finally, an over-width <c>when</c> line breaks after
         /// <c>(</c> and before <c>)</c> unless the expression follows a narrow left part; a guarded <c>(</c> never
@@ -84,12 +83,7 @@ internal static class CatchFilterClauseSyntaxExtensions
                     cancellationToken
                 );
 
-            // A separated ')' balances a separated or multiline expression; otherwise a whitespace-only break joins back.
-            (result, bool closerJoined) =
-                multilineExpression || !result.IsExpressionInline(cancellationToken)
-                    ? (result, false)
-                    : result.JoinCloseParen(cancellationToken);
-
+            // An authored break before ')' keeps the parentheses separated.
             bool closerKeptApart =
                 !result.FilterExpression.GetLastToken().Span.ConnectsOnTheSameLineWith(
                     result.CloseParenToken.Span,
@@ -164,46 +158,10 @@ internal static class CatchFilterClauseSyntaxExtensions
                 result,
                 joined
                 || openerChanged
-                || closerJoined
                 || expressionChanged
                 || closerChanged
                 || widthChanged
             );
-        }
-
-        /// <summary>
-        /// Joins a whitespace-only break between the filter expression and <c>)</c> with no separator.
-        /// Protective trivia leaves the boundary unchanged; the expression interior is unchanged.
-        /// </summary>
-        /// <example>
-        /// <code>
-        /// // Before:
-        /// when (a
-        /// )
-        /// // After (Changed = true):
-        /// when (a)
-        /// </code>
-        /// <c>when (a // keep</c> followed by <c>)</c> is unchanged.
-        /// </example>
-        private (CatchFilterClauseSyntax Node, bool Changed) JoinCloseParen(CancellationToken cancellationToken)
-        {
-            SyntaxToken last = node.FilterExpression.GetLastToken();
-
-            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
-                last.JoinWhitespaceOnlyBoundary(node.CloseParenToken, default, cancellationToken);
-
-            return joined
-                ? (
-                    node.ReplaceTokens(
-                        [last, node.CloseParenToken],
-                        (original, _) =>
-                            original == last
-                                ? original.WithTrailingTrivia(trailing)
-                                : original.WithLeadingTrivia(leading)
-                    ),
-                    true
-                )
-                : (node, false);
         }
 
         /// <summary>
@@ -243,5 +201,34 @@ internal static class CatchFilterClauseSyntaxExtensions
                 node.SyntaxTree,
                 cancellationToken
             );
+    }
+
+    extension(CatchFilterClauseSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this catch filter clause's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// when  ( a )
+        /// // After:
+        /// when (a)
+        /// ]]></code></example>
+        internal (CatchFilterClauseSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this catch filter clause's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.WhenKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                _ when left.Is(node.FilterExpression) => InlineSeparator.None,
+                _ => null
+            };
     }
 }

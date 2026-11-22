@@ -20,7 +20,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.BlockComment
     )]
-    public Task No_diagnostic_for_inline_and_authored_arrow_choices_preserving_spacing() =>
+    public Task No_diagnostic_for_inline_comment_and_authored_arrow_breaks() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -31,7 +31,7 @@ public class LayoutTests
                     0;
 
                 int Leading()
-                    =>  0;
+                    => 0;
             }
             """
         );
@@ -47,7 +47,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_inserts_space_between_adjacent_arrow_and_expression_on_same_line() =>
+    public Task Fix_missing_whitespace_after_arrows() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -283,6 +283,32 @@ public class LayoutTests
             {
                 int M() => 0; /* attached
              exact */
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_after_arrow() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int P ↓=>	 0↑;
+            }
+            """,
+            """
+            class C
+            {
+                int P => 0;
             }
             """
         );

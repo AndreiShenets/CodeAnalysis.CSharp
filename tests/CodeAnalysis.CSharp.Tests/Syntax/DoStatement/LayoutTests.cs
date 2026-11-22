@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_chopped_bodies_separate_while_inline_spacing_and_separated_parentheses() =>
+    public Task No_diagnostic_for_chopped_bodies_separate_while_and_separated_parentheses() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -28,11 +28,11 @@ public class LayoutTests
                 {
                     do
                         continue;
-                    while(a);
+                    while (a);
 
                     do
                     { }
-                    while  (a) ;
+                    while (a);
 
                     do
                     {
@@ -329,6 +329,16 @@ public class LayoutTests
                     while (
                             a && b
                                 );↑
+
+                    ↓do
+                        continue;
+                    while (a && b
+                    );↑
+
+                    ↓do
+                        continue;
+                    while (
+                        a && b);↑
                 }
             }
             """,
@@ -337,6 +347,18 @@ public class LayoutTests
             {
                 void M(bool a, bool b)
                 {
+                    do
+                        continue;
+                    while (
+                        a && b
+                    );
+
+                    do
+                        continue;
+                    while (
+                        a && b
+                    );
+
                     do
                         continue;
                     while (
@@ -382,56 +404,6 @@ public class LayoutTests
                     while (
                         a
                         && b
-                    );
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(DoStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Close paren follows the open paren break"
-    )]
-    public Task Fix_close_paren_joins_back_without_open_paren_break_and_separates_with_it() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                void M(bool a, bool b)
-                {
-                    ↓do
-                        continue;
-                    while (a && b
-                    );↑
-
-                    ↓do
-                        continue;
-                    while (
-                        a && b);↑
-                }
-            }
-            """,
-            """
-            class C
-            {
-                void M(bool a, bool b)
-                {
-                    do
-                        continue;
-                    while (a && b);
-
-                    do
-                        continue;
-                    while (
-                        a && b
                     );
                 }
             }
@@ -506,7 +478,7 @@ public class LayoutTests
             {
                 void M(bool a, bool b)
                 {
-                    ↓do ; while (a);↑
+                    ↓do; while (a);↑
                 }
             }
             """,
@@ -518,6 +490,80 @@ public class LayoutTests
                     do
                         ;
                     while (a);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(DoStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_missing_whitespace_at_while_header_and_terminator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool b)
+                {
+                    ↓do
+                        ;
+                    while(b);↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool b)
+                {
+                    do
+                        ;
+                    while (b);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(DoStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_at_while_header_and_terminator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool b)
+                {
+                    ↓do
+                        ;
+                    while 	(  b  )  ;↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool b)
+                {
+                    do
+                        ;
+                    while (b);
                 }
             }
             """

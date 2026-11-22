@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_resource_forms_chopped_bodies_inline_spacing_and_separated_parentheses() =>
+    public Task No_diagnostic_for_resource_forms_chopped_bodies_and_separated_parentheses() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             using System;
@@ -29,10 +29,10 @@ public class LayoutTests
             {
                 async Task M(IDisposable a, IDisposable b, IAsyncDisposable c)
                 {
-                    using(a)
+                    using (a)
                         a.Dispose();
 
-                    using  (var x = a)
+                    using (var x = a)
                     { }
 
                     using (IDisposable x = a)
@@ -405,7 +405,9 @@ public class LayoutTests
                         return;
 
                     await // keep
-                        using (c)
+                        using (
+                            c
+                        )
                         return;
                 }
             }
@@ -482,6 +484,14 @@ public class LayoutTests
                             var x = a
                                 )
                         x.Dispose();↑
+
+                    ↓using (var x = a
+                    )
+                        x.Dispose();↑
+
+                    ↓using (
+                        var x = a)
+                        x.Dispose();↑
                 }
             }
             """,
@@ -492,6 +502,16 @@ public class LayoutTests
             {
                 void M(IDisposable a)
                 {
+                    using (
+                        var x = a
+                    )
+                        x.Dispose();
+
+                    using (
+                        var x = a
+                    )
+                        x.Dispose();
+
                     using (
                         var x = a
                     )
@@ -559,46 +579,88 @@ public class LayoutTests
         typeof(UsingStatementSyntax),
         typeof(BlockSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.MissingWhitespace,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Close paren follows the open paren break"
+        WidthPosition.NotRelevant
     )]
-    public Task Fix_close_paren_joins_back_without_open_paren_break_and_separates_with_it() =>
+    public Task Fix_missing_whitespace_before_resource_parentheses() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             using System;
+            using System.Threading.Tasks;
 
             class C
             {
-                void M(IDisposable a)
+                async Task M(IDisposable resource, IAsyncDisposable asyncResource)
                 {
-                    ↓using (var x = a
-                    )
-                        x.Dispose();↑
+                    ↓using(resource)
+                        ;↑
 
-                    ↓using (
-                        var x = a)
-                        x.Dispose();↑
+                    ↓await using(var value = asyncResource)
+                        ;↑
                 }
             }
             """,
             """
             using System;
+            using System.Threading.Tasks;
 
             class C
             {
-                void M(IDisposable a)
+                async Task M(IDisposable resource, IAsyncDisposable asyncResource)
                 {
-                    using (var x = a)
-                        x.Dispose();
+                    using (resource)
+                        ;
 
-                    using (
-                        var x = a
-                    )
-                        x.Dispose();
+                    await using (var value = asyncResource)
+                        ;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(UsingStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_keywords_and_resource_parentheses() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                async Task M(IDisposable resource, IAsyncDisposable asyncResource)
+                {
+                    ↓using  ( resource	)
+                        ;↑
+
+                    ↓await	 using  ( var value = asyncResource  )
+                        ;↑
+                }
+            }
+            """,
+            """
+            using System;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                async Task M(IDisposable resource, IAsyncDisposable asyncResource)
+                {
+                    using (resource)
+                        ;
+
+                    await using (var value = asyncResource)
+                        ;
                 }
             }
             """

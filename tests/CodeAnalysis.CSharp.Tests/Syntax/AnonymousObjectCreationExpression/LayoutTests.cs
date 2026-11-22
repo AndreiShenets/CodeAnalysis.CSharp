@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_compact_inline_spaced_inferred_and_canonical_multiline_bodies() =>
+    public Task No_diagnostic_for_compact_named_inferred_and_canonical_multiline_bodies() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -28,7 +28,7 @@ public class LayoutTests
                 {
                     object single = new { First = 1 };
                     object empty = new { };
-                    object spaced = new {  First = 1 , Second = 2  };
+                    object spaced = new { First = 1, Second = 2 };
                     object inferred = new { value };
 
                     object multiline =
@@ -192,6 +192,68 @@ public class LayoutTests
                         First = 1,
                         // last
                     };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AnonymousObjectCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_braces_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                object first = ↓new{A = 1,B = 2}↑;
+                object empty = ↓new{}↑;
+                object trailing = ↓new{A = 1,}↑;
+            }
+            """,
+            """
+            class C
+            {
+                object first = new { A = 1, B = 2 };
+                object empty = new { };
+                object trailing = new { A = 1, };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AnonymousObjectCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_braces_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                object first = ↓new	 {  A = 1  ,  B = 2  }↑;
+                object empty = ↓new  {  }↑;
+                object trailing = ↓new  {  A = 1 ,  }↑;
+            }
+            """,
+            """
+            class C
+            {
+                object first = new { A = 1, B = 2 };
+                object empty = new { };
+                object trailing = new { A = 1, };
             }
             """
         );

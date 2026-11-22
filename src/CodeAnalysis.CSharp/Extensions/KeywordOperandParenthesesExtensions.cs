@@ -8,7 +8,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
 /// <summary>
 /// Shared layout of keyword-operand parentheses: an expression keyword followed by parenthesized contents, such as
-/// <c>unsafe(*p)</c>, <c>checked(x + y)</c>, <c>typeof(int)</c> or <c>__refvalue(r, int)</c>. Each syntax class
+/// <c>unsafe (*p)</c>, <c>checked(x + y)</c>, <c>typeof(int)</c> or <c>__refvalue(r, int)</c>. Each syntax class
 /// supplies its own keyword, parentheses and direct contents; the contents keep their interiors.
 /// </summary>
 internal static class KeywordOperandParenthesesExtensions
@@ -17,7 +17,8 @@ internal static class KeywordOperandParenthesesExtensions
     {
         /// <summary>
         /// Formats the keyword / <c>(</c> boundary and the parentheses. A whitespace-only keyword break, including
-        /// blank lines, joins with no separator; inline spacing stays. Protective trivia keeps <c>(</c> on its own
+        /// blank lines, joins with the owner's <paramref name="keywordSeparator"/>: none by default, one space after
+        /// <c>unsafe</c>. Protective trivia keeps <c>(</c> on its own
         /// line at the node's baseline + 1, which then serves as the parentheses' baseline. When the contents will be
         /// multiline, or an authored break follows <c>(</c>, separates entries or precedes <c>)</c>, each entry starts
         /// its own line at baseline + 1 and <c>)</c> its own line at baseline; whitespace-only entry / comma breaks
@@ -34,8 +35,8 @@ internal static class KeywordOperandParenthesesExtensions
         ///         unsafe
         ///
         ///         (*p)
-        /// // After:
-        ///         unsafe(*p)
+        /// // After (keywordSeparator = one space):
+        ///         unsafe (*p)
         /// // Before:
         ///         __refvalue(r,
         ///             int)
@@ -55,8 +56,8 @@ internal static class KeywordOperandParenthesesExtensions
         ///                 || *c
         ///                 || *d
         ///             )
-        /// // Before and after (unchanged):
-        ///         checked ( x + y )
+        /// // Before and after (unchanged; inline spacing is set before layout):
+        ///         checked(x + y)
         /// </code></example>
         internal (TNode Node, bool Changed) ReformatKeywordOperandParentheses(
             SyntaxToken keyword,
@@ -66,14 +67,15 @@ internal static class KeywordOperandParenthesesExtensions
             FormattingOptions options,
             StructuralHonestyIndentationWalker indentationWalker,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            SyntaxTriviaList keywordSeparator = default
         )
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
             Dictionary<SyntaxToken, SyntaxToken> replacements = [];
 
             (SyntaxTriviaList keywordTrailing, SyntaxTriviaList openLeading, bool joined) =
-                keyword.JoinWhitespaceOnlyBoundary(openParen, default, cancellationToken);
+                keyword.JoinWhitespaceOnlyBoundary(openParen, keywordSeparator, cancellationToken);
 
             bool guarded =
                 !joined
@@ -194,7 +196,7 @@ internal static class KeywordOperandParenthesesExtensions
         /// entry will be multiline through its own formatting. A whitespace-only keyword break joins. Read-only.
         /// </summary>
         /// <example>
-        /// <c>unsafe(*p)</c> and a whitespace-separated <c>unsafe</c> / <c>(*p)</c>: false.
+        /// <c>unsafe (*p)</c> and a whitespace-separated <c>unsafe</c> / <c>(*p)</c>: false.
         /// <c>unsafe // why</c> / <c>(*p)</c>: true. <c>checked(isA || isB || isC || isD)</c>: true, the binary chops.
         /// </example>
         internal bool KeywordOperandParenthesesWillBeMultiline(

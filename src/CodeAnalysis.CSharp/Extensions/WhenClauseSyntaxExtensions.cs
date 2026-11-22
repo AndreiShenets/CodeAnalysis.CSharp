@@ -65,4 +65,31 @@ internal static class WhenClauseSyntaxExtensions
             node.HasMultilineSpan(cancellationToken)
             || node.Condition.WillBeMultiline(options, indentationWalker, cancellationToken);
     }
+
+    extension(WhenClauseSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this when clause's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// when  b > 9
+        /// // After:
+        /// when b > 9
+        /// ]]></code></example>
+        internal (WhenClauseSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this when clause's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.WhenKeyword) => InlineSeparator.Space,
+                _ => null
+            };
+    }
 }

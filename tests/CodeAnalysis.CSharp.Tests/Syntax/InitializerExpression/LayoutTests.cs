@@ -48,7 +48,6 @@ public class LayoutTests
                 Dictionary<int, int> complexCompact = new() { { 1, 2 } };
                 R withCompact = Seed with { A = 1 };
                 List<int> empty = new() { };
-                List<int> spaced = new() {  1 , 2  };
 
                 P separatedEmpty =
                     new()
@@ -267,6 +266,104 @@ public class LayoutTests
                         1,
                         // last
                     };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(InitializerExpressionSyntax),
+        typeof(ImplicitObjectCreationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_braces_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Collections.Generic;
+
+            record R(int Value, int Other);
+
+            class C
+            {
+                static R seed = new(1, 2);
+
+                R objectValue = new(0, 0) ↓{Value = 1,Other = 2,}↑;
+                List<int> list = new() ↓{1,2}↑;
+                int[] array = ↓{1,2}↑;
+                Dictionary<int, int> map = new() { ↓{1,2}↑ };
+                R copy = seed with ↓{Value = 2}↑;
+                List<int> empty = new() ↓{}↑;
+            }
+            """,
+            """
+            using System.Collections.Generic;
+
+            record R(int Value, int Other);
+
+            class C
+            {
+                static R seed = new(1, 2);
+
+                R objectValue = new(0, 0) { Value = 1, Other = 2, };
+                List<int> list = new() { 1, 2 };
+                int[] array = { 1, 2 };
+                Dictionary<int, int> map = new() { { 1, 2 } };
+                R copy = seed with { Value = 2 };
+                List<int> empty = new() { };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(InitializerExpressionSyntax),
+        typeof(ImplicitObjectCreationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_braces_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Collections.Generic;
+
+            record R(int Value, int Other);
+
+            class C
+            {
+                static R seed = new(1, 2);
+
+                R objectValue = new(0, 0) ↓{  	 Value = 1  ,  Other = 2  ,  }↑;
+                List<int> list = new() ↓{  1  ,  2  }↑;
+                int[] array = ↓{  1  ,  2  }↑;
+                Dictionary<int, int> map = new() { ↓{  1  ,  2  }↑ };
+                R copy = seed with ↓{  Value = 2  }↑;
+                List<int> empty = new() ↓{  }↑;
+            }
+            """,
+            """
+            using System.Collections.Generic;
+
+            record R(int Value, int Other);
+
+            class C
+            {
+                static R seed = new(1, 2);
+
+                R objectValue = new(0, 0) { Value = 1, Other = 2, };
+                List<int> list = new() { 1, 2 };
+                int[] array = { 1, 2 };
+                Dictionary<int, int> map = new() { { 1, 2 } };
+                R copy = seed with { Value = 2 };
+                List<int> empty = new() { };
             }
             """
         );

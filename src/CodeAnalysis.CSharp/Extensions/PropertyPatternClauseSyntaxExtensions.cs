@@ -166,4 +166,34 @@ internal static class PropertyPatternClauseSyntaxExtensions
                 : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
         }
     }
+
+    extension(PropertyPatternClauseSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this property pattern clause's own parts to the separators of Roslyn's default
+        /// C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// {  A: 1 ,  B: 2  }
+        /// // After:
+        /// { A: 1, B: 2 }
+        /// ]]></code></example>
+        internal (PropertyPatternClauseSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this property pattern clause's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.OpenBraceToken) => InlineSeparator.Space,
+                _ when left.IsSeparatorOf(node.Subpatterns) => InlineSeparator.Space,
+                _ when right.IsSeparatorOf(node.Subpatterns) => InlineSeparator.None,
+                _ when right.Is(node.CloseBraceToken) => InlineSeparator.Space,
+                _ => null
+            };
+    }
 }

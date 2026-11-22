@@ -19,13 +19,13 @@ internal static class IfStatementSyntaxExtensions
         /// Removes blank lines at these boundaries; standalone comments use the following part's baseline.
         /// </summary>
         /// <remarks>
-        /// Authored breaks after <c>(</c> and before <c>)</c> are preserved, using baseline + 1 and baseline.
-        /// A multiline condition puts <c>)</c> on its own line and also starts the condition on its own line,
-        /// unless it already starts exactly one indentation level after a line-leading <c>if</c>
-        /// (<c>if (</c> with <c>indent_size = 4</c>), so its continuation lines align with it. The leading query
-        /// uses the walker's available context, so <c>else if</c> and <c>label: if</c> are not leading.
-        /// Finally, an over-width header line breaks after <c>(</c> and before <c>)</c> unless the condition
-        /// follows a narrow left part such as a line-leading <c>if (</c>.
+        /// An authored break after <c>(</c> or before <c>)</c> separates both: the condition at baseline + 1 and
+        /// <c>)</c> at baseline. A multiline condition puts <c>)</c> on its own line and also starts the condition on
+        /// its own line, unless it already starts exactly one indentation level after a line-leading <c>if</c> (<c>if
+        /// (</c> with <c>indent_size = 4</c>), so its continuation lines align with it. The leading query uses the
+        /// walker's available context, so <c>else if</c> and <c>label: if</c> are not leading. Finally, an over-width
+        /// header line breaks after <c>(</c> and before <c>)</c> unless the condition follows a narrow left part such
+        /// as a line-leading <c>if (</c>.
         /// The containing owner places the statement start; condition, block, nested statement and else-clause
         /// interiors remain unchanged.
         /// </remarks>
@@ -78,6 +78,15 @@ internal static class IfStatementSyntaxExtensions
                 result.Condition.HasMultilineSpan(cancellationToken)
                 || node.Condition.WillBeMultiline(options, indentationWalker, cancellationToken);
 
+            // An authored break before ')' keeps the parentheses separated, so a single-line condition starts its own
+            // line too.
+            bool closerBreakAuthored =
+                !result.Condition.GetLastToken().Span.ConnectsOnTheSameLineWith(
+                    result.CloseParenToken.Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                );
+
             // A condition one level after a line-leading 'if' aligns with its continuation lines.
             bool conditionAligned =
                 leading
@@ -111,26 +120,25 @@ internal static class IfStatementSyntaxExtensions
                     [result.OpenParenToken, result.Condition],
                     BoundaryLayout.Structural(
                         parenIndentCount + 1,
-                        breakRequired: multilineCondition && !conditionAligned
+                        breakRequired:
+                            multilineCondition
+                                ? !conditionAligned
+                                : closerBreakAuthored
                     ),
                     options,
                     newLine,
                     cancellationToken
                 );
 
-            // A separated ')' balances a separated condition; otherwise a whitespace-only break joins back.
+            // A separated ')' balances a separated condition.
             bool closerSeparated =
                 multilineCondition
+                || closerBreakAuthored
                 || !result.OpenParenToken.Span.ConnectsOnTheSameLineWith(
                     result.Condition.GetFirstToken().Span,
                     result.SyntaxTree,
                     cancellationToken
                 );
-
-            (result, bool closerJoined) =
-                closerSeparated
-                    ? (result, false)
-                    : result.JoinCloseParen(cancellationToken);
 
             (result, bool closerChanged) =
                 result.ReformatBoundaries(
@@ -202,47 +210,11 @@ internal static class IfStatementSyntaxExtensions
                 joined
                 || openerChanged
                 || conditionChanged
-                || closerJoined
                 || closerChanged
                 || statementChanged
                 || elseChanged
                 || widthChanged
             );
-        }
-
-        /// <summary>
-        /// Joins a whitespace-only break between the condition and <c>)</c> with no separator.
-        /// Protective trivia leaves the boundary unchanged; the condition interior is unchanged.
-        /// </summary>
-        /// <example>
-        /// <code>
-        /// // Before:
-        /// if (a &amp;&amp; b
-        /// )
-        /// // After (Changed = true):
-        /// if (a &amp;&amp; b)
-        /// </code>
-        /// <c>if (a &amp;&amp; b // keep</c> followed by <c>)</c> is unchanged.
-        /// </example>
-        private (IfStatementSyntax Node, bool Changed) JoinCloseParen(CancellationToken cancellationToken)
-        {
-            SyntaxToken last = node.Condition.GetLastToken();
-
-            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
-                last.JoinWhitespaceOnlyBoundary(node.CloseParenToken, default, cancellationToken);
-
-            return joined
-                ? (
-                    node.ReplaceTokens(
-                        [last, node.CloseParenToken],
-                        (original, _) =>
-                            original == last
-                                ? original.WithTrailingTrivia(trailing)
-                                : original.WithLeadingTrivia(leading)
-                    ),
-                    true
-                )
-                : (node, false);
         }
 
         /// <summary>
@@ -283,5 +255,36 @@ internal static class IfStatementSyntaxExtensions
                 && conditionInline
                 && !(leading && conditionStart.FollowsNarrowLeftPart(options, cancellationToken));
         }
+    }
+
+    extension(IfStatementSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this if statement's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// if  ( a )  { }  else { }
+        /// // After:
+        /// if (a) { } else { }
+        /// ]]></code></example>
+        internal (IfStatementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this if statement's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.IfKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                _ when left.Is(node.Condition) => InlineSeparator.None,
+                _ when left.Is(node.CloseParenToken) => InlineSeparator.Space,
+                _ when left.Is(node.Statement) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

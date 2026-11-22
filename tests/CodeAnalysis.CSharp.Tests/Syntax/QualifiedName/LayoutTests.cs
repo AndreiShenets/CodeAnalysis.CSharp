@@ -18,13 +18,12 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant
     )]
-    public Task No_diagnostic_for_attached_and_already_inline_spaced_dots() =>
+    public Task No_diagnostic_for_attached_dots_in_simple_and_nested_names() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 System.Int32 attached;
-                System . Int32 spaced;
                 System.Collections.Generic.Dictionary<int, string>.KeyCollection nested;
             }
             """
@@ -206,6 +205,33 @@ public class LayoutTests
                     System // nested
                         .String
                 > value;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(QualifiedNameSyntax),
+        typeof(FieldDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_around_dot() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓System 	.  Int32↑ value;
+            }
+            """,
+            """
+            class C
+            {
+                System.Int32 value;
             }
             """
         );

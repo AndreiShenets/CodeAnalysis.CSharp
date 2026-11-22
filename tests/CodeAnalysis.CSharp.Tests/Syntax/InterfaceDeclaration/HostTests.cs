@@ -142,7 +142,7 @@ public class HostTests
             """
             using System;
 
-            [Obsolete][CLSCompliant(false)] interface  I  { }
+            [Obsolete][CLSCompliant(false)] interface I { }
             """
         );
 

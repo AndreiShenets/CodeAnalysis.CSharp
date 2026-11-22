@@ -173,25 +173,60 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_inserts_space_after_adjacent_name_colon() =>
+    public Task Fix_missing_whitespace_between_name_modifier_and_value() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
-                void M(int value, out int result)
+                void M(int value, ref int target, in int source, out int result)
                 {
                     result = 0;
-                    M(↓value:value↑, result:  out result);
+                    M(↓value:value↑, ↓ref@target↑, ↓in@source↑, ↓result:out@result↑);
                 }
             }
             """,
             """
             class C
             {
-                void M(int value, out int result)
+                void M(int value, ref int target, in int source, out int result)
                 {
                     result = 0;
-                    M(value: value, result:  out result);
+                    M(value: value, ref @target, in @source, result: out @result);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentSyntax),
+        typeof(ArgumentListSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_between_name_modifier_and_value() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value, ref int target, in int source, out int result)
+                {
+                    result = 0;
+                    M(↓value:	 (value)↑, ↓ref  target↑, ↓in  source↑, ↓result:  out  result↑);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value, ref int target, in int source, out int result)
+                {
+                    result = 0;
+                    M(value: (value), ref target, in source, result: out result);
                 }
             }
             """

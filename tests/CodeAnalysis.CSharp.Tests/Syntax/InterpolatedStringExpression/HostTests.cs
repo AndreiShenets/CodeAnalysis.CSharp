@@ -26,7 +26,7 @@ public class HostTests
             {
                 void M(int count, string name)
                 {
-                    string regular = $"Count {count,10:N0} for { name }";
+                    string regular = $"Count {count,10:N0} for {name}";
 
                     string verbatim =
                         $@"First line {name}

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -16,8 +17,9 @@ internal static class MaxLineLengthExtensions
         /// </summary>
         /// <remarks>
         /// Both tokens must belong to the same snapshot, with the last token reachable from the first.
-        /// Reads current token text and interior trivia. Tabs count as IndentSize; other characters count
-        /// as UTF-16 units. A physical line break stops measurement before the end of the range.
+        /// Reads current token text and interior trivia; a whitespace-only gap between tokens counts at the width
+        /// inline spacing will set. Tabs count as IndentSize; other characters count as UTF-16 units. A physical
+        /// line break stops measurement before the end of the range.
         /// </remarks>
         /// <example><code>
         ///     enum E { A, B, C, D } // choices
@@ -40,8 +42,9 @@ internal static class MaxLineLengthExtensions
         /// <remarks>
         /// Parent-owned placement must precede child width decisions. Measurement reads the resulting
         /// line directly; it neither selects an ancestor scope nor previews missing parent formatting.
-        /// Tabs count as IndentSize; other characters count as UTF-16 units. Later lines of multiline
-        /// tokens are not checked. A detached snapshot contributes only the text it contains.
+        /// A whitespace-only gap between tokens counts at the width inline spacing will set. Tabs count as
+        /// IndentSize; other characters count as UTF-16 units. Later lines of multiline tokens are not checked.
+        /// A detached snapshot contributes only the text it contains.
         /// </remarks>
         /// <example><code>
         /// delegate void D(int x);
@@ -264,7 +267,9 @@ internal static class MaxLineLengthExtensions
 
     /// <summary>
     /// Measures one side of the target token's start, stopping at a physical line break, an optional
-    /// boundary token, or the available tree edge, whichever comes first.
+    /// boundary token, or the available tree edge, whichever comes first. A whitespace-only gap between two
+    /// measured tokens counts at the width inline spacing will set, so a parent measures its line as its
+    /// children's spacing will leave it.
     /// </summary>
     /// <param name="token">The target token whose line is being measured.</param>
     /// <param name="backwards">
@@ -343,10 +348,63 @@ internal static class MaxLineLengthExtensions
             }
 
             first = false;
-            token = backwards ? token.GetPreviousToken(includeZeroWidth: true) : token.GetNextToken(includeZeroWidth: true);
+
+            SyntaxToken next =
+                backwards
+                    ? token.GetPreviousToken(includeZeroWidth: true)
+                    : token.GetNextToken(includeZeroWidth: true);
+
+            // Both sides of this gap count in full, so it can take the width inline spacing will give it.
+            if (next.RawKind != 0)
+            {
+                width +=
+                    backwards
+                        ? next.InlineSpacingWidthChange(token, indentSize, cancellationToken)
+                        : token.InlineSpacingWidthChange(next, indentSize, cancellationToken);
+            }
+
+            token = next;
         }
 
         return width;
+    }
+
+    /// <summary>
+    /// Returns how much a gap's width changes once inline spacing sets it: the owner's separator width minus the
+    /// current whitespace width. A gap holding anything but whitespace, or one whose owner keeps it, changes by 0.
+    /// </summary>
+    /// <example>With indentSize 4:
+    /// <code>
+    /// // "int     x": the parameter owner sets one space, change = 1 - 5 = -4.
+    /// // "(	)" in M(	): the parameter list sets none, change = 0 - 4 = -4.
+    /// // "a+b": the binary owner sets one space on each side, change = +1 per gap.
+    /// // "a /* keep */ + b": unchanged, change = 0.
+    /// </code></example>
+    private static long InlineSpacingWidthChange(
+        this SyntaxToken left,
+        SyntaxToken right,
+        uint indentSize,
+        CancellationToken cancellationToken
+    )
+    {
+        long current = 0;
+
+        foreach (SyntaxTrivia trivia in left.TrailingTrivia.Concat(right.LeadingTrivia))
+        {
+            if (!trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+            {
+                return 0;
+            }
+
+            _ = AddTextWidth(trivia.ToFullString(), backwards: false, indentSize, ref current, cancellationToken);
+        }
+
+        return left.PredictInlineSeparator(right) switch
+        {
+            InlineSeparator.Space => 1 - current,
+            InlineSeparator.None => -current,
+            _ => 0
+        };
     }
 
     /// <summary>

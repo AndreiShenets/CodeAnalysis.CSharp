@@ -20,7 +20,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_inline_separated_guarded_and_spaced_filters() =>
+    public Task No_diagnostic_for_inline_separated_and_guarded_filters() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -29,7 +29,7 @@ public class LayoutTests
                 {
                     try
                     { }
-                    catch when(a)
+                    catch when (a)
                     { }
                     catch (System.InvalidOperationException)
                         when (
@@ -255,6 +255,82 @@ public class LayoutTests
                                 a
                                 && b
                             )
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CatchFilterClauseSyntax),
+        typeof(CatchClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_at_filter_parentheses() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool b)
+                {
+                    try
+                    { }
+                    catch ↓when(b)↑
+                    { }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool b)
+                {
+                    try
+                    { }
+                    catch when (b)
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CatchFilterClauseSyntax),
+        typeof(CatchClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_filter_parentheses() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool b)
+                {
+                    try
+                    { }
+                    catch ↓when	 ( b )↑
+                    { }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool b)
+                {
+                    try
+                    { }
+                    catch when (b)
                     { }
                 }
             }

@@ -251,4 +251,32 @@ internal static class AssignmentExpressionSyntaxExtensions
             && !node.Right.GetFirstToken().FollowsNarrowLeftPart(options, cancellationToken)
             && indentationWalker.IsMaxLineLengthExceeded(node, candidate, candidate.OperatorToken, options);
     }
+
+    extension(AssignmentExpressionSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this assignment expression's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// a  =  1
+        /// // After:
+        /// a = 1
+        /// ]]></code></example>
+        internal (AssignmentExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this assignment expression's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.Left) => InlineSeparator.Space,
+                _ when left.Is(node.OperatorToken) => InlineSeparator.Space,
+                _ => null
+            };
+    }
 }

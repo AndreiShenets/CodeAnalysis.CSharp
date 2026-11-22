@@ -23,7 +23,7 @@ public class WalkerTests
 
                     bool M()
                     {
-                        return unsafe(
+                        return unsafe (
                             *a || *b
                         );
                     }

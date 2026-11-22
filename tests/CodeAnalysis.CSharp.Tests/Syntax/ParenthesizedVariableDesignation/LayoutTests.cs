@@ -28,7 +28,7 @@ public class LayoutTests
                 {
                     var (id, value) = pair;
                     var (key, (code, name)) = pair;
-                    var ( first ,  _ ) = pair;
+                    var (first, _) = pair;
 
                     var (
                         second,
@@ -166,6 +166,72 @@ public class LayoutTests
                         )
                     )
                         = values;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ParenthesizedVariableDesignationSyntax),
+        typeof(DeclarationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_delimiters_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    var ↓(first,_)↑ = (1, 2);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    var (first, _) = (1, 2);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ParenthesizedVariableDesignationSyntax),
+        typeof(DeclarationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_delimiters_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    var ↓( first ,  _	)↑ = (1, 2);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    var (first, _) = (1, 2);
                 }
             }
             """

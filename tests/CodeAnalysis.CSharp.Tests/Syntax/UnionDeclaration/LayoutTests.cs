@@ -493,4 +493,84 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(UnionDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_between_header_parts() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            ↓[A][B]public readonly partial union U<T>(T, int);↑
+
+            ↓union V<T>(T): I where T : class{ };↑
+
+            ↓union W<T, V>(T)where T : new()where V : class;↑
+
+            class AAttribute : System.Attribute;
+
+            class BAttribute : System.Attribute;
+
+            interface I { }
+            """,
+            """
+            [A][B] public readonly partial union U<T>(T, int);
+
+            union V<T>(T) : I where T : class { };
+
+            union W<T, V>(T) where T : new() where V : class;
+
+            class AAttribute : System.Attribute;
+
+            class BAttribute : System.Attribute;
+
+            interface I { }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(UnionDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_between_header_parts_and_delimiters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            ↓[A]  [B]  public  readonly  partial  union	 U  <T>  (T, int)  ;↑
+
+            ↓union  V  <T>  (T)  : I  where T : class  {   }  ;↑
+
+            ↓union  W  <T, V>  (T)  where T : new()  where V : class  ;↑
+
+            class AAttribute : System.Attribute;
+
+            class BAttribute : System.Attribute;
+
+            interface I { }
+            """,
+            """
+            [A][B] public readonly partial union U<T>(T, int);
+
+            union V<T>(T) : I where T : class { };
+
+            union W<T, V>(T) where T : new() where V : class;
+
+            class AAttribute : System.Attribute;
+
+            class BAttribute : System.Attribute;
+
+            interface I { }
+            """
+        );
 }

@@ -252,4 +252,58 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_after_new_and_before_initializer() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int[] values = ↓new int[]{ 1 }↑;
+                (int, int)[] pairs = ↓new(int, int)[1]↑;
+            }
+            """,
+            """
+            class C
+            {
+                int[] values = new int[] { 1 };
+                (int, int)[] pairs = new (int, int)[1];
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_after_new_and_before_initializer() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int[] values = ↓new	 int[]  { 1 }↑;
+            }
+            """,
+            """
+            class C
+            {
+                int[] values = new int[] { 1 };
+            }
+            """
+        );
 }

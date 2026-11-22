@@ -263,4 +263,32 @@ internal static class BinaryPatternSyntaxExtensions
 
         internal bool HasMultilineOperand { get; set; }
     }
+
+    extension(BinaryPatternSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this binary pattern's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// 2  or  3
+        /// // After:
+        /// 2 or 3
+        /// ]]></code></example>
+        internal (BinaryPatternSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this binary pattern's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.Left) => InlineSeparator.Space,
+                _ when left.Is(node.OperatorToken) => InlineSeparator.Space,
+                _ => null
+            };
+    }
 }

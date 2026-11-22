@@ -18,12 +18,10 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant
     )]
-    public Task No_diagnostic_for_inline_spaced_and_authored_separated_struct() =>
+    public Task No_diagnostic_for_inline_and_authored_separated_struct() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class Inline<T> where T : allows ref struct { }
-
-            class Spaced<T> where T : allows ref  struct { }
 
             class ColonLine<T>
                 where T
@@ -89,6 +87,27 @@ public class LayoutTests
                             ref // keep
                             struct
             { }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(RefStructConstraintSyntax),
+        typeof(AllowsConstraintClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_between_ref_and_struct() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C<T> where T : allows ↓ref 	struct↑ { }
+            """,
+            """
+            class C<T> where T : allows ref struct { }
             """
         );
 }

@@ -130,4 +130,34 @@ internal static class FromClauseSyntaxExtensions
             );
         }
     }
+
+    extension(FromClauseSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this from clause's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// from  int  other  in  items
+        /// // After:
+        /// from int other in items
+        /// ]]></code></example>
+        internal (FromClauseSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this from clause's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.FromKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.Identifier) => InlineSeparator.Space,
+                _ when left.Is(node.InKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.Type) => InlineSeparator.Space,
+                _ => null
+            };
+    }
 }

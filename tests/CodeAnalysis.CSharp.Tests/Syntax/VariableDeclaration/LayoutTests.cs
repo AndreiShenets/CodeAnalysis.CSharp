@@ -24,7 +24,7 @@ public class LayoutTests
             """
             class C
             {
-                int   Value = 1;
+                int Value = 1;
 
                 System.Int32
                     Other;
@@ -187,6 +187,64 @@ public class LayoutTests
                 public
                     int First,
                     Second;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(VariableDeclarationSyntax),
+        typeof(FieldDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_before_first_name() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓int[]first,
+                    second↑;
+            }
+            """,
+            """
+            class C
+            {
+                int[] first,
+                    second;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(VariableDeclarationSyntax),
+        typeof(FieldDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_before_first_name_and_comma() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                ↓int[]	 first  ,
+                    second↑;
+            }
+            """,
+            """
+            class C
+            {
+                int[] first,
+                    second;
             }
             """
         );

@@ -203,7 +203,7 @@ public class LayoutTests
             .WithMaxLineLength(32)
             .VerifyAsync(
                 """
-                namespace   Example.Application.Services.CustomerManagement   { } ;
+                namespace Example.Application.Services.CustomerManagement { };
                 namespace CommentOnly { /* a long comment does not select a width action */ }
                 """
             );
@@ -281,6 +281,48 @@ public class LayoutTests
             """
             namespace Example { } /* exterior
               exact interior */
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(NamespaceDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_missing_whitespace_at_header_braces_and_semicolon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            ↓namespace@N{};↑
+            """,
+            """
+            namespace @N { };
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(NamespaceDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_excess_whitespace_at_header_braces_and_semicolon() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            ↓namespace	  @N  {  }  ;↑
+            """,
+            """
+            namespace @N { };
             """
         );
 }

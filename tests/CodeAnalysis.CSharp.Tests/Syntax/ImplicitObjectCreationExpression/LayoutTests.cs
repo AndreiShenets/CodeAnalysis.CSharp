@@ -18,7 +18,7 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant
     )]
-    public Task No_diagnostic_for_attached_spaced_and_canonical_multiline_creations() =>
+    public Task No_diagnostic_for_attached_and_canonical_multiline_creations() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class P
@@ -33,7 +33,6 @@ public class LayoutTests
             class C
             {
                 System.Version compact = new(1, 2);
-                System.Version spaced = new (1, 2);
                 P initialized = new() { A = 1 };
 
                 P multiline =
@@ -226,6 +225,58 @@ public class LayoutTests
                         60000,
                         70000
                     };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ImplicitObjectCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_at_argument_list_and_initializer() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C value = ↓new(){ }↑;
+            }
+            """,
+            """
+            class C
+            {
+                C value = new() { };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ImplicitObjectCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_argument_list_and_initializer() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C value = ↓new  	 ()  { }↑;
+            }
+            """,
+            """
+            class C
+            {
+                C value = new() { };
             }
             """
         );

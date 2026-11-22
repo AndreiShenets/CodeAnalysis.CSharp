@@ -348,4 +348,33 @@ internal static class SwitchExpressionArmSyntaxExtensions
         Arrow,
         WhenClause
     }
+
+    extension(SwitchExpressionArmSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this switch expression arm's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// (0)  when x > -1  =>  1
+        /// // After:
+        /// (0) when x > -1 => 1
+        /// ]]></code></example>
+        internal (SwitchExpressionArmSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this switch expression arm's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.Pattern) => InlineSeparator.Space,
+                _ when left.Is(node.EqualsGreaterThanToken) => InlineSeparator.Space,
+                _ when left.Is(node.WhenClause) => InlineSeparator.Space,
+                _ => null
+            };
+    }
 }

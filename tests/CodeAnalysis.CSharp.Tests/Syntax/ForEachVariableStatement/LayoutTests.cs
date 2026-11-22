@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_variable_forms_chopped_bodies_inline_spacing_and_expanded_headers() =>
+    public Task No_diagnostic_for_variable_forms_chopped_bodies_and_expanded_headers() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -29,10 +29,10 @@ public class LayoutTests
                     System.Collections.Generic.IAsyncEnumerable<(int, string)> rows
                 )
                 {
-                    foreach(var (k, v) in pairs)
+                    foreach (var (k, v) in pairs)
                         continue;
 
-                    foreach  ((int id, var name) in pairs)
+                    foreach ((int id, var name) in pairs)
                     { }
 
                     foreach (var ((id, name), _) in new[] { ((0, "a"), 1) })
@@ -249,7 +249,10 @@ public class LayoutTests
                         continue;
 
                     await // keep
-                        foreach ((var id, _) in rows)
+                        foreach (
+                            (var id, _)
+                            in rows
+                        )
                         continue;
                 }
             }
@@ -389,7 +392,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_whitespace_only_close_paren_break_joins_back_but_comment_expands_header() =>
+    public Task Fix_whitespace_only_or_comment_guarded_close_paren_break_expands_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -411,7 +414,10 @@ public class LayoutTests
             {
                 void M((int, string)[] pairs)
                 {
-                    foreach (var (key, value) in pairs)
+                    foreach (
+                        var (key, value)
+                        in pairs
+                    )
                         continue;
 
                     foreach (
@@ -460,6 +466,92 @@ public class LayoutTests
                             in pairs
                         )
                         continue;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ForEachVariableStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_at_header_delimiters_and_in_clause() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Collections.Generic;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                async Task M((int, int)[] values, IAsyncEnumerable<(int, int)> rows)
+                {
+                    ↓foreach(var (x, y) in(values))
+                    { }↑
+                }
+            }
+            """,
+            """
+            using System.Collections.Generic;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                async Task M((int, int)[] values, IAsyncEnumerable<(int, int)> rows)
+                {
+                    foreach (var (x, y) in (values))
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ForEachVariableStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_header_delimiters_and_in_clause() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Collections.Generic;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                async Task M((int, int)[] values, IAsyncEnumerable<(int, int)> rows)
+                {
+                    ↓foreach  	 (  var (x, y)  in  (values)  )
+                    { }↑
+
+                    ↓await  foreach (var (x, y)  in rows)
+                    { }↑
+                }
+            }
+            """,
+            """
+            using System.Collections.Generic;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                async Task M((int, int)[] values, IAsyncEnumerable<(int, int)> rows)
+                {
+                    foreach (var (x, y) in (values))
+                    { }
+
+                    await foreach (var (x, y) in rows)
+                    { }
                 }
             }
             """

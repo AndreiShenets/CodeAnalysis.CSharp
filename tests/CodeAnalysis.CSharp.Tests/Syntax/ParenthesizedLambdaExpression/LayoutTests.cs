@@ -383,4 +383,94 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ParenthesizedLambdaExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_lambda_header_and_arrow() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System;
+
+            [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
+            class A : Attribute { }
+
+            class C
+            {
+                void M()
+                {
+                    Func<int, int> first = ↓[A][A]static int(int x)=>x↑;
+                    Action second = ↓async()=>{ }↑;
+                }
+            }
+            """,
+            """
+            using System;
+
+            [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
+            class A : Attribute { }
+
+            class C
+            {
+                void M()
+                {
+                    Func<int, int> first = [A][A] static int (int x) => x;
+                    Action second = async () => { };
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ParenthesizedLambdaExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_lambda_header_and_arrow() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System;
+
+            [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
+            class A : Attribute { }
+
+            class C
+            {
+                void M()
+                {
+                    Func<int, int> first = ↓[A] [A]  static	int  (int x)  =>  x↑;
+                    Action second = ↓async  ()  =>  { }↑;
+                }
+            }
+            """,
+            """
+            using System;
+
+            [AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
+            class A : Attribute { }
+
+            class C
+            {
+                void M()
+                {
+                    Func<int, int> first = [A][A] static int (int x) => x;
+                    Action second = async () => { };
+                }
+            }
+            """
+        );
 }

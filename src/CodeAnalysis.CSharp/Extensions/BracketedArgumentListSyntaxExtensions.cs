@@ -197,4 +197,33 @@ internal static class BracketedArgumentListSyntaxExtensions
                 : (node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]), true);
         }
     }
+
+    extension(BracketedArgumentListSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this bracketed argument list's own parts to the separators of Roslyn's default
+        /// C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// [ 0 ,  1 ]
+        /// // After:
+        /// [0, 1]
+        /// ]]></code></example>
+        internal (BracketedArgumentListSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this bracketed argument list's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
+                _ when left.IsIn(node.Arguments) => InlineSeparator.None,
+                _ when left.IsSeparatorOf(node.Arguments) => InlineSeparator.Space,
+                _ => null
+            };
+    }
 }

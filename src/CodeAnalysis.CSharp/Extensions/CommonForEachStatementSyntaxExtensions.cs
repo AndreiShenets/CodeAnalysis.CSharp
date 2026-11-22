@@ -223,8 +223,8 @@ internal static class CommonForEachStatementSyntaxExtensions
         /// // foreach (var item in items)          → false
         /// // foreach (var item
         /// //     in items)                        → true; authored break before in
-        /// // foreach (var item in items // keep
-        /// // )                                    → true; the comment guards ")"
+        /// // foreach (var item in items
+        /// // )                                    → true; authored break before ")"
         /// </code></example>
         private bool RequiresHeaderExpansion(CancellationToken cancellationToken)
         {
@@ -237,15 +237,12 @@ internal static class CommonForEachStatementSyntaxExtensions
                 return true;
             }
 
-            bool closerSeparated =
-                !lastContent.Span.ConnectsOnTheSameLineWith(
-                    node.CloseParenToken.Span,
-                    node.SyntaxTree,
-                    cancellationToken
-                );
-
-            return closerSeparated
-                && !lastContent.JoinWhitespaceOnlyBoundary(node.CloseParenToken, default, cancellationToken).Changed;
+            // An authored break before ')' keeps the header expanded.
+            return !lastContent.Span.ConnectsOnTheSameLineWith(
+                node.CloseParenToken.Span,
+                node.SyntaxTree,
+                cancellationToken
+            );
         }
 
         /// <summary>

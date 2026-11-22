@@ -19,7 +19,7 @@ internal static class LockStatementSyntaxExtensions
         /// Removes blank lines at these boundaries; standalone comments use the following part's baseline.
         /// </summary>
         /// <remarks>
-        /// Authored breaks after <c>(</c> and before <c>)</c> are preserved, using baseline + 1 and baseline.
+        /// An authored break after <c>(</c> or before <c>)</c> separates both, using baseline + 1 and baseline.
         /// A multiline expression puts <c>)</c> on its own line and also starts the expression on its own line,
         /// unless it already starts exactly one indentation level after a line-leading <c>lock</c>, so its
         /// continuation lines align with it. Finally, an over-width header line breaks after <c>(</c> and
@@ -111,31 +111,39 @@ internal static class LockStatementSyntaxExtensions
                     cancellationToken
                 );
 
+            // An authored break before ')' keeps the parentheses separated, so a single-line expression starts its own
+            // line too.
+            bool closerBreakAuthored =
+                !result.Expression.GetLastToken().Span.ConnectsOnTheSameLineWith(
+                    result.CloseParenToken.Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                );
+
             (result, bool expressionChanged) =
                 result.ReformatBoundaries(
                     [result.OpenParenToken, result.Expression],
                     BoundaryLayout.Structural(
                         parenIndentCount + 1,
-                        breakRequired: multilineExpression && !expressionAligned
+                        breakRequired:
+                            multilineExpression
+                                ? !expressionAligned
+                                : closerBreakAuthored
                     ),
                     options,
                     newLine,
                     cancellationToken
                 );
 
-            // A separated ')' balances a separated expression; otherwise a whitespace-only break joins back.
+            // A separated ')' balances a separated expression.
             bool closerSeparated =
                 multilineExpression
+                || closerBreakAuthored
                 || !result.OpenParenToken.Span.ConnectsOnTheSameLineWith(
                     result.Expression.GetFirstToken().Span,
                     result.SyntaxTree,
                     cancellationToken
                 );
-
-            (result, bool closerJoined) =
-                closerSeparated
-                    ? (result, false)
-                    : result.JoinCloseParen(cancellationToken);
 
             (result, bool closerChanged) =
                 result.ReformatBoundaries(
@@ -194,46 +202,10 @@ internal static class LockStatementSyntaxExtensions
                 joined
                 || openerChanged
                 || expressionChanged
-                || closerJoined
                 || closerChanged
                 || statementChanged
                 || widthChanged
             );
-        }
-
-        /// <summary>
-        /// Joins a whitespace-only break between the expression and <c>)</c> with no separator.
-        /// Protective trivia leaves the boundary unchanged; the expression interior is unchanged.
-        /// </summary>
-        /// <example>
-        /// <code>
-        /// // Before:
-        /// lock (a ?? b
-        /// )
-        /// // After (Changed = true):
-        /// lock (a ?? b)
-        /// </code>
-        /// <c>lock (a ?? b // keep</c> followed by <c>)</c> is unchanged.
-        /// </example>
-        private (LockStatementSyntax Node, bool Changed) JoinCloseParen(CancellationToken cancellationToken)
-        {
-            SyntaxToken last = node.Expression.GetLastToken();
-
-            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
-                last.JoinWhitespaceOnlyBoundary(node.CloseParenToken, default, cancellationToken);
-
-            return joined
-                ? (
-                    node.ReplaceTokens(
-                        [last, node.CloseParenToken],
-                        (original, _) =>
-                            original == last
-                                ? original.WithTrailingTrivia(trailing)
-                                : original.WithLeadingTrivia(leading)
-                    ),
-                    true
-                )
-                : (node, false);
         }
 
         /// <summary>
@@ -273,5 +245,35 @@ internal static class LockStatementSyntaxExtensions
                 && expressionInline
                 && !(leading && expressionStart.FollowsNarrowLeftPart(options, cancellationToken));
         }
+    }
+
+    extension(LockStatementSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this lock statement's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// lock  ( a )  ;
+        /// // After:
+        /// lock (a) ;
+        /// ]]></code></example>
+        internal (LockStatementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this lock statement's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.LockKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                _ when left.Is(node.Expression) => InlineSeparator.None,
+                _ when left.Is(node.CloseParenToken) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_attached_spaced_nested_guarded_and_multiline_element_pointers() =>
+    public Task No_diagnostic_for_attached_nested_guarded_and_multiline_element_pointers() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
@@ -28,7 +28,6 @@ public class LayoutTests
                 {
                     int* attached;
 
-                    int *spaced;
 
                     void** nested;
 
@@ -154,4 +153,33 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(PointerTypeSyntax),
+        typeof(VariableDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_before_pointer_asterisks() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            unsafe class C
+            {
+                ↓int	 *↑ value;
+                ↓int*  *↑ nested;
+            }
+            """,
+            """
+            unsafe class C
+            {
+                int* value;
+                int** nested;
+            }
+            """
+        );
 }

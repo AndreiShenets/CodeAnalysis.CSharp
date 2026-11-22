@@ -20,7 +20,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_inline_separated_guarded_and_spaced_declarations() =>
+    public Task No_diagnostic_for_inline_separated_and_guarded_declarations() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -31,7 +31,7 @@ public class LayoutTests
                     { }
                     catch (System.InvalidOperationException)
                     { }
-                    catch (System.ArgumentException  e)
+                    catch (System.ArgumentException e)
                     { }
                     catch (
                         System.FormatException e
@@ -59,7 +59,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_whitespace_only_name_and_close_paren_breaks_join_and_gaps_are_removed() =>
+    public Task Fix_whitespace_only_name_break_joins_and_close_paren_break_separates_parentheses() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -87,7 +87,9 @@ public class LayoutTests
                     { }
                     catch (System.InvalidOperationException e)
                     { }
-                    catch (System.Exception e)
+                    catch (
+                        System.Exception e
+                    )
                     { }
                 }
             }
@@ -289,6 +291,86 @@ public class LayoutTests
                         (
                             System.Exception e
                         )
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CatchDeclarationSyntax),
+        typeof(CatchClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_inside_declaration_parentheses() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    try
+                    { }
+                    catch ↓(	System.FormatException  e )↑
+                    { }
+                    catch ↓( System.Exception )↑
+                    { }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    try
+                    { }
+                    catch (System.FormatException e)
+                    { }
+                    catch (System.Exception)
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(CatchDeclarationSyntax),
+        typeof(CatchClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_missing_whitespace_before_catch_identifier() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    try
+                    { }
+                    catch ↓(System.Exception@error)↑
+                    { }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    try
+                    { }
+                    catch (System.Exception @error)
                     { }
                 }
             }

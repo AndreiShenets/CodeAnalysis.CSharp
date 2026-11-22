@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_compact_spaced_and_canonical_multiline_lists() =>
+    public Task No_diagnostic_for_compact_and_canonical_multiline_lists() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
@@ -27,8 +27,6 @@ public class LayoutTests
                 unsafe class C
                 {
                     delegate*<int, long, void> compact;
-
-                    delegate*< int ,  void > spaced;
 
                     delegate*<
                         int,
@@ -183,6 +181,64 @@ public class LayoutTests
                             int,
                             void
                         > callback;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(FunctionPointerParameterListSyntax),
+        typeof(FunctionPointerTypeSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_list_delimiters_and_comma() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                unsafe class C
+                {
+                    delegate*↓<int,void>↑ pointer;
+                }
+                """,
+                """
+                unsafe class C
+                {
+                    delegate*<int, void> pointer;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(FunctionPointerParameterListSyntax),
+        typeof(FunctionPointerTypeSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_list_delimiters_and_comma() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                unsafe class C
+                {
+                    delegate*↓<  	 int  ,  void  >↑ pointer;
+                }
+                """,
+                """
+                unsafe class C
+                {
+                    delegate*<int, void> pointer;
                 }
                 """
             );

@@ -247,4 +247,33 @@ internal static class BaseListSyntaxExtensions
                 : (node, false);
         }
     }
+
+    extension(BaseListSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this base list's own parts to the separators of Roslyn's default C# formatter.
+        /// Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// :  A ,  B
+        /// // After:
+        /// : A, B
+        /// ]]></code></example>
+        internal (BaseListSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this base list's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.ColonToken) => InlineSeparator.Space,
+                _ when left.IsIn(node.Types) => InlineSeparator.None,
+                _ when left.IsSeparatorOf(node.Types) => InlineSeparator.Space,
+                _ => null
+            };
+    }
 }

@@ -101,4 +101,34 @@ internal static class YieldStatementSyntaxExtensions
             return (result, joined || partsChanged || terminatorChanged);
         }
     }
+
+    extension(YieldStatementSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this yield statement's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// yield  return  1 ;
+        /// // After:
+        /// yield return 1;
+        /// ]]></code></example>
+        internal (YieldStatementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this yield statement's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.YieldKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.Expression) => InlineSeparator.None,
+                _ when right.Is(node.Expression) => InlineSeparator.Space,
+                _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
+                _ => null
+            };
+    }
 }

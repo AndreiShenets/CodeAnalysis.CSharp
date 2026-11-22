@@ -79,4 +79,32 @@ internal static class FunctionPointerCallingConventionSyntaxExtensions
             return separated || list.WillBeMultiline(options, indentationWalker, cancellationToken);
         }
     }
+
+    extension(FunctionPointerCallingConventionSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this function pointer calling convention's own parts to the separators of
+        /// Roslyn's default C# formatter. Other gaps keep their authored spacing; child interiors belong to their own
+        /// owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// unmanaged [Cdecl]
+        /// // After:
+        /// unmanaged[Cdecl]
+        /// ]]></code></example>
+        internal (FunctionPointerCallingConventionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this function pointer calling convention's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.ManagedOrUnmanagedKeyword) => InlineSeparator.None,
+                _ => null
+            };
+    }
 }

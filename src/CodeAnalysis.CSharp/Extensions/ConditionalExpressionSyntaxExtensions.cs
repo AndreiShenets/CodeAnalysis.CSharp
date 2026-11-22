@@ -321,4 +321,34 @@ internal static class ConditionalExpressionSyntaxExtensions
 
         return branch is ConditionalExpressionSyntax;
     }
+
+    extension(ConditionalExpressionSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this conditional expression's own parts to the separators of Roslyn's default
+        /// C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// b  ?  1  :  2
+        /// // After:
+        /// b ? 1 : 2
+        /// ]]></code></example>
+        internal (ConditionalExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this conditional expression's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.Condition) => InlineSeparator.Space,
+                _ when left.Is(node.QuestionToken) => InlineSeparator.Space,
+                _ when left.Is(node.WhenTrue) => InlineSeparator.Space,
+                _ when left.Is(node.ColonToken) => InlineSeparator.Space,
+                _ => null
+            };
+    }
 }

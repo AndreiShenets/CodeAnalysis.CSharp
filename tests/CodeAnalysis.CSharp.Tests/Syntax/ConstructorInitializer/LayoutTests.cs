@@ -60,12 +60,12 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_inline_spacing_and_both_separated_colon_forms() =>
+    public Task No_diagnostic_for_inline_initializer_and_both_separated_colon_forms() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C : System.Exception
             {
-                C() :  base (  ) { }
+                C() : base() { }
                 C(string text) : this() { }
 
                 C(int value)
@@ -253,4 +253,66 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ConstructorInitializerSyntax),
+        typeof(ConstructorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_colon_and_argument_opener() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C() ↓:this(0)↑ { }
+
+                C(int x) ↓:base()↑ { }
+            }
+            """,
+            """
+            class C
+            {
+                C() : this(0) { }
+
+                C(int x) : base() { }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ConstructorInitializerSyntax),
+        typeof(ConstructorDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_colon_and_argument_opener() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C() ↓: 	this  (0)↑ { }
+
+                C(int x) ↓:  base  ()↑ { }
+            }
+            """,
+            """
+            class C
+            {
+                C() : this(0) { }
+
+                C(int x) : base() { }
+            }
+            """
+        );
 }

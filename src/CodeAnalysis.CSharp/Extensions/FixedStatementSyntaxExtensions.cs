@@ -19,7 +19,7 @@ internal static class FixedStatementSyntaxExtensions
         /// Removes blank lines at these boundaries; standalone comments use the following part's baseline.
         /// </summary>
         /// <remarks>
-        /// Authored breaks after <c>(</c> and before <c>)</c> are preserved, using baseline + 1 and baseline.
+        /// An authored break after <c>(</c> or before <c>)</c> separates both, using baseline + 1 and baseline.
         /// A multiline declaration puts <c>)</c> on its own line and also starts the declaration on its own line,
         /// unless it already starts exactly one indentation level after a line-leading <c>fixed</c>, so its
         /// continuation lines align with it. Finally, an over-width header line breaks after <c>(</c> and
@@ -109,31 +109,39 @@ internal static class FixedStatementSyntaxExtensions
                     cancellationToken
                 );
 
+            // An authored break before ')' keeps the parentheses separated, so a single-line declaration starts its own
+            // line too.
+            bool closerBreakAuthored =
+                !result.Declaration.GetLastToken().Span.ConnectsOnTheSameLineWith(
+                    result.CloseParenToken.Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                );
+
             (result, bool declarationChanged) =
                 result.ReformatBoundaries(
                     [result.OpenParenToken, result.Declaration],
                     BoundaryLayout.Structural(
                         parenIndentCount + 1,
-                        breakRequired: multilineDeclaration && !declarationAligned
+                        breakRequired:
+                            multilineDeclaration
+                                ? !declarationAligned
+                                : closerBreakAuthored
                     ),
                     options,
                     newLine,
                     cancellationToken
                 );
 
-            // A separated ')' balances a separated declaration; otherwise a whitespace-only break joins back.
+            // A separated ')' balances a separated declaration.
             bool closerSeparated =
                 multilineDeclaration
+                || closerBreakAuthored
                 || !result.OpenParenToken.Span.ConnectsOnTheSameLineWith(
                     result.Declaration.GetFirstToken().Span,
                     result.SyntaxTree,
                     cancellationToken
                 );
-
-            (result, bool closerJoined) =
-                closerSeparated
-                    ? (result, false)
-                    : result.JoinCloseParen(cancellationToken);
 
             (result, bool closerChanged) =
                 result.ReformatBoundaries(
@@ -192,46 +200,10 @@ internal static class FixedStatementSyntaxExtensions
                 joined
                 || openerChanged
                 || declarationChanged
-                || closerJoined
                 || closerChanged
                 || statementChanged
                 || widthChanged
             );
-        }
-
-        /// <summary>
-        /// Joins a whitespace-only break between the declaration and <c>)</c> with no separator.
-        /// Protective trivia leaves the boundary unchanged; the declaration interior is unchanged.
-        /// </summary>
-        /// <example>
-        /// <code>
-        /// // Before:
-        /// fixed (int* p = a
-        /// )
-        /// // After (Changed = true):
-        /// fixed (int* p = a)
-        /// </code>
-        /// <c>fixed (int* p = a // keep</c> followed by <c>)</c> is unchanged.
-        /// </example>
-        private (FixedStatementSyntax Node, bool Changed) JoinCloseParen(CancellationToken cancellationToken)
-        {
-            SyntaxToken last = node.Declaration.GetLastToken();
-
-            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
-                last.JoinWhitespaceOnlyBoundary(node.CloseParenToken, default, cancellationToken);
-
-            return joined
-                ? (
-                    node.ReplaceTokens(
-                        [last, node.CloseParenToken],
-                        (original, _) =>
-                            original == last
-                                ? original.WithTrailingTrivia(trailing)
-                                : original.WithLeadingTrivia(leading)
-                    ),
-                    true
-                )
-                : (node, false);
         }
 
         /// <summary>
@@ -271,5 +243,35 @@ internal static class FixedStatementSyntaxExtensions
                 && declarationInline
                 && !(leading && declarationStart.FollowsNarrowLeftPart(options, cancellationToken));
         }
+    }
+
+    extension(FixedStatementSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this fixed statement's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// fixed  ( int* p = a )  ;
+        /// // After:
+        /// fixed (int* p = a) ;
+        /// ]]></code></example>
+        internal (FixedStatementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this fixed statement's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.FixedKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                _ when left.Is(node.Declaration) => InlineSeparator.None,
+                _ when left.Is(node.CloseParenToken) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

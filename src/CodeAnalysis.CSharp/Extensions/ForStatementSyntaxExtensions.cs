@@ -144,8 +144,8 @@ internal static class ForStatementSyntaxExtensions
         /// // for (int i = 0, j = n; i &lt; j; i++)                       → true; declarators always chop
         /// // for (first = 0, last = n; first &lt;= last; first++, last--) → true; 51 columns with a list
         /// // for (int index = 0; index &lt; items.Length - 1; index += 2) → false; no list
-        /// // for (i = 0; i &lt; n; i++ // keep
-        /// // )                                                        → true; the comment guards ")"
+        /// // for (i = 0; i &lt; n; i++
+        /// // )                                                        → true; authored break before ")"
         /// </code></example>
         private bool RequiresHeaderExpansion(
             FormattingOptions options,
@@ -163,11 +163,12 @@ internal static class ForStatementSyntaxExtensions
                 return true;
             }
 
-            bool closerSeparated =
-                !lastContent.Span.ConnectsOnTheSameLineWith(node.CloseParenToken.Span, node.SyntaxTree, cancellationToken);
-
-            if (closerSeparated
-                && !lastContent.JoinWhitespaceOnlyBoundary(node.CloseParenToken, default, cancellationToken).Changed
+            // An authored break before ')' keeps the header expanded.
+            if (!lastContent.Span.ConnectsOnTheSameLineWith(
+                    node.CloseParenToken.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                )
             )
             {
                 return true;
@@ -383,5 +384,47 @@ internal static class ForStatementSyntaxExtensions
                 }
             }
         }
+    }
+
+    extension(ForStatementSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this for statement's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// for  ( int i = 0 ;  i < 1 ;  i++ )  continue;
+        /// // After:
+        /// for (int i = 0; i < 1; i++) continue;
+        /// ]]></code></example>
+        internal (ForStatementSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this for statement's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                // Only a header with no parts keeps a space before the closer: for (; ; ).
+                _ when left.Is(node.SecondSemicolonToken) && right.Is(node.CloseParenToken) =>
+                    node.Declaration is null && node.Initializers.Count == 0 && node.Condition is null
+                        ? InlineSeparator.Space
+                        : InlineSeparator.None,
+                _ when left.Is(node.ForKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.OpenParenToken) => InlineSeparator.None,
+                _ when left.Is(node.Declaration) => InlineSeparator.None,
+                _ when left.Is(node.FirstSemicolonToken) => InlineSeparator.Space,
+                _ when left.Is(node.Condition) => InlineSeparator.None,
+                _ when left.IsIn(node.Incrementors) => InlineSeparator.None,
+                _ when left.Is(node.CloseParenToken) => InlineSeparator.Space,
+                _ when left.IsIn(node.Initializers) => InlineSeparator.None,
+                _ when left.IsSeparatorOf(node.Initializers) => InlineSeparator.Space,
+                _ when left.IsSeparatorOf(node.Incrementors) => InlineSeparator.Space,
+                _ when right.IsIn(node.Incrementors) => InlineSeparator.Space,
+                _ => null
+            };
     }
 }

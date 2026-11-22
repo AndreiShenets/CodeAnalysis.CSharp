@@ -19,17 +19,17 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_chopped_bodies_inline_spacing_and_separated_parentheses() =>
+    public Task No_diagnostic_for_chopped_bodies_and_separated_parentheses() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 void M(bool a, bool b)
                 {
-                    if(a)
+                    if (a)
                         return;
 
-                    if  (a)
+                    if (a)
                     { }
                     else
                     {
@@ -347,6 +347,14 @@ public class LayoutTests
                             a && b
                                 )
                         return;↑
+
+                    ↓if (
+                        a && b)
+                        return;↑
+
+                    ↓if (a && b
+                    )
+                        return;↑
                 }
             }
             """,
@@ -355,6 +363,16 @@ public class LayoutTests
             {
                 void M(bool a, bool b)
                 {
+                    if (
+                        a && b
+                    )
+                        return;
+
+                    if (
+                        a && b
+                    )
+                        return;
+
                     if (
                         a && b
                     )
@@ -449,14 +467,13 @@ public class LayoutTests
         typeof(IfStatementSyntax),
         typeof(BlockSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.MissingWhitespace,
         Layout.Multiline,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Unspaced if( condition is narrow but not aligned"
+        Items = ItemCount.Single
     )]
-    public Task Fix_multiline_condition_after_unspaced_paren_starts_after_open_paren() =>
+    public Task Fix_missing_whitespace_before_open_paren_keeps_multiline_condition_after_it() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -474,8 +491,7 @@ public class LayoutTests
             {
                 void M(bool a, bool b)
                 {
-                    if(
-                        a
+                    if (a
                         && b
                     )
                         return;
@@ -489,42 +505,64 @@ public class LayoutTests
         typeof(IfStatementSyntax),
         typeof(BlockSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.MissingWhitespace,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Close paren follows the open paren break"
+        WidthPosition.NotRelevant
     )]
-    public Task Fix_close_paren_joins_back_without_open_paren_break_and_separates_with_it() =>
+    public Task Fix_missing_whitespace_at_condition_delimiters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
-                void M(bool a, bool b)
+                void M(bool condition)
                 {
-                    ↓if (a && b
-                    )
-                        return;↑
-
-                    ↓if (
-                        a && b)
-                        return;↑
+                    ↓if(condition)
+                    { }↑
                 }
             }
             """,
             """
             class C
             {
-                void M(bool a, bool b)
+                void M(bool condition)
                 {
-                    if (a && b)
-                        return;
+                    if (condition)
+                    { }
+                }
+            }
+            """
+        );
 
-                    if (
-                        a && b
-                    )
-                        return;
+    [Test]
+    [TestArea(
+        typeof(IfStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_condition_delimiters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool condition)
+                {
+                    ↓if  	 (  condition  )
+                    { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool condition)
+                {
+                    if (condition)
+                    { }
                 }
             }
             """

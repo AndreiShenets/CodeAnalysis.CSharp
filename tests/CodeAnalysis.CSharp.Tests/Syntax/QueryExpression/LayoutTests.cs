@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_short_two_clause_queries_preserving_spacing() =>
+    public Task No_diagnostic_for_short_select_and_group_queries() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             using System.Linq;
@@ -30,7 +30,6 @@ public class LayoutTests
                 {
                     var all = from item in items select item;
                     var grouped = from item in items group item by item % 2;
-                    var wide = from  item  in  items  select  item;
                 }
             }
             """
@@ -324,6 +323,80 @@ public class LayoutTests
                         group item by item
                         into g
                         select g;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(QueryExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_between_from_clause_and_body() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(System.Func<int[]> GetItems)
+                {
+                    var result = ↓from item in GetItems() 	select item↑;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(System.Func<int[]> GetItems)
+                {
+                    var result = from item in GetItems() select item;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(QueryExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_missing_whitespace_between_from_clause_and_body() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(System.Func<int[]> GetItems)
+                {
+                    var result = ↓from item in GetItems()select item↑;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(System.Func<int[]> GetItems)
+                {
+                    var result = from item in GetItems() select item;
                 }
             }
             """

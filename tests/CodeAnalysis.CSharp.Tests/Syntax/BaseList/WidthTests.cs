@@ -27,7 +27,7 @@ public class WidthTests
             class Parent(int x, int y) { }
 
             class C()
-                ↓: Parent(1,  2), ILongMarkerForBaseListThresholdTest↑
+                ↓: Parent(1, 2), ILongMarkerForBaseListThresholdTest↑
             { }
             """,
             """
@@ -36,7 +36,7 @@ public class WidthTests
             class Parent(int x, int y) { }
 
             class C()
-                : Parent(1,  2),
+                : Parent(1, 2),
                     ILongMarkerForBaseListThresholdTest
             { }
             """

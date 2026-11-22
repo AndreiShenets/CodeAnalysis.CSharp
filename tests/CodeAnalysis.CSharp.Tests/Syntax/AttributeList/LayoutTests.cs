@@ -115,4 +115,52 @@ public partial class LayoutTests
                 ]
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_brackets_target_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            ↓[assembly:System.CLSCompliant(true),System.Reflection.AssemblyTitle("")]↑
+            """,
+            """
+            [assembly: System.CLSCompliant(true), System.Reflection.AssemblyTitle("")]
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AttributeListSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_brackets_target_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            ↓[	assembly:  System.CLSCompliant(true) ,  System.Reflection.AssemblyTitle("") ]↑
+
+            ↓[ System.Obsolete]↑
+            class C { }
+            """,
+            """
+            [assembly: System.CLSCompliant(true), System.Reflection.AssemblyTitle("")]
+
+            [System.Obsolete]
+            class C { }
+            """
+        );
 }

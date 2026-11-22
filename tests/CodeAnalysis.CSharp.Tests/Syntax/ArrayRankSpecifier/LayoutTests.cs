@@ -20,14 +20,14 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_compact_spaced_guarded_and_canonical_ranks() =>
+    public Task No_diagnostic_for_compact_omitted_guarded_and_canonical_ranks() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
             {
                 int[] empty;
 
-                int[ , ] spaced;
+                int[,] omitted;
 
                 int[, // keep
                     ,] guardedComma;
@@ -221,5 +221,63 @@ public class LayoutTests
                     ];
             }
             """"
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ArrayRankSpecifierSyntax),
+        typeof(ArrayTypeSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_rank_delimiters_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int[,] values = new int↓[2,3]↑;
+            }
+            """,
+            """
+            class C
+            {
+                int[,] values = new int[2, 3];
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ArrayRankSpecifierSyntax),
+        typeof(ArrayTypeSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_rank_delimiters_and_commas() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int↓[	 ]↑ vector;
+                int↓[ ,  , ]↑ cube;
+                int[,] values = new int↓[ 2 ,  3 ]↑;
+            }
+            """,
+            """
+            class C
+            {
+                int[] vector;
+                int[,,] cube;
+                int[,] values = new int[2, 3];
+            }
+            """
         );
 }

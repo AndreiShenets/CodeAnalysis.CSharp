@@ -120,4 +120,32 @@ internal static class QueryBodySyntaxExtensions
             }
         }
     }
+
+    extension(QueryBodySyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this query body's own parts to the separators of Roslyn's default C# formatter.
+        /// Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// where item > 0  select item
+        /// // After:
+        /// where item > 0 select item
+        /// ]]></code></example>
+        internal (QueryBodySyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this query body's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.SelectOrGroup) => InlineSeparator.Space,
+                _ when left.IsIn(node.Clauses) => InlineSeparator.Space,
+                _ => null
+            };
+    }
 }

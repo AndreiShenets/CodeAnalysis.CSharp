@@ -131,4 +131,49 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(QueryContinuationSyntax),
+        typeof(QueryBodySyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_between_into_and_identifier() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var result =
+                        from item in items
+                        select item
+                        ↓into 	grouped
+                        select grouped↑;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var result =
+                        from item in items
+                        select item
+                        into grouped
+                        select grouped;
+                }
+            }
+            """
+        );
 }

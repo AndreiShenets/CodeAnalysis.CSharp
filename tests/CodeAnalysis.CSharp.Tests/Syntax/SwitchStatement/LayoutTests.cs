@@ -30,7 +30,7 @@ public class LayoutTests
                     switch (value)
                     { }
 
-                    switch(value)
+                    switch (value)
                     {
                     }
 
@@ -231,6 +231,20 @@ public class LayoutTests
                         default:
                             break;
                     }↑
+
+                    ↓switch (value
+                    )
+                    {
+                        default:
+                            break;
+                    }↑
+
+                    ↓switch (
+                        value)
+                    {
+                        default:
+                            break;
+                    }↑
                 }
             }
             """,
@@ -239,6 +253,22 @@ public class LayoutTests
             {
                 void M(int value)
                 {
+                    switch (
+                        value
+                    )
+                    {
+                        default:
+                            break;
+                    }
+
+                    switch (
+                        value
+                    )
+                    {
+                        default:
+                            break;
+                    }
+
                     switch (
                         value
                     )
@@ -327,7 +357,7 @@ public class LayoutTests
                 void M(int value)
                 {
                     ↓switch
-            (value,  value) { default:
+            (value, value) { default:
                             break; }↑
                 }
             }
@@ -337,7 +367,7 @@ public class LayoutTests
             {
                 void M(int value)
                 {
-                    switch (value,  value)
+                    switch (value, value)
                     {
                         default:
                             break;
@@ -558,7 +588,7 @@ public class LayoutTests
             {
                 void M(int value)
                 {
-                    ↓switch (value) {  }↑
+                    ↓switch (value) { }↑
                 }
             }
             """,
@@ -568,7 +598,7 @@ public class LayoutTests
                 void M(int value)
                 {
                     switch (value)
-                    {  }
+                    { }
                 }
             }
             """
@@ -617,33 +647,24 @@ public class LayoutTests
         typeof(SwitchStatementSyntax),
         typeof(BlockSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.ExcessWhitespace,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Close paren follows the open paren break"
+        Items = ItemCount.Empty
     )]
-    public Task Fix_close_paren_joins_back_without_open_paren_break_and_separates_with_it() =>
+    public Task Fix_excess_whitespace_at_keyword_parentheses_and_empty_braces() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 void M(int value)
                 {
-                    ↓switch (value
-                    )
-                    {
-                        default:
-                            break;
-                    }↑
+                    ↓switch 	(  value  )
+                    {  }↑
 
-                    ↓switch (
-                        value)
-                    {
-                        default:
-                            break;
-                    }↑
+                    ↓switch 	(value, value)
+                    { }↑
                 }
             }
             """,
@@ -653,18 +674,51 @@ public class LayoutTests
                 void M(int value)
                 {
                     switch (value)
-                    {
-                        default:
-                            break;
-                    }
+                    { }
 
-                    switch (
-                        value
-                    )
-                    {
-                        default:
-                            break;
-                    }
+                    switch (value, value)
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_missing_whitespace_at_keyword_parentheses_and_empty_braces() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    ↓switch(value)
+                    {}↑
+
+                    ↓switch(value, value)
+                    { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int value)
+                {
+                    switch (value)
+                    { }
+
+                    switch (value, value)
+                    { }
                 }
             }
             """

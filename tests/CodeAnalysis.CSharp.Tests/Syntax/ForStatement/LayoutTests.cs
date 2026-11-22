@@ -26,10 +26,10 @@ public class LayoutTests
             {
                 void M(int i, int j, int n)
                 {
-                    for(int k = 0; k < n; k++)
+                    for (int k = 0; k < n; k++)
                         continue;
 
-                    for (;;)
+                    for (; ; )
                     { }
 
                     for (; i < n;)
@@ -73,7 +73,7 @@ public class LayoutTests
                 {
                     ↓for (int i = 0; i < n; i++) continue;↑
 
-                    ↓for (;;) { }↑
+                    ↓for (; ; ) { }↑
                 }
             }
             """,
@@ -85,7 +85,7 @@ public class LayoutTests
                     for (int i = 0; i < n; i++)
                         continue;
 
-                    for (;;)
+                    for (; ; )
                     { }
                 }
             }
@@ -117,7 +117,7 @@ public class LayoutTests
 
                 continue;↑
 
-                    ↓for (;;)
+                    ↓for (; ; )
 
                             {
                     }↑
@@ -132,7 +132,7 @@ public class LayoutTests
                     for (int i = 0; i < n; i++) // each
                         continue;
 
-                    for (;;)
+                    for (; ; )
                     {
                     }
                 }
@@ -283,7 +283,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_whitespace_only_close_paren_break_joins_back_but_comment_expands_header() =>
+    public Task Fix_whitespace_only_or_comment_guarded_close_paren_break_expands_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -305,7 +305,12 @@ public class LayoutTests
             {
                 void M(int i, int j, int n)
                 {
-                    for (i = 0, j = n; i < j; i++)
+                    for (
+                        i = 0,
+                            j = n;
+                        i < j;
+                        i++
+                    )
                         continue;
 
                     for (
@@ -402,6 +407,88 @@ public class LayoutTests
                         i < n;
                     )
                         i++;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ForStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_at_header_delimiters_and_separators() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int i, int j)
+                {
+                    ↓for(i = 0,j = 1;i < j;i++,j--)
+                    { }↑
+
+                    ↓for(;;)
+                    { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int i, int j)
+                {
+                    for (i = 0, j = 1; i < j; i++, j--)
+                    { }
+
+                    for (; ; )
+                    { }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ForStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_header_delimiters_and_separators() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int i, int j)
+                {
+                    ↓for  	 (  i = 0  ,  j = 1  ;  i < j  ;  i++  ,  j--  )
+                    { }↑
+
+                    ↓for  (  ;  ;  )
+                    { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int i, int j)
+                {
+                    for (i = 0, j = 1; i < j; i++, j--)
+                    { }
+
+                    for (; ; )
+                    { }
                 }
             }
             """

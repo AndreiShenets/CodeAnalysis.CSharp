@@ -390,4 +390,36 @@ internal static class TypeArgumentListSyntaxExtensions
                 cancellationToken
             );
     }
+
+    extension(TypeArgumentListSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this type argument list's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// < T ,  U >
+        /// // After:
+        /// <T, U>
+        /// ]]></code></example>
+        internal (TypeArgumentListSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this type argument list's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.IsSeparatorOf(node.Arguments) && right.IsIn(node.Arguments) =>
+                    InlineSeparator.Space,
+                _ when left.Is(node.LessThanToken) => InlineSeparator.None,
+                _ when left.IsIn(node.Arguments) => InlineSeparator.None,
+                _ when right.Is(node.GreaterThanToken) => InlineSeparator.None,
+                _ when right.IsSeparatorOf(node.Arguments) => InlineSeparator.None,
+                _ => null
+            };
+    }
 }

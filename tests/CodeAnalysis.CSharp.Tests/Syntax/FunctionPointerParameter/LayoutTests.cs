@@ -18,14 +18,14 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant
     )]
-    public Task No_diagnostic_for_inline_spaced_separated_and_multiline_type_entries() =>
+    public Task No_diagnostic_for_inline_separated_and_multiline_type_entries() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
                 unsafe class C
                 {
-                    delegate*<ref  int, in int, ref readonly int, void> inline;
+                    delegate*<ref int, in int, ref readonly int, void> inline;
 
                     delegate*<
                         ref
@@ -118,6 +118,34 @@ public class LayoutTests
                             >,
                         void
                     > callback;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(FunctionPointerParameterSyntax),
+        typeof(FunctionPointerParameterListSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_excess_whitespace_at_modifiers_and_type() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                unsafe class C
+                {
+                    delegate*<↓ref  	 readonly  int↑, void> pointer;
+                }
+                """,
+                """
+                unsafe class C
+                {
+                    delegate*<ref readonly int, void> pointer;
                 }
                 """
             );

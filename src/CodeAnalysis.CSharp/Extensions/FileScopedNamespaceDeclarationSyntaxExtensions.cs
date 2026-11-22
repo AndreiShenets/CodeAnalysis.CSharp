@@ -78,4 +78,34 @@ internal static class FileScopedNamespaceDeclarationSyntaxExtensions
     /// <example>namespace N; using System; class C { } returns [using System;, class C { }].</example>
     private static IEnumerable<SyntaxNode> GetEntries(FileScopedNamespaceDeclarationSyntax node) =>
         node.Externs.Cast<SyntaxNode>().Concat(node.Usings).Concat(node.Members);
+
+    extension(FileScopedNamespaceDeclarationSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this file scoped namespace declaration's own parts to the separators of
+        /// Roslyn's default C# formatter. Other gaps keep their authored spacing; child interiors belong to their own
+        /// owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// namespace  Example ;
+        /// // After:
+        /// namespace Example;
+        /// ]]></code></example>
+        internal (FileScopedNamespaceDeclarationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this file scoped namespace declaration's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.NamespaceKeyword) => InlineSeparator.Space,
+                _ when left.Is(node.Name) => InlineSeparator.None,
+                _ when left.IsIn(node.Externs) => InlineSeparator.Space,
+                _ => null
+            };
+    }
 }

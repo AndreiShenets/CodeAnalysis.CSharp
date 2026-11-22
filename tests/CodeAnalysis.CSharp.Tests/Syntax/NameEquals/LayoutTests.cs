@@ -19,11 +19,11 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Trivia = TriviaKind.LineComment | TriviaKind.BlockComment
     )]
-    public Task No_diagnostic_for_inline_spacing_and_authored_leading_equals_with_inline_targets() =>
+    public Task No_diagnostic_for_inline_and_authored_leading_equals_with_inline_targets() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
-            global using Global=System.String;
-            using @class  /* name */  =  string;
+            global using Global = System.String;
+            using @class  /* name */  = string;
             using Leading
                 = System.Int32;
             using Guarded // name
@@ -142,6 +142,48 @@ public class LayoutTests
             """
             using Text = // target
                 System.String;
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(NameEqualsSyntax),
+        typeof(UsingDirectiveSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_missing_whitespace_before_alias_equals() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using ↓Text=↑ System.String;
+            """,
+            """
+            using Text = System.String;
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(NameEqualsSyntax),
+        typeof(UsingDirectiveSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_before_alias_equals() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using ↓Text	  =↑ System.String;
+            """,
+            """
+            using Text = System.String;
             """
         );
 }

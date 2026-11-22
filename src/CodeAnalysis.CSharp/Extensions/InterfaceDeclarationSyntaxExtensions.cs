@@ -507,4 +507,44 @@ internal static class InterfaceDeclarationSyntaxExtensions
                 cancellationToken
             );
     }
+
+    extension(InterfaceDeclarationSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this interface declaration's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// [Obsolete]  public  partial  interface  I <T>  : B  where T : class  {  } ;
+        /// // After:
+        /// [Obsolete] public partial interface I<T> : B where T : class { };
+        /// ]]></code></example>
+        internal (InterfaceDeclarationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this interface declaration's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.Is(node.Keyword) => InlineSeparator.Space,
+                _ when left.Is(node.OpenBraceToken) => InlineSeparator.Space,
+                _ when left.Is(node.BaseList) => InlineSeparator.Space,
+                _ when left.IsIn(node.Modifiers) => InlineSeparator.Space,
+                _ when left.IsIn(node.Members) => InlineSeparator.Space,
+                _ when left.Is(node.CloseBraceToken) => InlineSeparator.None,
+                _ when right.Is(node.OpenBraceToken) => InlineSeparator.Space,
+                _ when right.Is(node.BaseList) => InlineSeparator.Space,
+                _ when right.Is(node.TypeParameterList) => InlineSeparator.None,
+                _ when right.IsIn(node.ConstraintClauses) => InlineSeparator.Space,
+                _ when right.Is(node.SemicolonToken) => InlineSeparator.None,
+                _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
+                _ when right.Is(node.Keyword) => InlineSeparator.Space,
+                _ when right.IsIn(node.Modifiers) => InlineSeparator.Space,
+                _ => null
+            };
+    }
 }

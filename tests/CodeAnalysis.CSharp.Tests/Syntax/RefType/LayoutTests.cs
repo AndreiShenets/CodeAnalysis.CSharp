@@ -20,17 +20,17 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.BlockComment
     )]
-    public Task No_diagnostic_for_inline_spacing_and_every_authored_internal_break_choice() =>
+    public Task No_diagnostic_for_compact_types_comment_protected_gap_and_authored_breaks() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             abstract class C
             {
-                public abstract ref  int Inline();
+                public abstract ref int Inline();
 
                 public abstract ref
                     int Separated();
 
-                public abstract ref /* reference */  readonly  int ReadonlyInline();
+                public abstract ref /* reference */  readonly int ReadonlyInline();
 
                 public abstract ref
                     readonly int KeywordBreak();
@@ -109,7 +109,7 @@ public class LayoutTests
             class C
             {
                 public ↓ref /* reference
-             exact interior */ readonly  int↑ M()
+             exact interior */ readonly int↑ M()
                 {
                     throw new System.Exception();
                 }
@@ -120,7 +120,7 @@ public class LayoutTests
             {
                 public ref /* reference
              exact interior */
-                    readonly  int M()
+                    readonly int M()
                 {
                     throw new System.Exception();
                 }
@@ -242,6 +242,68 @@ public class LayoutTests
 
                 ref
                     int N();
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_between_ref_readonly_and_type() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            abstract class C
+            {
+                public abstract ↓ref 	int↑ M();
+
+                public abstract ↓ref 	readonly  int↑ N();
+            }
+            """,
+            """
+            abstract class C
+            {
+                public abstract ref int M();
+
+                public abstract ref readonly int N();
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_before_tuple_type() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            abstract class C
+            {
+                public abstract ↓ref(int, int)↑ M();
+
+                public abstract ↓ref readonly(int, int)↑ N();
+            }
+            """,
+            """
+            abstract class C
+            {
+                public abstract ref (int, int) M();
+
+                public abstract ref readonly (int, int) N();
             }
             """
         );

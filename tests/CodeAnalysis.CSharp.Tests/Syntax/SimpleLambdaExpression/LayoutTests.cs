@@ -163,4 +163,68 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(SimpleLambdaExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_modifiers_and_arrow() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                System.Func<int, System.Threading.Tasks.Task<int>> f =
+                    ↓static 	async  x  =>  x↑;
+
+                System.Action<int> g = ↓x  => 	{ }↑;
+            }
+            """,
+            """
+            class C
+            {
+                System.Func<int, System.Threading.Tasks.Task<int>> f =
+                    static async x => x;
+
+                System.Action<int> g = x => { };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SimpleLambdaExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_around_arrow() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                System.Func<int, int> f = ↓x=>x↑;
+
+                System.Action<int> g = ↓x=>{ }↑;
+            }
+            """,
+            """
+            class C
+            {
+                System.Func<int, int> f = x => x;
+
+                System.Action<int> g = x => { };
+            }
+            """
+        );
 }

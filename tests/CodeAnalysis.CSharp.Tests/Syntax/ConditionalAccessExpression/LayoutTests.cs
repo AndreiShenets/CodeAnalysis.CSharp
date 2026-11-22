@@ -33,7 +33,6 @@ public class LayoutTests
                 {
                     var member = items?.FilterBy(value);
                     var element = items?[value];
-                    var spaced = items ?.FilterBy(value);
 
                     var canonical =
                         items
@@ -242,6 +241,45 @@ public class LayoutTests
 
                     var questionBreak =
                         items?[first];
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(ConditionalAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_at_receiver_and_binding() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C this[int index] => this;
+
+                void M(C c)
+                {
+                    var member = ↓c 	?  .ToString()↑;
+                    var element = ↓c  ?  [0]↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C this[int index] => this;
+
+                void M(C c)
+                {
+                    var member = c?.ToString();
+                    var element = c?[0];
                 }
             }
             """

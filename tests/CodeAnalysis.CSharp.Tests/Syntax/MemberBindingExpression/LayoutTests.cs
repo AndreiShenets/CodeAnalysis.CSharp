@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_attached_generic_and_inline_spaced_binding_names() =>
+    public Task No_diagnostic_for_attached_simple_and_generic_binding_names() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -31,7 +31,6 @@ public class LayoutTests
                 {
                     var next = items?.Next;
                     var converted = items?.Convert<int>();
-                    var spaced = items?. Next;
                 }
             }
             """
@@ -83,6 +82,33 @@ public class LayoutTests
                         items?. // keep
                         FilterBy(value);
                 }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberBindingExpressionSyntax),
+        typeof(ConditionalAccessExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_between_dot_and_name() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int? M(string value) => value?↓.	 Length↑;
+            }
+            """,
+            """
+            class C
+            {
+                int? M(string value) => value?.Length;
             }
             """
         );

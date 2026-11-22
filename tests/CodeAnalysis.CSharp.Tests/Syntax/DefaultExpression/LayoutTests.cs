@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_compact_spaced_and_canonical_multiline_default_expressions() =>
+    public Task No_diagnostic_for_compact_and_canonical_multiline_default_expressions() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -27,7 +27,6 @@ public class LayoutTests
                 void M()
                 {
                     var compact = default(int);
-                    var spaced = default ( int );
 
                     var authored =
                         default(
@@ -82,6 +81,33 @@ public class LayoutTests
                             int
                         );
                 }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(DefaultExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_at_keyword_and_parentheses() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int X = ↓default 	(  int  )↑;
+            }
+            """,
+            """
+            class C
+            {
+                int X = default(int);
             }
             """
         );

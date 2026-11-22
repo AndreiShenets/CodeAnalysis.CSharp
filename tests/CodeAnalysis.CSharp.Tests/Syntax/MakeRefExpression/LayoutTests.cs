@@ -19,7 +19,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_compact_spaced_and_canonical_multiline_makeref_expressions() =>
+    public Task No_diagnostic_for_compact_and_canonical_multiline_makeref_expressions() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -27,7 +27,6 @@ public class LayoutTests
                 void M(int x)
                 {
                     var compact = __makeref(x);
-                    var spaced = __makeref ( x );
 
                     var authored =
                         __makeref(
@@ -81,6 +80,41 @@ public class LayoutTests
                         __makeref(
                             x
                         );
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MakeRefExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_at_keyword_and_parentheses() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    int x = 0;
+                    var reference = ↓__makeref  ( x	)↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    int x = 0;
+                    var reference = __makeref(x);
                 }
             }
             """

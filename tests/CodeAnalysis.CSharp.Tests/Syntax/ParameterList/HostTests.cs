@@ -448,7 +448,7 @@ public class HostTests
                 class C
                 {
                     System.Action<int> action =
-                        delegate↓(
+                        delegate ↓(
                 int value
                 )↑
                         { };
@@ -458,7 +458,7 @@ public class HostTests
                 class C
                 {
                     System.Action<int> action =
-                        delegate(
+                        delegate (
                             int value
                         )
                         { };
@@ -571,7 +571,7 @@ public class HostTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                delegate void D  ↓(
+                delegate void D↓(
                 [System.Runtime.InteropServices.In]
                     ref
                         int first,
@@ -584,7 +584,7 @@ public class HostTests
                 ;
                 """,
                 """
-                delegate void D  (
+                delegate void D(
                     [System.Runtime.InteropServices.In]
                     ref
                         int first,

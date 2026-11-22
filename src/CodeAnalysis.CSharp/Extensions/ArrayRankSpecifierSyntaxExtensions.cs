@@ -286,4 +286,35 @@ internal static class ArrayRankSpecifierSyntaxExtensions
         private bool IsOmittedOnly() =>
             node.Sizes.All(static size => size is OmittedArraySizeExpressionSyntax);
     }
+
+    extension(ArrayRankSpecifierSyntax node)
+    {
+        /// <summary>
+        /// Sets the inline gaps between this array rank specifier's own parts to the separators of Roslyn's default C#
+        /// formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// // Before:
+        /// [ 2 ,  3 ]
+        /// // After:
+        /// [2, 3]
+        /// ]]></code></example>
+        internal (ArrayRankSpecifierSyntax Node, bool Changed) NormalizeInlineSpacing() =>
+            node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
+
+        /// <summary>
+        /// Selects the separator for the gap between two of this array rank specifier's direct parts;
+        /// <see langword="null"/> keeps the authored gap.
+        /// </summary>
+        internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
+            (left, right) switch
+            {
+                _ when left.IsSeparatorOf(node.Sizes) && right.IsIn(node.Sizes) => InlineSeparator.Space,
+                _ when left.Is(node.OpenBracketToken) => InlineSeparator.None,
+                _ when left.IsIn(node.Sizes) => InlineSeparator.None,
+                _ when right.Is(node.CloseBracketToken) => InlineSeparator.None,
+                _ when right.IsSeparatorOf(node.Sizes) => InlineSeparator.None,
+                _ => null
+            };
+    }
 }

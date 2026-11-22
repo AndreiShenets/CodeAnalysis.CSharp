@@ -85,4 +85,90 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(OrderingSyntax),
+        typeof(OrderByClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_missing_whitespace_before_ascending_and_descending_directions() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var query =
+                        from item in items
+                        orderby ↓(item)ascending↑, ↓(item % 2)descending↑
+                        select item;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var query =
+                        from item in items
+                        orderby (item) ascending, (item % 2) descending
+                        select item;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(OrderingSyntax),
+        typeof(OrderByClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_excess_whitespace_before_ascending_and_descending_directions() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var query =
+                        from item in items
+                        orderby ↓(item)	 ascending↑, ↓(item % 2)  descending↑
+                        select item;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                void M(int[] items)
+                {
+                    var query =
+                        from item in items
+                        orderby (item) ascending, (item % 2) descending
+                        select item;
+                }
+            }
+            """
+        );
 }

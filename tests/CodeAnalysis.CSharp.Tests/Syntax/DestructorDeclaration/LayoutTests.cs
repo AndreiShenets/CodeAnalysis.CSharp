@@ -18,14 +18,14 @@ public class LayoutTests
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant
     )]
-    public Task No_diagnostic_for_inline_destructor_forms_and_preserved_spacing() =>
+    public Task No_diagnostic_for_inline_destructor_forms() =>
         StructuralHonestyAnalyzer.CreateTest()
             .WithAllowUnsafe()
             .VerifyAsync(
                 """
                 class Block
                 {
-                    ~Block()   { }
+                    ~Block() { }
                 }
 
                 class Arrow
@@ -35,7 +35,7 @@ public class LayoutTests
 
                 class External
                 {
-                    extern   unsafe ~External() ;
+                    extern unsafe ~External();
                 }
 
                 record Record
@@ -132,7 +132,7 @@ public class LayoutTests
                 {
                     ↓unsafe
 
-                extern   ~C()
+                extern ~C()
 
                          /* terminator */ ;↑
                 }
@@ -141,7 +141,7 @@ public class LayoutTests
                 class C
                 {
                     unsafe
-                        extern   ~C()
+                        extern ~C()
                     /* terminator */
                     ;
                 }
@@ -376,4 +376,90 @@ public class LayoutTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(DestructorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.MissingWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_missing_whitespace_at_header_and_implementation_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            class C
+            {
+                ↓[A]~C(){ }↑
+            }
+
+            class D
+            {
+                ↓extern~D();↑
+            }
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            class C
+            {
+                [A] ~C() { }
+            }
+
+            class D
+            {
+                extern ~D();
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(DestructorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_excess_whitespace_at_header_and_implementation_boundaries() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            class C
+            {
+                ↓[A] 	[B(false)]  extern  ~  C  ()  ;↑
+            }
+
+            class D
+            {
+                ↓~D()  { }↑
+            }
+            """,
+            """
+            using A = System.ObsoleteAttribute;
+            using B = System.CLSCompliantAttribute;
+
+            class C
+            {
+                [A][B(false)] extern ~C();
+            }
+
+            class D
+            {
+                ~D() { }
+            }
+            """
+        );
 }

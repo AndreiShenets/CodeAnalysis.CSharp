@@ -21,12 +21,13 @@ Before using a failing helper test to justify architecture changes, check that t
 
 - Before changing width context or adding exterior-width regressions, apply [width context](#width-context). Use the existing node-bounded helper for declaration decisions after parent placement and required joins. Missing parent placement stays with its owner; tests distinguish current-kind from future composed output.
 - Apply changed shared-trivia normalization independently of expansion triggers. Fix common trivia rules in shared helpers, not kind-specific checks.
+- Inline spacing is each owner's first `VisitTwice` step, before its layout, in analysis and fix alike. Each owner's `NormalizeInlineSpacing` names its gaps' separators through `WithOwnedInlineSpacing`; unlisted gaps stay. The spaced owner stays detached and registered with `UpdateKey`, so its own line-start and width queries go through the walker. Width measurement counts each whitespace-only gap at the separator its owner will set (`PredictInlineSeparator`), so a parent measures as if its children were already spaced.
 - Use one shared whitespace-only joining operation; callers select eligibility and separator. Join before layout calculations, reapply after required moves, and resolve changed child baselines before remeasuring.
 - Avoid `ToString()`/`ToFullString()` for formatting decisions or change detection; use kinds, tokens, trivia, spans, source lines, and explicit change tracking. If exact text is necessary, inspect the smallest region and explain why. Trivia-insensitive equivalence cannot prove unchanged formatting.
 
 ## Width context
 
-Measure the entire relevant line: leading whitespace, preceding text, preserved inline spacing, and trailing text/comments. Equality fits. Tabs count as effective `indent_size` regardless of position or `indent_style`, not tab stops; other characters count as UTF-16 units. Remeasure after owned indentation/placement changes and each width reduction.
+Measure the entire relevant line: leading whitespace, preceding text, whitespace-only gaps at their predicted inline spacing (protected gaps as written), and trailing text/comments. Equality fits. Tabs count as effective `indent_size` regardless of position or `indent_style`, not tab stops; other characters count as UTF-16 units. Remeasure after owned indentation/placement changes and each width reduction.
 
 Measurement context is not edit scope. Use the contract's full-line context to select the rightmost eligible transformation; edit only its owned boundaries. [Ownership restrictions](architecture.md#ownership) still apply: measurement does not authorize compensating for missing parent placement, including declaration separation.
 
