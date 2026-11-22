@@ -56,22 +56,36 @@ public class MaxLineLengthExtensionsTests
     }
 
     [Test]
-    [Arguments(2u, 7u)]
-    [Arguments(4u, 9u)]
+    [Arguments(2u, 15u)]
+    [Arguments(4u, 17u)]
     public async Task Syntax_width_counts_an_inner_tab_as_configured_size_and_excludes_boundary_trivia(
         uint indentSize,
         uint expectedWidth
     )
     {
         BinaryExpressionSyntax binary =
-            (BinaryExpressionSyntax)SyntaxFactory.ParseExpression("\t a\t&& b \t// outside");
+            (BinaryExpressionSyntax)SyntaxFactory.ParseExpression("\t a\t/* c */ && b \t// outside");
 
         SyntaxToken first = binary.GetFirstToken();
         SyntaxToken last = binary.GetLastToken();
 
-        // "a", a tab, "&& b": the tab between the tokens counts; the leading and trailing trivia do not.
+        // "a", a tab, "/* c */ && b": the comment keeps the gap as written, so its tab counts; the leading and
+        // trailing trivia do not.
         await Assert.That(first.IsSyntaxWidthExceeded(last, expectedWidth, indentSize, CancellationToken.None)).IsFalse();
         await Assert.That(first.IsSyntaxWidthExceeded(last, expectedWidth - 1, indentSize, CancellationToken.None)).IsTrue();
+    }
+
+    [Test]
+    public async Task Syntax_width_counts_whitespace_only_gaps_at_their_inline_spacing_width()
+    {
+        BinaryExpressionSyntax binary = (BinaryExpressionSyntax)SyntaxFactory.ParseExpression("a\t&&   b");
+
+        SyntaxToken first = binary.GetFirstToken();
+        SyntaxToken last = binary.GetLastToken();
+
+        // Measured as "a && b": each operator gap counts as the one space inline spacing will set.
+        await Assert.That(first.IsSyntaxWidthExceeded(last, 6, 4, CancellationToken.None)).IsFalse();
+        await Assert.That(first.IsSyntaxWidthExceeded(last, 5, 4, CancellationToken.None)).IsTrue();
     }
 
     [Test]

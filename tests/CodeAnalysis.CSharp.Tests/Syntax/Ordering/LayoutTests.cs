@@ -151,7 +151,7 @@ public class LayoutTests
                 {
                     var query =
                         from item in items
-                        orderby ↓(item)  ascending↑, ↓(item % 2)  descending↑
+                        orderby ↓(item)	 ascending↑, ↓(item % 2)  descending↑
                         select item;
                 }
             }
