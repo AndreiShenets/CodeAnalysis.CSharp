@@ -25,9 +25,11 @@ public partial class WidthTests
             .VerifyAsync(
                 """
                 [assembly:
-                    System.Reflection.AssemblyTitle(@"first
+                    System.Reflection.AssemblyTitle(
+                        @"first
                 This deliberately overlong later literal line remains exactly as authored.
-                last")
+                last"
+                    )
                 ]
                 """
             );

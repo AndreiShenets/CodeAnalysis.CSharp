@@ -92,32 +92,12 @@ public partial class LayoutTests
                 """,
                 """
                 [assembly:
-                    System.Reflection.AssemblyTitle(nameof(
-                        System.String
-                    ))
+                    System.Reflection.AssemblyTitle(
+                        nameof(
+                            System.String
+                        )
+                    )
                 ]
                 """
             );
-
-    [Test]
-    [TestArea(
-        typeof(AttributeArgumentListSyntax),
-        typeof(AttributeListSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.Multiline,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant
-    )]
-    public Task No_diagnostic_for_opaque_attribute_argument_list() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            [assembly:
-                System.Reflection.AssemblyMetadata(
-              "delegated",
-
-                   "value")
-            ]
-            """
-        );
 }

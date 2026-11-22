@@ -468,7 +468,9 @@ public class LayoutTests
                 /// </summary>
                 [
                     System.Obsolete(/* attribute
-             exact */ "old")
+             exact */
+                        "old"
+                    )
                 ]
                 public static C operator -(C value) => value;
             }
