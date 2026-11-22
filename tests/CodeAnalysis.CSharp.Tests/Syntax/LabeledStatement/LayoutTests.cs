@@ -20,7 +20,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment
     )]
-    public Task No_diagnostic_for_labels_moved_left_by_whole_levels_with_padded_inline_statements() =>
+    public Task No_diagnostic_for_labels_on_their_own_lines_one_level_left() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
             class C
@@ -29,21 +29,21 @@ public class LayoutTests
                 {
                     n--;
 
-            retry:
+                retry:
                     n++;
 
-            done:   M(n);
-                x:  M(n);
-
-            again: // try again
+                again: // try again
                     n++;
 
-            a: b:   M(n);
+                a_really_long_label:
+                    M(n);
 
-            first:
-            second: M(n);
+                first:
+                second:
+                    M(n);
 
-            end:    ;
+                end:
+                    ;
                 }
             }
             """
@@ -61,7 +61,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_labels_move_left_by_whole_levels_pad_inline_statements_and_colon_break_joins() =>
+    public Task Fix_label_moves_one_level_left_colon_break_joins_and_statement_keeps_statement_level() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -74,18 +74,12 @@ public class LayoutTests
                         :
                             n++;
 
-                        done: M(n);
-            x: M(n);
-
-                    again: // try again
+            again: // try again
                     n++;
 
-                    a: b: M(n);
-
-                    first:
-                        second: M(n);
-
-                    end:;
+                        first:
+                    second:
+                    M(n);
                 }↑
             }
             """,
@@ -96,21 +90,15 @@ public class LayoutTests
                 {
                     n--;
 
-            retry:
+                retry:
                     n++;
 
-            done:   M(n);
-                x:  M(n);
-
-            again: // try again
+                again: // try again
                     n++;
 
-            a: b:   M(n);
-
-            first:
-            second: M(n);
-
-            end:    ;
+                first:
+                second:
+                    M(n);
                 }
             }
             """
@@ -127,19 +115,19 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_label_chain_that_does_not_fit_chops_to_column_zero_and_statement_starts_its_own_line() =>
+    public Task Fix_inline_statements_and_chains_chop_after_every_label() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 void M(int n)
-                ↓{
-                    a_really_long_label: M(n);
+                {
+                ↓done: M(n);↑
 
-                    a_long_one: b_long_one: M(n);
+                ↓a: b: M(n);↑
 
-                    first: second_long_one: M(n);
-                }↑
+                ↓end:;↑
+                }
             }
             """,
             """
@@ -147,16 +135,15 @@ public class LayoutTests
             {
                 void M(int n)
                 {
-            a_really_long_label:
+                done:
                     M(n);
 
-            a_long_one:
-            b_long_one:
+                a:
+                b:
                     M(n);
 
-            first:
-            second_long_one:
-                    M(n);
+                end:
+                    ;
                 }
             }
             """
@@ -174,7 +161,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         IndentStyle = Indentation.Tab
     )]
-    public Task Fix_tab_indented_labels_move_left_by_tabs_and_pad_with_spaces() =>
+    public Task Fix_tab_indented_label_uses_one_tab_less_than_statements() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithIndentStyle("tab")
             .VerifyAsync(
@@ -186,8 +173,8 @@ public class LayoutTests
                 		retry:
                 		n++;
 
-                		done: M(n);
-                		x: M(n);
+                		done:
+                			M(n);
                 	}↑
                 }
                 """,
@@ -196,11 +183,11 @@ public class LayoutTests
                 {
                 	void M(int n)
                 	{
-                retry:
+                	retry:
                 		n++;
 
-                done:   M(n);
-                	x:  M(n);
+                	done:
+                		M(n);
                 	}
                 }
                 """
@@ -212,53 +199,23 @@ public class LayoutTests
         typeof(BlockSyntax),
         AssertionKind.Fix,
         Trigger.ExcessWhitespace,
-        Layout.SingleLine,
+        Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_excess_whitespace_around_colon() =>
+    public Task Fix_excess_whitespace_before_colon() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 void M(int n)
                 {
-            ↓done 	:  M(n);↑
-            ↓end: ;↑
-                }
-            }
-            """,
-            """
-            class C
-            {
-                void M(int n)
-                {
-            done:   M(n);
-            end:    ;
-                }
-            }
-            """
-        );
+                ↓done 	:
+                    M(n);↑
 
-    [Test]
-    [TestArea(
-        typeof(LabeledStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.Fix,
-        Trigger.MissingWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
-    public Task Fix_missing_whitespace_after_colon() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                void M(int n)
-                {
-            ↓done:M(n);↑
+                ↓end  :
+                    ;↑
                 }
             }
             """,
@@ -267,7 +224,11 @@ public class LayoutTests
             {
                 void M(int n)
                 {
-            done:   M(n);
+                done:
+                    M(n);
+
+                end:
+                    ;
                 }
             }
             """

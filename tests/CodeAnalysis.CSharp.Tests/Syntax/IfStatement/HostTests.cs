@@ -127,7 +127,7 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_labeled_if_multiline_condition_also_starts_after_open_paren() =>
+    public Task Fix_labeled_if_starts_its_own_line_and_aligns_its_multiline_condition() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -136,7 +136,7 @@ public class HostTests
                 {
                     goto label;
 
-            label:  ↓if (a
+                ↓label: if (a
                         && b)
                         return;↑
                 }
@@ -149,8 +149,8 @@ public class HostTests
                 {
                     goto label;
 
-            label:  if (
-                        a
+                label:
+                    if (a
                         && b
                     )
                         return;

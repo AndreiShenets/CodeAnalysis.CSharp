@@ -19,7 +19,7 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_switch_section_label_moves_left_by_whole_levels() =>
+    public Task Fix_switch_section_label_uses_one_level_left_of_section_statements() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -48,7 +48,7 @@ public class HostTests
                     switch (n)
                     {
                         case 1:
-                    again:
+                        again:
                             n++;
 
                             if (n < 3)
@@ -72,7 +72,7 @@ public class HostTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_top_level_label_never_fits_so_it_starts_column_zero_and_statement_starts_its_own_line() =>
+    public Task Fix_top_level_label_stays_at_column_zero_and_statement_starts_its_own_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .AsConsoleApplication()
             .VerifyAsync(
@@ -107,7 +107,7 @@ public class HostTests
         Items = ItemCount.Multiple,
         Trivia = TriviaKind.LineComment | TriviaKind.BlockComment
     )]
-    public Task Fix_comments_before_label_colon_count_toward_label_width() =>
+    public Task Fix_comments_before_label_colon_keep_label_placement() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -138,10 +138,12 @@ public class HostTests
                     switch (n)
                     {
                         case 1:
-            again /* c */:  n++;
+                        again /* c */:
+                            n++;
 
-            retry // keep
-                            : n++;
+                        retry // keep
+                            :
+                            n++;
 
                             if (n < 3)
                                 goto again;
