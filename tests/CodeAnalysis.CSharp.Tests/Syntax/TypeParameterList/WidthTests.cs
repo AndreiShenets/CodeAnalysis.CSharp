@@ -191,14 +191,14 @@ public class WidthTests
         typeof(TypeParameterListSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.OverWidth,
+        Trigger.ExcessWhitespace,
         Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
+        ExpectedAction.Normalize,
+        WidthPosition.Below,
         MaxLineLength = 16,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_preserved_inline_spacing_contributes_to_final_width_trigger() =>
+    public Task Fix_excess_whitespace_is_removed_before_width_so_list_fits() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(16)
             .VerifyAsync(
@@ -208,10 +208,7 @@ public class WidthTests
                 """,
                 """
                 class
-                    C<
-                        T,
-                        U
-                    >;
+                    C<T, U>;
                 """
             );
 

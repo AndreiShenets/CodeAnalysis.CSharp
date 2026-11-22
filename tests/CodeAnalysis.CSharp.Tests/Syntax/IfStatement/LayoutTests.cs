@@ -473,7 +473,7 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Single
     )]
-    public Task Fix_multiline_condition_after_unspaced_paren_starts_after_open_paren() =>
+    public Task Fix_missing_whitespace_before_open_paren_keeps_multiline_condition_after_it() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -491,8 +491,7 @@ public class LayoutTests
             {
                 void M(bool a, bool b)
                 {
-                    if (
-                        a
+                    if (a
                         && b
                     )
                         return;
