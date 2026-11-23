@@ -5,8 +5,9 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 ## Defaults
 
 - **Preservation:** retain authored breaks except at selected transformations.
-- **Protected content:** preserve literal contents, documentation, directives, and disabled text. Ordinary-comment indentation may change through agreed shared operations; raw-string indentation follows [raw-string alignment](#structural-layout).
+- **Protected content:** preserve literal contents, documentation, directives, and disabled text. Ordinary comments follow [comments](#comments); raw-string indentation follows [raw-string alignment](#structural-layout).
 - **Hosts:** format supported kinds in every valid context. Exclusions apply only to the named part.
+- **Line endings:** with `end_of_line` set, owned boundaries normalize existing and introduced breaks; directive-terminating EOLs stay exact. Unset, new breaks use the tree's first line ending, or LF.
 
 ## Structural layout
 
@@ -37,12 +38,17 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 - **Statement labels:** each label of a chain (a label and the labels directly after it) starts its own line at its statement's baseline − 1, never below 0; the host (block, switch section, top-level statements) places it. The labeled statement always starts its own line at the statement baseline, so a break follows every label. Placement never depends on label width.
 - **Method-like bodies:** methods, constructors and destructors share body and arrow-clause placement. Braced bodies follow braced-body placement. An arrow clause keeps its authored position unless a host separation trigger applies; a compact over-width clause moves intact to the header baseline + 1 before header width reductions. Clause interiors stay with ArrowExpressionClause.
 - **Compact expansion threshold:** where compact nonempty layout is allowed, the owning contract selects a syntax-width limit, a direct-entry-count limit, or a combination of them; chop when that selection is met. Maximum line width triggers independently unless the owning contract excludes it. Preserve authored multiline layouts and chop entries rather than join them back.
-- Trailing comments stay with their token/entry, including openers. Standalone inter-entry comments accompany the next entry.
-- **Comments before list closers:** standalone ordinary comments immediately before a delimited list's closer use **B + 1**, where **B** is the closer's structural baseline, even in protected empty lists. The closer stays at **B**. Comments remain attached to the closing token without sharing its indentation. Preserve code-attached trailing-comment interiors, directives, and disabled text.
 - Remove only permitted structural gaps; preserve protected content, code/comment order, and contract-defined grouping.
 - **Comma-separated lists:** remove blank/whitespace-only lines at owned interior boundaries, including around boundary comments/directives. [Join](#joining) preceding-entry/comma boundaries with no separator. Preserve trailing commas, child interiors, and exterior grouping between lists. Keep authored multiline nonempty lists multiline, one entry per line; empty lists follow their contract. A list is authored multiline when a break remains after its entries' own formatting: at an owned boundary, or inside an entry that will be multiline. A break that an entry's owner will join does not count.
 - **Statement/declaration spacing:** adjacent entries need at least one blank line when either is multiline or a class declaration—even a single-line class. Other consecutive single-line entries need only a line break; preserve larger authored gaps. Using directives need no surrounding blank lines, even if multiline. Add no file/container-edge gaps; section boundaries keep their own rules.
 - **Spacing through trivia:** required gaps precede leading-comment groups and follow trailing comments; gaps inside comment groups do not count. For region/conditional groups, retain required gaps outside groups and between active entries and bordering directives. Preserve disabled branches exactly.
+
+## Comments
+
+- Trailing comments stay with their token/entry, including openers. Standalone inter-entry comments accompany the next entry.
+- Code after a standalone comment starts its own line below it, at the code's baseline.
+- **Standalone comment indentation:** when a standalone comment's first line moves by a visual delta, its later nonblank lines shift by the same delta, stopping at column 0. Text after the indentation, internal EOLs, and blank lines stay exact. An unchanged first-line visual indentation keeps every interior byte.
+- **Comments before list closers:** standalone ordinary comments immediately before a delimited list's closer use **B + 1**, where **B** is the closer's structural baseline, even in protected empty lists. The closer stays at **B**. Comments remain attached to the closing token without sharing its indentation. Preserve code-attached trailing-comment interiors, directives, and disabled text.
 
 ## Inline spacing
 

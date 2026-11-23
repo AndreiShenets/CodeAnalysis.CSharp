@@ -1,8 +1,6 @@
 # Formatter Implementation Notes
 
-Follow the [workflow](../SKILL.md), [architecture constraints and comment conventions](architecture.md), and [common rules](common-rules.md). The [behavior-settlement step](../SKILL.md#2-settle-expected-behavior) limits retained specs to unmigrated requirements.
-
-These migration notes grant no universal schedule or architectural exception. Resolve conflicts with the human before dependent implementation.
+Mechanics of existing shared operations, within the [architecture](architecture.md) constraints. These notes grant no architectural exception; resolve conflicts with the human before dependent implementation.
 
 ## Reviewing test-driven architectural changes
 
