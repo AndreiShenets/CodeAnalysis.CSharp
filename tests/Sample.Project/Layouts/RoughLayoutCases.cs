@@ -6,6 +6,48 @@ namespace Sample.Project.Layouts;
 internal sealed class RoughLayoutCases
 {
 	[LayoutCase]
+	public async Task A_builder_callback_applies_the_paper_settings_in_order()
+	{
+		FoldoutBuilder builder = new("umber");
+		builder.Settings.AddPaperLayers(builder.Palette, cfg =>
+		{
+			cfg.AddGuide<LabelMark>();
+			cfg.SetBacking("linen");
+			cfg.UseMatteFinish();
+			cfg.IncludeEdgeMarks();
+		});
+
+		Scenarios.ScenarioAssert.Sequence<string>(
+			["umber", "guide:LabelMark", "backing:linen", "matte", "edge marks"],
+			builder.Settings.Layers
+		);
+		await Check.That(builder.Settings.Layers.Count).EqualsAsync(5);
+	}
+
+	private sealed class FoldoutBuilder(string palette)
+	{
+		public string Palette { get; } = palette;
+		public PaperSettings Settings { get; } = new();
+	}
+
+	private sealed class PaperSettings
+	{
+		private readonly List<string> _layers = [];
+		public IReadOnlyList<string> Layers => _layers;
+
+		public void AddPaperLayers(string palette, Action<PaperSettings> configure)
+		{
+			_layers.Add(palette);
+			configure(this);
+		}
+
+		public void AddGuide<T>() => _layers.Add($"guide:{typeof(T).Name}");
+		public void SetBacking(string backing) => _layers.Add($"backing:{backing}");
+		public void UseMatteFinish() => _layers.Add("matte");
+		public void IncludeEdgeMarks() => _layers.Add("edge marks");
+	}
+
+	[LayoutCase]
 	public async Task A_label_can_be_placed_read_and_checked_without_losing_its_marks()
     { LabelBoard board = new(); string key = "double-fold";
 		BoardReply placed = await board.PlaceAsync(new BoardLabel
