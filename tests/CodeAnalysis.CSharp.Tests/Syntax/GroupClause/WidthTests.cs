@@ -52,7 +52,6 @@ public class WidthTests
                 """
             );
 
-    // Audit #9: the anonymous object's braces follow `new` to its final baseline in one pass.
     [Test]
     [TestArea(
         typeof(GroupClauseSyntax),
