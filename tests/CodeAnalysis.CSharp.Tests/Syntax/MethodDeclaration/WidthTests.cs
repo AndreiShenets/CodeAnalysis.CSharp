@@ -617,4 +617,50 @@ public partial class WidthTests
                 }
                 """
             );
+
+    // Audit #4: chopping the parameter list suffices; the generic return type stays compact and
+    // the parameters take their final baseline in one pass.
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 50,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "Generic return type stays compact"
+    )]
+    public Task Fix_parameter_chop_keeps_generic_return_type_compact_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(50)
+            .VerifyAsync(
+                """
+                using System.Threading.Tasks;
+
+                class C
+                {
+                    public async Task<int> MAsync↓(string first, string second)↑
+                    {
+                        return 0;
+                    }
+                }
+                """,
+                """
+                using System.Threading.Tasks;
+
+                class C
+                {
+                    public async Task<int> MAsync(
+                        string first,
+                        string second
+                    )
+                    {
+                        return 0;
+                    }
+                }
+                """
+            );
 }

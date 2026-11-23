@@ -1,5 +1,9 @@
+using System.Collections.Immutable;
+using System.Linq;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using NSubstitute;
 
@@ -223,5 +227,35 @@ public sealed class FormattingOptionsBinderTests
         }
 
         return options;
+    }
+
+    // Audit #11: the binder accepts uint.MaxValue, so analysis must not throw while rendering it.
+    [Test]
+    public async Task Analysis_does_not_throw_for_uint_max_value_indent_size()
+    {
+        SyntaxTree tree = CSharpSyntaxTree.ParseText("class C { int X; }");
+
+        CSharpCompilation compilation =
+            CSharpCompilation.Create(
+                "IndentSize",
+                [tree],
+                [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+            );
+
+        AnalyzerConfigOptions treeOptions =
+            CreateOptions(
+                ("indent_style", "space"),
+                ("indent_size", "4294967295")
+            );
+
+        AnalyzerConfigOptionsProvider provider = Substitute.For<AnalyzerConfigOptionsProvider>();
+        provider.GetOptions(tree).Returns(treeOptions);
+
+        ImmutableArray<Diagnostic> diagnostics =
+            await compilation.WithAnalyzers([new StructuralHonestyAnalyzer()], new AnalyzerOptions([], provider))
+                .GetAnalyzerDiagnosticsAsync();
+
+        await Assert.That(diagnostics.Where(static diagnostic => diagnostic.Id == "AD0001")).IsEmpty();
     }
 }

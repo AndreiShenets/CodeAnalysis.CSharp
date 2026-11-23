@@ -109,4 +109,34 @@ public class HostTests
             }
             """
         );
+
+    // Audit #6: the fix and the analysis must agree on the alias target's element baseline.
+    [Test]
+    [TestArea(
+        typeof(TupleTypeSyntax),
+        typeof(UsingDirectiveSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_alias_target_tuple_elements_align_to_alias_continuation() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using Pair
+                = ↓(
+                        int First,
+                  int Second
+                )↑;
+            """,
+            """
+            using Pair
+                = (
+                    int First,
+                    int Second
+                );
+            """
+        );
 }

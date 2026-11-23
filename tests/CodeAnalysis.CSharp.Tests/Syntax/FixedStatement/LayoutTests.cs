@@ -563,4 +563,42 @@ public class LayoutTests
                 }
                 """
             );
+
+    // Audit #8: later declarators take their continuation baseline in one pass, as in `for`.
+    [Test]
+    [TestArea(
+        typeof(FixedStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.EntryCount,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_multiple_declarators_take_continuation_baseline_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                unsafe void M(int[] a)
+                {
+                    ↓fixed (int* r = a, s = a) { }↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                unsafe void M(int[] a)
+                {
+                    fixed (
+                        int* r = a,
+                            s = a
+                    )
+                    { }
+                }
+            }
+            """
+        );
 }

@@ -51,4 +51,54 @@ public class WidthTests
                 }
                 """
             );
+
+    // Audit #9: the anonymous object's braces follow `new` to its final baseline in one pass.
+    [Test]
+    [TestArea(
+        typeof(GroupClauseSyntax),
+        typeof(QueryBodySyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 50,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "Anonymous object key moves in one pass"
+    )]
+    public Task Fix_anonymous_object_key_braces_follow_new_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(50)
+            .VerifyAsync(
+                """
+                using System.Linq;
+
+                class C
+                {
+                    void M(int[] items)
+                    {
+                        var groups ↓= from item in items group item by new { Key = item, Other = item }↑;
+                    }
+                }
+                """,
+                """
+                using System.Linq;
+
+                class C
+                {
+                    void M(int[] items)
+                    {
+                        var groups =
+                            from item in items
+                            group item
+                                by
+                                    new
+                                    {
+                                        Key = item,
+                                        Other = item
+                                    };
+                    }
+                }
+                """
+            );
 }

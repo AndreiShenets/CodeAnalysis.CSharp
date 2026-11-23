@@ -1,3 +1,5 @@
+using System;
+using System.Diagnostics;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
@@ -245,4 +247,39 @@ public class WidthTests
                 }
                 """
             );
+
+    // Audit #10: prediction cost roughly doubles per nesting level; 12 levels take about 0.8 s
+    // today, so 14 levels exceed the budget until child predictions are reused.
+    [Test]
+    [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Below,
+        Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "Deeply nested compact calls"
+    )]
+    public async Task No_diagnostic_for_deeply_nested_compact_calls_within_time_budget()
+    {
+        Stopwatch stopwatch = Stopwatch.StartNew();
+
+        await StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                int M(int x) => x;
+
+                void N()
+                {
+                    var x = M(M(M(M(M(M(M(M(M(M(M(M(M(M(0))))))))))))));
+                }
+            }
+            """
+        );
+
+        await Assert.That(stopwatch.Elapsed).IsLessThan(TimeSpan.FromSeconds(2));
+    }
 }

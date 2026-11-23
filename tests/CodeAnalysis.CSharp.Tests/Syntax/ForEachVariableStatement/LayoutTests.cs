@@ -556,4 +556,56 @@ public class LayoutTests
             }
             """
         );
+
+    // Audit #7: the header predicts the deconstruction's expansion, so its entries take their
+    // final baseline in one pass.
+    [Test]
+    [TestArea(
+        typeof(ForEachVariableStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_header_expansion_places_deconstruction_entries_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    (string, string, string)[] items = [];
+
+                    foreach (↓(string alphaName, string betaName, string gammaName)↑ in items)
+                    {
+                        System.Console.WriteLine(alphaName);
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    (string, string, string)[] items = [];
+
+                    foreach (
+                        (
+                            string alphaName,
+                            string betaName,
+                            string gammaName
+                        )
+                        in items
+                    )
+                    {
+                        System.Console.WriteLine(alphaName);
+                    }
+                }
+            }
+            """
+        );
 }

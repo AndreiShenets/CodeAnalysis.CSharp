@@ -101,4 +101,56 @@ public class LayoutTests
             }
             """
         );
+
+    // Audit #1: joining `-` and `-x` produces `--x`, a different operator.
+    [Test]
+    [TestArea(
+        typeof(PrefixUnaryExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_single_space_keeping_adjacent_operators_apart() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                int M(int x) => - -x;
+                int N(int x) => + +x;
+                int O(int x) => - --x;
+            }
+            """
+        );
+
+    // Audit #1: excess whitespace between adjacent operators shrinks to one space, not none.
+    [Test]
+    [TestArea(
+        typeof(PrefixUnaryExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_between_adjacent_operators_keeps_one_space() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int M(int x) => ↓-  -x↑;
+            }
+            """,
+            """
+            class C
+            {
+                int M(int x) => - -x;
+            }
+            """
+        );
 }
