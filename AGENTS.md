@@ -25,7 +25,7 @@ This solution provides a set of an opinionated C# Analyzers and Formatters for R
 
 ### [Formatter workflow](.agents/skills/formatter-workflow/SKILL.md)
 
-Use this skill for formatter behavior, syntax-class migrations, implementation, and review.
+Use this skill for formatter behavior, syntax-class formatters, implementation, and review.
 
 ### Issue tracker
 

@@ -1,8 +1,6 @@
 # Formatter Implementation Notes
 
-Follow the [workflow](../SKILL.md), [architecture constraints and comment conventions](architecture.md), and [common rules](common-rules.md). The [behavior-settlement step](../SKILL.md#2-settle-expected-behavior) limits retained specs to unmigrated requirements.
-
-These migration notes grant no universal schedule or architectural exception. Resolve conflicts with the human before dependent implementation.
+Mechanics of existing shared operations, within the [architecture](architecture.md) constraints. These notes grant no architectural exception; resolve conflicts with the human before dependent implementation.
 
 ## Reviewing test-driven architectural changes
 
@@ -20,6 +18,7 @@ Before using a failing helper test to justify architecture changes, check that t
 ### Shared operations
 
 - Before changing width context or adding exterior-width regressions, apply [width context](#width-context). Use the existing node-bounded helper for declaration decisions after parent placement and required joins. Missing parent placement stays with its owner; tests distinguish current-kind from future composed output.
+- **Boundary trivia:** `ReformatBoundaryTrivia`/`ReformatLeadingTrivia` own line endings and comment reindentation. With `end_of_line` set they normalize existing and introduced breaks, keeping directive EOLs exact; otherwise new breaks come from `CreateEndOfLineTrivia` (inferred). A moved standalone comment shifts its later lines by its first line's visual delta, stopping at column 0. Build breaks through them.
 - Apply changed shared-trivia normalization independently of expansion triggers. Fix common trivia rules in shared helpers, not kind-specific checks.
 - Inline spacing is each owner's first `VisitTwice` step, before its layout, in analysis and fix alike. Each owner's `NormalizeInlineSpacing` names its gaps' separators through `WithOwnedInlineSpacing`; unlisted gaps stay. The spaced owner stays detached and registered with `UpdateKey`, so its own line-start and width queries go through the walker. Width measurement counts each whitespace-only gap at the separator its owner will set (`PredictInlineSeparator`), so a parent measures as if its children were already spaced.
 - Use one shared whitespace-only joining operation; callers select eligibility and separator. Join before layout calculations, reapply after required moves, and resolve changed child baselines before remeasuring.
