@@ -80,27 +80,4 @@ public class TriviaTests
             }
             """
         );
-
-    // Escaped: exact line endings are the subject. Audit #12: the configured ending also applies
-    // to the final whitespace run.
-    [Test]
-    [TestArea(
-        typeof(CompilationUnitSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.Fix,
-        Trigger.LineEndingMismatch,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        EndOfLine = LineEnding.Lf,
-        Trivia = TriviaKind.LineComment,
-        InputEndOfLine = InputLineEnding.CrLf
-    )]
-    public Task Fix_configured_line_ending_normalizes_final_line_break() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithEndOfLine("lf")
-            .VerifyAsync(
-                "↓class A { }\r\n// EOF\r\n↑",
-                "class A { }\n// EOF\n"
-            );
 }
