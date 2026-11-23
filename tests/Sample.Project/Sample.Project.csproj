@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <LangVersion>preview</LangVersion>
+        <OutputType>Exe</OutputType>
+        <AssemblyName>Sample.Project</AssemblyName>
+        <RootNamespace>Sample.Project</RootNamespace>
+        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../../src/CodeAnalysis.CSharp/CodeAnalysis.CSharp.csproj"
+                          OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+        <ProjectReference Include="../../src/CodeAnalysis.CSharp.CodeFixes/CodeAnalysis.CSharp.CodeFixes.csproj"
+                          OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    </ItemGroup>
+    <!-- Exercise extern alias without pulling in a package or a second fixture project. -->
+    <Target Name="AliasFixtureFrameworkReference" AfterTargets="ResolveReferences">
+        <ItemGroup>
+            <ReferencePath Update="@(ReferencePath)" Condition="'%(ReferencePath.Filename)' == 'System.Runtime'"
+                           Aliases="global,FixtureFramework" />
+        </ItemGroup>
+    </Target>
+</Project>
