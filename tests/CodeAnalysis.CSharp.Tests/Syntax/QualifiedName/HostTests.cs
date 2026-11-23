@@ -140,7 +140,6 @@ public class HostTests
             """
         );
 
-    // Audit #6: the fix and the analysis must agree on the constraint continuation's baseline.
     [Test]
     [TestArea(
         typeof(QualifiedNameSyntax),

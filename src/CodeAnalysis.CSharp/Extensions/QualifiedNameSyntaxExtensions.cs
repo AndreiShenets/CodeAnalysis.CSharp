@@ -35,10 +35,13 @@ internal static class QualifiedNameSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
+            // The dot resolves in context: a reconciled name is detached from the line its baseline depends on.
+            SyntaxToken dot = indentationWalker.GetInContext(node).DotToken;
+
             // A guarded dot still sharing a comment's final line is separated to its own-line level.
             uint indentCount =
-                indentationWalker.GetIndentCount(node.DotToken)
-                + (indentationWalker.IsLeading(node.DotToken) ? 0u : 1u);
+                indentationWalker.GetIndentCount(dot)
+                + (indentationWalker.IsLeading(dot) ? 0u : 1u);
 
             (QualifiedNameSyntax joined, bool joinChanged) =
                 node.JoinSeparatorBoundaries(

@@ -110,7 +110,6 @@ public class HostTests
             """
         );
 
-    // Audit #6: the fix and the analysis must agree on the alias target's element baseline.
     [Test]
     [TestArea(
         typeof(TupleTypeSyntax),
