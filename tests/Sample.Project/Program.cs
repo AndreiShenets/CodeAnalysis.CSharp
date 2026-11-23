@@ -1,4 +1,5 @@
 using System.Text;
+using Sample.Project.Layouts;
 using Sample.Project.Scenarios;
 using View = Sample.Project.Exhibits.Projection;
 using static Sample.Project.Exhibits.ProjectionRules;
@@ -43,9 +44,10 @@ Dictionary<View, SessionWindow> windows =
 if (mode is "scenarios" or "all")
 {
     int passed = await ExhibitScenarios.RunAsync(cancellationToken);
+    passed += await LayoutCases.RunAsync(cancellationToken);
     await output.WriteLineAsync($"Scenarios passed: {passed}");
 }
-else if (mode is not ("summary" or "details" or "schedule" or "catalog" or "notes"))
+else if (mode is not ("summary" or "details" or "schedule" or "catalog" or "notes" or "workshop"))
 {
     await output.WriteLineAsync($"Unrecognized display mode: {mode}");
 }
@@ -68,6 +70,11 @@ if (mode is "catalog" or "all")
 if (mode is "notes" or "all")
 {
     await WriteCuratorNotesAsync(exhibits, output, cancellationToken);
+}
+
+if (mode is "workshop" or "all")
+{
+	await WriteWorkshopAsync(output,cancellationToken);
 }
 
 string banner = """
@@ -266,4 +273,57 @@ static async Task WriteCuratorNotesAsync(
 
         await output.WriteLineAsync(note);
     }
+}
+
+static async Task WriteWorkshopAsync(TextWriter output,CancellationToken cancellationToken)
+{
+	Dictionary<string,PanelPiece> pieces = new(StringComparer.Ordinal);
+	int number = 0;
+	await using PanelWorkshop workshop = new(output,pieces,_ => ++number,"pale stock",30);
+
+	try
+	{
+		WorkshopBatch batch = await workshop.ProduceAsync(
+			[
+				new("fan",3,25),
+				new("wheel",1,42),
+				new("wide hinge",2,21),
+				new("lower fold",2,12)
+			], cancellationToken);
+
+		var swatches = batch.Finished.Select(piece => new PaperSwatch(piece.Name,
+			piece.Band % 2 == 0 ? "fern" : "amber",
+			piece.Band,piece.Width)
+		{
+			Tags = ["cut",$"band-{piece.Band}"]
+		}).ToArray();
+		SwatchShelf shelf = new(swatches);
+		SwatchPage page = await shelf.ReadAsync(
+			new SwatchQuery { Sort = SwatchOrder.Width,Reverse = true,Tags = ["cut"] },
+			viewerInk: "fern",includeUnmarked: false,cancellationToken);
+
+		foreach (PaperSwatch swatch in page.Rows)
+			await output.WriteLineAsync($"{swatch.Name}: {swatch.Width} marks");
+
+		LanternRack rack = new(
+			new RackPlan("reed-frame","Paper cuts",[],new Dictionary<string,string>(),page.Rows.Count),
+			0);
+		rack.Changed += change => output.WriteLine($"{change.Revision}: {change.Note}");
+		if (rack.MoveTo(RackMode.Arranging))
+		{
+			foreach (PaperSwatch swatch in page.Rows)
+				rack.AddLantern(new(swatch.Name,new(swatch.Ink,swatch.Width,swatch.Band)));
+
+			rack.LightWhere(lantern => lantern.Lens.FocalLength > 10);
+			rack.MoveTo(RackMode.Displaying);
+		}
+
+		if (batch.Offcuts is [string first,..])
+			await output.WriteLineAsync($"First offcut: {first}");
+	}
+	catch (ArgumentException error)
+	{
+		await output.WriteLineAsync(error.Message);
+		throw;
+	}
 }

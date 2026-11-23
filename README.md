@@ -8,10 +8,6 @@ The package intentionally exposes a minimal configuration surface using `.editor
 
 The latest LTS and STS releases: currently .NET 10 and .NET 11.
 
-### Formatter performance
-
-See the [synthetic sample project](tests/Sample.Project/README.md) for a buildable formatter workload.
-
 ### Configuration
 
 Structural honesty reads its configuration from `.editorconfig` files. Example:
