@@ -11,7 +11,7 @@ internal static class LayoutCases
 	public static async Task<int> RunAsync(CancellationToken cancellationToken)
 	{
 		int passed = 0;
-		foreach (object group in new object[] { new LabelBoardCases(), new PaperStripCases() })
+		foreach (object group in new object[] { new LabelBoardCases(), new PaperStripCases(), new RoughLayoutCases() })
 		{
 			foreach (MethodInfo method in group.GetType().GetMethods())
 			{

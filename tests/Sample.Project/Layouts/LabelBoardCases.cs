@@ -6,16 +6,23 @@ internal sealed class LabelBoardCases
 {
 	[LayoutCase]
 	public async Task Placing_a_fresh_label_produces_a_readable_copy_of_the_caption_and_shade_001()
-	{
-		LabelBoard board = new();
-		await board.PlaceAsync("sample-001", LabelJson.Make("sample-001", "Spare", 0));
-
-		BoardReply response = await board.PlaceAsync("paper-001", LabelJson.Make("paper-001", "Faint arc 1", 1));
-
+	{ LabelBoard board = new(); await board.PlaceAsync("sample-001",LabelJson.Make("sample-001","Spare",0));
+		BoardReply response=await board.PlaceAsync("paper-001",new JsonObject { ["key"]="paper-001",["caption"]="Faint arc 1",["shade"]=1,
+			["printing"]=new JsonObject { ["stock"]="reed", ["matte"]=true,
+			["faces"]=new JsonArray(new JsonObject{["side"]="front", ["inks"]=new JsonArray("sand","linen"),
+				["marks"]=new JsonArray(4,8,12),["pressure"]=3 },
+				new JsonObject { ["side"]="reverse",
+				["inks"]=new JsonArray("slate"), ["marks"]=new JsonArray(3,5,7),["pressure"]=1 }),
+				["trim"]=new JsonObject { ["left"]=2,["right"]=4,["guides"]=new JsonArray(
+			new JsonObject { ["edge"]="spine",["position"]=2 },new JsonObject{["edge"]="rim",["position"]=11}) } },
+			["creases"]= new JsonArray(new JsonObject { ["name"]="shallow",["position"]=5,
+				["samples"]=new JsonArray(new JsonObject { ["angle"]=30,["passed"]=true },
+				new JsonObject { ["angle"]=45,["passed"]=true }) }, new JsonObject
+			{ ["name"]="deep",["position"]=9,["samples"]=new JsonArray(new JsonObject{["angle"]=60, ["passed"]=false }) }),
+		["display"]=new JsonObject { ["frame"]="plain",["labels"]=new JsonArray("front","small"),
+			["bounds"]= new JsonObject { ["width"]=14,["height"]=8,["rotation"]=0 } } });
 		await Check.That(response.State).EqualsAsync(ReplyState.Placed);
-		string contents = await response.ReadTextAsync();
-		await Check.That(contents).ContainsAsync("Faint arc 1");
-	}
+		string contents = await response.ReadTextAsync(); await Check.That(contents).ContainsAsync("Faint arc 1"); }
 
 	[LayoutCase]
 	public async Task Placing_a_fresh_label_produces_a_readable_copy_of_the_caption_and_shade_002()

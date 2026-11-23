@@ -10,14 +10,11 @@ internal sealed class PaperStripCases
 		StripFeed feed = new();
 		TaskCompletionSource<string> first = new(TaskCreationOptions.RunContinuationsAsynchronously);
 		TaskCompletionSource<string> next = new(TaskCreationOptions.RunContinuationsAsynchronously);
-		feed.For("loose-001")
-			.WithMarks(new Dictionary<string, string>
-			{
-				["face"] = "left",
-				["finish"] = "rough",
-				["step"] = "1"
-			})
-			.ReadAs(() => first.Task);
+		feed.For("loose-001").WithMarks(new Dictionary<string,string> {
+			["face"]="left", ["finish"]="rough",
+			["step"]="1" }).ReadAs(async () =>
+		{ string contents = await first.Task;
+			return contents.Trim(); });
 		feed.For("following-001").ReadAs(() => next.Task);
 		Task<JsonObject> reading = feed.ReadAsync(
 			new StripRequest("loose-001", new ReadWindow(["face"], [1, 2], DateTimeOffset.UnixEpoch)),
