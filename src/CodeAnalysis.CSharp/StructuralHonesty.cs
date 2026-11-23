@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
+using AndreiShenets.CodeAnalysis.CSharp.Extensions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -352,7 +353,7 @@ internal static class StructuralHonesty
     /// <summary>
     /// Returns original nodes requiring layout changes. Analysis checks owned layout before children,
     /// stopping below a changed owner while continuing siblings. FilterSpan prunes unrelated branches
-    /// while retaining ancestor context. Trees with parser diagnostics return no owners.
+    /// while retaining ancestor context. Trees with parser errors return no owners.
     /// The semantic model of the root's tree classifies static paths first; owners then come from that annotated
     /// snapshot, with the same spans as the analyzed tree.
     /// </summary>
@@ -385,7 +386,7 @@ internal static class StructuralHonesty
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        if (root.ContainsDiagnostics
+        if (root.ContainsParserErrors()
             || (
                 filterSpan is not null
                 && !root.FullSpan.IntersectsWith(filterSpan.Value)

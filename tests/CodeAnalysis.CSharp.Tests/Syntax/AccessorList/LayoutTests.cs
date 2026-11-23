@@ -313,7 +313,6 @@ public class LayoutTests
             """
         );
 
-    // Audit #2: the list must expand in the same pass as the accessor block it contains.
     [Test]
     [TestArea(
         typeof(AccessorListSyntax),
@@ -330,7 +329,7 @@ public class LayoutTests
             """
             class C
             {
-                int P { get ↓{ return 1; }↑ }
+                int P ↓{ get { return 1; } }↑
             }
             """,
             """

@@ -54,7 +54,6 @@ public class TriviaTests
                 """
             );
 
-    // Audit #5: a #warning directive is a warning-severity parser diagnostic, not a parse error.
     [Test]
     [TestArea(
         typeof(ClassDeclarationSyntax),
