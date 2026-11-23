@@ -101,11 +101,13 @@ internal static class FunctionPointerTypeSyntaxExtensions
             CancellationToken cancellationToken
         ) =>
             node.HasProtectedBreak(node.DelegateKeyword, node.AsteriskToken, cancellationToken)
-            || (node.CallingConvention is { } convention
+            || (
+                node.CallingConvention is { } convention
                 && (
                     node.HasProtectedBreak(node.AsteriskToken, convention, cancellationToken)
                     || convention.WillBeMultiline(options, indentationWalker, cancellationToken)
-                ))
+                )
+            )
             || node.HasProtectedBreak(node.GetTokenBeforeParameterList(), node.ParameterList, cancellationToken)
             || node.ParameterList.WillBeMultiline(options, indentationWalker, cancellationToken);
 
