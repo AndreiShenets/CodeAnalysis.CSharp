@@ -79,7 +79,9 @@ internal static class FixedStatementSyntaxExtensions
                         .WithOpenParenToken(node.OpenParenToken.WithLeadingTrivia(leadingTrivia))
                     : node;
 
-            bool multilineDeclaration = result.Declaration.HasMultilineSpan(cancellationToken);
+            bool multilineDeclaration =
+                result.Declaration.HasMultilineSpan(cancellationToken)
+                || node.Declaration.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             // A declaration one level after a line-leading 'fixed' aligns with its continuation lines.
             bool declarationAligned =

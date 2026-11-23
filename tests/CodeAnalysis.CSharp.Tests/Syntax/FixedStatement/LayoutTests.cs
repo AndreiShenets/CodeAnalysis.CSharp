@@ -564,7 +564,6 @@ public class LayoutTests
                 """
             );
 
-    // Audit #8: later declarators take their continuation baseline in one pass, as in `for`.
     [Test]
     [TestArea(
         typeof(FixedStatementSyntax),
