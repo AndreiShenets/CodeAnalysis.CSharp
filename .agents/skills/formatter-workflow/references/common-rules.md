@@ -5,9 +5,8 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 ## Defaults
 
 - **Preservation:** retain authored breaks except at selected transformations.
-- **Protected content:** preserve literal contents, documentation, directives, and disabled text. Ordinary comments follow [comments](#comments); raw-string indentation follows [raw-string alignment](#structural-layout).
+- **Protected content:** preserve literal contents, documentation, directives, and disabled text. Ordinary comments follow [comments](#comments) and the [shared trivia operations](implementation-notes.md#shared-operations); raw-string indentation follows [raw-string alignment](#structural-layout).
 - **Hosts:** format supported kinds in every valid context. Exclusions apply only to the named part.
-- **Line endings:** with `end_of_line` set, owned boundaries normalize existing and introduced breaks; directive-terminating EOLs stay exact. Unset, new breaks use the tree's first line ending, or LF.
 
 ## Structural layout
 
@@ -46,8 +45,6 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 ## Comments
 
 - Trailing comments stay with their token/entry, including openers. Standalone inter-entry comments accompany the next entry.
-- Code after a standalone comment starts its own line below it, at the code's baseline.
-- **Standalone comment indentation:** when a standalone comment's first line moves by a visual delta, its later nonblank lines shift by the same delta, stopping at column 0. Text after the indentation, internal EOLs, and blank lines stay exact. An unchanged first-line visual indentation keeps every interior byte.
 - **Comments before list closers:** standalone ordinary comments immediately before a delimited list's closer use **B + 1**, where **B** is the closer's structural baseline, even in protected empty lists. The closer stays at **B**. Comments remain attached to the closing token without sharing its indentation. Preserve code-attached trailing-comment interiors, directives, and disabled text.
 
 ## Inline spacing
