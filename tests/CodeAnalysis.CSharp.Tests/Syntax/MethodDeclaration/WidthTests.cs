@@ -618,8 +618,6 @@ public partial class WidthTests
                 """
             );
 
-    // Audit #4: chopping the parameter list suffices; the generic return type stays compact and
-    // the parameters take their final baseline in one pass.
     [Test]
     [TestArea(
         typeof(MethodDeclarationSyntax),
