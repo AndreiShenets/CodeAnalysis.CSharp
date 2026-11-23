@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -11,10 +12,10 @@ internal static class PrefixUnaryExpressionSyntaxExtensions
     extension(PrefixUnaryExpressionSyntax node)
     {
         /// <summary>
-        /// Joins a whitespace-only break between the operator and its operand with no separator; protective trivia
-        /// keeps the operand on its own line at the prefix unary expression's baseline + 1 with structural gaps
-        /// removed. No width-driven break is selected. The containing owner places the node; both parts keep their
-        /// interiors.
+        /// Joins a whitespace-only break between the operator and its operand with the operator separator (one space
+        /// only where joining would change the tokens); protective trivia keeps the operand on its own line at the
+        /// prefix unary expression's baseline + 1 with structural gaps removed. No width-driven break is selected.
+        /// The containing owner places the node; both parts keep their interiors.
         /// </summary>
         /// <example>At baseline 2 with default options:
         /// <code>
@@ -38,7 +39,7 @@ internal static class PrefixUnaryExpressionSyntaxExtensions
         ) =>
             node.ReformatUnaryOperandBoundary(
                 static current => (current.OperatorToken, current.Operand),
-                InlineSeparator.None,
+                node.GetOperatorSeparator(),
                 indentationWalker.GetIndentCount(node),
                 options,
                 newLine,
@@ -69,8 +70,10 @@ internal static class PrefixUnaryExpressionSyntaxExtensions
         /// <example><code><![CDATA[
         /// // Before:
         /// -  n
+        /// -  -n
         /// // After:
         /// -n
+        /// - -n
         /// ]]></code></example>
         internal (PrefixUnaryExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
             node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
@@ -82,8 +85,37 @@ internal static class PrefixUnaryExpressionSyntaxExtensions
         internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
             (left, right) switch
             {
-                _ when left.Is(node.OperatorToken) => InlineSeparator.None,
+                _ when left.Is(node.OperatorToken) => node.GetOperatorSeparator(),
                 _ => null
             };
+
+        /// <summary>
+        /// Selects the separator after the operator: none, unless joining it with the operand's first token would
+        /// lex as different tokens, which keeps one space so the program's meaning is unchanged.
+        /// </summary>
+        /// <example><code><![CDATA[
+        /// !b, ~x, *&x, -1   // None
+        /// - -x, + +x        // Space: "--x" and "++x" are increments
+        /// - --x, + ++x      // Space: "---x" lexes as "-- -x"
+        /// & &x              // Space: "&&" is one token
+        /// ]]></code></example>
+        private InlineSeparator GetOperatorSeparator()
+        {
+            SyntaxToken operand = node.Operand.GetFirstToken();
+
+            SyntaxToken[] joined =
+                SyntaxFactory.ParseTokens(node.OperatorToken.Text + operand.Text)
+                    .Where(static token => !token.IsKind(SyntaxKind.EndOfFileToken))
+                    .ToArray();
+
+            bool lexesUnchanged =
+                joined.Length == 2
+                && joined[0].IsKind(node.OperatorToken.Kind())
+                && joined[1].IsKind(operand.Kind());
+
+            return lexesUnchanged
+                ? InlineSeparator.None
+                : InlineSeparator.Space;
+        }
     }
 }
