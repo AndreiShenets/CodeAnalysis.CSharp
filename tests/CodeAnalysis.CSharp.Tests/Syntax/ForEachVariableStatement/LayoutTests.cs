@@ -557,8 +557,6 @@ public class LayoutTests
             """
         );
 
-    // Audit #7: the header predicts the deconstruction's expansion, so its entries take their
-    // final baseline in one pass.
     [Test]
     [TestArea(
         typeof(ForEachVariableStatementSyntax),
@@ -579,10 +577,10 @@ public class LayoutTests
                 {
                     (string, string, string)[] items = [];
 
-                    foreach (↓(string alphaName, string betaName, string gammaName)↑ in items)
+                    ↓foreach ((string alphaName, string betaName, string gammaName) in items)
                     {
                         System.Console.WriteLine(alphaName);
-                    }
+                    }↑
                 }
             }
             """,
