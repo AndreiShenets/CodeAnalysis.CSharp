@@ -43,11 +43,6 @@ internal static class CollectionExpressionSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.ContainsDiagnostics)
-            {
-                return (node, false);
-            }
-
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             bool expanded =

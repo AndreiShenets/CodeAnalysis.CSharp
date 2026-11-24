@@ -101,4 +101,120 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(PrefixUnaryExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task No_diagnostic_for_single_space_keeping_adjacent_operators_apart() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                int M(int x) => - -x;
+                int N(int x) => + +x;
+                int O(int x) => - --x;
+                int P(int x) => + ++x;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PrefixUnaryExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_excess_whitespace_between_adjacent_operators_keeps_one_space() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int M(int x) => ↓-  -x↑;
+            }
+            """,
+            """
+            class C
+            {
+                int M(int x) => - -x;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PrefixUnaryExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_whitespace_between_operators_that_cannot_merge_is_removed() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                bool M(bool b) => ↓! !b↑;
+                int N(int x) => ↓~ ~x↑;
+                unsafe int O(int x) => ↓* &x↑;
+            }
+            """,
+            """
+            class C
+            {
+                bool M(bool b) => !!b;
+                int N(int x) => ~~x;
+                unsafe int O(int x) => *&x;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PrefixUnaryExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_whitespace_only_break_between_adjacent_operators_joins_with_one_space() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int x)
+                {
+                    x = ↓-
+                        -x↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int x)
+                {
+                    x = - -x;
+                }
+            }
+            """
+        );
 }

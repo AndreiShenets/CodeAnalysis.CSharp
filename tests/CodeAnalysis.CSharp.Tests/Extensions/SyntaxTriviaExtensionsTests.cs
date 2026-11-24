@@ -40,6 +40,24 @@ public sealed class SyntaxTriviaExtensionsTests
             );
     }
 
+    // Escaped: exact line endings are the subject.
+    [Test]
+    public async Task ReformatBoundaryTrivia_normalizes_final_whitespace_run_eols_at_file_end()
+    {
+        CompilationUnitSyntax root = CSharpSyntaxTree.ParseText("class A { }\r\n// EOF\r\n").GetCompilationUnitRoot();
+
+        (SyntaxTriviaList trailing, _, SyntaxTriviaList leading, _) =
+            root.Members[0].GetLastToken().ReformatBoundaryTrivia(
+                root.EndOfFileToken,
+                BoundaryLayout.FileEnd(indentCount: 0),
+                new FormattingOptions(120, IndentStyle.Space, 4, EndOfLine.Lf),
+                SyntaxFactory.LineFeed,
+                CancellationToken.None
+            );
+
+        await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo("\n// EOF\n");
+    }
+
     [Test]
     public async Task ReformatBoundaryTrivia_uses_distinct_comment_and_token_baselines()
     {

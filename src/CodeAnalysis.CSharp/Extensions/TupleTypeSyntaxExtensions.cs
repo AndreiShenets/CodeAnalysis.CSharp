@@ -49,7 +49,16 @@ internal static class TupleTypeSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            uint indentCount = indentationWalker.GetIndentCount(node.CloseParenToken);
+            // An opener sharing its line takes its baseline from code before the tuple, which a reconciled, detached
+            // tuple cannot see, so the closer then resolves in context.
+            TupleTypeSyntax contextual = indentationWalker.GetInContext(node);
+
+            uint indentCount =
+                indentationWalker.GetIndentCount(
+                    indentationWalker.IsLeading(contextual.OpenParenToken)
+                        ? node.CloseParenToken
+                        : contextual.CloseParenToken
+                );
 
             bool expanded =
                 node.IsAuthoredMultiline(options, indentationWalker, cancellationToken)

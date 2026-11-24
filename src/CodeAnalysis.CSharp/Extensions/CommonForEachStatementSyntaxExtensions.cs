@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -129,10 +130,15 @@ internal static class CommonForEachStatementSyntaxExtensions
                     cancellationToken
                 );
 
-            // A source that will become multiline after its own formatting expands the header now, not on a later fix.
+            // A source or iteration variable that will become multiline after its own formatting expands the header
+            // now, not on a later fix.
             bool expanded =
                 result.RequiresHeaderExpansion(cancellationToken)
-                || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
+                || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken)
+                || getVariableParts(node).Any(
+                    part => part.AsNode() is { } variable
+                        && variable.WillBeMultiline(options, indentationWalker, cancellationToken)
+                );
 
             (result, bool headerChanged) =
                 result.ReformatHeader(

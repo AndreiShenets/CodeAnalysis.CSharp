@@ -79,10 +79,20 @@ internal static class GroupClauseSyntaxExtensions
                     ? indentCount + 2
                     : indentCount + 1;
 
+            // A key that keeps the moved by line overlong reduces there, so it starts below by now rather than when
+            // the clause reconciles after the key has formatted at its old baseline.
+            bool keyStartsBelowBy =
+                keyMultiline
+                || (
+                    byBreakRequired
+                    && indentationWalker.IsMaxLineLengthExceeded(node, result, result.ByKeyword, options)
+                    && node.ByExpression.WillBeMultiline(options, indentationWalker, cancellationToken)
+                );
+
             (result, bool keyChanged) =
                 result.ReformatBoundaries(
                     [result.ByKeyword, result.ByExpression],
-                    BoundaryLayout.Structural(keyIndentCount, keyMultiline),
+                    BoundaryLayout.Structural(keyIndentCount, keyStartsBelowBy),
                     options,
                     newLine,
                     cancellationToken

@@ -38,7 +38,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Analysis collects diagnostic owners at their original locations within FilterSpan and clears each
     /// node's change flag before continuing, so child changes do not mark enclosing nodes.
-    /// Formatting returns rewritten syntax; nodes with parser diagnostics remain unchanged.
+    /// Formatting returns rewritten syntax; nodes with parser errors remain unchanged.
     /// </summary>
     /// <example>
     /// An unchanged outer namespace containing two changed inner namespaces reports both inner nodes.
@@ -48,7 +48,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        if (node is null || node.ContainsDiagnostics)
+        if (node is null || node.ContainsParserErrors())
         {
             return node;
         }

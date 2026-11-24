@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -62,9 +63,13 @@ internal static class AccessorListSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             // An opener on its own line already gives the list a block shape; a compact interior would hide it.
+            // An accessor that will be multiline expands the list in the same pass, before accessors are visited.
             bool expanded =
                 node.HasMultilineSpan(cancellationToken)
-                || indentationWalker.IsLeading(node.OpenBraceToken);
+                || indentationWalker.IsLeading(node.OpenBraceToken)
+                || node.Accessors.Any(
+                    accessor => accessor.WillBeMultiline(options, indentationWalker, cancellationToken)
+                );
 
             (AccessorListSyntax result, bool normalized) =
                 node.ReformatInterior(

@@ -312,4 +312,37 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(AccessorListSyntax),
+        typeof(PropertyDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_compact_list_expands_in_one_pass_when_an_accessor_block_will_expand() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int P ↓{ get { return 1; } }↑
+            }
+            """,
+            """
+            class C
+            {
+                int P
+                {
+                    get
+                    {
+                        return 1;
+                    }
+                }
+            }
+            """
+        );
 }

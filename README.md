@@ -26,7 +26,7 @@ Supported settings:
 
 - `max_line_length` with default `120`
 - `indent_style` with default `space` when omitted or invalid
-- `indent_size` with default `4` when omitted or invalid
+- `indent_size` with default `4` when omitted, invalid, or outside `1`–`16`
 - `end_of_line` with no package-specific default; when omitted or invalid, the formatter preserves inferred line endings from the input
 
 Setting behavior:

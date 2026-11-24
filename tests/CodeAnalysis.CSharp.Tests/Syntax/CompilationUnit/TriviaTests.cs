@@ -53,4 +53,31 @@ public class TriviaTests
                 // last
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.Directive
+    )]
+    public Task Fix_warning_directive_keeps_formatting_enabled() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            #warning check
+            ↓class C { int X; }↑
+            """,
+            """
+            #warning check
+            class C
+            {
+                int X;
+            }
+            """
+        );
 }

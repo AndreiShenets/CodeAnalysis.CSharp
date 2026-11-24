@@ -336,4 +336,47 @@ public class WidthTests
                 }
                 """
             );
+
+    // Audit #3: moving the value below `=` makes every line fit; the type arguments stay compact.
+    [Test]
+    [TestArea(
+        typeof(TypeArgumentListSyntax),
+        typeof(VariableDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_value_move_below_equals_keeps_declaration_type_arguments_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System;
+            using System.Collections.Generic;
+            using System.Linq;
+
+            class C
+            {
+                void M(string text)
+                {
+                    Dictionary<string, int> lookup = ↓text.Split(',').ToDictionary(part => part, part => part.Length, StringComparer.Ordinal)↑;
+                }
+            }
+            """,
+            """
+            using System;
+            using System.Collections.Generic;
+            using System.Linq;
+
+            class C
+            {
+                void M(string text)
+                {
+                    Dictionary<string, int> lookup =
+                        text.Split(',').ToDictionary(part => part, part => part.Length, StringComparer.Ordinal);
+                }
+            }
+            """
+        );
 }

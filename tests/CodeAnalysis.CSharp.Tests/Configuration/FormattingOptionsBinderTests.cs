@@ -69,17 +69,35 @@ public sealed class FormattingOptionsBinderTests
     }
 
     [Test]
-    public async Task Numeric_options_accept_uint_max_value()
+    public async Task Max_line_length_accepts_uint_max_value()
     {
-        FormattingOptions options =
-            CreateOptions(
-                ("max_line_length", "4294967295"),
-                ("indent_size", "4294967295")
-            )
-            .ToFormattingOptions();
+        FormattingOptions options = CreateOptions(("max_line_length", "4294967295")).ToFormattingOptions();
 
         await Assert.That(options.MaxLineLength).IsEqualTo(uint.MaxValue);
-        await Assert.That(options.IndentSize).IsEqualTo(uint.MaxValue);
+    }
+
+    [Test]
+    public async Task Indent_size_accepts_sixteen()
+    {
+        FormattingOptions options = CreateOptions(("indent_size", "16")).ToFormattingOptions();
+
+        await Assert.That(options.IndentSize).IsEqualTo(16u);
+    }
+
+    [Test]
+    public async Task Indent_size_above_sixteen_uses_default()
+    {
+        FormattingOptions options = CreateOptions(("indent_size", "17")).ToFormattingOptions();
+
+        await Assert.That(options.IndentSize).IsEqualTo(4u);
+    }
+
+    [Test]
+    public async Task Indent_size_uint_max_value_uses_default()
+    {
+        FormattingOptions options = CreateOptions(("indent_size", "4294967295")).ToFormattingOptions();
+
+        await Assert.That(options.IndentSize).IsEqualTo(4u);
     }
 
     [Test]

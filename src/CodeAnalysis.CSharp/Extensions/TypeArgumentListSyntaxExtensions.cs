@@ -117,12 +117,17 @@ internal static class TypeArgumentListSyntaxExtensions
         /// Decides width chopping of a compact ordinary list: the candidate's current line, measured in the list's
         /// parent context, exceeds the maximum length. Equality fits. When the name is the callee or type of a call,
         /// creation or primary base whose argument list will be multiline, the line ends at that list's opener,
-        /// so value arguments chop first.
+        /// so value arguments chop first. Likewise, a declaration return type followed by an inline nonempty
+        /// parameter list measures through that list's opener, since an overlong line chops the parameters first.
         /// </summary>
         /// <example>At max_line_length = 36 and statement level 2:
         /// <code><![CDATA[
         /// J<string>("first", "second");         // false: measures "J<string>(" after the arguments chop
         /// System.Tuple.Create<int, string>(1, "a"); // true: "System.Tuple.Create<int, string>(" is still too long
+        /// ]]></code>
+        /// At max_line_length = 50 and declaration level 1:
+        /// <code><![CDATA[
+        /// public async Task<int> MAsync(string first, string second) // false: "public async Task<int> MAsync(" fits
         /// ]]></code></example>
         private bool WillChopForWidth(
             TypeArgumentListSyntax candidate,
@@ -149,7 +154,52 @@ internal static class TypeArgumentListSyntaxExtensions
                     .IsMaxLineLengthExceeded(options, first, arguments.OpenParenToken, cancellationToken);
             }
 
+            if (contextual.GetFollowingParameterList() is { Parameters.Count: > 0 } parameters
+                && first.Span.ConnectsOnTheSameLineWith(parameters.OpenParenToken.Span, contextual.SyntaxTree, cancellationToken)
+            )
+            {
+                return contextual.AncestorsAndSelf()
+                    .Last()
+                    .IsMaxLineLengthExceeded(options, first, parameters.OpenParenToken, cancellationToken);
+            }
+
             return first.IsMaxLineLengthExceeded(options, cancellationToken);
+        }
+
+        /// <summary>
+        /// Finds the parameter list of the declaration whose return type is the name owning this list, possibly
+        /// reached through qualified or alias-qualified names. Reads ancestors only and never formats them.
+        /// </summary>
+        /// <example>
+        /// <code><![CDATA[
+        /// Task<int> MAsync(string value)            // the method's (string value)
+        /// System.Threading.Tasks.Task<int> M()      // the method's ()
+        /// System.Tuple<int> value;                  // null: not a return type
+        /// ]]></code></example>
+        private ParameterListSyntax? GetFollowingParameterList()
+        {
+            SyntaxNode? name = node.Parent;
+
+            while (name?.Parent is { } parent
+                && parent switch
+                {
+                    QualifiedNameSyntax qualified => qualified.Right == name,
+                    AliasQualifiedNameSyntax aliased => aliased.Name == name,
+                    _ => false
+                }
+            )
+            {
+                name = parent;
+            }
+
+            return name?.Parent switch
+            {
+                MethodDeclarationSyntax method when method.ReturnType == name => method.ParameterList,
+                LocalFunctionStatementSyntax function when function.ReturnType == name => function.ParameterList,
+                DelegateDeclarationSyntax declaration when declaration.ReturnType == name => declaration.ParameterList,
+                OperatorDeclarationSyntax declaration when declaration.ReturnType == name => declaration.ParameterList,
+                _ => null
+            };
         }
 
         /// <summary>

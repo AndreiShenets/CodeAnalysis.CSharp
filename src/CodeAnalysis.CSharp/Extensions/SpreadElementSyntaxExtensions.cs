@@ -46,11 +46,6 @@ internal static class SpreadElementSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.ContainsDiagnostics)
-            {
-                return (node, false);
-            }
-
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             (SpreadElementSyntax result, bool spaced) = node.SpaceOrJoinOperand(cancellationToken);

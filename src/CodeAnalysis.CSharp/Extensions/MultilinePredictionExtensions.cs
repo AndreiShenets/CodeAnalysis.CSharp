@@ -243,6 +243,9 @@ internal static class MultilinePredictionExtensions
                 // A label always ends its line, so a labeled statement is always multiline.
                 LabeledStatementSyntax
                     => true,
+                // Several declarators always chop, one per line after the first.
+                VariableDeclarationSyntax { Variables.Count: > 1 }
+                    => true,
                 // Syntax without layout rules of its own keeps its breaks, so any direct child that will be
                 // multiline makes it multiline, as for a cast or ! over an expanding chain.
                 _ => node.HasMultilineSpan(cancellationToken)

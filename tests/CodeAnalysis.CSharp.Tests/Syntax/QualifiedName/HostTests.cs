@@ -139,4 +139,33 @@ public class HostTests
             ]
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(QualifiedNameSyntax),
+        typeof(TypeConstraintSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_constraint_qualified_name_continuation_uses_constraint_baseline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C<T>
+                where T
+                    : ↓System.Collections // namespace
+                                .IEnumerable↑
+            { }
+            """,
+            """
+            class C<T>
+                where T
+                    : System.Collections // namespace
+                        .IEnumerable
+            { }
+            """
+        );
 }
