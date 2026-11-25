@@ -15,7 +15,7 @@ internal static class AssignmentExpressionSyntaxExtensions
         /// Formats the assignment target / operator and operator / value boundaries for every assignment kind.
         /// An operator alone on its line joins the target, or else the value, at a whitespace-only boundary.
         /// A separated operator starts at the assignment baseline + 1, and a multiline target moves its operator
-        /// there. A separated value starts one level beyond
+        /// there, taking a value it trailed across a whitespace-only break along. A separated value starts one level beyond
         /// a trailing operator, two levels beyond the baseline after a leading operator, or at the enclosing target's
         /// level for a chained-assignment target. A multiline or over-width value moves below a trailing operator,
         /// unless width alone cannot gain after a narrow target. The containing owner places the assignment's start
@@ -106,6 +106,16 @@ internal static class AssignmentExpressionSyntaxExtensions
                     cancellationToken
                 );
 
+            bool valueJoined = false;
+
+            // An operator that has just moved below a multiline target would otherwise be alone on its line; its
+            // value follows it across a whitespace-only break.
+            if (operatorChanged && leadingOperator && !rightInline)
+            {
+                (result, valueJoined) = result.JoinValueToOperator(cancellationToken);
+                rightInline = valueJoined;
+            }
+
             bool breakRequired =
                 !leadingOperator
                 && rightInline
@@ -123,7 +133,7 @@ internal static class AssignmentExpressionSyntaxExtensions
                     cancellationToken
                 );
 
-            return (result, joined || operatorChanged || rightChanged);
+            return (result, joined || operatorChanged || valueJoined || rightChanged);
         }
 
         /// <summary>
@@ -184,6 +194,46 @@ internal static class AssignmentExpressionSyntaxExtensions
                         [preceding, following],
                         (original, _) =>
                             original == preceding
+                                ? original.WithTrailingTrivia(trailing)
+                                : original.WithLeadingTrivia(leading)
+                    ),
+                    true
+                )
+                : (node, false);
+        }
+
+        /// <summary>
+        /// Joins the value to the operator with one space when only whitespace separates them; protective trivia
+        /// keeps the value on its own line.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// // Before:
+        ///     )
+        ///         =
+        ///             values
+        /// // After (Changed = true):
+        ///     )
+        ///         = values
+        /// </code></example>
+        private (AssignmentExpressionSyntax Node, bool Changed) JoinValueToOperator(CancellationToken cancellationToken)
+        {
+            SyntaxToken operatorToken = node.OperatorToken;
+            SyntaxToken valueStart = node.Right.GetFirstToken();
+
+            (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
+                operatorToken.JoinWhitespaceOnlyBoundary(
+                    node.Right,
+                    SyntaxFactory.TriviaList(SyntaxFactory.Space),
+                    cancellationToken
+                );
+
+            return joined
+                ? (
+                    node.ReplaceTokens(
+                        [operatorToken, valueStart],
+                        (original, _) =>
+                            original == operatorToken
                                 ? original.WithTrailingTrivia(trailing)
                                 : original.WithLeadingTrivia(leading)
                     ),
