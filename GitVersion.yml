@@ -1,0 +1,14 @@
+workflow: GitHubFlow/v1
+next-version: 0.0.0
+tag-prefix: '[vV]?'
+
+# Major is pinned to the target .NET SDK major (LTS/STS) by the release workflow.
+# Disable major bumps so Minor.Patch never resets to 0.0 unexpectedly; breaking commits bump Minor.
+major-version-bump-message: '(?!)'
+minor-version-bump-message: '(\+semver:\s?(breaking|major|feature|minor))|(^feat(\(.+\))?!?:)'
+patch-version-bump-message: '(\+semver:\s?(fix|patch))|(^fix(\(.+\))?:)'
+no-bump-message: '\+semver:\s?(none|skip)'
+
+branches:
+  main:
+    increment: Patch
