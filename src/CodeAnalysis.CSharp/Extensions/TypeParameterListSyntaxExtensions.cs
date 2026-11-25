@@ -49,7 +49,8 @@ internal static class TypeParameterListSyntaxExtensions
                     normalized.SyntaxTree,
                     cancellationToken
                 )
-                || !node.IsWidthExceededAfterExpectedParameterChopping(options, indentCount, cancellationToken)
+                || !indentationWalker.GetInContext(node)
+                    .IsWidthExceededAfterExpectedParameterChopping(options, indentCount, cancellationToken)
             )
             {
                 return (normalized, changed);
