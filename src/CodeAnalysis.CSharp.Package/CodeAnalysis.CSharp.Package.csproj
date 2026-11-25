@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <IsPackable>true</IsPackable>
+        <PackageId>AndreiShenets.CodeAnalysis.CSharp</PackageId>
+        <Description>Opinionated C# analyzers and code-fix formatters following structural honesty principles.</Description>
+        <PackageTags>roslyn;analyzer;codefix;formatter;csharp;code-style;structural-honesty</PackageTags>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <DevelopmentDependency>true</DevelopmentDependency>
+        <IncludeBuildOutput>false</IncludeBuildOutput>
+        <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+        <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+        <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+        <RoslynTargetFolder>roslyn$([System.Version]::Parse('$(RoslynVersion)').Major).$([System.Version]::Parse('$(RoslynVersion)').Minor)</RoslynTargetFolder>
+        <!-- Analyzer-only package intentionally omits lib/ and ref/ folders. -->
+        <NoWarn>$(NoWarn);NU5128</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\CodeAnalysis.CSharp\CodeAnalysis.CSharp.csproj"
+                          ReferenceOutputAssembly="false"
+                          PrivateAssets="all" />
+        <ProjectReference Include="..\CodeAnalysis.CSharp.CodeFixes\CodeAnalysis.CSharp.CodeFixes.csproj"
+                          ReferenceOutputAssembly="false"
+                          PrivateAssets="all" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    </ItemGroup>
+
+    <Target Name="IncludeAnalyzerAssemblies"
+            BeforeTargets="_GetPackageFiles"
+            DependsOnTargets="Build">
+        <MSBuild Projects="@(ProjectReference)"
+                 Targets="GetTargetPath"
+                 BuildInParallel="true">
+            <Output TaskParameter="TargetOutputs" ItemName="_AnalyzerAssembly" />
+        </MSBuild>
+        <ItemGroup>
+            <None Include="@(_AnalyzerAssembly)"
+                  Pack="true"
+                  PackagePath="analyzers/dotnet/$(RoslynTargetFolder)/cs"
+                  Visible="false" />
+        </ItemGroup>
+    </Target>
+
+</Project>
