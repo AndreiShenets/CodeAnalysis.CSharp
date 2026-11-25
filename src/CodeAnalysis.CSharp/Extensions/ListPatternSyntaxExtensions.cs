@@ -123,7 +123,8 @@ internal static class ListPatternSyntaxExtensions
             );
 
         /// <summary>
-        /// Decides expansion of a nonempty compact list: the local <c>[…]</c> is longer than 50 characters, an
+        /// Decides expansion of a nonempty compact list: the local <c>[…]</c>, measured as joined when only joining
+        /// breaks span lines, is longer than 50 characters, an
         /// entry will become multiline, or the line exceeds max width. There is no entry-count condition.
         /// </summary>
         /// <example>
@@ -139,11 +140,21 @@ internal static class ListPatternSyntaxExtensions
         ) =>
             node.Patterns.Count > 0
             && (
-                node.OpenBracketToken.IsSyntaxWidthExceeded(
-                    node.CloseBracketToken,
-                    CompactTextLimit,
-                    options.IndentSize,
-                    cancellationToken
+                // A list that is not authored multiline has only breaks that join, so it measures as joined.
+                (
+                    node.HasMultilineSpan(cancellationToken)
+                        ? node.OpenBracketToken.IsJoinedSyntaxWidthExceeded(
+                            node.CloseBracketToken,
+                            CompactTextLimit,
+                            options.IndentSize,
+                            cancellationToken
+                        )
+                        : node.OpenBracketToken.IsSyntaxWidthExceeded(
+                            node.CloseBracketToken,
+                            CompactTextLimit,
+                            options.IndentSize,
+                            cancellationToken
+                        )
                 )
                 || node.Patterns.Any(entry => entry.WillBeMultiline(options, indentationWalker, cancellationToken))
                 || indentationWalker.IsMaxLineLengthExceeded(node, node, options)
