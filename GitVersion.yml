@@ -1,4 +1,5 @@
 workflow: GitHubFlow/v1
+next-version: 0.0.0
 tag-prefix: '[vV]?'
 
 # Major is pinned to the target .NET SDK major (LTS/STS) by the release workflow.
