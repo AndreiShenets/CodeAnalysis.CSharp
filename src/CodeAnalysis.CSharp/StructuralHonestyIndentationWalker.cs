@@ -359,7 +359,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// ref-type internal keywords and the underlying type use one flat continuation beyond it.
     /// Placement before ref remains with the enclosing owner. A for declaration or foreach iteration type starting
     /// its own line is a header section one level beyond the statement; later separated initializer/incrementor
-    /// entries use two levels, and a guarded foreach name continues its type one level in.
+    /// entries use two levels, a guarded foreach name continues its type one level in, and a foreach expression
+    /// inline after a line-leading in continues the in line.
     /// An inline declarator continues a declaration separated from its host's start one level beyond
     /// that host, so a split value adds a level to the declaration line; leading declarators stay flat.
     /// A separated for, using or fixed header declaration already has that level, so its declarators add none.
@@ -1005,6 +1006,11 @@ internal sealed class StructuralHonestyIndentationWalker
             // Unguarded foreach parentheses stay at the foreach baseline.
             (SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, CommonForEachStatementSyntax)
                 => (parent, 0),
+
+            // A foreach expression inline after a line-leading in continues the in line.
+            (_, CommonForEachStatementSyntax statement)
+                when part == statement.Expression && !isFirstCodeOnLine && IsFirstCodeOnLine(statement.InKeyword)
+                => (statement.InKeyword, 0),
 
             // A foreach name separated from its type by protective trivia continues the type.
             (SyntaxKind.IdentifierToken, ForEachStatementSyntax statement)
