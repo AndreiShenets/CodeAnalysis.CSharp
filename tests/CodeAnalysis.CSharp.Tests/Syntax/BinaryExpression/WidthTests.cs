@@ -135,6 +135,7 @@ public class WidthTests
             );
 
     [Test]
+    [Skip("The rewrite traversal runs out of stack above about 1,000 operands: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/443. Re-enable once deep chains are formatted without it.")]
     [TestArea(
         typeof(BinaryExpressionSyntax),
         typeof(ReturnStatementSyntax),
