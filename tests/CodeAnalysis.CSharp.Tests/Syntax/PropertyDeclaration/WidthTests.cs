@@ -461,7 +461,7 @@ public class WidthTests
         WidthPosition.Above,
         MaxLineLength = 35
     )]
-    public Task Fix_overwidth_property_chops_type_arguments_at_moved_type_level_in_one_pass() =>
+    public Task Fix_overwidth_property_moves_initializer_then_accessor_list_then_name_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(35)
             .VerifyAsync(
@@ -478,11 +478,7 @@ public class WidthTests
 
                 class C
                 {
-                    public
-                        Func<
-                            string,
-                            bool
-                        >
+                    public Func<string, bool>
                         Predicate
                     {
                         get;

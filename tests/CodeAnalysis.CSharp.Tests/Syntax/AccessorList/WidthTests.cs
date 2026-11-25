@@ -51,7 +51,7 @@ public class WidthTests
                 """
                 class C
                 {
-                    public int Initialized ↓{ get => 0; set => System.GC.KeepAlive(value); }↑
+                    ↓public int Initialized { get => 0; set => System.GC.KeepAlive(value); }↑
                 }
                 """,
                 """
@@ -121,7 +121,7 @@ public class WidthTests
                 """
                 class C
                 {
-                    int P ↓{ get; set; }↑ // suffix
+                    ↓int P { get; set; }↑ // suffix
                 }
                 """,
                 """
