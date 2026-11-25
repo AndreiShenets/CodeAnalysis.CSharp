@@ -54,6 +54,11 @@ public class LayoutTests
 
                 ↓System.Collections.Generic.Dictionary<int, string>
                     .KeyCollection↑ genericLeft;
+
+                ↓System.Collections
+                    .Generic↑.List<
+                        int
+                    > multilineRight;
             }
             """,
             """
@@ -64,6 +69,10 @@ public class LayoutTests
                 System.Int32 afterDot;
 
                 System.Collections.Generic.Dictionary<int, string>.KeyCollection genericLeft;
+
+                System.Collections.Generic.List<
+                    int
+                > multilineRight;
             }
             """
         );
@@ -232,38 +241,6 @@ public class LayoutTests
             class C
             {
                 System.Int32 value;
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(QualifiedNameSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Joined dot moves the multiline type argument list"
-    )]
-    public Task Fix_joined_qualified_name_places_type_argument_list_at_declaration_level_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                ↓System.Collections
-                    .Generic↑.List<
-                        int
-                    > value;
-            }
-            """,
-            """
-            class C
-            {
-                System.Collections.Generic.List<
-                    int
-                > value;
             }
             """
         );

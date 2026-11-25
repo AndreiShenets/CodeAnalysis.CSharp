@@ -149,8 +149,7 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 60,
-        ExplicitUniqueAttribute = "Chopped object creation in the foreach expression"
+        MaxLineLength = 60
     )]
     public Task Fix_overwidth_foreach_places_expression_arguments_relative_to_expression() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

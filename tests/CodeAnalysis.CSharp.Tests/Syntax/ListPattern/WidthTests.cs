@@ -169,8 +169,7 @@ public class WidthTests
         Layout.Multiline,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Separated slice designation in an overwidth list pattern"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_overwidth_list_pattern_with_separated_slice_designation_reaches_stable_layout_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(

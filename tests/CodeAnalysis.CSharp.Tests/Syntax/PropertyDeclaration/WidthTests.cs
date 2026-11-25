@@ -459,8 +459,7 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 35,
-        ExplicitUniqueAttribute = "Moved generic property type chops at its new level"
+        MaxLineLength = 35
     )]
     public Task Fix_overwidth_property_chops_type_arguments_at_moved_type_level_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

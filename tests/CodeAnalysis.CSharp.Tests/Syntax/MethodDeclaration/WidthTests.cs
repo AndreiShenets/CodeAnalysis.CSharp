@@ -628,8 +628,7 @@ public partial class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 50,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Generic return type stays compact"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_parameter_chop_keeps_generic_return_type_compact_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -644,6 +643,10 @@ public partial class WidthTests
                     {
                         return 0;
                     }
+
+                    ↓public Task<int>? NAsync(string first, string second) => null;↑
+
+                    ↓public Task<int>[] OAsync(string first, string second) => [];↑
                 }
                 """,
                 """
@@ -658,49 +661,14 @@ public partial class WidthTests
                     {
                         return 0;
                     }
-                }
-                """
-            );
 
-    [Test]
-    [TestArea(
-        typeof(MethodDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.OverWidth,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.Above,
-        MaxLineLength = 42,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Nullable and array generic return types stay compact"
-    )]
-    public Task Fix_parameter_chop_keeps_nullable_and_array_generic_return_types_compact_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(42)
-            .VerifyAsync(
-                """
-                using System.Threading.Tasks;
-
-                class C
-                {
-                    ↓public Task<int>? MAsync(string first, string second) => null;↑
-
-                    ↓public Task<int>[] NAsync(string first, string second) => [];↑
-                }
-                """,
-                """
-                using System.Threading.Tasks;
-
-                class C
-                {
-                    public Task<int>? MAsync(
+                    public Task<int>? NAsync(
                         string first,
                         string second
                     )
                         => null;
 
-                    public Task<int>[] NAsync(
+                    public Task<int>[] OAsync(
                         string first,
                         string second
                     )

@@ -154,6 +154,14 @@ public class LayoutTests
                     ↓new P(
                         1
                     ) { A = 2 }↑;
+
+                object spaced =
+                    new P
+                    ↓{  A = 3  }↑;
+
+                object collection =
+                    new System.Collections.Generic.List<int>
+                    ↓{4}↑;
             }
             """,
             """
@@ -180,6 +188,18 @@ public class LayoutTests
                     )
                     {
                         A = 2
+                    };
+
+                object spaced =
+                    new P
+                    {
+                        A = 3
+                    };
+
+                object collection =
+                    new System.Collections.Generic.List<int>
+                    {
+                        4
                     };
             }
             """
@@ -364,94 +384,6 @@ public class LayoutTests
                 Dictionary<int, int> map = new() { { 1, 2 } };
                 R copy = seed with { Value = 2 };
                 List<int> empty = new() { };
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(InitializerExpressionSyntax),
-        typeof(ObjectCreationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Spacing normalization precedes object initializer expansion"
-    )]
-    public Task Fix_excess_whitespace_in_separated_object_initializer_expands_it_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class P
-            {
-                public int A;
-            }
-
-            class C
-            {
-                void M()
-                {
-                    var x ↓= new P
-                    {  A = 1  }↑;
-                }
-            }
-            """,
-            """
-            class P
-            {
-                public int A;
-            }
-
-            class C
-            {
-                void M()
-                {
-                    var x =
-                        new P
-                        {
-                            A = 1
-                        };
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(InitializerExpressionSyntax),
-        typeof(ObjectCreationExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.SingleLine,
-        ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Spacing normalization precedes collection initializer expansion"
-    )]
-    public Task Fix_missing_whitespace_in_separated_collection_initializer_expands_it_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                object M()
-                {
-                    return new System.Collections.Generic.List<int>
-                    ↓{1, 2}↑;
-                }
-            }
-            """,
-            """
-            class C
-            {
-                object M()
-                {
-                    return new System.Collections.Generic.List<int>
-                    {
-                        1,
-                        2
-                    };
-                }
             }
             """
         );

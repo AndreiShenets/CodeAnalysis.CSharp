@@ -105,6 +105,7 @@ public class LayoutTests
             {
                 C FilterBy(int value) => this;
                 C OrderBy(int value) => this;
+                C this[int index] => this;
 
                 void M(C items, int value)
                 {
@@ -116,6 +117,21 @@ public class LayoutTests
                         ↓items.FilterBy(value)
                             ? // keep
                                     .OrderBy(value)↑;
+
+                    var chained =
+                        items.FilterBy(value)
+                            ? // keep
+                            ↓.OrderBy(value).OrderBy(value).OrderBy↑(value);
+
+                    var guardedDot =
+                        ↓items?
+                        . // keep
+                        OrderBy(value)↑;
+
+                    var element =
+                        ↓items.FilterBy(value)? // keep
+
+                        [0]↑;
                 }
             }
             """,
@@ -124,6 +140,7 @@ public class LayoutTests
             {
                 C FilterBy(int value) => this;
                 C OrderBy(int value) => this;
+                C this[int index] => this;
 
                 void M(C items, int value)
                 {
@@ -135,6 +152,22 @@ public class LayoutTests
                         items.FilterBy(value)
                             ? // keep
                             .OrderBy(value);
+
+                    var chained =
+                        items.FilterBy(value)
+                            ? // keep
+                            .OrderBy(value)
+                            .OrderBy(value)
+                            .OrderBy(value);
+
+                    var guardedDot =
+                        items
+                            ?. // keep
+                            OrderBy(value);
+
+                    var element =
+                        items.FilterBy(value)? // keep
+                        [0];
                 }
             }
             """
@@ -281,145 +314,6 @@ public class LayoutTests
                     var member = c?.ToString();
                     var element = c?[0];
                 }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(ConditionalAccessExpressionSyntax),
-        typeof(ArrowExpressionClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment,
-        ExplicitUniqueAttribute = "Chained hops after a guarded question token"
-    )]
-    public Task Fix_member_chain_after_guarded_question_token_places_hops_at_binding_level() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class N
-            {
-                public N A() => this;
-
-                public N B() => this;
-
-                public N C() => this;
-            }
-
-            class C
-            {
-                N? M(N? items) =>
-                    items
-                        ? // keep
-                        ↓.A().B().C↑();
-            }
-            """,
-            """
-            class N
-            {
-                public N A() => this;
-
-                public N B() => this;
-
-                public N C() => this;
-            }
-
-            class C
-            {
-                N? M(N? items) =>
-                    items
-                        ? // keep
-                        .A()
-                        .B()
-                        .C();
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(ConditionalAccessExpressionSyntax),
-        typeof(EqualsValueClauseSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment,
-        ExplicitUniqueAttribute = "Comment after the member binding dot"
-    )]
-    public Task Fix_guarded_member_binding_dot_keeps_name_at_dot_level() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class N
-            {
-                public int F() => 1;
-            }
-
-            class C
-            {
-                void M(N? items)
-                {
-                    var guarded =
-                        ↓items?
-                        . // keep
-                        F()↑;
-                }
-            }
-            """,
-            """
-            class N
-            {
-                public int F() => 1;
-            }
-
-            class C
-            {
-                void M(N? items)
-                {
-                    var guarded =
-                        items
-                            ?. // keep
-                            F();
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(ConditionalAccessExpressionSyntax),
-        typeof(BinaryExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "Element binding after a guarded question token"
-    )]
-    public Task Fix_gap_after_guarded_question_token_before_element_binding_is_removed() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                int M(int[]? items) =>
-                    ↓items? // keep
-
-                    [0] ?? 0↑;
-            }
-            """,
-            """
-            class C
-            {
-                int M(int[]? items) =>
-                    items? // keep
-                    [0]
-                    ?? 0;
             }
             """
         );

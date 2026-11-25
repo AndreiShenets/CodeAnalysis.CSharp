@@ -113,6 +113,10 @@ public class LayoutTests
                     ↓delegate* // second
                                 managed // third
                     <int, void>↑ successive;
+
+                    delegate* // fourth
+                        managed↓<int,
+                        void>↑ multiline;
                 }
                 """,
                 """
@@ -124,6 +128,12 @@ public class LayoutTests
                     delegate* // second
                         managed // third
                         <int, void> successive;
+
+                    delegate* // fourth
+                        managed<
+                            int,
+                            void
+                        > multiline;
                 }
                 """
             );
@@ -191,38 +201,4 @@ public class LayoutTests
                 }
                 """
             );
-
-    [Test]
-    [TestArea(
-        typeof(FunctionPointerTypeSyntax),
-        typeof(FieldDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment,
-        ExplicitUniqueAttribute = "Multiline parameters after a guarded calling convention"
-    )]
-    public Task Fix_guarded_calling_convention_places_parameter_list_relative_to_convention() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            unsafe class C
-            {
-                delegate* // keep
-                    managed↓<int,
-                    void>↑ f;
-            }
-            """,
-            """
-            unsafe class C
-            {
-                delegate* // keep
-                    managed<
-                        int,
-                        void
-                    > f;
-            }
-            """
-        );
 }

@@ -113,15 +113,20 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_single_space_keeping_adjacent_operators_apart() =>
+    public Task No_diagnostic_for_operator_separators_that_keep_the_tokens() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
+            using System.Threading.Tasks;
+
             class C
             {
                 int M(int x) => - -x;
                 int N(int x) => + +x;
                 int O(int x) => - --x;
                 int P(int x) => + ++x;
+                async Task<bool> Q() => !await Task.FromResult(true);
+                async Task<int> R() => -await Task.FromResult(1);
+                async Task<int> S() => ~await Task.FromResult(1);
             }
             """
         );
@@ -227,70 +232,20 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "A joined operand break does not expand the arrow clause"
+        Items = ItemCount.Multiple
     )]
-    public Task Fix_joined_unary_operand_keeps_arrow_clause_inline() =>
+    public Task Fix_joined_operand_break_does_not_expand_its_host() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 int M(int x) ↓=> -
                     x↑;
-            }
-            """,
-            """
-            class C
-            {
-                int M(int x) => -x;
-            }
-            """
-        );
 
-    [Test]
-    [TestArea(
-        typeof(PrefixUnaryExpressionSyntax),
-        typeof(ParenthesizedExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "A joined operand break does not expand the parentheses"
-    )]
-    public Task Fix_joined_unary_operand_keeps_parentheses_compact() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                int M(int x) ↓=> (-
+                int N(int x) ↓=> (-
                     x)↑;
-            }
-            """,
-            """
-            class C
-            {
-                int M(int x) => (-x);
-            }
-            """
-        );
 
-    [Test]
-    [TestArea(
-        typeof(PrefixUnaryExpressionSyntax),
-        typeof(IfStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "A joined operand break does not expand the if header"
-    )]
-    public Task Fix_joined_unary_operand_keeps_if_header_compact() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                void M(bool flag)
+                void O(bool flag)
                 {
                     ↓if (!
                         flag) return;↑
@@ -300,39 +255,15 @@ public class LayoutTests
             """
             class C
             {
-                void M(bool flag)
+                int M(int x) => -x;
+
+                int N(int x) => (-x);
+
+                void O(bool flag)
                 {
                     if (!flag)
                         return;
                 }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(PrefixUnaryExpressionSyntax),
-        typeof(ArrowExpressionClauseSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Await operand lexed as a keyword"
-    )]
-    public Task No_diagnostic_for_prefix_operator_joined_with_await_operand() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            using System.Threading.Tasks;
-
-            class C
-            {
-                async Task<bool> M() => !await Task.FromResult(true);
-
-                async Task<int> N() => -await Task.FromResult(1);
-
-                async Task<int> O() => ~await Task.FromResult(1);
             }
             """
         );

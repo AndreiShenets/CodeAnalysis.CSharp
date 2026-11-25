@@ -109,8 +109,7 @@ public class LayoutTests
         Trigger.ExcessWhitespace,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Spacing normalization keeps the authored operator break"
+        WidthPosition.NotRelevant
     )]
     public Task Fix_excess_whitespace_keeps_separated_null_forgiving_operator() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(

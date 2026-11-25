@@ -144,8 +144,7 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Very long operator chain"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_overwidth_very_long_operator_chain_chops_without_overflowing_the_stack() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(

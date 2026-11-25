@@ -205,8 +205,7 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 30,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Spacing normalization precedes the width chop"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_excess_whitespace_and_overwidth_chop_parameters_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

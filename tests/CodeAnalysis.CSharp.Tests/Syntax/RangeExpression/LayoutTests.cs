@@ -102,8 +102,7 @@ public class LayoutTests
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Joining would lex the range operator and the operand dot as ..."
+        WidthPosition.NotRelevant
     )]
     public Task No_diagnostic_for_space_keeping_range_operator_apart_from_dot_operand() =>
         StructuralHonestyAnalyzer.VerifyAsync(

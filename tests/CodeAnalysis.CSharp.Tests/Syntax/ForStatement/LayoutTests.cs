@@ -502,8 +502,7 @@ public class LayoutTests
         Trigger.ChildExpansion,
         Layout.SingleLine,
         ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Nested conditional in an incrementor assignment"
+        WidthPosition.NotRelevant
     )]
     public Task Fix_nested_conditional_incrementor_uses_incrementor_level_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(

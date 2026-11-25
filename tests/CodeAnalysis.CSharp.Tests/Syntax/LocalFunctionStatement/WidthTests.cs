@@ -466,8 +466,7 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.Above,
-        MaxLineLength = 40,
-        ExplicitUniqueAttribute = "Bodyless local function keeps its type with the name"
+        MaxLineLength = 40
     )]
     public Task Fix_bodyless_local_function_moves_return_type_with_name() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -504,8 +503,7 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 36,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Parameters chop before type parameters"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_overwidth_local_function_chops_parameters_before_type_parameters() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

@@ -577,10 +577,9 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Literal,
-        ExplicitUniqueAttribute = "Raw string leads the header"
+        Trivia = TriviaKind.Literal
     )]
-    public Task Fix_multiline_header_starting_with_raw_string_keeps_opener_line() =>
+    public Task Fix_multiline_header_starting_with_literal_keeps_opener_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """"
             class C
@@ -590,6 +589,10 @@ public class LayoutTests
                     ↓if ("""
                         a
                         """ == "a")
+                        return;↑
+
+                    ↓if ("a	b"
+                        == "c")
                         return;↑
                 }
             }
@@ -605,47 +608,13 @@ public class LayoutTests
                         == "a"
                     )
                         return;
-                }
-            }
-            """"
-        );
 
-    [Test]
-    [TestArea(
-        typeof(IfStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.Literal,
-        ExplicitUniqueAttribute = "String with a literal tab leads the header"
-    )]
-    public Task Fix_multiline_header_starting_with_tab_containing_string_keeps_opener_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                void M()
-                {
-                    ↓if ("a	b"
-                        == "c")
-                        return;↑
-                }
-            }
-            """,
-            """
-            class C
-            {
-                void M()
-                {
                     if ("a	b"
                         == "c"
                     )
                         return;
                 }
             }
-            """
+            """"
         );
 }

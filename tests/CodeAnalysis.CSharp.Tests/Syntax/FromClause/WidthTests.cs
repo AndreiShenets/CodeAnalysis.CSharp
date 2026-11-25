@@ -92,8 +92,7 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 36,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Moved implicit array source"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_moved_implicit_array_source_places_braces_at_array_level_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

@@ -478,6 +478,8 @@ public class LayoutTests
                 public int Q { ↓get	 => 0 ;↑ ↓protected  internal  set  { }↑ }
 
                 public event System.Action E { ↓add  { }↑ ↓remove  { }↑ }
+
+                public int R { get; ↓[O]  private set;↑ }
             }
             """,
             """
@@ -491,33 +493,8 @@ public class LayoutTests
                 public int Q { get => 0; protected internal set { } }
 
                 public event System.Action E { add { } remove { } }
-            }
-            """
-        );
 
-    [Test]
-    [TestArea(
-        typeof(AccessorDeclarationSyntax),
-        typeof(AccessorListSyntax),
-        AssertionKind.Fix,
-        Trigger.ExcessWhitespace,
-        Layout.SingleLine,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Gap between attribute list and modifier"
-    )]
-    public Task Fix_excess_whitespace_after_accessor_attribute_list() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                public int P { get; ↓[System.Obsolete]  private set;↑ }
-            }
-            """,
-            """
-            class C
-            {
-                public int P { get; [System.Obsolete] private set; }
+                public int R { get; [O] private set; }
             }
             """
         );

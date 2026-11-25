@@ -91,7 +91,7 @@ public class LayoutTests
             """
             class C
             {
-                void M(int a, int b, int[,] grid)
+                void M(int a, int b, int[,] grid, (int, int, int) values)
                 {
                     ↓(
                         a,
@@ -102,13 +102,17 @@ public class LayoutTests
                         a,
                         b
                     ] += 1↑;
+
+                    ↓var (firstValue,
+                        secondValue, thirdValue) =
+                        values↑;
                 }
             }
             """,
             """
             class C
             {
-                void M(int a, int b, int[,] grid)
+                void M(int a, int b, int[,] grid, (int, int, int) values)
                 {
                     (
                         a,
@@ -121,6 +125,13 @@ public class LayoutTests
                         b
                     ]
                         += 1;
+
+                    var (
+                        firstValue,
+                        secondValue,
+                        thirdValue
+                    )
+                        = values;
                 }
             }
             """
@@ -681,46 +692,6 @@ public class LayoutTests
                     a >>= 1;
                     s ??= "x";
                     a >>>= 1;
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(AssignmentExpressionSyntax),
-        typeof(ExpressionStatementSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Lone equals after a multiline deconstruction target"
-    )]
-    public Task Fix_lone_trailing_equals_after_multiline_deconstruction_joins_value() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                void M((int, int, int) values)
-                {
-                    ↓var (firstValue,
-                        secondValue, thirdValue) =
-                        values↑;
-                }
-            }
-            """,
-            """
-            class C
-            {
-                void M((int, int, int) values)
-                {
-                    var (
-                        firstValue,
-                        secondValue,
-                        thirdValue
-                    )
-                        = values;
                 }
             }
             """

@@ -316,8 +316,7 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Single,
-        ExplicitUniqueAttribute = "Joined omitted rank moves the initializer"
+        Items = ItemCount.Single
     )]
     public Task Fix_joined_omitted_rank_places_initializer_at_array_level_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(

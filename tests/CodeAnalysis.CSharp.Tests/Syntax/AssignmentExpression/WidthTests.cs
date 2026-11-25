@@ -184,8 +184,7 @@ public class WidthTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.Above,
-        MaxLineLength = 20,
-        ExplicitUniqueAttribute = "Spacing normalization precedes chained assignment placement"
+        MaxLineLength = 20
     )]
     public Task Fix_excess_whitespace_in_chained_assignment_places_inner_assignment_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

@@ -197,6 +197,7 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment,
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_authored_break_at_any_boundary_takes_canonical_shape_and_removes_gaps() =>
@@ -223,6 +224,11 @@ public class LayoutTests
 
                     string comma =
                         $"Value ↓{name
+                            ,10}↑ end";
+
+                    string guarded =
+                        $"Value ↓{name // keep
+
                             ,10}↑ end";
                 }
             }
@@ -253,6 +259,13 @@ public class LayoutTests
                             name,
                             10
                         } end";
+
+                    string guarded =
+                        $"Value {
+                            name // keep
+                            ,
+                            10
+                        } end";
                 }
             }
             """
@@ -280,43 +293,6 @@ public class LayoutTests
             class C
             {
                 string M(int n) => $"{n,5:D2} {n}";
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(InterpolationSyntax),
-        typeof(InterpolatedStringExpressionSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        Trivia = TriviaKind.LineComment,
-        Gaps = Gap.SingleBlankLine,
-        ExplicitUniqueAttribute = "Guarded alignment comma after a gap"
-    )]
-    public Task Fix_gap_before_guarded_alignment_comma_is_removed_at_entry_level() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            """
-            class C
-            {
-                string M(int x) ↓=> $"{x // keep
-
-                    ,
-                    10}"↑;
-            }
-            """,
-            """
-            class C
-            {
-                string M(int x) =>
-                    $"{
-                        x // keep
-                        ,
-                        10
-                    }";
             }
             """
         );

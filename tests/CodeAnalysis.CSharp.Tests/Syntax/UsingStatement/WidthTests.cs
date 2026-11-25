@@ -147,10 +147,10 @@ public class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 35,
-        Trivia = TriviaKind.LineComment,
-        ExplicitUniqueAttribute = "Guarded await keyword"
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.LineComment
     )]
-    public Task Fix_overwidth_guarded_await_using_expands_header() =>
+    public Task Fix_overwidth_expression_resource_after_guarded_await_expands_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(35)
             .VerifyAsync(
