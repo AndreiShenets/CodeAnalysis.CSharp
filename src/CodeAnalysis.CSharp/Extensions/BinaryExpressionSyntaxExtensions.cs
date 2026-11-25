@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -262,6 +263,7 @@ internal static class BinaryExpressionSyntaxExtensions
 
         /// <summary>
         /// Accumulates operator count, authored breaks and multiline operands over this binary and its unit members.
+        /// Walks the members with an explicit stack, so a long chain's depth does not grow the call stack.
         /// </summary>
         /// <example>
         /// For <c>a &amp;&amp; b || c</c>: two operators, no break, no multiline operand.
@@ -273,25 +275,32 @@ internal static class BinaryExpressionSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            facts.Operators++;
+            Stack<BinaryExpressionSyntax> pending = new([node]);
 
-            facts.HasBreak |=
-                !node.Left.GetLastToken()
-                    .Span
-                    .ConnectsOnTheSameLineWith(node.OperatorToken.Span, node.SyntaxTree, cancellationToken)
-                || !node.OperatorToken.Span
-                    .ConnectsOnTheSameLineWith(node.Right.GetFirstToken().Span, node.SyntaxTree, cancellationToken);
-
-            foreach (ExpressionSyntax operand in new[] { node.Left, node.Right })
+            while (pending.Count > 0)
             {
-                if (operand is BinaryExpressionSyntax member && node.IsUnitMember(member))
+                BinaryExpressionSyntax current = pending.Pop();
+
+                facts.Operators++;
+
+                facts.HasBreak |=
+                    !current.Left.GetLastToken()
+                        .Span
+                        .ConnectsOnTheSameLineWith(current.OperatorToken.Span, current.SyntaxTree, cancellationToken)
+                    || !current.OperatorToken.Span
+                        .ConnectsOnTheSameLineWith(current.Right.GetFirstToken().Span, current.SyntaxTree, cancellationToken);
+
+                foreach (ExpressionSyntax operand in new[] { current.Left, current.Right })
                 {
-                    member.Collect(facts, options, indentationWalker, cancellationToken);
-                }
-                else
-                {
-                    facts.HasMultilineOperand |=
-                        operand.WillBeMultiline(options, indentationWalker, cancellationToken);
+                    if (operand is BinaryExpressionSyntax member && current.IsUnitMember(member))
+                    {
+                        pending.Push(member);
+                    }
+                    else
+                    {
+                        facts.HasMultilineOperand |=
+                            operand.WillBeMultiline(options, indentationWalker, cancellationToken);
+                    }
                 }
             }
         }

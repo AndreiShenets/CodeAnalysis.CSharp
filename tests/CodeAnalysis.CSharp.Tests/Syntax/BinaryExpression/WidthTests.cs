@@ -135,7 +135,6 @@ public class WidthTests
             );
 
     [Test]
-    [Skip("Fixing a 1,500-operand chain overflows the stack in BinaryExpressionSyntaxExtensions.Collect, which kills the test host. Re-enable once the chain is collected iteratively.")]
     [TestArea(
         typeof(BinaryExpressionSyntax),
         typeof(ReturnStatementSyntax),

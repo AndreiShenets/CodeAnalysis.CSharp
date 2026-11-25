@@ -198,7 +198,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// </example>
     private SyntaxNodeOrToken ReplaceInContext(SyntaxNodeOrToken oldContext, SyntaxNodeOrToken newPart)
     {
-        if (oldContext.Parent is not { } parent)
+        if (oldContext.Parent is null)
         {
             return newPart;
         }
@@ -208,28 +208,57 @@ internal sealed class StructuralHonestyIndentationWalker
             throw new ArgumentException("Expected a node or token replacement of the same category.", nameof(newPart));
         }
 
+        // Rebuilds the enclosing chain upward with a loop, so a deep chain does not grow the call stack, then
+        // descends the attached result along the recorded child ordinals.
+        List<int> ordinals = [];
+        SyntaxNodeOrToken context = oldContext;
+        SyntaxNodeOrToken replacement = newPart;
+
+        while (true)
+        {
+            SyntaxNode parent = context.Parent!;
+            int ordinal = GetChildOrdinal(parent, context);
+
+            SyntaxNode updatedParent =
+                context.IsNode
+                    ? parent.ReplaceNode(context.AsNode()!, replacement.AsNode()!)
+                    : parent.ReplaceToken(context.AsToken(), replacement.AsToken());
+
+            ordinals.Add(ordinal);
+
+            if (GetPartWithParent(parent) is { Parent: not null } parentWithContext)
+            {
+                context = parentWithContext;
+                replacement = updatedParent;
+
+                continue;
+            }
+
+            SyntaxNodeOrToken result = updatedParent;
+
+            for (int level = ordinals.Count - 1; level >= 0; level--)
+            {
+                result = result.AsNode()!.ChildNodesAndTokens()[ordinals[level]];
+            }
+
+            return result;
+        }
+    }
+
+    /// <summary>Returns the position of a direct child among its parent's nodes and tokens.</summary>
+    /// <example>For <c>(</c> in <c>M()</c>'s argument list: 0.</example>
+    private int GetChildOrdinal(SyntaxNode parent, SyntaxNodeOrToken child)
+    {
         ChildSyntaxList children = parent.ChildNodesAndTokens();
 
         for (int index = 0; index < children.Count; index++)
         {
             _cancellationToken.ThrowIfCancellationRequested();
 
-            if (children[index] != oldContext)
+            if (children[index] == child)
             {
-                continue;
+                return index;
             }
-
-            SyntaxNode updatedParent =
-                oldContext.IsNode
-                    ? parent.ReplaceNode(oldContext.AsNode()!, newPart.AsNode()!)
-                    : parent.ReplaceToken(oldContext.AsToken(), newPart.AsToken());
-
-            if (GetPartWithParent(parent) is { Parent: not null } parentWithContext)
-            {
-                updatedParent = ReplaceInContext(parentWithContext, updatedParent).AsNode()!;
-            }
-
-            return updatedParent.ChildNodesAndTokens()[index];
         }
 
         throw new InvalidOperationException("The contextual part is not a direct child of its parent.");
