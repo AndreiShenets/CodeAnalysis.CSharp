@@ -168,11 +168,14 @@ internal static class TypeArgumentListSyntaxExtensions
 
         /// <summary>
         /// Finds the parameter list of the declaration whose return type is the name owning this list, possibly
-        /// reached through qualified or alias-qualified names. Reads ancestors only and never formats them.
+        /// reached through qualified or alias-qualified names and nullable or array wrappers. Reads ancestors only
+        /// and never formats them.
         /// </summary>
         /// <example>
         /// <code><![CDATA[
         /// Task<int> MAsync(string value)            // the method's (string value)
+        /// Task<int>? NAsync(string value)           // the method's (string value)
+        /// Task<int>[] OAsync(string value)          // the method's (string value)
         /// System.Threading.Tasks.Task<int> M()      // the method's ()
         /// System.Tuple<int> value;                  // null: not a return type
         /// ]]></code></example>
@@ -185,6 +188,8 @@ internal static class TypeArgumentListSyntaxExtensions
                 {
                     QualifiedNameSyntax qualified => qualified.Right == name,
                     AliasQualifiedNameSyntax aliased => aliased.Name == name,
+                    NullableTypeSyntax nullable => nullable.ElementType == name,
+                    ArrayTypeSyntax array => array.ElementType == name,
                     _ => false
                 }
             )
