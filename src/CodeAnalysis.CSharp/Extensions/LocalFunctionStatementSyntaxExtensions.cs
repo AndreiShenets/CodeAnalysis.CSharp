@@ -16,7 +16,8 @@ internal static class LocalFunctionStatementSyntaxExtensions
         /// <summary>
         /// Formats local-function-owned header, attribute, constraint-start, body-start and terminator boundaries
         /// like a method. Applies body and section width reductions, then moves the name, the return type and
-        /// modifiers after the first one, right to left, as needed.
+        /// modifiers after the first one, right to left, as needed. A bodyless local function keeps its name with
+        /// the return type (<c>static extern</c> / <c>int Local();</c>), because a name alone on its line does not parse.
         /// A fitting prefix through a compact nonempty parameter opener leaves header placement unchanged
         /// for the parameter owner's independent chopping; it does not force or remember that chopping.
         /// The containing block owns the statement start; child interiors run only through ordinary traversal.
@@ -84,7 +85,11 @@ internal static class LocalFunctionStatementSyntaxExtensions
 
             bool nameChanged = false;
 
-            if (result.CanWrap(result.Identifier, options, indentCount, cancellationToken))
+            // Without a body, the parser reads a name on its own line as a separate statement, so the return type
+            // moves with the name instead.
+            bool hasBody = result.Body is not null || result.ExpressionBody is not null;
+
+            if (hasBody && result.CanWrap(result.Identifier, options, indentCount, cancellationToken))
             {
                 (result, nameChanged) =
                     result.ReformatNamePlacement(options, indentCount, newLine, cancellationToken);
