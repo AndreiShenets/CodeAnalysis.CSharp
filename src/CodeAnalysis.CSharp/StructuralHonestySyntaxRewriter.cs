@@ -3328,15 +3328,6 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         );
 #endif
 
-    /// <summary>
-    /// Formats owned layout before child traversal and reconciles it afterward, transferring indentation
-    /// context across replacements. Analysis stops at an owned change and never runs reconciliation.
-    /// The formatter receives each current snapshot; formatting decisions remain in syntax-class extensions.
-    /// </summary>
-    /// <example>
-    /// For the compilation unit, calls its layout formatter, visits direct children, then calls its layout
-    /// formatter on the visited root. Analysis checks the original root, visiting children only when unchanged.
-    /// </example>
     /// <summary>Chops a query body below its from clause before visiting its clauses, then reconciles after child changes.</summary>
     public override SyntaxNode VisitQueryExpression(QueryExpressionSyntax node) =>
         VisitTwice(
@@ -3517,6 +3508,15 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
             current => (GroupClauseSyntax)base.VisitGroupClause(current)!
         );
 
+    /// <summary>
+    /// Formats owned layout before child traversal and reconciles it afterward, transferring indentation
+    /// context across replacements. Analysis stops at an owned change and never runs reconciliation.
+    /// The formatter receives each current snapshot; formatting decisions remain in syntax-class extensions.
+    /// </summary>
+    /// <example>
+    /// For the compilation unit, calls its layout formatter, visits direct children, then calls its layout
+    /// formatter on the visited root. Analysis checks the original root, visiting children only when unchanged.
+    /// </example>
     private TSyntaxNode VisitTwice<TSyntaxNode>(
         TSyntaxNode node,
         Func<TSyntaxNode, (TSyntaxNode NewNode, bool Changed)> normalizeSpacing,

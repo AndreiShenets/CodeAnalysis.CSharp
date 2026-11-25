@@ -40,7 +40,7 @@ internal static class InterpolationSyntaxExtensions
         ///                     .OrderBy(x => x)
         ///                     .First():N0} end";
         /// // Before and after (unchanged):
-        ///             $"Value { name,10 } end";
+        ///             $"Value {name,10} end";
         /// </code></example>
         internal (InterpolationSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
@@ -182,8 +182,8 @@ internal static class InterpolationSyntaxExtensions
         /// <example><code><![CDATA[
         /// // Before:
         /// { n ,5 :D2 }
-        /// // After:
-        /// {n,5:D2}
+        /// // After (the space before } belongs to the format text):
+        /// {n,5:D2 }
         /// ]]></code></example>
         internal (InterpolationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
             node.WithOwnedInlineSpacing(node.InlineSeparatorFor);

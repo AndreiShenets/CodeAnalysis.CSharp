@@ -92,7 +92,7 @@ internal static class MemberAccessExpressionSyntaxExtensions
 
         /// <summary>
         /// Predicts whether this access will be multiline after formatting: it already spans lines, its own hop
-        /// breaks under the chain's decision, or its receiver or name will be multiline. Read-only.
+        /// breaks under the chain's decision, or its receiver will be multiline. Read-only.
         /// </summary>
         /// <example>For <c>items.FilterBy(value).OrderBy(value).ThenBy</c>: true. For <c>items.Count</c>:
         /// false.</example>

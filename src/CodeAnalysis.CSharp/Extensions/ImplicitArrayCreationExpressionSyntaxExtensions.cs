@@ -33,7 +33,7 @@ internal static class ImplicitArrayCreationExpressionSyntaxExtensions
         ///         new[ // keep
         ///         ] { 1 }
         /// // Before and after (unchanged):
-        ///         new [] { 1, 2 }
+        ///         new[] { 1, 2 }
         /// </code></example>
         internal (ImplicitArrayCreationExpressionSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,

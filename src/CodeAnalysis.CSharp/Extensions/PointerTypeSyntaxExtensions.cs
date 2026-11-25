@@ -29,7 +29,7 @@ internal static class PointerTypeSyntaxExtensions
         ///     int // keep
         ///         * second;
         /// // Before and after (unchanged):
-        ///     int *spaced;
+        ///     int* spaced;
         /// </code></example>
         internal (PointerTypeSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
