@@ -46,7 +46,7 @@ internal static class FunctionPointerParameterListSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            uint indentCount = indentationWalker.GetIndentCount(node.GreaterThanToken);
+            uint indentCount = indentationWalker.GetIndentCount(indentationWalker.GetInContext(node).GreaterThanToken);
             bool expanded = node.IsAuthoredMultiline(options, indentationWalker, cancellationToken);
 
             (FunctionPointerParameterListSyntax result, bool changed) =
