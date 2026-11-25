@@ -67,6 +67,21 @@ internal static class InterpolationSyntaxExtensions
                     cancellationToken
                 );
 
+            if (result.AlignmentClause is { } guardedAlignment)
+            {
+                // A comment-guarded comma keeps its line at the entry level, without a gap.
+                (result, bool commaChanged) =
+                    result.ReformatBoundaries(
+                        [result.Expression, guardedAlignment],
+                        BoundaryLayout.Attached(indentCount + 1, breakRequired: false),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                entriesChanged |= commaChanged;
+            }
+
             if (result.AlignmentClause is { } alignment)
             {
                 (result, bool valueChanged) =
