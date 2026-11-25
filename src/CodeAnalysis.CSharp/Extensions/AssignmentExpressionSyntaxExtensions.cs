@@ -269,10 +269,12 @@ internal static class AssignmentExpressionSyntaxExtensions
                 return indentationWalker.GetIndentCount(node.Right);
             }
 
+            AssignmentExpressionSyntax contextual = indentationWalker.GetInContext(node);
+
             bool chainedTarget =
-                node.Right is AssignmentExpressionSyntax
-                && node.Parent is AssignmentExpressionSyntax parent
-                && parent.Right == node;
+                contextual.Right is AssignmentExpressionSyntax
+                && contextual.Parent is AssignmentExpressionSyntax parent
+                && parent.Right == contextual;
 
             return chainedTarget ? indentCount : indentCount + 1;
         }
