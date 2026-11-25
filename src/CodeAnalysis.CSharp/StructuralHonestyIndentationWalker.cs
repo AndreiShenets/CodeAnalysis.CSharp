@@ -787,7 +787,7 @@ internal sealed class StructuralHonestyIndentationWalker
             // A type-argument list starts at the level of the code leading its name's line, one level in when
             // protective trivia keeps the opener on its own line.
             (SyntaxKind.TypeArgumentList, GenericNameSyntax name)
-                => (GetLineLeadingToken(name.Identifier), isFirstCodeOnLine ? 1u : 0u),
+                => (GetNameLineLeadingToken(name), isFirstCodeOnLine ? 1u : 0u),
 
             // A qualified name's separator and following part continue the level of the code leading the line
             // where the name starts, one level in when protective trivia keeps them on their own line. Nested
@@ -1430,6 +1430,27 @@ internal sealed class StructuralHonestyIndentationWalker
 
     /// <summary>Returns the first code token on the line holding the supplied token.</summary>
     /// <example>For <c>CompareTo</c> in <c>value</c> / <c>.CompareTo // guard</c>, returns the dot.</example>
+    /// <summary>
+    /// Returns the token leading the line where a generic name's identifier sits. After an inline qualifying dot,
+    /// the line continues the qualifier's current layout, so a qualifier visited before this name is read in its
+    /// replaced form.
+    /// </summary>
+    /// <example>After the qualifier <c>System.Collections</c> / <c>.Generic</c> joins, <c>List</c> in
+    /// <c>.Generic.List&lt;int&gt;</c> leads from <c>System</c>, not from the original <c>.</c> line.</example>
+    private SyntaxToken GetNameLineLeadingToken(GenericNameSyntax name)
+    {
+        if (name.Parent is QualifiedNameSyntax qualified
+            && qualified.Right == name
+            && !IsFirstCodeOnLine(qualified.DotToken)
+            && qualified.DotToken.Span.ConnectsOnTheSameLineWith(name.Identifier.Span, name.SyntaxTree, _cancellationToken)
+        )
+        {
+            return GetLineLeadingToken(GetLastToken(GetPartWithParent(qualified.Left)));
+        }
+
+        return GetLineLeadingToken(name.Identifier);
+    }
+
     private SyntaxToken GetLineLeadingToken(SyntaxToken token)
     {
         SyntaxToken leading = token;
