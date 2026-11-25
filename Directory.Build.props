@@ -21,10 +21,19 @@
     </PropertyGroup>
 
     <PropertyGroup>
-        <Version>10.0.0.0</Version>
+        <Version Condition="'$(Version)' == ''">11.0.0</Version>
+        <Authors>AndreiShenets</Authors>
         <Company>AndreiShenets</Company>
         <ProductName>AndreiShenets CodeAnalysis C#</ProductName>
         <Copyright>Copyright AndreiShenets © 2026</Copyright>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageProjectUrl>https://github.com/AndreiShenets/CodeAnalysis.CSharp</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/AndreiShenets/CodeAnalysis.CSharp</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+        <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(Docker)' != 'true'">

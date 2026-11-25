@@ -1,0 +1,177 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'Directory.Build.props'
+      - 'Directory.Packages.props'
+      - 'README.md'
+      - 'GitVersion.yml'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish packages to NuGet.org and push git tags (false = dry run)'
+        type: boolean
+        default: false
+      prerelease:
+        description: 'Optional pre-release label (e.g. preview.1, rc.1). Non-main branches always get a pre-release suffix.'
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  LTS_MAJOR: '10'
+  LTS_ROSLYN_VERSION: '5.9.0'
+  LTS_ROSLYN_FOLDER: 'roslyn5.9'
+  LTS_TFM: 'net10.0'
+  LTS_SDK_FLOOR: '10.0.100'
+  STS_MAJOR: '11'
+  STS_ROSLYN_VERSION: '5.12.0'
+  STS_ROSLYN_FOLDER: 'roslyn5.12'
+  STS_TFM: 'net11.0'
+
+jobs:
+  release:
+    name: Build, verify, and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install GitVersion
+        uses: gittools/actions/gitversion/setup@v3
+        with:
+          versionSpec: '6.x'
+
+      - name: Determine semantic version
+        id: gitversion
+        uses: gittools/actions/gitversion/execute@v3
+
+      - name: Compute LTS and STS package versions
+        id: versions
+        shell: pwsh
+        run: |
+          $minor = '${{ steps.gitversion.outputs.minor }}'
+          $patch = '${{ steps.gitversion.outputs.patch }}'
+          $explicitPrerelease = '${{ inputs.prerelease }}'.Trim()
+          $gitVersionPrerelease = '${{ steps.gitversion.outputs.preReleaseTagWithDash }}'.Trim()
+
+          if ($explicitPrerelease) {
+            $suffix = '-' + $explicitPrerelease.TrimStart('-')
+          }
+          elseif ('${{ github.ref }}' -ne 'refs/heads/main') {
+            $suffix = if ($gitVersionPrerelease) { $gitVersionPrerelease } else { "-preview.$env:GITHUB_RUN_NUMBER" }
+          }
+          else {
+            $suffix = ''
+          }
+
+          $ltsVersion = "$env:LTS_MAJOR.$minor.$patch$suffix"
+          $stsVersion = "$env:STS_MAJOR.$minor.$patch$suffix"
+          "lts=$ltsVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "sts=$stsVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "LTS version: $ltsVersion"
+          Write-Host "STS version: $stsVersion"
+
+      - name: Set up .NET SDKs (LTS and STS)
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      - name: Restore solution
+        run: dotnet restore CodeAnalysis.CSharp.slnx
+
+      - name: Build solution
+        run: dotnet build CodeAnalysis.CSharp.slnx --configuration Release --no-restore
+
+      - name: Test solution
+        run: dotnet test --solution CodeAnalysis.CSharp.slnx --configuration Release --no-build
+
+      - name: Pack STS package (.NET ${{ env.STS_MAJOR }} / Roslyn ${{ env.STS_ROSLYN_VERSION }})
+        run: >-
+          dotnet pack src/CodeAnalysis.CSharp.Package/CodeAnalysis.CSharp.Package.csproj
+          --configuration Release
+          -p:RoslynVersion=${{ env.STS_ROSLYN_VERSION }}
+          -p:Version=${{ steps.versions.outputs.sts }}
+          --output artifacts/sts
+
+      - name: Pack LTS package (.NET ${{ env.LTS_MAJOR }} / Roslyn ${{ env.LTS_ROSLYN_VERSION }})
+        run: >-
+          dotnet pack src/CodeAnalysis.CSharp.Package/CodeAnalysis.CSharp.Package.csproj
+          --configuration Release
+          -p:RoslynVersion=${{ env.LTS_ROSLYN_VERSION }}
+          -p:Version=${{ steps.versions.outputs.lts }}
+          --output artifacts/lts
+
+      - name: Verify STS package on .NET ${{ env.STS_MAJOR }} SDK
+        shell: pwsh
+        run: >-
+          ./scripts/verify-package.ps1
+          -PackagePath "artifacts/sts/AndreiShenets.CodeAnalysis.CSharp.${{ steps.versions.outputs.sts }}.nupkg"
+          -ExpectedRoslynFolder "${{ env.STS_ROSLYN_FOLDER }}"
+          -TargetFramework "${{ env.STS_TFM }}"
+          -IncludeCSharp15SmokeTest
+
+      - name: Verify LTS package on .NET ${{ env.LTS_MAJOR }} SDK
+        shell: pwsh
+        run: >-
+          ./scripts/verify-package.ps1
+          -PackagePath "artifacts/lts/AndreiShenets.CodeAnalysis.CSharp.${{ steps.versions.outputs.lts }}.nupkg"
+          -ExpectedRoslynFolder "${{ env.LTS_ROSLYN_FOLDER }}"
+          -TargetFramework "${{ env.LTS_TFM }}"
+          -SdkVersion "${{ env.LTS_SDK_FLOOR }}"
+
+      - name: Upload package artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nupkgs-${{ steps.versions.outputs.sts }}
+          path: |
+            artifacts/lts/*.nupkg
+            artifacts/sts/*.nupkg
+          retention-days: 14
+
+      - name: Log in to NuGet.org (Trusted Publishing OIDC)
+        if: github.event_name == 'push' || inputs.publish == true
+        id: nuget_login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Push packages to NuGet.org
+        if: github.event_name == 'push' || inputs.publish == true
+        run: |
+          dotnet nuget push artifacts/lts/*.nupkg \
+            --api-key "${{ steps.nuget_login.outputs.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
+          dotnet nuget push artifacts/sts/*.nupkg \
+            --api-key "${{ steps.nuget_login.outputs.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
+
+      - name: Push version tags
+        if: github.event_name == 'push' || inputs.publish == true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f "v${{ steps.versions.outputs.lts }}" "${{ github.sha }}"
+          git tag -f "v${{ steps.versions.outputs.sts }}" "${{ github.sha }}"
+          git push origin "v${{ steps.versions.outputs.lts }}" "v${{ steps.versions.outputs.sts }}"
