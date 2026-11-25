@@ -863,9 +863,14 @@ internal static class SyntaxTriviaExtensions
             if (!layout.HasFollowingCode)
             {
                 // EOF owns no code prefix: retain the final whitespace run without adding a separator.
+                // Its breaks still take a configured line ending.
                 foreach ((SyntaxTrivia trivia, bool leading) in whitespaceRun)
                 {
-                    (leading ? leadingResult : trailingResult).Add(trivia);
+                    (leading ? leadingResult : trailingResult).Add(
+                        trivia.IsKind(SyntaxKind.EndOfLineTrivia) && options.LineEnding != EndOfLine.Infer
+                            ? newLine
+                            : trivia
+                    );
                 }
             }
             else if (newLineRequired || lineBreak)

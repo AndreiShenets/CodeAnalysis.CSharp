@@ -119,6 +119,7 @@ internal static class TypeArgumentListSyntaxExtensions
         /// creation or primary base whose argument list will be multiline, the line ends at that list's opener,
         /// so value arguments chop first. Likewise, a declaration return type followed by an inline nonempty
         /// parameter list measures through that list's opener, since an overlong line chops the parameters first.
+        /// A variable declaration type keeps the list compact when moving its first value below <c>=</c> fits.
         /// </summary>
         /// <example>At max_line_length = 36 and statement level 2:
         /// <code><![CDATA[
@@ -163,7 +164,48 @@ internal static class TypeArgumentListSyntaxExtensions
                     .IsMaxLineLengthExceeded(options, first, parameters.OpenParenToken, cancellationToken);
             }
 
+            if (contextual.GetFollowingInitializer() is { } initializer
+                && initializer.FitsAfterValueSplit(contextual.AncestorsAndSelf().Last(), first, options, cancellationToken)
+            )
+            {
+                return false;
+            }
+
             return first.IsMaxLineLengthExceeded(options, cancellationToken);
+        }
+
+        /// <summary>
+        /// Finds the initializer of the first declarator when the name owning this list is the type of a variable
+        /// declaration, possibly reached through qualified, alias-qualified, nullable or array names. Reads
+        /// ancestors only and never formats them.
+        /// </summary>
+        /// <example>
+        /// <code><![CDATA[
+        /// Dictionary<string, int> lookup = Create(); // lookup's "= Create()"
+        /// Tuple<int>? value = null, other = null;    // value's "= null"
+        /// Tuple<int> value;                          // null: no initializer
+        /// ]]></code></example>
+        private EqualsValueClauseSyntax? GetFollowingInitializer()
+        {
+            SyntaxNode? name = node.Parent;
+
+            while (name?.Parent is { } parent
+                && parent switch
+                {
+                    QualifiedNameSyntax qualified => qualified.Right == name,
+                    AliasQualifiedNameSyntax aliased => aliased.Name == name,
+                    NullableTypeSyntax nullable => nullable.ElementType == name,
+                    ArrayTypeSyntax array => array.ElementType == name,
+                    _ => false
+                }
+            )
+            {
+                name = parent;
+            }
+
+            return name?.Parent is VariableDeclarationSyntax declaration && declaration.Type == name
+                ? declaration.Variables.FirstOrDefault()?.Initializer
+                : null;
         }
 
         /// <summary>

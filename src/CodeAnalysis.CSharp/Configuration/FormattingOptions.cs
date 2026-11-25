@@ -10,6 +10,7 @@ internal sealed record FormattingOptions
     internal const uint DefaultMaxLineLength = 120;
     internal const IndentStyle DefaultIndentStyle = IndentStyle.Space;
     internal const uint DefaultIndentSize = 4;
+    internal const uint MaxIndentSize = 16;
 
     internal uint MaxLineLength { get; } = DefaultMaxLineLength;
 
