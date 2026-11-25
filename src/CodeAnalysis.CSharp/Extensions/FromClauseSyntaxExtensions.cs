@@ -12,8 +12,8 @@ internal static class FromClauseSyntaxExtensions
         /// <summary>
         /// Places this clause's parts. Separated parts keep their authored line at the clause baseline + 1, and
         /// structural gaps between them go. The <c>in</c> part moves to its own line when its source will be
-        /// multiline or the <c>from</c> line is overlong; a multiline source then starts below <c>in</c>, one level
-        /// past the <c>in</c> line. Breaks are never joined; the source's interior stays with its owner.
+        /// multiline or the <c>from</c> line is overlong; a multiline source, or one whose moved <c>in</c> line is
+        /// still overlong, then starts below <c>in</c>, one level past the <c>in</c> line. Breaks are never joined; the source's interior stays with its owner.
         /// </summary>
         /// <example>At default options, with the clause at baseline 3:
         /// <code>
@@ -68,15 +68,27 @@ internal static class FromClauseSyntaxExtensions
                     cancellationToken
                 );
 
+            bool inLeading = result.InKeyword.IsLeading(cancellationToken);
+
             uint sourceIndentCount =
-                result.InKeyword.IsLeading(cancellationToken)
+                inLeading
                     ? indentCount + 2
                     : indentCount + 1;
+
+            // An in that has just moved to its own line can still leave an overlong line; the source then starts
+            // its own line below it in the same pass.
+            bool sourceBreaks =
+                sourceMultiline
+                || (
+                    inChanged
+                    && inLeading
+                    && indentationWalker.IsMaxLineLengthExceeded(node, result, result.InKeyword, options)
+                );
 
             (result, bool sourceChanged) =
                 result.ReformatBoundaries(
                     [result.InKeyword, result.Expression],
-                    BoundaryLayout.Structural(sourceIndentCount, sourceMultiline),
+                    BoundaryLayout.Structural(sourceIndentCount, sourceBreaks),
                     options,
                     newLine,
                     cancellationToken
