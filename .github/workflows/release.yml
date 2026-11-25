@@ -106,38 +106,38 @@ jobs:
         run: dotnet test --solution CodeAnalysis.CSharp.slnx --configuration Release --no-build
 
       - name: Pack STS package (.NET ${{ env.STS_MAJOR }} / Roslyn ${{ env.STS_ROSLYN_VERSION }})
-        run: >-
-          dotnet pack src/CodeAnalysis.CSharp.Package/CodeAnalysis.CSharp.Package.csproj
-          --configuration Release
-          -p:RoslynVersion=${{ env.STS_ROSLYN_VERSION }}
-          -p:Version=${{ steps.versions.outputs.sts }}
-          --output artifacts/sts
+        run: |
+          dotnet pack src/CodeAnalysis.CSharp.Package/CodeAnalysis.CSharp.Package.csproj \
+            --configuration Release \
+            -p:RoslynVersion=${{ env.STS_ROSLYN_VERSION }} \
+            -p:Version=${{ steps.versions.outputs.sts }} \
+            --output artifacts/sts
 
       - name: Pack LTS package (.NET ${{ env.LTS_MAJOR }} / Roslyn ${{ env.LTS_ROSLYN_VERSION }})
-        run: >-
-          dotnet pack src/CodeAnalysis.CSharp.Package/CodeAnalysis.CSharp.Package.csproj
-          --configuration Release
-          -p:RoslynVersion=${{ env.LTS_ROSLYN_VERSION }}
-          -p:Version=${{ steps.versions.outputs.lts }}
-          --output artifacts/lts
+        run: |
+          dotnet pack src/CodeAnalysis.CSharp.Package/CodeAnalysis.CSharp.Package.csproj \
+            --configuration Release \
+            -p:RoslynVersion=${{ env.LTS_ROSLYN_VERSION }} \
+            -p:Version=${{ steps.versions.outputs.lts }} \
+            --output artifacts/lts
 
       - name: Verify STS package on .NET ${{ env.STS_MAJOR }} SDK
         shell: pwsh
-        run: >-
-          ./scripts/verify-package.ps1
-          -PackagePath "artifacts/sts/AndreiShenets.CodeAnalysis.CSharp.${{ steps.versions.outputs.sts }}.nupkg"
-          -ExpectedRoslynFolder "${{ env.STS_ROSLYN_FOLDER }}"
-          -TargetFramework "${{ env.STS_TFM }}"
-          -IncludeCSharp15SmokeTest
+        run: |
+          ./scripts/verify-package.ps1 `
+            -PackagePath "artifacts/sts/AndreiShenets.CodeAnalysis.CSharp.${{ steps.versions.outputs.sts }}.nupkg" `
+            -ExpectedRoslynFolder "${{ env.STS_ROSLYN_FOLDER }}" `
+            -TargetFramework "${{ env.STS_TFM }}" `
+            -IncludeCSharp15SmokeTest
 
       - name: Verify LTS package on .NET ${{ env.LTS_MAJOR }} SDK
         shell: pwsh
-        run: >-
-          ./scripts/verify-package.ps1
-          -PackagePath "artifacts/lts/AndreiShenets.CodeAnalysis.CSharp.${{ steps.versions.outputs.lts }}.nupkg"
-          -ExpectedRoslynFolder "${{ env.LTS_ROSLYN_FOLDER }}"
-          -TargetFramework "${{ env.LTS_TFM }}"
-          -SdkVersion "${{ env.LTS_SDK_FLOOR }}"
+        run: |
+          ./scripts/verify-package.ps1 `
+            -PackagePath "artifacts/lts/AndreiShenets.CodeAnalysis.CSharp.${{ steps.versions.outputs.lts }}.nupkg" `
+            -ExpectedRoslynFolder "${{ env.LTS_ROSLYN_FOLDER }}" `
+            -TargetFramework "${{ env.LTS_TFM }}" `
+            -SdkVersion "${{ env.LTS_SDK_FLOOR }}"
 
       - name: Upload package artifacts
         uses: actions/upload-artifact@v4
