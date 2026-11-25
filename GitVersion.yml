@@ -1,5 +1,4 @@
-workflow: TrunkBased/v1
-mode: Mainline
+workflow: TrunkBased/preview1
 tag-prefix: '[vV]?'
 
 # Major is pinned to the target .NET SDK major (LTS/STS) by the release workflow.
