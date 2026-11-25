@@ -48,7 +48,7 @@ internal static class MemberAccessExpressionSyntaxExtensions
             AccessChain chain = contextual.GetAccessChain();
             AccessChain.Hop? hop = chain.FindCountedHop(contextual);
 
-            uint hopIndentCount = indentationWalker.GetIndentCount(node.GetAccessChainRoot()) + 1;
+            uint hopIndentCount = indentationWalker.GetIndentCount(contextual.GetAccessChainRoot()) + 1;
 
             bool hopBreaks =
                 hop is not null

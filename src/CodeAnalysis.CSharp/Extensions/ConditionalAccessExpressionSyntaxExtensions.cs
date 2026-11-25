@@ -57,7 +57,7 @@ internal static class ConditionalAccessExpressionSyntaxExtensions
             AccessChain chain = contextual.GetAccessChain();
             AccessChain.Hop? hop = chain.FindCountedHop(contextual);
 
-            uint hopIndentCount = indentationWalker.GetIndentCount(node.GetAccessChainRoot()) + 1;
+            uint hopIndentCount = indentationWalker.GetIndentCount(contextual.GetAccessChainRoot()) + 1;
 
             bool hopBreaks =
                 hop is not null
@@ -143,8 +143,19 @@ internal static class ConditionalAccessExpressionSyntaxExtensions
 
         /// <summary>
         /// Joins whitespace-only breaks around the <c>?</c> of an element binding with no separator; a protected
-        /// <c>?</c> keeps its line, one level beyond the receiver's last line, with gaps removed.
+        /// <c>?</c> keeps its line, one level beyond the receiver's last line, and a binding kept below a protected
+        /// <c>?</c> stays at that line's level, with gaps removed.
         /// </summary>
+        /// <example>At level 3:
+        /// <code>
+        /// // Before:
+        ///             items? // keep
+        ///
+        ///             [0]
+        /// // After:
+        ///             items? // keep
+        ///             [0]
+        /// </code></example>
         private (ConditionalAccessExpressionSyntax Node, bool Changed) JoinElementBinding(
             SyntaxToken receiverEnd,
             SyntaxToken question,
@@ -179,13 +190,27 @@ internal static class ConditionalAccessExpressionSyntaxExtensions
                 );
             }
 
-            return node.ReformatBoundaries(
-                [node.Expression, node.OperatorToken],
-                BoundaryLayout.Structural(indentationWalker.GetIndentCount(node.OperatorToken), breakRequired: false),
-                options,
-                newLine,
-                cancellationToken
-            );
+            ConditionalAccessExpressionSyntax contextual = indentationWalker.GetInContext(node);
+
+            (ConditionalAccessExpressionSyntax result, bool questionChanged) =
+                node.ReformatBoundaries(
+                    [node.Expression, node.OperatorToken],
+                    BoundaryLayout.Structural(indentationWalker.GetIndentCount(contextual.OperatorToken), breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            (result, bool boundChanged) =
+                result.ReformatBoundaries(
+                    [result.OperatorToken, result.WhenNotNull],
+                    BoundaryLayout.Structural(indentationWalker.GetIndentCount(contextual.WhenNotNull), breakRequired: false),
+                    options,
+                    newLine,
+                    cancellationToken
+                );
+
+            return (result, questionChanged || boundChanged);
         }
     }
 
