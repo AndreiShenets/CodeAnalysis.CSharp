@@ -70,15 +70,18 @@ internal static class ArrayCreationExpressionSyntaxExtensions
 
         /// <summary>
         /// Predicts whether this creation will be multiline after formatting: a break remains between its own
-        /// parts, or its type or initializer will be multiline. Read-only.
+        /// parts, its type or initializer will be multiline, or its current layout places the initializer below the
+        /// header. Read-only.
         /// </summary>
-        /// <example><c>new int[] { 1, 2 }</c> returns false at default width.</example>
+        /// <example><c>new int[] { 1, 2 }</c> returns false at default width; <c>new int[⏎] { 1 }</c> returns
+        /// true.</example>
         internal bool WillBeMultiline(
             FormattingOptions options,
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken);
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
+            || (node.Initializer is { } initializer && node.PlacesInitializerBelowHeader(initializer, cancellationToken));
     }
 
     extension(ArrayCreationExpressionSyntax node)

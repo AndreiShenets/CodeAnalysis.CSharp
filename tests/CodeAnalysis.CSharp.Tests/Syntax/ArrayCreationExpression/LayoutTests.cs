@@ -325,7 +325,7 @@ public class LayoutTests
             {
                 void M()
                 {
-                    var values = ↓new int[
+                    var values ↓= new int[
                     ] { 1 }↑;
                 }
             }
