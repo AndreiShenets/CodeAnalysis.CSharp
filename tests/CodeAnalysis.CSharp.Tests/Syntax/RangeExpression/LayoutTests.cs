@@ -93,4 +93,41 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(RangeExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joining would lex the range operator and the operand dot as ..."
+    )]
+    public Task No_diagnostic_for_space_keeping_range_operator_apart_from_dot_operand() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            namespace System
+            {
+                public readonly struct Index
+                {
+                    public static implicit operator Index(double d) => default;
+                }
+
+                public readonly struct Range
+                {
+                    public Range(Index start, Index end) { }
+                }
+            }
+
+            class C
+            {
+                void M()
+                {
+                    var r = .. .5;
+                }
+            }
+            """
+        );
 }

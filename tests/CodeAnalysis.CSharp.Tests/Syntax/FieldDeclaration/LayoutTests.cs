@@ -190,4 +190,35 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(FieldDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Spacing normalization keeps the separated value level"
+    )]
+    public Task Fix_excess_whitespace_in_separated_declaration_keeps_value_level_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                public
+                    ↓int  Value =
+                        1↑;
+            }
+            """,
+            """
+            class C
+            {
+                public
+                    int Value =
+                        1;
+            }
+            """
+        );
 }

@@ -1078,4 +1078,38 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Documentation,
+        ExplicitUniqueAttribute = "Documentation comment moves as one block"
+    )]
+    public Task Fix_member_indentation_moves_whole_documentation_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            ↓class C
+            {
+            /// <summary>
+            /// Summary
+            /// </summary>
+                void M() { }
+            }↑
+            """,
+            """
+            class C
+            {
+                /// <summary>
+                /// Summary
+                /// </summary>
+                void M() { }
+            }
+            """
+        );
 }

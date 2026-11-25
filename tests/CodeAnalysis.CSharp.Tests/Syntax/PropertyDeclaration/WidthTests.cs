@@ -449,4 +449,47 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 35,
+        ExplicitUniqueAttribute = "Moved generic property type chops at its new level"
+    )]
+    public Task Fix_overwidth_property_chops_type_arguments_at_moved_type_level_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(35)
+            .VerifyAsync(
+                """
+                using System;
+
+                class C
+                {
+                    ↓public Func<string, bool> Predicate { get; } = _ => true;↑
+                }
+                """,
+                """
+                using System;
+
+                class C
+                {
+                    public
+                        Func<
+                            string,
+                            bool
+                        >
+                        Predicate
+                    {
+                        get;
+                    }
+                        = _ => true;
+                }
+                """
+            );
 }

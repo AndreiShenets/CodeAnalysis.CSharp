@@ -217,4 +217,123 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(PrefixUnaryExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "A joined operand break does not expand the arrow clause"
+    )]
+    public Task Fix_joined_unary_operand_keeps_arrow_clause_inline() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int M(int x) ↓=> -
+                    x↑;
+            }
+            """,
+            """
+            class C
+            {
+                int M(int x) => -x;
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PrefixUnaryExpressionSyntax),
+        typeof(ParenthesizedExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "A joined operand break does not expand the parentheses"
+    )]
+    public Task Fix_joined_unary_operand_keeps_parentheses_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int M(int x) ↓=> (-
+                    x)↑;
+            }
+            """,
+            """
+            class C
+            {
+                int M(int x) => (-x);
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PrefixUnaryExpressionSyntax),
+        typeof(IfStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "A joined operand break does not expand the if header"
+    )]
+    public Task Fix_joined_unary_operand_keeps_if_header_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool flag)
+                {
+                    ↓if (!
+                        flag) return;↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool flag)
+                {
+                    if (!flag)
+                        return;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PrefixUnaryExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "Await operand lexed as a keyword"
+    )]
+    public Task No_diagnostic_for_prefix_operator_joined_with_await_operand() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            using System.Threading.Tasks;
+
+            class C
+            {
+                async Task<bool> M() => !await Task.FromResult(true);
+
+                async Task<int> N() => -await Task.FromResult(1);
+
+                async Task<int> O() => ~await Task.FromResult(1);
+            }
+            """
+        );
 }

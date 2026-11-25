@@ -283,4 +283,41 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(InterpolationSyntax),
+        typeof(InterpolatedStringExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment,
+        Gaps = Gap.SingleBlankLine,
+        ExplicitUniqueAttribute = "Guarded alignment comma after a gap"
+    )]
+    public Task Fix_gap_before_guarded_alignment_comma_is_removed_at_entry_level() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                string M(int x) ↓=> $"{x // keep
+
+                    ,
+                    10}"↑;
+            }
+            """,
+            """
+            class C
+            {
+                string M(int x) =>
+                    $"{
+                        x // keep
+                        ,
+                        10
+                    }";
+            }
+            """
+        );
 }

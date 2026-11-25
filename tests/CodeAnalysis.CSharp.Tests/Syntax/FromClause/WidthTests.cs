@@ -81,4 +81,53 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ImplicitArrayCreationExpressionSyntax),
+        typeof(FromClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 36,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "Moved implicit array source"
+    )]
+    public Task Fix_moved_implicit_array_source_places_braces_at_array_level_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(36)
+            .VerifyAsync(
+                """
+                using System.Linq;
+
+                class C
+                {
+                    void M()
+                    {
+                        var q ↓= from x in new[] { 100, 200 } select x↑;
+                    }
+                }
+                """,
+                """
+                using System.Linq;
+
+                class C
+                {
+                    void M()
+                    {
+                        var q =
+                            from x
+                                in
+                                    new[]
+                                    {
+                                        100,
+                                        200
+                                    }
+                            select x;
+                    }
+                }
+                """
+            );
 }

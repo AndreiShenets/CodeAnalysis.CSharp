@@ -661,4 +661,51 @@ public partial class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 42,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "Nullable and array generic return types stay compact"
+    )]
+    public Task Fix_parameter_chop_keeps_nullable_and_array_generic_return_types_compact_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(42)
+            .VerifyAsync(
+                """
+                using System.Threading.Tasks;
+
+                class C
+                {
+                    ↓public Task<int>? MAsync(string first, string second) => null;↑
+
+                    ↓public Task<int>[] NAsync(string first, string second) => [];↑
+                }
+                """,
+                """
+                using System.Threading.Tasks;
+
+                class C
+                {
+                    public Task<int>? MAsync(
+                        string first,
+                        string second
+                    )
+                        => null;
+
+                    public Task<int>[] NAsync(
+                        string first,
+                        string second
+                    )
+                        => [];
+                }
+                """
+            );
 }

@@ -174,4 +174,52 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 20,
+        ExplicitUniqueAttribute = "Spacing normalization precedes chained assignment placement"
+    )]
+    public Task Fix_excess_whitespace_in_chained_assignment_places_inner_assignment_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M(
+                        int a,
+                        int b,
+                        int c
+                    )
+                    {
+                        a =
+                            ↓b  = c = 1↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M(
+                        int a,
+                        int b,
+                        int c
+                    )
+                    {
+                        a =
+                            b =
+                            c =
+                                1;
+                    }
+                }
+                """
+            );
 }

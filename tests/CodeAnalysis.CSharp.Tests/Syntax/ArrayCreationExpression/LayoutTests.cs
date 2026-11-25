@@ -306,4 +306,43 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ArrayCreationExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "Joined omitted rank moves the initializer"
+    )]
+    public Task Fix_joined_omitted_rank_places_initializer_at_array_level_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    var values = ↓new int[
+                    ] { 1 }↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    var values =
+                        new int[]
+                        {
+                            1
+                        };
+                }
+            }
+            """
+        );
 }

@@ -100,4 +100,45 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(PostfixUnaryExpressionSyntax),
+        typeof(MemberAccessExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Spacing normalization keeps the authored operator break"
+    )]
+    public Task Fix_excess_whitespace_keeps_separated_null_forgiving_operator() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class N
+            {
+                public N Next => this;
+            }
+
+            class C
+            {
+                N M(N? a, N? b) =>
+                    (↓a ??  b↑)
+                        !.Next;
+            }
+            """,
+            """
+            class N
+            {
+                public N Next => this;
+            }
+
+            class C
+            {
+                N M(N? a, N? b) =>
+                    (a ?? b)
+                        !.Next;
+            }
+            """
+        );
 }

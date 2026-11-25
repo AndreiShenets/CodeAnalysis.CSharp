@@ -561,4 +561,36 @@ public class WidthTests
                 );
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterListSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 24,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "Spacing normalization precedes the width chop"
+    )]
+    public Task Fix_excess_whitespace_and_overwidth_chop_type_parameters_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(24)
+            .VerifyAsync(
+                """
+                class
+                    VeryLongClassName↓<  T ,  U  >↑
+                { }
+                """,
+                """
+                class
+                    VeryLongClassName<
+                        T,
+                        U
+                    >
+                { }
+                """
+            );
 }

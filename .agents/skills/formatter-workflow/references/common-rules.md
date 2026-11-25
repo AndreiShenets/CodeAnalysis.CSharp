@@ -5,7 +5,7 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 ## Defaults
 
 - **Preservation:** retain authored breaks except at selected transformations.
-- **Protected content:** preserve literal contents, documentation, directives, and disabled text. Ordinary comments follow [comments](#comments) and the [shared trivia operations](implementation-notes.md#shared-operations); raw-string indentation follows [raw-string alignment](#structural-layout).
+- **Protected content:** preserve literal contents, documentation, directives, and disabled text. Ordinary comments follow [comments](#comments) and the [shared trivia operations](implementation-notes.md#shared-operations); raw-string indentation follows [raw-string alignment](#structural-layout). A documentation comment moves as one block: every line takes the same new indentation, and the text after it stays verbatim.
 - **Hosts:** format supported kinds in every valid context. Exclusions apply only to the named part.
 
 ## Structural layout

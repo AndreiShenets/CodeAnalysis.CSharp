@@ -685,4 +685,44 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Lone equals after a multiline deconstruction target"
+    )]
+    public Task Fix_lone_trailing_equals_after_multiline_deconstruction_joins_value() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M((int, int, int) values)
+                {
+                    ↓var (firstValue,
+                        secondValue, thirdValue) =
+                        values↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M((int, int, int) values)
+                {
+                    var (
+                        firstValue,
+                        secondValue,
+                        thirdValue
+                    )
+                        = values;
+                }
+            }
+            """
+        );
 }

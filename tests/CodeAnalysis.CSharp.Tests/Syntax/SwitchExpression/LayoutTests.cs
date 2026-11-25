@@ -415,4 +415,78 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty,
+        Gaps = Gap.SingleBlankLine,
+        ExplicitUniqueAttribute = "Separated switch keyword continues one level in"
+    )]
+    public Task Fix_separated_switch_keyword_after_single_line_governing_expression_places_empty_body_relative_to_it() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int M(int x) ↓=> x
+                        switch
+                    {
+
+                    }↑;
+            }
+            """,
+            """
+            class C
+            {
+                int M(int x) =>
+                    x
+                        switch
+                        {
+                        };
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single,
+        ExplicitUniqueAttribute = "Separated switch keyword continues one level in"
+    )]
+    public Task Fix_separated_switch_keyword_after_single_line_governing_expression_places_arms_relative_to_it() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                string N(int x) ↓=> x
+                        switch
+                    {
+                        _ => "a"
+                    }↑;
+            }
+            """,
+            """
+            class C
+            {
+                string N(int x) =>
+                    x
+                        switch
+                        {
+                            _ => "a"
+                        };
+            }
+            """
+        );
 }

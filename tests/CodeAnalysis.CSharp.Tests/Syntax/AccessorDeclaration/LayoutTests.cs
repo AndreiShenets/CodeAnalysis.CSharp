@@ -494,4 +494,31 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(AccessorDeclarationSyntax),
+        typeof(AccessorListSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Gap between attribute list and modifier"
+    )]
+    public Task Fix_excess_whitespace_after_accessor_attribute_list() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                public int P { get; ↓[System.Obsolete]  private set;↑ }
+            }
+            """,
+            """
+            class C
+            {
+                public int P { get; [System.Obsolete] private set; }
+            }
+            """
+        );
 }
