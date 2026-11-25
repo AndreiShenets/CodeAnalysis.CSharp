@@ -37,6 +37,14 @@ internal static class MaxLineLengthExtensions
             > limit;
 
         /// <summary>
+        /// Returns the syntax width of an inclusive token range on its first physical line, measured as
+        /// <see cref="IsSyntaxWidthExceeded"/> measures it.
+        /// </summary>
+        /// <example><c>if ("""</c> through the raw string: 7, its first line only.</example>
+        internal long GetSyntaxWidth(SyntaxToken last, uint indentSize, CancellationToken cancellationToken) =>
+            MeasureLineWidth(token, backwards: false, last, indentSize, includeBoundaryTrivia: false, cancellationToken);
+
+        /// <summary>
         /// Tests the syntax width an inclusive token range will have once its whitespace-only breaks join: each
         /// whitespace gap, including one that crosses lines, counts at the separator inline spacing will set, or
         /// one space when the gap's owner keeps it. Other gaps count their text without line breaks. Excludes the
