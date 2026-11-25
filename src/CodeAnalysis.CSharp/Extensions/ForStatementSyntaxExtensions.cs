@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -23,7 +24,7 @@ internal static class ForStatementSyntaxExtensions
         /// </summary>
         /// <remarks>
         /// The header expands when it is multiline (including a break after <c>(</c> or a guarded <c>)</c>),
-        /// has several declarators (always chopped by their declaration), has a list of two or more entries
+        /// has a condition, initializer or incrementor that will be multiline, has several declarators (always chopped by their declaration), has a list of two or more entries
         /// and more than 50 columns of contents, or finally when its line is over width. Expanded, every
         /// section starts a line at baseline + 1, entries after the first in a list at baseline + 2, and
         /// <c>)</c> at the baseline; whitespace-only breaks before <c>;</c> and <c>,</c> join the preceding
@@ -174,9 +175,14 @@ internal static class ForStatementSyntaxExtensions
                 return true;
             }
 
-            // A header expression that will be multiline, such as a binary unit that chops, expands the header.
-            if (node.Condition is { } condition
-                && condition.WillBeMultiline(options, indentationWalker, cancellationToken)
+            // A header expression that will be multiline, such as a binary unit that chops or a nested conditional,
+            // expands the header.
+            if ((
+                    node.Condition is { } condition
+                    && condition.WillBeMultiline(options, indentationWalker, cancellationToken)
+                )
+                || node.Initializers.Any(entry => entry.WillBeMultiline(options, indentationWalker, cancellationToken))
+                || node.Incrementors.Any(entry => entry.WillBeMultiline(options, indentationWalker, cancellationToken))
             )
             {
                 return true;
