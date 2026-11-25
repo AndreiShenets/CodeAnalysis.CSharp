@@ -60,9 +60,11 @@ internal static class GenericNameSyntaxExtensions
             }
 
             // A guarded opener still sharing a comment's final line is separated to its own-line level.
+            TypeArgumentListSyntax contextualList = indentationWalker.GetInContext(node).TypeArgumentList;
+
             uint openerIndentCount =
-                indentationWalker.GetIndentCount(node.TypeArgumentList)
-                + (indentationWalker.IsLeading(opener) ? 0u : 1u);
+                indentationWalker.GetIndentCount(contextualList)
+                + (indentationWalker.IsLeading(contextualList.LessThanToken) ? 0u : 1u);
 
             return node.ReformatBoundaries(
                 [identifier, node.TypeArgumentList],
