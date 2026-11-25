@@ -1045,14 +1045,26 @@ internal sealed class StructuralHonestyIndentationWalker
             )
                 => (parent, 0),
 
-            // A separated switch keyword and the switch-expression braces stay at the expression baseline.
-            (
-                SyntaxKind.SwitchKeyword
-                or SyntaxKind.OpenBraceToken
-                or SyntaxKind.CloseBraceToken,
-                SwitchExpressionSyntax
-            )
-                => (parent, 0),
+            // A switch keyword separated from a single-line governing expression continues one level in, as with
+            // does; after a multiline governing expression it stays at the expression baseline.
+            (SyntaxKind.SwitchKeyword, SwitchExpressionSyntax switchExpression)
+                => (
+                    parent,
+                    isFirstCodeOnLine
+                    && !switchExpression.GoverningExpression.Span.IsMultiline(parent.SyntaxTree, _cancellationToken)
+                        ? 1u
+                        : 0u
+                ),
+
+            // The braces follow a line-leading switch keyword's line, otherwise the expression baseline; arms and
+            // commas use one level beyond the opener.
+            (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, SwitchExpressionSyntax switchExpression)
+                => IsFirstCodeOnLine(switchExpression.SwitchKeyword)
+                    ? (switchExpression.SwitchKeyword, 0u)
+                    : (parent, 0u),
+
+            (SyntaxKind.SwitchExpressionArm or SyntaxKind.CommaToken, SwitchExpressionSyntax switchExpression)
+                => (switchExpression.OpenBraceToken, 1),
 
             // A separated arm result below a leading arrow continues the arrow's line.
             (_, SwitchExpressionArmSyntax arm)
