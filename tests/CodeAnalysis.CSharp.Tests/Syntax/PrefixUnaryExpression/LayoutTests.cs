@@ -239,11 +239,11 @@ public class LayoutTests
             """
             class C
             {
-                int M(int x) ↓=> -
+                int M(int x) => ↓-
                     x↑;
 
-                int N(int x) ↓=> (-
-                    x)↑;
+                int N(int x) => (↓-
+                    x↑);
 
                 void O(bool flag)
                 {
