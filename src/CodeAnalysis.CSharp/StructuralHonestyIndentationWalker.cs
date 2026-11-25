@@ -525,12 +525,13 @@ internal sealed class StructuralHonestyIndentationWalker
                 => (parent, 0),
 
             // A header-section declaration already sits one level beyond its statement.
+            // A spaced declaration is detached; its registered counterpart keeps the host.
             (SyntaxKind.VariableDeclarator, VariableDeclarationSyntax declaration)
                 when !isFirstCodeOnLine
-                    && declaration.Parent is { } host
+                    && GetPartWithParent(declaration).AsNode() is VariableDeclarationSyntax { Parent: { } host } contextual
                     && host is not (ForStatementSyntax or UsingStatementSyntax or FixedStatementSyntax)
-                    && GetFirstToken(declaration) != GetFirstHeaderToken(host)
-                    && IsFirstCodeOnLine(declaration)
+                    && GetFirstToken(contextual) != GetFirstHeaderToken(host)
+                    && IsFirstCodeOnLine(contextual)
                 => (parent, 1),
 
             (_, RefTypeSyntax)
