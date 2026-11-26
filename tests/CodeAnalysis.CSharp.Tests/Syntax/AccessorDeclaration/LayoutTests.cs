@@ -478,6 +478,8 @@ public class LayoutTests
                 public int Q { ↓get	 => 0 ;↑ ↓protected  internal  set  { }↑ }
 
                 public event System.Action E { ↓add  { }↑ ↓remove  { }↑ }
+
+                public int R { get; ↓[O]  private set;↑ }
             }
             """,
             """
@@ -491,6 +493,8 @@ public class LayoutTests
                 public int Q { get => 0; protected internal set { } }
 
                 public event System.Action E { add { } remove { } }
+
+                public int R { get; [O] private set; }
             }
             """
         );

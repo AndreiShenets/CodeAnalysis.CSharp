@@ -68,8 +68,9 @@ internal static class ParenthesizedExpressionSyntaxExtensions
         }
 
         /// <summary>
-        /// Predicts whether these parentheses will be multiline after formatting: they are multiline now, or
-        /// their expression will be multiline through its own formatting.
+        /// Predicts whether these parentheses will be multiline after formatting: a break remains at their own
+        /// boundaries, or their expression will be multiline through its own formatting. A break inside the
+        /// expression that its owner will join does not count.
         /// </summary>
         /// <example>
         /// <c>(isA || isB)</c> at default width: false. <c>(isA || isB || isC || isD)</c>: true, the binary
@@ -80,7 +81,16 @@ internal static class ParenthesizedExpressionSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            !node.OpenParenToken.Span.ConnectsOnTheSameLineWith(
+                node.Expression.GetFirstToken().Span,
+                node.SyntaxTree,
+                cancellationToken
+            )
+            || !node.Expression.GetLastToken().Span.ConnectsOnTheSameLineWith(
+                node.CloseParenToken.Span,
+                node.SyntaxTree,
+                cancellationToken
+            )
             || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
     }
 

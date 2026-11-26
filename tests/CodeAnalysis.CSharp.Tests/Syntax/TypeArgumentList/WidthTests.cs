@@ -360,7 +360,7 @@ public class WidthTests
             {
                 void M(string text)
                 {
-                    Dictionary<string, int> lookup = ↓text.Split(',').ToDictionary(part => part, part => part.Length, StringComparer.Ordinal)↑;
+                    Dictionary<string, int> lookup ↓= text.Split(',').ToDictionary(part => part, part => part.Length, StringComparer.Ordinal)↑;
                 }
             }
             """,
@@ -374,7 +374,8 @@ public class WidthTests
                 void M(string text)
                 {
                     Dictionary<string, int> lookup =
-                        text.Split(',').ToDictionary(part => part, part => part.Length, StringComparer.Ordinal);
+                        text.Split(',')
+                            .ToDictionary(part => part, part => part.Length, StringComparer.Ordinal);
                 }
             }
             """

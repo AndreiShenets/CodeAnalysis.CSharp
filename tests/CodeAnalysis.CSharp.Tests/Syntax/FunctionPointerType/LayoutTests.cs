@@ -113,6 +113,10 @@ public class LayoutTests
                     ↓delegate* // second
                                 managed // third
                     <int, void>↑ successive;
+
+                    delegate* // fourth
+                        managed↓<int,
+                        void>↑ multiline;
                 }
                 """,
                 """
@@ -124,6 +128,12 @@ public class LayoutTests
                     delegate* // second
                         managed // third
                         <int, void> successive;
+
+                    delegate* // fourth
+                        managed<
+                            int,
+                            void
+                        > multiline;
                 }
                 """
             );

@@ -16,8 +16,10 @@ internal static class SwitchExpressionSyntaxExtensions
         /// body always chops: <c>{</c> and <c>}</c> start their own lines at B and each arm at B + 1. Whitespace-only
         /// breaks before commas join; a trailing comma is kept. A blank line separates a multiline arm from its
         /// neighbors; other authored gaps between arms are preserved, brace-edge gaps removed. After a multiline
-        /// governing expression, <c>switch</c> and <c>{</c> start their own lines at B; an empty body otherwise keeps
-        /// its shape. Governing-expression and arm interiors stay with their owners.
+        /// governing expression, <c>switch</c> and <c>{</c> start their own lines at B. A <c>switch</c> separated
+        /// from a single-line governing expression stays on its own line at B + 1, and the braces and arms follow
+        /// it one level in, as <c>with</c> does; a separated empty body loses its gaps. An empty body otherwise
+        /// keeps its shape. Governing-expression and arm interiors stay with their owners.
         /// </summary>
         /// <example>At baseline 2:
         /// <code>
@@ -29,6 +31,17 @@ internal static class SwitchExpressionSyntaxExtensions
         ///             1 =&gt; "a",
         ///             _ =&gt; "b"
         ///         }
+        /// // Before:
+        ///         x
+        ///             switch
+        ///         {
+        ///
+        ///         }
+        /// // After:
+        ///         x
+        ///             switch
+        ///             {
+        ///             }
         /// // Before and after (unchanged):
         ///         x switch { }
         /// </code></example>
@@ -48,11 +61,21 @@ internal static class SwitchExpressionSyntaxExtensions
                     .Select(arm => arm.WillBeMultiline(options, indentationWalker, cancellationToken))
                     .ToArray();
 
+            // A keyword separated from a single-line governing expression continues one level in, and the body
+            // follows its line, as with does.
+            bool keywordSeparated =
+                !governingMultiline
+                && !node.GoverningExpression.GetLastToken()
+                    .Span
+                    .ConnectsOnTheSameLineWith(node.SwitchKeyword.Span, node.SyntaxTree, cancellationToken);
+
+            uint bodyIndentCount = keywordSeparated ? indentCount + 1 : indentCount;
+
             (SwitchExpressionSyntax result, bool keywordChanged) =
-                governingMultiline
+                governingMultiline || keywordSeparated
                     ? node.ReformatBoundaries(
                         [node.GoverningExpression, node.SwitchKeyword],
-                        BoundaryLayout.Structural(indentCount, breakRequired: true),
+                        BoundaryLayout.Structural(bodyIndentCount, breakRequired: true),
                         options,
                         newLine,
                         cancellationToken
@@ -63,9 +86,10 @@ internal static class SwitchExpressionSyntaxExtensions
                 result.ReformatBoundaries(
                     [result.SwitchKeyword, result.OpenBraceToken],
                     BoundaryLayout.Structural(
-                        indentCount,
+                        bodyIndentCount,
                         breakRequired:
                             governingMultiline
+                            || keywordSeparated
                             || result.Arms.Count > 0
                     ),
                     options,
@@ -75,11 +99,21 @@ internal static class SwitchExpressionSyntaxExtensions
 
             if (result.Arms.Count == 0)
             {
-                return (result, keywordChanged || openerChanged);
+                // A separated empty body loses its gaps; its closer keeps its line.
+                (result, bool closerChanged) =
+                    result.ReformatBoundaries(
+                        [result.OpenBraceToken, result.CloseBraceToken],
+                        BoundaryLayout.Structural(bodyIndentCount, breakRequired: false),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                return (result, keywordChanged || openerChanged || closerChanged);
             }
 
             (result, bool bodyChanged) =
-                result.ReformatArms(options, indentCount, armsWillBeMultiline, newLine, cancellationToken);
+                result.ReformatArms(options, bodyIndentCount, armsWillBeMultiline, newLine, cancellationToken);
 
             return (
                 result,

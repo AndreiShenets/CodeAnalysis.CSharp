@@ -218,6 +218,7 @@ internal static class AccessorDeclarationSyntaxExtensions
                 _ when right.Is(node.Body) => InlineSeparator.Space,
                 _ when right.Is(node.ExpressionBody) => InlineSeparator.Space,
                 _ when right.IsIn(node.AttributeLists) => InlineSeparator.None,
+                _ when left.IsIn(node.AttributeLists) => InlineSeparator.Space,
                 _ => null
             };
     }

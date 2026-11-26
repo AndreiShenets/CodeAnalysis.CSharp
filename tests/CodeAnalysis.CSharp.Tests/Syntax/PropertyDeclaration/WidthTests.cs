@@ -449,4 +449,42 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 35
+    )]
+    public Task Fix_overwidth_property_moves_initializer_then_accessor_list_then_name_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(35)
+            .VerifyAsync(
+                """
+                using System;
+
+                class C
+                {
+                    ↓public Func<string, bool> Predicate { get; } = _ => true;↑
+                }
+                """,
+                """
+                using System;
+
+                class C
+                {
+                    public Func<string, bool>
+                        Predicate
+                    {
+                        get;
+                    }
+                        = _ => true;
+                }
+                """
+            );
 }

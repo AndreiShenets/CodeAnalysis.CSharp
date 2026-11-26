@@ -179,6 +179,10 @@ public class LayoutTests
             class C
             {
                 ↓[Obsolete]  	 public  static  int Value = 1  ;↑
+
+                public
+                    ↓int  Other =
+                        1↑;
             }
             """,
             """
@@ -187,6 +191,10 @@ public class LayoutTests
             class C
             {
                 [Obsolete] public static int Value = 1;
+
+                public
+                    int Other =
+                        1;
             }
             """
         );

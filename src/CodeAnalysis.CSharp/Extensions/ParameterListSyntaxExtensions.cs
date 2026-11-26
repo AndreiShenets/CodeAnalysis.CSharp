@@ -65,7 +65,7 @@ internal static class ParameterListSyntaxExtensions
 
             if (result.Parameters.Count > 0
                 && !authoredMultiline
-                && result.OpenParenToken.IsMaxLineLengthExceeded(options, cancellationToken)
+                && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
             )
             {
                 (result, widthChanged) =

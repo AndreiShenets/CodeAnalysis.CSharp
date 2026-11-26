@@ -40,7 +40,7 @@ internal static class InterpolationSyntaxExtensions
         ///                     .OrderBy(x => x)
         ///                     .First():N0} end";
         /// // Before and after (unchanged):
-        ///             $"Value { name,10 } end";
+        ///             $"Value {name,10} end";
         /// </code></example>
         internal (InterpolationSyntax Node, bool Changed) ReformatLayout(
             FormattingOptions options,
@@ -66,6 +66,21 @@ internal static class InterpolationSyntaxExtensions
                     newLine,
                     cancellationToken
                 );
+
+            if (result.AlignmentClause is { } guardedAlignment)
+            {
+                // A comment-guarded comma keeps its line at the entry level, without a gap.
+                (result, bool commaChanged) =
+                    result.ReformatBoundaries(
+                        [result.Expression, guardedAlignment],
+                        BoundaryLayout.Attached(indentCount + 1, breakRequired: false),
+                        options,
+                        newLine,
+                        cancellationToken
+                    );
+
+                entriesChanged |= commaChanged;
+            }
 
             if (result.AlignmentClause is { } alignment)
             {
@@ -167,8 +182,8 @@ internal static class InterpolationSyntaxExtensions
         /// <example><code><![CDATA[
         /// // Before:
         /// { n ,5 :D2 }
-        /// // After:
-        /// {n,5:D2}
+        /// // After (the space before } belongs to the format text):
+        /// {n,5:D2 }
         /// ]]></code></example>
         internal (InterpolationSyntax Node, bool Changed) NormalizeInlineSpacing() =>
             node.WithOwnedInlineSpacing(node.InlineSeparatorFor);

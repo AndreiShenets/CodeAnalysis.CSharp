@@ -11,7 +11,8 @@ internal static class RangeExpressionSyntaxExtensions
     extension(RangeExpressionSyntax node)
     {
         /// <summary>
-        /// Joins whitespace-only breaks on both sides of <c>..</c> with no separator; protective trivia keeps the
+        /// Joins whitespace-only breaks on both sides of <c>..</c> with no separator, or one space where joining would
+        /// lex differently (<c>.. .5</c>); protective trivia keeps the
         /// following part on its own line at the range's baseline + 1 with structural gaps removed. Omitted operands
         /// have no boundary. No width-driven break is selected. The containing owner places the range; the operands
         /// keep their interiors.
@@ -43,12 +44,12 @@ internal static class RangeExpressionSyntaxExtensions
             bool leftChanged = false;
             bool rightChanged = false;
 
-            if (result.LeftOperand is not null)
+            if (result.LeftOperand is { } leftOperand)
             {
                 (result, leftChanged) =
                     result.ReformatUnaryOperandBoundary(
                         static current => (current.LeftOperand, current.OperatorToken),
-                        InlineSeparator.None,
+                        leftOperand.GetLastToken().SeparatorKeepingTokens(result.OperatorToken),
                         indentCount,
                         options,
                         newLine,
@@ -56,12 +57,12 @@ internal static class RangeExpressionSyntaxExtensions
                     );
             }
 
-            if (result.RightOperand is not null)
+            if (result.RightOperand is { } rightOperand)
             {
                 (result, rightChanged) =
                     result.ReformatUnaryOperandBoundary(
                         static current => (current.OperatorToken, current.RightOperand),
-                        InlineSeparator.None,
+                        result.OperatorToken.SeparatorKeepingTokens(rightOperand.GetFirstToken()),
                         indentCount,
                         options,
                         newLine,
@@ -109,6 +110,8 @@ internal static class RangeExpressionSyntaxExtensions
         /// start .. end
         /// // After:
         /// start..end
+        /// // Unchanged: "...5" would not lex as ".." ".5"
+        /// .. .5
         /// ]]></code></example>
         internal (RangeExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
             node.WithOwnedInlineSpacing(node.InlineSeparatorFor);
@@ -120,8 +123,8 @@ internal static class RangeExpressionSyntaxExtensions
         internal InlineSeparator? InlineSeparatorFor(SyntaxNodeOrToken left, SyntaxNodeOrToken right) =>
             (left, right) switch
             {
-                _ when left.Is(node.LeftOperand) => InlineSeparator.None,
-                _ when left.Is(node.OperatorToken) => InlineSeparator.None,
+                _ when left.Is(node.LeftOperand) => left.LastToken().SeparatorKeepingTokens(node.OperatorToken),
+                _ when left.Is(node.OperatorToken) => node.OperatorToken.SeparatorKeepingTokens(right.FirstToken()),
                 _ => null
             };
     }

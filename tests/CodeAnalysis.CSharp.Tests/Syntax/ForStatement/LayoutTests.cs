@@ -493,4 +493,46 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ForStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_nested_conditional_incrementor_uses_incrementor_level_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int n, bool a, bool b)
+                {
+                    ↓for (int i = 0; i < n; i += a ? 1 : b ? 2 : 0) return;↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int n, bool a, bool b)
+                {
+                    for (
+                        int i = 0;
+                        i < n;
+                        i +=
+                            a
+                                ? 1
+                                : b
+                                    ? 2
+                                    : 0
+                    )
+                        return;
+                }
+            }
+            """
+        );
 }

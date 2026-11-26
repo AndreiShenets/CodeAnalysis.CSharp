@@ -285,11 +285,13 @@ internal static class HeaderPartWidthExtensions
         /// Tests whether this token shares the supplied line-leading token's line and starts exactly one
         /// indentation level (<c>indent_size</c> columns) after it, so continuation lines at the next level
         /// align with this token. Measures the syntax width from the line-leading token through the code before
-        /// this token; inline tabs count as <c>indent_size</c>.
+        /// this token; inline tabs count as <c>indent_size</c>. The token's own first-line width is measured the
+        /// same way, so a multiline or tab-holding token aligns like any other.
         /// </summary>
         /// <example>With four-space indentation, for the condition's first token and the keyword:
         /// <code><![CDATA[
         /// // if (a            → true; "if (" is four columns wide
+        /// // if ("""          → true; a raw string starts like any token
         /// // switch (a        → false; "switch (" is eight columns wide
         /// // if(a             → false; "if(" is three columns wide
         /// ]]></code></example>
@@ -299,18 +301,9 @@ internal static class HeaderPartWidthExtensions
             CancellationToken cancellationToken
         ) =>
             lineStart.Span.ConnectsOnTheSameLineWith(token.Span, token.SyntaxTree!, cancellationToken)
-            && lineStart.IsSyntaxWidthExceeded(
-                token,
-                options.IndentSize - 1 + (uint)token.Span.Length,
-                options.IndentSize,
-                cancellationToken
-            )
-            && !lineStart.IsSyntaxWidthExceeded(
-                token,
-                options.IndentSize + (uint)token.Span.Length,
-                options.IndentSize,
-                cancellationToken
-            );
+            && lineStart.GetSyntaxWidth(token, options.IndentSize, cancellationToken)
+                - token.GetSyntaxWidth(token, options.IndentSize, cancellationToken)
+                == options.IndentSize;
     }
 
     extension(SyntaxNodeOrToken part)

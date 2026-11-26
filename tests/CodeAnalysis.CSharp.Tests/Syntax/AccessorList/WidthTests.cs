@@ -44,14 +44,14 @@ public class WidthTests
         MaxLineLength = 52,
         Items = ItemCount.Multiple
     )]
-    public Task Fix_full_declaration_width_expands_list_before_host_moves_it_and_preserves_fitting_accessors() =>
+    public Task Fix_full_declaration_width_expands_list_with_host_and_preserves_fitting_accessors() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(52)
             .VerifyAsync(
                 """
                 class C
                 {
-                    public int Initialized ↓{ get => 0; set => System.GC.KeepAlive(value); }↑
+                    ↓public int Initialized { get => 0; set => System.GC.KeepAlive(value); }↑
                 }
                 """,
                 """
@@ -121,7 +121,7 @@ public class WidthTests
                 """
                 class C
                 {
-                    int P ↓{ get; set; }↑ // suffix
+                    ↓int P { get; set; }↑ // suffix
                 }
                 """,
                 """

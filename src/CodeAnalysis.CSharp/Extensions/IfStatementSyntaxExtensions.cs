@@ -74,9 +74,8 @@ internal static class IfStatementSyntaxExtensions
                         .WithOpenParenToken(node.OpenParenToken.WithLeadingTrivia(leadingTrivia))
                     : node;
 
-            bool multilineCondition =
-                result.Condition.HasMultilineSpan(cancellationToken)
-                || node.Condition.WillBeMultiline(options, indentationWalker, cancellationToken);
+            // A break inside the condition that its owner will join does not count.
+            bool multilineCondition = node.Condition.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             // An authored break before ')' keeps the parentheses separated, so a single-line condition starts its own
             // line too.

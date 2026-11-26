@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
@@ -34,6 +35,55 @@ internal static class MaxLineLengthExtensions
         ) =>
             MeasureLineWidth(token, backwards: false, last, indentSize, includeBoundaryTrivia: false, cancellationToken)
             > limit;
+
+        /// <summary>
+        /// Returns the syntax width of an inclusive token range on its first physical line, measured as
+        /// <see cref="IsSyntaxWidthExceeded"/> measures it.
+        /// </summary>
+        /// <example><c>if ("""</c> through the raw string: 7, its first line only.</example>
+        internal long GetSyntaxWidth(SyntaxToken last, uint indentSize, CancellationToken cancellationToken) =>
+            MeasureLineWidth(token, backwards: false, last, indentSize, includeBoundaryTrivia: false, cancellationToken);
+
+        /// <summary>
+        /// Tests the syntax width an inclusive token range will have once its whitespace-only breaks join: each
+        /// whitespace gap, including one that crosses lines, counts at the separator inline spacing will set, or
+        /// one space when the gap's owner keeps it. Other gaps count their text without line breaks. Excludes the
+        /// first token's leading trivia and the last token's trailing trivia; equality fits.
+        /// </summary>
+        /// <remarks>Use it only when the caller knows the range's breaks will join.</remarks>
+        /// <example><code>
+        /// [1, 2, ..
+        ///     var rest]
+        /// // Range: [ through ]. Joined width: 19 for "[1, 2, .. var rest]".
+        /// </code></example>
+        internal bool IsJoinedSyntaxWidthExceeded(
+            SyntaxToken last,
+            uint limit,
+            uint indentSize,
+            CancellationToken cancellationToken
+        )
+        {
+            long width = 0;
+
+            for (SyntaxToken current = token; current.RawKind != 0;)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                _ = AddTextWidth(current.Text, backwards: false, indentSize, ref width, cancellationToken);
+
+                if (current == last || width > limit)
+                {
+                    break;
+                }
+
+                SyntaxToken next = current.GetNextToken(includeZeroWidth: true);
+
+                width += current.JoinedGapWidth(next);
+                current = next;
+            }
+
+            return width > limit;
+        }
 
         /// <summary>
         /// Tests the full physical line containing the token's start in the current syntax snapshot.
@@ -367,6 +417,24 @@ internal static class MaxLineLengthExtensions
         }
 
         return width;
+    }
+
+    /// <summary>
+    /// Returns a gap's width once a whitespace-only break in it joins: the separator inline spacing will set, or
+    /// one space when the owner keeps the gap. A gap holding other trivia counts its text without line breaks.
+    /// </summary>
+    /// <example><c>..⏎    var</c> in a slice: 1. <c>[⏎    1</c> in a list: 0.</example>
+    private static long JoinedGapWidth(this SyntaxToken left, SyntaxToken right)
+    {
+        IEnumerable<SyntaxTrivia> gap = left.TrailingTrivia.Concat(right.LeadingTrivia);
+
+        if (gap.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) || trivia.IsKind(SyntaxKind.EndOfLineTrivia)))
+        {
+            return left.PredictInlineSeparator(right) is InlineSeparator.None ? 0 : 1;
+        }
+
+        return gap.Where(static trivia => !trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+            .Sum(static trivia => (long)trivia.ToFullString().Length);
     }
 
     /// <summary>

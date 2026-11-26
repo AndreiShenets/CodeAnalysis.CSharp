@@ -35,7 +35,7 @@ internal static class MemberBindingExpressionSyntaxExtensions
             node.ReformatHopName(
                 node.OperatorToken,
                 node.Name,
-                indentationWalker.GetIndentCount(node.Name),
+                indentationWalker.GetIndentCount(indentationWalker.GetInContext(node).Name),
                 options,
                 newLine,
                 cancellationToken

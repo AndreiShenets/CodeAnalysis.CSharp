@@ -166,10 +166,8 @@ internal static class InterpolatedStringExpressionSyntaxExtensions
         /// default C# formatter. Other gaps keep their authored spacing; child interiors belong to their own owners.
         /// </summary>
         /// <example><code><![CDATA[
-        /// // Before:
+        /// // Before and after (unchanged: the spaces are literal text, not gaps):
         /// $" {n,5:D2}   {n} "
-        /// // After:
-        /// $"{n,5:D2} {n}"
         /// ]]></code></example>
         internal (InterpolatedStringExpressionSyntax Node, bool Changed) NormalizeInlineSpacing() =>
             node.WithOwnedInlineSpacing(node.InlineSeparatorFor);

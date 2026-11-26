@@ -136,7 +136,7 @@ Non-whitespace trivia, such as a comment, directive, or disabled text, on a boun
 _Avoid_: Guarding trivia, protected trivia
 
 **Protected content**:
-Literal contents, documentation comments, directives, and disabled text, which formatting keeps verbatim. Raw-string indentation is layout, not literal content.
+Literal contents, documentation comments, directives, and disabled text, which formatting keeps verbatim. Raw-string indentation and the line indentation of a documentation comment are layout, not content.
 
 **Raw-string indentation**:
 The whitespace before a multiline raw string's closing `"""`, which the compiler removes from every content line. It is not part of the string's value.

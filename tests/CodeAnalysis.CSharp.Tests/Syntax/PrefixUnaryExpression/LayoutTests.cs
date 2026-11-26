@@ -113,15 +113,20 @@ public class LayoutTests
         WidthPosition.NotRelevant,
         Items = ItemCount.Multiple
     )]
-    public Task No_diagnostic_for_single_space_keeping_adjacent_operators_apart() =>
+    public Task No_diagnostic_for_operator_separators_that_keep_the_tokens() =>
         StructuralHonestyAnalyzer.VerifyAsync(
             """
+            using System.Threading.Tasks;
+
             class C
             {
                 int M(int x) => - -x;
                 int N(int x) => + +x;
                 int O(int x) => - --x;
                 int P(int x) => + ++x;
+                async Task<bool> Q() => !await Task.FromResult(true);
+                async Task<int> R() => -await Task.FromResult(1);
+                async Task<int> S() => ~await Task.FromResult(1);
             }
             """
         );
@@ -213,6 +218,51 @@ public class LayoutTests
                 void M(int x)
                 {
                     x = - -x;
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(PrefixUnaryExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joined_operand_break_does_not_expand_its_host() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int M(int x) => ↓-
+                    x↑;
+
+                int N(int x) => (↓-
+                    x↑);
+
+                void O(bool flag)
+                {
+                    ↓if (!
+                        flag) return;↑
+                }
+            }
+            """,
+            """
+            class C
+            {
+                int M(int x) => -x;
+
+                int N(int x) => (-x);
+
+                void O(bool flag)
+                {
+                    if (!flag)
+                        return;
                 }
             }
             """

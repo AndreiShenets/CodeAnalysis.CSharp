@@ -137,6 +137,21 @@ public class LayoutTests
                         _ => "b"
 
                     }↑;
+
+                string Keyword(int x) =>
+                    ↓x
+                        switch
+                    {
+                        1 => "a",
+                        _ => "b"
+                    }↑;
+
+                int EmptyKeyword(int x) =>
+                    ↓x
+                        switch
+                    {
+
+                    }↑;
             }
             """,
             """
@@ -155,6 +170,20 @@ public class LayoutTests
                         1 => "a",
                         _ => "b"
                     };
+
+                string Keyword(int x) =>
+                    x
+                        switch
+                        {
+                            1 => "a",
+                            _ => "b"
+                        };
+
+                int EmptyKeyword(int x) =>
+                    x
+                        switch
+                        {
+                        };
             }
             """
         );

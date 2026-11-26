@@ -159,4 +159,55 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ListPatternSyntax),
+        typeof(IsPatternExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_overwidth_list_pattern_with_separated_slice_designation_reaches_stable_layout_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int[] items)
+                {
+                    bool matchesTheExpectedShapeOfTheIncomingItemsArray ↓= items is [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, ..
+                        var rest]↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int[] items)
+                {
+                    bool matchesTheExpectedShapeOfTheIncomingItemsArray =
+                        items
+                            is [
+                                1,
+                                2,
+                                3,
+                                4,
+                                5,
+                                6,
+                                7,
+                                8,
+                                9,
+                                10,
+                                11,
+                                12,
+                                13,
+                                .. var rest
+                            ];
+                }
+            }
+            """
+        );
 }

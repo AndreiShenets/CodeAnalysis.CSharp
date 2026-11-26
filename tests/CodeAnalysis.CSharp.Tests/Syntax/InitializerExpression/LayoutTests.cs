@@ -154,6 +154,14 @@ public class LayoutTests
                     ↓new P(
                         1
                     ) { A = 2 }↑;
+
+                object spaced =
+                    new P
+                    ↓{  A = 3  }↑;
+
+                object collection =
+                    new System.Collections.Generic.List<int>
+                    ↓{4}↑;
             }
             """,
             """
@@ -180,6 +188,18 @@ public class LayoutTests
                     )
                     {
                         A = 2
+                    };
+
+                object spaced =
+                    new P
+                    {
+                        A = 3
+                    };
+
+                object collection =
+                    new System.Collections.Generic.List<int>
+                    {
+                        4
                     };
             }
             """

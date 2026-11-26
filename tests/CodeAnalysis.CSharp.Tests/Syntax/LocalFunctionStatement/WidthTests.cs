@@ -456,4 +456,80 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(LocalFunctionStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 40
+    )]
+    public Task Fix_bodyless_local_function_moves_return_type_with_name() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        ↓static extern int LocalFunctionWithAVeryLongName();↑
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        static extern
+                            int LocalFunctionWithAVeryLongName();
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(LocalFunctionStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 36,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_overwidth_local_function_chops_parameters_before_type_parameters() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(36)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void Outer()
+                    {
+                        ↓void LocalFunc<T>(int first, int second) { }↑
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void Outer()
+                    {
+                        void LocalFunc<T>(
+                            int first,
+                            int second
+                        )
+                        { }
+                    }
+                }
+                """
+            );
 }

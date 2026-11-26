@@ -197,6 +197,7 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment,
         Gaps = Gap.SingleBlankLine
     )]
     public Task Fix_authored_break_at_any_boundary_takes_canonical_shape_and_removes_gaps() =>
@@ -223,6 +224,11 @@ public class LayoutTests
 
                     string comma =
                         $"Value ↓{name
+                            ,10}↑ end";
+
+                    string guarded =
+                        $"Value ↓{name // keep
+
                             ,10}↑ end";
                 }
             }
@@ -251,6 +257,13 @@ public class LayoutTests
                     string comma =
                         $"Value {
                             name,
+                            10
+                        } end";
+
+                    string guarded =
+                        $"Value {
+                            name // keep
+                            ,
                             10
                         } end";
                 }

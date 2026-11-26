@@ -19,19 +19,27 @@ internal static class FormattingOptionsBinder
                 GetPositiveUintOrDefault(
                     options,
                     FormattingOptions.IndentSizeOptionName,
-                    FormattingOptions.DefaultIndentSize
+                    FormattingOptions.DefaultIndentSize,
+                    FormattingOptions.MaxIndentSize
                 ),
             lineEnding: GetLineEnding(options)
         );
 
-    private static uint GetPositiveUintOrDefault(AnalyzerConfigOptions options, string optionName, uint defaultValue)
+    private static uint GetPositiveUintOrDefault(
+        AnalyzerConfigOptions options,
+        string optionName,
+        uint defaultValue,
+        uint maxValue = uint.MaxValue
+    )
     {
         if (!TryGetTrimmedValue(options, optionName, out string? value))
         {
             return defaultValue;
         }
 
-        return uint.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out uint parsedValue) && parsedValue > 0
+        return uint.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out uint parsedValue)
+            && parsedValue > 0
+            && parsedValue <= maxValue
             ? parsedValue
             : defaultValue;
     }

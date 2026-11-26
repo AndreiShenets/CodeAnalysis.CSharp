@@ -173,6 +173,23 @@ internal static class PropertyDeclarationSyntaxExtensions
             (result, bool attributesChanged) =
                 result.ReformatAttributeSequence(options, indentCount, newLine, cancellationToken);
 
+            // Width order: a compact initializer moves first, then a compact accessor list that still overflows
+            // moves below the header for its own expansion, before any header wrapping.
+            bool initializerChanged = false;
+
+            if (result.Initializer is { } initializer)
+            {
+                (result, initializerChanged) =
+                    result.ReformatClausePlacement(
+                        initializer,
+                        options,
+                        indentCount,
+                        result.IsCompactClauseOverWidth(initializer, options, cancellationToken),
+                        newLine,
+                        cancellationToken
+                    );
+            }
+
             bool bodyChanged = false;
 
             if (result.AccessorList is { } accessorList)
@@ -182,7 +199,8 @@ internal static class PropertyDeclarationSyntaxExtensions
                         accessorList,
                         options,
                         indentCount,
-                        result.HasMultilineHeaderOrAccessorList(accessorList, cancellationToken),
+                        result.HasMultilineHeaderOrAccessorList(accessorList, cancellationToken)
+                            || accessorList.WillExpandForWidth(result, options, cancellationToken),
                         newLine,
                         cancellationToken
                     );
@@ -195,21 +213,6 @@ internal static class PropertyDeclarationSyntaxExtensions
                         options,
                         indentCount,
                         result.IsJoinedArrowClauseOverWidth(expressionBody, options, cancellationToken),
-                        newLine,
-                        cancellationToken
-                    );
-            }
-
-            bool initializerChanged = false;
-
-            if (result.Initializer is { } initializer)
-            {
-                (result, initializerChanged) =
-                    result.ReformatClausePlacement(
-                        initializer,
-                        options,
-                        indentCount,
-                        result.IsCompactClauseOverWidth(initializer, options, cancellationToken),
                         newLine,
                         cancellationToken
                     );

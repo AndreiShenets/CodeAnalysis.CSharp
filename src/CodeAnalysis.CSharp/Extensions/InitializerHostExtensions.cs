@@ -48,26 +48,33 @@ internal static class InitializerHostExtensions
                 return (node, false);
             }
 
-            SyntaxToken opener = initializer.OpenBraceToken;
-            SyntaxToken previous = opener.GetPreviousToken();
-
-            bool separated = !previous.Span.ConnectsOnTheSameLineWith(opener.Span, node.SyntaxTree, cancellationToken);
-
-            bool headerMultiline =
-                TextSpan.FromBounds(node.SpanStart, previous.Span.End).IsMultiline(node.SyntaxTree, cancellationToken);
-
-            if (!separated && !headerMultiline && !willBeMultiline)
+            if (!willBeMultiline && !node.PlacesInitializerBelowHeader(initializer, cancellationToken))
             {
                 return (node, false);
             }
 
             return node.ReformatBoundaries(
-                [previous, initializer],
+                [initializer.OpenBraceToken.GetPreviousToken(), initializer],
                 BoundaryLayout.Structural(indentCount, breakRequired: true),
                 options,
                 newLine,
                 cancellationToken
             );
+        }
+
+        /// <summary>
+        /// Tests whether the host places its body initializer's <c>{</c> on its own line because of the current
+        /// layout alone: <c>{</c> already starts its own line, or the header before it spans lines. Read-only.
+        /// </summary>
+        /// <example>
+        /// <c>new int[⏎] { 1 }</c> and <c>new P⏎{ A = 1 }</c> return true; <c>new P(1) { A = 1 }</c> returns false.
+        /// </example>
+        internal bool PlacesInitializerBelowHeader(InitializerExpressionSyntax initializer, CancellationToken cancellationToken)
+        {
+            SyntaxToken previous = initializer.OpenBraceToken.GetPreviousToken();
+
+            return !previous.Span.ConnectsOnTheSameLineWith(initializer.OpenBraceToken.Span, node.SyntaxTree, cancellationToken)
+                || TextSpan.FromBounds(node.SpanStart, previous.Span.End).IsMultiline(node.SyntaxTree, cancellationToken);
         }
     }
 }

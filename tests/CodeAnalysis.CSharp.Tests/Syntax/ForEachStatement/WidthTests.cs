@@ -139,4 +139,72 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ForEachStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 60
+    )]
+    public Task Fix_overwidth_foreach_places_expression_arguments_relative_to_expression() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(60)
+            .VerifyAsync(
+                """
+                using System.Collections.Generic;
+
+                class Wrapper : List<int>
+                {
+                    public Wrapper(
+                        int[] values,
+                        int firstArgumentName,
+                        int secondArgumentName
+                    )
+                    { }
+                }
+
+                class C
+                {
+                    void M(int[] values)
+                    {
+                        ↓foreach (int item in new Wrapper(values, firstArgumentName: 0, secondArgumentName: 1))
+                            ;↑
+                    }
+                }
+                """,
+                """
+                using System.Collections.Generic;
+
+                class Wrapper : List<int>
+                {
+                    public Wrapper(
+                        int[] values,
+                        int firstArgumentName,
+                        int secondArgumentName
+                    )
+                    { }
+                }
+
+                class C
+                {
+                    void M(int[] values)
+                    {
+                        foreach (
+                            int item
+                            in new Wrapper(
+                                values,
+                                firstArgumentName: 0,
+                                secondArgumentName: 1
+                            )
+                        )
+                            ;
+                    }
+                }
+                """
+            );
 }

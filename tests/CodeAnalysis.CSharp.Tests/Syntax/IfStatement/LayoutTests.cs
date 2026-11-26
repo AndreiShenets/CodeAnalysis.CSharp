@@ -567,4 +567,54 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(IfStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Literal
+    )]
+    public Task Fix_multiline_header_starting_with_literal_keeps_opener_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """"
+            class C
+            {
+                void M()
+                {
+                    ↓if ("""
+                        a
+                        """ == "a")
+                        return;↑
+
+                    ↓if ("a	b"
+                        == "c")
+                        return;↑
+                }
+            }
+            """",
+            """"
+            class C
+            {
+                void M()
+                {
+                    if ("""
+                        a
+                        """
+                        == "a"
+                    )
+                        return;
+
+                    if ("a	b"
+                        == "c"
+                    )
+                        return;
+                }
+            }
+            """"
+        );
 }

@@ -105,6 +105,7 @@ public class LayoutTests
             {
                 C FilterBy(int value) => this;
                 C OrderBy(int value) => this;
+                C this[int index] => this;
 
                 void M(C items, int value)
                 {
@@ -116,6 +117,21 @@ public class LayoutTests
                         ↓items.FilterBy(value)
                             ? // keep
                                     .OrderBy(value)↑;
+
+                    var chained =
+                        items.FilterBy(value)
+                            ? // keep
+                            ↓.OrderBy(value).OrderBy(value).OrderBy↑(value);
+
+                    var guardedDot =
+                        ↓items?
+                        . // keep
+                        OrderBy(value)↑;
+
+                    var element =
+                        ↓items.FilterBy(value)? // keep
+
+                        [0]↑;
                 }
             }
             """,
@@ -124,6 +140,7 @@ public class LayoutTests
             {
                 C FilterBy(int value) => this;
                 C OrderBy(int value) => this;
+                C this[int index] => this;
 
                 void M(C items, int value)
                 {
@@ -135,6 +152,22 @@ public class LayoutTests
                         items.FilterBy(value)
                             ? // keep
                             .OrderBy(value);
+
+                    var chained =
+                        items.FilterBy(value)
+                            ? // keep
+                            .OrderBy(value)
+                            .OrderBy(value)
+                            .OrderBy(value);
+
+                    var guardedDot =
+                        items
+                            ?. // keep
+                            OrderBy(value);
+
+                    var element =
+                        items.FilterBy(value)? // keep
+                        [0];
                 }
             }
             """

@@ -39,7 +39,7 @@ internal static class PostfixUnaryExpressionSyntaxExtensions
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         ) =>
-            node.StartsAccessChainHop()
+            indentationWalker.GetInContext(node).StartsAccessChainHop()
                 ? (node, false)
                 : node.ReformatUnaryOperandBoundary(
                     static current => (current.Operand, current.OperatorToken),

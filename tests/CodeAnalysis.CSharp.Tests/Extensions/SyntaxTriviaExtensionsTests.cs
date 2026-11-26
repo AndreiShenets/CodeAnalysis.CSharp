@@ -421,11 +421,11 @@ public sealed class SyntaxTriviaExtensionsTests
     }
 
     [Test]
-    public async Task ReformatLeadingTrivia_preserves_exterior_gaps_structured_trivia_and_disabled_text()
+    public async Task ReformatLeadingTrivia_preserves_exterior_gaps_and_disabled_text_and_moves_documentation_as_one_block()
     {
         ClassDeclarationSyntax node =
             CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
-                "\n\n#if false\r\n  disabled\r\n\n\t text\r#endif\n\n/* exterior\r\n\t keep\r\n\n end */\n\n/// <summary>Keep documentation.</summary>\r\nclass C { }"
+                "\n\n#if false\r\n  disabled\r\n\n\t text\r#endif\n\n/* exterior\r\n\t keep\r\n\n end */\n\n/// <summary>\r\n/// Keep documentation.\r\n/// </summary>\r\nclass C { }"
             );
 
         FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.CrLf);
@@ -440,7 +440,7 @@ public sealed class SyntaxTriviaExtensionsTests
 
         await Assert.That(changed).IsTrue();
         await Assert.That(trivia.ToFullString()).IsEqualTo(
-            "\n\n#if false\r\n  disabled\r\n\n\t text\r#endif\n\n    /* exterior\r\n         keep\r\n\n     end */\n\n/// <summary>Keep documentation.</summary>\r\n    "
+            "\n\n#if false\r\n  disabled\r\n\n\t text\r#endif\n\n    /* exterior\r\n         keep\r\n\n     end */\n\n    /// <summary>\r\n    /// Keep documentation.\r\n    /// </summary>\r\n    "
         );
 
         ClassDeclarationSyntax formatted =

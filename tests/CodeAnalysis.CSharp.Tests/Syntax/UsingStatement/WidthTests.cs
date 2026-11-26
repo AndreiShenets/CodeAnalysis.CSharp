@@ -136,4 +136,59 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(UsingStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 35,
+        Items = ItemCount.Single,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_overwidth_expression_resource_after_guarded_await_expands_header() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(35)
+            .VerifyAsync(
+                """
+                using System;
+                using System.Threading.Tasks;
+
+                class C
+                {
+                    async Task M(
+                        IAsyncDisposable
+                            resourceWithVeryLongName
+                    )
+                    {
+                        ↓await // keep
+                            using (resourceWithVeryLongName)
+                            return;↑
+                    }
+                }
+                """,
+                """
+                using System;
+                using System.Threading.Tasks;
+
+                class C
+                {
+                    async Task M(
+                        IAsyncDisposable
+                            resourceWithVeryLongName
+                    )
+                    {
+                        await // keep
+                            using (
+                                resourceWithVeryLongName
+                            )
+                            return;
+                    }
+                }
+                """
+            );
 }

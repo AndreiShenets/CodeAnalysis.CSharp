@@ -55,7 +55,12 @@ internal static class ArrowExpressionClauseSyntaxExtensions
 
             if (!leadingArrow
                 && (
-                    result.HasMultilineSpan(cancellationToken)
+                    // A break inside the expression that its owner will join does not count.
+                    !result.ArrowToken.Span.ConnectsOnTheSameLineWith(
+                        result.Expression.GetFirstToken().Span,
+                        result.SyntaxTree,
+                        cancellationToken
+                    )
                     || clause.Expression.WillBeMultiline(options, indentationWalker, cancellationToken)
                     || indentationWalker.IsMaxLineLengthExceeded(clause, result, options)
                 )

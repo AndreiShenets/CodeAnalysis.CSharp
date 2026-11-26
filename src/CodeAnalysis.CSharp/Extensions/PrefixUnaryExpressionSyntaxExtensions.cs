@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -94,28 +93,12 @@ internal static class PrefixUnaryExpressionSyntaxExtensions
         /// lex as different tokens, which keeps one space so the program's meaning is unchanged.
         /// </summary>
         /// <example><code><![CDATA[
-        /// !b, ~x, *&x, -1   // None
-        /// - -x, + +x        // Space: "--x" and "++x" are increments
-        /// - --x, + ++x      // Space: "---x" lexes as "-- -x"
-        /// & &x              // Space: "&&" is one token
+        /// !b, ~x, *&x, -1, !await t   // None
+        /// - -x, + +x                  // Space: "--x" and "++x" are increments
+        /// - --x, + ++x                // Space: "---x" lexes as "-- -x"
+        /// & &x                        // Space: "&&" is one token
         /// ]]></code></example>
-        private InlineSeparator GetOperatorSeparator()
-        {
-            SyntaxToken operand = node.Operand.GetFirstToken();
-
-            SyntaxToken[] joined =
-                SyntaxFactory.ParseTokens(node.OperatorToken.Text + operand.Text)
-                    .Where(static token => !token.IsKind(SyntaxKind.EndOfFileToken))
-                    .ToArray();
-
-            bool lexesUnchanged =
-                joined.Length == 2
-                && joined[0].IsKind(node.OperatorToken.Kind())
-                && joined[1].IsKind(operand.Kind());
-
-            return lexesUnchanged
-                ? InlineSeparator.None
-                : InlineSeparator.Space;
-        }
+        private InlineSeparator GetOperatorSeparator() =>
+            node.OperatorToken.SeparatorKeepingTokens(node.Operand.GetFirstToken());
     }
 }

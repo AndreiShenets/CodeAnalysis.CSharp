@@ -64,6 +64,28 @@ internal static class InlineSpacingExtensions
     }
 
     /// <summary>
+    /// Selects the separator that keeps two adjacent tokens lexing as themselves: none when their joined text lexes as
+    /// the same token texts as each text alone, otherwise one space so the program's meaning is unchanged. Comparing
+    /// texts covers contextual keywords, which the context-free lexer reads as identifiers, and <c>..</c>, which it
+    /// reads as two dots.
+    /// </summary>
+    /// <example><code><![CDATA[
+    /// !b, -1, !await x, ..^1  // None
+    /// - -x                    // Space: "--x" lexes as "--" "x"
+    /// & &x                    // Space: "&&" is one token
+    /// .. .5                   // Space: "...5" does not lex as ".." ".5"
+    /// ]]></code></example>
+    internal static InlineSeparator SeparatorKeepingTokens(this SyntaxToken left, SyntaxToken right) =>
+        LexedTexts(left.Text + right.Text).SequenceEqual(LexedTexts(left.Text).Concat(LexedTexts(right.Text)))
+            ? InlineSeparator.None
+            : InlineSeparator.Space;
+
+    private static IEnumerable<string> LexedTexts(string text) =>
+        SyntaxFactory.ParseTokens(text)
+            .Where(static token => !token.IsKind(SyntaxKind.EndOfFileToken))
+            .Select(static token => token.Text);
+
+    /// <summary>
     /// Applies inline spacing at every gap the node owns: the boundaries between its consecutive direct parts (child
     /// nodes and tokens), where the smallest node containing both neighboring tokens is this node. Zero-width parts are
     /// skipped, so their neighbors form the gap. The owner selects each separator from the two parts;

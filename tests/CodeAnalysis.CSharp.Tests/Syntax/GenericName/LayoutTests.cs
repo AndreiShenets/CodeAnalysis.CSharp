@@ -250,4 +250,35 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(GenericNameSyntax),
+        typeof(QualifiedNameSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_guarded_type_argument_list_after_qualified_name_uses_continuation_level() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                System // c
+                    .↓Tuple // type
+                    <int>↑ value;
+            }
+            """,
+            """
+            class C
+            {
+                System // c
+                    .Tuple // type
+                        <int> value;
+            }
+            """
+        );
 }

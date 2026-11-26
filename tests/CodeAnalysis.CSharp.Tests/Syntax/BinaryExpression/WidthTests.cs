@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.CodeFixes;
 using AndreiShenets.CodeAnalysis.CSharp.Tests.Testing;
@@ -132,4 +133,40 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [Skip("The rewrite traversal runs out of stack above about 1,000 operands: https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/443. Re-enable once deep chains are formatted without it.")]
+    [TestArea(
+        typeof(BinaryExpressionSyntax),
+        typeof(ReturnStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_overwidth_very_long_operator_chain_chops_without_overflowing_the_stack() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            $$"""
+            class C
+            {
+                int M(int a)
+                {
+                    return ↓{{Operands(" + ")}}↑;
+                }
+            }
+            """,
+            $$"""
+            class C
+            {
+                int M(int a)
+                {
+                    return {{Operands("\n            + ")}};
+                }
+            }
+            """
+        );
+
+    private static string Operands(string separator) => string.Join(separator, Enumerable.Repeat("a", 1500));
 }

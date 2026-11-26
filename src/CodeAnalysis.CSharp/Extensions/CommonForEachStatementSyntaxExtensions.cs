@@ -31,7 +31,7 @@ internal static class CommonForEachStatementSyntaxExtensions
         /// break), when a guarded <c>)</c> cannot join, or finally when its line is over width. Expanded, the
         /// iteration variable and <c>in</c> source each start a line at the parentheses baseline + 1 and
         /// <c>)</c> returns to the baseline. Whitespace-only breaks inside a section join with one space; a
-        /// guarded part keeps its own line. Otherwise a whitespace-only break before <c>)</c> joins. The containing
+        /// guarded part keeps its own line. An authored break before <c>)</c> keeps the header expanded. The containing
         /// owner places the statement start; variable, type, source and body interiors remain unchanged.
         /// </remarks>
         /// <example>With statement level 2 and default options:
@@ -286,7 +286,7 @@ internal static class CommonForEachStatementSyntaxExtensions
         /// and after <c>in</c> join with one space; a guarded name continues its type one level in, a guarded
         /// source stays at the section level. When <paramref name="expanded"/> is true, a line starts after
         /// <c>(</c> and before <c>in</c> at baseline + 1 and before <c>)</c> at the baseline; otherwise authored
-        /// placement is kept and a whitespace-only break before <c>)</c> joins. Part interiors and inline spacing
+        /// placement is kept. Part interiors and inline spacing
         /// remain unchanged. <paramref name="indentCount"/> is the parentheses baseline.
         /// </summary>
         /// <example>With statement level 2, four-space indentation and <c>expanded = true</c>:

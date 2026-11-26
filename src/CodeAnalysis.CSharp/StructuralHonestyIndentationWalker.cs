@@ -198,7 +198,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// </example>
     private SyntaxNodeOrToken ReplaceInContext(SyntaxNodeOrToken oldContext, SyntaxNodeOrToken newPart)
     {
-        if (oldContext.Parent is not { } parent)
+        if (oldContext.Parent is null)
         {
             return newPart;
         }
@@ -208,28 +208,57 @@ internal sealed class StructuralHonestyIndentationWalker
             throw new ArgumentException("Expected a node or token replacement of the same category.", nameof(newPart));
         }
 
+        // Rebuilds the enclosing chain upward with a loop, so a deep chain does not grow the call stack, then
+        // descends the attached result along the recorded child ordinals.
+        List<int> ordinals = [];
+        SyntaxNodeOrToken context = oldContext;
+        SyntaxNodeOrToken replacement = newPart;
+
+        while (true)
+        {
+            SyntaxNode parent = context.Parent!;
+            int ordinal = GetChildOrdinal(parent, context);
+
+            SyntaxNode updatedParent =
+                context.IsNode
+                    ? parent.ReplaceNode(context.AsNode()!, replacement.AsNode()!)
+                    : parent.ReplaceToken(context.AsToken(), replacement.AsToken());
+
+            ordinals.Add(ordinal);
+
+            if (GetPartWithParent(parent) is { Parent: not null } parentWithContext)
+            {
+                context = parentWithContext;
+                replacement = updatedParent;
+
+                continue;
+            }
+
+            SyntaxNodeOrToken result = updatedParent;
+
+            for (int level = ordinals.Count - 1; level >= 0; level--)
+            {
+                result = result.AsNode()!.ChildNodesAndTokens()[ordinals[level]];
+            }
+
+            return result;
+        }
+    }
+
+    /// <summary>Returns the position of a direct child among its parent's nodes and tokens.</summary>
+    /// <example>For <c>(</c> in <c>M()</c>'s argument list: 0.</example>
+    private int GetChildOrdinal(SyntaxNode parent, SyntaxNodeOrToken child)
+    {
         ChildSyntaxList children = parent.ChildNodesAndTokens();
 
         for (int index = 0; index < children.Count; index++)
         {
             _cancellationToken.ThrowIfCancellationRequested();
 
-            if (children[index] != oldContext)
+            if (children[index] == child)
             {
-                continue;
+                return index;
             }
-
-            SyntaxNode updatedParent =
-                oldContext.IsNode
-                    ? parent.ReplaceNode(oldContext.AsNode()!, newPart.AsNode()!)
-                    : parent.ReplaceToken(oldContext.AsToken(), newPart.AsToken());
-
-            if (GetPartWithParent(parent) is { Parent: not null } parentWithContext)
-            {
-                updatedParent = ReplaceInContext(parentWithContext, updatedParent).AsNode()!;
-            }
-
-            return updatedParent.ChildNodesAndTokens()[index];
         }
 
         throw new InvalidOperationException("The contextual part is not a direct child of its parent.");
@@ -330,7 +359,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// ref-type internal keywords and the underlying type use one flat continuation beyond it.
     /// Placement before ref remains with the enclosing owner. A for declaration or foreach iteration type starting
     /// its own line is a header section one level beyond the statement; later separated initializer/incrementor
-    /// entries use two levels, and a guarded foreach name continues its type one level in.
+    /// entries use two levels, a guarded foreach name continues its type one level in, and a foreach expression
+    /// inline after a line-leading in continues the in line.
     /// An inline declarator continues a declaration separated from its host's start one level beyond
     /// that host, so a split value adds a level to the declaration line; leading declarators stay flat.
     /// A separated for, using or fixed header declaration already has that level, so its declarators add none.
@@ -496,12 +526,13 @@ internal sealed class StructuralHonestyIndentationWalker
                 => (parent, 0),
 
             // A header-section declaration already sits one level beyond its statement.
+            // A spaced declaration is detached; its registered counterpart keeps the host.
             (SyntaxKind.VariableDeclarator, VariableDeclarationSyntax declaration)
                 when !isFirstCodeOnLine
-                    && declaration.Parent is { } host
+                    && GetPartWithParent(declaration).AsNode() is VariableDeclarationSyntax { Parent: { } host } contextual
                     && host is not (ForStatementSyntax or UsingStatementSyntax or FixedStatementSyntax)
-                    && GetFirstToken(declaration) != GetFirstHeaderToken(host)
-                    && IsFirstCodeOnLine(declaration)
+                    && GetFirstToken(contextual) != GetFirstHeaderToken(host)
+                    && IsFirstCodeOnLine(contextual)
                 => (parent, 1),
 
             (_, RefTypeSyntax)
@@ -758,7 +789,7 @@ internal sealed class StructuralHonestyIndentationWalker
             // A type-argument list starts at the level of the code leading its name's line, one level in when
             // protective trivia keeps the opener on its own line.
             (SyntaxKind.TypeArgumentList, GenericNameSyntax name)
-                => (GetLineLeadingToken(name.Identifier), isFirstCodeOnLine ? 1u : 0u),
+                => (GetNameLineLeadingToken(name), isFirstCodeOnLine ? 1u : 0u),
 
             // A qualified name's separator and following part continue the level of the code leading the line
             // where the name starts, one level in when protective trivia keeps them on their own line. Nested
@@ -976,6 +1007,11 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.OpenParenToken or SyntaxKind.CloseParenToken, CommonForEachStatementSyntax)
                 => (parent, 0),
 
+            // A foreach expression inline after a line-leading in continues the in line.
+            (_, CommonForEachStatementSyntax statement)
+                when part == statement.Expression && !isFirstCodeOnLine && IsFirstCodeOnLine(statement.InKeyword)
+                => (statement.InKeyword, 0),
+
             // A foreach name separated from its type by protective trivia continues the type.
             (SyntaxKind.IdentifierToken, ForEachStatementSyntax statement)
                 when isFirstCodeOnLine
@@ -1009,14 +1045,26 @@ internal sealed class StructuralHonestyIndentationWalker
             )
                 => (parent, 0),
 
-            // A separated switch keyword and the switch-expression braces stay at the expression baseline.
-            (
-                SyntaxKind.SwitchKeyword
-                or SyntaxKind.OpenBraceToken
-                or SyntaxKind.CloseBraceToken,
-                SwitchExpressionSyntax
-            )
-                => (parent, 0),
+            // A switch keyword separated from a single-line governing expression continues one level in, as with
+            // does; after a multiline governing expression it stays at the expression baseline.
+            (SyntaxKind.SwitchKeyword, SwitchExpressionSyntax switchExpression)
+                => (
+                    parent,
+                    isFirstCodeOnLine
+                    && !switchExpression.GoverningExpression.Span.IsMultiline(parent.SyntaxTree, _cancellationToken)
+                        ? 1u
+                        : 0u
+                ),
+
+            // The braces follow a line-leading switch keyword's line, otherwise the expression baseline; arms and
+            // commas use one level beyond the opener.
+            (SyntaxKind.OpenBraceToken or SyntaxKind.CloseBraceToken, SwitchExpressionSyntax switchExpression)
+                => IsFirstCodeOnLine(switchExpression.SwitchKeyword)
+                    ? (switchExpression.SwitchKeyword, 0u)
+                    : (parent, 0u),
+
+            (SyntaxKind.SwitchExpressionArm or SyntaxKind.CommaToken, SwitchExpressionSyntax switchExpression)
+                => (switchExpression.OpenBraceToken, 1),
 
             // A separated arm result below a leading arrow continues the arrow's line.
             (_, SwitchExpressionArmSyntax arm)
@@ -1401,6 +1449,27 @@ internal sealed class StructuralHonestyIndentationWalker
 
     /// <summary>Returns the first code token on the line holding the supplied token.</summary>
     /// <example>For <c>CompareTo</c> in <c>value</c> / <c>.CompareTo // guard</c>, returns the dot.</example>
+    /// <summary>
+    /// Returns the token leading the line where a generic name's identifier sits. After an inline qualifying dot,
+    /// the line continues the qualifier's current layout, so a qualifier visited before this name is read in its
+    /// replaced form.
+    /// </summary>
+    /// <example>After the qualifier <c>System.Collections</c> / <c>.Generic</c> joins, <c>List</c> in
+    /// <c>.Generic.List&lt;int&gt;</c> leads from <c>System</c>, not from the original <c>.</c> line.</example>
+    private SyntaxToken GetNameLineLeadingToken(GenericNameSyntax name)
+    {
+        if (name.Parent is QualifiedNameSyntax qualified
+            && qualified.Right == name
+            && !IsFirstCodeOnLine(qualified.DotToken)
+            && qualified.DotToken.Span.ConnectsOnTheSameLineWith(name.Identifier.Span, name.SyntaxTree, _cancellationToken)
+        )
+        {
+            return GetLineLeadingToken(GetLastToken(GetPartWithParent(qualified.Left)));
+        }
+
+        return GetLineLeadingToken(name.Identifier);
+    }
+
     private SyntaxToken GetLineLeadingToken(SyntaxToken token)
     {
         SyntaxToken leading = token;

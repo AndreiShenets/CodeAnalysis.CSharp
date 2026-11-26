@@ -628,8 +628,7 @@ public partial class WidthTests
         ExpectedAction.Expand,
         WidthPosition.Above,
         MaxLineLength = 50,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Generic return type stays compact"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_parameter_chop_keeps_generic_return_type_compact_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
@@ -644,6 +643,10 @@ public partial class WidthTests
                     {
                         return 0;
                     }
+
+                    ↓public Task<int>? NAsync(string first, string second) => null;↑
+
+                    ↓public Task<int>[] OAsync(string first, string second) => [];↑
                 }
                 """,
                 """
@@ -658,6 +661,18 @@ public partial class WidthTests
                     {
                         return 0;
                     }
+
+                    public Task<int>? NAsync(
+                        string first,
+                        string second
+                    )
+                        => null;
+
+                    public Task<int>[] OAsync(
+                        string first,
+                        string second
+                    )
+                        => [];
                 }
                 """
             );

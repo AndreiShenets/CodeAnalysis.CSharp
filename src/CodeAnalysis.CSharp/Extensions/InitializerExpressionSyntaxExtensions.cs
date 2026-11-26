@@ -49,9 +49,12 @@ internal static class InitializerExpressionSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
+            // Spacing may have detached this node; the host-dependent decision reads it in context.
+            InitializerExpressionSyntax contextual = indentationWalker.GetInContext(node);
+
             bool expanded =
-                node.IsAuthoredMultiline(options, indentationWalker, cancellationToken)
-                || node.WillExpand(options, indentationWalker, cancellationToken);
+                contextual.IsAuthoredMultiline(options, indentationWalker, cancellationToken)
+                || contextual.WillExpand(options, indentationWalker, cancellationToken);
 
             (InitializerExpressionSyntax result, bool joined) = node.JoinCommas(cancellationToken);
 

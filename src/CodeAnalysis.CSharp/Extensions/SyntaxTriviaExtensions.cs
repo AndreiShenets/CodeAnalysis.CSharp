@@ -822,14 +822,17 @@ internal static class SyntaxTriviaExtensions
                 whitespaceRun.Clear();
                 // Adjacent comments on the same line move together, including a comment beginning
                 // on the final line of a preceding multiline comment. Trailing code comments use zero delta.
+                // A documentation comment moves as one block: its continuation lines take the new indentation.
                 triviaResult.Add(
-                    ReindentMultilineComment(
-                        trivia,
-                        commentIndentationDelta,
-                        options.IndentStyle,
-                        options.IndentSize,
-                        cancellationToken
-                    )
+                    trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+                        ? ReindentDocumentationLines(trivia, commentIndentation, cancellationToken)
+                        : ReindentMultilineComment(
+                            trivia,
+                            commentIndentationDelta,
+                            options.IndentStyle,
+                            options.IndentSize,
+                            cancellationToken
+                        )
                 );
                 leadingRegion |= index >= trailingTrivia.Count;
                 boundaryLineEnding = null;
@@ -860,9 +863,14 @@ internal static class SyntaxTriviaExtensions
             if (!layout.HasFollowingCode)
             {
                 // EOF owns no code prefix: retain the final whitespace run without adding a separator.
+                // Its breaks still take a configured line ending.
                 foreach ((SyntaxTrivia trivia, bool leading) in whitespaceRun)
                 {
-                    (leading ? leadingResult : trailingResult).Add(trivia);
+                    (leading ? leadingResult : trailingResult).Add(
+                        trivia.IsKind(SyntaxKind.EndOfLineTrivia) && options.LineEnding != EndOfLine.Infer
+                            ? newLine
+                            : trivia
+                    );
                 }
             }
             else if (newLineRequired || lineBreak)
@@ -1397,13 +1405,28 @@ internal static class SyntaxTriviaExtensions
 
                 // The case when there were no indentation, but now they must be added
                 if (triviaExpectedIndentation.Length > 0
-                    && trivia.Kind() is SyntaxKind.SingleLineCommentTrivia or SyntaxKind.MultiLineCommentTrivia
+                    && trivia.Kind()
+                        is SyntaxKind.SingleLineCommentTrivia
+                        or SyntaxKind.MultiLineCommentTrivia
+                        or SyntaxKind.SingleLineDocumentationCommentTrivia
                     // Guarantee that it is not second comment in `/* */ /* */` or `/* */ // Comment` case
                     && (index == 0 || triviaList[index - 1].IsEndOfLine())
                 )
                 {
                     newTrivia.Add(SyntaxFactory.Whitespace(triviaExpectedIndentation));
                     changesExist = true;
+                }
+
+                if (trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
+                {
+                    commentIndentationDelta = null;
+
+                    SyntaxTrivia formatted = ReindentDocumentationLines(trivia, expectedIndentation, cancellationToken);
+
+                    changesExist |= formatted != trivia;
+                    newTrivia.Add(formatted);
+
+                    continue;
                 }
 
                 if (trivia.Kind() is SyntaxKind.SingleLineCommentTrivia or SyntaxKind.MultiLineCommentTrivia)
@@ -1520,6 +1543,69 @@ internal static class SyntaxTriviaExtensions
         }
 
         return expectedWidth - (int)indentation;
+    }
+
+    /// <summary>
+    /// Gives every continuation line of a <c>///</c> documentation comment the supplied indentation, keeping the
+    /// text from <c>///</c> on verbatim, so the comment moves as one block. The first line's indentation is
+    /// separate whitespace trivia and stays with the caller.
+    /// </summary>
+    /// <example>With <c>expectedIndentation</c> of four spaces:
+    /// <code>
+    /// // Before:
+    /// /// &lt;summary&gt;
+    /// /// Text.
+    /// // After (continuation lines only; the caller indents the first):
+    /// /// &lt;summary&gt;
+    ///     /// Text.
+    /// </code></example>
+    private static SyntaxTrivia ReindentDocumentationLines(
+        SyntaxTrivia trivia,
+        string expectedIndentation,
+        CancellationToken cancellationToken
+    )
+    {
+        string text = trivia.ToFullString();
+        StringBuilder builder = new(text.Length + expectedIndentation.Length * 4);
+        int position = 0;
+
+        while (position < text.Length)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            int lineEnd = text.IndexOfAny(['\r', '\n'], position);
+
+            if (lineEnd < 0)
+            {
+                builder.Append(text, position, text.Length - position);
+                break;
+            }
+
+            int nextLine =
+                lineEnd + (text[lineEnd] == '\r' && lineEnd + 1 < text.Length && text[lineEnd + 1] == '\n' ? 2 : 1);
+
+            builder.Append(text, position, nextLine - position);
+
+            int contentStart = nextLine;
+
+            while (contentStart < text.Length && text[contentStart] is ' ' or '\t')
+            {
+                contentStart++;
+            }
+
+            if (contentStart < text.Length)
+            {
+                builder.Append(expectedIndentation);
+            }
+
+            position = contentStart;
+        }
+
+        string reindented = builder.ToString();
+
+        return reindented == text
+            ? trivia
+            : SyntaxFactory.ParseLeadingTrivia(reindented).First(static parsed => parsed.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia));
     }
 
     /// <summary>

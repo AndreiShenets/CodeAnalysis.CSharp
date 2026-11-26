@@ -49,7 +49,8 @@ internal static class TypeParameterListSyntaxExtensions
                     normalized.SyntaxTree,
                     cancellationToken
                 )
-                || !node.IsWidthExceededAfterExpectedParameterChopping(options, indentCount, cancellationToken)
+                || !indentationWalker.GetInContext(node)
+                    .IsWidthExceededAfterExpectedParameterChopping(options, indentCount, cancellationToken)
             )
             {
                 return (normalized, changed);
@@ -63,8 +64,8 @@ internal static class TypeParameterListSyntaxExtensions
 
         /// <summary>
         /// Tests generic-list width after accounting for its immediate declaration's expected parameter chopping.
-        /// Delegate, type (class, struct, record, extension block) and method declarations reuse the same
-        /// retained-prefix calculation as their owners.
+        /// Delegate, type (class, struct, record, extension block), method and local function declarations reuse
+        /// the same retained-prefix calculation as their owners.
         /// Other hosts retain full-line measurement; no parent or sibling formatting is executed.
         /// Empty lists, detached openers and protected opener trivia retain full-line width measurement.
         /// </summary>
@@ -96,6 +97,7 @@ internal static class TypeParameterListSyntaxExtensions
                     DelegateDeclarationSyntax declaration => declaration.ParameterList,
                     TypeDeclarationSyntax declaration => declaration.ParameterList,
                     MethodDeclarationSyntax declaration => declaration.ParameterList,
+                    LocalFunctionStatementSyntax declaration => declaration.ParameterList,
                     _ => null
                 };
 

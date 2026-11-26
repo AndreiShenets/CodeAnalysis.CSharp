@@ -203,9 +203,10 @@ internal static class UsingStatementSyntaxExtensions
 
             bool widthChanged = false;
 
-            // Measured last: the body always starts its own line, so only the header line remains.
+            // Measured last: the body always starts its own line, so only the header line remains. The ( line is
+            // measured, which a guard can keep below await.
             if (result.CanBreakResourceForWidth(leading, options, cancellationToken)
-                && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                && indentationWalker.IsMaxLineLengthExceeded(node, result, result.OpenParenToken, options)
             )
             {
                 (result, bool resourceBroken) =

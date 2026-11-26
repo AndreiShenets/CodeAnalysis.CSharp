@@ -54,6 +54,11 @@ public class LayoutTests
 
                 ↓System.Collections.Generic.Dictionary<int, string>
                     .KeyCollection↑ genericLeft;
+
+                ↓System.Collections
+                    .Generic↑.List<
+                        int
+                    > multilineRight;
             }
             """,
             """
@@ -64,6 +69,10 @@ public class LayoutTests
                 System.Int32 afterDot;
 
                 System.Collections.Generic.Dictionary<int, string>.KeyCollection genericLeft;
+
+                System.Collections.Generic.List<
+                    int
+                > multilineRight;
             }
             """
         );

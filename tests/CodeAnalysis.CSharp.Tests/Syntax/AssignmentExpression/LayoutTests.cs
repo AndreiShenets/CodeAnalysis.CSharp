@@ -91,7 +91,7 @@ public class LayoutTests
             """
             class C
             {
-                void M(int a, int b, int[,] grid)
+                void M(int a, int b, int[,] grid, (int, int, int) values)
                 {
                     ↓(
                         a,
@@ -102,13 +102,17 @@ public class LayoutTests
                         a,
                         b
                     ] += 1↑;
+
+                    ↓var (firstValue,
+                        secondValue, thirdValue) =
+                        values↑;
                 }
             }
             """,
             """
             class C
             {
-                void M(int a, int b, int[,] grid)
+                void M(int a, int b, int[,] grid, (int, int, int) values)
                 {
                     (
                         a,
@@ -121,6 +125,13 @@ public class LayoutTests
                         b
                     ]
                         += 1;
+
+                    var (
+                        firstValue,
+                        secondValue,
+                        thirdValue
+                    )
+                        = values;
                 }
             }
             """
