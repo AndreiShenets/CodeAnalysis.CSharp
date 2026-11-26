@@ -29,6 +29,13 @@ internal sealed class StructuralHonestyIndentationWalker
     /// </summary>
     private readonly Dictionary<SyntaxNodeOrToken, State> _stateCache = new(SyntaxPartComparer.Instance);
 
+    /// <summary>
+    /// Rebuilt contexts by (contextual part, replacement). A registration can change any enclosing chain, so
+    /// <see cref="UpdateKey"/> clears it; queries between registrations reuse it.
+    /// </summary>
+    private readonly Dictionary<(SyntaxNodeOrToken Context, SyntaxNodeOrToken Part), SyntaxNodeOrToken> _contextCache =
+        new(ContextKeyComparer.Instance);
+
     internal StructuralHonestyIndentationWalker(CancellationToken cancellationToken)
     {
         _cancellationToken = cancellationToken;
@@ -57,6 +64,7 @@ internal sealed class StructuralHonestyIndentationWalker
 
         SyntaxNodeOrToken partWithParent = ReplaceInContext(GetPartWithParent(oldPart), newPart);
 
+        _contextCache.Clear();
         _stateCache[newPart] = new(indentCount, partWithParent);
         _stateCache[oldPart] = _stateCache[newPart];
     }
@@ -184,8 +192,8 @@ internal sealed class StructuralHonestyIndentationWalker
             : part;
 
     /// <summary>
-    /// Replaces one direct child in its immediate contextual parent and retrieves the attached counterpart.
-    /// Nodes and tokens use the same child ordinal; parentless parts retain their own syntax.
+    /// Replaces one direct child in its immediate contextual parent and retrieves the attached counterpart,
+    /// reusing a result rebuilt since the last registration. Parentless parts retain their own syntax.
     /// </summary>
     /// <remarks>
     /// Always restores the available enclosing chain around the updated parent, using registered counterparts
@@ -208,23 +216,55 @@ internal sealed class StructuralHonestyIndentationWalker
             throw new ArgumentException("Expected a node or token replacement of the same category.", nameof(newPart));
         }
 
-        // Rebuilds the enclosing chain upward with a loop, so a deep chain does not grow the call stack, then
-        // descends the attached result along the recorded child ordinals.
+        if (_contextCache.TryGetValue((oldContext, newPart), out SyntaxNodeOrToken cached))
+        {
+            return cached;
+        }
+
+        SyntaxNodeOrToken result = RebuildInContext(oldContext, newPart);
+        _contextCache[(oldContext, newPart)] = result;
+
+        return result;
+    }
+
+    /// <summary>
+    /// Rebuilds the enclosing chain upward with a loop, so a deep chain does not grow the call stack, then finds
+    /// the attached replacement. Each level keeps everything before the replaced child, so the replacement starts
+    /// at the sum of the original children's offsets; a lookup by that position reads stored widths only. A
+    /// zero-width replacement contains no position and is found by its child ordinals instead.
+    /// </summary>
+    /// <example>Replacing <c>b</c> in <c>M(a, b)</c>, whose offsets are 2 in the argument list and 0 in the
+    /// argument, finds the new <c>b</c> at position 2 + 0 below the rebuilt invocation.</example>
+    private SyntaxNodeOrToken RebuildInContext(SyntaxNodeOrToken oldContext, SyntaxNodeOrToken newPart)
+    {
+        bool byPosition = newPart.FullSpan.Length > 0;
         List<int> ordinals = [];
+        int levels = 0;
+        int offset = 0;
         SyntaxNodeOrToken context = oldContext;
         SyntaxNodeOrToken replacement = newPart;
 
         while (true)
         {
+            _cancellationToken.ThrowIfCancellationRequested();
+
             SyntaxNode parent = context.Parent!;
-            int ordinal = GetChildOrdinal(parent, context);
+
+            if (byPosition)
+            {
+                offset += context.FullSpan.Start - parent.FullSpan.Start;
+            }
+            else
+            {
+                ordinals.Add(GetChildOrdinal(parent, context));
+            }
+
+            levels++;
 
             SyntaxNode updatedParent =
                 context.IsNode
                     ? parent.ReplaceNode(context.AsNode()!, replacement.AsNode()!)
                     : parent.ReplaceToken(context.AsToken(), replacement.AsToken());
-
-            ordinals.Add(ordinal);
 
             if (GetPartWithParent(parent) is { Parent: not null } parentWithContext)
             {
@@ -235,10 +275,14 @@ internal sealed class StructuralHonestyIndentationWalker
             }
 
             SyntaxNodeOrToken result = updatedParent;
+            int position = updatedParent.FullSpan.Start + offset;
 
-            for (int level = ordinals.Count - 1; level >= 0; level--)
+            for (int level = levels - 1; level >= 0; level--)
             {
-                result = result.AsNode()!.ChildNodesAndTokens()[ordinals[level]];
+                result =
+                    byPosition
+                        ? result.AsNode()!.ChildThatContainsPosition(position)
+                        : result.AsNode()!.ChildNodesAndTokens()[ordinals[level]];
             }
 
             return result;
@@ -1564,6 +1608,29 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     private readonly record struct State(uint IndentCount, SyntaxNodeOrToken PartWithParent);
+
+    private sealed class ContextKeyComparer
+        : IEqualityComparer<(SyntaxNodeOrToken Context, SyntaxNodeOrToken Part)>
+    {
+        internal static ContextKeyComparer Instance { get; } = new();
+
+        private ContextKeyComparer()
+        {
+        }
+
+        public bool Equals(
+            (SyntaxNodeOrToken Context, SyntaxNodeOrToken Part) x,
+            (SyntaxNodeOrToken Context, SyntaxNodeOrToken Part) y
+        ) =>
+            SyntaxPartComparer.Instance.Equals(x.Context, y.Context)
+            && SyntaxPartComparer.Instance.Equals(x.Part, y.Part);
+
+        public int GetHashCode((SyntaxNodeOrToken Context, SyntaxNodeOrToken Part) obj) =>
+            unchecked(
+                SyntaxPartComparer.Instance.GetHashCode(obj.Context) * 397
+                ^ SyntaxPartComparer.Instance.GetHashCode(obj.Part)
+            );
+    }
 
     private sealed class SyntaxPartComparer : IEqualityComparer<SyntaxNodeOrToken>
     {
