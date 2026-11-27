@@ -1,6 +1,6 @@
 # Known behavior
 
-Behavior of ASCA0001 and its code fix that looks like a defect but is accepted, or is a known defect scheduled elsewhere. A finding that matches an entry here is not a new defect.
+Behavior of ASCA0001 and its code fix that looks like a defect but is accepted. A finding that matches an entry here is not a new defect.
 
 ## By design
 
@@ -8,9 +8,9 @@ Behavior of ASCA0001 and its code fix that looks like a defect but is accepted, 
 - **Raw-string indentation is layout.** Re-indenting a raw interpolated string can make the compiler emit an extra `AppendLiteral("")` for a custom interpolated-string handler. The re-indented layout is the expected output.
 - **Only the supported language versions are targeted.** The formatter targets the C# versions of the supported .NET releases (.NET 10 and .NET 11). Output may use newer syntax, such as line breaks inside a non-verbatim interpolation, that fails under an older pinned `LangVersion` (CS8967 below C# 11).
 
-## Known defects tracked elsewhere
+## Known limitations
 
-Performance is tracked in [#443](https://github.com/AndreiShenets/CodeAnalysis.CSharp/issues/443):
+Performance work is planned; these are known and not new findings:
 
 - Multiline prediction cost doubles per nesting level.
 - A document-wide Fix All is slow, and spacing checks are quadratic on large collections.
