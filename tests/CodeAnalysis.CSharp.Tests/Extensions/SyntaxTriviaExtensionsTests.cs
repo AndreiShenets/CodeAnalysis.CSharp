@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
@@ -455,6 +456,24 @@ public sealed class SyntaxTriviaExtensionsTests
             );
 
         await Assert.That(changedAgain).IsFalse();
+    }
+
+    // Escaped: an LF inserted directly after a bare CR would read back as one CRLF.
+    [Test]
+    public async Task EnsureBoundaryBlankLines_replaces_bare_cr_and_inserted_break_with_supplied_ending()
+    {
+        SyntaxTree tree = CSharpSyntaxTree.ParseText("class A { }\n\nclass B { }\rclass C { }\n");
+
+        ClassDeclarationSyntax[] classes = [.. tree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>()];
+
+        (SyntaxTriviaList trailing, SyntaxTriviaList leading) =
+            classes[1].CloseBraceToken.EnsureBoundaryBlankLines(
+                classes[2].GetFirstToken(),
+                SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
+
+        await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo("\n\n");
     }
 
     [Test]
