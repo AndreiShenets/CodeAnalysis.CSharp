@@ -428,4 +428,46 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(WithExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break inside an initializer assignment"
+    )]
+    public Task Fix_joinable_assignment_break_keeps_with_host_single_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            record R(int X);
+
+            class C
+            {
+                int F(int value) => value;
+
+                void M(R d)
+                {
+                    var v ↓= d with { X = F(value
+                        : 1) }↑;
+                }
+            }
+            """,
+            """
+            record R(int X);
+
+            class C
+            {
+                int F(int value) => value;
+
+                void M(R d)
+                {
+                    var v = d with { X = F(value: 1) };
+                }
+            }
+            """
+        );
 }

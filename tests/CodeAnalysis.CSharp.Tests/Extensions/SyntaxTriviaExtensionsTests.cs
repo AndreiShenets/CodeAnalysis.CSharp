@@ -458,6 +458,76 @@ public sealed class SyntaxTriviaExtensionsTests
     }
 
     [Test]
+    public async Task ReformatLeadingTrivia_moves_multiline_documentation_comment_as_one_block()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>("/**\n * <summary>Hi</summary>\n */\nclass C { }");
+
+        FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Lf);
+
+        (SyntaxTriviaList trivia, bool changed) =
+            node.ReformatLeadingTrivia(
+                options: options,
+                indentCount: 1,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(trivia.ToFullString()).IsEqualTo("    /**\n     * <summary>Hi</summary>\n     */\n    ");
+
+        ClassDeclarationSyntax formatted =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(node.WithLeadingTrivia(trivia).ToFullString());
+
+        (_, bool changedAgain) =
+            formatted.ReformatLeadingTrivia(
+                options: options,
+                indentCount: 1,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
+
+        await Assert.That(changedAgain).IsFalse();
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_moves_documentation_lines_split_by_unicode_line_breaks_as_one_block()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                "/// <summary>\u2028/// Text.\u0085/// </summary>\nclass C { }"
+            );
+
+        FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Lf);
+
+        (SyntaxTriviaList trivia, bool changed) =
+            node.ReformatLeadingTrivia(
+                options: options,
+                indentCount: 1,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(trivia.ToFullString()).IsEqualTo(
+            "    /// <summary>\u2028    /// Text.\u0085    /// </summary>\n    "
+        );
+
+        ClassDeclarationSyntax formatted =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(node.WithLeadingTrivia(trivia).ToFullString());
+
+        (_, bool changedAgain) =
+            formatted.ReformatLeadingTrivia(
+                options: options,
+                indentCount: 1,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
+
+        await Assert.That(changedAgain).IsFalse();
+    }
+
+    [Test]
     public async Task ReformatBoundaryTrivia_preserves_comment_owners_and_is_stable()
     {
         MethodDeclarationSyntax node =

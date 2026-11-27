@@ -95,4 +95,80 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(FunctionPointerParameterListSyntax),
+        typeof(FunctionPointerTypeSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joined_calling_convention_list_chops_overwidth_signature_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                unsafe class C
+                {
+                    delegate* ↓unmanaged
+                        [Cdecl]↑<int, void> ptr;
+                }
+                """,
+                """
+                unsafe class C
+                {
+                    delegate* unmanaged[Cdecl]<
+                        int,
+                        void
+                    >
+                        ptr;
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(FunctionPointerParameterListSyntax),
+        typeof(FunctionPointerTypeSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Multiple,
+        Gaps = Gap.SingleBlankLine
+    )]
+    public Task Fix_chopped_calling_convention_list_places_signature_at_type_baseline_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                unsafe class C
+                {
+                    delegate* unmanaged↓[Cdecl
+
+                        , SuppressGCTransition]↑↓<int, void>↑ callback;
+                }
+                """,
+                """
+                unsafe class C
+                {
+                    delegate* unmanaged[
+                        Cdecl,
+                        SuppressGCTransition
+                    ]<
+                        int,
+                        void
+                    > callback;
+                }
+                """
+            );
 }

@@ -139,4 +139,38 @@ public class LayoutTests
             "class C\n{\n    string F =\n        ↓$\"\"\"\n            name: {1}\r  \n            \"\"\"↑;\n}\n",
             "class C\n{\n    string F =\n        $\"\"\"\n        name: {1}\r        \n        \"\"\";\n}\n"
         );
+
+    [Test]
+    [TestArea(
+        typeof(InterpolatedStringExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Literal,
+        Items = ItemCount.Empty
+    )]
+    public Task Fix_empty_multiline_raw_interpolated_string_aligns_closer() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """"
+            class C
+            {
+                string s =
+                    ↓$"""
+
+                        """↑;
+            }
+            """",
+            """"
+            class C
+            {
+                string s =
+                    $"""
+
+                    """;
+            }
+            """"
+        );
 }

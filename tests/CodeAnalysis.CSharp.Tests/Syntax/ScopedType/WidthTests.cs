@@ -137,4 +137,46 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ScopedTypeSyntax),
+        typeof(VariableDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40
+    )]
+    public Task Fix_value_move_below_equals_keeps_scoped_type_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        ↓scoped System.Span<int>↑ first ↓= default↑;
+
+                        scoped ↓System
+                            .Span<int>↑ joined = default;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        scoped System.Span<int> first =
+                            default;
+
+                        scoped System.Span<int> joined =
+                            default;
+                    }
+                }
+                """
+            );
 }

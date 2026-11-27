@@ -210,4 +210,46 @@ public class WidthTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ListPatternSyntax),
+        typeof(IsPatternExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_slice_designation_break_matches_single_line_layout() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    bool M(int[] items)
+                    {
+                        bool a = items is [1, ↓..
+                            var rest↑];
+
+                        return a;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    bool M(int[] items)
+                    {
+                        bool a =
+                            items is [1, .. var rest];
+
+                        return a;
+                    }
+                }
+                """
+            );
 }

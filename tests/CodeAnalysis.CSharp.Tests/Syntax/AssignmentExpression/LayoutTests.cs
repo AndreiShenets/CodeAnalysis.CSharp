@@ -696,4 +696,96 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment,
+        ExplicitUniqueAttribute = "Comment after the trailing operator"
+    )]
+    public Task Fix_guarded_trailing_operator_after_multiline_target_moves_below_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int a, int b)
+                {
+                    ↓(
+                        a,
+                        b
+                    ) = // c
+                        (b, a)↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int a, int b)
+                {
+                    (
+                        a,
+                        b
+                    )
+                        = // c
+                            (b, a);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 50,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_value_below_guarded_leading_operator_places_arguments_at_value_level() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(50)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M(int a)
+                    {
+                        a // keep
+                            = // keep
+                                Call↓(1000000000, 2000000000, 3000000000, 4000000000)↑;
+                    }
+
+                    int Call(long a, long b, long c, long d) => 0;
+                }
+                """,
+                """
+                class C
+                {
+                    void M(int a)
+                    {
+                        a // keep
+                            = // keep
+                                Call(
+                                    1000000000,
+                                    2000000000,
+                                    3000000000,
+                                    4000000000
+                                );
+                    }
+
+                    int Call(long a, long b, long c, long d) => 0;
+                }
+                """
+            );
 }

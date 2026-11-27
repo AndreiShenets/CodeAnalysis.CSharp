@@ -634,4 +634,27 @@ public class WidthTests
                 );
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.NoAction,
+        WidthPosition.Above,
+        MaxLineLength = 20,
+        IndentSize = 8
+    )]
+    public Task No_diagnostic_for_overwidth_name_after_keyword_no_wider_than_indentation() =>
+        StructuralHonestyAnalyzer.CreateTest()
+            .WithMaxLineLength(20)
+            .WithIndentSize(8)
+            .VerifyAsync(
+                """
+                class VeryLongClassName
+                { }
+                """
+            );
 }

@@ -264,4 +264,40 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(RefTypeSyntax),
+        typeof(VariableDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40
+    )]
+    public Task Fix_value_move_below_equals_keeps_ref_type_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M(ref System.Span<int> x)
+                    {
+                        ↓ref System.Span<int>↑ joined ↓= ref x↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M(ref System.Span<int> x)
+                    {
+                        ref System.Span<int> joined =
+                            ref x;
+                    }
+                }
+                """
+            );
 }

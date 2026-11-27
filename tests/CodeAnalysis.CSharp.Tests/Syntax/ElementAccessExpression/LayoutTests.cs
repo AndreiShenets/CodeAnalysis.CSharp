@@ -165,4 +165,41 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ElementAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_joinable_argument_break_keeps_element_access_host_single_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int F(int value) => value;
+
+                void M(int[] arr)
+                {
+                    var v ↓= arr[F(value
+                        : 1)]↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                int F(int value) => value;
+
+                void M(int[] arr)
+                {
+                    var v = arr[F(value: 1)];
+                }
+            }
+            """
+        );
 }

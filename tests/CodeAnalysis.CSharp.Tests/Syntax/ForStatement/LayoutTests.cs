@@ -535,4 +535,48 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ForStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Single declarator initializer"
+    )]
+    public Task Fix_nested_conditional_declaration_initializer_uses_declaration_level_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(bool isA, bool isB, int n)
+                {
+                    for (int i ↓= isA ? 1 : isB ? 2 : 0↑; i < n; i++)
+                        continue;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(bool isA, bool isB, int n)
+                {
+                    for (
+                        int i =
+                            isA
+                                ? 1
+                                : isB
+                                    ? 2
+                                    : 0;
+                        i < n;
+                        i++
+                    )
+                        continue;
+                }
+            }
+            """
+        );
 }
