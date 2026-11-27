@@ -108,4 +108,23 @@ public class TriviaTests
             class C { }
             """
         );
+
+    // Escaped: an inserted LF directly after a bare CR would read back as one CRLF.
+    [Test]
+    [TestArea(
+        typeof(CompilationUnitSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        InputEndOfLine = InputLineEnding.Mixed
+    )]
+    public Task Fix_gap_after_bare_cr_replaces_both_breaks_with_inferred_ending() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            "↓class A { }\n\nclass B { }\rclass C { }\n↑",
+            "class A { }\n\nclass B { }\n\nclass C { }\n"
+        );
 }
