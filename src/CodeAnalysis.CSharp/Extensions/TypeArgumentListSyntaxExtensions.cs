@@ -117,8 +117,10 @@ internal static class TypeArgumentListSyntaxExtensions
         /// Decides width chopping of a compact ordinary list: the candidate's current line, measured in the list's
         /// parent context, exceeds the maximum length. Equality fits. When the name is the callee or type of a call,
         /// creation or primary base whose argument list will be multiline, the line ends at that list's opener,
-        /// so value arguments chop first. Likewise, a declaration return type followed by an inline nonempty
-        /// parameter list measures through that list's opener, since an overlong line chops the parameters first.
+        /// so value arguments chop first. Likewise, a declaration return type followed by an inline arrow keeps the
+        /// list compact when the line through the arrow fits, since the arrow moves its value first; followed by an
+        /// inline nonempty parameter list it measures through that list's opener, since an overlong line chops the
+        /// parameters next.
         /// A variable declaration type keeps the list compact when moving its first value below <c>=</c> fits.
         /// </summary>
         /// <example>At max_line_length = 36 and statement level 2:
@@ -129,6 +131,10 @@ internal static class TypeArgumentListSyntaxExtensions
         /// At max_line_length = 50 and declaration level 1:
         /// <code><![CDATA[
         /// public async Task<int> MAsync(string first, string second) // false: "public async Task<int> MAsync(" fits
+        /// ]]></code>
+        /// At max_line_length = 35 and declaration level 1:
+        /// <code><![CDATA[
+        /// async Task<int> M() => -await Task.FromResult(1); // false: "    async Task<int> M() =>" fits
         /// ]]></code></example>
         private bool WillChopForWidth(
             TypeArgumentListSyntax candidate,
@@ -153,6 +159,18 @@ internal static class TypeArgumentListSyntaxExtensions
                 return contextual.AncestorsAndSelf()
                     .Last()
                     .IsMaxLineLengthExceeded(options, first, arguments.OpenParenToken, cancellationToken);
+            }
+
+            // An inline arrow moves its value first, from the right: the list keeps its line when the line through
+            // the arrow fits.
+            if (contextual.Parent!.GetFollowingExpressionBody() is { } expressionBody
+                && first.Span.ConnectsOnTheSameLineWith(expressionBody.ArrowToken.Span, contextual.SyntaxTree, cancellationToken)
+                && !contextual.AncestorsAndSelf()
+                    .Last()
+                    .IsMaxLineLengthExceeded(options, first, expressionBody.ArrowToken, cancellationToken)
+            )
+            {
+                return false;
             }
 
             if (contextual.Parent!.GetFollowingParameterList() is { Parameters.Count: > 0 } parameters

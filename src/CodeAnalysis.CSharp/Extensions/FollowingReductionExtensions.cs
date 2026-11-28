@@ -8,7 +8,7 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
 /// <summary>
 /// Finds the reduction to the right of a declaration's type that width applies first: the first declarator's value
-/// split after <c>=</c>, or the chop of the parameter list after a return type. A type's own width reductions are
+/// split after <c>=</c>, the arrow clause's move after a return type, or the chop of the parameter list after it. A type's own width reductions are
 /// left of it, so they apply only when that reduction does not fit. This is an approved syntax-structure exception:
 /// it reads ancestors and that sibling only, and never formats them.
 /// </summary>
@@ -18,13 +18,14 @@ internal static class FollowingReductionExtensions
     {
         /// <summary>
         /// Tests whether the reduction right of this type, placed in its enclosing context, leaves the line holding
-        /// <paramref name="tokenOnLine"/> fitting: the line through an inline nonempty parameter list's opener, or
-        /// through the first declarator's <c>=</c> when its value can split. Equality fits; false without such a
-        /// reduction.
+        /// <paramref name="tokenOnLine"/> fitting: the line through an inline arrow, which moves its value first, then
+        /// the line through an inline nonempty parameter list's opener, or the line through the first declarator's
+        /// <c>=</c> when its value can split. Equality fits; false without such a reduction.
         /// </summary>
         /// <example>With max_line_length = 40 and statement level 2:
         /// <code><![CDATA[
         /// scoped System.Span<int> first = default;              // true: "        scoped System.Span<int> first =" fits
+        /// async Task<int> M() => -await Task.FromResult(1);     // true at declaration level 1: "    async Task<int> M() =>" fits
         /// (int A, int B) M(int value, string t) => default;     // true at declaration level 1: "    (int A, int B) M(" fits
         /// scoped System.Span<int> first;                        // false: no reduction to the right
         /// ]]></code></example>
@@ -35,6 +36,18 @@ internal static class FollowingReductionExtensions
         )
         {
             SyntaxNode root = type.AncestorsAndSelf().Last();
+
+            if (type.GetFollowingExpressionBody() is { } expressionBody
+                && tokenOnLine.Span.ConnectsOnTheSameLineWith(
+                    expressionBody.ArrowToken.Span,
+                    type.SyntaxTree,
+                    cancellationToken
+                )
+                && !root.IsMaxLineLengthExceeded(options, tokenOnLine, expressionBody.ArrowToken, cancellationToken)
+            )
+            {
+                return true;
+            }
 
             if (type.GetFollowingParameterList() is { Parameters.Count: > 0 } parameters
                 && tokenOnLine.Span.ConnectsOnTheSameLineWith(
@@ -91,6 +104,28 @@ internal static class FollowingReductionExtensions
                 LocalFunctionStatementSyntax function when function.ReturnType == outermost => function.ParameterList,
                 DelegateDeclarationSyntax declaration when declaration.ReturnType == outermost => declaration.ParameterList,
                 OperatorDeclarationSyntax declaration when declaration.ReturnType == outermost => declaration.ParameterList,
+                _ => null
+            };
+        }
+
+        /// <summary>
+        /// Finds the arrow clause of the declaration whose return type is this type, possibly reached through
+        /// qualified, alias-qualified, nullable, array or <c>ref</c> wrappers. Reads ancestors only.
+        /// </summary>
+        /// <example>
+        /// <code><![CDATA[
+        /// Task<int> M() => Compute();               // the method's "=> Compute()"
+        /// Task<int> M() { return Compute(); }       // null: a block body
+        /// ]]></code></example>
+        internal ArrowExpressionClauseSyntax? GetFollowingExpressionBody()
+        {
+            SyntaxNode outermost = type.GetOutermostTypeWrapper();
+
+            return outermost.Parent switch
+            {
+                MethodDeclarationSyntax method when method.ReturnType == outermost => method.ExpressionBody,
+                LocalFunctionStatementSyntax function when function.ReturnType == outermost => function.ExpressionBody,
+                OperatorDeclarationSyntax declaration when declaration.ReturnType == outermost => declaration.ExpressionBody,
                 _ => null
             };
         }
