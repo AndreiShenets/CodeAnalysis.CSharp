@@ -113,7 +113,7 @@ public class HostTests
                     int x;
                     int y;
 
-                    ↓string M() => $"{x = y = 1}";↑
+                    string M() ↓=> $"{x = y = 1}"↑;
                 }
                 """,
                 """
@@ -124,8 +124,7 @@ public class HostTests
 
                     string M() =>
                         $"{
-                            x =
-                                y = 1
+                            x = y = 1
                         }";
                 }
                 """

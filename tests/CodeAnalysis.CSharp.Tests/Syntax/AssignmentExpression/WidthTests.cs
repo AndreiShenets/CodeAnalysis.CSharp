@@ -215,8 +215,7 @@ public class WidthTests
                     {
                         a =
                             b =
-                            c =
-                                1;
+                            c = 1;
                     }
                 }
                 """
@@ -246,7 +245,7 @@ public class WidthTests
 
                     void M()
                     {
-                        a = ↓b = c = 1↑;
+                        ↓a = b = c = 1↑;
                     }
                 }
                 """,
