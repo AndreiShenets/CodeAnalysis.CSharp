@@ -317,4 +317,52 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ConditionalAccessExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_guarded_element_binding_in_complex_chain_continues_one_level_in() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                C? Next => this;
+                C this[int index] => this;
+                string GetDisplayName() => "";
+
+                void M(C items, int first, int second)
+                {
+                    var name =
+                        ↓items[first]?.Next // c
+                        [second]?.Next[first].GetDisplayName()↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                C? Next => this;
+                C this[int index] => this;
+                string GetDisplayName() => "";
+
+                void M(C items, int first, int second)
+                {
+                    var name =
+                        items[first]
+                            ?.Next // c
+                                [second]
+                            ?.Next[first]
+                            .GetDisplayName();
+                }
+            }
+            """
+        );
 }

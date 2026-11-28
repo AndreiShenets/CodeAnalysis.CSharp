@@ -128,4 +128,52 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(SimpleLambdaExpressionSyntax),
+        typeof(ReturnStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 35
+    )]
+    public Task Fix_excess_spacing_keeps_left_part_width_for_arrow_move() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(35)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    System.Func<int, int> M()
+                    {
+                        return ↓x  => VeryLongMethodName(x)↑;
+                    }
+
+                    static int VeryLongMethodName(
+                        int x
+                    )
+                        => x;
+                }
+                """,
+                """
+                class C
+                {
+                    System.Func<int, int> M()
+                    {
+                        return x
+                            => VeryLongMethodName(
+                                x
+                            );
+                    }
+
+                    static int VeryLongMethodName(
+                        int x
+                    )
+                        => x;
+                }
+                """
+            );
 }

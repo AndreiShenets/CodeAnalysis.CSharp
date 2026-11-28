@@ -80,4 +80,33 @@ public class TriviaTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.Documentation
+    )]
+    public Task Fix_indented_file_start_documentation_moves_as_one_block() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+                /// <summary>
+                /// Text.
+                /// </summary>
+                ↓class C { }
+            ↑
+            """,
+            """
+            /// <summary>
+            /// Text.
+            /// </summary>
+            class C { }
+
+            """
+        );
 }

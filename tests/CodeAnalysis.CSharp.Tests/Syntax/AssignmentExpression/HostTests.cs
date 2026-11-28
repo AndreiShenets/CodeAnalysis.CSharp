@@ -91,4 +91,42 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(InterpolationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 22
+    )]
+    public Task Fix_chained_assignment_in_expanding_interpolation_continues_targets_one_level_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(22)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int x;
+                    int y;
+
+                    string M() ↓=> $"{x = y = 1}"↑;
+                }
+                """,
+                """
+                class C
+                {
+                    int x;
+                    int y;
+
+                    string M() =>
+                        $"{
+                            x = y = 1
+                        }";
+                }
+                """
+            );
 }

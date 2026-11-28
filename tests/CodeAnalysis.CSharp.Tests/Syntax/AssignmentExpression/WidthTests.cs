@@ -215,8 +215,88 @@ public class WidthTests
                     {
                         a =
                             b =
-                            c =
-                                1;
+                            c = 1;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 20
+    )]
+    public Task Fix_overwidth_chained_assignment_places_inner_targets_at_one_level_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    int a;
+                    int b;
+                    int c;
+
+                    void M()
+                    {
+                        ↓a = b = c = 1↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    int a;
+                    int b;
+                    int c;
+
+                    void M()
+                    {
+                        a =
+                            b =
+                            c = 1;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(AssignmentExpressionSyntax),
+        typeof(ReturnStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 30
+    )]
+    public Task Fix_excess_spacing_keeps_left_part_width_for_value_split_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(30)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    string M(string a)
+                    {
+                        return ↓a  = "very long string"↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    string M(string a)
+                    {
+                        return a =
+                            "very long string";
                     }
                 }
                 """

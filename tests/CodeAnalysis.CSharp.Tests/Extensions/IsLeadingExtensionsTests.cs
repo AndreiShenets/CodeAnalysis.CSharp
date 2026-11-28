@@ -150,4 +150,38 @@ public class IsLeadingExtensionsTests
 
         await Assert.That(node.IsLeading(CancellationToken.None)).IsTrue();
     }
+
+    [Test]
+    public async Task IsLeading_returns_true_for_column_zero_node_after_directive()
+    {
+        FieldDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<FieldDeclarationSyntax>(
+                """
+                class C
+                {
+                #nullable enable
+                int value;
+                }
+                """
+            );
+
+        await Assert.That(node.IsLeading(CancellationToken.None)).IsTrue();
+    }
+
+    [Test]
+    public async Task IsLeading_returns_true_for_column_zero_node_after_documentation_comment()
+    {
+        FieldDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<FieldDeclarationSyntax>(
+                """
+                class C
+                {
+                /// <summary>Value.</summary>
+                int value;
+                }
+                """
+            );
+
+        await Assert.That(node.IsLeading(CancellationToken.None)).IsTrue();
+    }
 }

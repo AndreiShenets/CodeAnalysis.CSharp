@@ -40,31 +40,33 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <remarks>
     /// Call after a rewrite that preserves the part's indentation baseline and before querying the
     /// replacement or its descendants. This preserves context when the replacement has no parent.
-    /// The original part's entry also points to the replacement, so a sibling still attached to the pre-visit
-    /// parent reads the current layout of a part visited before it. Descendant cache entries are not copied. The
+    /// Every snapshot of the part shares one entry holding its first attached snapshot and its latest one, so a
+    /// sibling still attached to the pre-visit parent reads the current layout of a part visited before it; the
+    /// enclosing context is rebuilt from that entry only when queried. Descendant cache entries are not copied. The
     /// caller must transfer a child's context separately when its source lies outside the replacement subtree.
     /// Do not use this to carry indentation across a move to a different structural baseline.
     /// </remarks>
     internal void UpdateKey(SyntaxNodeOrToken oldPart, SyntaxNodeOrToken newPart)
     {
-        // Not a pure function, it builds cache, so this action makes sense
-        uint indentCount = GetIndentCount(oldPart);
+        // Builds the cache entry that the replacement shares.
+        _ = GetIndentCount(oldPart);
 
         if (oldPart == newPart)
         {
             return;
         }
 
-        SyntaxNodeOrToken partWithParent = ReplaceInContext(GetPartWithParent(oldPart), newPart);
-
-        _stateCache[newPart] = new(indentCount, partWithParent);
-        _stateCache[oldPart] = _stateCache[newPart];
+        // Every snapshot of a part shares one state, so any reference to it, including a sibling of a later part,
+        // reaches the latest snapshot. The enclosing context is rebuilt only when queried.
+        State state = _stateCache[oldPart];
+        state.Latest = newPart;
+        _stateCache[newPart] = state;
     }
 
     /// <summary>Checks leading placement in the available enclosing context without changing the cache.</summary>
     /// <example><c>using System;</c> has a leading directive but an inline semicolon.</example>
     internal bool IsLeading(SyntaxNodeOrToken part) =>
-        ReplaceInContext(GetPartWithParent(part), part).IsLeading(_cancellationToken);
+        Contextualize(part, part, ContextMode.Layout).IsLeading(_cancellationToken);
 
     /// <summary>
     /// Tests the line containing a candidate's first token in the original node's available enclosing context.
@@ -84,7 +86,7 @@ internal sealed class StructuralHonestyIndentationWalker
         _cancellationToken.ThrowIfCancellationRequested();
 
         SyntaxNodeOrToken contextualCandidate =
-            ReplaceInContext(GetPartWithParent(original), candidate);
+            Contextualize(original, candidate, ContextMode.Width);
 
         return GetFirstToken(contextualCandidate).IsMaxLineLengthExceeded(options, _cancellationToken);
     }
@@ -100,7 +102,7 @@ internal sealed class StructuralHonestyIndentationWalker
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        return ReplaceInContext(GetPartWithParent(original), candidate).AsNode()!;
+        return Contextualize(original, candidate, ContextMode.Layout).AsNode()!;
     }
 
     /// <summary>
@@ -133,12 +135,68 @@ internal sealed class StructuralHonestyIndentationWalker
         _cancellationToken.ThrowIfCancellationRequested();
 
         SyntaxNode contextualCandidate =
-            ReplaceInContext(GetPartWithParent(original), candidate).AsNode()!;
+            Contextualize(original, candidate, ContextMode.Width).AsNode()!;
 
         SyntaxToken contextualTarget =
             contextualCandidate.FindToken(contextualCandidate.SpanStart + (target.SpanStart - candidate.SpanStart));
 
         return contextualTarget.IsMaxLineLengthExceeded(options, _cancellationToken);
+    }
+
+    /// <summary>
+    /// Tests whether a candidate's token follows a narrow left part, measured in the original node's available
+    /// enclosing context, so code before the candidate on its line counts. Nothing is registered or cached.
+    /// </summary>
+    /// <example>For the value of a detached <c>a = "text"</c> inside <c>return a = "text";</c>: false, since the
+    /// line starts at <c>return</c>; the detached candidate alone would start at <c>a</c> and return true.</example>
+    internal bool FollowsNarrowLeftPart(
+        SyntaxNode original,
+        SyntaxNode candidate,
+        SyntaxToken target,
+        FormattingOptions options
+    )
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        SyntaxNode contextualCandidate =
+            Contextualize(original, candidate, ContextMode.Width).AsNode()!;
+
+        SyntaxToken contextualTarget =
+            contextualCandidate.FindToken(contextualCandidate.SpanStart + (target.SpanStart - candidate.SpanStart));
+
+        return contextualTarget.FollowsNarrowLeftPart(options, _cancellationToken);
+    }
+
+    /// <summary>
+    /// Tests the full line a candidate's token range will occupy once its whitespace-only breaks join, in the
+    /// original node's available enclosing context. Both targets must belong to the candidate; nothing is
+    /// registered or cached. Use it only when the range's breaks will join.
+    /// </summary>
+    /// <example>For a candidate clause whose value will not be multiline, from <c>=</c> through <c>k</c>:
+    /// <code>
+    ///         bool a = o is int
+    ///                       k;
+    /// </code>
+    /// The joined line <c>"        bool a = o is int k;"</c> is 27 columns: true at a maximum of 26.</example>
+    internal bool IsJoinedMaxLineLengthExceeded(
+        SyntaxNode original,
+        SyntaxNode candidate,
+        SyntaxToken first,
+        SyntaxToken last,
+        FormattingOptions options
+    )
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        SyntaxNode contextualCandidate =
+            Contextualize(original, candidate, ContextMode.Width).AsNode()!;
+
+        SyntaxToken contextualFirst =
+            contextualCandidate.FindToken(contextualCandidate.SpanStart + (first.SpanStart - candidate.SpanStart));
+        SyntaxToken contextualLast =
+            contextualCandidate.FindToken(contextualCandidate.SpanStart + (last.SpanStart - candidate.SpanStart));
+
+        return contextualFirst.IsJoinedMaxLineLengthExceeded(contextualLast, options, _cancellationToken);
     }
 
     /// <summary>
@@ -155,7 +213,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// </code></example>
     internal bool StartsHost(SyntaxNodeOrToken part)
     {
-        SyntaxNodeOrToken contextual = ReplaceInContext(GetPartWithParent(part), part);
+        SyntaxNodeOrToken contextual = Contextualize(part, part, ContextMode.Layout);
         SyntaxToken first = GetFirstToken(contextual);
 
         for (SyntaxNode? ancestor = contextual.Parent; ancestor is not null; ancestor = ancestor.Parent)
@@ -179,9 +237,18 @@ internal sealed class StructuralHonestyIndentationWalker
     /// <summary>Returns the cached part with its preserved parent, or the supplied syntax when uncached.</summary>
     /// <example>A rewritten using directive resolves to its current contents inside its preserved namespace.</example>
     private SyntaxNodeOrToken GetPartWithParent(SyntaxNodeOrToken part) =>
-        _stateCache.TryGetValue(part, out State state)
-            ? state.PartWithParent
+        _stateCache.TryGetValue(part, out State? state)
+            ? ReplaceInContext(state.Original, state.Latest, ContextMode.Layout)
             : part;
+
+    /// <summary>
+    /// Places a candidate where a part stands in its enclosing context: in place of the part's first attached
+    /// snapshot when the part is registered, otherwise in place of the part itself.
+    /// </summary>
+    /// <example>For a detached replacement of a registered argument list, returns the candidate inside the
+    /// invocation as it now stands.</example>
+    private SyntaxNodeOrToken Contextualize(SyntaxNodeOrToken part, SyntaxNodeOrToken candidate, ContextMode mode) =>
+        ReplaceInContext(_stateCache.TryGetValue(part, out State? state) ? state.Original : part, candidate, mode);
 
     /// <summary>
     /// Replaces one direct child in its immediate contextual parent and retrieves the attached counterpart.
@@ -196,7 +263,7 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Replacing a directive in <c>namespace N { using System; }</c> with <c>using System.Text;</c>
     /// returns that new directive with the updated namespace as its parent, without mutating either input.
     /// </example>
-    private SyntaxNodeOrToken ReplaceInContext(SyntaxNodeOrToken oldContext, SyntaxNodeOrToken newPart)
+    private SyntaxNodeOrToken ReplaceInContext(SyntaxNodeOrToken oldContext, SyntaxNodeOrToken newPart, ContextMode mode)
     {
         if (oldContext.Parent is null)
         {
@@ -219,16 +286,22 @@ internal sealed class StructuralHonestyIndentationWalker
             SyntaxNode parent = context.Parent!;
             int ordinal = GetChildOrdinal(parent, context);
 
+            // Siblings take their latest snapshots, so a later part sees an earlier part's current layout.
+            SyntaxNode withSiblings = WithLatestSiblings(parent, ordinal, mode);
+            SyntaxNodeOrToken current = withSiblings.ChildNodesAndTokens()[ordinal];
+
             SyntaxNode updatedParent =
-                context.IsNode
-                    ? parent.ReplaceNode(context.AsNode()!, replacement.AsNode()!)
-                    : parent.ReplaceToken(context.AsToken(), replacement.AsToken());
+                current.IsNode
+                    ? withSiblings.ReplaceNode(current.AsNode()!, replacement.AsNode()!)
+                    : withSiblings.ReplaceToken(current.AsToken(), replacement.AsToken());
 
             ordinals.Add(ordinal);
 
-            if (GetPartWithParent(parent) is { Parent: not null } parentWithContext)
+            SyntaxNodeOrToken next = _stateCache.TryGetValue(parent, out State? parentState) ? parentState.Original : parent;
+
+            if (next.Parent is not null)
             {
-                context = parentWithContext;
+                context = next;
                 replacement = updatedParent;
 
                 continue;
@@ -244,6 +317,64 @@ internal sealed class StructuralHonestyIndentationWalker
             return result;
         }
     }
+
+    /// <summary>
+    /// Returns the parent with each direct child other than the one at <paramref name="skip"/> replaced by its
+    /// latest registered snapshot. Width queries skip a sibling that became multiline from a single line: width
+    /// reductions apply right to left, so a later part measures the line before an earlier part's reduction,
+    /// while joins and placement stay visible.
+    /// </summary>
+    /// <example>For the argument list of <c>items.FilterBy(other)</c>, returns the invocation whose receiver
+    /// already moved <c>.FilterBy</c> to its own line. For the argument list of <c>Create&lt;int, string&gt;(1, "a")</c>,
+    /// a width query keeps the type arguments compact even after they chopped.</example>
+    private SyntaxNode WithLatestSiblings(SyntaxNode parent, int skip, ContextMode mode)
+    {
+        Dictionary<SyntaxNode, SyntaxNode>? nodes = null;
+        Dictionary<SyntaxToken, SyntaxToken>? tokens = null;
+        ChildSyntaxList children = parent.ChildNodesAndTokens();
+
+        for (int index = 0; index < children.Count; index++)
+        {
+            _cancellationToken.ThrowIfCancellationRequested();
+
+            SyntaxNodeOrToken child = children[index];
+
+            if (index == skip
+                || !_stateCache.TryGetValue(child, out State? state)
+                || SyntaxPartComparer.Instance.Equals(state.Latest, child)
+                || state.Latest.IsNode != child.IsNode
+                || (mode == ContextMode.Width && !SpansLines(child) && SpansLines(state.Latest))
+            )
+            {
+                continue;
+            }
+
+            if (child.IsNode)
+            {
+                (nodes ??= [])[child.AsNode()!] = state.Latest.AsNode()!;
+            }
+            else
+            {
+                (tokens ??= [])[child.AsToken()] = state.Latest.AsToken();
+            }
+        }
+
+        return nodes is null && tokens is null
+            ? parent
+            : parent.ReplaceSyntax(
+                nodes?.Keys ?? (IEnumerable<SyntaxNode>)[],
+                (original, _) => nodes![original],
+                tokens?.Keys ?? (IEnumerable<SyntaxToken>)[],
+                (original, _) => tokens![original],
+                [],
+                static (original, _) => original
+            );
+    }
+
+    /// <summary>Tests whether a part's own span covers more than one line.</summary>
+    /// <example><c>&lt;int, string&gt;</c>: false; the same list chopped one entry per line: true.</example>
+    private bool SpansLines(SyntaxNodeOrToken part) =>
+        part.SyntaxTree is { } tree && part.Span.IsMultiline(tree, _cancellationToken);
 
     /// <summary>Returns the position of a direct child among its parent's nodes and tokens.</summary>
     /// <example>For <c>(</c> in <c>M()</c>'s argument list: 0.</example>
@@ -280,7 +411,7 @@ internal sealed class StructuralHonestyIndentationWalker
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        if (_stateCache.TryGetValue(part, out State state))
+        if (_stateCache.TryGetValue(part, out State? state))
         {
             return state.IndentCount;
         }
@@ -307,7 +438,7 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxNodeOrToken resolved, uint offset) = unresolvedPath.Pop();
 
             indent += offset;
-            _stateCache[resolved] = new(indent, resolved);
+            _stateCache[resolved] = new(indent, resolved, resolved);
         }
 
         return indent;
@@ -1104,6 +1235,12 @@ internal sealed class StructuralHonestyIndentationWalker
                     && IsFirstCodeOnLine(lambda.ArrowToken)
                 => (lambda.ArrowToken, 1),
 
+            // An inline expression after a leading arrow shares the arrow's line.
+            (_, LambdaExpressionSyntax lambda)
+                when part == lambda.ExpressionBody
+                    && IsFirstCodeOnLine(lambda.ArrowToken)
+                => (lambda.ArrowToken, 0),
+
             // After a multiline signature, a leading arrow continues the line where the parameter list starts.
             (
                 SyntaxKind.ArrowExpressionClause,
@@ -1234,6 +1371,13 @@ internal sealed class StructuralHonestyIndentationWalker
                     && part == assignment.Right
                     && IsChainedAssignmentTarget(assignment)
                 => (parent, 0),
+
+            // A separated value below a leading operator continues the operator's line.
+            (_, AssignmentExpressionSyntax assignment)
+                when isFirstCodeOnLine
+                    && part == assignment.Right
+                    && IsFirstCodeOnLine(assignment.OperatorToken)
+                => (assignment.OperatorToken, 1),
 
             // An inline access chain with hops takes the level of the line it starts on, so its hops lead their
             // lines one level beyond that line, such as after a foreach header's in.
@@ -1563,7 +1707,25 @@ internal sealed class StructuralHonestyIndentationWalker
             || !previous.Span.ConnectsOnTheSameLineWith(first.Span, part.Parent!.SyntaxTree, _cancellationToken);
     }
 
-    private readonly record struct State(uint IndentCount, SyntaxNodeOrToken PartWithParent);
+    /// <summary>
+    /// A part's indentation level, its first snapshot, which holds its place in the enclosing context, and its
+    /// latest snapshot. Every snapshot of the part shares one state.
+    /// </summary>
+    private sealed class State(uint indentCount, SyntaxNodeOrToken original, SyntaxNodeOrToken latest)
+    {
+        internal uint IndentCount { get; } = indentCount;
+
+        internal SyntaxNodeOrToken Original { get; } = original;
+
+        internal SyntaxNodeOrToken Latest { get; set; } = latest;
+    }
+
+    /// <summary>How a rebuilt context treats siblings: layout sees all latest snapshots; width skips expansions.</summary>
+    private enum ContextMode
+    {
+        Layout,
+        Width
+    }
 
     private sealed class SyntaxPartComparer : IEqualityComparer<SyntaxNodeOrToken>
     {

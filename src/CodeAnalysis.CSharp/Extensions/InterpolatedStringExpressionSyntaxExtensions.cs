@@ -56,16 +56,12 @@ internal static class InterpolatedStringExpressionSyntaxExtensions
                 return (node, false);
             }
 
+            // An empty string has no content segments; its end token still holds the closer's indentation.
             SyntaxList<InterpolatedStringContentSyntax> contents = node.Contents;
-
-            if (contents.Count == 0)
-            {
-                return (node, false);
-            }
 
             // Only an unindented closer lets the first line start with an interpolation; indentation text is
             // inserted before it below.
-            bool indentsFirstInterpolation = contents[0] is InterpolationSyntax;
+            bool indentsFirstInterpolation = contents.Count > 0 && contents[0] is InterpolationSyntax;
 
             Dictionary<SyntaxToken, SyntaxToken> replacements = [];
 

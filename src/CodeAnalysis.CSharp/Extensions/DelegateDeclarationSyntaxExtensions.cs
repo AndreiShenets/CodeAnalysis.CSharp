@@ -312,6 +312,7 @@ internal static class DelegateDeclarationSyntaxExtensions
 
         /// <summary>
         /// Moves an inline identifier to the header continuation when its current declaration-bounded line is overlong.
+        /// It stays after code not wider than one indentation level, since moving gains no width.
         /// Already-separated identifiers and following list interiors remain unchanged.
         /// </summary>
         /// <example>At baseline 0 and max_line_length = 30:
@@ -331,6 +332,7 @@ internal static class DelegateDeclarationSyntaxExtensions
         {
             if (!node.ReturnType.Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
                 || !node.IsMaxLineLengthExceeded(options, node.Identifier, cancellationToken)
+                || node.Identifier.FollowsNarrowLeftPart(options, cancellationToken)
             )
             {
                 return (node, false);

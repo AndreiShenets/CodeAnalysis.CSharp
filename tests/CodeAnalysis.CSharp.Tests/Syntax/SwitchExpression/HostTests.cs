@@ -85,4 +85,45 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_joinable_arm_break_keeps_arm_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int F(int value) => value;
+
+                void M(bool b)
+                {
+                    var v ↓= b switch { _ => F(value
+                        : 1) }↑;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                int F(int value) => value;
+
+                void M(bool b)
+                {
+                    var v =
+                        b switch
+                        {
+                            _ => F(value: 1)
+                        };
+                }
+            }
+            """
+        );
 }

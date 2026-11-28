@@ -18,7 +18,7 @@ internal static class CatchDeclarationSyntaxExtensions
         /// <remarks>
         /// The parentheses use the declaration baseline: the clause baseline, or its + 1 below a guarded <c>catch</c>.
         /// Authored breaks after <c>(</c> are preserved at baseline + 1 and put <c>)</c> on its own line at the
-        /// baseline. A multiline header (a multiline type, protective trivia after the type, or a break before
+        /// baseline. A multiline header (a type that will be multiline, protective trivia after the type, or a break before
         /// <c>)</c>) also starts the type on its own line, unless it already starts exactly one indentation level after
         /// a line-leading <c>(</c>; a name kept apart by protective trivia continues the type at + 1. Finally, an
         /// over-width line breaks after an inline <c>(</c> and before <c>)</c>; a guarded <c>(</c> never breaks for
@@ -26,12 +26,14 @@ internal static class CatchDeclarationSyntaxExtensions
         /// </remarks>
         /// <example>With clause level 2 and default options:
         /// <code>
-        /// // Before:
+        /// // Before (the name joins; the authored break before ')' keeps the parentheses separated):
         ///         catch (System.Exception
         ///             e
         ///         )
         /// // After (Changed = true):
-        ///         catch (System.Exception e)
+        ///         catch (
+        ///             System.Exception e
+        ///         )
         /// // Before:
         ///         catch (System.Exception // keep
         ///             e)
@@ -54,7 +56,11 @@ internal static class CatchDeclarationSyntaxExtensions
 
             (CatchDeclarationSyntax result, bool nameJoined) = node.JoinName(cancellationToken);
 
-            bool contentMultiline = result.HasMultilineHeader(cancellationToken);
+            // The type's prediction, not its current span: a type that will chop makes the header multiline, and a
+            // break its owner will join does not count. Protective trivia keeps the name apart.
+            bool contentMultiline =
+                node.Type.WillBeMultiline(options, indentationWalker, cancellationToken)
+                || result.HasSeparatedName(cancellationToken);
 
             // An authored break before ')' keeps the parentheses separated.
             bool closerKeptApart =
@@ -197,21 +203,21 @@ internal static class CatchDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Tests whether the header from the type's first token through the name spans several lines.
+        /// Tests whether the name starts a line after the type; after the name join, only protective trivia keeps it
+        /// there.
         /// </summary>
         /// <example>
         /// <code>
         /// // (System.Exception e)              → false
         /// // (System.Exception // keep
         /// //     e)                            → true
-        /// // (E&lt;
-        /// //     int
-        /// // &gt; e)                              → true
+        /// // (System.Exception)                → false: no name
         /// </code>
         /// </example>
-        private bool HasMultilineHeader(CancellationToken cancellationToken) =>
-            !node.Type.GetFirstToken().Span.ConnectsOnTheSameLineWith(
-                node.GetHeaderLastToken().Span,
+        private bool HasSeparatedName(CancellationToken cancellationToken) =>
+            !node.Identifier.IsKind(SyntaxKind.None)
+            && !node.Type.GetLastToken().Span.ConnectsOnTheSameLineWith(
+                node.Identifier.Span,
                 node.SyntaxTree,
                 cancellationToken
             );

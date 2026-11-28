@@ -676,4 +676,55 @@ public partial class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_parameter_chop_keeps_tuple_and_function_pointer_return_types_compact_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .WithAllowUnsafe()
+            .VerifyAsync(
+                """
+                unsafe class C
+                {
+                    ↓(int A, int B) M(int value, string t) => default;↑
+
+                    ↓(int A, int B)? N(int value, string t) => null;↑
+
+                    ↓delegate*<int, void> O(int value, string t) => null;↑
+                }
+                """,
+                """
+                unsafe class C
+                {
+                    (int A, int B) M(
+                        int value,
+                        string t
+                    )
+                        => default;
+
+                    (int A, int B)? N(
+                        int value,
+                        string t
+                    )
+                        => null;
+
+                    delegate*<int, void> O(
+                        int value,
+                        string t
+                    )
+                        => null;
+                }
+                """
+            );
 }

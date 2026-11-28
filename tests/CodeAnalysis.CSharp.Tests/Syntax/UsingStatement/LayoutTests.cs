@@ -702,4 +702,46 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(UsingStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 42,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task Fix_guarded_header_expansion_places_declaration_value_one_level_in_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(42)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        ↓using // guard
+                            (System.IO.Stream s = System.IO.Stream.Null) s.Flush();↑
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        using // guard
+                            (
+                                System.IO.Stream s =
+                                    System.IO.Stream.Null
+                            )
+                            s.Flush();
+                    }
+                }
+                """
+            );
 }

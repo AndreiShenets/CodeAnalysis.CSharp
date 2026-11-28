@@ -108,7 +108,7 @@ internal static class FromClauseSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
             || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
 
         /// <summary>

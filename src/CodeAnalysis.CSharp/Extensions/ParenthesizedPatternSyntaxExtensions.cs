@@ -79,7 +79,7 @@ internal static class ParenthesizedPatternSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
             || node.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken);
     }
 

@@ -112,9 +112,30 @@ internal static class VariableDeclarationSyntaxExtensions
             (VariableDeclarationSyntax result, bool changed) =
                 node.ReformatStructure(options, continuationIndentCount, newLine, cancellationToken);
 
+            // A type that spans lines only through breaks its owners will join counts as one line: moving the
+            // declarators is the rightmost width reduction, so it is measured on the joined line. Asked without a
+            // maximum width, the type's prediction leaves out its own width reductions, which apply later.
+            bool typeJoins =
+                node.Type.HasMultilineSpan(cancellationToken)
+                && !node.Type.WillBeMultiline(
+                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    indentationWalker,
+                    cancellationToken
+                );
+
             if (!indentationWalker.IsLeading(node)
-                || !result.CanMoveDeclaratorsForWidth(options, cancellationToken)
-                || !indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                || !result.CanMoveDeclaratorsForWidth(options, typeJoins, cancellationToken)
+                || !(
+                    typeJoins
+                        ? indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            node,
+                            result,
+                            result.Type.GetFirstToken(),
+                            result.Variables[0].GetFirstToken(),
+                            options
+                        )
+                        : indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                )
             )
             {
                 return (result, changed);
@@ -257,7 +278,11 @@ internal static class VariableDeclarationSyntaxExtensions
         /// // Input: long VeryLongFieldNameAbcd;
         /// // Result: false; "long" is not wider than four columns.
         /// </code></example>
-        private bool CanMoveDeclaratorsForWidth(FormattingOptions options, CancellationToken cancellationToken)
+        private bool CanMoveDeclaratorsForWidth(
+            FormattingOptions options,
+            bool typeJoins,
+            CancellationToken cancellationToken
+        )
         {
             TypeSyntax type = node.Type;
             VariableDeclaratorSyntax first = node.Variables[0];
@@ -265,12 +290,21 @@ internal static class VariableDeclarationSyntaxExtensions
             if (!type.GetLastToken()
                     .Span
                     .ConnectsOnTheSameLineWith(first.GetFirstToken().Span, node.SyntaxTree, cancellationToken)
-                || type.Span.IsMultiline(node.SyntaxTree, cancellationToken)
-                || !type.GetFirstToken().IsSyntaxWidthExceeded(
-                    type.GetLastToken(),
-                    options.IndentSize,
-                    options.IndentSize,
-                    cancellationToken
+                || (!typeJoins && type.Span.IsMultiline(node.SyntaxTree, cancellationToken))
+                || !(
+                    typeJoins
+                        ? type.GetFirstToken().IsJoinedSyntaxWidthExceeded(
+                            type.GetLastToken(),
+                            options.IndentSize,
+                            options.IndentSize,
+                            cancellationToken
+                        )
+                        : type.GetFirstToken().IsSyntaxWidthExceeded(
+                            type.GetLastToken(),
+                            options.IndentSize,
+                            options.IndentSize,
+                            cancellationToken
+                        )
                 )
             )
             {

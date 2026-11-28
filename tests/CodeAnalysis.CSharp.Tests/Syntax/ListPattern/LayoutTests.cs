@@ -255,4 +255,38 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ListPatternSyntax),
+        typeof(IsPatternExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_nested_pattern_with_separated_designation_expands_outer_list() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                bool M(int[][] x) =>
+                    x is ↓[[1, 2]
+                        row, [3, 4]]↑;
+            }
+            """,
+            """
+            class C
+            {
+                bool M(int[][] x) =>
+                    x is [
+                        [1, 2]
+                            row,
+                        [3, 4]
+                    ];
+            }
+            """
+        );
 }

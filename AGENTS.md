@@ -27,6 +27,10 @@ This solution provides a set of an opinionated C# Analyzers and Formatters for R
 
 Use this skill for formatter behavior, syntax-class formatters, implementation, and review.
 
+### Known behavior
+
+Before reporting or auditing formatter defects, read `docs/known-behavior.md`; record new by-design decisions and deferrals there.
+
 ### Issue tracker
 
 Track work in GitHub Issues using `gh`. Before tracker operations, read `docs/agents/issue-tracker.md`.

@@ -428,6 +428,7 @@ internal static class EnumDeclarationSyntaxExtensions
 
         /// <summary>
         /// Moves an inline identifier to the flat continuation when its current line remains overlong.
+        /// It stays after code not wider than one indentation level, since moving gains no width.
         /// Already-separated identifiers remain unchanged; the enum keyword and modifiers move in a later step.
         /// </summary>
         /// <example>At baseline zero and maximum width 15:
@@ -448,6 +449,7 @@ internal static class EnumDeclarationSyntaxExtensions
         ) =>
             node.EnumKeyword.Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
             && node.IsMaxLineLengthExceeded(options, node.Identifier, cancellationToken)
+            && !node.Identifier.FollowsNarrowLeftPart(options, cancellationToken)
                 ? node.ReformatBoundaries(
                     [node.EnumKeyword, node.Identifier],
                     BoundaryLayout.Structural(indentCount + 1, breakRequired: true),

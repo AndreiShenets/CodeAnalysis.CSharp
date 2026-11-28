@@ -61,28 +61,36 @@ internal static class MaxLineLengthExtensions
             uint limit,
             uint indentSize,
             CancellationToken cancellationToken
+        ) =>
+            GetJoinedSyntaxWidth(token, last, limit, indentSize, cancellationToken) > limit;
+
+        /// <summary>
+        /// Tests the full line an inclusive token range will occupy once its whitespace-only breaks join: the text
+        /// before the first token on its line, the range measured as <see cref="IsJoinedSyntaxWidthExceeded"/>
+        /// measures it, and the text after the last token on its line. Equality fits.
+        /// </summary>
+        /// <remarks>Use it only when the caller knows the range's breaks will join, such as for a value that will
+        /// not be multiline.</remarks>
+        /// <example><code>
+        ///         bool a = o is int
+        ///                       k;
+        /// // Range: = through k. Joined line: "        bool a = o is int k;", 27 columns.
+        /// // max_line_length = 26: true; max_line_length = 27: false.
+        /// </code></example>
+        internal bool IsJoinedMaxLineLengthExceeded(
+            SyntaxToken last,
+            FormattingOptions options,
+            CancellationToken cancellationToken
         )
         {
-            long width = 0;
+            long lastTextWidth = 0;
+            _ = AddTextWidth(last.Text, backwards: false, options.IndentSize, ref lastTextWidth, cancellationToken);
 
-            for (SyntaxToken current = token; current.RawKind != 0;)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-
-                _ = AddTextWidth(current.Text, backwards: false, indentSize, ref width, cancellationToken);
-
-                if (current == last || width > limit)
-                {
-                    break;
-                }
-
-                SyntaxToken next = current.GetNextToken(includeZeroWidth: true);
-
-                width += current.JoinedGapWidth(next);
-                current = next;
-            }
-
-            return width > limit;
+            return MeasureLineWidth(token, backwards: true, default, options.IndentSize, cancellationToken)
+                + GetJoinedSyntaxWidth(token, last, long.MaxValue, options.IndentSize, cancellationToken)
+                + MeasureLineWidth(last, backwards: false, default, options.IndentSize, cancellationToken)
+                - lastTextWidth
+                > options.MaxLineLength;
         }
 
         /// <summary>
@@ -303,6 +311,41 @@ internal static class MaxLineLengthExtensions
                 )
                 > options.MaxLineLength;
         }
+    }
+
+    /// <summary>
+    /// Returns the syntax width of an inclusive token range once its whitespace-only breaks join, stopping early
+    /// once the width exceeds <paramref name="stopAfter"/>.
+    /// </summary>
+    /// <example><c>[1, 2, ..</c> / <c>var rest]</c>: 19, for <c>"[1, 2, .. var rest]"</c>.</example>
+    private static long GetJoinedSyntaxWidth(
+        SyntaxToken first,
+        SyntaxToken last,
+        long stopAfter,
+        uint indentSize,
+        CancellationToken cancellationToken
+    )
+    {
+        long width = 0;
+
+        for (SyntaxToken current = first; current.RawKind != 0;)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            _ = AddTextWidth(current.Text, backwards: false, indentSize, ref width, cancellationToken);
+
+            if (current == last || width > stopAfter)
+            {
+                break;
+            }
+
+            SyntaxToken next = current.GetNextToken(includeZeroWidth: true);
+
+            width += current.JoinedGapWidth(next);
+            current = next;
+        }
+
+        return width;
     }
 
     /// <inheritdoc cref="MeasureLineWidth(SyntaxToken, bool, SyntaxToken, uint, bool, CancellationToken)"/>

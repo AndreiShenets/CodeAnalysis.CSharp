@@ -13,11 +13,15 @@ internal static class IsLeadingExtensions
         /// <summary>
         /// Checks the first token's source column and final leading trivia; an inline comment can prevent success even without preceding code.
         /// </summary>
-        /// <remarks>A final leading EOL succeeds immediately; other non-whitespace final trivia fails. Otherwise the final whitespace (or token span) must start at column zero in the syntax tree.</remarks>
+        /// <remarks>A final leading EOL, directive, single-line documentation comment or disabled text succeeds
+        /// immediately, since each ends with its own line break; other non-whitespace final trivia fails. Otherwise the final whitespace (or token span) must start at column zero in the syntax tree.</remarks>
         /// <example><code>
         /// // true for class C: a preceding comment on its own line does not interfere.
         /// /* comment */
         ///     class C { }
+        /// // true for class C: the directive ends with its own line break.
+        /// #nullable enable
+        /// class C { }
         /// // false for class C: the whitespace after the inline comment is not at column zero.
         /// /* comment */ class C { }
         /// </code></example>
@@ -33,8 +37,13 @@ internal static class IsLeadingExtensions
                 {
                     SyntaxTrivia lastTrivia = leadingTrivia.Last();
 
-                    // Own last trivia end of line means the node is at the beginning of the line which is automatically true
-                    if (lastTrivia.IsKind(SyntaxKind.EndOfLineTrivia))
+                    // A final line break, or trivia that ends with its own (a directive, single-line documentation
+                    // or disabled text), puts the node at the beginning of its line.
+                    if (lastTrivia.IsKind(SyntaxKind.EndOfLineTrivia)
+                        || lastTrivia.IsDirective
+                        || lastTrivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+                        || lastTrivia.IsKind(SyntaxKind.DisabledTextTrivia)
+                    )
                     {
                         return true;
                     }

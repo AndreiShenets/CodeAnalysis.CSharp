@@ -157,6 +157,7 @@ internal static class ClassDeclarationSyntaxExtensions
 
         /// <summary>
         /// Moves an inline identifier component to the flat header continuation when its line still exceeds width.
+        /// It stays after code not wider than one indentation level, since moving gains no width.
         /// For a compact nonempty primary-parameter list on that line, measures only the prefix retained through
         /// its opener after expected chopping. This predicts class placement without changing the list itself.
         /// Preserves following-list attachment and interiors; the caller reconciles name-relative constraints.
@@ -179,6 +180,7 @@ internal static class ClassDeclarationSyntaxExtensions
         {
             if (!node.Keyword.Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
                 || !node.IsMaxLineLengthExceeded(options, node.Identifier, cancellationToken)
+                || node.Identifier.FollowsNarrowLeftPart(options, cancellationToken)
                 || !node.IdentifierLineExceedsWidthAfterParameterChopping(options, indentCount, cancellationToken)
             )
             {

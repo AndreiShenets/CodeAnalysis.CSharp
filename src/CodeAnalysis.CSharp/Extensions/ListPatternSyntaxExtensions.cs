@@ -89,11 +89,12 @@ internal static class ListPatternSyntaxExtensions
 
         /// <summary>
         /// Predicts whether this list will be multiline after its own formatting at its current position:
-        /// it already spans lines, or <see cref="WillExpand"/> expands it. Read-only.
+        /// it already spans lines, <see cref="WillExpand"/> expands it, or its designation is separated, since that
+        /// break is kept. Read-only.
         /// </summary>
         /// <example>
         /// <c>[1000000000, 2000000000, 300000000, 400000000, 500]</c> returns true (longer than 50 characters);
-        /// <c>[1, ..]</c> at default width returns false.
+        /// <c>[1, 2]</c> with <c>row</c> on the next line returns true; <c>[1, ..]</c> at default width returns false.
         /// </example>
         internal bool WillBeMultiline(
             FormattingOptions options,
@@ -101,7 +102,15 @@ internal static class ListPatternSyntaxExtensions
             CancellationToken cancellationToken
         ) =>
             node.IsAuthoredMultiline(options, indentationWalker, cancellationToken)
-            || node.WillExpand(options, indentationWalker, cancellationToken);
+            || node.WillExpand(options, indentationWalker, cancellationToken)
+            || (
+                node.Designation is { } designation
+                && !node.CloseBracketToken.Span.ConnectsOnTheSameLineWith(
+                    designation.Span,
+                    node.SyntaxTree,
+                    cancellationToken
+                )
+            );
 
         /// <summary>
         /// Whether this list is authored multiline: a break remains at an owned boundary or inside an entry that

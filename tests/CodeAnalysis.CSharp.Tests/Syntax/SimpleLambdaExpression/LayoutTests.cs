@@ -227,4 +227,38 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(SimpleLambdaExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_switch_after_leading_arrow_places_braces_at_body_level() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                System.Func<int, int> M() =>
+                    x
+                        => ↓x switch { 1 => 2, _ => 0 }↑;
+            }
+            """,
+            """
+            class C
+            {
+                System.Func<int, int> M() =>
+                    x
+                        => x switch
+                        {
+                            1 => 2,
+                            _ => 0
+                        };
+            }
+            """
+        );
 }

@@ -1,0 +1,18 @@
+# Known behavior
+
+Behavior of ASCA0001 and its code fix that looks like a defect but is accepted. A finding that matches an entry here is not a new defect.
+
+## By design
+
+- **Caller-information values follow the source.** A fix that changes spacing changes the text a `CallerArgumentExpression` parameter captures (`Capture(1+2)` → `"1 + 2"`). A fix that adds or removes lines shifts a `CallerLineNumber` value, including under `#line`. Every formatter does this; avoiding it would mean never formatting call arguments or the lines above a call.
+- **Raw-string indentation is layout.** Re-indenting a raw interpolated string can make the compiler emit an extra `AppendLiteral("")` for a custom interpolated-string handler. The re-indented layout is the expected output.
+- **Only the supported language versions are targeted.** The formatter targets the C# versions of the supported .NET releases (.NET 10 and .NET 11). Output may use newer syntax, such as line breaks inside a non-verbatim interpolation, that fails under an older pinned `LangVersion` (CS8967 below C# 11).
+
+## Known limitations
+
+Performance work is planned; these are known and not new findings:
+
+- Multiline prediction cost doubles per nesting level.
+- A document-wide Fix All is slow, and spacing checks are quadratic on large collections.
+- Context rebuilds in `StructuralHonestyIndentationWalker.ReplaceInContext` cost about the tree depth per lookup.
+- A chain of about 1,000 or more binary operands overflows Roslyn's recursive rewriter. Its test is skipped.

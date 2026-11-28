@@ -69,9 +69,9 @@ internal static class AssignmentExpressionSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
-            (AssignmentExpressionSyntax result, bool joined) = node.JoinLoneOperator(cancellationToken);
-
             bool targetMultiline = node.Left.WillBeMultiline(options, indentationWalker, cancellationToken);
+
+            (AssignmentExpressionSyntax result, bool joined) = node.JoinLoneOperator(targetMultiline, cancellationToken);
 
             (result, bool operatorChanged) =
                 result.ReformatBoundaries(
@@ -121,7 +121,7 @@ internal static class AssignmentExpressionSyntaxExtensions
                 && rightInline
                 && (
                     node.Right.WillBeMultiline(options, indentationWalker, cancellationToken)
-                    || node.CanSplitForWidth(result, options, indentationWalker, cancellationToken)
+                    || node.CanSplitForWidth(result, options, indentationWalker)
                 );
 
             (result, bool rightChanged) =
@@ -138,7 +138,8 @@ internal static class AssignmentExpressionSyntaxExtensions
 
         /// <summary>
         /// Joins an operator that is alone on its line to the target with one space when that boundary is
-        /// whitespace-only, otherwise to the value. Protective trivia on both sides keeps it alone.
+        /// whitespace-only, otherwise to the value. A multiline target keeps its operator below it, so then only the
+        /// value can join. Protective trivia on both sides keeps it alone.
         /// </summary>
         /// <example>
         /// <code>
@@ -158,7 +159,10 @@ internal static class AssignmentExpressionSyntaxExtensions
         /// a
         ///     /= 1;
         /// </code></example>
-        private (AssignmentExpressionSyntax Node, bool Changed) JoinLoneOperator(CancellationToken cancellationToken)
+        private (AssignmentExpressionSyntax Node, bool Changed) JoinLoneOperator(
+            bool targetMultiline,
+            CancellationToken cancellationToken
+        )
         {
             SyntaxToken targetEnd = node.Left.GetLastToken();
             SyntaxToken operatorToken = node.OperatorToken;
@@ -174,7 +178,9 @@ internal static class AssignmentExpressionSyntaxExtensions
             SyntaxTriviaList space = SyntaxFactory.TriviaList(SyntaxFactory.Space);
 
             (SyntaxTriviaList trailing, SyntaxTriviaList leading, bool joined) =
-                targetEnd.JoinWhitespaceOnlyBoundary(operatorToken, space, cancellationToken);
+                targetMultiline
+                    ? (default, default, false)
+                    : targetEnd.JoinWhitespaceOnlyBoundary(operatorToken, space, cancellationToken);
 
             SyntaxToken preceding = targetEnd;
             SyntaxToken following = operatorToken;
@@ -280,6 +286,22 @@ internal static class AssignmentExpressionSyntaxExtensions
         }
 
         /// <summary>
+        /// Predicts whether this assignment will be multiline after its own formatting: a break remains between its
+        /// own parts, or its target or value will be multiline. A break inside a part that the part's owner will
+        /// join does not count. A width split is decided at the assignment's own position and is not predicted, so
+        /// a chain places its inner targets before they split. Read-only.
+        /// </summary>
+        /// <example><c>X = F(value</c> / <c>: 1)</c> returns false, since the colon break joins;
+        /// <c>X = () =&gt; { return 1; }</c> returns true.</example>
+        internal bool WillBeMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
+            || node.CanSplitForWidth(node, options, indentationWalker);
+
+        /// <summary>
         /// Tests whether width allows separating an inline value from its trailing operator: the operator's line
         /// exceeds the limit, the operator has only whitespace after it, and the code before the value is wider
         /// than one indentation level.
@@ -293,11 +315,10 @@ internal static class AssignmentExpressionSyntaxExtensions
         private bool CanSplitForWidth(
             AssignmentExpressionSyntax candidate,
             FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker,
-            CancellationToken cancellationToken
+            StructuralHonestyIndentationWalker indentationWalker
         ) =>
             candidate.OperatorToken.TrailingTrivia.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
-            && !node.Right.GetFirstToken().FollowsNarrowLeftPart(options, cancellationToken)
+            && !indentationWalker.FollowsNarrowLeftPart(node, candidate, candidate.Right.GetFirstToken(), options)
             && indentationWalker.IsMaxLineLengthExceeded(node, candidate, candidate.OperatorToken, options);
     }
 

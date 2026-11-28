@@ -111,7 +111,7 @@ internal static class GroupClauseSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
             || node.GroupExpression.WillBeMultiline(options, indentationWalker, cancellationToken)
             || node.ByExpression.WillBeMultiline(options, indentationWalker, cancellationToken);
     }

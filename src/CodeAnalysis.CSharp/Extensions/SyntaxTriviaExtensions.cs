@@ -115,6 +115,22 @@ internal static class SyntaxTriviaExtensions
         {
             int position = insertions[index];
 
+            // An inserted break next to a bare CR or LF would read back as one CRLF and lose the gap, so the
+            // adjacent break takes the supplied ending too.
+            if (position > 0
+                && JoinsIntoOneBreak(GetBoundaryTrivia(trailing, leading, position - 1), newLine)
+            )
+            {
+                (trailing, leading) = ReplaceBoundaryTrivia(trailing, leading, position - 1, newLine);
+            }
+
+            if (position < trailing.Count + leading.Count
+                && JoinsIntoOneBreak(newLine, GetBoundaryTrivia(trailing, leading, position))
+            )
+            {
+                (trailing, leading) = ReplaceBoundaryTrivia(trailing, leading, position, newLine);
+            }
+
             if (position <= previous.TrailingTrivia.Count)
             {
                 trailing = trailing.Insert(position, newLine);
@@ -127,6 +143,28 @@ internal static class SyntaxTriviaExtensions
 
         return (trailing, leading);
     }
+
+    /// <summary>
+    /// Checks whether two adjacent line breaks read back as a single CRLF: a bare CR followed by a bare LF. Each
+    /// end-of-line trivia holds exactly one break, so comparing with Roslyn's break trivia needs no text.
+    /// </summary>
+    /// <example>CR then LF is true; CRLF then LF and LF then CR are false.</example>
+    private static bool JoinsIntoOneBreak(SyntaxTrivia first, SyntaxTrivia second) =>
+        first.IsEquivalentTo(SyntaxFactory.CarriageReturn) && second.IsEquivalentTo(SyntaxFactory.LineFeed);
+
+    /// <summary>
+    /// Replaces the trivia at a combined boundary index: trailing trivia of the previous token first, then
+    /// leading trivia of the following token.
+    /// </summary>
+    private static (SyntaxTriviaList Trailing, SyntaxTriviaList Leading) ReplaceBoundaryTrivia(
+        SyntaxTriviaList trailing,
+        SyntaxTriviaList leading,
+        int index,
+        SyntaxTrivia replacement
+    ) =>
+        index < trailing.Count
+            ? (trailing.RemoveAt(index).Insert(index, replacement), leading)
+            : (trailing, leading.RemoveAt(index - trailing.Count).Insert(index - trailing.Count, replacement));
 
     extension(SyntaxTriviaList triviaList)
     {
@@ -774,7 +812,11 @@ internal static class SyntaxTriviaExtensions
 
                 bool leadingComment =
                     (lineBreak || atLineStart)
-                    && trivia.Kind() is SyntaxKind.SingleLineCommentTrivia or SyntaxKind.MultiLineCommentTrivia;
+                    && trivia.Kind()
+                        is SyntaxKind.SingleLineCommentTrivia
+                        or SyntaxKind.MultiLineCommentTrivia
+                        or SyntaxKind.SingleLineDocumentationCommentTrivia
+                        or SyntaxKind.MultiLineDocumentationCommentTrivia;
 
                 if (leadingComment)
                 {
@@ -1409,6 +1451,7 @@ internal static class SyntaxTriviaExtensions
                         is SyntaxKind.SingleLineCommentTrivia
                         or SyntaxKind.MultiLineCommentTrivia
                         or SyntaxKind.SingleLineDocumentationCommentTrivia
+                        or SyntaxKind.MultiLineDocumentationCommentTrivia
                     // Guarantee that it is not second comment in `/* */ /* */` or `/* */ // Comment` case
                     && (index == 0 || triviaList[index - 1].IsEndOfLine())
                 )
@@ -1429,7 +1472,11 @@ internal static class SyntaxTriviaExtensions
                     continue;
                 }
 
-                if (trivia.Kind() is SyntaxKind.SingleLineCommentTrivia or SyntaxKind.MultiLineCommentTrivia)
+                if (trivia.Kind()
+                    is SyntaxKind.SingleLineCommentTrivia
+                    or SyntaxKind.MultiLineCommentTrivia
+                    or SyntaxKind.MultiLineDocumentationCommentTrivia
+                )
                 {
                     commentIndentationDelta ??=
                         GetCommentIndentationDelta(trivia, expectedIndentation, indentSize, cancellationToken);
@@ -1526,11 +1573,13 @@ internal static class SyntaxTriviaExtensions
     )
     {
         SourceText text = trivia.SyntaxTree!.GetText(cancellationToken);
-        int lineStart = text.Lines.GetLineFromPosition(trivia.SpanStart).Start;
+        // A documentation comment's span excludes its /** or /// exterior; the full span starts at it.
+        int start = trivia.FullSpan.Start;
+        int lineStart = text.Lines.GetLineFromPosition(start).Start;
         (uint indentation, int contentStart) =
-            text.MeasureLeadingIndentation(TextSpan.FromBounds(lineStart, trivia.SpanStart), indentSize);
+            text.MeasureLeadingIndentation(TextSpan.FromBounds(lineStart, start), indentSize);
 
-        if (contentStart != trivia.SpanStart)
+        if (contentStart != start)
         {
             // A code token before the comment makes it trailing, not a standalone indentation owner.
             return 0;
@@ -1573,7 +1622,8 @@ internal static class SyntaxTriviaExtensions
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            int lineEnd = text.IndexOfAny(['\r', '\n'], position);
+            // C# line terminators: CR, LF, next line, line separator, paragraph separator.
+            int lineEnd = text.IndexOfAny(['\r', '\n', '\u0085', '\u2028', '\u2029'], position);
 
             if (lineEnd < 0)
             {
@@ -1609,7 +1659,8 @@ internal static class SyntaxTriviaExtensions
     }
 
     /// <summary>
-    /// Shifts nonblank continuation lines inside an ordinary multiline comment by the supplied visual-width delta.
+    /// Shifts nonblank continuation lines inside a multiline comment, ordinary or <c>/** */</c> documentation, by the
+    /// supplied visual-width delta, so the comment moves as one block.
     /// The caller owns first-line placement; comment text, blank-line bytes, and original line endings are preserved.
     /// </summary>
     /// <remarks>
@@ -1636,7 +1687,7 @@ internal static class SyntaxTriviaExtensions
     )
     {
         if (indentationDelta == 0
-            || !trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
+            || trivia.Kind() is not (SyntaxKind.MultiLineCommentTrivia or SyntaxKind.MultiLineDocumentationCommentTrivia)
             || !trivia.FullSpan.IsMultiline(trivia.SyntaxTree!, cancellationToken))
         {
             return trivia;
@@ -1677,7 +1728,16 @@ internal static class SyntaxTriviaExtensions
             changed = true;
         }
 
-        return changed ? SyntaxFactory.Comment(result.ToString()) : trivia;
+        if (!changed)
+        {
+            return trivia;
+        }
+
+        // A documentation comment is structured trivia; parse it back so it keeps its kind.
+        return trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia)
+            ? SyntaxFactory.ParseLeadingTrivia(result.ToString())
+                .First(static parsed => parsed.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
+            : SyntaxFactory.Comment(result.ToString());
     }
 
     /// <summary>

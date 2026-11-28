@@ -317,4 +317,47 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(BinaryExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break inside a unary operand"
+    )]
+    public Task Fix_joinable_operand_break_keeps_binary_hosts_single_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int F(int x, int y) => x;
+
+                void M(int a, int b)
+                {
+                    object v = ↓-
+                        1↑ + 2;
+
+                    F(↓-
+                        a↑ + b, 1);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                int F(int x, int y) => x;
+
+                void M(int a, int b)
+                {
+                    object v = -1 + 2;
+
+                    F(-a + b, 1);
+                }
+            }
+            """
+        );
 }

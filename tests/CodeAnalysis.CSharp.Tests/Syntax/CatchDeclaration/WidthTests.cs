@@ -145,4 +145,55 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(CatchDeclarationSyntax),
+        typeof(CatchClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_chopping_generic_exception_type_expands_header_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class E<T> : System.Exception { }
+
+            class C
+            {
+                void M()
+                {
+                    try
+                    { }
+                    catch ↓(E<(long First, long Second, long Third, long Fourths)> e)↑
+                    { }
+                }
+            }
+            """,
+            """
+            class E<T> : System.Exception { }
+
+            class C
+            {
+                void M()
+                {
+                    try
+                    { }
+                    catch (
+                        E<
+                            (
+                                long First,
+                                long Second,
+                                long Third,
+                                long Fourths
+                            )
+                        > e
+                    )
+                    { }
+                }
+            }
+            """
+        );
 }

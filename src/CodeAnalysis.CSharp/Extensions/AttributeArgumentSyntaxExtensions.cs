@@ -101,7 +101,7 @@ internal static class AttributeArgumentSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
             || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken)
             || node.WillBreakAfterEquals(options, indentationWalker, cancellationToken);
 
@@ -135,7 +135,7 @@ internal static class AttributeArgumentSyntaxExtensions
                     nameEquals.EqualsToken.TrailingTrivia.All(
                         static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)
                     )
-                    && !node.Expression.GetFirstToken().FollowsNarrowLeftPart(options, cancellationToken)
+                    && !indentationWalker.FollowsNarrowLeftPart(node, node, node.Expression.GetFirstToken(), options)
                     && indentationWalker.IsMaxLineLengthExceeded(node, node, nameEquals.EqualsToken, options)
                 );
         }

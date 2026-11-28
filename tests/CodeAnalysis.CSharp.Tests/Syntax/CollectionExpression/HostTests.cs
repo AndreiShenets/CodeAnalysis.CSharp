@@ -85,4 +85,45 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(CollectionExpressionSyntax),
+        typeof(ArgumentSyntax),
+        AssertionKind.Fix,
+        Trigger.CompactExpansionThreshold,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_break_in_long_collection_argument_expands_at_argument_level_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M(int[] veryLongVariableNamesX) =>
+                    F↓([1000000000, 2000000000, ..
+                        veryLongVariableNamesX], 1)↑;
+
+                void F(int[] a, int b) { }
+            }
+            """,
+            """
+            class C
+            {
+                void M(int[] veryLongVariableNamesX) =>
+                    F(
+                        [
+                            1000000000,
+                            2000000000,
+                            .. veryLongVariableNamesX
+                        ],
+                        1
+                    );
+
+                void F(int[] a, int b) { }
+            }
+            """
+        );
 }

@@ -88,4 +88,53 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(InvocationExpressionSyntax),
+        typeof(ArgumentSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Expand,
+        WidthPosition.Above,
+        MaxLineLength = 40
+    )]
+    public Task Fix_nested_chain_in_chopped_argument_uses_argument_level_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(40)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    C FilterBy(C c) => this;
+                    C OrderBy(int k) => this;
+                    C Settings => this;
+
+                    void M(C items, C other, int key)
+                    {
+                        var nested ↓= items.FilterBy(other.Settings.OrderBy(key)).OrderBy(key)↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    C FilterBy(C c) => this;
+                    C OrderBy(int k) => this;
+                    C Settings => this;
+
+                    void M(C items, C other, int key)
+                    {
+                        var nested =
+                            items
+                                .FilterBy(
+                                    other.Settings
+                                        .OrderBy(key)
+                                )
+                                .OrderBy(key);
+                    }
+                }
+                """
+            );
 }

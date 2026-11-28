@@ -320,4 +320,41 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(IsPatternExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 25
+    )]
+    public Task Fix_joinable_designation_break_matches_single_line_layout() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(25)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M(object o)
+                    {
+                        bool a ↓= o is int
+                                      k↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M(object o)
+                    {
+                        bool a =
+                            o is int k;
+                    }
+                }
+                """
+            );
 }

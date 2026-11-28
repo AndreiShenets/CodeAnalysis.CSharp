@@ -123,4 +123,42 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ConditionalExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break inside a branch argument"
+    )]
+    public Task Fix_joinable_argument_break_keeps_conditional_host_single_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int F(int value) => value;
+
+                void M(bool b)
+                {
+                    int v = b ? F(↓value
+                        :↑ 1) : 0;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                int F(int value) => value;
+
+                void M(bool b)
+                {
+                    int v = b ? F(value: 1) : 0;
+                }
+            }
+            """
+        );
 }

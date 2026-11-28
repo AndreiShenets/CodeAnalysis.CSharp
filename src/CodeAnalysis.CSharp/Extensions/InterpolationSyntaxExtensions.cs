@@ -16,8 +16,8 @@ internal static class InterpolationSyntaxExtensions
         /// level, and <c>}</c> starts its own line at the string's baseline. Applies when the interpolation is
         /// multiline or its expression or alignment value will be; removes structural gaps there. A format clause
         /// runs up to <c>}</c>, so <c>}</c> then stays directly after the format text. Single-line interpolations
-        /// stay unchanged, including inline spacing; no width-driven break is selected. Literal text and the
-        /// expression's interior stay unchanged.
+        /// keep their layout; only their inline spacing is normalized, and no width-driven break is selected.
+        /// Literal text and the expression's interior stay unchanged.
         /// </summary>
         /// <example>At string baseline 3 with default options:
         /// <code>
@@ -129,7 +129,7 @@ internal static class InterpolationSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
             || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken)
             || node.AlignmentClause?.WillBeMultiline(options, indentationWalker, cancellationToken) == true;
 

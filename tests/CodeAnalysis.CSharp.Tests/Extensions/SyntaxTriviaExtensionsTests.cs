@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
@@ -451,6 +452,94 @@ public sealed class SyntaxTriviaExtensionsTests
                 options: options,
                 indentCount: 1,
                 newLine: SyntaxFactory.EndOfLine("\r\n"),
+                cancellationToken: CancellationToken.None
+            );
+
+        await Assert.That(changedAgain).IsFalse();
+    }
+
+    // Escaped: an LF inserted directly after a bare CR would read back as one CRLF.
+    [Test]
+    public async Task EnsureBoundaryBlankLines_replaces_bare_cr_and_inserted_break_with_supplied_ending()
+    {
+        SyntaxTree tree = CSharpSyntaxTree.ParseText("class A { }\n\nclass B { }\rclass C { }\n");
+
+        ClassDeclarationSyntax[] classes = [.. tree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>()];
+
+        (SyntaxTriviaList trailing, SyntaxTriviaList leading) =
+            classes[1].CloseBraceToken.EnsureBoundaryBlankLines(
+                classes[2].GetFirstToken(),
+                SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
+
+        await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo("\n\n");
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_moves_multiline_documentation_comment_as_one_block()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>("/**\n * <summary>Hi</summary>\n */\nclass C { }");
+
+        FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Lf);
+
+        (SyntaxTriviaList trivia, bool changed) =
+            node.ReformatLeadingTrivia(
+                options: options,
+                indentCount: 1,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(trivia.ToFullString()).IsEqualTo("    /**\n     * <summary>Hi</summary>\n     */\n    ");
+
+        ClassDeclarationSyntax formatted =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(node.WithLeadingTrivia(trivia).ToFullString());
+
+        (_, bool changedAgain) =
+            formatted.ReformatLeadingTrivia(
+                options: options,
+                indentCount: 1,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
+
+        await Assert.That(changedAgain).IsFalse();
+    }
+
+    [Test]
+    public async Task ReformatLeadingTrivia_moves_documentation_lines_split_by_unicode_line_breaks_as_one_block()
+    {
+        ClassDeclarationSyntax node =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(
+                "/// <summary>\u2028/// Text.\u0085/// </summary>\nclass C { }"
+            );
+
+        FormattingOptions options = new(120, IndentStyle.Space, 4, EndOfLine.Lf);
+
+        (SyntaxTriviaList trivia, bool changed) =
+            node.ReformatLeadingTrivia(
+                options: options,
+                indentCount: 1,
+                newLine: SyntaxFactory.EndOfLine("\n"),
+                cancellationToken: CancellationToken.None
+            );
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(trivia.ToFullString()).IsEqualTo(
+            "    /// <summary>\u2028    /// Text.\u0085    /// </summary>\n    "
+        );
+
+        ClassDeclarationSyntax formatted =
+            CSharpSyntaxTree.ParseFirst<ClassDeclarationSyntax>(node.WithLeadingTrivia(trivia).ToFullString());
+
+        (_, bool changedAgain) =
+            formatted.ReformatLeadingTrivia(
+                options: options,
+                indentCount: 1,
+                newLine: SyntaxFactory.EndOfLine("\n"),
                 cancellationToken: CancellationToken.None
             );
 
