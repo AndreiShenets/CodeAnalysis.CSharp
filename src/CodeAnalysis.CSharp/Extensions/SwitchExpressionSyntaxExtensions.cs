@@ -101,11 +101,13 @@ internal static class SwitchExpressionSyntaxExtensions
 
             if (result.Arms.Count == 0)
             {
-                // A separated empty body loses its gaps; its closer keeps its line.
+                // A separated empty body loses its gaps; its closer keeps its line, and a standalone comment
+                // before it uses the arm level.
                 (result, bool closerChanged) =
                     result.ReformatBoundaries(
                         [result.OpenBraceToken, result.CloseBraceToken],
-                        BoundaryLayout.Structural(bodyIndentCount, breakRequired: false),
+                        BoundaryLayout.Structural(bodyIndentCount, breakRequired: false)
+                            .WithCommentIndent(bodyIndentCount + 1),
                         options,
                         newLine,
                         cancellationToken
