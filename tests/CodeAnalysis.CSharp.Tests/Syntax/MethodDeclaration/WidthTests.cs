@@ -744,7 +744,7 @@ public partial class WidthTests
             """
             class C
             {
-                internal ↓(string FirstNodeName, string SecondNodeName, bool Changed)↑ Normalize() => default;
+                ↓internal (string FirstNodeName, string SecondNodeName, bool Changed) Normalize() => default;↑
             }
             """,
             """
