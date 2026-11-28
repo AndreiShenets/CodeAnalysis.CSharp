@@ -115,6 +115,22 @@ internal static class SyntaxTriviaExtensions
         {
             int position = insertions[index];
 
+            // An inserted break next to a bare CR or LF would read back as one CRLF and lose the gap, so the
+            // adjacent break takes the supplied ending too.
+            if (position > 0
+                && JoinsIntoOneBreak(GetBoundaryTrivia(trailing, leading, position - 1), newLine)
+            )
+            {
+                (trailing, leading) = ReplaceBoundaryTrivia(trailing, leading, position - 1, newLine);
+            }
+
+            if (position < trailing.Count + leading.Count
+                && JoinsIntoOneBreak(newLine, GetBoundaryTrivia(trailing, leading, position))
+            )
+            {
+                (trailing, leading) = ReplaceBoundaryTrivia(trailing, leading, position, newLine);
+            }
+
             if (position <= previous.TrailingTrivia.Count)
             {
                 trailing = trailing.Insert(position, newLine);
@@ -127,6 +143,43 @@ internal static class SyntaxTriviaExtensions
 
         return (trailing, leading);
     }
+
+    /// <summary>
+    /// Checks whether two adjacent line breaks read back as a single CRLF: a break ending in a bare CR
+    /// followed by one starting with LF.
+    /// </summary>
+    /// <example><c>"\r"</c> then <c>"\n"</c> is true; <c>"\r\n"</c> then <c>"\n"</c> and <c>"\n"</c> then
+    /// <c>"\r"</c> are false.</example>
+    private static bool JoinsIntoOneBreak(SyntaxTrivia first, SyntaxTrivia second)
+    {
+        if (!first.IsKind(SyntaxKind.EndOfLineTrivia) || !second.IsKind(SyntaxKind.EndOfLineTrivia))
+        {
+            return false;
+        }
+
+        // An end-of-line trivia's text is only its break characters.
+        string firstText = first.ToString();
+        string secondText = second.ToString();
+
+        return firstText.Length > 0
+            && firstText[firstText.Length - 1] == '\r'
+            && secondText.Length > 0
+            && secondText[0] == '\n';
+    }
+
+    /// <summary>
+    /// Replaces the trivia at a combined boundary index: trailing trivia of the previous token first, then
+    /// leading trivia of the following token.
+    /// </summary>
+    private static (SyntaxTriviaList Trailing, SyntaxTriviaList Leading) ReplaceBoundaryTrivia(
+        SyntaxTriviaList trailing,
+        SyntaxTriviaList leading,
+        int index,
+        SyntaxTrivia replacement
+    ) =>
+        index < trailing.Count
+            ? (trailing.RemoveAt(index).Insert(index, replacement), leading)
+            : (trailing, leading.RemoveAt(index - trailing.Count).Insert(index - trailing.Count, replacement));
 
     extension(SyntaxTriviaList triviaList)
     {
