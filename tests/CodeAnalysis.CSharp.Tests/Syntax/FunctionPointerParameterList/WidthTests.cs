@@ -116,8 +116,8 @@ public class WidthTests
                 """
                 unsafe class C
                 {
-                    delegate* ↓unmanaged
-                        [Cdecl]↑<int, void> ptr;
+                    ↓delegate* unmanaged
+                        [Cdecl]<int, void> ptr↑;
                 }
                 """,
                 """
