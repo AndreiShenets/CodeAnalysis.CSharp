@@ -267,8 +267,8 @@ public class WidthTests
                 {
                     void M(int value)
                     {
-                        Call(↓-
-                            value↑, Inner(value, value));
+                        Call↓(-
+                            value, Inner(value, value))↑;
                     }
 
                     void Call(int a, int b) { }
