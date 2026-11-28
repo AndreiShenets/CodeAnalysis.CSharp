@@ -6,6 +6,7 @@ using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
@@ -116,12 +117,18 @@ internal static class SyntaxTriviaExtensions
             int position = insertions[index];
 
             // An inserted break next to a bare CR or LF would read back as one CRLF and lose the gap, so the
-            // adjacent break takes the supplied ending too.
+            // adjacent break takes the supplied ending too, including a directive's own final break.
             if (position > 0
                 && JoinsIntoOneBreak(GetBoundaryTrivia(trailing, leading, position - 1), newLine)
             )
             {
-                (trailing, leading) = ReplaceBoundaryTrivia(trailing, leading, position - 1, newLine);
+                (trailing, leading) =
+                    ReplaceBoundaryTrivia(
+                        trailing,
+                        leading,
+                        position - 1,
+                        GetBoundaryTrivia(trailing, leading, position - 1).WithFinalBreak(newLine)
+                    );
             }
 
             if (position < trailing.Count + leading.Count
@@ -145,12 +152,60 @@ internal static class SyntaxTriviaExtensions
     }
 
     /// <summary>
-    /// Checks whether two adjacent line breaks read back as a single CRLF: a bare CR followed by a bare LF. Each
-    /// end-of-line trivia holds exactly one break, so comparing with Roslyn's break trivia needs no text.
+    /// Checks whether two adjacent line breaks read back as a single CRLF: a bare CR, or a directive ending with
+    /// one, followed by a bare LF. Each end-of-line trivia holds exactly one break, so comparing with Roslyn's
+    /// break trivia needs no text.
     /// </summary>
-    /// <example>CR then LF is true; CRLF then LF and LF then CR are false.</example>
+    /// <example>CR then LF and <c>#region R</c> + CR then LF are true; CRLF then LF and LF then CR are
+    /// false.</example>
     private static bool JoinsIntoOneBreak(SyntaxTrivia first, SyntaxTrivia second) =>
-        first.IsEquivalentTo(SyntaxFactory.CarriageReturn) && second.IsEquivalentTo(SyntaxFactory.LineFeed);
+        first.EndsWithBareCarriageReturn() && second.IsEquivalentTo(SyntaxFactory.LineFeed);
+
+    extension(SyntaxTrivia trivia)
+    {
+        /// <summary>
+        /// Tests whether this trivia's final line break is a bare CR: a CR end-of-line trivia, or a directive whose
+        /// own line ends with one.
+        /// </summary>
+        /// <example>CR and <c>#nullable enable</c> + CR: true. CRLF, LF and <c>#nullable enable</c> + LF:
+        /// false.</example>
+        private bool EndsWithBareCarriageReturn() =>
+            trivia.IsEquivalentTo(SyntaxFactory.CarriageReturn)
+            || (
+                trivia.GetStructure() is DirectiveTriviaSyntax directive
+                && directive.EndOfDirectiveToken.TrailingTrivia.LastOrDefault().IsEquivalentTo(SyntaxFactory.CarriageReturn)
+            );
+
+        /// <summary>
+        /// Returns this trivia with its final line break replaced by <paramref name="newLine"/>: an end-of-line
+        /// trivia becomes it, and a directive keeps its text with its own line ending replaced. Other trivia is
+        /// returned unchanged.
+        /// </summary>
+        /// <example>With LF: CR becomes LF; <c>#region R</c> + CR becomes <c>#region R</c> + LF.</example>
+        private SyntaxTrivia WithFinalBreak(SyntaxTrivia newLine)
+        {
+            if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+            {
+                return newLine;
+            }
+
+            if (trivia.GetStructure() is not DirectiveTriviaSyntax directive
+                || directive.EndOfDirectiveToken.TrailingTrivia.LastOrDefault() is not
+                {
+                    RawKind: (int)SyntaxKind.EndOfLineTrivia
+                } finalBreak
+            )
+            {
+                return trivia;
+            }
+
+            SyntaxToken end = directive.EndOfDirectiveToken;
+
+            return SyntaxFactory.Trivia(
+                directive.ReplaceToken(end, end.WithTrailingTrivia(end.TrailingTrivia.Replace(finalBreak, newLine)))
+            );
+        }
+    }
 
     /// <summary>
     /// Replaces the trivia at a combined boundary index: trailing trivia of the previous token first, then
@@ -727,7 +782,8 @@ internal static class SyntaxTriviaExtensions
         /// using System;
         /// </code>
         /// With configured LF, <c>"#nullable enable\r\r\nusing System;"</c> becomes
-        /// <c>"#nullable enable\r \nusing System;"</c>: the space prevents CR/LF coalescing.
+        /// <c>"#nullable enable\n\nusing System;"</c>: the directive's own CR takes the ending too, so the
+        /// pair cannot read back as one CRLF.
         /// An existing blank-line prefix in <c>"#nullable enable\r \t\r\nusing System;"</c>
         /// stays exact as <c>"#nullable enable\r \t\nusing System;"</c>.
         /// </example>
@@ -905,7 +961,16 @@ internal static class SyntaxTriviaExtensions
             if (!layout.HasFollowingCode)
             {
                 // EOF owns no code prefix: retain the final whitespace run without adding a separator.
-                // Its breaks still take a configured line ending.
+                // Its breaks still take a configured line ending, and so does a bare CR right before the first
+                // of them, which would otherwise read back as one CRLF with it.
+                if (options.LineEnding != EndOfLine.Infer
+                    && whitespaceRun.Count > 0
+                    && whitespaceRun[0].Trivia.IsKind(SyntaxKind.EndOfLineTrivia)
+                )
+                {
+                    ReplaceFinalBareCarriageReturn(whitespaceRun[0].Leading ? leadingResult : trailingResult);
+                }
+
                 foreach ((SyntaxTrivia trivia, bool leading) in whitespaceRun)
                 {
                     (leading ? leadingResult : trailingResult).Add(
@@ -969,6 +1034,16 @@ internal static class SyntaxTriviaExtensions
             // BetweenStatements, atLineStart = false, run = "  \n\n    ": emits "\n\n", returns true.
             // Same run under Structural: emits nothing, returns false.
             // A run containing only spaces emits nothing and returns false even when preservation is enabled.
+            // Gives the last emitted trivia the configured ending when it ends with a bare CR, so a following
+            // configured LF does not read back as one CRLF with it.
+            void ReplaceFinalBareCarriageReturn(List<SyntaxTrivia> result)
+            {
+                if (result.Count > 0 && newLine.IsEquivalentTo(SyntaxFactory.LineFeed) && result[result.Count - 1].EndsWithBareCarriageReturn())
+                {
+                    result[result.Count - 1] = result[result.Count - 1].WithFinalBreak(newLine);
+                }
+            }
+
             bool EmitPreservedBreaks(int position)
             {
                 if (!layout.PreservesBlankLines(position, firstDirective, lastDirective))
@@ -979,19 +1054,12 @@ internal static class SyntaxTriviaExtensions
                 int firstBreak = whitespaceRun.FindIndex(item => item.Trivia.IsKind(SyntaxKind.EndOfLineTrivia));
                 int lastBreak = whitespaceRun.FindLastIndex(item => item.Trivia.IsKind(SyntaxKind.EndOfLineTrivia));
 
-                // CR followed immediately by LF is parsed as ONE line ending. A protected directive's
-                // CR cannot be normalized, so normalizing the next empty line to LF would erase it:
-                // "#nullable enable\r\r" -> "#nullable enable\r\n". A space retains both breaks.
-                // Only LF normalization can create this pair: CRLF starts with CR, and Infer leaves
-                // the original bytes intact. Existing blank-line whitespace already separates them.
-                if (atLineStart
-                    && firstBreak == 0
-                    && options.LineEnding == EndOfLine.Lf
-                    && whitespaceRun[0].Trivia.FullSpan.Start > 0
-                    && sourceText[whitespaceRun[0].Trivia.FullSpan.Start - 1] == '\r'
-                )
+                // CR followed immediately by LF is parsed as ONE line ending, so normalizing the next empty line
+                // to LF would erase it: "#nullable enable\r\r" -> "#nullable enable\r\n". The directive's
+                // own CR takes the configured ending too.
+                if (atLineStart && firstBreak == 0 && options.LineEnding != EndOfLine.Infer)
                 {
-                    (whitespaceRun[0].Leading ? leadingResult : trailingResult).Add(SyntaxFactory.Space);
+                    ReplaceFinalBareCarriageReturn(whitespaceRun[0].Leading ? leadingResult : trailingResult);
                 }
 
                 // Preserve blank-line contents and ordering, but the final prefix is owned indentation.
