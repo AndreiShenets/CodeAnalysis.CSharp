@@ -60,9 +60,20 @@ internal static class ElementAccessExpressionSyntaxExtensions
                 return (node, false);
             }
 
+            // A protected opener continues one level beyond the line where the receiver ends, resolved in the
+            // access's current context so a reconciled snapshot sees the receiver's line as it now stands.
+            SyntaxToken receiverLineStart = indentationWalker.GetInContext(node).Expression.GetLastToken();
+
+            while (receiverLineStart.GetPreviousToken() is { RawKind: not 0 } previous
+                && previous.Span.ConnectsOnTheSameLineWith(receiverLineStart.Span, previous.SyntaxTree!, cancellationToken)
+            )
+            {
+                receiverLineStart = previous;
+            }
+
             return node.ReformatBoundaries(
                 [node.Expression, node.ArgumentList],
-                BoundaryLayout.Structural(indentationWalker.GetIndentCount(node.ArgumentList), breakRequired: false),
+                BoundaryLayout.Structural(indentationWalker.GetIndentCount(receiverLineStart) + 1, breakRequired: false),
                 options,
                 newLine,
                 cancellationToken
