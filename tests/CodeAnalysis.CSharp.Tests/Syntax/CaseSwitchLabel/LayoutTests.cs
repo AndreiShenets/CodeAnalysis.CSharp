@@ -301,7 +301,7 @@ public class LayoutTests
                 {
                     switch (x)
                     {
-                        case ↓(1 + 2 + 3 + 4)↑:
+                        ↓case (1 + 2 + 3 + 4):↑
                             break;
                     }
                 }
