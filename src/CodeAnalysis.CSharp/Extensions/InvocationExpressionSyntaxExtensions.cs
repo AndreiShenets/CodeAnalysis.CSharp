@@ -72,18 +72,20 @@ internal static class InvocationExpressionSyntaxExtensions
         }
 
         /// <summary>
-        /// Predicts whether this invocation will be multiline after formatting: a break remains between its callee
-        /// and argument list, or either will be multiline, such as an expanding chain callee. The invocation has no width step of its
-        /// own. Read-only.
+        /// Predicts whether this invocation will be multiline after formatting: protective trivia keeps a break
+        /// between its callee and argument list, or either will be multiline, such as an expanding chain callee. A
+        /// whitespace-only callee / list break joins. The invocation has no width step of its own. Read-only.
         /// </summary>
         /// <example><c>M(x =&gt; { return x; })</c> and <c>items.FilterBy(value).OrderBy(value).ThenBy(value)</c>
-        /// return true; <c>M(1)</c> at default width returns false.</example>
+        /// return true; <c>M(1)</c> at default width and <c>M</c> / <c>(1)</c> return false.</example>
         internal bool WillBeMultiline(
             FormattingOptions options,
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken);
+            ((SyntaxNodeOrToken)node.Expression).StaysSeparatedFrom(node.ArgumentList, cancellationToken)
+            || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken)
+            || node.ArgumentList.WillBeMultiline(options, indentationWalker, cancellationToken);
     }
 
     extension(InvocationExpressionSyntax node)

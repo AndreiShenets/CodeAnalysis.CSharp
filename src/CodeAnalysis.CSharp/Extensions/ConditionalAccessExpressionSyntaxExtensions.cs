@@ -118,13 +118,22 @@ internal static class ConditionalAccessExpressionSyntaxExtensions
         /// own <c>?.</c> hop breaks under the chain's decision, or its receiver or bound part will be multiline.
         /// Read-only.
         /// </summary>
-        /// <example>For <c>items?.Next?.Next?.DisplayName</c>: true. For <c>items?[first]</c>: false.</example>
+        /// <example>For <c>items?.Next?.Next?.DisplayName</c>: true. For <c>items?[first]</c> and <c>items</c> /
+        /// <c>?[first]</c>: false, since breaks around <c>?</c> before an element binding join.</example>
         internal bool WillBeMultiline(
             FormattingOptions options,
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         )
         {
+            if (node.GetConditionalBinding() is not MemberBindingExpressionSyntax)
+            {
+                return ((SyntaxNodeOrToken)node.Expression).StaysSeparatedFrom(node.OperatorToken, cancellationToken)
+                    || ((SyntaxNodeOrToken)node.OperatorToken).StaysSeparatedFrom(node.WhenNotNull, cancellationToken)
+                    || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken)
+                    || node.WhenNotNull.WillBeMultiline(options, indentationWalker, cancellationToken);
+            }
+
             if (node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken))
             {
                 return true;
