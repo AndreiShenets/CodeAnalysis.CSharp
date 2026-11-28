@@ -439,12 +439,11 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
                             result.SyntaxTree,
                             cancellationToken
                         )
+                        // A break inside the body that its owner will join does not count.
                         && (
-                            current.ExpressionBody.Span.IsMultiline(result.SyntaxTree, cancellationToken)
-                            || (
-                                original is LambdaExpressionSyntax { ExpressionBody: { } originalExpression }
-                                && originalExpression.WillBeMultiline(options, indentationWalker, cancellationToken)
-                            )
+                            original is LambdaExpressionSyntax { ExpressionBody: { } originalExpression }
+                                ? originalExpression.WillBeMultiline(options, indentationWalker, cancellationToken)
+                                : current.ExpressionBody.Span.IsMultiline(result.SyntaxTree, cancellationToken)
                         );
 
                     (result, _) =
