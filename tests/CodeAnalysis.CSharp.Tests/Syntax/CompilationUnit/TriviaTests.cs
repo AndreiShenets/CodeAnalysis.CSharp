@@ -106,6 +106,7 @@ public class TriviaTests
             /// Text.
             /// </summary>
             class C { }
+
             """
         );
 }
