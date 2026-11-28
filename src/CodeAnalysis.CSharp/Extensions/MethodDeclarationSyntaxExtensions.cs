@@ -62,8 +62,18 @@ internal static class MethodDeclarationSyntaxExtensions
                     )
                 );
 
+            // A return type its own rules will expand, such as a tuple over the compact threshold, separates before its
+            // interior is placed, so the interior starts at the separated level. Asked without a maximum width, the
+            // type's width reductions stay right to left after the header's.
+            bool returnTypeWillBeMultiline =
+                node.ReturnType.WillBeMultiline(
+                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    indentationWalker,
+                    cancellationToken
+                );
+
             (MethodDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, returnTypeWillBeMultiline, newLine, cancellationToken);
 
             (result, bool sectionChanged) =
                 result.ReformatConstraintSectionForWidth(
@@ -76,7 +86,7 @@ internal static class MethodDeclarationSyntaxExtensions
 
             if (sectionChanged)
             {
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, returnTypeWillBeMultiline, newLine, cancellationToken);
             }
 
             if (result.ParameterList.FitsAfterParameterChopping(
@@ -120,7 +130,7 @@ internal static class MethodDeclarationSyntaxExtensions
                 (result, nameChanged) =
                     result.ReformatNamePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, returnTypeWillBeMultiline, newLine, cancellationToken);
             }
 
             bool returnTypeChanged = false;
@@ -132,7 +142,7 @@ internal static class MethodDeclarationSyntaxExtensions
                 (result, returnTypeChanged) =
                     result.ReformatReturnTypePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, returnTypeWillBeMultiline, newLine, cancellationToken);
             }
 
             bool modifiersChanged = false;
@@ -154,7 +164,7 @@ internal static class MethodDeclarationSyntaxExtensions
                 (result, _) =
                     result.ReformatModifierPlacement(index, options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, returnTypeWillBeMultiline, newLine, cancellationToken);
                 modifiersChanged = true;
             }
 
@@ -188,12 +198,13 @@ internal static class MethodDeclarationSyntaxExtensions
             uint indentCount,
             uint parameterListIndentCount,
             bool expressionBodyWillBeMultiline,
+            bool returnTypeWillBeMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
             (MethodDeclarationSyntax result, bool headerChanged) =
-                node.ReformatHeader(options, indentCount, newLine, cancellationToken);
+                node.ReformatHeader(options, indentCount, newLine, cancellationToken, returnTypeWillBeMultiline);
 
             bool terminatorChanged = false;
 
@@ -505,7 +516,8 @@ internal static class MethodDeclarationSyntaxExtensions
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            bool returnTypeWillBeMultiline = false
         )
         {
             bool headerStartChanged = false;
@@ -560,7 +572,7 @@ internal static class MethodDeclarationSyntaxExtensions
             changed |= headerStartChanged;
 
             if (node.ReturnType is not RefTypeSyntax
-                && node.ReturnType.Span.IsMultiline(node.SyntaxTree, cancellationToken)
+                && (returnTypeWillBeMultiline || node.ReturnType.Span.IsMultiline(node.SyntaxTree, cancellationToken))
             )
             {
                 List<SyntaxNodeOrToken> typeComponents = [];
