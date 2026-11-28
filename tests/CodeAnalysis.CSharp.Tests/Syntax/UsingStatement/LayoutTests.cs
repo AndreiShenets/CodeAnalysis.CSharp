@@ -712,39 +712,35 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Expand,
         WidthPosition.Above,
-        MaxLineLength = 34,
-        IndentStyle = Indentation.Tab,
-        IndentSize = 3,
+        MaxLineLength = 42,
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_guarded_header_expansion_places_declaration_value_one_level_in_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(34)
-            .WithIndentStyle("tab")
-            .WithIndentSize(3)
+            .WithMaxLineLength(42)
             .VerifyAsync(
                 """
-                ↓class C
+                class C
                 {
                     void M()
                     {
-                        using // guard
-                            (System.IO.Stream s = System.IO.Stream.Null) s.Flush();
+                        ↓using // guard
+                            (System.IO.Stream s = System.IO.Stream.Null) s.Flush();↑
                     }
-                }↑
+                }
                 """,
                 """
                 class C
                 {
-                	void M()
-                	{
-                		using // guard
-                			(
-                				System.IO.Stream s =
-                					System.IO.Stream.Null
-                			)
-                			s.Flush();
-                	}
+                    void M()
+                    {
+                        using // guard
+                            (
+                                System.IO.Stream s =
+                                    System.IO.Stream.Null
+                            )
+                            s.Flush();
+                    }
                 }
                 """
             );

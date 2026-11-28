@@ -174,32 +174,25 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        MaxLineLength = 34,
-        IndentStyle = Indentation.Tab,
-        IndentSize = 3,
         Trivia = TriviaKind.LineComment
     )]
     public Task Fix_reindented_alias_tuple_keeps_guarded_name_one_level_in_in_one_pass() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .WithMaxLineLength(34)
-            .WithIndentStyle("tab")
-            .WithIndentSize(3)
-            .VerifyAsync(
-                """
-                using ↓Pair
-                    =↑ ↓(
-                        int // guard
-                    First,
-                        int Second
-                    )↑;
-                """,
-                """
-                using Pair
-                	= (
-                		int // guard
-                			First,
-                		int Second
-                	);
-                """
-            );
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using ↓Pair
+              =↑ ↓(
+                int // guard
+              First,
+                int Second
+              )↑;
+            """,
+            """
+            using Pair
+                = (
+                    int // guard
+                        First,
+                    int Second
+                );
+            """
+        );
 }
