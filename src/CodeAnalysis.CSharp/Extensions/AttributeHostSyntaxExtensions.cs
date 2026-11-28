@@ -34,7 +34,8 @@ internal static class AttributeHostSyntaxExtensions
         };
 
     /// <summary>
-    /// Normalizes only inter-list and final-list/following-code boundaries at the host's structural baseline.
+    /// Normalizes only inter-list and final-list/following-code boundaries at the host's structural baseline,
+    /// removing blank lines between a declaration's lists and before the declaration; comments stay.
     /// Physical multiline sequences, multiline host content, and applicable width pressure split the whole sequence,
     /// retaining exterior grouping. Host observation excludes attributes and terminating-token exterior trivia;
     /// compilation-unit attributes do not treat unrelated file contents as their host. A supplied host parameter list
@@ -155,9 +156,13 @@ internal static class AttributeHostSyntaxExtensions
             parts.Add(following);
         }
 
+        // A declaration's attribute lists and the declaration keep no blank lines between them; comments stay.
+        // File-level attributes keep their authored grouping with the code after them.
         return node.ReformatBoundaries(
             parts,
-            BoundaryLayout.Grouped(indentCount, split),
+            node is CompilationUnitSyntax
+                ? BoundaryLayout.Grouped(indentCount, split)
+                : BoundaryLayout.Structural(indentCount, split),
             options,
             newLine,
             cancellationToken
