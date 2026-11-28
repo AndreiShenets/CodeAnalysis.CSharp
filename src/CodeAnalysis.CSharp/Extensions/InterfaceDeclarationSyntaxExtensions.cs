@@ -151,6 +151,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
 
         /// <summary>
         /// Moves an inline identifier to the flat continuation when its line still exceeds width.
+        /// It stays after code not wider than one indentation level, since moving gains no width.
         /// Following-list attachment and interiors remain intact; separated identifiers remain unchanged.
         /// </summary>
         /// <example>At baseline 0 and max_line_length = 32:
@@ -170,6 +171,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
         {
             if (!node.Keyword.Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
                 || !node.IsMaxLineLengthExceeded(options, node.Identifier, cancellationToken)
+                || node.Identifier.FollowsNarrowLeftPart(options, cancellationToken)
             )
             {
                 return (node, false);

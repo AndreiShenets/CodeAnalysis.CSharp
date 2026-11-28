@@ -205,7 +205,8 @@ internal static class RecordDeclarationSyntaxExtensions
         }
 
         /// <summary>
-        /// Moves an overlong inline identifier below the record, record-class or record-struct prefix.
+        /// Moves an overlong inline identifier below the record, record-class or record-struct prefix, unless the code
+        /// before it is not wider than one indentation level, since moving gains no width.
         /// For a compact nonempty positional-parameter list on that line, measures only the prefix retained through
         /// its opener after expected chopping. Does not change attached-list interiors; prefix keywords move in a later
         /// step. An already-separated name is unchanged; the caller reconciles name-relative constraints after a move.
@@ -229,6 +230,7 @@ internal static class RecordDeclarationSyntaxExtensions
 
             if (!prefix.Span.ConnectsOnTheSameLineWith(node.Identifier.Span, node.SyntaxTree, cancellationToken)
                 || !node.IsMaxLineLengthExceeded(options, node.Identifier, cancellationToken)
+                || node.Identifier.FollowsNarrowLeftPart(options, cancellationToken)
                 || !node.IdentifierLineExceedsWidthAfterParameterChopping(options, indentCount, cancellationToken)
             )
             {
