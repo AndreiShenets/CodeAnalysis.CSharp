@@ -80,6 +80,7 @@ internal static class RefTypeSyntaxExtensions
             if (lastKeyword.Span.ConnectsOnTheSameLineWith(typeStart.Span, result.SyntaxTree, cancellationToken)
                 && indentationWalker.IsMaxLineLengthExceeded(node, result, typeStart, options)
                 && !(startsHost && typeStart.FollowsNarrowLeftPart(options, cancellationToken))
+                && !FitsAfterFollowingReduction(result)
             )
             {
                 (result, _) =
@@ -104,6 +105,7 @@ internal static class RefTypeSyntaxExtensions
                 )
                 && indentationWalker.IsMaxLineLengthExceeded(node, result, readonlyKeyword, options)
                 && !(startsHost && readonlyKeyword.FollowsNarrowLeftPart(options, cancellationToken))
+                && !FitsAfterFollowingReduction(result)
             )
             {
                 (result, _) =
@@ -119,6 +121,15 @@ internal static class RefTypeSyntaxExtensions
             }
 
             return (result, changed);
+
+            // The value split after '=' or the parameter chop applies first, from the right; a ref part moves only
+            // when that does not fit.
+            bool FitsAfterFollowingReduction(RefTypeSyntax candidate)
+            {
+                RefTypeSyntax contextual = (RefTypeSyntax)indentationWalker.GetInContext(node, candidate);
+
+                return contextual.FitsAfterFollowingReduction(contextual.GetFirstToken(), options, cancellationToken);
+            }
         }
 
         /// <summary>

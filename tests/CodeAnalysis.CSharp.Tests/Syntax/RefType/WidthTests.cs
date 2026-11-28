@@ -285,7 +285,7 @@ public class WidthTests
                 {
                     void M(ref System.Span<int> x)
                     {
-                        ↓ref System.Span<int>↑ joined ↓= ref x↑;
+                        ref System.Span<int> joined ↓= ref x↑;
                     }
                 }
                 """,

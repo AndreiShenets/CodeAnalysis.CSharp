@@ -67,7 +67,7 @@ internal static class TupleTypeSyntaxExtensions
             (TupleTypeSyntax result, bool changed) =
                 node.Reformat(options, indentCount, expanded, newLine, cancellationToken);
 
-            if (expanded || !indentationWalker.IsMaxLineLengthExceeded(node, result, options))
+            if (expanded || !node.ExceedsWidthBeforeFollowingReduction(result, options, indentationWalker, cancellationToken))
             {
                 return (result, changed);
             }
@@ -96,7 +96,33 @@ internal static class TupleTypeSyntaxExtensions
         ) =>
             node.IsAuthoredMultiline(options, indentationWalker, cancellationToken)
             || node.IsCompactTextLimitExceeded(options, cancellationToken)
-            || indentationWalker.IsMaxLineLengthExceeded(node, node, options);
+            || node.ExceedsWidthBeforeFollowingReduction(node, options, indentationWalker, cancellationToken);
+
+        /// <summary>
+        /// Tests whether the candidate's line exceeds the maximum width in the tuple's parent context while the
+        /// reduction to its right, the following parameter chop or value split, does not make it fit. Read-only.
+        /// </summary>
+        /// <example>At max_line_length = 40 and declaration level 1:
+        /// <code>
+        /// (int A, int B) M(int value, string t) => default;   // false: the parameters chop first
+        /// (long First, long Second) LongMethodName() => default; // true: no parameter to chop
+        /// </code></example>
+        private bool ExceedsWidthBeforeFollowingReduction(
+            TupleTypeSyntax candidate,
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        )
+        {
+            if (!indentationWalker.IsMaxLineLengthExceeded(node, candidate, options))
+            {
+                return false;
+            }
+
+            TupleTypeSyntax contextual = (TupleTypeSyntax)indentationWalker.GetInContext(node, candidate);
+
+            return !contextual.FitsAfterFollowingReduction(contextual.OpenParenToken, options, cancellationToken);
+        }
 
         /// <summary>
         /// Whether this list is authored multiline: a break remains at an owned boundary or inside an element that

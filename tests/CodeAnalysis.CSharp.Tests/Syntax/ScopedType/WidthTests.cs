@@ -158,7 +158,7 @@ public class WidthTests
                 {
                     void M()
                     {
-                        ↓scoped System.Span<int>↑ first ↓= default↑;
+                        scoped System.Span<int> first ↓= default↑;
 
                         scoped ↓System
                             .Span<int>↑ joined = default;

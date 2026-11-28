@@ -65,6 +65,7 @@ internal static class ScopedTypeSyntaxExtensions
             if (typeInline
                 && indentationWalker.IsMaxLineLengthExceeded(node, result, typeStart, options)
                 && !(indentationWalker.StartsHost(node) && typeStart.FollowsNarrowLeftPart(options, cancellationToken))
+                && !FitsAfterFollowingReduction(result)
             )
             {
                 (result, _) =
@@ -80,6 +81,14 @@ internal static class ScopedTypeSyntaxExtensions
             }
 
             return (result, changed);
+
+            // The value split after '=' applies first, from the right; the type moves only when that does not fit.
+            bool FitsAfterFollowingReduction(ScopedTypeSyntax candidate)
+            {
+                ScopedTypeSyntax contextual = (ScopedTypeSyntax)indentationWalker.GetInContext(node, candidate);
+
+                return contextual.FitsAfterFollowingReduction(contextual.Type.GetFirstToken(), options, cancellationToken);
+            }
         }
     }
 

@@ -52,7 +52,7 @@ internal static class FunctionPointerParameterListSyntaxExtensions
             (FunctionPointerParameterListSyntax result, bool changed) =
                 node.Reformat(options, indentCount, expanded, newLine, cancellationToken);
 
-            if (expanded || !indentationWalker.IsMaxLineLengthExceeded(node, result, options))
+            if (expanded || !node.ExceedsWidthBeforeFollowingReduction(result, options, indentationWalker, cancellationToken))
             {
                 return (result, changed);
             }
@@ -79,7 +79,36 @@ internal static class FunctionPointerParameterListSyntaxExtensions
             CancellationToken cancellationToken
         ) =>
             node.IsAuthoredMultiline(options, indentationWalker, cancellationToken)
-            || indentationWalker.IsMaxLineLengthExceeded(node, node, options);
+            || node.ExceedsWidthBeforeFollowingReduction(node, options, indentationWalker, cancellationToken);
+
+        /// <summary>
+        /// Tests whether the candidate's line exceeds the maximum width in the list's parent context while the
+        /// reduction right of its function-pointer type, the following parameter chop or value split, does not make
+        /// it fit. Read-only.
+        /// </summary>
+        /// <example>At max_line_length = 40 and declaration level 1:
+        /// <code><![CDATA[
+        /// delegate*<int, void> O(int value, string t) => null;   // false: the parameters chop first
+        /// delegate*<int, long, string, decimal, void> second;    // true: no reduction to the right
+        /// ]]></code></example>
+        private bool ExceedsWidthBeforeFollowingReduction(
+            FunctionPointerParameterListSyntax candidate,
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        )
+        {
+            if (!indentationWalker.IsMaxLineLengthExceeded(node, candidate, options))
+            {
+                return false;
+            }
+
+            FunctionPointerParameterListSyntax contextual =
+                (FunctionPointerParameterListSyntax)indentationWalker.GetInContext(node, candidate);
+
+            return contextual.Parent is not { } type
+                || !type.FitsAfterFollowingReduction(contextual.LessThanToken, options, cancellationToken);
+        }
 
         /// <summary>
         /// Whether this list is authored multiline: a break remains at an owned boundary or inside an entry that
