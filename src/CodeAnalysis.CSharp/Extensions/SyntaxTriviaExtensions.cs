@@ -595,11 +595,6 @@ internal static class SyntaxTriviaExtensions
         SyntaxToken previousToken = previous.IsToken ? previous.AsToken() : previous.AsNode()!.GetLastToken();
         SyntaxToken followingToken = following.IsToken ? following.AsToken() : following.AsNode()!.GetFirstToken();
 
-        if (previousToken.IsFrozenGap(followingToken))
-        {
-            return;
-        }
-
         (SyntaxTriviaList trailingTrivia, bool trailingChanged, SyntaxTriviaList leadingTrivia, bool leadingChanged) =
             previousToken.ReformatBoundaryTrivia(following, layout, options, newLine, cancellationToken);
 
@@ -818,6 +813,14 @@ internal static class SyntaxTriviaExtensions
 
             SyntaxTriviaList trailingTrivia = token.TrailingTrivia;
             SyntaxTriviaList leadingTrivia = following.GetLeadingTrivia();
+
+            // A gap beside a frozen node stays as written.
+            if (token.RawKind != 0
+                && token.IsFrozenGap(following.IsNode ? following.AsNode()!.GetFirstToken() : following.AsToken())
+            )
+            {
+                return (trailingTrivia, false, leadingTrivia, false);
+            }
 
             // Index the original lists directly: combining them into a new SyntaxTriviaList
             // would reparent the trivia, invalidating the spans used below.
