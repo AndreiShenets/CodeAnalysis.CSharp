@@ -167,7 +167,7 @@ public class WidthTests
                 {
                     try
                     { }
-                    catch (E↓<(long First, long Second, long Third, long Fourths)>↑ e)
+                    catch ↓(E<(long First, long Second, long Third, long Fourths)> e)↑
                     { }
                 }
             }
