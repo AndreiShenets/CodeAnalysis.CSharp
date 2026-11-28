@@ -1297,6 +1297,13 @@ internal sealed class StructuralHonestyIndentationWalker
                     && IsChainedAssignmentTarget(assignment)
                 => (parent, 0),
 
+            // A separated value below a leading operator continues the operator's line.
+            (_, AssignmentExpressionSyntax assignment)
+                when isFirstCodeOnLine
+                    && part == assignment.Right
+                    && IsFirstCodeOnLine(assignment.OperatorToken)
+                => (assignment.OperatorToken, 1),
+
             // An inline access chain with hops takes the level of the line it starts on, so its hops lead their
             // lines one level beyond that line, such as after a foreach header's in.
             _ when !isFirstCodeOnLine
