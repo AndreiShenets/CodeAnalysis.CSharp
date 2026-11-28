@@ -1347,8 +1347,13 @@ internal sealed class StructuralHonestyIndentationWalker
                 when isFirstCodeOnLine
                 => (GetLineLeadingToken(orderBy.OrderByKeyword), 1),
 
-            // Inside a query clause a separated part continues one level past the line it follows, so equals sits
-            // below its on line and an operand below its keyword; an inline part takes its line's level.
+            // A separated equals continues one level past the on line, even when the left key spans lines.
+            (SyntaxKind.EqualsKeyword, JoinClauseSyntax join)
+                when isFirstCodeOnLine
+                => (GetLineLeadingToken(join.OnKeyword), 1),
+
+            // Inside a query clause a separated part continues one level past the line it follows, so an operand
+            // sits below its keyword; an inline part takes its line's level.
             (
                 _,
                 FromClauseSyntax
