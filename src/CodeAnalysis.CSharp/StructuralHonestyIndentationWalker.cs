@@ -881,7 +881,12 @@ internal sealed class StructuralHonestyIndentationWalker
                 => (parent, 0),
 
             // An interpolation uses its string's baseline, whatever literal text precedes it on its line;
-            // a separated '}' closes it there.
+            // a separated '}' closes it there. In a multiline raw string the baseline is the content level, one
+            // level in when the string follows code on its line, as its closing quotes are.
+            (SyntaxKind.Interpolation, InterpolatedStringExpressionSyntax raw)
+                when raw.StringStartToken.IsKind(SyntaxKind.InterpolatedMultiLineRawStringStartToken)
+                => (parent, IsLeading(parent) ? 0u : 1u),
+
             (SyntaxKind.Interpolation, InterpolatedStringExpressionSyntax) => (parent, 0),
 
             (SyntaxKind.CloseBraceToken, InterpolationSyntax) => (parent, 0),
