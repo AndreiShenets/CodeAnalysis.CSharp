@@ -244,6 +244,40 @@ internal static class EqualsValueClauseSyntaxExtensions
         }
 
         /// <summary>
+        /// Predicts whether this clause will be multiline after its own formatting: a break remains between its own
+        /// parts, its value will be multiline, or width moves an inline value below a trailing <c>=</c>, measured on
+        /// the line as its value's joinable breaks will leave it. Read-only.
+        /// </summary>
+        /// <example>At max_line_length = 42 and statement level 3:
+        /// <code>
+        /// (System.IO.Stream s = System.IO.Stream.Null) s.Flush();   // true: the value moves below '='
+        /// (System.IO.Stream s = null)                                // false
+        /// </code></example>
+        internal bool WillBeMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            clause.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
+            || (
+                !indentationWalker.IsLeading(clause)
+                && clause.EqualsToken.TrailingTrivia.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+                && (
+                    indentationWalker.IsMaxLineLengthExceeded(clause, clause, options)
+                    || (
+                        clause.Value.HasMultilineSpan(cancellationToken)
+                        && indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            clause,
+                            clause,
+                            clause.EqualsToken,
+                            clause.Value.GetLastToken(),
+                            options
+                        )
+                    )
+                )
+            );
+
+        /// <summary>
         /// Joins a separated value to a leading equals with one space when their boundary is whitespace-only.
         /// The caller establishes that the equals leads its line; protective trivia keeps the value separated.
         /// </summary>
