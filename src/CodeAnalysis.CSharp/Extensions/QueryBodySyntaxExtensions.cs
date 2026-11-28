@@ -64,7 +64,7 @@ internal static class QueryBodySyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
             || node.Continuation is not null
             || node.GetParts().Any(part => part.WillBeMultiline(options, indentationWalker, cancellationToken));
 

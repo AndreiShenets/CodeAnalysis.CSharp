@@ -46,7 +46,7 @@ internal static class WhereClauseSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
             || node.Condition.WillBeMultiline(options, indentationWalker, cancellationToken);
     }
 

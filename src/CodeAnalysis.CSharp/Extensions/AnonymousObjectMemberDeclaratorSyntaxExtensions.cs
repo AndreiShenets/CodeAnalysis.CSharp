@@ -102,7 +102,7 @@ internal static class AnonymousObjectMemberDeclaratorSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
             || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken)
             || node.WillBreakAfterEquals(options, indentationWalker, cancellationToken);
 

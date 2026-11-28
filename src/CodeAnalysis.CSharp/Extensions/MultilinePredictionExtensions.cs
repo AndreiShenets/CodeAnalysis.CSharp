@@ -81,6 +81,8 @@ internal static class MultilinePredictionExtensions
                     => interpolation.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ConditionalExpressionSyntax conditional
                     => conditional.WillBeMultiline(options, indentationWalker, cancellationToken),
+                AssignmentExpressionSyntax assignment
+                    => assignment.WillBeMultiline(options, indentationWalker, cancellationToken),
                 AwaitExpressionSyntax awaitExpression
                     => awaitExpression.WillBeMultiline(options, indentationWalker, cancellationToken),
                 NameEqualsSyntax nameEquals

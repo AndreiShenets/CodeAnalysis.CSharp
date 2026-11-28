@@ -125,7 +125,7 @@ internal static class ConditionalAccessExpressionSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.HasMultilineSpan(cancellationToken))
+            if (node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken))
             {
                 return true;
             }

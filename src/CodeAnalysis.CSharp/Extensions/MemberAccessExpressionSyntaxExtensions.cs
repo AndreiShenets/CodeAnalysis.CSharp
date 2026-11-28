@@ -102,7 +102,7 @@ internal static class MemberAccessExpressionSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (node.HasMultilineSpan(cancellationToken))
+            if (node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken))
             {
                 return true;
             }

@@ -137,7 +137,7 @@ internal static class SwitchExpressionSyntaxExtensions
             CancellationToken cancellationToken
         ) =>
             node.Arms.Count > 0
-            || node.HasMultilineSpan(cancellationToken)
+            || node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
             || node.GoverningExpression.WillBeMultiline(options, indentationWalker, cancellationToken);
 
         /// <summary>

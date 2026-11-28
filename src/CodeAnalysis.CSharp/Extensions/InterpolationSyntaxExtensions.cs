@@ -129,7 +129,7 @@ internal static class InterpolationSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
             || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken)
             || node.AlignmentClause?.WillBeMultiline(options, indentationWalker, cancellationToken) == true;
 

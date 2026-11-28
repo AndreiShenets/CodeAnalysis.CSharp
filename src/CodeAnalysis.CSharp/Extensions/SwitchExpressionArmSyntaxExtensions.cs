@@ -44,24 +44,30 @@ internal static class SwitchExpressionArmSyntaxExtensions
 
             // The arm's own width reductions precede its children's (right to left), but a child predicts from
             // the current, still overlong line. While those reductions are pending, only already multiline
-            // children trigger placement; reconciliation sees them at their reduced positions.
+            // children trigger placement; reconciliation sees them at their reduced positions. Otherwise each
+            // child's prediction decides, so a break its owner will join does not count.
             bool armWidthPending =
                 !node.ArrowStartsLine(cancellationToken)
                 && indentationWalker.IsMaxLineLengthExceeded(node, node, node.EqualsGreaterThanToken, options);
 
             // Predicted on the supplied node, the walker's cache key, so rewritten copies need no context.
             bool patternWillBeMultiline =
-                !armWidthPending
-                && node.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken);
+                armWidthPending
+                    ? node.Pattern.HasMultilineSpan(cancellationToken)
+                    : node.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             bool whenWillBeMultiline =
                 node.WhenClause is { } predicted
-                && !armWidthPending
-                && predicted.WillBeMultiline(options, indentationWalker, cancellationToken);
+                && (
+                    armWidthPending
+                        ? predicted.HasMultilineSpan(cancellationToken)
+                        : predicted.WillBeMultiline(options, indentationWalker, cancellationToken)
+                );
 
             bool resultWillBeMultiline =
-                !armWidthPending
-                && node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
+                armWidthPending
+                    ? node.Expression.HasMultilineSpan(cancellationToken)
+                    : node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             (SwitchExpressionArmSyntax result, bool changed) =
                 node.ReformatParts(
@@ -130,7 +136,7 @@ internal static class SwitchExpressionArmSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
             || node.Pattern.WillBeMultiline(options, indentationWalker, cancellationToken)
             || (
                 node.WhenClause is { } whenClause
@@ -165,7 +171,7 @@ internal static class SwitchExpressionArmSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            bool multilinePattern = patternWillBeMultiline || node.Pattern.HasMultilineSpan(cancellationToken);
+            bool multilinePattern = patternWillBeMultiline;
 
             SwitchExpressionArmSyntax result = node;
             bool whenChanged = false;
@@ -181,7 +187,6 @@ internal static class SwitchExpressionArmSyntaxExtensions
                                 widthStep == ArmWidthStep.WhenClause
                                 || multilinePattern
                                 || whenWillBeMultiline
-                                || whenClause.HasMultilineSpan(cancellationToken)
                         ),
                         options,
                         newLine,
@@ -270,12 +275,7 @@ internal static class SwitchExpressionArmSyntaxExtensions
                 }
             }
 
-            bool breakRequired =
-                !leadingArrow
-                && (
-                    resultWillBeMultiline
-                    || result.Expression.HasMultilineSpan(cancellationToken)
-                );
+            bool breakRequired = !leadingArrow && resultWillBeMultiline;
 
             (result, bool boundaryChanged) =
                 result.ReformatBoundaries(

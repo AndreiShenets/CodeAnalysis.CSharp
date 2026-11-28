@@ -185,8 +185,8 @@ public class LayoutTests
 
                 void M(int[] arr)
                 {
-                    var v ↓= arr[F(value
-                        : 1)]↑;
+                    var v = arr[F(↓value
+                        :↑ 1)];
                 }
             }
             """,

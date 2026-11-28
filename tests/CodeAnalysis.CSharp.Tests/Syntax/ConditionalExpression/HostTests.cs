@@ -144,8 +144,8 @@ public class HostTests
 
                 void M(bool b)
                 {
-                    int v ↓= b ? F(value
-                        : 1) : 0↑;
+                    int v = b ? F(↓value
+                        :↑ 1) : 0;
                 }
             }
             """,

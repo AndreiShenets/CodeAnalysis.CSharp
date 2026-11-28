@@ -79,7 +79,7 @@ internal static class ImplicitObjectCreationExpressionSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
             || node.ArgumentList.WillBeMultiline(options, indentationWalker, cancellationToken)
             || (node.Initializer?.WillBeMultiline(options, indentationWalker, cancellationToken) ?? false);
     }

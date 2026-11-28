@@ -338,11 +338,11 @@ public class HostTests
 
                 void M(int a, int b)
                 {
-                    object v ↓= -
-                        1 + 2↑;
+                    object v = ↓-
+                        1↑ + 2;
 
-                    F↓(-
-                        a + b, 1)↑;
+                    F(↓-
+                        a↑ + b, 1);
                 }
             }
             """,

@@ -451,8 +451,8 @@ public class LayoutTests
 
                 void M(R d)
                 {
-                    var v ↓= d with { X = F(value
-                        : 1) }↑;
+                    var v = d with { X = F(↓value
+                        :↑ 1) };
                 }
             }
             """,

@@ -80,7 +80,7 @@ internal static class ElementAccessExpressionSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.HasMultilineSpan(cancellationToken)
+            node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
             || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken)
             || node.ArgumentList.WillBeMultiline(options, indentationWalker, cancellationToken);
     }
