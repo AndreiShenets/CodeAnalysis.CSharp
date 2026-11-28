@@ -116,8 +116,21 @@ internal static class ArgumentListSyntaxExtensions
                 return true;
             }
 
+            // A compact list that spans lines has only breaks its entries will join, so its line measures as joined.
             return chain?.IsBlockLineExceeded(contextual, options, indentationWalker, cancellationToken)
-                ?? indentationWalker.IsMaxLineLengthExceeded(node, candidate, options);
+                ?? (
+                    indentationWalker.IsMaxLineLengthExceeded(node, candidate, options)
+                    || (
+                        candidate.HasMultilineSpan(cancellationToken)
+                        && indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            node,
+                            candidate,
+                            candidate.OpenParenToken,
+                            candidate.CloseParenToken,
+                            options
+                        )
+                    )
+                );
         }
 
         /// <summary>
