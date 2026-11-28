@@ -251,11 +251,11 @@ internal static class MultilinePredictionExtensions
                 // Several declarators always chop, one per line after the first.
                 VariableDeclarationSyntax { Variables.Count: > 1 }
                     => true,
-                // Syntax without layout rules of its own keeps its breaks, so any direct child that will be
-                // multiline makes it multiline, as for a cast or ! over an expanding chain.
-                _ => node.HasMultilineSpan(cancellationToken)
-                    || node.ChildNodes()
-                        .Any(child => child.WillBeMultiline(options, indentationWalker, cancellationToken))
+                // Syntax without layout rules of its own keeps its own breaks and multiline tokens, and any direct
+                // child that will be multiline makes it multiline, as for a cast or ! over an expanding chain. A
+                // break inside a child that the child's owner will join does not count.
+                _ => node.IsMultilineByDirectParts(options, indentationWalker, cancellationToken)
+                    || node.ChildTokens().Any(token => token.Span.IsMultiline(node.SyntaxTree, cancellationToken))
             };
 
         /// <summary>
