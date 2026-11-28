@@ -55,10 +55,10 @@ public class LayoutTests
                     Create(
                         x
                     )
-                    switch
-                    {
-                        _ => "a"
-                    };
+                        switch
+                        {
+                            _ => "a"
+                        };
             }
             """
         );
@@ -291,7 +291,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         ExplicitUniqueAttribute = "Multiline governing expression"
     )]
-    public Task Fix_multiline_governing_expression_moves_switch_and_braces_to_own_lines_at_baseline() =>
+    public Task Fix_multiline_governing_expression_moves_switch_and_braces_to_own_lines_one_level_in() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -320,17 +320,17 @@ public class LayoutTests
                     Create(
                         x
                     )
-                    switch
-                    {
-                        _ => "a"
-                    };
+                        switch
+                        {
+                            _ => "a"
+                        };
 
                 string Empty(int x) =>
                     Create(
                         x
                     )
-                    switch
-                    { };
+                        switch
+                        { };
             }
             """
         );
