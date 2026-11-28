@@ -176,9 +176,13 @@ internal static class ForStatementSyntaxExtensions
                 return true;
             }
 
-            // A header expression that will be multiline, such as a binary unit that chops or a nested conditional,
-            // expands the header.
+            // A header part that will be multiline, such as a binary unit that chops or a nested conditional in a
+            // declarator's initializer, expands the header.
             if ((
+                    node.Declaration is { } declaration
+                    && declaration.WillBeMultiline(options, indentationWalker, cancellationToken)
+                )
+                || (
                     node.Condition is { } condition
                     && condition.WillBeMultiline(options, indentationWalker, cancellationToken)
                 )

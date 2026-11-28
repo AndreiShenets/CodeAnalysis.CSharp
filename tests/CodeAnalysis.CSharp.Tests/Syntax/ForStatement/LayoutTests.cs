@@ -554,8 +554,8 @@ public class LayoutTests
             {
                 void M(bool isA, bool isB, int n)
                 {
-                    for (int i ↓= isA ? 1 : isB ? 2 : 0↑; i < n; i++)
-                        continue;
+                    ↓for (int i = isA ? 1 : isB ? 2 : 0; i < n; i++)
+                        continue;↑
                 }
             }
             """,
