@@ -142,6 +142,38 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
+    /// Tests the full line a candidate's token range will occupy once its whitespace-only breaks join, in the
+    /// original node's available enclosing context. Both targets must belong to the candidate; nothing is
+    /// registered or cached. Use it only when the range's breaks will join.
+    /// </summary>
+    /// <example>For a candidate clause whose value will not be multiline, from <c>=</c> through <c>k</c>:
+    /// <code>
+    ///         bool a = o is int
+    ///                       k;
+    /// </code>
+    /// The joined line <c>"        bool a = o is int k;"</c> is 27 columns: true at a maximum of 26.</example>
+    internal bool IsJoinedMaxLineLengthExceeded(
+        SyntaxNode original,
+        SyntaxNode candidate,
+        SyntaxToken first,
+        SyntaxToken last,
+        FormattingOptions options
+    )
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        SyntaxNode contextualCandidate =
+            ReplaceInContext(GetPartWithParent(original), candidate).AsNode()!;
+
+        SyntaxToken contextualFirst =
+            contextualCandidate.FindToken(contextualCandidate.SpanStart + (first.SpanStart - candidate.SpanStart));
+        SyntaxToken contextualLast =
+            contextualCandidate.FindToken(contextualCandidate.SpanStart + (last.SpanStart - candidate.SpanStart));
+
+        return contextualFirst.IsJoinedMaxLineLengthExceeded(contextualLast, options, _cancellationToken);
+    }
+
+    /// <summary>
     /// Tests whether a part starts the header of its nearest enclosing statement or member declaration, so
     /// nothing of that host precedes it. Reads only first tokens along the available enclosing context.
     /// </summary>

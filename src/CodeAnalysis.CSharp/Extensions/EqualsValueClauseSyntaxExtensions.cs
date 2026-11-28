@@ -222,6 +222,17 @@ internal static class EqualsValueClauseSyntaxExtensions
                     )
                     || clause.Value.WillBeMultiline(options, indentationWalker, cancellationToken)
                     || indentationWalker.IsMaxLineLengthExceeded(clause, result, options)
+                    // A value that will not be multiline joins its breaks, so its line measures as joined.
+                    || (
+                        result.Value.HasMultilineSpan(cancellationToken)
+                        && indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            clause,
+                            result,
+                            result.EqualsToken,
+                            result.Value.GetLastToken(),
+                            options
+                        )
+                    )
                 )
             )
             {

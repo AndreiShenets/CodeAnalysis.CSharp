@@ -341,7 +341,7 @@ public class LayoutTests
                 {
                     void M(object o)
                     {
-                        bool a = o is ↓int
+                        bool a ↓= o is int
                                       k↑;
                     }
                 }

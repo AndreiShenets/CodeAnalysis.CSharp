@@ -232,8 +232,8 @@ public class WidthTests
                 {
                     bool M(int[] items)
                     {
-                        bool a = items is [1, ↓..
-                            var rest↑];
+                        bool a ↓= items is [1, ..
+                            var rest]↑;
 
                         return a;
                     }
