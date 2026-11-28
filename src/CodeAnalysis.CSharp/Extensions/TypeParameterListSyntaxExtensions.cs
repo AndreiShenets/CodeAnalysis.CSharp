@@ -63,11 +63,46 @@ internal static class TypeParameterListSyntaxExtensions
         }
 
         /// <summary>
+        /// Tests the line holding this list's opener from its first code through <paramref name="last"/>, with
+        /// whitespace-only breaks joined, at the structural indentation <paramref name="indentCount"/>. Equality fits.
+        /// </summary>
+        /// <example>At max_line_length = 20 and level 1, <c>LongDelegate&lt;T&gt;(</c> / <c>)</c> through the
+        /// closer: true, for <c>"    LongDelegate&lt;T&gt;()"</c> (21 columns).</example>
+        private bool IsJoinedPrefixExceeded(
+            SyntaxToken last,
+            FormattingOptions options,
+            uint indentCount,
+            CancellationToken cancellationToken
+        )
+        {
+            SyntaxToken lineStart = node.LessThanToken;
+
+            while (lineStart.GetPreviousToken() is { RawKind: not 0 } previous
+                && previous.Span.ConnectsOnTheSameLineWith(lineStart.Span, node.SyntaxTree, cancellationToken)
+            )
+            {
+                lineStart = previous;
+            }
+
+            long indentWidth = (long)indentCount * options.IndentSize;
+
+            return indentWidth >= options.MaxLineLength
+                || lineStart.IsJoinedSyntaxWidthExceeded(
+                    last,
+                    (uint)(options.MaxLineLength - indentWidth),
+                    options.IndentSize,
+                    cancellationToken
+                );
+        }
+
+        /// <summary>
         /// Tests generic-list width after accounting for its immediate declaration's expected parameter chopping.
         /// Delegate, type (class, struct, record, extension block), method and local function declarations reuse
         /// the same retained-prefix calculation as their owners.
         /// Other hosts retain full-line measurement; no parent or sibling formatting is executed.
-        /// Empty lists, detached openers and protected opener trivia retain full-line width measurement.
+        /// Empty lists, detached openers and protected opener trivia retain full-line width measurement, except that
+        /// an empty parameter list spanning lines after a name that leads its line measures the joined prefix
+        /// through its closer.
         /// </summary>
         /// <example>At max_line_length = 30:
         /// <code><![CDATA[
@@ -86,11 +121,6 @@ internal static class TypeParameterListSyntaxExtensions
             CancellationToken cancellationToken
         )
         {
-            if (!node.LessThanToken.IsMaxLineLengthExceeded(options, cancellationToken))
-            {
-                return false;
-            }
-
             ParameterListSyntax? parameters =
                 node.Parent switch
                 {
@@ -100,6 +130,24 @@ internal static class TypeParameterListSyntaxExtensions
                     LocalFunctionStatementSyntax declaration => declaration.ParameterList,
                     _ => null
                 };
+
+            // An empty parameter list that spans lines joins on its own, so once the name leads its line, after the
+            // declaration's header moves, the prefix through its ')' measures as joined; code after it on that line
+            // belongs to the declaration's own steps.
+            bool exceeded =
+                parameters is { Parameters.Count: 0 } empty
+                && empty.HasMultilineSpan(cancellationToken)
+                && !node.LessThanToken.GetPreviousToken()
+                    .GetPreviousToken()
+                    .Span
+                    .ConnectsOnTheSameLineWith(node.LessThanToken.Span, node.SyntaxTree, cancellationToken)
+                    ? node.IsJoinedPrefixExceeded(empty.CloseParenToken, options, indentCount, cancellationToken)
+                    : node.LessThanToken.IsMaxLineLengthExceeded(options, cancellationToken);
+
+            if (!exceeded)
+            {
+                return false;
+            }
 
             return parameters is null
                 || !parameters.FitsAfterParameterChopping(
