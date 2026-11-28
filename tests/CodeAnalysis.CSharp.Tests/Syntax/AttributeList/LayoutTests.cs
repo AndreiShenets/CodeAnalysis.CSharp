@@ -164,7 +164,6 @@ public partial class LayoutTests
             """
         );
 
-    // Escaped: the whitespace-only blank line is part of the input.
     [Test]
     [TestArea(
         typeof(AttributeListSyntax),
@@ -179,7 +178,19 @@ public partial class LayoutTests
     )]
     public Task Fix_blank_lines_between_attribute_lists_and_declaration_are_removed() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
-            "using System;\nusing System.Diagnostics;\n\nclass C\n{\n    ↓[Obsolete]\n\n    [DebuggerStepThrough]\n  \n    void M() { }↑\n}\n",
+            """
+            using System;
+            using System.Diagnostics;
+
+            class C
+            {
+                ↓[Obsolete]
+
+                [DebuggerStepThrough]
+              
+                void M() { }↑
+            }
+            """,
             """
             using System;
             using System.Diagnostics;
