@@ -46,8 +46,12 @@ internal static class MethodDeclarationSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
             uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
 
+            // Predicted on the original clause: a clause whose expression will become multiline is not compact.
+            bool expressionBodyWillBeMultiline =
+                node.ExpressionBody?.WillBeMultiline(options, indentationWalker, cancellationToken) == true;
+
             (MethodDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, newLine, cancellationToken);
 
             (result, bool sectionChanged) =
                 result.ReformatConstraintSectionForWidth(
@@ -60,7 +64,7 @@ internal static class MethodDeclarationSyntaxExtensions
 
             if (sectionChanged)
             {
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, newLine, cancellationToken);
             }
 
             if (result.ParameterList.FitsAfterParameterChopping(
@@ -68,6 +72,27 @@ internal static class MethodDeclarationSyntaxExtensions
                     result.GetFirstHeaderToken(),
                     options,
                     indentCount,
+                    cancellationToken
+                )
+            )
+            {
+                return (result, changed || sectionChanged);
+            }
+
+            // A trailing arrow whose expression will be multiline moves that expression below it first, from the
+            // right; header parts move only when the line through the arrow still exceeds width.
+            if (expressionBodyWillBeMultiline
+                && result.ExpressionBody is { } expressionBody
+                && result.GetFirstHeaderToken().Span.ConnectsOnTheSameLineWith(
+                    expressionBody.ArrowToken.Span,
+                    result.SyntaxTree,
+                    cancellationToken
+                )
+                && !result.IsMaxLineLengthExceeded(
+                    options,
+                    result.GetFirstHeaderToken(),
+                    indentCount,
+                    expressionBody.ArrowToken,
                     cancellationToken
                 )
             )
@@ -83,7 +108,7 @@ internal static class MethodDeclarationSyntaxExtensions
                 (result, nameChanged) =
                     result.ReformatNamePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, newLine, cancellationToken);
             }
 
             bool returnTypeChanged = false;
@@ -95,7 +120,7 @@ internal static class MethodDeclarationSyntaxExtensions
                 (result, returnTypeChanged) =
                     result.ReformatReturnTypePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, newLine, cancellationToken);
             }
 
             bool modifiersChanged = false;
@@ -117,7 +142,7 @@ internal static class MethodDeclarationSyntaxExtensions
                 (result, _) =
                     result.ReformatModifierPlacement(index, options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, newLine, cancellationToken);
                 modifiersChanged = true;
             }
 
@@ -150,6 +175,7 @@ internal static class MethodDeclarationSyntaxExtensions
             FormattingOptions options,
             uint indentCount,
             uint parameterListIndentCount,
+            bool expressionBodyWillBeMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -190,6 +216,7 @@ internal static class MethodDeclarationSyntaxExtensions
                     result.HasExpandedConstraintSection(cancellationToken)
                     || (
                         result.ExpressionBody.Span.IsSingleLine(result.SyntaxTree, cancellationToken)
+                        && !expressionBodyWillBeMultiline
                         && (
                             multilineSignature
                             || result.IsMaxLineLengthExceeded(options, result.ExpressionBody.GetFirstToken(), cancellationToken)
