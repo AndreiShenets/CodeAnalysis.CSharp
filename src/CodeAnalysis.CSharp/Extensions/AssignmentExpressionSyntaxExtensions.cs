@@ -287,9 +287,9 @@ internal static class AssignmentExpressionSyntaxExtensions
 
         /// <summary>
         /// Predicts whether this assignment will be multiline after its own formatting: a break remains between its
-        /// own parts, or its target or value will be multiline. A break inside a part that the part's owner will
-        /// join does not count. A width split is decided at the assignment's own position and is not predicted, so
-        /// a chain places its inner targets before they split. Read-only.
+        /// own parts, its target or value will be multiline, or width will separate its value from its trailing
+        /// operator at its current position. A break inside a part that the part's owner will join does not count.
+        /// Read-only.
         /// </summary>
         /// <example><c>X = F(value</c> / <c>: 1)</c> returns false, since the colon break joins;
         /// <c>X = () =&gt; { return 1; }</c> returns true.</example>
