@@ -89,4 +89,119 @@ public class HostTests
             """
         );
     }
+
+    [Test]
+    [TestArea(
+        typeof(RangeExpressionSyntax),
+        typeof(BracketedArgumentListSyntax),
+        AssertionKind.Fix,
+        Trigger.ExcessWhitespace,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Compile error"
+    )]
+    public Task Fix_keeps_node_with_compile_error_and_its_gaps_as_written()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
+
+        test.CompilerDiagnostics = CompilerDiagnostics.None;
+
+        // CS0029 is reported on the inner `..`: it and the gaps on both sides stay; the `[ ..` gap joins.
+        return test.VerifyAsync(
+            """
+            class C
+            {
+                object M(int[] a) => a↓[ ..  .. ]↑;
+            }
+            """,
+            """
+            class C
+            {
+                object M(int[] a) => a[..  .. ];
+            }
+            """
+        );
+    }
+
+    [Test]
+    [TestArea(
+        typeof(ClassDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "Compile error"
+    )]
+    public Task Fix_formats_code_around_node_with_compile_error()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest();
+
+        test.CompilerDiagnostics = CompilerDiagnostics.None;
+
+        // CS0103 is reported on `Missing`; its member, its arguments and the other member are formatted.
+        return test.VerifyAsync(
+            """
+            ↓class C
+            {
+              int M() => Missing( 1 );
+                void N() { return; }
+            }↑
+            """,
+            """
+            class C
+            {
+                int M() => Missing(1);
+
+                void N()
+                {
+                    return;
+                }
+            }
+            """
+        );
+    }
+
+    [Test]
+    [TestArea(
+        typeof(ArrowExpressionClauseSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Compile error"
+    )]
+    public Task No_diagnostic_for_misplaced_node_with_compile_error()
+    {
+        CSharpCodeFixTest<StructuralHonestyAnalyzer, StructuralHonestyFixProvider, DefaultVerifier> test =
+            T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+                .WithFixIterations(incrementalIterations: 0, fixAllIterations: 0);
+
+        test.CompilerDiagnostics = CompilerDiagnostics.None;
+
+        // CS0103 is reported on `Missing`: the gap before it stays, so the arrow value keeps its authored level.
+        return test.VerifyAsync(
+            """
+            class C
+            {
+                int M() =>
+                        Missing;
+            }
+            """,
+            """
+            class C
+            {
+                int M() =>
+                        Missing;
+            }
+            """
+        );
+    }
 }

@@ -8,6 +8,7 @@ Cross-cutting defaults only. Changes require explicit human-reviewer approval.
 - **Line endings:** inserted breaks use the configured `end_of_line`, or the inferred document ending; authored breaks keep their ending unless `end_of_line` is configured. When an inserted break would join an adjacent bare CR into one CRLF, both breaks take the configured or inferred ending.
 - **Protected content:** preserve literal contents, documentation, directives, and disabled text. Ordinary comments follow [comments](#comments) and the [shared trivia operations](implementation-notes.md#shared-operations); raw-string indentation follows [raw-string alignment](#structural-layout). A documentation comment moves as one block: every line takes the same new indentation, and the text after it stays verbatim.
 - **Hosts:** format supported kinds in every valid context. Exclusions apply only to the named part.
+- **Invalid code:** a file with a parser error is not reported or fixed. A node a compile error is reported on stays as written, with the gaps on both sides of it; everything else is formatted.
 - **Suppression:** a region where ASCA0001 is disabled by `#pragma warning` stays unchanged, including its boundaries with the code around it; code after the restore is reported and fixed.
 
 ## Structural layout
