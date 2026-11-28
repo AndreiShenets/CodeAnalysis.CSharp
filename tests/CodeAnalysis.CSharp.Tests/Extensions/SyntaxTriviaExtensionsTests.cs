@@ -476,6 +476,28 @@ public sealed class SyntaxTriviaExtensionsTests
         await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo("\n\n");
     }
 
+    // Escaped: an LF inserted directly after a directive's own bare CR would read back as one CRLF.
+    [Test]
+    public async Task EnsureBoundaryBlankLines_replaces_directive_bare_cr_next_to_inserted_break_with_supplied_ending()
+    {
+        SyntaxTree tree =
+            CSharpSyntaxTree.ParseText(
+                "class C\n{\n    void A()\n    {\n    }\n    #region R\r    int b;\n    #endregion\n}\n"
+            );
+
+        MethodDeclarationSyntax method = tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
+        FieldDeclarationSyntax field = tree.GetRoot().DescendantNodes().OfType<FieldDeclarationSyntax>().Single();
+
+        (SyntaxTriviaList trailing, SyntaxTriviaList leading) =
+            method.GetLastToken().EnsureBoundaryBlankLines(
+                field.GetFirstToken(),
+                SyntaxFactory.EndOfLine("\n"),
+                CancellationToken.None
+            );
+
+        await Assert.That(trailing.ToFullString() + leading.ToFullString()).IsEqualTo("\n\n    #region R\n\n    ");
+    }
+
     [Test]
     public async Task ReformatLeadingTrivia_moves_multiline_documentation_comment_as_one_block()
     {

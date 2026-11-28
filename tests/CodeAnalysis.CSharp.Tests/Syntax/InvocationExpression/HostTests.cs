@@ -49,4 +49,46 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(InvocationExpressionSyntax),
+        typeof(ArgumentListSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_argument_list_break_keeps_host_arguments_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int Bar(int x) => x;
+
+                int Foo(int x) => x;
+
+                void M()
+                {
+                    Bar(↓Foo
+                        (1)↑);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                int Bar(int x) => x;
+
+                int Foo(int x) => x;
+
+                void M()
+                {
+                    Bar(Foo(1));
+                }
+            }
+            """
+        );
 }

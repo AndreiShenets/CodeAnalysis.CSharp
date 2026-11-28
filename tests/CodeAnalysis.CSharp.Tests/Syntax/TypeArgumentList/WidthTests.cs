@@ -380,4 +380,38 @@ public class WidthTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(TypeArgumentListSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 35
+    )]
+    public Task Fix_arrow_value_move_after_empty_parameter_list_keeps_generic_return_type_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(35)
+            .VerifyAsync(
+                """
+                using System.Threading.Tasks;
+
+                class C
+                {
+                    async Task<int> M() ↓=> -await Task.FromResult(1)↑;
+                }
+                """,
+                """
+                using System.Threading.Tasks;
+
+                class C
+                {
+                    async Task<int> M() =>
+                        -await Task.FromResult(1);
+                }
+                """
+            );
 }

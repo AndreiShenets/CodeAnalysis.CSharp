@@ -395,4 +395,33 @@ public class WidthTests
                 );
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(DelegateDeclarationSyntax),
+        typeof(CompilationUnitSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        MaxLineLength = 20
+    )]
+    public Task Fix_moved_delegate_name_places_type_parameters_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                ↓delegate void LongDelegate<T>(
+                ) where T : class;↑
+                """,
+                """
+                delegate void
+                    LongDelegate<
+                        T
+                    >()
+                        where T
+                            : class;
+                """
+            );
 }

@@ -246,4 +246,103 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(ParenthesizedLambdaExpressionSyntax),
+        typeof(ReturnStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple,
+        MaxLineLength = 20
+    )]
+    public Task Fix_overwidth_static_lambda_in_return_places_parameters_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(20)
+            .VerifyAsync(
+                """
+                using System;
+
+                class C
+                {
+                    ↓Func<int, int, int> M()
+                    {
+                        return static (int a, int b) => a + b;
+                    }↑
+                }
+                """,
+                """
+                using System;
+
+                class C
+                {
+                    Func<
+                        int,
+                        int,
+                        int
+                    >
+                        M()
+                    {
+                        return static
+                            (
+                                int a,
+                                int b
+                            )
+                                => a
+                                    + b;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParenthesizedLambdaExpressionSyntax),
+        typeof(ReturnStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple,
+        MaxLineLength = 24,
+        ExplicitUniqueAttribute = "ReturnType"
+    )]
+    public Task Fix_overwidth_lambda_keeps_return_type_with_parameters_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(24)
+            .VerifyAsync(
+                """
+                using System;
+
+                class C
+                {
+                    ↓Func<int, int, int> M()
+                    {
+                        return static int (int first, int second) => first + second;
+                    }↑
+                }
+                """,
+                """
+                using System;
+
+                class C
+                {
+                    Func<int, int, int>
+                        M()
+                    {
+                        return static
+                            int (
+                                int first,
+                                int second
+                            )
+                                => first
+                                    + second;
+                    }
+                }
+                """
+            );
 }

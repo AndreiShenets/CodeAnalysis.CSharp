@@ -476,4 +476,44 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(WhileStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_condition_break_keeps_parentheses_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                bool done;
+
+                void M()
+                {
+                    while (↓!
+                        done↑)
+                    { }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                bool done;
+
+                void M()
+                {
+                    while (!done)
+                    { }
+                }
+            }
+            """
+        );
 }

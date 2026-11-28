@@ -214,4 +214,46 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(FromClauseSyntax),
+        typeof(QueryExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_operand_break_keeps_clause_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                int[] items = [1];
+
+                void M()
+                {
+                    var q = from x in ↓items.
+                        AsEnumerable↑() select x;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                int[] items = [1];
+
+                void M()
+                {
+                    var q = from x in items.AsEnumerable() select x;
+                }
+            }
+            """
+        );
 }

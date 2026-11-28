@@ -600,4 +600,44 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(FixedStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_declaration_break_keeps_parentheses_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            unsafe class C
+            {
+                int[] a = [1];
+
+                void M()
+                {
+                    fixed (int* p = &↓a
+                        [0]↑)
+                    { }
+                }
+            }
+            """,
+            """
+            unsafe class C
+            {
+                int[] a = [1];
+
+                void M()
+                {
+                    fixed (int* p = &a[0])
+                    { }
+                }
+            }
+            """
+        );
 }

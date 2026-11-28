@@ -259,4 +259,46 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(AnonymousObjectMemberDeclaratorSyntax),
+        typeof(AnonymousObjectCreationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_value_break_keeps_member_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void Use(object x) { }
+
+                void M()
+                {
+                    var v = new { A = ↓-
+                        1↑ };
+
+                    Use(v);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void Use(object x) { }
+
+                void M()
+                {
+                    var v = new { A = -1 };
+
+                    Use(v);
+                }
+            }
+            """
+        );
 }

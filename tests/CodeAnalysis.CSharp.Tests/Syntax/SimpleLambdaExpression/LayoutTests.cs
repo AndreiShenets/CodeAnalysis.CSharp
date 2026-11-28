@@ -261,4 +261,42 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(SimpleLambdaExpressionSyntax),
+        typeof(CastExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_body_break_keeps_body_after_arrow() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void Use(object x) { }
+
+                void M()
+                {
+                    Use((System.Func<bool, bool>)(x => ↓!
+                        x↑));
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void Use(object x) { }
+
+                void M()
+                {
+                    Use((System.Func<bool, bool>)(x => !x));
+                }
+            }
+            """
+        );
 }

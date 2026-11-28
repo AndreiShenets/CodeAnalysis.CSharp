@@ -723,4 +723,79 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task No_diagnostic_for_guarded_tuple_expression_one_level_in() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                void M(int a, int b)
+                {
+                    switch // keep
+                        (a, b)
+                    {
+                        default:
+                            break;
+                    }
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_expression_break_keeps_parentheses_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                bool done;
+
+                void M()
+                {
+                    switch (↓!
+                        done↑)
+                    {
+                        default:
+                            break;
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                bool done;
+
+                void M()
+                {
+                    switch (!done)
+                    {
+                        default:
+                            break;
+                    }
+                }
+            }
+            """
+        );
 }

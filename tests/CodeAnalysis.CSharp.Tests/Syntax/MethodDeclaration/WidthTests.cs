@@ -727,4 +727,38 @@ public partial class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(MethodDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_moved_tuple_return_type_places_elements_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                internal ↓(string FirstNodeName, string SecondNodeName, bool Changed)↑ Normalize() => default;
+            }
+            """,
+            """
+            class C
+            {
+                internal
+                    (
+                        string FirstNodeName,
+                        string SecondNodeName,
+                        bool Changed
+                    )
+                    Normalize()
+                        => default;
+            }
+            """
+        );
 }

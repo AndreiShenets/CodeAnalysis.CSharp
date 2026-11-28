@@ -244,4 +244,50 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyPatternClauseSyntax),
+        typeof(ArgumentListSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_subpattern_break_keeps_clause_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                R r = new(1, 2);
+
+                void Use(bool x) { }
+
+                record R(int A, int B);
+
+                void M()
+                {
+                    Use(r is { A: ↓-
+                        1↑ });
+                }
+            }
+            """,
+            """
+            class C
+            {
+                R r = new(1, 2);
+
+                void Use(bool x) { }
+
+                record R(int A, int B);
+
+                void M()
+                {
+                    Use(r is { A: -1 });
+                }
+            }
+            """
+        );
 }

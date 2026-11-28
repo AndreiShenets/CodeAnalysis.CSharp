@@ -532,4 +532,46 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(LocalFunctionStatementSyntax),
+        typeof(BlockSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple,
+        MaxLineLength = 18
+    )]
+    public Task Fix_moved_name_and_parameters_place_binary_body_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(18)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        ↓static int F(int a, int b) => a + b;↑
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        static int
+                            F(
+                                int a,
+                                int b
+                            )
+                                => a
+                                    + b;
+                    }
+                }
+                """
+            );
 }

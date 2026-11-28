@@ -365,4 +365,88 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ConditionalAccessExpressionSyntax),
+        typeof(ArgumentListSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_operator_break_keeps_host_arguments_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                int[]? items;
+
+                int? Bar(int? x) => x;
+
+                void M()
+                {
+                    Bar(↓items
+                        ?[0]↑);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                int[]? items;
+
+                int? Bar(int? x) => x;
+
+                void M()
+                {
+                    Bar(items?[0]);
+                }
+            }
+            """
+        );
+
+    [Test]
+    [TestArea(
+        typeof(MemberBindingExpressionSyntax),
+        typeof(ArgumentListSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_member_binding_break_keeps_host_arguments_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                string? s;
+
+                int? Bar(int? x) => x;
+
+                void M()
+                {
+                    Bar(s?↓.
+                        Length↑);
+                }
+            }
+            """,
+            """
+            class C
+            {
+                string? s;
+
+                int? Bar(int? x) => x;
+
+                void M()
+                {
+                    Bar(s?.Length);
+                }
+            }
+            """
+        );
 }

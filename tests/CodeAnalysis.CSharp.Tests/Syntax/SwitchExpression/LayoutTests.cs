@@ -444,4 +444,30 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(SwitchExpressionSyntax),
+        typeof(ArrowExpressionClauseSyntax),
+        AssertionKind.NoDiagnostic,
+        Trigger.None,
+        Layout.Multiline,
+        ExpectedAction.NoAction,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Empty,
+        Trivia = TriviaKind.LineComment
+    )]
+    public Task No_diagnostic_for_comment_in_empty_switch_expression_at_arm_level() =>
+        StructuralHonestyAnalyzer.VerifyAsync(
+            """
+            class C
+            {
+                int M(int x) =>
+                    x switch
+                    {
+                        // empty
+                    };
+            }
+            """
+        );
 }

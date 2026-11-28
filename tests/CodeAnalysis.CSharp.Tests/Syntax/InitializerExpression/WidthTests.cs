@@ -364,4 +364,45 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(InitializerExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple
+    )]
+    public Task Fix_joinable_entry_break_in_overwidth_array_initializer_expands_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    int[] a = { ↓-
+                        1000000000↑, 2000000000, 1000000000, 2000000000, 1000 };
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    int[] a =
+                        {
+                            -1000000000,
+                            2000000000,
+                            1000000000,
+                            2000000000,
+                            1000
+                        };
+                }
+            }
+            """
+        );
 }

@@ -353,4 +353,56 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(RecursivePatternSyntax),
+        typeof(ArgumentListSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_type_break_keeps_host_arguments_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                object o = new();
+
+                void Use(bool x) { }
+
+                class Box<T>
+                {
+                    public int X;
+                }
+
+                void M()
+                {
+                    Use(o is ↓Box
+                        <int>↑ { X: 1 });
+                }
+            }
+            """,
+            """
+            class C
+            {
+                object o = new();
+
+                void Use(bool x) { }
+
+                class Box<T>
+                {
+                    public int X;
+                }
+
+                void M()
+                {
+                    Use(o is Box<int> { X: 1 });
+                }
+            }
+            """
+        );
 }

@@ -89,4 +89,35 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(EqualsValueClauseSyntax),
+        typeof(VariableDeclaratorSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        Trivia = TriviaKind.BlockComment,
+        MaxLineLength = 44
+    )]
+    public Task Fix_overwidth_value_moves_below_equals_with_trailing_comment() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(44)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public int longFieldName = /* note */ 1234567890;↑
+                }
+                """,
+                """
+                class C
+                {
+                    public int longFieldName = /* note */
+                        1234567890;
+                }
+                """
+            );
 }

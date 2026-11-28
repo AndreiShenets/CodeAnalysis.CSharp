@@ -210,4 +210,50 @@ public class HostTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ArgumentListSyntax),
+        typeof(InvocationExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_lambda_argument_that_fits_after_chain_breaks_stays_compact() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Linq;
+
+            class C
+            {
+                int M(int[] items)
+                {
+                    var first ↓= items.Where(item => item > 0).Select(item => item + 1).Where(item => item < 1000000000000).OrderBy(item => item).First()↑;
+
+                    return first;
+                }
+            }
+            """,
+            """
+            using System.Linq;
+
+            class C
+            {
+                int M(int[] items)
+                {
+                    var first =
+                        items.Where(item => item > 0)
+                            .Select(item => item + 1)
+                            .Where(item => item < 1000000000000)
+                            .OrderBy(item => item)
+                            .First();
+
+                    return first;
+                }
+            }
+            """
+        );
 }

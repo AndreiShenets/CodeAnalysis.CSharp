@@ -491,4 +491,36 @@ public class LayoutTests
             { }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable break"
+    )]
+    public Task Fix_joinable_constraint_type_break_keeps_clause_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void N<T>() where T : ↓Base
+                    <int>↑, new() { }
+
+                class Base<T> { }
+            }
+            """,
+            """
+            class C
+            {
+                void N<T>() where T : Base<int>, new() { }
+
+                class Base<T> { }
+            }
+            """
+        );
 }
