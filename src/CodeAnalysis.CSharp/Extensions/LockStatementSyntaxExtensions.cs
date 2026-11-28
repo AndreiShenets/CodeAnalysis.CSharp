@@ -80,8 +80,7 @@ internal static class LockStatementSyntaxExtensions
                     : node;
 
             bool multilineExpression =
-                result.Expression.HasMultilineSpan(cancellationToken)
-                || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
+                node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             // A expression one level after a line-leading 'lock' aligns with its continuation lines.
             bool expressionAligned =

@@ -80,8 +80,7 @@ internal static class FixedStatementSyntaxExtensions
                     : node;
 
             bool multilineDeclaration =
-                result.Declaration.HasMultilineSpan(cancellationToken)
-                || node.Declaration.WillBeMultiline(options, indentationWalker, cancellationToken);
+                node.Declaration.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             // A declaration one level after a line-leading 'fixed' aligns with its continuation lines.
             bool declarationAligned =

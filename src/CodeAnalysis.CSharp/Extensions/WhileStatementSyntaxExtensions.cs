@@ -72,8 +72,7 @@ internal static class WhileStatementSyntaxExtensions
                     : node;
 
             bool multilineCondition =
-                result.Condition.HasMultilineSpan(cancellationToken)
-                || node.Condition.WillBeMultiline(options, indentationWalker, cancellationToken);
+                node.Condition.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             // A condition one level after a line-leading 'while' aligns with its continuation lines.
             bool conditionAligned =
