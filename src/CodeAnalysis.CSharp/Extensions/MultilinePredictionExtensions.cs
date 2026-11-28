@@ -214,8 +214,7 @@ internal static class MultilinePredictionExtensions
                 VarPatternSyntax pattern
                     => pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ConstantPatternSyntax pattern
-                    => pattern.HasMultilineSpan(cancellationToken)
-                    || pattern.Expression.WillBeMultiline(options, indentationWalker, cancellationToken),
+                    => pattern.Expression.WillBeMultiline(options, indentationWalker, cancellationToken),
                 RelationalPatternSyntax pattern
                     => pattern.WillBeMultiline(options, indentationWalker, cancellationToken),
                 DeclarationPatternSyntax pattern
