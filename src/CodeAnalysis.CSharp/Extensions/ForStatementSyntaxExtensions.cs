@@ -24,7 +24,7 @@ internal static class ForStatementSyntaxExtensions
         /// </summary>
         /// <remarks>
         /// The header expands when it is multiline (including a break after <c>(</c> or a guarded <c>)</c>),
-        /// has a condition, initializer or incrementor that will be multiline, has several declarators (always
+        /// has a declaration, condition, initializer or incrementor that will be multiline, has several declarators (always
         /// chopped by their declaration), has a list of two or more entries and more than 50 columns of contents,
         /// or finally when its line is over width. Expanded, every
         /// section starts a line at baseline + 1, entries after the first in a list at baseline + 2, and
@@ -46,11 +46,15 @@ internal static class ForStatementSyntaxExtensions
         ///             i++
         ///         )
         ///             continue;
-        /// // Before:
+        /// // Before (the authored break before ')' keeps the header expanded):
         ///         for (int i = 0; i &lt; n; i++
         ///         ) continue;
         /// // After (Changed = true):
-        ///         for (int i = 0; i &lt; n; i++)
+        ///         for (
+        ///             int i = 0;
+        ///             i &lt; n;
+        ///             i++
+        ///         )
         ///             continue;
         /// </code>
         /// </example>

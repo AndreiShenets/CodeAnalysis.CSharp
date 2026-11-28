@@ -18,7 +18,7 @@ internal static class CatchDeclarationSyntaxExtensions
         /// <remarks>
         /// The parentheses use the declaration baseline: the clause baseline, or its + 1 below a guarded <c>catch</c>.
         /// Authored breaks after <c>(</c> are preserved at baseline + 1 and put <c>)</c> on its own line at the
-        /// baseline. A multiline header (a multiline type, protective trivia after the type, or a break before
+        /// baseline. A multiline header (a type that will be multiline, protective trivia after the type, or a break before
         /// <c>)</c>) also starts the type on its own line, unless it already starts exactly one indentation level after
         /// a line-leading <c>(</c>; a name kept apart by protective trivia continues the type at + 1. Finally, an
         /// over-width line breaks after an inline <c>(</c> and before <c>)</c>; a guarded <c>(</c> never breaks for
@@ -26,12 +26,14 @@ internal static class CatchDeclarationSyntaxExtensions
         /// </remarks>
         /// <example>With clause level 2 and default options:
         /// <code>
-        /// // Before:
+        /// // Before (the name joins; the authored break before ')' keeps the parentheses separated):
         ///         catch (System.Exception
         ///             e
         ///         )
         /// // After (Changed = true):
-        ///         catch (System.Exception e)
+        ///         catch (
+        ///             System.Exception e
+        ///         )
         /// // Before:
         ///         catch (System.Exception // keep
         ///             e)
