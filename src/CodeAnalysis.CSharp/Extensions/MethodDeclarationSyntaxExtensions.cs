@@ -46,9 +46,21 @@ internal static class MethodDeclarationSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
             uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
 
-            // Predicted on the original clause: a clause whose expression will become multiline is not compact.
+            // Predicted on the original clause: a clause whose expression will become multiline is not compact. Width
+            // only makes it multiline when the clause, moved intact to the header baseline + 1, still does not fit.
             bool expressionBodyWillBeMultiline =
-                node.ExpressionBody?.WillBeMultiline(options, indentationWalker, cancellationToken) == true;
+                node.ExpressionBody is { } clause
+                && (
+                    clause.WillBeMultiline(
+                        new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                        indentationWalker,
+                        cancellationToken
+                    )
+                    || (
+                        !node.FitsIntactClause(clause, options, indentCount + 1, cancellationToken)
+                        && clause.WillBeMultiline(options, indentationWalker, cancellationToken)
+                    )
+                );
 
             (MethodDeclarationSyntax result, bool changed) =
                 node.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, newLine, cancellationToken);
@@ -873,6 +885,33 @@ internal static class MethodDeclarationSyntaxExtensions
                 newLine,
                 cancellationToken
             );
+
+        /// <summary>
+        /// Tests whether a single-line arrow clause, moved intact to <paramref name="indentCount"/>, fits with the
+        /// declaration's semicolon. Equality fits.
+        /// </summary>
+        /// <example>With max_line_length = 120 at declaration level 1, for a clause of 100 columns with its
+        /// semicolon: true at level 2 (108 columns). With max_line_length = 35, for <c>=&gt; -await
+        /// Task.FromResult(1);</c> (29 columns): false at level 2 (37 columns).</example>
+        private bool FitsIntactClause(
+            ArrowExpressionClauseSyntax clause,
+            FormattingOptions options,
+            uint indentCount,
+            CancellationToken cancellationToken
+        )
+        {
+            long indentWidth = (long)indentCount * options.IndentSize;
+            SyntaxToken last = node.SemicolonToken.RawKind != 0 ? node.SemicolonToken : clause.GetLastToken();
+
+            return clause.Span.IsSingleLine(node.SyntaxTree, cancellationToken)
+                && indentWidth < options.MaxLineLength
+                && !clause.ArrowToken.IsSyntaxWidthExceeded(
+                    last,
+                    (uint)(options.MaxLineLength - indentWidth),
+                    options.IndentSize,
+                    cancellationToken
+                );
+        }
 
         /// <summary>
         /// Places the immediate arrow-clause child and applies both exterior edges of the header/body boundary.
