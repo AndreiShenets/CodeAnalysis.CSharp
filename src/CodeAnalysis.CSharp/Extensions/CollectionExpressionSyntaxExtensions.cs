@@ -102,7 +102,8 @@ internal static class CollectionExpressionSyntaxExtensions
             );
 
         /// <summary>
-        /// Decides expansion of a nonempty compact collection: the local <c>[…]</c> is longer than 50 characters,
+        /// Decides expansion of a nonempty compact collection: the local <c>[…]</c>, measured as joined when only
+        /// joining breaks span lines, is longer than 50 characters,
         /// an entry will become multiline, or the line exceeds max width. There is no entry-count condition, and a
         /// compact collection starting its own line stays compact.
         /// </summary>
@@ -119,14 +120,34 @@ internal static class CollectionExpressionSyntaxExtensions
         ) =>
             node.Elements.Count > 0
             && (
-                node.OpenBracketToken.IsSyntaxWidthExceeded(
-                    node.CloseBracketToken,
-                    CompactTextLimit,
-                    options.IndentSize,
-                    cancellationToken
+                // A list that is not authored multiline has only breaks that join, so it measures as joined.
+                (
+                    node.HasMultilineSpan(cancellationToken)
+                        ? node.OpenBracketToken.IsJoinedSyntaxWidthExceeded(
+                            node.CloseBracketToken,
+                            CompactTextLimit,
+                            options.IndentSize,
+                            cancellationToken
+                        )
+                        : node.OpenBracketToken.IsSyntaxWidthExceeded(
+                            node.CloseBracketToken,
+                            CompactTextLimit,
+                            options.IndentSize,
+                            cancellationToken
+                        )
                 )
                 || node.Elements.Any(entry => entry.WillBeMultiline(options, indentationWalker, cancellationToken))
                 || indentationWalker.IsMaxLineLengthExceeded(node, node, options)
+                || (
+                    node.HasMultilineSpan(cancellationToken)
+                    && indentationWalker.IsJoinedMaxLineLengthExceeded(
+                        node,
+                        node,
+                        node.OpenBracketToken,
+                        node.CloseBracketToken,
+                        options
+                    )
+                )
             );
 
         /// <summary>

@@ -103,8 +103,8 @@ public class HostTests
             class C
             {
                 void M(int[] veryLongVariableNamesX) =>
-                    F([1000000000, 2000000000, ↓..
-                        veryLongVariableNamesX↑], 1);
+                    F↓([1000000000, 2000000000, ..
+                        veryLongVariableNamesX], 1)↑;
 
                 void F(int[] a, int b) { }
             }
