@@ -289,8 +289,8 @@ public class WidthTests
             """
             class C
             {
-                int Total(int value) =>
-                    Compute(value, value, value, value, value, value, value, value, value, value, value, value, value);
+                int Total(int value)
+                    => Compute(value, value, value, value, value, value, value, value, value, value, value, value, value);
 
                 int Compute(params int[] values) => 0;
             }
