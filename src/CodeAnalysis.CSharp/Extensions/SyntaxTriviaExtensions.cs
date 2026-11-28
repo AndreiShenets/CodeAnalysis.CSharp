@@ -145,27 +145,12 @@ internal static class SyntaxTriviaExtensions
     }
 
     /// <summary>
-    /// Checks whether two adjacent line breaks read back as a single CRLF: a break ending in a bare CR
-    /// followed by one starting with LF.
+    /// Checks whether two adjacent line breaks read back as a single CRLF: a bare CR followed by a bare LF. Each
+    /// end-of-line trivia holds exactly one break, so comparing with Roslyn's break trivia needs no text.
     /// </summary>
-    /// <example><c>"\r"</c> then <c>"\n"</c> is true; <c>"\r\n"</c> then <c>"\n"</c> and <c>"\n"</c> then
-    /// <c>"\r"</c> are false.</example>
-    private static bool JoinsIntoOneBreak(SyntaxTrivia first, SyntaxTrivia second)
-    {
-        if (!first.IsKind(SyntaxKind.EndOfLineTrivia) || !second.IsKind(SyntaxKind.EndOfLineTrivia))
-        {
-            return false;
-        }
-
-        // An end-of-line trivia's text is only its break characters.
-        string firstText = first.ToString();
-        string secondText = second.ToString();
-
-        return firstText.Length > 0
-            && firstText[firstText.Length - 1] == '\r'
-            && secondText.Length > 0
-            && secondText[0] == '\n';
-    }
+    /// <example>CR then LF is true; CRLF then LF and LF then CR are false.</example>
+    private static bool JoinsIntoOneBreak(SyntaxTrivia first, SyntaxTrivia second) =>
+        first.IsEquivalentTo(SyntaxFactory.CarriageReturn) && second.IsEquivalentTo(SyntaxFactory.LineFeed);
 
     /// <summary>
     /// Replaces the trivia at a combined boundary index: trailing trivia of the previous token first, then
