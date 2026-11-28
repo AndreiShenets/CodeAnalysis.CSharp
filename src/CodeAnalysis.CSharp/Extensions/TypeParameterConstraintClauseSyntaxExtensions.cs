@@ -351,7 +351,8 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
     {
         /// <summary>
         /// Predicts whether a constraint will be multiline after its own formatting, from its own tokens. Keyword,
-        /// constructor and allows constraints answer from their layout rules; other constraints keep their breaks.
+        /// constructor and allows constraints answer from their layout rules, and a generic type constraint joins a
+        /// whitespace-only break before its opener; other constraints keep their breaks.
         /// Read-only.
         /// </summary>
         /// <example>
@@ -367,6 +368,13 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
                 ClassOrStructConstraintSyntax keyword => keyword.WillBeMultiline(cancellationToken),
                 ConstructorConstraintSyntax constructor => constructor.WillBeMultiline(cancellationToken),
                 AllowsConstraintClauseSyntax allows => allows.WillBeMultiline(cancellationToken),
+                // A whitespace-only break before a generic type's opener joins.
+                TypeConstraintSyntax { Type: GenericNameSyntax generic }
+                    => ((SyntaxNodeOrToken)generic.Identifier).StaysSeparatedFrom(
+                        generic.TypeArgumentList,
+                        cancellationToken
+                    )
+                    || generic.TypeArgumentList.HasMultilineSpan(cancellationToken),
                 _ => constraint.HasMultilineSpan(cancellationToken)
             };
     }

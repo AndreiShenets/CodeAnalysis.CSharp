@@ -136,8 +136,7 @@ internal static class AnonymousObjectMemberDeclaratorSyntaxExtensions
                 return false;
             }
 
-            return node.Expression.HasMultilineSpan(cancellationToken)
-                || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken)
+            return node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken)
                 || (
                     nameEquals.EqualsToken.TrailingTrivia.All(
                         static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)

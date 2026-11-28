@@ -109,7 +109,7 @@ internal static class RecursivePatternSyntaxExtensions
 
         /// <summary>
         /// Predicts whether this pattern will be multiline after its own formatting: a clause is or will be
-        /// multiline, the type spans lines, or a break stays because protective trivia guards it or it separates
+        /// multiline, the type will be multiline, or a break stays because protective trivia guards it or it separates
         /// the designation. Whitespace-only clause breaks join. Read-only.
         /// </summary>
         /// <example>
@@ -121,7 +121,7 @@ internal static class RecursivePatternSyntaxExtensions
             StructuralHonestyIndentationWalker indentationWalker,
             CancellationToken cancellationToken
         ) =>
-            node.Type?.HasMultilineSpan(cancellationToken) == true
+            node.Type?.WillBeMultiline(options, indentationWalker, cancellationToken) == true
             || node.PositionalPatternClause?.WillBeMultiline(options, indentationWalker, cancellationToken) == true
             || node.PropertyPatternClause?.WillBeMultiline(options, indentationWalker, cancellationToken) == true
             || node.KeepsBreakBefore(node.PositionalPatternClause, cancellationToken)
