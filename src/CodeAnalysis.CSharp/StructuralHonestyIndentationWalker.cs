@@ -322,7 +322,8 @@ internal sealed class StructuralHonestyIndentationWalker
     /// Returns the parent with each direct child other than the one at <paramref name="skip"/> replaced by its
     /// latest registered snapshot. Width queries skip a sibling that became multiline from a single line: width
     /// reductions apply right to left, so a later part measures the line before an earlier part's reduction,
-    /// while joins and placement stay visible.
+    /// while joins and placement stay visible. A chain's hop breaks stay visible too: the chain decides them
+    /// before its parts, so a later part measures its hop line.
     /// </summary>
     /// <example>For the argument list of <c>items.FilterBy(other)</c>, returns the invocation whose receiver
     /// already moved <c>.FilterBy</c> to its own line. For the argument list of <c>Create&lt;int, string&gt;(1, "a")</c>,
@@ -343,7 +344,12 @@ internal sealed class StructuralHonestyIndentationWalker
                 || !_stateCache.TryGetValue(child, out State? state)
                 || SyntaxPartComparer.Instance.Equals(state.Latest, child)
                 || state.Latest.IsNode != child.IsNode
-                || (mode == ContextMode.Width && !SpansLines(child) && SpansLines(state.Latest))
+                || (
+                    mode == ContextMode.Width
+                    && !SpansLines(child)
+                    && SpansLines(state.Latest)
+                    && !BreaksChainHop(state.Latest)
+                )
             )
             {
                 continue;
@@ -369,6 +375,36 @@ internal sealed class StructuralHonestyIndentationWalker
                 [],
                 static (original, _) => original
             );
+    }
+
+    /// <summary>
+    /// Tests whether a part breaks an access chain: a member-access or conditional-access operator in it leads its
+    /// line.
+    /// </summary>
+    /// <example><c>items.Where(x)</c> / <c>.Select(x)</c>: true. <c>Create&lt;</c> / <c>int</c> / <c>&gt;</c>:
+    /// false.</example>
+    private bool BreaksChainHop(SyntaxNodeOrToken part)
+    {
+        if (part.AsNode() is not { } node || node.SyntaxTree is not { } tree)
+        {
+            return false;
+        }
+
+        foreach (SyntaxToken token in node.DescendantTokens())
+        {
+            _cancellationToken.ThrowIfCancellationRequested();
+
+            if (token.Parent is MemberAccessExpressionSyntax or ConditionalAccessExpressionSyntax or MemberBindingExpressionSyntax
+                && token.Kind() is SyntaxKind.DotToken or SyntaxKind.QuestionToken or SyntaxKind.MinusGreaterThanToken
+                && token.GetPreviousToken() is { RawKind: not 0 } previous
+                && !previous.Span.ConnectsOnTheSameLineWith(token.Span, tree, _cancellationToken)
+            )
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Tests whether a part's own span covers more than one line.</summary>
