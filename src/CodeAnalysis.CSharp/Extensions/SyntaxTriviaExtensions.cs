@@ -53,6 +53,12 @@ internal static class SyntaxTriviaExtensions
     {
         SyntaxTriviaList trailing = previous.TrailingTrivia;
         SyntaxTriviaList leading = following.LeadingTrivia;
+
+        if (previous.IsFrozenGap(following))
+        {
+            return (trailing, leading);
+        }
+
         int boundaryCount = trailing.Count + leading.Count;
         List<int> insertions = [];
         bool gapRequired = true;
@@ -589,6 +595,11 @@ internal static class SyntaxTriviaExtensions
         SyntaxToken previousToken = previous.IsToken ? previous.AsToken() : previous.AsNode()!.GetLastToken();
         SyntaxToken followingToken = following.IsToken ? following.AsToken() : following.AsNode()!.GetFirstToken();
 
+        if (previousToken.IsFrozenGap(followingToken))
+        {
+            return;
+        }
+
         (SyntaxTriviaList trailingTrivia, bool trailingChanged, SyntaxTriviaList leadingTrivia, bool leadingChanged) =
             previousToken.ReformatBoundaryTrivia(following, layout, options, newLine, cancellationToken);
 
@@ -713,6 +724,7 @@ internal static class SyntaxTriviaExtensions
                     : following.AsToken();
 
             if (token.Span.ConnectsOnTheSameLineWith(first.Span, token.SyntaxTree!, cancellationToken)
+                || token.IsFrozenGap(first)
                 || !token.TrailingTrivia.Concat(first.LeadingTrivia)
                     .All(
                         static trivia =>

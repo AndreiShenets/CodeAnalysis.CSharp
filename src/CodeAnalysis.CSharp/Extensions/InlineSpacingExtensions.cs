@@ -120,6 +120,13 @@ internal static class InlineSpacingExtensions
             {
                 SyntaxToken leftToken = left.LastToken();
                 SyntaxToken rightToken = child.FirstToken();
+
+                if (leftToken.IsFrozenGap(rightToken))
+                {
+                    previous = child;
+
+                    continue;
+                }
                 SyntaxToken currentLeft =
                     replacements.TryGetValue(leftToken, out SyntaxToken replacedLeft)
                         ? replacedLeft
