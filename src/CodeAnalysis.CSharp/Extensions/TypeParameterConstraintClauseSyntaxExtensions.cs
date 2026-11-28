@@ -49,7 +49,13 @@ internal static class TypeParameterConstraintClauseSyntaxExtensions
                 normalized.WillBeMultiline(cancellationToken)
                 || (
                     !normalized.ExceedsCompactWidth(options, cancellationToken)
-                    && !normalized.WhereKeyword.IsMaxLineLengthExceeded(options, cancellationToken)
+                    // A leading clause is measured in context, since a detached one would lose the code after it on
+                    // its line; an inline clause leaves the header's width to the declaration.
+                    && !(
+                        indentationWalker.IsLeading(node)
+                            ? indentationWalker.IsMaxLineLengthExceeded(node, normalized, options)
+                            : normalized.WhereKeyword.IsMaxLineLengthExceeded(options, cancellationToken)
+                    )
                 )
             )
             {
