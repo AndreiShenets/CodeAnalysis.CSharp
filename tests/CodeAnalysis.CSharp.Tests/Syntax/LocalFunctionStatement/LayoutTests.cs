@@ -206,7 +206,7 @@ public class LayoutTests
         Trivia = TriviaKind.BlockComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_attribute_sequence_separates_from_multiline_header_and_preserves_list_grouping() =>
+    public Task Fix_attribute_sequence_separates_from_multiline_header_and_removes_list_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -228,7 +228,6 @@ public class LayoutTests
                     void M()
                     {
                         [System.Obsolete]
-
                         [System.Diagnostics.DebuggerStepThrough] /* attached */
                         static
                             void Local()

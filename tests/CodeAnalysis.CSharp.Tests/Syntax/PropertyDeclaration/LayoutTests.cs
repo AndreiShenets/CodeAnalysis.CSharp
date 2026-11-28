@@ -257,7 +257,7 @@ public class LayoutTests
         Trivia = TriviaKind.Documentation | TriviaKind.BlockComment,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_authored_attribute_sequence_preserves_exterior_grouping_and_compact_accessor_interior() =>
+    public Task Fix_authored_attribute_sequence_removes_list_gaps_and_keeps_compact_accessor_interior() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -273,7 +273,6 @@ public class LayoutTests
             {
                 /// <summary>Exact documentation.</summary>
                 [System.Obsolete]
-
                 [System.CLSCompliant(false)] /* attached */
                 public int P { get; set; }
             }

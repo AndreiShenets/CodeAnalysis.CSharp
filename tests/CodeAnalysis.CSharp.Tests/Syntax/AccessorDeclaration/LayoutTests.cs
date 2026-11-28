@@ -227,7 +227,7 @@ public class LayoutTests
         Items = ItemCount.Multiple,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_authored_attribute_separation_preserves_grouping_and_resets_first_modifier_baseline() =>
+    public Task Fix_authored_attribute_separation_removes_list_gaps_and_resets_first_modifier_baseline() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
@@ -248,7 +248,6 @@ public class LayoutTests
                 {
                     get;
                     [System.Obsolete]
-
                     [System.Diagnostics.DebuggerStepThrough]
                     protected internal set;
                 }

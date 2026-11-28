@@ -375,7 +375,7 @@ public class LayoutTests
         Trivia = TriviaKind.Documentation,
         Gaps = Gap.SingleBlankLine
     )]
-    public Task Fix_multiline_header_separates_attribute_sequence_and_preserves_exterior_grouping() =>
+    public Task Fix_multiline_header_separates_attribute_sequence_and_removes_list_gaps() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
@@ -393,7 +393,6 @@ public class LayoutTests
                 {
                     /// <summary>Exterior documentation.</summary>
                     [System.Obsolete]
-
                     [System.CLSCompliant(false)]
                     public
                         C(int value)
