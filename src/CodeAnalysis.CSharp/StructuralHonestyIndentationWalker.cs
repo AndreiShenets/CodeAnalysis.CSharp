@@ -1160,6 +1160,12 @@ internal sealed class StructuralHonestyIndentationWalker
                     && IsFirstCodeOnLine(lambda.ArrowToken)
                 => (lambda.ArrowToken, 1),
 
+            // An inline expression after a leading arrow shares the arrow's line.
+            (_, LambdaExpressionSyntax lambda)
+                when part == lambda.ExpressionBody
+                    && IsFirstCodeOnLine(lambda.ArrowToken)
+                => (lambda.ArrowToken, 0),
+
             // After a multiline signature, a leading arrow continues the line where the parameter list starts.
             (
                 SyntaxKind.ArrowExpressionClause,
