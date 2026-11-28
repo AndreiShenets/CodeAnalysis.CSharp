@@ -314,6 +314,47 @@ internal static class MultilinePredictionExtensions
         }
 
         /// <summary>
+        /// Tests whether a line break separates two adjacent direct parts of this node, from their tokens alone.
+        /// Breaks inside a part do not count, and no part is asked to predict, so it also suits detached
+        /// candidates. Read-only.
+        /// </summary>
+        /// <example><c>x =&gt; !</c> / <c>x</c>: false, since the break is inside the body. <c>x =&gt;</c> /
+        /// <c>!x</c>: true.</example>
+        internal bool HasBreakBetweenDirectParts(CancellationToken cancellationToken)
+        {
+            SyntaxToken previous = default;
+
+            foreach (SyntaxNodeOrToken part in node.ChildNodesAndTokens())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (part.FullSpan.IsEmpty)
+                {
+                    continue;
+                }
+
+                SyntaxToken first =
+                    part.IsNode
+                        ? part.AsNode()!.GetFirstToken()
+                        : part.AsToken();
+
+                if (previous.RawKind != 0
+                    && !previous.Span.ConnectsOnTheSameLineWith(first.Span, node.SyntaxTree, cancellationToken)
+                )
+                {
+                    return true;
+                }
+
+                previous =
+                    part.IsNode
+                        ? part.AsNode()!.GetLastToken()
+                        : part.AsToken();
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// Predicts a node from its direct parts: a break remains between two adjacent direct children, or a direct
         /// child node will be multiline after its own formatting. Suits owners whose own boundaries keep authored
         /// breaks, so a break inside a child that the child's owner will join does not count. Read-only.
