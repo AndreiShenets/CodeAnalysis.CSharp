@@ -51,7 +51,9 @@ internal static class TupleElementSyntaxExtensions
                 return (node, false);
             }
 
-            uint continuationIndentCount = indentationWalker.GetIndentCount(node) + 1;
+            // An element's level comes from the code leading its tuple opener's line, which a detached tuple cannot
+            // see, so the element resolves in context.
+            uint continuationIndentCount = indentationWalker.GetIndentCount(indentationWalker.GetInContext(node)) + 1;
             bool typeMultiline = node.Type.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             (TupleElementSyntax result, bool changed) =
