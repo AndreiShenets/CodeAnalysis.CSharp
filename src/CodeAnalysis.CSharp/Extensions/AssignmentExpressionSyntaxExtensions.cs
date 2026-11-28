@@ -121,7 +121,7 @@ internal static class AssignmentExpressionSyntaxExtensions
                 && rightInline
                 && (
                     node.Right.WillBeMultiline(options, indentationWalker, cancellationToken)
-                    || node.CanSplitForWidth(result, options, indentationWalker, cancellationToken)
+                    || node.CanSplitForWidth(result, options, indentationWalker)
                 );
 
             (result, bool rightChanged) =
@@ -308,11 +308,10 @@ internal static class AssignmentExpressionSyntaxExtensions
         private bool CanSplitForWidth(
             AssignmentExpressionSyntax candidate,
             FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker,
-            CancellationToken cancellationToken
+            StructuralHonestyIndentationWalker indentationWalker
         ) =>
             candidate.OperatorToken.TrailingTrivia.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
-            && !node.Right.GetFirstToken().FollowsNarrowLeftPart(options, cancellationToken)
+            && !indentationWalker.FollowsNarrowLeftPart(node, candidate, candidate.Right.GetFirstToken(), options)
             && indentationWalker.IsMaxLineLengthExceeded(node, candidate, candidate.OperatorToken, options);
     }
 

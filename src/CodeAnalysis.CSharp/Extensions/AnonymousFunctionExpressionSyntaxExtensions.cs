@@ -104,7 +104,7 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
 
                 if (!first.GetPreviousToken().Span.ConnectsOnTheSameLineWith(first.Span, result.SyntaxTree, cancellationToken)
                     || !indentationWalker.IsMaxLineLengthExceeded(node, result, first, options)
-                    || (!multiline && first.FollowsNarrowLeftPart(options, cancellationToken))
+                    || (!multiline && indentationWalker.FollowsNarrowLeftPart(node, result, first, options))
                 )
                 {
                     continue;
@@ -397,7 +397,7 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
                             result.HasMultilineSignature(cancellationToken)
                             || (
                                 indentationWalker.IsMaxLineLengthExceeded(original, result, arrow, options)
-                                && !arrow.FollowsNarrowLeftPart(options, cancellationToken)
+                                && !indentationWalker.FollowsNarrowLeftPart(original, result, arrow, options)
                             )
                         );
 

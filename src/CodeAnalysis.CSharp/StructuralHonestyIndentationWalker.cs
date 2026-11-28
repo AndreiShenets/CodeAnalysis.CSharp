@@ -142,6 +142,30 @@ internal sealed class StructuralHonestyIndentationWalker
     }
 
     /// <summary>
+    /// Tests whether a candidate's token follows a narrow left part, measured in the original node's available
+    /// enclosing context, so code before the candidate on its line counts. Nothing is registered or cached.
+    /// </summary>
+    /// <example>For the value of a detached <c>a = "text"</c> inside <c>return a = "text";</c>: false, since the
+    /// line starts at <c>return</c>; the detached candidate alone would start at <c>a</c> and return true.</example>
+    internal bool FollowsNarrowLeftPart(
+        SyntaxNode original,
+        SyntaxNode candidate,
+        SyntaxToken target,
+        FormattingOptions options
+    )
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        SyntaxNode contextualCandidate =
+            ReplaceInContext(GetPartWithParent(original), candidate).AsNode()!;
+
+        SyntaxToken contextualTarget =
+            contextualCandidate.FindToken(contextualCandidate.SpanStart + (target.SpanStart - candidate.SpanStart));
+
+        return contextualTarget.FollowsNarrowLeftPart(options, _cancellationToken);
+    }
+
+    /// <summary>
     /// Tests the full line a candidate's token range will occupy once its whitespace-only breaks join, in the
     /// original node's available enclosing context. Both targets must belong to the candidate; nothing is
     /// registered or cached. Use it only when the range's breaks will join.
