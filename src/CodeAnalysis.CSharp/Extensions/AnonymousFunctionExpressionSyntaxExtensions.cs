@@ -78,10 +78,14 @@ internal static class AnonymousFunctionExpressionSyntaxExtensions
                     cancellationToken
                 );
 
+            // Measured in context: the line holding the opener may start before the function, as after return.
+            TNode contextual = (TNode)indentationWalker.GetInContext(node, result);
+
             if (shape.GetParameterList(result) is { } list
-                && list.FitsAfterParameterChopping(
-                    result,
-                    list.OpenParenToken,
+                && shape.GetParameterList(contextual) is { } contextualList
+                && contextualList.FitsAfterParameterChopping(
+                    contextual.AncestorsAndSelf().Last(),
+                    contextualList.OpenParenToken,
                     options,
                     result.GetHeaderLineIndentCount(shape, list.OpenParenToken, indentCount, cancellationToken),
                     cancellationToken
