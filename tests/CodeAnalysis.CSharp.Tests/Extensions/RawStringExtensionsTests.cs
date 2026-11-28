@@ -1,6 +1,8 @@
 using System.Threading;
 using System.Threading.Tasks;
 using AndreiShenets.CodeAnalysis.CSharp.Extensions;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Tests.Extensions;
 
@@ -10,41 +12,69 @@ public class RawStringExtensionsTests
     [Test]
     public async Task ReplaceRawStringIndentation_empties_whitespace_only_line_between_line_feeds()
     {
+        string literal = ParseLiteral("\"\"\"\n        first\n  \n        last\n        \"\"\"");
+
         string? result =
-            "        first\n  \n        last\n".ReplaceRawStringIndentation(
-                '\n',
+            literal.ReplaceRawStringIndentation(
                 null,
-                "        ",
+                null,
+                literal.GetLastLineIndentation(),
                 "    ",
                 CancellationToken.None
             );
 
-        await Assert.That(result).IsEqualTo("    first\n\n    last\n");
+        await Assert.That(result).IsEqualTo("\"\"\"\n    first\n\n    last\n    \"\"\"");
     }
 
     [Test]
     public async Task ReplaceRawStringIndentation_keeps_new_indentation_between_bare_cr_and_lf()
     {
+        string literal = ParseLiteral("\"\"\"\n        first\r  \n        last\n        \"\"\"");
+
         string? result =
-            "        first\r  \n        last\n".ReplaceRawStringIndentation(
-                '\n',
+            literal.ReplaceRawStringIndentation(
                 null,
-                "        ",
+                null,
+                literal.GetLastLineIndentation(),
                 "    ",
                 CancellationToken.None
             );
 
-        await Assert.That(result).IsEqualTo("    first\r    \n    last\n");
+        await Assert.That(result).IsEqualTo("\"\"\"\n    first\r    \n    last\n    \"\"\"");
     }
 
     [Test]
-    public async Task ReplaceRawStringIndentation_keeps_new_indentation_after_preceding_bare_cr()
+    public async Task ReplaceRawStringIndentation_returns_null_when_bare_cr_and_lf_would_join_at_zero_indentation()
     {
+        string literal = ParseLiteral("\"\"\"\n    first\r  \n    last\n    \"\"\"");
+
         string? result =
-            "  \n        name: ".ReplaceRawStringIndentation(
-                '\r',
+            literal.ReplaceRawStringIndentation(
+                null,
+                null,
+                literal.GetLastLineIndentation(),
+                string.Empty,
+                CancellationToken.None
+            );
+
+        await Assert.That(result).IsNull();
+    }
+
+    // The opener token ends with the bare CR; the first text segment starts with the LF's line.
+    [Test]
+    public async Task ReplaceRawStringIndentation_keeps_new_indentation_after_bare_cr_in_opener()
+    {
+        InterpolatedStringExpressionSyntax node =
+            ParseInterpolated("$\"\"\"\r  \n        name: {1}\n        \"\"\"");
+
+        string startText = node.StringStartToken.Text;
+        string text = ((InterpolatedStringTextSyntax)node.Contents[0]).TextToken.Text;
+
+        string? result =
+            text.ReplaceRawStringIndentation(
+                startText[^1],
                 '{',
-                "        ",
+                node.StringEndToken.Text.GetLastLineIndentation(),
                 "    ",
                 CancellationToken.None
             );
@@ -52,33 +82,31 @@ public class RawStringExtensionsTests
         await Assert.That(result).IsEqualTo("    \n    name: ");
     }
 
+    // The last text segment ends with the bare CR's line; the closer token starts with the LF.
     [Test]
-    public async Task ReplaceRawStringIndentation_keeps_new_indentation_before_following_lf()
+    public async Task ReplaceRawStringIndentation_keeps_new_indentation_before_lf_in_closer()
     {
-        string? result =
-            "        last\r  ".ReplaceRawStringIndentation(
-                '\n',
-                '\n',
-                "        ",
-                "    ",
-                CancellationToken.None
-            );
+        InterpolatedStringExpressionSyntax node =
+            ParseInterpolated("$\"\"\"\n        name: {1}\r  \n        \"\"\"");
 
-        await Assert.That(result).IsEqualTo("    last\r    ");
-    }
+        string endText = node.StringEndToken.Text;
+        string text = ((InterpolatedStringTextSyntax)node.Contents[^1]).TextToken.Text;
 
-    [Test]
-    public async Task ReplaceRawStringIndentation_returns_null_when_bare_cr_and_lf_would_join_at_zero_indentation()
-    {
         string? result =
-            "    first\r  \n    last\n".ReplaceRawStringIndentation(
-                '\n',
+            text.ReplaceRawStringIndentation(
                 null,
+                endText[0],
+                endText.GetLastLineIndentation(),
                 "    ",
-                string.Empty,
                 CancellationToken.None
             );
 
-        await Assert.That(result).IsNull();
+        await Assert.That(result).IsEqualTo("\r    ");
     }
+
+    private static string ParseLiteral(string source) =>
+        ((LiteralExpressionSyntax)SyntaxFactory.ParseExpression(source)).Token.Text;
+
+    private static InterpolatedStringExpressionSyntax ParseInterpolated(string source) =>
+        (InterpolatedStringExpressionSyntax)SyntaxFactory.ParseExpression(source);
 }
