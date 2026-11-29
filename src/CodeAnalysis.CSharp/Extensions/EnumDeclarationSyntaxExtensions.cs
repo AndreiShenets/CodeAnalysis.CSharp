@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
@@ -40,7 +39,14 @@ internal static class EnumDeclarationSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
-            bool preserveMultiline = node.WillBeMultilineFromHeader(options, indentationWalker, cancellationToken);
+            bool preserveMultiline =
+                node.WillBeMultilineByDirectParts(
+                    node.GetFirstHeaderToken(),
+                    node.GetLastToken(),
+                    options,
+                    indentationWalker,
+                    cancellationToken
+                );
             bool? baseListStaysMultiline = node.BaseList?.StaysMultiline(options, indentationWalker, cancellationToken);
 
             (EnumDeclarationSyntax result, bool changed) = node.JoinMemberCommas(cancellationToken);
@@ -484,30 +490,6 @@ internal static class EnumDeclarationSyntaxExtensions
                     cancellationToken
                 )
                 : (node, false);
-
-        /// <summary>
-        /// Predicts whether the declaration from its first header token will be multiline after its parts' own
-        /// formatting: a break remains between two adjacent parts, or a part after the attributes will be multiline.
-        /// Attribute placement does not count. Call on the original declaration; read-only.
-        /// </summary>
-        /// <example>
-        /// <code>
-        /// enum E : System
-        ///     .Byte { A }       // false: the base type's break joins
-        /// enum E { A = -
-        ///     1, B }            // false: the member value's break joins
-        /// enum E
-        /// { A }                 // true: the break before { remains
-        /// </code></example>
-        private bool WillBeMultilineFromHeader(
-            FormattingOptions options,
-            StructuralHonestyIndentationWalker indentationWalker,
-            CancellationToken cancellationToken
-        ) =>
-            node.HasBreakBetweenDirectParts(node.GetFirstHeaderToken(), node.GetLastToken(), cancellationToken)
-            || node.ChildNodes()
-                .Where(part => part is not AttributeListSyntax)
-                .Any(part => part.WillBeMultiline(options, indentationWalker, cancellationToken));
 
         private SyntaxToken GetFirstHeaderToken() =>
             node.Modifiers.Count > 0 ? node.Modifiers[0] : node.EnumKeyword;

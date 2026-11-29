@@ -3,7 +3,6 @@ using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -51,9 +50,17 @@ internal static class EventDeclarationSyntaxExtensions
         )
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
+            bool headerWillBeMultiline =
+                node.WillBeMultilineByDirectParts(
+                    node.GetFirstHeaderToken(),
+                    node.GetLastToken(),
+                    options,
+                    indentationWalker,
+                    cancellationToken
+                );
 
             (EventDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, newLine, headerWillBeMultiline, cancellationToken);
 
             // A compact list's own width expansion belongs to the accessor-list owner; header breaks
             // would only move the intact list below the header.
@@ -76,7 +83,8 @@ internal static class EventDeclarationSyntaxExtensions
                         cancellationToken
                     );
 
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) =
+                    result.ReformatStructure(options, indentCount, newLine, headerWillBeMultiline, cancellationToken);
             }
 
             bool typeChanged = false;
@@ -93,7 +101,8 @@ internal static class EventDeclarationSyntaxExtensions
                         cancellationToken
                     );
 
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) =
+                    result.ReformatStructure(options, indentCount, newLine, headerWillBeMultiline, cancellationToken);
             }
 
             (result, bool prefixChanged) =
@@ -108,7 +117,8 @@ internal static class EventDeclarationSyntaxExtensions
 
             if (prefixChanged)
             {
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) =
+                    result.ReformatStructure(options, indentCount, newLine, headerWillBeMultiline, cancellationToken);
             }
 
             return (result, changed || nameChanged || typeChanged || prefixChanged);
@@ -117,8 +127,10 @@ internal static class EventDeclarationSyntaxExtensions
         /// <summary>
         /// Establishes owned header starts, attribute-sequence placement and the accessor-list start before measuring
         /// header width, preserving child interiors. A multiline header or accessor list places the whole list at the
-        /// event baseline; a fitting single-line list stays inline. Attributes are reconciled after actual placement
-        /// makes the declaration multiline.
+        /// event baseline; a fitting single-line list stays inline. The list moves below when a break remains between
+        /// header parts or <paramref name="headerWillBeMultiline"/>, predicted on the original declaration, so a break
+        /// a part's owner joins keeps it inline. Attributes are reconciled after actual placement makes the
+        /// declaration multiline.
         /// </summary>
         /// <example>At declaration level 1 with default options:
         /// <code>
@@ -145,6 +157,7 @@ internal static class EventDeclarationSyntaxExtensions
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
+            bool headerWillBeMultiline,
             CancellationToken cancellationToken
         )
         {
@@ -163,7 +176,12 @@ internal static class EventDeclarationSyntaxExtensions
                         [result.Identifier, accessorList],
                         BoundaryLayout.Structural(
                             indentCount,
-                            result.HasMultilineHeaderOrAccessorList(accessorList, cancellationToken)
+                            headerWillBeMultiline
+                            || result.HasBreakBetweenDirectParts(
+                                result.GetFirstHeaderToken(),
+                                accessorList.GetLastToken(),
+                                cancellationToken
+                            )
                         ),
                         options,
                         newLine,
@@ -220,29 +238,6 @@ internal static class EventDeclarationSyntaxExtensions
         /// </example>
         private SyntaxToken GetNameToken() =>
             node.ExplicitInterfaceSpecifier?.GetFirstToken() ?? node.Identifier;
-
-        /// <summary>
-        /// Checks whether the actual source span from the first header token through the accessor list crosses lines.
-        /// Excludes attributes; does not predict future child expansion.
-        /// </summary>
-        /// <example>
-        /// <code>
-        /// // true:
-        ///     public event System.Action E
-        ///     { add { } remove { } }
-        /// // false:
-        ///     public event System.Action E { add { } remove { } }
-        /// </code>
-        /// </example>
-        private bool HasMultilineHeaderOrAccessorList(
-            AccessorListSyntax accessorList,
-            CancellationToken cancellationToken
-        )
-        {
-            TextSpan span = TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, accessorList.Span.End);
-
-            return span.IsMultiline(node.SyntaxTree, cancellationToken);
-        }
 
         /// <summary>
         /// Checks whether a single-line accessor list still shares the identifier's line.

@@ -359,6 +359,31 @@ internal static class MultilinePredictionExtensions
         }
 
         /// <summary>
+        /// Predicts whether the direct parts of this node from <paramref name="first"/> through
+        /// <paramref name="last"/>, inclusive, will be multiline after their own formatting: a break remains between
+        /// two adjacent parts, or a part node will be multiline. A break inside a part that its owner will join does
+        /// not count. Call on the original node; read-only.
+        /// </summary>
+        /// <example>For an enum from <c>enum</c> through <c>}</c>:
+        /// <code>
+        /// enum E : System
+        ///     .Byte { A }       // false: the base type's break joins
+        /// enum E
+        /// { A }                 // true: the break before { remains
+        /// </code></example>
+        internal bool WillBeMultilineByDirectParts(
+            SyntaxToken first,
+            SyntaxToken last,
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.HasBreakBetweenDirectParts(first, last, cancellationToken)
+            || node.ChildNodes()
+                .Where(part => part.SpanStart >= first.SpanStart && part.Span.End <= last.Span.End)
+                .Any(part => part.WillBeMultiline(options, indentationWalker, cancellationToken));
+
+        /// <summary>
         /// Tests whether a break separates two adjacent direct parts of this node between <paramref name="first"/>
         /// and <paramref name="last"/>, inclusive. Breaks inside a part belong to that part's owner, which may join
         /// them, so they do not count. Read-only.

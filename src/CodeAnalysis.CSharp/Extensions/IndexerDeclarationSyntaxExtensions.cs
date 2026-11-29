@@ -3,7 +3,6 @@ using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -51,16 +50,25 @@ internal static class IndexerDeclarationSyntaxExtensions
 
             // Read on the registered node, without a maximum width: a type whose only breaks its owners will join
             // keeps the header together, and width reductions stay with the header's own steps.
-            bool typeStaysMultiline =
-                node.Type.StaysMultiline(
-                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
-                    indentationWalker,
-                    cancellationToken
+            FormattingOptions unbounded =
+                new(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding);
+            bool typeStaysMultiline = node.Type.StaysMultiline(unbounded, indentationWalker, cancellationToken);
+            HeaderPrediction prediction =
+                new(
+                    node.WillBeMultilineByDirectParts(
+                        node.GetFirstHeaderToken(),
+                        node.GetLastToken(),
+                        unbounded,
+                        indentationWalker,
+                        cancellationToken
+                    ),
+                    typeStaysMultiline
+                    || node.ParameterList.StaysMultiline(unbounded, indentationWalker, cancellationToken)
                 );
             uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
 
             (IndexerDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, typeStaysMultiline, parameterListIndentCount, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, typeStaysMultiline, prediction, parameterListIndentCount, newLine, cancellationToken);
 
             // A compact list's own width expansion belongs to the accessor-list owner; header breaks
             // would only move the intact list below the header.
@@ -94,7 +102,7 @@ internal static class IndexerDeclarationSyntaxExtensions
                     parameterListIndentCount = indentCount + 1;
                 }
 
-                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, parameterListIndentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, prediction, parameterListIndentCount, newLine, cancellationToken);
             }
 
             bool typeChanged = false;
@@ -106,7 +114,7 @@ internal static class IndexerDeclarationSyntaxExtensions
                 (result, typeChanged) =
                     result.ReformatTypePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, parameterListIndentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, prediction, parameterListIndentCount, newLine, cancellationToken);
             }
 
             bool modifiersChanged = false;
@@ -128,7 +136,7 @@ internal static class IndexerDeclarationSyntaxExtensions
                 (result, _) =
                     result.ReformatModifierPlacement(index, options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, parameterListIndentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, prediction, parameterListIndentCount, newLine, cancellationToken);
                 modifiersChanged = true;
             }
 
@@ -142,6 +150,9 @@ internal static class IndexerDeclarationSyntaxExtensions
         /// that exterior placement before independent expansion. A fitting single-line list stays inline.
         /// An arrow clause whose expression starts on the arrow's line moves intact to the continuation level when
         /// its starting line exceeds the limit. Attributes reconcile after actual placement makes the declaration multiline.
+        /// The accessor list moves below and a compact arrow continues the bracket list's line only when
+        /// <paramref name="prediction"/>, read on the original indexer, or a break between its own parts says the
+        /// header stays multiline, so a break a part's owner joins keeps the header together.
         /// </summary>
         /// <example>At declaration level 1 with max_line_length = 27:
         /// <code>
@@ -161,6 +172,7 @@ internal static class IndexerDeclarationSyntaxExtensions
             FormattingOptions options,
             uint indentCount,
             bool typeStaysMultiline,
+            HeaderPrediction prediction,
             uint parameterListIndentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
@@ -183,7 +195,12 @@ internal static class IndexerDeclarationSyntaxExtensions
                     result.ReformatChildStart(
                         accessorList,
                         indentCount,
-                        result.HasMultilineHeaderOrAccessorList(accessorList, cancellationToken)
+                        prediction.HeaderStaysMultiline
+                            || result.HasBreakBetweenDirectParts(
+                                result.GetFirstHeaderToken(),
+                                accessorList.GetLastToken(),
+                                cancellationToken
+                            )
                             || accessorList.WillExpandForWidth(result, options, cancellationToken),
                         options,
                         newLine,
@@ -193,7 +210,8 @@ internal static class IndexerDeclarationSyntaxExtensions
             else if (result.ExpressionBody is { } expressionBody)
             {
                 // After a multiline signature, a compact clause continues the line where the bracket list starts.
-                bool multilineSignature = result.HasMultilineSignature(cancellationToken);
+                bool multilineSignature =
+                    prediction.SignatureStaysMultiline && result.HasMultilineSignature(cancellationToken);
 
                 (result, bodyChanged) =
                     result.ReformatChildStart(
@@ -274,30 +292,6 @@ internal static class IndexerDeclarationSyntaxExtensions
         /// </example>
         private SyntaxToken GetNameToken() =>
             node.ExplicitInterfaceSpecifier?.GetFirstToken() ?? node.ThisKeyword;
-
-        /// <summary>
-        /// Checks whether the actual source span from the first header token through the accessor list crosses
-        /// lines, including a multiline bracket list. Excludes attributes; does not predict future child expansion.
-        /// </summary>
-        /// <example>
-        /// <code>
-        /// // true:
-        ///     public int this[
-        ///         int i
-        ///     ] { get =&gt; i; }
-        /// // false:
-        ///     public int this[int i] { get =&gt; i; }
-        /// </code>
-        /// </example>
-        private bool HasMultilineHeaderOrAccessorList(
-            AccessorListSyntax accessorList,
-            CancellationToken cancellationToken
-        )
-        {
-            TextSpan span = TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, accessorList.Span.End);
-
-            return span.IsMultiline(node.SyntaxTree, cancellationToken);
-        }
 
         /// <summary>
         /// Checks whether a single-line accessor list still shares the bracket-list closer's line.
@@ -804,4 +798,12 @@ internal static class IndexerDeclarationSyntaxExtensions
                 _ => null
             };
     }
+
+    /// <summary>
+    /// Multiline predictions read on the original indexer, before its parts are formatted: the header from its first
+    /// token through the body, and the signature's type or bracket list.
+    /// </summary>
+    /// <example><c>int this[int
+    ///     [] i] =&gt; 0;</c> predicts neither: the array type's break joins.</example>
+    private readonly record struct HeaderPrediction(bool HeaderStaysMultiline, bool SignatureStaysMultiline);
 }

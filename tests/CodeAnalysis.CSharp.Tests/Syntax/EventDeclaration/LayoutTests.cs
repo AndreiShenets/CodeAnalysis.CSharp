@@ -315,8 +315,8 @@ public class LayoutTests
                 """
                 class C
                 {
-                    ↓event System.Action
-                        <int> E { add { } remove { } }↑
+                    event System.↓Action
+                        <int>↑ E { add { } remove { } }
                 }
                 """,
                 """

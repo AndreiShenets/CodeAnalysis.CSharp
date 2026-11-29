@@ -395,10 +395,10 @@ public class LayoutTests
                 class C
                 {
                     ↓int
-                        [] this[int i] { get => []; }↑
+                        []↑ this[int i] { get => []; }
 
-                    ↓int this[int
-                        [] i] => 0;↑
+                    int this[↓int
+                        []↑ i] => 0;
                 }
                 """,
                 """
