@@ -150,7 +150,7 @@ public class WidthTests
         ExplicitUniqueAttribute = "Required sibling expansion",
         MaxLineLength = 35
     )]
-    public Task Fix_block_lambda_argument_expansion_keeps_fitting_trailing_call_compact() =>
+    public Task Fix_block_lambda_argument_expansion_moves_hop_and_keeps_its_arguments_compact() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(35)
             .VerifyAsync(
@@ -179,7 +179,8 @@ public class WidthTests
                             {
                                 return x;
                             }
-                        ).Bar(1, 2);
+                        )
+                            .Bar(1, 2);
                     }
 
                     C Foo(System.Func<int, int> f)

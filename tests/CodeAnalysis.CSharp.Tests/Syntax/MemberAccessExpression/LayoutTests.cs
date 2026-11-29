@@ -745,4 +745,56 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(MemberAccessExpressionSyntax),
+        typeof(ExpressionStatementSyntax),
+        AssertionKind.Fix,
+        Trigger.ChildExpansion,
+        Layout.Multiline,
+        ExpectedAction.Expand,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Multiline receiver call"
+    )]
+    public Task Fix_multiline_receiver_call_expands_chain_and_moves_first_hop() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    ↓Foo(
+                        x =>
+                        {
+                            return x;
+                        }
+                    ).Bar↑(1, 2);
+                }
+
+                C Foo(System.Func<int, int> f) => this;
+
+                void Bar(int a, int b) { }
+            }
+            """,
+            """
+            class C
+            {
+                void M()
+                {
+                    Foo(
+                        x =>
+                        {
+                            return x;
+                        }
+                    )
+                        .Bar(1, 2);
+                }
+
+                C Foo(System.Func<int, int> f) => this;
+
+                void Bar(int a, int b) { }
+            }
+            """
+        );
 }
