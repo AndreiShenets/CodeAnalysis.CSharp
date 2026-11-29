@@ -210,7 +210,8 @@ internal static class BinaryPatternSyntaxExtensions
             return facts.Operators + 1 > ChopOperandLimit
                 || facts.HasBreak
                 || facts.HasMultilineOperand
-                || node.GetFirstToken().IsSyntaxWidthExceeded(
+                // Breaks that stay are caught by the other triggers, so the range measures as joined.
+                || node.GetFirstToken().IsJoinedSyntaxWidthExceeded(
                     node.GetLastToken(),
                     ChopTextLimit,
                     options.IndentSize,

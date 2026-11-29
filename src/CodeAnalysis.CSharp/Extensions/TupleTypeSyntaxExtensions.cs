@@ -150,7 +150,8 @@ internal static class TupleTypeSyntaxExtensions
         /// (int, int, int, int, int, int, int, int)               // false: element count alone never chops
         /// </code></example>
         private bool IsCompactTextLimitExceeded(FormattingOptions options, CancellationToken cancellationToken) =>
-            node.OpenParenToken.IsSyntaxWidthExceeded(
+            // Breaks that stay are caught by the other triggers, so the range measures as joined.
+            node.OpenParenToken.IsJoinedSyntaxWidthExceeded(
                 node.CloseParenToken,
                 CompactTextLimit,
                 options.IndentSize,

@@ -154,7 +154,8 @@ internal static class ConditionalExpressionSyntaxExtensions
             || node.Condition.WillBeMultiline(options, indentationWalker, cancellationToken)
             || node.WhenTrue.WillBeMultiline(options, indentationWalker, cancellationToken)
             || node.WhenFalse.WillBeMultiline(options, indentationWalker, cancellationToken)
-            || node.GetFirstToken().IsSyntaxWidthExceeded(
+            // Breaks that stay are caught by the other triggers, so the range measures as joined.
+            || node.GetFirstToken().IsJoinedSyntaxWidthExceeded(
                 node.GetLastToken(),
                 ChopTextLimit,
                 options.IndentSize,

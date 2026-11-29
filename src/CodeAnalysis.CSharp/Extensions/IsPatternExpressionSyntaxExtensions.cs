@@ -154,7 +154,8 @@ internal static class IsPatternExpressionSyntaxExtensions
                 return !placed.IsKeyword.FollowsNarrowLeftPart(options, cancellationToken);
             }
 
-            if (candidate.Pattern.GetFirstToken().IsSyntaxWidthExceeded(
+            // Breaks that stay are caught by the other triggers, so the range measures as joined.
+            if (candidate.Pattern.GetFirstToken().IsJoinedSyntaxWidthExceeded(
                     candidate.Pattern.GetLastToken(),
                     PatternTextLimit,
                     options.IndentSize,

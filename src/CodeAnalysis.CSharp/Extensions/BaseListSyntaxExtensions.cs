@@ -86,7 +86,8 @@ internal static class BaseListSyntaxExtensions
             node.Types.Count > 2
             || (
                 node.Types.Count > 1
-                && node.ColonToken.IsSyntaxWidthExceeded(
+                // Breaks that stay are caught by the other triggers, so the range measures as joined.
+                && node.ColonToken.IsJoinedSyntaxWidthExceeded(
                     node.GetLastToken(),
                     50,
                     options.IndentSize,
