@@ -371,6 +371,52 @@ internal static class MultilinePredictionExtensions
         }
 
         /// <summary>
+        /// Tests whether a break separates two adjacent direct parts of this node between <paramref name="first"/>
+        /// and <paramref name="last"/>, inclusive. Breaks inside a part belong to that part's owner, which may join
+        /// them, so they do not count. Read-only.
+        /// </summary>
+        /// <example>For a <c>for</c> header from <c>(</c> through <c>i++</c>:
+        /// <code>
+        /// for (int i = 0; !
+        ///     done; i++)      // false: the break is inside the condition
+        /// for (int i = 0;
+        ///     !done; i++)     // true
+        /// </code></example>
+        internal bool HasBreakBetweenDirectParts(SyntaxToken first, SyntaxToken last, CancellationToken cancellationToken)
+        {
+            SyntaxToken previous = default;
+
+            foreach (SyntaxNodeOrToken part in node.ChildNodesAndTokens())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (part.FullSpan.IsEmpty || part.SpanStart < first.SpanStart || part.Span.End > last.Span.End)
+                {
+                    continue;
+                }
+
+                SyntaxToken partFirst =
+                    part.IsNode
+                        ? part.AsNode()!.GetFirstToken()
+                        : part.AsToken();
+
+                if (previous.RawKind != 0
+                    && !previous.Span.ConnectsOnTheSameLineWith(partFirst.Span, node.SyntaxTree, cancellationToken)
+                )
+                {
+                    return true;
+                }
+
+                previous =
+                    part.IsNode
+                        ? part.AsNode()!.GetLastToken()
+                        : part.AsToken();
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// Tests whether this entry is multiline now and stays multiline after its own formatting, so a break its
         /// owners will join does not count. An entry that only becomes multiline later is seen as multiline when
         /// its container reconciles after visiting it. Read-only.

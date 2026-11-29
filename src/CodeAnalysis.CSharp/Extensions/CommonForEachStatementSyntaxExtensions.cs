@@ -220,8 +220,8 @@ internal static class CommonForEachStatementSyntaxExtensions
         }
 
         /// <summary>
-        /// Tests the header expansion triggers other than width: a multiline header from <c>(</c> through its
-        /// last part, including any authored break between parts, or a <c>)</c> separated by protective trivia.
+        /// Tests the header expansion triggers other than width: an authored break between the header's parts from
+        /// <c>(</c> through its last part, or a <c>)</c> separated by protective trivia.
         /// Reads only header positions.
         /// </summary>
         /// <example>
@@ -236,9 +236,8 @@ internal static class CommonForEachStatementSyntaxExtensions
         {
             SyntaxToken lastContent = node.CloseParenToken.GetPreviousToken();
 
-            if (TextSpan.FromBounds(node.OpenParenToken.SpanStart, lastContent.Span.End)
-                .IsMultiline(node.SyntaxTree, cancellationToken)
-            )
+            // A break inside a header part belongs to that part, which predicts it below.
+            if (node.HasBreakBetweenDirectParts(node.OpenParenToken, lastContent, cancellationToken))
             {
                 return true;
             }
