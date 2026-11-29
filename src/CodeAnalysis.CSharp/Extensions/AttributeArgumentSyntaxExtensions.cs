@@ -106,8 +106,8 @@ internal static class AttributeArgumentSyntaxExtensions
             || node.WillBreakAfterEquals(options, indentationWalker, cancellationToken);
 
         /// <summary>
-        /// Decides whether an inline value after a trailing equals moves to the argument baseline + 1: it is or will be
-        /// multiline, or the equals line exceeds the maximum width after a name wider than one indentation level.
+        /// Decides whether an inline value after a trailing equals moves to the argument baseline + 1: it will be
+        /// multiline after its own formatting, or the equals line exceeds the maximum width after a name wider than one indentation level.
         /// </summary>
         /// <example><c>DiagnosticId = "A"</c> within the limit: false. A trailing <c>=</c> already followed by a
         /// break: false.</example>
@@ -129,8 +129,8 @@ internal static class AttributeArgumentSyntaxExtensions
                 return false;
             }
 
-            return node.Expression.HasMultilineSpan(cancellationToken)
-                || node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken)
+            // A break inside the value that its owners will join does not count.
+            return node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken)
                 || (
                     nameEquals.EqualsToken.TrailingTrivia.All(
                         static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)

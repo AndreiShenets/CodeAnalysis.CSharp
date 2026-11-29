@@ -176,8 +176,8 @@ public class LayoutTests
                     public int Flag { get; set; }
                 }
 
-                ↓[MyAttr(Flag = -
-                    1)]↑
+                [MyAttr(Flag = ↓-
+                    1↑)]
                 class C { }
                 """,
                 """
