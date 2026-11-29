@@ -99,6 +99,7 @@ public class LayoutTests
                     [System.Obsolete] static void Local() { } /* exterior
                  exact */
                     int Arrow() => 0 /* inline */  ;
+                    extern static void F<T>() where T : class;
                 }
             }
             """
@@ -563,29 +564,6 @@ public class LayoutTests
                     [A][B] static @C @F<T>() where T : class => null;
                     static void G() { }
                     static extern void H();
-                }
-            }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(LocalFunctionStatementSyntax),
-        typeof(BlockSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant
-    )]
-    public Task No_diagnostic_for_extern_local_function_with_constraint_clause() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            class C
-            {
-                void M()
-                {
-                    extern static void F<T>() where T : class;
                 }
             }
             """
