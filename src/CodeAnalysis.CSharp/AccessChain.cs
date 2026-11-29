@@ -568,8 +568,15 @@ internal sealed class AccessChain
             _ => default
         };
 
+    /// <summary>
+    /// Tests syntactically whether an invocation is the <c>nameof</c> operator: the bare <c>nameof</c> name with
+    /// exactly one argument, the only form the operator takes. A call with other arity is a method named
+    /// <c>nameof</c>.
+    /// </summary>
+    /// <example><c>nameof(value)</c> returns true; <c>nameof(1, 2)</c> returns false.</example>
     private static bool IsNameOf(InvocationExpressionSyntax invocation) =>
-        invocation.Expression is IdentifierNameSyntax { Identifier.ValueText: "nameof" };
+        invocation.Expression is IdentifierNameSyntax { Identifier.ValueText: "nameof" }
+        && invocation.ArgumentList.Arguments.Count == 1;
 
     /// <summary>
     /// One hop: its owner (a member access, or the conditional access whose <c>?</c> leads it), the token that
