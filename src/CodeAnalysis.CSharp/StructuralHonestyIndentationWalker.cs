@@ -1287,8 +1287,10 @@ internal sealed class StructuralHonestyIndentationWalker
                 or IndexerDeclarationSyntax
             )
                 when isFirstCodeOnLine
-                    && parent.HasMultilineSignature(_cancellationToken)
                     && parent.GetSignatureList() is { } signatureList
+                    // Siblings visited before the arrow, such as a parameter list that chopped, have their latest shape.
+                    && WithLatestSiblings(parent, GetChildOrdinal(parent, part), ContextMode.Layout)
+                        .HasMultilineSignature(_cancellationToken)
                 => (signatureList, 1),
 
             // A trailing arrow continues the line it ends, which may itself be a header continuation.
