@@ -45,7 +45,8 @@ internal static class ImplicitArrayCreationExpressionSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             bool initializerMultiline =
-                node.Initializer.WillBeMultiline(options, indentationWalker, cancellationToken);
+                node.Initializer.WillBeMultiline(options, indentationWalker, cancellationToken)
+                || node.HasHeaderPartThatWillBeMultiline(node.Initializer, options, indentationWalker, cancellationToken);
 
             (ImplicitArrayCreationExpressionSyntax result, bool changed) =
                 node.ReformatHeaderBoundary(

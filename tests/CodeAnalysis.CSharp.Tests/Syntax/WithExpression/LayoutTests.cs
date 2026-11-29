@@ -492,7 +492,7 @@ public class LayoutTests
                     static R Create() => new(1);
 
                     R copy = ↓Create
-                        () with { A = 2 }↑;
+                        ()↑ with { A = 2 };
                 }
                 """,
                 """

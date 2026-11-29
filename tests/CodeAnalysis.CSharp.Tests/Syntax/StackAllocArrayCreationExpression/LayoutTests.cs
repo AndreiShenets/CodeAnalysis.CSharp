@@ -352,8 +352,8 @@ public class LayoutTests
                 {
                     void M()
                     {
-                        System.Span<int> b = ↓stackalloc int
-                            [] { 1, 2 }↑;
+                        System.Span<int> b = stackalloc ↓int
+                            []↑ { 1, 2 };
                     }
                 }
                 """,

@@ -78,7 +78,7 @@ internal static class WithExpressionSyntaxExtensions
                 result.ReformatInitializerPlacement(
                     result.Initializer,
                     keywordIndentCount,
-                    initializerMultiline,
+                    initializerMultiline || receiverMultiline,
                     options,
                     newLine,
                     cancellationToken

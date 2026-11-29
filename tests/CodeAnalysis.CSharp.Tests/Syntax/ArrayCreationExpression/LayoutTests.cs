@@ -361,8 +361,8 @@ public class LayoutTests
                 """
                 class C
                 {
-                    int[] p ↓= new int
-                        [] { 1 }↑;
+                    int[] p = new ↓int
+                        []↑ { 1 };
                 }
                 """,
                 """

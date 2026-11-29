@@ -43,7 +43,8 @@ internal static class ImplicitObjectCreationExpressionSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             bool initializerMultiline =
-                node.Initializer?.WillBeMultiline(options, indentationWalker, cancellationToken) ?? false;
+                (node.Initializer?.WillBeMultiline(options, indentationWalker, cancellationToken) ?? false)
+                || node.HasHeaderPartThatWillBeMultiline(node.Initializer, options, indentationWalker, cancellationToken);
 
             (ImplicitObjectCreationExpressionSyntax result, bool argumentsChanged) =
                 node.ReformatHeaderBoundary(
