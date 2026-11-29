@@ -261,6 +261,8 @@ internal static class MultilinePredictionExtensions
                     => list.WillBeMultiline(options, indentationWalker, cancellationToken),
                 AttributeArgumentSyntax argument
                     => argument.WillBeMultiline(options, indentationWalker, cancellationToken),
+                AccessorDeclarationSyntax accessor
+                    => accessor.WillBeMultiline(options, indentationWalker, cancellationToken),
                 // A label always ends its line, so a labeled statement is always multiline.
                 LabeledStatementSyntax
                     => true,
