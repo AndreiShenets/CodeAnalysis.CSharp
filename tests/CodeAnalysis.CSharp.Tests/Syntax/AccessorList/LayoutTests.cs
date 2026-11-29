@@ -366,7 +366,7 @@ public class LayoutTests
                 {
                     private int value;
 
-                    public int Value { ↓[MethodImpl(MethodImplOptions.AggressiveInlining)] get => value;↑ }
+                    public int Value ↓{ [MethodImpl(MethodImplOptions.AggressiveInlining)] get => value; }↑
                 }
                 """,
                 """

@@ -158,7 +158,7 @@ public class WidthTests
                 {
                     void M()
                     {
-                        Foo↓(x => { return x; })↑.Bar(1, 2);
+                        ↓Foo(x => { return x; }).Bar↑(1, 2);
                     }
 
                     C Foo(System.Func<int, int> f)

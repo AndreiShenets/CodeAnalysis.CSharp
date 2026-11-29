@@ -140,7 +140,7 @@ public class WidthTests
                 """
                 class C
                 {
-                    public int longFieldName ↓= /* note */ 1234567890↑;
+                    ↓public int longFieldName = /* note */ 1234567890;↑
                 }
                 """,
                 """
