@@ -58,9 +58,30 @@ internal static class SwitchExpressionSyntaxExtensions
                 node.GoverningExpression.WillBeMultiline(options, indentationWalker, cancellationToken);
 
             // Predicted on the supplied node, the walker's cache key, so rewritten copies need no context.
+            // An arm still sharing a line with sibling switch tokens measures its own width during reconciliation.
+            FormattingOptions unboundedOptions =
+                new(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding);
             bool[] armsWillBeMultiline =
                 node.Arms
-                    .Select(arm => arm.WillBeMultiline(options, indentationWalker, cancellationToken))
+                    .Select((arm, index) =>
+                    {
+                        SyntaxToken following =
+                            index + 1 < node.Arms.Count
+                                ? node.Arms[index + 1].GetFirstToken()
+                                : node.CloseBraceToken;
+
+                        bool isolatedOnLine =
+                            indentationWalker.IsLeading(arm)
+                            && !arm.GetLastToken()
+                                .Span
+                                .ConnectsOnTheSameLineWith(following.Span, node.SyntaxTree, cancellationToken);
+
+                        return arm.WillBeMultiline(
+                            isolatedOnLine ? options : unboundedOptions,
+                            indentationWalker,
+                            cancellationToken
+                        );
+                    })
                     .ToArray();
 
             // A keyword on its own line, after a separating break or a multiline governing expression, continues
