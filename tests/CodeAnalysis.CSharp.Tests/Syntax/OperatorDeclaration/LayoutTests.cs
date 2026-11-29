@@ -671,8 +671,8 @@ public class LayoutTests
                 """
                 class C
                 {
-                    ↓public static int operator +(C a, int
-                        [] b) => 0;↑
+                    public static int operator +(C a, ↓int
+                        []↑ b) => 0;
                 }
                 """,
                 """

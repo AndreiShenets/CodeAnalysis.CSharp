@@ -4,7 +4,6 @@ using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
@@ -46,9 +45,27 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
             uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
+            // Read on the registered node, without a maximum width: a type whose only breaks its owners will join
+            // keeps the header together, and width reductions stay with the header's own steps.
+            bool typeStaysMultiline =
+                node.Type.StaysMultiline(
+                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    indentationWalker,
+                    cancellationToken
+                );
+            HeaderPrediction prediction =
+                node.PredictHeader(node.GetFirstHeaderToken(), options, indentationWalker, cancellationToken);
 
             (ConversionOperatorDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
+                node.ReformatStructure(
+                    options,
+                    indentCount,
+                    typeStaysMultiline,
+                    prediction,
+                    parameterListIndentCount,
+                    newLine,
+                    cancellationToken
+                );
 
             if (result.ParameterList.FitsAfterParameterChopping(
                     result,
@@ -69,6 +86,8 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
                         current.ReformatStructure(
                                 options,
                                 indentCount,
+                                typeStaysMultiline,
+                                prediction,
                                 parameterListIndentCount,
                                 newLine,
                                 cancellationToken
@@ -112,13 +131,15 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
         private (ConversionOperatorDeclarationSyntax Node, bool Changed) ReformatStructure(
             FormattingOptions options,
             uint indentCount,
+            bool typeStaysMultiline,
+            HeaderPrediction prediction,
             uint parameterListIndentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
             (ConversionOperatorDeclarationSyntax result, bool headerChanged) =
-                node.ReformatHeader(options, indentCount, newLine, cancellationToken);
+                node.ReformatHeader(options, indentCount, typeStaysMultiline, newLine, cancellationToken);
 
             bool terminatorChanged = false;
 
@@ -136,7 +157,12 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
             if (result.Body is { } body)
             {
                 bool separate =
-                    result.HasMultilineHeaderOrBody(cancellationToken)
+                    prediction.HeaderPartStaysMultiline
+                    || result.HasBreakBetweenDirectParts(
+                        result.GetFirstHeaderToken(),
+                        body.GetLastToken(),
+                        cancellationToken
+                    )
                     || result.IsMaxLineLengthExceeded(options, body.GetFirstToken(), cancellationToken);
 
                 (result, bodyChanged) =
@@ -152,7 +178,8 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
             {
                 // An already separated expression belongs to the clause's interior layout.
                 // After a multiline signature, a compact clause continues the line where the parameter list starts.
-                bool multilineSignature = result.HasMultilineSignature(cancellationToken);
+                bool multilineSignature =
+                    prediction.SignatureStaysMultiline && result.HasMultilineSignature(cancellationToken);
 
                 bool separate =
                     expressionBody.Span.IsSingleLine(result.SyntaxTree, cancellationToken)
@@ -187,8 +214,9 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
         /// <summary>
         /// Joins the parameter opener to the type across whitespace only, then normalizes direct header boundaries at
         /// one flat continuation level without shifting child interiors. A separated <c>operator</c> keyword after an
-        /// explicit-interface specifier uses one level beyond the specifier's starting line. A multiline type moves
-        /// alone to the continuation, leaving <c>operator</c> and any <c>checked</c> on the preceding line.
+        /// explicit-interface specifier uses one level beyond the specifier's starting line. A type that stays
+        /// multiline (<paramref name="typeStaysMultiline"/>, read on the original declaration) moves alone to the
+        /// continuation, leaving <c>operator</c> and any <c>checked</c> on the preceding line.
         /// </summary>
         /// <example>At declaration level 1 with default options:
         /// <code><![CDATA[
@@ -217,6 +245,7 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
         private (ConversionOperatorDeclarationSyntax Node, bool Changed) ReformatHeader(
             FormattingOptions options,
             uint indentCount,
+            bool typeStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -289,7 +318,7 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
 
             bool typeChanged = false;
 
-            if (result.Type.Span.IsMultiline(result.SyntaxTree, cancellationToken))
+            if (typeStaysMultiline && result.Type.Span.IsMultiline(result.SyntaxTree, cancellationToken))
             {
                 SyntaxToken preceding =
                     result.CheckedKeyword.RawKind != 0
@@ -456,32 +485,6 @@ internal static class ConversionOperatorDeclarationSyntaxExtensions
             parts.Add(node.ParameterList);
 
             return parts;
-        }
-
-        /// <summary>
-        /// Checks whether the actual source span from the first header token through the conversion terminator crosses
-        /// lines. Excludes attributes and trivia after the terminator; does not predict future child expansion.
-        /// </summary>
-        /// <example>
-        /// <code><![CDATA[
-        /// // true:
-        /// class C
-        /// {
-        ///     public static implicit operator int(C x)
-        ///         => 0;
-        /// }
-        /// // false:
-        /// class C
-        /// {
-        ///     public static implicit operator int(C x) => 0;
-        /// }
-        /// ]]></code>
-        /// </example>
-        private bool HasMultilineHeaderOrBody(CancellationToken cancellationToken)
-        {
-            TextSpan span = TextSpan.FromBounds(node.GetFirstHeaderToken().SpanStart, node.Span.End);
-
-            return span.IsMultiline(node.SyntaxTree, cancellationToken);
         }
 
         /// <summary>

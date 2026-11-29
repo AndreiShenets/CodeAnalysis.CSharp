@@ -50,8 +50,8 @@ internal static class EventDeclarationSyntaxExtensions
         )
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
-            bool headerWillBeMultiline =
-                node.WillBeMultilineByDirectParts(
+            bool headerPartWillBeMultiline =
+                node.HasPartThatWillBeMultiline(
                     node.GetFirstHeaderToken(),
                     node.GetLastToken(),
                     options,
@@ -60,7 +60,7 @@ internal static class EventDeclarationSyntaxExtensions
                 );
 
             (EventDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, newLine, headerWillBeMultiline, cancellationToken);
+                node.ReformatStructure(options, indentCount, newLine, headerPartWillBeMultiline, cancellationToken);
 
             // A compact list's own width expansion belongs to the accessor-list owner; header breaks
             // would only move the intact list below the header.
@@ -84,7 +84,7 @@ internal static class EventDeclarationSyntaxExtensions
                     );
 
                 (result, _) =
-                    result.ReformatStructure(options, indentCount, newLine, headerWillBeMultiline, cancellationToken);
+                    result.ReformatStructure(options, indentCount, newLine, headerPartWillBeMultiline, cancellationToken);
             }
 
             bool typeChanged = false;
@@ -102,7 +102,7 @@ internal static class EventDeclarationSyntaxExtensions
                     );
 
                 (result, _) =
-                    result.ReformatStructure(options, indentCount, newLine, headerWillBeMultiline, cancellationToken);
+                    result.ReformatStructure(options, indentCount, newLine, headerPartWillBeMultiline, cancellationToken);
             }
 
             (result, bool prefixChanged) =
@@ -118,7 +118,7 @@ internal static class EventDeclarationSyntaxExtensions
             if (prefixChanged)
             {
                 (result, _) =
-                    result.ReformatStructure(options, indentCount, newLine, headerWillBeMultiline, cancellationToken);
+                    result.ReformatStructure(options, indentCount, newLine, headerPartWillBeMultiline, cancellationToken);
             }
 
             return (result, changed || nameChanged || typeChanged || prefixChanged);
@@ -128,8 +128,8 @@ internal static class EventDeclarationSyntaxExtensions
         /// Establishes owned header starts, attribute-sequence placement and the accessor-list start before measuring
         /// header width, preserving child interiors. A multiline header or accessor list places the whole list at the
         /// event baseline; a fitting single-line list stays inline. The list moves below when a break remains between
-        /// header parts or <paramref name="headerWillBeMultiline"/>, predicted on the original declaration, so a break
-        /// a part's owner joins keeps it inline. Attributes are reconciled after actual placement makes the
+        /// header parts or a part stays multiline (<paramref name="headerPartWillBeMultiline"/>, predicted on the
+        /// original declaration), so a break a part's owner joins keeps it inline. Attributes are reconciled after actual placement makes the
         /// declaration multiline.
         /// </summary>
         /// <example>At declaration level 1 with default options:
@@ -157,7 +157,7 @@ internal static class EventDeclarationSyntaxExtensions
             FormattingOptions options,
             uint indentCount,
             SyntaxTrivia newLine,
-            bool headerWillBeMultiline,
+            bool headerPartWillBeMultiline,
             CancellationToken cancellationToken
         )
         {
@@ -176,7 +176,7 @@ internal static class EventDeclarationSyntaxExtensions
                         [result.Identifier, accessorList],
                         BoundaryLayout.Structural(
                             indentCount,
-                            headerWillBeMultiline
+                            headerPartWillBeMultiline
                             || result.HasBreakBetweenDirectParts(
                                 result.GetFirstHeaderToken(),
                                 accessorList.GetLastToken(),

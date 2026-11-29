@@ -408,8 +408,8 @@ public class LayoutTests
                 """
                 class C
                 {
-                    ↓public static implicit operator int
-                        [](C c) => [];↑
+                    public static implicit operator ↓int
+                        []↑(C c) => [];
                 }
                 """,
                 """

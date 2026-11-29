@@ -379,7 +379,28 @@ internal static class MultilinePredictionExtensions
             CancellationToken cancellationToken
         ) =>
             node.HasBreakBetweenDirectParts(first, last, cancellationToken)
-            || node.ChildNodes()
+            || node.HasPartThatWillBeMultiline(first, last, options, indentationWalker, cancellationToken);
+
+        /// <summary>
+        /// Tests whether a direct child node of this node from <paramref name="first"/> through
+        /// <paramref name="last"/>, inclusive, will be multiline after its own formatting. Breaks between the parts
+        /// are not read: callers whose own formatting joins or adds them check their own result. Call on the
+        /// original node; read-only.
+        /// </summary>
+        /// <example>For an event from <c>event</c> through its accessor list:
+        /// <code>
+        /// event System.Action
+        ///     &lt;int&gt; E { add { } remove { } }   // false: the type's break joins
+        /// event System.Action E { add { return; } remove { } }  // true: the accessor body expands
+        /// </code></example>
+        internal bool HasPartThatWillBeMultiline(
+            SyntaxToken first,
+            SyntaxToken last,
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.ChildNodes()
                 .Where(part => part.SpanStart >= first.SpanStart && part.Span.End <= last.Span.End)
                 .Any(part => part.WillBeMultiline(options, indentationWalker, cancellationToken));
 

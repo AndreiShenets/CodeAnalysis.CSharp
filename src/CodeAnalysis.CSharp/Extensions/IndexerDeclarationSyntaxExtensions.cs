@@ -50,21 +50,14 @@ internal static class IndexerDeclarationSyntaxExtensions
 
             // Read on the registered node, without a maximum width: a type whose only breaks its owners will join
             // keeps the header together, and width reductions stay with the header's own steps.
-            FormattingOptions unbounded =
-                new(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding);
-            bool typeStaysMultiline = node.Type.StaysMultiline(unbounded, indentationWalker, cancellationToken);
-            HeaderPrediction prediction =
-                new(
-                    node.WillBeMultilineByDirectParts(
-                        node.GetFirstHeaderToken(),
-                        node.GetLastToken(),
-                        unbounded,
-                        indentationWalker,
-                        cancellationToken
-                    ),
-                    typeStaysMultiline
-                    || node.ParameterList.StaysMultiline(unbounded, indentationWalker, cancellationToken)
+            bool typeStaysMultiline =
+                node.Type.StaysMultiline(
+                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    indentationWalker,
+                    cancellationToken
                 );
+            HeaderPrediction prediction =
+                node.PredictHeader(node.GetFirstHeaderToken(), options, indentationWalker, cancellationToken);
             uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
 
             (IndexerDeclarationSyntax result, bool changed) =
@@ -195,7 +188,7 @@ internal static class IndexerDeclarationSyntaxExtensions
                     result.ReformatChildStart(
                         accessorList,
                         indentCount,
-                        prediction.HeaderStaysMultiline
+                        prediction.HeaderPartStaysMultiline
                             || result.HasBreakBetweenDirectParts(
                                 result.GetFirstHeaderToken(),
                                 accessorList.GetLastToken(),
@@ -798,12 +791,4 @@ internal static class IndexerDeclarationSyntaxExtensions
                 _ => null
             };
     }
-
-    /// <summary>
-    /// Multiline predictions read on the original indexer, before its parts are formatted: the header from its first
-    /// token through the body, and the signature's type or bracket list.
-    /// </summary>
-    /// <example><c>int this[int
-    ///     [] i] =&gt; 0;</c> predicts neither: the array type's break joins.</example>
-    private readonly record struct HeaderPrediction(bool HeaderStaysMultiline, bool SignatureStaysMultiline);
 }
