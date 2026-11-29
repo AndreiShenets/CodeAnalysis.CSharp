@@ -63,9 +63,10 @@ internal static class AccessorListSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
 
             // An opener on its own line already gives the list a block shape; a compact interior would hide it.
-            // An accessor that will be multiline expands the list in the same pass, before accessors are visited.
+            // An accessor that will be multiline expands the list in the same pass, before accessors are visited;
+            // a break inside an accessor that its owners will join does not.
             bool expanded =
-                node.HasMultilineSpan(cancellationToken)
+                node.HasBreakBetweenDirectParts(cancellationToken)
                 || indentationWalker.IsLeading(node.OpenBraceToken)
                 || node.Accessors.Any(
                     accessor => accessor.WillBeMultiline(options, indentationWalker, cancellationToken)
@@ -82,8 +83,21 @@ internal static class AccessorListSyntaxExtensions
 
             bool widthChanged = false;
 
-            if (!result.HasMultilineSpan(cancellationToken)
-                && indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+            // A compact list that spans lines has only breaks its accessors will join, so it measures as joined.
+            if (!expanded
+                && (
+                    indentationWalker.IsMaxLineLengthExceeded(node, result, options)
+                    || (
+                        result.HasMultilineSpan(cancellationToken)
+                        && indentationWalker.IsJoinedMaxLineLengthExceeded(
+                            node,
+                            result,
+                            result.OpenBraceToken,
+                            result.CloseBraceToken,
+                            options
+                        )
+                    )
+                )
             )
             {
                 (result, widthChanged) =

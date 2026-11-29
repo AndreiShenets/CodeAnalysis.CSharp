@@ -329,7 +329,7 @@ public class LayoutTests
             """
             class C
             {
-                int P ↓{ get { return 1; } }↑
+                ↓int P { get { return 1; } }↑
             }
             """,
             """
@@ -366,7 +366,7 @@ public class LayoutTests
                 {
                     private int value;
 
-                    public int Value ↓{ [MethodImpl(MethodImplOptions.AggressiveInlining)] get => value; }↑
+                    ↓public int Value { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => value; }↑
                 }
                 """,
                 """
@@ -401,8 +401,8 @@ public class LayoutTests
                 """
                 class C
                 {
-                    ↓int P { get => -
-                        1; }↑
+                    int P { get => ↓-
+                        1↑; }
                 }
                 """,
                 """
