@@ -131,11 +131,13 @@ internal static class FollowingReductionExtensions
         }
 
         /// <summary>
-        /// Climbs from this type through the names and wrappers that keep it the declaration's type: the right part
-        /// of a qualified name, an alias-qualified name, a nullable or array element, and a <c>scoped</c> or
-        /// <c>ref</c> type.
+        /// Climbs from this type through the names, wrappers, and nested type containers that keep it inside the
+        /// declaration's type: the right part of a qualified name, an alias-qualified name, a nullable, array or
+        /// pointer element, a <c>scoped</c> or <c>ref</c> type, a type argument, a tuple element, or a function
+        /// pointer parameter.
         /// </summary>
-        /// <example>For <c>Span&lt;int&gt;</c> in <c>scoped System.Span&lt;int&gt;</c>: the scoped type.</example>
+        /// <example>For <c>Span&lt;int&gt;</c> in <c>scoped System.Span&lt;int&gt;</c>: the scoped type. For
+        /// <c>(int A, int B)</c> in <c>IEnumerable&lt;(int A, int B)&gt;?</c>: the nullable type.</example>
         private SyntaxNode GetOutermostTypeWrapper()
         {
             SyntaxNode current = type;
@@ -145,8 +147,16 @@ internal static class FollowingReductionExtensions
                 {
                     QualifiedNameSyntax qualified => qualified.Right == current,
                     AliasQualifiedNameSyntax aliased => aliased.Name == current,
+                    GenericNameSyntax generic => generic.TypeArgumentList == current,
+                    TypeArgumentListSyntax => true,
+                    TupleElementSyntax element => element.Type == current,
+                    TupleTypeSyntax => true,
+                    FunctionPointerParameterSyntax parameter => parameter.Type == current,
+                    FunctionPointerParameterListSyntax => true,
+                    FunctionPointerTypeSyntax functionPointer => functionPointer.ParameterList == current,
                     NullableTypeSyntax nullable => nullable.ElementType == current,
                     ArrayTypeSyntax array => array.ElementType == current,
+                    PointerTypeSyntax pointer => pointer.ElementType == current,
                     ScopedTypeSyntax scoped => scoped.Type == current,
                     RefTypeSyntax refType => refType.Type == current,
                     _ => false
