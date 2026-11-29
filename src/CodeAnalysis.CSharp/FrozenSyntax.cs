@@ -260,10 +260,9 @@ internal static class FrozenSyntax
             && (
                 pragma.ErrorCodes.Count == 0
                 || pragma.ErrorCodes.Any(
-                    static code => code is IdentifierNameSyntax
-                    {
-                        Identifier.ValueText: var id
-                    } && id == DiagnosticRules.StructurallyHonestLayout.Id
+                    static code =>
+                        code is IdentifierNameSyntax { Identifier.ValueText: var id }
+                        && id == DiagnosticRules.StructurallyHonestLayout.Id
                 )
             )
         )

@@ -63,25 +63,27 @@ internal static class SwitchExpressionSyntaxExtensions
                 new(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding);
             bool[] armsWillBeMultiline =
                 node.Arms
-                    .Select((arm, index) =>
-                    {
-                        SyntaxToken following =
-                            index + 1 < node.Arms.Count
-                                ? node.Arms[index + 1].GetFirstToken()
-                                : node.CloseBraceToken;
+                    .Select(
+                        (arm, index) =>
+                        {
+                            SyntaxToken following =
+                                index + 1 < node.Arms.Count
+                                    ? node.Arms[index + 1].GetFirstToken()
+                                    : node.CloseBraceToken;
 
-                        bool isolatedOnLine =
-                            indentationWalker.IsLeading(arm)
-                            && !arm.GetLastToken()
-                                .Span
-                                .ConnectsOnTheSameLineWith(following.Span, node.SyntaxTree, cancellationToken);
+                            bool isolatedOnLine =
+                                indentationWalker.IsLeading(arm)
+                                && !arm.GetLastToken()
+                                    .Span
+                                    .ConnectsOnTheSameLineWith(following.Span, node.SyntaxTree, cancellationToken);
 
-                        return arm.WillBeMultiline(
-                            isolatedOnLine ? options : unboundedOptions,
-                            indentationWalker,
-                            cancellationToken
-                        );
-                    })
+                            return arm.WillBeMultiline(
+                                isolatedOnLine ? options : unboundedOptions,
+                                indentationWalker,
+                                cancellationToken
+                            );
+                        }
+                    )
                     .ToArray();
 
             // A keyword on its own line, after a separating break or a multiline governing expression, continues
