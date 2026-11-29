@@ -754,8 +754,7 @@ public class LayoutTests
         Trigger.ChildExpansion,
         Layout.Multiline,
         ExpectedAction.Expand,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Multiline receiver call"
+        WidthPosition.NotRelevant
     )]
     public Task Fix_multiline_receiver_call_expands_chain_and_moves_first_hop() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(

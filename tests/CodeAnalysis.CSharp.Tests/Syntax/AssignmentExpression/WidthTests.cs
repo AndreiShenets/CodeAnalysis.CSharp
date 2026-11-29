@@ -311,7 +311,6 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.Above,
-        ExplicitUniqueAttribute = "Element access target",
         MaxLineLength = 24
     )]
     public Task Fix_overwidth_binary_value_keeps_operator_after_element_access_target() =>

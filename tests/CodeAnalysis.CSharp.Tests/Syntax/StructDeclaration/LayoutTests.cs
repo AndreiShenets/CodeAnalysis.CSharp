@@ -200,6 +200,7 @@ public class LayoutTests
             struct R<T, U> where T : class where U : struct;
             ref struct F { }
             readonly ref struct RF;
+            struct B : IFirst;
             """
         );
 
@@ -599,26 +600,6 @@ public class LayoutTests
             struct S<T>(int value) : I<T> where T : class { }
 
             struct G<T, U> where T : I<T> where U : class;
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(StructDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Bodyless with base list"
-    )]
-    public Task No_diagnostic_for_bodyless_struct_with_base_list() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            interface I { }
-
-            struct S : I;
             """
         );
 

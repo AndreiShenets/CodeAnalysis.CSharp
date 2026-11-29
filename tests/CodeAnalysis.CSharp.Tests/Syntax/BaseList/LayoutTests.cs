@@ -304,8 +304,7 @@ public class LayoutTests
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Joinable break"
+        WidthPosition.NotRelevant
     )]
     public Task Fix_joinable_array_type_break_keeps_base_list_on_header() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

@@ -175,7 +175,6 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.Above,
-        ExplicitUniqueAttribute = "Binary when condition",
         MaxLineLength = 80
     )]
     public Task Fix_overwidth_when_condition_places_operands_past_when_in_one_pass() =>

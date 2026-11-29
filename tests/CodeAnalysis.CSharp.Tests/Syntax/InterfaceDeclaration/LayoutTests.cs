@@ -26,6 +26,7 @@ public class LayoutTests
             interface IBraced { };
             partial interface I<out T> where T : class { }
             interface P<T, U> where T : class where U : class;
+            interface B : IEmpty;
             """
         );
 
@@ -501,26 +502,6 @@ public class LayoutTests
             [Obsolete] public partial interface I<T> : B { };
 
             interface J<T> where T : class;
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(InterfaceDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Bodyless with base list"
-    )]
-    public Task No_diagnostic_for_bodyless_interface_with_base_list() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            interface I { }
-
-            interface J : I;
             """
         );
 }

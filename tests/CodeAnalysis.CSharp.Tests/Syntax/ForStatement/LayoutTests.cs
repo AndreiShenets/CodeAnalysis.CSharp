@@ -588,8 +588,7 @@ public class LayoutTests
         Trigger.Multiline,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Joinable break"
+        WidthPosition.NotRelevant
     )]
     public Task Fix_joinable_condition_break_keeps_header_on_one_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

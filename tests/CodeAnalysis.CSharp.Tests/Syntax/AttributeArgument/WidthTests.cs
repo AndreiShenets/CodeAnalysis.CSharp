@@ -17,7 +17,6 @@ public class WidthTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.Above,
-        ExplicitUniqueAttribute = "Joinable break",
         MaxLineLength = 40
     )]
     public Task Fix_joinable_name_colon_break_keeps_other_arguments_on_one_line() =>

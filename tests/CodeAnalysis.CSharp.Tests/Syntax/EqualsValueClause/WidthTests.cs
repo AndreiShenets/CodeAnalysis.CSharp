@@ -131,7 +131,6 @@ public class WidthTests
         ExpectedAction.Normalize,
         WidthPosition.Above,
         Trivia = TriviaKind.BlockComment,
-        ExplicitUniqueAttribute = "Moved header",
         MaxLineLength = 40
     )]
     public Task Fix_moved_header_places_value_after_equals_comment_in_one_pass() =>

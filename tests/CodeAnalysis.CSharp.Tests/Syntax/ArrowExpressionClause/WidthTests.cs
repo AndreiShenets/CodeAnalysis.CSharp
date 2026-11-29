@@ -120,7 +120,6 @@ public class WidthTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.Above,
-        ExplicitUniqueAttribute = "Joinable break",
         MaxLineLength = 40
     )]
     public Task Fix_joinable_designation_break_moves_arrow_like_single_line_input() =>

@@ -186,7 +186,6 @@ public class WidthTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.Above,
-        ExplicitUniqueAttribute = "Joinable break",
         MaxLineLength = 40
     )]
     public Task Fix_joinable_body_break_keeps_lambda_on_one_line_in_chopped_argument() =>

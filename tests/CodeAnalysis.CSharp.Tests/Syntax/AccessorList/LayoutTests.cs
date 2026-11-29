@@ -354,8 +354,7 @@ public class LayoutTests
         Trigger.Multiline,
         Layout.SingleLine,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Attributed accessor"
+        WidthPosition.NotRelevant
     )]
     public Task Fix_attributed_accessor_expands_list_and_places_accessor_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

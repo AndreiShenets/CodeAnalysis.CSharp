@@ -271,7 +271,6 @@ public partial class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Restore inside a declaration",
         Trivia = TriviaKind.Directive
     )]
     public Task Fix_after_pragma_restore_inside_a_declaration_formats_the_rest_of_it()
@@ -310,7 +309,6 @@ public partial class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Restore inside a block",
         Trivia = TriviaKind.Directive
     )]
     public Task Fix_after_pragma_restore_inside_a_block_formats_the_statements_after_it()
@@ -361,7 +359,6 @@ public partial class LayoutTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Suppressed block opener",
         Trivia = TriviaKind.Directive
     )]
     public Task No_diagnostic_for_suppressed_block_opener_when_the_block_ends_after_the_restore()
@@ -398,7 +395,6 @@ public partial class LayoutTests
         Layout.Multiline,
         ExpectedAction.NoAction,
         WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Comment-only suppressed region",
         Trivia = TriviaKind.Directive
     )]
     public Task No_diagnostic_for_comment_in_a_suppressed_region_without_code()
@@ -429,7 +425,6 @@ public partial class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Suppressed attribute",
         Trivia = TriviaKind.Directive
     )]
     public Task Fix_after_pragma_restore_places_member_and_keeps_its_suppressed_attribute_as_written()

@@ -200,6 +200,7 @@ public class LayoutTests
             union R<T, V>(T) where T : class where V : struct;
             public readonly partial union P(int, string);
             partial union P { }
+            union B(int) : IFirst;
             """
         );
 
@@ -571,26 +572,6 @@ public class LayoutTests
             class BAttribute : System.Attribute;
 
             interface I { }
-            """
-        );
-
-    [Test]
-    [TestArea(
-        typeof(UnionDeclarationSyntax),
-        typeof(CompilationUnitSyntax),
-        AssertionKind.NoDiagnostic,
-        Trigger.None,
-        Layout.SingleLine,
-        ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Base list before semicolon"
-    )]
-    public Task No_diagnostic_for_union_with_base_list() =>
-        StructuralHonestyAnalyzer.VerifyAsync(
-            """
-            interface I { }
-
-            union U<T>(T, int) : I;
             """
         );
 }

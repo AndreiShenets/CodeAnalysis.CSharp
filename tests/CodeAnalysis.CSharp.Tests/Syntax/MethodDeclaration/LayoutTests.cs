@@ -1087,85 +1087,37 @@ public class LayoutTests
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Joinable return type break"
+        Items = ItemCount.Multiple,
+        ExplicitUniqueAttribute = "Joinable break"
     )]
-    public Task Fix_joinable_return_type_break_keeps_header_on_one_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                using System.Threading.Tasks;
+    public Task Fix_joinable_type_breaks_keep_header_arrow_and_compact_body_on_one_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
+            """
+            using System.Threading.Tasks;
 
-                class C
-                {
-                    async ↓Task
-                        <int>↑ M(Task<int> t) => await t;
-                }
-                """,
-                """
-                using System.Threading.Tasks;
+            class C
+            {
+                async ↓Task
+                    <int>↑ M(Task<int> t) => await t;
 
-                class C
-                {
-                    async Task<int> M(Task<int> t) => await t;
-                }
-                """
-            );
+                int P(System.↓Func
+                    <int, int>↑ selector) => 0;
 
-    [Test]
-    [TestArea(
-        typeof(MethodDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Joinable parameter type break before arrow"
-    )]
-    public Task Fix_joinable_parameter_type_break_keeps_arrow_after_header() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                class C
-                {
-                    int P(System.↓Func
-                        <int, int>↑ selector) => 0;
-                }
-                """,
-                """
-                class C
-                {
-                    int P(System.Func<int, int> selector) => 0;
-                }
-                """
-            );
+                void Q(System.↓Action
+                    <int>↑ x) { }
+            }
+            """,
+            """
+            using System.Threading.Tasks;
 
-    [Test]
-    [TestArea(
-        typeof(MethodDeclarationSyntax),
-        typeof(ClassDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Joinable parameter type break before body"
-    )]
-    public Task Fix_joinable_parameter_type_break_keeps_compact_body_after_header() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                class C
-                {
-                    void Q(System.↓Action
-                        <int>↑ x) { }
-                }
-                """,
-                """
-                class C
-                {
-                    void Q(System.Action<int> x) { }
-                }
-                """
-            );
+            class C
+            {
+                async Task<int> M(Task<int> t) => await t;
+
+                int P(System.Func<int, int> selector) => 0;
+
+                void Q(System.Action<int> x) { }
+            }
+            """
+        );
 }

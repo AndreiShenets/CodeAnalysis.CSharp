@@ -147,7 +147,6 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.Above,
-        ExplicitUniqueAttribute = "Required sibling expansion",
         MaxLineLength = 35
     )]
     public Task Fix_block_lambda_argument_expansion_moves_hop_and_keeps_its_arguments_compact() =>

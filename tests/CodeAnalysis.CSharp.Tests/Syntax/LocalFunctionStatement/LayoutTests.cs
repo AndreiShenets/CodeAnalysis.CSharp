@@ -576,8 +576,7 @@ public class LayoutTests
         Trigger.None,
         Layout.SingleLine,
         ExpectedAction.NoAction,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Extern with constraint"
+        WidthPosition.NotRelevant
     )]
     public Task No_diagnostic_for_extern_local_function_with_constraint_clause() =>
         StructuralHonestyAnalyzer.VerifyAsync(
