@@ -45,10 +45,19 @@ internal static class OperatorDeclarationSyntaxExtensions
         )
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
+
+            // Read on the registered node, without a maximum width: a type whose only breaks its owners will join
+            // keeps the header together, and width reductions stay with the header's own steps.
+            bool typeStaysMultiline =
+                node.ReturnType.StaysMultiline(
+                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    indentationWalker,
+                    cancellationToken
+                );
             uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
 
             (OperatorDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, typeStaysMultiline, parameterListIndentCount, newLine, cancellationToken);
 
             if (result.ParameterList.FitsAfterParameterChopping(
                     result,
@@ -65,7 +74,7 @@ internal static class OperatorDeclarationSyntaxExtensions
             (result, bool headerChanged) =
                 result.ReformatHeaderPartsForWidth(
                     current => current.GetHeaderParts(),
-                    current => current.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken).Node,
+                    current => current.ReformatStructure(options, indentCount, typeStaysMultiline, parameterListIndentCount, newLine, cancellationToken).Node,
                     indentCount,
                     options,
                     newLine,
@@ -100,13 +109,14 @@ internal static class OperatorDeclarationSyntaxExtensions
         private (OperatorDeclarationSyntax Node, bool Changed) ReformatStructure(
             FormattingOptions options,
             uint indentCount,
+            bool typeStaysMultiline,
             uint parameterListIndentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
             (OperatorDeclarationSyntax result, bool headerChanged) =
-                node.ReformatHeader(options, indentCount, newLine, cancellationToken);
+                node.ReformatHeader(options, indentCount, typeStaysMultiline, newLine, cancellationToken);
 
             bool terminatorChanged = false;
 
@@ -203,6 +213,7 @@ internal static class OperatorDeclarationSyntaxExtensions
         private (OperatorDeclarationSyntax Node, bool Changed) ReformatHeader(
             FormattingOptions options,
             uint indentCount,
+            bool typeStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -274,7 +285,7 @@ internal static class OperatorDeclarationSyntaxExtensions
 
             bool returnTypeChanged = false;
 
-            if (result.ReturnType.Span.IsMultiline(result.SyntaxTree, cancellationToken))
+            if (typeStaysMultiline)
             {
                 List<SyntaxNodeOrToken> separated = [];
 

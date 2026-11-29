@@ -72,8 +72,17 @@ internal static class MethodDeclarationSyntaxExtensions
                     cancellationToken
                 );
 
+            // Read on the registered node, without a maximum width: a header that spans lines only through breaks its
+            // parts' owners will join, such as Task / <int>, keeps its arrow or compact body.
+            bool headerStaysMultiline =
+                node.IsMultilineByDirectParts(
+                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    indentationWalker,
+                    cancellationToken
+                );
+
             (MethodDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, returnTypeWillBeMultiline, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, parameterListIndentCount, expressionBodyWillBeMultiline, returnTypeWillBeMultiline, newLine, cancellationToken, headerStaysMultiline);
 
             (result, bool sectionChanged) =
                 result.ReformatConstraintSectionForWidth(
@@ -206,7 +215,8 @@ internal static class MethodDeclarationSyntaxExtensions
             bool expressionBodyWillBeMultiline,
             bool returnTypeWillBeMultiline,
             SyntaxTrivia newLine,
-            CancellationToken cancellationToken
+            CancellationToken cancellationToken,
+            bool headerStaysMultiline = true
         )
         {
             (MethodDeclarationSyntax result, bool headerChanged) =
@@ -225,11 +235,19 @@ internal static class MethodDeclarationSyntaxExtensions
 
             bool bodyChanged = false;
 
+            // A header that spans lines only through breaks its parts will join measures as joined.
+            bool joinedHeader = !headerStaysMultiline && result.HasMultilineHeaderOrBody(cancellationToken);
+
             if (result.Body is not null)
             {
                 bool separate =
-                    result.HasMultilineHeaderOrBody(cancellationToken)
-                    || result.IsMaxLineLengthExceeded(options, result.Body.GetFirstToken(), cancellationToken);
+                    (headerStaysMultiline && result.HasMultilineHeaderOrBody(cancellationToken))
+                    || (
+                        joinedHeader
+                            ? result.GetFirstHeaderToken()
+                                .IsJoinedMaxLineLengthExceeded(result.Body.GetLastToken(), options, cancellationToken)
+                            : result.IsMaxLineLengthExceeded(options, result.Body.GetFirstToken(), cancellationToken)
+                    );
 
                 (result, bodyChanged) =
                     result.ReformatBodyPlacement(options, indentCount, separate, newLine, cancellationToken);
@@ -239,7 +257,7 @@ internal static class MethodDeclarationSyntaxExtensions
                 // An already separated expression belongs to the clause's interior layout.
                 // Move a compact clause intact before considering earlier header boundaries.
                 // After a multiline signature, it continues the line where the parameter list starts.
-                bool multilineSignature = result.HasMultilineSignature(cancellationToken);
+                bool multilineSignature = headerStaysMultiline && result.HasMultilineSignature(cancellationToken);
 
                 bool separate =
                     result.HasExpandedConstraintSection(cancellationToken)
@@ -248,7 +266,20 @@ internal static class MethodDeclarationSyntaxExtensions
                         && !expressionBodyWillBeMultiline
                         && (
                             multilineSignature
-                            || result.IsMaxLineLengthExceeded(options, result.ExpressionBody.GetFirstToken(), cancellationToken)
+                            || (
+                                joinedHeader
+                                    ? result.GetFirstHeaderToken()
+                                        .IsJoinedMaxLineLengthExceeded(
+                                            result.ExpressionBody.GetLastToken(),
+                                            options,
+                                            cancellationToken
+                                        )
+                                    : result.IsMaxLineLengthExceeded(
+                                        options,
+                                        result.ExpressionBody.GetFirstToken(),
+                                        cancellationToken
+                                    )
+                            )
                         )
                     );
 
@@ -598,7 +629,7 @@ internal static class MethodDeclarationSyntaxExtensions
             changed |= headerStartChanged;
 
             if (node.ReturnType is not RefTypeSyntax
-                && (returnTypeWillBeMultiline || node.ReturnType.Span.IsMultiline(node.SyntaxTree, cancellationToken))
+                && returnTypeWillBeMultiline
             )
             {
                 List<SyntaxNodeOrToken> typeComponents = [];

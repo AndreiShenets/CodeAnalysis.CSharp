@@ -48,10 +48,19 @@ internal static class IndexerDeclarationSyntaxExtensions
         )
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
+
+            // Read on the registered node, without a maximum width: a type whose only breaks its owners will join
+            // keeps the header together, and width reductions stay with the header's own steps.
+            bool typeStaysMultiline =
+                node.Type.StaysMultiline(
+                    new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding),
+                    indentationWalker,
+                    cancellationToken
+                );
             uint parameterListIndentCount = indentationWalker.GetIndentCount(node.ParameterList);
 
             (IndexerDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, typeStaysMultiline, parameterListIndentCount, newLine, cancellationToken);
 
             // A compact list's own width expansion belongs to the accessor-list owner; header breaks
             // would only move the intact list below the header.
@@ -85,7 +94,7 @@ internal static class IndexerDeclarationSyntaxExtensions
                     parameterListIndentCount = indentCount + 1;
                 }
 
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, parameterListIndentCount, newLine, cancellationToken);
             }
 
             bool typeChanged = false;
@@ -97,7 +106,7 @@ internal static class IndexerDeclarationSyntaxExtensions
                 (result, typeChanged) =
                     result.ReformatTypePlacement(options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, parameterListIndentCount, newLine, cancellationToken);
             }
 
             bool modifiersChanged = false;
@@ -119,7 +128,7 @@ internal static class IndexerDeclarationSyntaxExtensions
                 (result, _) =
                     result.ReformatModifierPlacement(index, options, indentCount, newLine, cancellationToken);
 
-                (result, _) = result.ReformatStructure(options, indentCount, parameterListIndentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, typeStaysMultiline, parameterListIndentCount, newLine, cancellationToken);
                 modifiersChanged = true;
             }
 
@@ -151,13 +160,14 @@ internal static class IndexerDeclarationSyntaxExtensions
         private (IndexerDeclarationSyntax Node, bool Changed) ReformatStructure(
             FormattingOptions options,
             uint indentCount,
+            bool typeStaysMultiline,
             uint parameterListIndentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
         {
             (IndexerDeclarationSyntax result, bool headerChanged) =
-                node.ReformatHeader(options, indentCount, newLine, cancellationToken);
+                node.ReformatHeader(options, indentCount, typeStaysMultiline, newLine, cancellationToken);
 
             (result, bool terminatorChanged) =
                 result.ReformatSemicolonBoundary(options, indentCount, newLine, cancellationToken);
@@ -424,6 +434,7 @@ internal static class IndexerDeclarationSyntaxExtensions
         private (IndexerDeclarationSyntax Node, bool Changed) ReformatHeader(
             FormattingOptions options,
             uint indentCount,
+            bool typeStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -482,7 +493,7 @@ internal static class IndexerDeclarationSyntaxExtensions
             node = newNode;
 
             if (node.Type is not RefTypeSyntax
-                && node.Type.Span.IsMultiline(node.SyntaxTree, cancellationToken)
+                && typeStaysMultiline
             )
             {
                 List<SyntaxNodeOrToken> typeComponents = [];
