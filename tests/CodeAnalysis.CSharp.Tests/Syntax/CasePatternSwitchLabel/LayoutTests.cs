@@ -432,11 +432,10 @@ public class LayoutTests
         typeof(CasePatternSwitchLabelSyntax),
         typeof(SwitchSectionSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Joinable break"
+        WidthPosition.NotRelevant
     )]
     public Task Fix_joinable_pattern_break_keeps_label_on_one_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(

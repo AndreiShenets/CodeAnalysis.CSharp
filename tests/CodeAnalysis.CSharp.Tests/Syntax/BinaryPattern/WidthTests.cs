@@ -89,7 +89,7 @@ public class WidthTests
         typeof(BinaryPatternSyntax),
         typeof(IsPatternExpressionSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,

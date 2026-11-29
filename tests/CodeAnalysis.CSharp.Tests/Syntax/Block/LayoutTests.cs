@@ -300,7 +300,7 @@ public class LayoutTests
         typeof(BlockSyntax),
         typeof(MethodDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant

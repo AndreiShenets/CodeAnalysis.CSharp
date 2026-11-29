@@ -315,12 +315,11 @@ public class LayoutTests
         typeof(EnumDeclarationSyntax),
         typeof(CompilationUnitSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Joinable break"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_joinable_base_type_and_member_value_breaks_keep_compact_enums_on_one_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

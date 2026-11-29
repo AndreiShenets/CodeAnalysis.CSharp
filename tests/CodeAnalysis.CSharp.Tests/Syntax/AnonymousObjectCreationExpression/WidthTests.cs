@@ -159,7 +159,7 @@ public class WidthTests
         typeof(AnonymousObjectCreationExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,

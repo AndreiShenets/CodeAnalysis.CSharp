@@ -169,7 +169,7 @@ public class LayoutTests
         typeof(InvocationExpressionSyntax),
         typeof(ExpressionStatementSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant

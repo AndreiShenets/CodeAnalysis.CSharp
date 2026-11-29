@@ -390,7 +390,7 @@ public class LayoutTests
         typeof(AccessorListSyntax),
         typeof(PropertyDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant

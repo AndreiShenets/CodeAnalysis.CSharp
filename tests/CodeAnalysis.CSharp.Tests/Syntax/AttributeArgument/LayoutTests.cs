@@ -162,7 +162,7 @@ public class LayoutTests
         typeof(AttributeArgumentSyntax),
         typeof(AttributeArgumentListSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant

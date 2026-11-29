@@ -497,19 +497,21 @@ public class LayoutTests
         typeof(TypeParameterConstraintClauseSyntax),
         typeof(MethodDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
-        WidthPosition.NotRelevant,
-        ExplicitUniqueAttribute = "Joinable break"
+        WidthPosition.NotRelevant
     )]
-    public Task Fix_joinable_constraint_type_break_keeps_clause_on_one_line() =>
+    public Task Fix_joinable_constraint_type_breaks_keep_clauses_on_one_line() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.VerifyAsync(
             """
             class C
             {
                 void N<T>() where T : ↓Base
                     <int>↑, new() { }
+
+                ↓void O<T>() where T : System
+                    .IDisposable { }↑
 
                 class Base<T> { }
             }
@@ -518,6 +520,8 @@ public class LayoutTests
             class C
             {
                 void N<T>() where T : Base<int>, new() { }
+
+                void O<T>() where T : System.IDisposable { }
 
                 class Base<T> { }
             }
@@ -557,34 +561,6 @@ public class LayoutTests
                 }
 
                 interface I<T> { }
-                """
-            );
-
-    [Test]
-    [TestArea(
-        typeof(TypeParameterConstraintClauseSyntax),
-        typeof(MethodDeclarationSyntax),
-        AssertionKind.Fix,
-        Trigger.Multiline,
-        Layout.Multiline,
-        ExpectedAction.Normalize,
-        WidthPosition.NotRelevant
-    )]
-    public Task Fix_joinable_qualified_name_break_keeps_clause_on_the_header_line() =>
-        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
-            .VerifyAsync(
-                """
-                class C
-                {
-                    ↓void N<T>() where T : System
-                        .IDisposable { }↑
-                }
-                """,
-                """
-                class C
-                {
-                    void N<T>() where T : System.IDisposable { }
-                }
                 """
             );
 }

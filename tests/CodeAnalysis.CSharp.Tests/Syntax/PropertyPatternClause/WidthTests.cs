@@ -203,7 +203,7 @@ public class WidthTests
         typeof(PropertyPatternClauseSyntax),
         typeof(IsPatternExpressionSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,

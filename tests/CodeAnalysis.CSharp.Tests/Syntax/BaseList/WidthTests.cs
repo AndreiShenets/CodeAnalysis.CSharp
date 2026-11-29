@@ -283,12 +283,11 @@ public class WidthTests
         typeof(BaseListSyntax),
         typeof(ClassDeclarationSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,
-        Items = ItemCount.Multiple,
-        ExplicitUniqueAttribute = "Joinable break"
+        Items = ItemCount.Multiple
     )]
     public Task Fix_joinable_type_break_in_compact_threshold_places_entries_in_one_pass() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()

@@ -175,7 +175,7 @@ public class WidthTests
         typeof(BinaryExpressionSyntax),
         typeof(WhenClauseSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant,

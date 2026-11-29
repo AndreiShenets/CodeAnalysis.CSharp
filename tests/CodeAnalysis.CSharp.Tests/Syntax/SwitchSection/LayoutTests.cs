@@ -395,7 +395,7 @@ public class LayoutTests
         typeof(SwitchSectionSyntax),
         typeof(SwitchStatementSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.Multiline,
         ExpectedAction.Normalize,
         WidthPosition.NotRelevant

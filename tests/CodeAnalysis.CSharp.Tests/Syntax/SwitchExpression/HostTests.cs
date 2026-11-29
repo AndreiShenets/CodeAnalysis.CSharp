@@ -91,7 +91,7 @@ public class HostTests
         typeof(SwitchExpressionSyntax),
         typeof(EqualsValueClauseSyntax),
         AssertionKind.Fix,
-        Trigger.Multiline,
+        Trigger.JoinableBreak,
         Layout.SingleLine,
         ExpectedAction.Expand,
         WidthPosition.NotRelevant
