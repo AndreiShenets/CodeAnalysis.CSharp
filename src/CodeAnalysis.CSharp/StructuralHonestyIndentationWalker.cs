@@ -887,7 +887,15 @@ internal sealed class StructuralHonestyIndentationWalker
             // A protected invocation opener on its own line continues the line where the callee ends.
             (SyntaxKind.ArgumentList, InvocationExpressionSyntax invocation)
                 when isFirstCodeOnLine
-                => (GetLineLeadingToken(GetLastToken(GetPartWithParent(invocation.Expression))), 1),
+                => (
+                    GetLineLeadingToken(
+                        GetLastToken(
+                            ((InvocationExpressionSyntax)Contextualize(invocation, invocation, ContextMode.Layout).AsNode()!)
+                                .Expression
+                        )
+                    ),
+                    1
+                ),
 
             // A protected creation opener on its own line continues the line where the preceding header part ends.
             (SyntaxKind.ArgumentList, BaseObjectCreationExpressionSyntax)
@@ -1285,12 +1293,11 @@ internal sealed class StructuralHonestyIndentationWalker
             (SyntaxKind.SwitchExpressionArm or SyntaxKind.CommaToken, SwitchExpressionSyntax switchExpression)
                 => (switchExpression.OpenBraceToken, 1),
 
-            // A separated arm result below a leading arrow continues the arrow's line.
+            // An arm result after a leading arrow follows the arrow's line, one level in when separated.
             (_, SwitchExpressionArmSyntax arm)
-                when isFirstCodeOnLine
-                    && part == arm.Expression
+                when part == arm.Expression
                     && IsFirstCodeOnLine(arm.EqualsGreaterThanToken)
-                => (arm.EqualsGreaterThanToken, 1),
+                => (arm.EqualsGreaterThanToken, isFirstCodeOnLine ? 1u : 0u),
 
             // A separated label colon and when clause stay at the label baseline.
             (SyntaxKind.ColonToken, SwitchLabelSyntax)
