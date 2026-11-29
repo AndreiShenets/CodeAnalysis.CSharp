@@ -158,4 +158,40 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(IndexerDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.OverWidth,
+        Layout.SingleLine,
+        ExpectedAction.Normalize,
+        WidthPosition.Above,
+        Items = ItemCount.Multiple,
+        MaxLineLength = 19
+    )]
+    public Task Fix_moved_this_and_parameters_place_binary_body_that_exceeds_after_the_arrow_moves_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .WithMaxLineLength(19)
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓public int this[int a, int b] => a + b;↑
+                }
+                """,
+                """
+                class C
+                {
+                    public int
+                        this[
+                            int a,
+                            int b
+                        ]
+                            => a
+                                + b;
+                }
+                """
+            );
 }
