@@ -21,7 +21,8 @@ namespace AndreiShenets.CodeAnalysis.CSharp;
 /// Build it from a chain root in its current enclosing context. The leading static path (namespace and type
 /// names classified by <see cref="StaticPathClassification"/>) stands in for the receiver and its hops are not
 /// counted. A chain with more than two counted hops expands; one with exactly two expands when a segment is
-/// complex, a hop is separated, or its line is over width; one counted hop never expands.
+/// complex, a hop is separated, or its line is over width; one counted hop expands only when its receiver is a
+/// call that is or will be multiline.
 /// </remarks>
 /// <example>
 /// <code><![CDATA[
@@ -188,9 +189,9 @@ internal sealed class AccessChain
     private bool IsHopBlock(SyntaxNode block) => GetSegmentIndex(block) > 0;
 
     /// <summary>
-    /// Decides whether the chain takes its expanded layout: more than two counted hops; or exactly two in a
-    /// multiline chain (an authored hop break included), with a complex segment, or on a line exceeding the
-    /// maximum width. Read-only.
+    /// Decides whether the chain takes its expanded layout: more than two counted hops; exactly two in a chain
+    /// with a separated hop, a complex segment, or an overlong line; or one counted hop after a receiver call that
+    /// is or will be multiline. Breaks inside blocks that their entries will join do not count. Read-only.
     /// </summary>
     /// <example>
     /// <code><![CDATA[
@@ -207,9 +208,15 @@ internal sealed class AccessChain
         CancellationToken cancellationToken
     )
     {
-        if (CountedHopCount <= 1)
+        if (CountedHopCount == 0)
         {
             return false;
+        }
+
+        if (CountedHopCount == 1)
+        {
+            return _segments[0].IsCall
+                && IsSegmentMultiline(_segments[0], options, indentationWalker, cancellationToken);
         }
 
         if (CountedHopCount > 2)
@@ -217,9 +224,18 @@ internal sealed class AccessChain
             return true;
         }
 
-        return Root.HasMultilineSpan(cancellationToken)
+        if (_segments.Skip(1).Any(segment => IsSeparated(segment.Hop, cancellationToken))
             || _segments.Any(segment => IsComplex(segment, options, indentationWalker, cancellationToken))
-            || Root.GetFirstToken().IsMaxLineLengthExceeded(options, cancellationToken);
+        )
+        {
+            return true;
+        }
+
+        // A two-hop chain that spans lines without separated hops or multiline segments has only breaks its blocks'
+        // entries will join, so its line measures as joined.
+        return Root.HasMultilineSpan(cancellationToken)
+            ? Root.GetFirstToken().IsJoinedMaxLineLengthExceeded(Root.GetLastToken(), options, cancellationToken)
+            : Root.GetFirstToken().IsMaxLineLengthExceeded(options, cancellationToken);
     }
 
     /// <summary>
@@ -369,16 +385,29 @@ internal sealed class AccessChain
         CancellationToken cancellationToken
     )
     {
+        if (IsSegmentMultiline(segment, options, indentationWalker, cancellationToken))
+        {
+            return true;
+        }
+
         TextSpan span = TextSpan.FromBounds(segment.FirstToken.SpanStart, segment.LastToken.Span.End);
 
-        if (segment.FirstToken.IsSyntaxWidthExceeded(
-                segment.LastToken,
-                SegmentLengthThreshold,
-                options.IndentSize,
-                cancellationToken
-            )
-            || span.IsMultiline(Root.SyntaxTree, cancellationToken)
-        )
+        bool lengthExceeded =
+            span.IsMultiline(Root.SyntaxTree, cancellationToken)
+                ? segment.FirstToken.IsJoinedSyntaxWidthExceeded(
+                    segment.LastToken,
+                    SegmentLengthThreshold,
+                    options.IndentSize,
+                    cancellationToken
+                )
+                : segment.FirstToken.IsSyntaxWidthExceeded(
+                    segment.LastToken,
+                    SegmentLengthThreshold,
+                    options.IndentSize,
+                    cancellationToken
+                );
+
+        if (lengthExceeded)
         {
             return true;
         }
@@ -388,11 +417,6 @@ internal sealed class AccessChain
         foreach (SyntaxNode block in segment.Blocks)
         {
             SeparatedSyntaxList<ArgumentSyntax> arguments = GetArguments(block);
-
-            if (arguments.Any(argument => argument.WillBeMultiline(options, indentationWalker, cancellationToken)))
-            {
-                return true;
-            }
 
             complexity++;
 
@@ -414,6 +438,57 @@ internal sealed class AccessChain
 
         return false;
     }
+
+    private bool IsSegmentMultiline(
+        Segment segment,
+        FormattingOptions options,
+        StructuralHonestyIndentationWalker indentationWalker,
+        CancellationToken cancellationToken
+    )
+    {
+        int position = segment.FirstToken.SpanStart;
+
+        foreach (SyntaxNode block in segment.Blocks)
+        {
+            if (TextSpan.FromBounds(position, block.SpanStart).IsMultiline(Root.SyntaxTree, cancellationToken)
+                || IsBlockMultiline(block, options, indentationWalker, cancellationToken)
+            )
+            {
+                return true;
+            }
+
+            position = block.Span.End;
+        }
+
+        return TextSpan.FromBounds(position, segment.LastToken.Span.End).IsMultiline(Root.SyntaxTree, cancellationToken);
+    }
+
+    private bool IsBlockMultiline(
+        SyntaxNode block,
+        FormattingOptions options,
+        StructuralHonestyIndentationWalker indentationWalker,
+        CancellationToken cancellationToken
+    ) =>
+        block switch
+        {
+            ArgumentListSyntax list => list.IsAuthoredMultiline(
+                list.OpenParenToken,
+                list.Arguments.GetWithSeparators(),
+                list.CloseParenToken,
+                options,
+                indentationWalker,
+                cancellationToken
+            ),
+            BracketedArgumentListSyntax list => list.IsAuthoredMultiline(
+                list.OpenBracketToken,
+                list.Arguments.GetWithSeparators(),
+                list.CloseBracketToken,
+                options,
+                indentationWalker,
+                cancellationToken
+            ),
+            _ => block.HasMultilineSpan(cancellationToken)
+        };
 
     private int GetSegmentIndex(SyntaxNode block)
     {
