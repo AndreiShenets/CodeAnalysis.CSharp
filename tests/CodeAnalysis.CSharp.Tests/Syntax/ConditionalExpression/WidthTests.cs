@@ -148,8 +148,8 @@ public class WidthTests
                 {
                     int M(bool flagAlphaBeta, int deltaEpsilonZeta, int etaThetaIotaXYZ)
                     {
-                        int x = ↓!
-                            flagAlphaBeta↑ ? deltaEpsilonZeta : etaThetaIotaXYZ;
+                        int x ↓= !
+                            flagAlphaBeta ? deltaEpsilonZeta : etaThetaIotaXYZ↑;
 
                         return x;
                     }

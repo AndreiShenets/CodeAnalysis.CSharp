@@ -297,8 +297,8 @@ public class WidthTests
 
                 interface ILongInterfaceNameTwo { }
 
-                class C : ILongInterfaceNameOne<↓int
-                    []↑>, ILongInterfaceNameTwo { }
+                ↓class C : ILongInterfaceNameOne<int
+                    []>, ILongInterfaceNameTwo { }↑
                 """,
                 """
                 interface ILongInterfaceNameOne<T> { }

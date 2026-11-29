@@ -103,8 +103,8 @@ public class WidthTests
                 {
                     const ↓int AlphaBetaGamma = 1, DeltaEpsilonZeta = 2, EtaThetaIota = 3↑;
 
-                    bool M(int value) => value is ↓-
-                        AlphaBetaGamma↑ or DeltaEpsilonZeta or EtaThetaIota;
+                    bool M(int value) ↓=> value is -
+                        AlphaBetaGamma or DeltaEpsilonZeta or EtaThetaIota↑;
                 }
                 """,
                 """

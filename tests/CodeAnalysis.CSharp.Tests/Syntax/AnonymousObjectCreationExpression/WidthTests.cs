@@ -173,8 +173,8 @@ public class WidthTests
                 {
                     void M(int alphaBetaGamma, int deltaEpsilonZeta, int etaThetaIota)
                     {
-                        var obj = new { A = ↓-
-                            alphaBetaGamma↑, B = deltaEpsilonZeta, C = etaThetaIota };
+                        var obj ↓= new { A = -
+                            alphaBetaGamma, B = deltaEpsilonZeta, C = etaThetaIota }↑;
                     }
                 }
                 """,

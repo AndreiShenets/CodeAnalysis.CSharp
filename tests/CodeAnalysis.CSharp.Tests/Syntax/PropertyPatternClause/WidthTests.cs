@@ -215,8 +215,8 @@ public class WidthTests
                 """
                 class C
                 {
-                    bool M(string s) => s is { Length: ↓-
-                        1000000000↑ or 2000000000 or 2000000001 };
+                    bool M(string s) ↓=> s is { Length: -
+                        1000000000 or 2000000000 or 2000000001 }↑;
                 }
                 """,
                 """

@@ -503,8 +503,8 @@ public class LayoutTests
                     {
                         switch (o)
                         {
-                            case P { Name: "Alexander the Great", ↓Age
-                                :↑ 1000000000000000000 }:
+                            ↓case P { Name: "Alexander the Great", Age
+                                : 1000000000000000000 }:↑
                                 return 1;
                         }
 

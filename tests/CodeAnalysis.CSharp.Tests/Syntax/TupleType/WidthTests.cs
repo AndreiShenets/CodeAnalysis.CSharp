@@ -175,8 +175,8 @@ public class WidthTests
                 """
                 class C
                 {
-                    object M() => default((System.Collections.Generic.List<↓int
-                        []↑>, System.DateTimeOffset));
+                    object M() ↓=> default((System.Collections.Generic.List<int
+                        []>, System.DateTimeOffset))↑;
                 }
                 """,
                 """

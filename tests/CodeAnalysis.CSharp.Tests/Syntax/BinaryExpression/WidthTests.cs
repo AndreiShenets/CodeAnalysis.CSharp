@@ -188,12 +188,12 @@ public class WidthTests
                 class C
                 {
                     int M(int x, bool alphaBetaGamma, bool deltaEpsilonZeta, bool etaThetaIotaXY) =>
-                        x switch
+                        ↓x switch
                         {
-                            1 when ↓!
-                                alphaBetaGamma↑ && deltaEpsilonZeta && etaThetaIotaXY => 1,
+                            1 when !
+                                alphaBetaGamma && deltaEpsilonZeta && etaThetaIotaXY => 1,
                             _ => 0
-                        };
+                        }↑;
                 }
                 """,
                 """
