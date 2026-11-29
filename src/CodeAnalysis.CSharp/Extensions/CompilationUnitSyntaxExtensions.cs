@@ -32,9 +32,6 @@ internal static class CompilationUnitSyntaxExtensions
         CancellationToken cancellationToken
     )
     {
-        // Read on the registered node: the entries are spaced on detached snapshots the walker cannot query.
-        bool[] entriesStayMultiline = node.ChildNodes().StayMultiline(options, indentationWalker, cancellationToken);
-
         // A missing preceding token represents the file edge, retaining its authored leading gaps.
         List<SyntaxNodeOrToken> parts = [default(SyntaxToken)];
         foreach (SyntaxNode entry in node.ChildNodes())
@@ -52,7 +49,14 @@ internal static class CompilationUnitSyntaxExtensions
             );
 
         (CompilationUnitSyntax spaced, bool gapsChanged) =
-            result.ReformatSectionGaps(result.ChildNodes(), entriesStayMultiline, newLine, cancellationToken);
+            result.ReformatSectionGaps(
+                result.ChildNodes(),
+                node.ChildNodes(),
+                options,
+                indentationWalker,
+                newLine,
+                cancellationToken
+            );
 
         SyntaxToken previous = spaced.ChildNodes().LastOrDefault()?.GetLastToken() ?? default(SyntaxToken);
 

@@ -34,18 +34,30 @@ internal static class ExtensionBlockDeclarationSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
-            // Read on the registered node: the body is formatted on detached snapshots the walker cannot query.
-            bool[] membersStayMultiline = node.Members.StayMultiline(options, indentationWalker, cancellationToken);
-
             (ExtensionBlockDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, membersStayMultiline, newLine, cancellationToken);
+                node.ReformatStructure(
+                    node.Members,
+                    options,
+                    indentationWalker,
+                    indentCount,
+                    newLine,
+                    cancellationToken
+                );
 
             (result, bool bodyChanged) =
                 result.ReformatBodyForWidth(options, indentCount, newLine, cancellationToken);
 
             if (bodyChanged)
             {
-                (result, _) = result.ReformatStructure(options, indentCount, membersStayMultiline, newLine, cancellationToken);
+                (result, _) =
+                    result.ReformatStructure(
+                        node.Members,
+                        options,
+                        indentationWalker,
+                        indentCount,
+                        newLine,
+                        cancellationToken
+                    );
             }
 
             (result, bool sectionChanged) =
@@ -62,7 +74,14 @@ internal static class ExtensionBlockDeclarationSyntaxExtensions
             if (sectionChanged)
             {
                 (result, reconciled) =
-                    result.ReformatStructure(options, indentCount, membersStayMultiline, newLine, cancellationToken);
+                    result.ReformatStructure(
+                        node.Members,
+                        options,
+                        indentationWalker,
+                        indentCount,
+                        newLine,
+                        cancellationToken
+                    );
             }
 
             return (result, changed || bodyChanged || sectionChanged || reconciled);
@@ -119,9 +138,10 @@ internal static class ExtensionBlockDeclarationSyntaxExtensions
         ///     extension<T>(T value) where T : class { }
         /// ]]></code></example>
         private (ExtensionBlockDeclarationSyntax Node, bool Changed) ReformatStructure(
+            SyntaxList<MemberDeclarationSyntax> originalMembers,
             FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
             uint indentCount,
-            bool[] membersStayMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -133,7 +153,14 @@ internal static class ExtensionBlockDeclarationSyntaxExtensions
                 result.ReformatConstraintSection(options, indentCount, newLine, cancellationToken);
 
             (result, bool bodyChanged) =
-                result.ReformatBody(options, indentCount, membersStayMultiline, newLine, cancellationToken);
+                result.ReformatBody(
+                    originalMembers,
+                    options,
+                    indentationWalker,
+                    indentCount,
+                    newLine,
+                    cancellationToken
+                );
 
             return (result, headerChanged || sectionChanged || bodyChanged);
         }
@@ -213,9 +240,10 @@ internal static class ExtensionBlockDeclarationSyntaxExtensions
         ///     };
         /// </code></example>
         private (ExtensionBlockDeclarationSyntax Node, bool Changed) ReformatBody(
+            SyntaxList<MemberDeclarationSyntax> originalMembers,
             FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
             uint indentCount,
-            bool[] membersStayMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -267,7 +295,14 @@ internal static class ExtensionBlockDeclarationSyntaxExtensions
                         );
 
                     (node, bool gapsChanged) =
-                        node.ReformatSectionGaps(node.Members, membersStayMultiline, newLine, cancellationToken);
+                        node.ReformatSectionGaps(
+                            node.Members,
+                            originalMembers,
+                            options,
+                            indentationWalker,
+                            newLine,
+                            cancellationToken
+                        );
 
                     changed |= firstChanged || membersChanged || gapsChanged;
                 }

@@ -46,9 +46,6 @@ internal static class SwitchStatementSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
             bool leading = indentationWalker.IsLeading(node);
 
-            // Read on the registered node: the sections are spaced on detached snapshots the walker cannot query.
-            bool[] sectionsStayMultiline = node.Sections.StayMultiline(options, indentationWalker, cancellationToken);
-
             // Predicted on the original node, the walker's cache key, so a rewritten copy needs no context.
             bool expressionWillBeMultiline =
                 node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
@@ -65,7 +62,14 @@ internal static class SwitchStatementSyntaxExtensions
                 );
 
             (result, bool bodyChanged) =
-                result.ReformatBody(options, indentCount, sectionsStayMultiline, newLine, cancellationToken);
+                result.ReformatBody(
+                    node.Sections,
+                    options,
+                    indentationWalker,
+                    indentCount,
+                    newLine,
+                    cancellationToken
+                );
 
             bool widthChanged = false;
 
@@ -365,9 +369,10 @@ internal static class SwitchStatementSyntaxExtensions
         /// </code>
         /// </example>
         private (SwitchStatementSyntax Node, bool Changed) ReformatBody(
+            SyntaxList<SwitchSectionSyntax> originalSections,
             FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
             uint indentCount,
-            bool[] sectionsStayMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -423,7 +428,14 @@ internal static class SwitchStatementSyntaxExtensions
                 );
 
             (result, bool gapsChanged) =
-                result.ReformatSectionGaps(result.Sections, sectionsStayMultiline, newLine, cancellationToken);
+                result.ReformatSectionGaps(
+                    result.Sections,
+                    originalSections,
+                    options,
+                    indentationWalker,
+                    newLine,
+                    cancellationToken
+                );
 
             (result, bool closerChanged) =
                 result.ReformatBoundaries(

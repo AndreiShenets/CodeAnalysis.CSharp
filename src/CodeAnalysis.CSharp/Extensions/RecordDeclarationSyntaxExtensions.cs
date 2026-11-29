@@ -35,23 +35,37 @@ internal static class RecordDeclarationSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
-            // Read on the registered node: the body is formatted on detached snapshots the walker cannot query.
-            bool[] membersStayMultiline = node.Members.StayMultiline(options, indentationWalker, cancellationToken);
-
             // Read without a maximum width: a base list that spans lines only through breaks its entries will join
             // stays on the header; overlong lists follow the host's width order.
             bool? baseListStaysMultiline =
                 node.BaseList?.StaysMultiline(new FormattingOptions(uint.MaxValue, options.IndentStyle, options.IndentSize, options.LineEnding), indentationWalker, cancellationToken);
 
             (RecordDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, membersStayMultiline, baseListStaysMultiline, newLine, cancellationToken);
+                node.ReformatStructure(
+                    node.Members,
+                    options,
+                    indentationWalker,
+                    indentCount,
+                    baseListStaysMultiline,
+                    newLine,
+                    cancellationToken
+                );
 
             (result, bool bodyChanged) =
                 result.ReformatBodyForWidth(options, indentCount, newLine, cancellationToken);
 
             if (bodyChanged)
             {
-                (result, _) = result.ReformatStructure(options, indentCount, membersStayMultiline, baseListStaysMultiline, newLine, cancellationToken);
+                (result, _) =
+                    result.ReformatStructure(
+                        node.Members,
+                        options,
+                        indentationWalker,
+                        indentCount,
+                        baseListStaysMultiline,
+                        newLine,
+                        cancellationToken
+                    );
             }
 
             (result, bool sectionChanged) =
@@ -77,7 +91,15 @@ internal static class RecordDeclarationSyntaxExtensions
             if (sectionChanged || baseChanged || identifierChanged || prefixChanged)
             {
                 (result, reconciled) =
-                    result.ReformatStructure(options, indentCount, membersStayMultiline, baseListStaysMultiline, newLine, cancellationToken);
+                    result.ReformatStructure(
+                        node.Members,
+                        options,
+                        indentationWalker,
+                        indentCount,
+                        baseListStaysMultiline,
+                        newLine,
+                        cancellationToken
+                    );
             }
 
             return (
@@ -264,9 +286,10 @@ internal static class RecordDeclarationSyntaxExtensions
         /// record class C<T>(int Value) where T : class;
         /// ]]></code></example>
         private (RecordDeclarationSyntax Node, bool Changed) ReformatStructure(
+            SyntaxList<MemberDeclarationSyntax> originalMembers,
             FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
             uint indentCount,
-            bool[] membersStayMultiline,
             bool? baseListStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
@@ -292,9 +315,10 @@ internal static class RecordDeclarationSyntaxExtensions
 
             (result, bool bodyChanged) =
                 result.ReformatBody(
+                    originalMembers,
                     options,
+                    indentationWalker,
                     indentCount,
-                    membersStayMultiline,
                     baseListStaysMultiline,
                     newLine,
                     cancellationToken
@@ -460,9 +484,10 @@ internal static class RecordDeclarationSyntaxExtensions
         /// };
         /// </code></example>
         private (RecordDeclarationSyntax Node, bool Changed) ReformatBody(
+            SyntaxList<MemberDeclarationSyntax> originalMembers,
             FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
             uint indentCount,
-            bool[] membersStayMultiline,
             bool? baseListStaysMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
@@ -516,7 +541,14 @@ internal static class RecordDeclarationSyntaxExtensions
                         );
 
                     (node, bool gapsChanged) =
-                        node.ReformatSectionGaps(node.Members, membersStayMultiline, newLine, cancellationToken);
+                        node.ReformatSectionGaps(
+                            node.Members,
+                            originalMembers,
+                            options,
+                            indentationWalker,
+                            newLine,
+                            cancellationToken
+                        );
 
                     changed |= firstChanged || membersChanged || gapsChanged;
                 }

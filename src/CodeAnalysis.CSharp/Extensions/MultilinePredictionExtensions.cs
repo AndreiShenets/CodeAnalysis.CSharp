@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
@@ -9,19 +8,6 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
 internal static class MultilinePredictionExtensions
 {
-    /// <summary>
-    /// Tests each entry with <c>StaysMultiline</c>, in order, so a container can read them after it has
-    /// rewritten its entries into a detached snapshot. Read-only.
-    /// </summary>
-    /// <example>For <c>int a = -</c> / <c>1;</c> followed by <c>int b = 2;</c>: <c>[false, false]</c>.</example>
-    internal static bool[] StayMultiline(
-        this IEnumerable<SyntaxNode> entries,
-        FormattingOptions options,
-        StructuralHonestyIndentationWalker indentationWalker,
-        CancellationToken cancellationToken
-    ) =>
-        [.. entries.Select(entry => entry.StaysMultiline(options, indentationWalker, cancellationToken))];
-
     extension(SyntaxNode node)
     {
         /// <summary>
