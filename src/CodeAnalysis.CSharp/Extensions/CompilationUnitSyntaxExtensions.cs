@@ -27,10 +27,14 @@ internal static class CompilationUnitSyntaxExtensions
     internal static (CompilationUnitSyntax Node, bool Changed) ReformatLayout(
         this CompilationUnitSyntax node,
         FormattingOptions options,
+        StructuralHonestyIndentationWalker indentationWalker,
         SyntaxTrivia newLine,
         CancellationToken cancellationToken
     )
     {
+        // Read on the registered node: the entries are spaced on detached snapshots the walker cannot query.
+        bool[] entriesStayMultiline = node.ChildNodes().StayMultiline(options, indentationWalker, cancellationToken);
+
         // A missing preceding token represents the file edge, retaining its authored leading gaps.
         List<SyntaxNodeOrToken> parts = [default(SyntaxToken)];
         foreach (SyntaxNode entry in node.ChildNodes())
@@ -48,7 +52,7 @@ internal static class CompilationUnitSyntaxExtensions
             );
 
         (CompilationUnitSyntax spaced, bool gapsChanged) =
-            result.ReformatSectionGaps(result.ChildNodes(), newLine, cancellationToken);
+            result.ReformatSectionGaps(result.ChildNodes(), entriesStayMultiline, newLine, cancellationToken);
 
         SyntaxToken previous = spaced.ChildNodes().LastOrDefault()?.GetLastToken() ?? default(SyntaxToken);
 

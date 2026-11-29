@@ -32,15 +32,18 @@ internal static class InterfaceDeclarationSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
+            // Read on the registered node: the body is formatted on detached snapshots the walker cannot query.
+            bool[] membersStayMultiline = node.Members.StayMultiline(options, indentationWalker, cancellationToken);
+
             (InterfaceDeclarationSyntax result, bool changed) =
-                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, membersStayMultiline, newLine, cancellationToken);
 
             (result, bool bodyChanged) =
                 result.ReformatBodyForWidth(options, indentCount, newLine, cancellationToken);
 
             if (bodyChanged)
             {
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, membersStayMultiline, newLine, cancellationToken);
             }
 
             (result, bool sectionChanged) =
@@ -66,7 +69,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
             if (sectionChanged || baseChanged || identifierChanged || prefixChanged)
             {
                 (result, reconciled) =
-                    result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                    result.ReformatStructure(options, indentCount, membersStayMultiline, newLine, cancellationToken);
             }
 
             return (
@@ -200,6 +203,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
         private (InterfaceDeclarationSyntax Node, bool Changed) ReformatStructure(
             FormattingOptions options,
             uint indentCount,
+            bool[] membersStayMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -219,7 +223,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
                 );
 
             (result, bool bodyChanged) =
-                result.ReformatBody(options, indentCount, newLine, cancellationToken);
+                result.ReformatBody(options, indentCount, membersStayMultiline, newLine, cancellationToken);
 
             (result, bool attributesChanged) =
                 result.ReformatAttributeSequence(
@@ -354,6 +358,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
         private (InterfaceDeclarationSyntax Node, bool Changed) ReformatBody(
             FormattingOptions options,
             uint indentCount,
+            bool[] membersStayMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -403,7 +408,7 @@ internal static class InterfaceDeclarationSyntaxExtensions
                         );
 
                     (node, bool gapsChanged) =
-                        node.ReformatSectionGaps(node.Members, newLine, cancellationToken);
+                        node.ReformatSectionGaps(node.Members, membersStayMultiline, newLine, cancellationToken);
 
                     changed |= firstChanged || membersChanged || gapsChanged;
                 }

@@ -39,6 +39,9 @@ internal static class FileScopedNamespaceDeclarationSyntaxExtensions
     {
         uint indentCount = indentationWalker.GetIndentCount(node);
 
+        // Read on the registered node: the entries are spaced on detached snapshots the walker cannot query.
+        bool[] entriesStayMultiline = GetEntries(node).StayMultiline(options, indentationWalker, cancellationToken);
+
         (FileScopedNamespaceDeclarationSyntax result, bool changed) =
             node.ReformatBoundaries(
                 [node.NamespaceKeyword, node.Name],
@@ -69,7 +72,7 @@ internal static class FileScopedNamespaceDeclarationSyntaxExtensions
             );
 
         (result, bool gapsChanged) =
-            result.ReformatSectionGaps(GetEntries(result), newLine, cancellationToken, result.SemicolonToken);
+            result.ReformatSectionGaps(GetEntries(result), entriesStayMultiline, newLine, cancellationToken, result.SemicolonToken);
 
         return (result, changed || terminatorChanged || entriesChanged || gapsChanged);
     }

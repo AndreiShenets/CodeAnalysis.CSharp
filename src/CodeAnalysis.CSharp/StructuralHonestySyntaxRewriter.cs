@@ -117,7 +117,7 @@ internal sealed class StructuralHonestySyntaxRewriter : CSharpSyntaxRewriter
         VisitTwice(
             node,
             static current => current.NormalizeInlineSpacing(),
-            current => current.ReformatLayout(_formattingOptions, _newLine, _cancellationToken),
+            current => current.ReformatLayout(_formattingOptions, _indentationWalker, _newLine, _cancellationToken),
             current => (CompilationUnitSyntax)base.VisitCompilationUnit(current)!
         );
 

@@ -45,7 +45,7 @@ internal static class BlockSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(body);
 
             (BlockSyntax result, bool normalized) =
-                body.ReformatInterior(options, indentCount, newLine, cancellationToken);
+                body.ReformatInterior(options, indentationWalker, indentCount, newLine, cancellationToken);
 
             bool widthChanged = false;
 
@@ -54,7 +54,7 @@ internal static class BlockSyntaxExtensions
             )
             {
                 (result, widthChanged) =
-                    result.ReformatInterior(options, indentCount, newLine, cancellationToken, expandForWidth: true);
+                    result.ReformatInterior(options, indentationWalker, indentCount, newLine, cancellationToken, expandForWidth: true);
             }
 
             return (result, normalized || widthChanged);
@@ -135,6 +135,7 @@ internal static class BlockSyntaxExtensions
         /// </example>
         private (BlockSyntax Node, bool Changed) ReformatInterior(
             FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
             uint indentCount,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken,
@@ -165,8 +166,8 @@ internal static class BlockSyntaxExtensions
                 bool blankLineRequired =
                     previousStatement is not null
                     && (
-                        previousStatement.HasMultilineSpan(cancellationToken)
-                        || statement.HasMultilineSpan(cancellationToken)
+                        previousStatement.StaysMultiline(options, indentationWalker, cancellationToken)
+                        || statement.StaysMultiline(options, indentationWalker, cancellationToken)
                     );
 
                 NormalizeBoundary(previous, first, layout, blankLineRequired);

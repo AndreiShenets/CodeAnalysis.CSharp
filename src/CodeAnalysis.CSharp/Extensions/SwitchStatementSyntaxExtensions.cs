@@ -46,6 +46,9 @@ internal static class SwitchStatementSyntaxExtensions
             uint indentCount = indentationWalker.GetIndentCount(node);
             bool leading = indentationWalker.IsLeading(node);
 
+            // Read on the registered node: the sections are spaced on detached snapshots the walker cannot query.
+            bool[] sectionsStayMultiline = node.Sections.StayMultiline(options, indentationWalker, cancellationToken);
+
             // Predicted on the original node, the walker's cache key, so a rewritten copy needs no context.
             bool expressionWillBeMultiline =
                 node.Expression.WillBeMultiline(options, indentationWalker, cancellationToken);
@@ -62,7 +65,7 @@ internal static class SwitchStatementSyntaxExtensions
                 );
 
             (result, bool bodyChanged) =
-                result.ReformatBody(options, indentCount, newLine, cancellationToken);
+                result.ReformatBody(options, indentCount, sectionsStayMultiline, newLine, cancellationToken);
 
             bool widthChanged = false;
 
@@ -364,6 +367,7 @@ internal static class SwitchStatementSyntaxExtensions
         private (SwitchStatementSyntax Node, bool Changed) ReformatBody(
             FormattingOptions options,
             uint indentCount,
+            bool[] sectionsStayMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -419,7 +423,7 @@ internal static class SwitchStatementSyntaxExtensions
                 );
 
             (result, bool gapsChanged) =
-                result.ReformatSectionGaps(result.Sections, newLine, cancellationToken);
+                result.ReformatSectionGaps(result.Sections, sectionsStayMultiline, newLine, cancellationToken);
 
             (result, bool closerChanged) =
                 result.ReformatBoundaries(

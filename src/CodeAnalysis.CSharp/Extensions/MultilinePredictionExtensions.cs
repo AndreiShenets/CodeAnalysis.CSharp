@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using AndreiShenets.CodeAnalysis.CSharp.Configuration;
@@ -8,6 +9,19 @@ namespace AndreiShenets.CodeAnalysis.CSharp.Extensions;
 
 internal static class MultilinePredictionExtensions
 {
+    /// <summary>
+    /// Tests each entry with <c>StaysMultiline</c>, in order, so a container can read them after it has
+    /// rewritten its entries into a detached snapshot. Read-only.
+    /// </summary>
+    /// <example>For <c>int a = -</c> / <c>1;</c> followed by <c>int b = 2;</c>: <c>[false, false]</c>.</example>
+    internal static bool[] StayMultiline(
+        this IEnumerable<SyntaxNode> entries,
+        FormattingOptions options,
+        StructuralHonestyIndentationWalker indentationWalker,
+        CancellationToken cancellationToken
+    ) =>
+        [.. entries.Select(entry => entry.StaysMultiline(options, indentationWalker, cancellationToken))];
+
     extension(SyntaxNode node)
     {
         /// <summary>
@@ -353,6 +367,27 @@ internal static class MultilinePredictionExtensions
 
             return false;
         }
+
+        /// <summary>
+        /// Tests whether this entry is multiline now and stays multiline after its own formatting, so a break its
+        /// owners will join does not count. An entry that only becomes multiline later is seen as multiline when
+        /// its container reconciles after visiting it. Read-only.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// int a = -
+        ///     1;            // false: the unary operand joins
+        /// if (a)
+        ///     return;       // true
+        /// if (a) return;    // false: single-line now; reconciliation sees the chopped body
+        /// </code></example>
+        internal bool StaysMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.HasMultilineSpan(cancellationToken)
+            && node.WillBeMultiline(options, indentationWalker, cancellationToken);
 
         /// <summary>
         /// Predicts a node from its direct parts: a break remains between two adjacent direct children, or a direct

@@ -46,15 +46,18 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
         {
             uint indentCount = indentationWalker.GetIndentCount(node);
 
+            // Read on the registered node: the body is formatted on detached snapshots the walker cannot query.
+            bool[] membersStayMultiline = node.Members.StayMultiline(options, indentationWalker, cancellationToken);
+
             (TDeclaration result, bool changed) =
-                node.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                node.ReformatStructure(options, indentCount, membersStayMultiline, newLine, cancellationToken);
 
             (result, bool bodyChanged) =
                 result.ReformatBodyForWidth(options, indentCount, newLine, cancellationToken);
 
             if (bodyChanged)
             {
-                (result, _) = result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                (result, _) = result.ReformatStructure(options, indentCount, membersStayMultiline, newLine, cancellationToken);
             }
 
             (result, bool sectionChanged) =
@@ -80,7 +83,7 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
             if (sectionChanged || baseChanged || identifierChanged || prefixChanged)
             {
                 (result, reconciled) =
-                    result.ReformatStructure(options, indentCount, newLine, cancellationToken);
+                    result.ReformatStructure(options, indentCount, membersStayMultiline, newLine, cancellationToken);
             }
 
             return (
@@ -260,6 +263,7 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
         private (TDeclaration Node, bool Changed) ReformatStructure(
             FormattingOptions options,
             uint indentCount,
+            bool[] membersStayMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -279,7 +283,7 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
                 );
 
             (result, bool bodyChanged) =
-                result.ReformatBody(options, indentCount, newLine, cancellationToken);
+                result.ReformatBody(options, indentCount, membersStayMultiline, newLine, cancellationToken);
 
             (result, bool attributesChanged) =
                 result.ReformatAttributeSequence(
@@ -436,6 +440,7 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
         private (TDeclaration Node, bool Changed) ReformatBody(
             FormattingOptions options,
             uint indentCount,
+            bool[] membersStayMultiline,
             SyntaxTrivia newLine,
             CancellationToken cancellationToken
         )
@@ -490,7 +495,7 @@ internal static class SingleKeywordTypeDeclarationSyntaxExtensions
                         );
 
                     (node, bool gapsChanged) =
-                        node.ReformatSectionGaps(node.Members, newLine, cancellationToken);
+                        node.ReformatSectionGaps(node.Members, membersStayMultiline, newLine, cancellationToken);
 
                     changed |= firstChanged || membersChanged || gapsChanged;
                 }
