@@ -134,6 +134,8 @@ internal static class MultilinePredictionExtensions
                     => name.WillBeMultiline(options, indentationWalker, cancellationToken),
                 TypeArgumentListSyntax list
                     => list.WillBeMultiline(options, indentationWalker, cancellationToken),
+                ParameterListSyntax list
+                    => list.WillBeMultiline(options, indentationWalker, cancellationToken),
                 ParameterSyntax parameter
                     => parameter.WillBeMultiline(options, indentationWalker, cancellationToken),
                 TupleTypeSyntax type

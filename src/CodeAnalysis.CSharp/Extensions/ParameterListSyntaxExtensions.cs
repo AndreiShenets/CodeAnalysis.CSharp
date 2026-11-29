@@ -89,6 +89,48 @@ internal static class ParameterListSyntaxExtensions
         }
 
         /// <summary>
+        /// Predicts whether this list will be multiline after its own formatting at its current position, by the
+        /// rules <see cref="Reformat(ParameterListSyntax, FormattingOptions, StructuralHonestyIndentationWalker, SyntaxTrivia, CancellationToken)"/>
+        /// applies: an empty list after its empty-interior join; otherwise authored multiline, or a line past max
+        /// width. Read-only; call on the original list.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// void M(
+        ///     ) { }                 // false: the whitespace-only empty interior joins
+        /// void M(int
+        ///     [] values) { }        // false: the parameter's type break joins
+        /// void M(
+        ///     int value) { }        // true: the opener break remains
+        /// </code></example>
+        internal bool WillBeMultiline(
+            FormattingOptions options,
+            StructuralHonestyIndentationWalker indentationWalker,
+            CancellationToken cancellationToken
+        ) =>
+            node.Parameters.Count == 0
+                ? !node.IsSingleLineAfterEmptyJoin(cancellationToken)
+                : node.IsAuthoredMultiline(
+                    node.OpenParenToken,
+                    node.Parameters.GetWithSeparators(),
+                    node.CloseParenToken,
+                    options,
+                    indentationWalker,
+                    cancellationToken
+                )
+                || indentationWalker.IsMaxLineLengthExceeded(node, node, options)
+                || (
+                    node.HasMultilineSpan(cancellationToken)
+                    && indentationWalker.IsJoinedMaxLineLengthExceeded(
+                        node,
+                        node,
+                        node.OpenParenToken,
+                        node.CloseParenToken,
+                        options
+                    )
+                );
+
+        /// <summary>
         /// Applies owned joins and normalization in the caller-selected shape: chopped when
         /// <paramref name="expanded"/> (authored multiline or width), otherwise compact boundaries are kept.
         /// An empty list instead follows its own empty-interior join.
