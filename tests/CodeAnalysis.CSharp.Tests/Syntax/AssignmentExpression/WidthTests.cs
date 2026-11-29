@@ -311,10 +311,10 @@ public class WidthTests
         Layout.SingleLine,
         ExpectedAction.Normalize,
         WidthPosition.Above,
-        ExplicitUniqueAttribute = "Binary value after leading operator",
+        ExplicitUniqueAttribute = "Element access target",
         MaxLineLength = 24
     )]
-    public Task Fix_first_operand_after_leading_operator_places_its_argument_list_in_one_pass() =>
+    public Task Fix_overwidth_binary_value_keeps_operator_after_element_access_target() =>
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .WithMaxLineLength(24)
             .VerifyAsync(
@@ -348,11 +348,8 @@ public class WidthTests
 
                     void M(int row)
                     {
-                        a[row]
-                            += F(
-                                row,
-                                row
-                            )
+                        a[row] +=
+                            F(row, row)
                             + F(
                                 row,
                                 row
