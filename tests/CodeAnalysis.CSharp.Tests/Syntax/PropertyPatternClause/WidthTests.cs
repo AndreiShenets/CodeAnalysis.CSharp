@@ -197,4 +197,36 @@ public class WidthTests
                 }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(PropertyPatternClauseSyntax),
+        typeof(IsPatternExpressionSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        Items = ItemCount.Single
+    )]
+    public Task Fix_joinable_unary_break_in_compact_threshold_places_subpatterns_in_one_pass() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    bool M(string s) => s is { Length: ↓-
+                        1000000000↑ or 2000000000 or 2000000001 };
+                }
+                """,
+                """
+                class C
+                {
+                    bool M(string s) =>
+                        s is {
+                            Length: -1000000000 or 2000000000 or 2000000001
+                        };
+                }
+                """
+            );
 }

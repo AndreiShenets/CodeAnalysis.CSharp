@@ -880,4 +880,36 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ConstructorDeclarationSyntax),
+        typeof(ClassDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_joinable_argument_break_keeps_initializer_and_body_on_the_header_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓C() : this(-
+                        1) { }↑
+
+                    C(int a) { }
+                }
+                """,
+                """
+                class C
+                {
+                    C() : this(-1) { }
+
+                    C(int a) { }
+                }
+                """
+            );
 }

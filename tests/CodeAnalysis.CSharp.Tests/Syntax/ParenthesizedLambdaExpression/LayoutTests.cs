@@ -473,4 +473,73 @@ public class LayoutTests
             }
             """
         );
+
+    [Test]
+    [TestArea(
+        typeof(ParenthesizedLambdaExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_joinable_parameter_type_break_keeps_lambda_on_the_value_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        System.Func<int, int[], int> f ↓= static (int a, int
+                            [] b) => a↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        System.Func<int, int[], int> f = static (int a, int[] b) => a;
+                    }
+                }
+                """
+            );
+
+    [Test]
+    [TestArea(
+        typeof(ParenthesizedLambdaExpressionSyntax),
+        typeof(EqualsValueClauseSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant,
+        ExplicitUniqueAttribute = "Joinable return type break"
+    )]
+    public Task Fix_joinable_return_type_break_keeps_lambda_on_the_value_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    void M()
+                    {
+                        var f ↓= int
+                            [] (int a) => [a]↑;
+                    }
+                }
+                """,
+                """
+                class C
+                {
+                    void M()
+                    {
+                        var f = int[] (int a) => [a];
+                    }
+                }
+                """
+            );
 }

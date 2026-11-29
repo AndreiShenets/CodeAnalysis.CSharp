@@ -559,4 +559,32 @@ public class LayoutTests
                 interface I<T> { }
                 """
             );
+
+    [Test]
+    [TestArea(
+        typeof(TypeParameterConstraintClauseSyntax),
+        typeof(MethodDeclarationSyntax),
+        AssertionKind.Fix,
+        Trigger.Multiline,
+        Layout.Multiline,
+        ExpectedAction.Normalize,
+        WidthPosition.NotRelevant
+    )]
+    public Task Fix_joinable_qualified_name_break_keeps_clause_on_the_header_line() =>
+        T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
+            .VerifyAsync(
+                """
+                class C
+                {
+                    ↓void N<T>() where T : System
+                        .IDisposable { }↑
+                }
+                """,
+                """
+                class C
+                {
+                    void N<T>() where T : System.IDisposable { }
+                }
+                """
+            );
 }
