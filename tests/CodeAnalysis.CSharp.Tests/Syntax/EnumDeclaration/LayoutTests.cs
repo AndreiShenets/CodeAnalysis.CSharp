@@ -325,11 +325,11 @@ public class LayoutTests
         T<StructuralHonestyAnalyzer, StructuralHonestyFixProvider>.CreateTest()
             .VerifyAsync(
                 """
-                ↓enum E : System
-                    .Byte { A }↑
+                enum E : ↓System
+                    .Byte↑ { A }
 
-                ↓enum F { A = -
-                    1, B }↑
+                enum F { A = ↓-
+                    1↑, B }
                 """,
                 """
                 enum E : System.Byte { A }
